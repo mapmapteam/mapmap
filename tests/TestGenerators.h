@@ -23,6 +23,8 @@ private slots:
   void generatorsDeclareTheirSettings();
   void frameCounterGrows();
   void sizeStaysWithinBounds();
+  void resolutionPresets();
+  void widthOfEarlierProjectsIsTheResolution();
   void sizeChangeIsSignalled();
   void colorFillsTheImage();
   void checkerStartsWithFrontColorAtTopLeft();

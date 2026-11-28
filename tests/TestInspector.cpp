@@ -410,6 +410,46 @@ void TestInspector::menuIgnoresWheel()
   QCOMPARE(shape->value().toString(), QString("a"));
 }
 
+void TestInspector::menuIsNoWiderThanItsRow()
+{
+  // The longest option of a menu does not set the least width of the panel: fonts differ
+  // between systems, and a menu next to a counter would make the panel scroll sideways.
+  // Five options each, so that both are menus and not rows of buttons.
+  SettingGroup root;
+  root.addSetting(SettingInfo::choice("short", "Short",
+                                      { { "a", "A" }, { "b", "B" }, { "c", "C" }, { "d", "D" }, { "e", "E" } })
+                  .defaultValue("a"));
+  root.addSetting(SettingInfo::choice("long", "Long",
+                                      { { "a", "A" }, { "b", "B" }, { "c", "C" }, { "d", "D" },
+                                        { "e", "An option with a very long name, longer than any panel" } })
+                  .defaultValue("a"));
+  InspectorPage page(&root, "test");
+  QComboBox* shortMenu = qobject_cast<ChoiceControl*>(page.control("short"))->menu();
+  QComboBox* longMenu = qobject_cast<ChoiceControl*>(page.control("long"))->menu();
+  QVERIFY(shortMenu && longMenu);
+  QCOMPARE(longMenu->minimumSizeHint().width(), shortMenu->minimumSizeHint().width());
+}
+
+void TestInspector::sharedRowTakesItsDescribedLabel()
+{
+  // A row shared by a menu of presets and a counter, named as a whole; another row, not
+  // named, joins the labels of its settings.
+  const int maxSide = 10;
+  SettingGroup root;
+  root.describeDisplayRow("size", "Resolution");
+  root.addSetting(SettingInfo::choice("preset", "Preset", { { "a", "Small" }, { "b", "Large" } })
+                  .defaultValue("a").displayRow("size"));
+  root.addSetting(SettingInfo::integer("side", "Side").bounds(1, maxSide).defaultValue(1).displayRow("size"));
+  root.addSetting(SettingInfo::integer("w", "Width").bounds(1, maxSide).defaultValue(1).displayRow("dimensions"));
+  root.addSetting(SettingInfo::integer("h", "Height").bounds(1, maxSide).defaultValue(1).displayRow("dimensions"));
+  InspectorPage page(&root, "test");
+
+  QCOMPARE(page.row("preset"), page.row("side"));
+  QCOMPARE(page.row("preset")->label()->text(), QString("Resolution"));
+  QVERIFY(qobject_cast<CounterControl*>(page.control("side")));
+  QCOMPARE(page.row("w")->label()->text(), QString("Width × Height"));
+}
+
 void TestInspector::currentPageCanBeChosen()
 {
   SettingGroup root;

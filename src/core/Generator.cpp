@@ -117,32 +117,56 @@ QString glslType(SettingInfo::Type type)
 
 } // namespace
 
+const QString Generator::CUSTOM_RESOLUTION = QStringLiteral("custom");
+
+namespace {
+
+/// Sides of the presets of the resolution, in pixels.
+const int RESOLUTION_PRESETS[] = { 256, 512, 1024, 2048, 4096 };
+
+/// Id of the row that shows the preset and the side of the image.
+const char* const RESOLUTION_ROW = "resolution";
+
+/// Returns the presets of the resolution, custom included, as the options of a Choice setting.
+QList<SettingOption> resolutionOptions()
+{
+  QList<SettingOption> options;
+  for (int side : RESOLUTION_PRESETS)
+    options.append({ QString::number(side), Generator::tr("%1 × %1").arg(side) });
+  options.append({ Generator::CUSTOM_RESOLUTION, Generator::tr("Custom") });
+  return options;
+}
+
+} // namespace
+
 Generator::Generator(uid id, int defaultSize)
   : Texture(id),
-    _width(defaultSize),
-    _height(defaultSize),
+    _size(qBound(1, defaultSize, int(MAX_SIZE))),
+    _customSize(0),
+    _applyingPreset(false),
     _changed(true),
     _renderedFrame(0),
     _renderCount(0),
     _playedSeconds(0)
 {
   SettingGroup* root = settings();
-  root->addSetting(SettingInfo::integer("width", tr("Width"))
+  root->describeDisplayRow(QLatin1String(RESOLUTION_ROW), tr("Resolution"));
+  root->addSetting(SettingInfo::choice("resolution_preset", tr("Resolution Preset"), resolutionOptions())
+                   .notStored()
+                   .displayRow(QLatin1String(RESOLUTION_ROW))
+                   .description(tr("Sets the side of the square image to a usual size; Custom brings back the last one typed.")))
+      ->bind([this]() { return QVariant(_resolutionId); },
+             [this](const QVariant& value) { _selectResolution(value.toString()); return true; });
+  root->addSetting(SettingInfo::integer("resolution", tr("Resolution"))
                    .bounds(1, MAX_SIZE)
-                   .defaultValue(defaultSize)
+                   .defaultValue(_size)
                    .unit(SettingInfo::Pixels)
-                   .displayRow("resolution")
-                   .description(tr("The width of the generated image.")))
-      ->bind([this]() { return QVariant(_width); },
-             [this](const QVariant& value) { setSize(value.toInt(), _height); return true; });
-  root->addSetting(SettingInfo::integer("height", tr("Height"))
-                   .bounds(1, MAX_SIZE)
-                   .defaultValue(defaultSize)
-                   .unit(SettingInfo::Pixels)
-                   .displayRow("resolution")
-                   .description(tr("The height of the generated image.")))
-      ->bind([this]() { return QVariant(_height); },
-             [this](const QVariant& value) { setSize(_width, value.toInt()); return true; });
+                   .formerId(QStringLiteral("width"))
+                   .displayRow(QLatin1String(RESOLUTION_ROW))
+                   .description(tr("The width and height of the square generated image, in pixels.")))
+      ->bind([this]() { return QVariant(_size); },
+             [this](const QVariant& value) { setResolution(value.toInt()); return true; });
+  _followResolution();
 
   // Any change of setting may change the image.
   connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
@@ -164,23 +188,75 @@ void Generator::bind()
   _image.bind();
 }
 
-void Generator::setSize(int width, int height)
+void Generator::setResolution(int size)
 {
-  width  = qBound(1, width, int(MAX_SIZE));
-  height = qBound(1, height, int(MAX_SIZE));
-  if (width == _width && height == _height)
+  size = qBound(1, size, int(MAX_SIZE));
+  if (size == _size)
     return;
 
-  const int oldWidth = _width;
-  const int oldHeight = _height;
-  _width = width;
-  _height = height;
+  const int oldSize = _size;
+  _size = size;
   _changed = true;
-  if (width != oldWidth)
-    _emitPropertyChanged("width");
-  if (height != oldHeight)
-    _emitPropertyChanged("height");
-  emit sizeChanged(int(getId()), oldWidth, oldHeight, width, height);
+  if (!_applyingPreset)
+    _followResolution();
+  _emitPropertyChanged("resolution");
+  if (Setting* preset = settings()->find("resolution_preset"))
+    preset->notifyChanged();
+  emit sizeChanged(int(getId()), oldSize, oldSize, size, size);
+}
+
+QString Generator::resolutionPreset() const
+{
+  for (int side : RESOLUTION_PRESETS)
+    if (side == _size)
+      return QString::number(side);
+  return CUSTOM_RESOLUTION;
+}
+
+void Generator::_followResolution()
+{
+  _resolutionId = resolutionPreset();
+  if (_resolutionId == CUSTOM_RESOLUTION)
+    _customSize = _size;
+}
+
+void Generator::_selectResolution(const QString& id)
+{
+  if (id == CUSTOM_RESOLUTION)
+  {
+    // The resolution of the user's own, if any; otherwise the current one, to change.
+    _resolutionId = CUSTOM_RESOLUTION;
+    if (_customSize > 0)
+    {
+      _applyingPreset = true;
+      setResolution(_customSize);
+      _applyingPreset = false;
+    }
+    return;
+  }
+  for (int side : RESOLUTION_PRESETS)
+  {
+    if (id != QString::number(side))
+      continue;
+    _resolutionId = id;
+    _applyingPreset = true;
+    setResolution(side);
+    _applyingPreset = false;
+    return;
+  }
+}
+
+void Generator::read(const QJsonObject& obj)
+{
+  Texture::read(obj);
+  // The resolution read is the user's own only when it matches no preset.
+  _customSize = 0;
+  _followResolution();
+}
+
+QStringList Generator::_reservedKeys() const
+{
+  return Texture::_reservedKeys() << QStringLiteral("height");
 }
 
 void Generator::update()
@@ -203,7 +279,7 @@ void Generator::update()
 
   _changed = false;
   _renderedFrame = frame;
-  if (_image.render(QSize(_width, _height), [this]() { _render(); }))
+  if (_image.render(QSize(_size, _size), [this]() { _render(); }))
     _renderCount++;
 
   if (measuring)

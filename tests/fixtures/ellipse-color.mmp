@@ -60,12 +60,11 @@
         {
             "className": "ColorGenerator",
             "color": "#0055ff",
-            "height": 256,
             "id": 1,
             "locked": false,
             "name": "blue",
             "opacity": 1,
-            "width": 256,
+            "resolution": 256,
             "x": 0,
             "y": 0
         }

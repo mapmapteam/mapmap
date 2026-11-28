@@ -52,6 +52,9 @@ public:
   /// Sets the control the label adjusts, or nullptr for none.
   void setControl(SettingControl* control);
 
+  /// Returns the text of the label.
+  QString text() const { return _text; }
+
   QSize sizeHint() const override;
 
 protected:

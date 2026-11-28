@@ -38,18 +38,23 @@ namespace mmp {
  *
  * The image is drawn by the first view that paints a frame and only read by the
  * others (see FrameCounter): when a setting changes, and once per frame while an
- * animated generator plays. Its size is set by the settings width and height.
+ * animated generator plays. The image is square: its side is the setting resolution, chosen
+ * among presets or typed.
  */
 class Generator : public Texture
 {
   Q_OBJECT
 
 public:
-  /// Size of a new generator's image, in pixels.
+  /// Side of a new generator's image, in pixels.
   static const int DEFAULT_SIZE = 1024;
 
-  /// Largest side of the image, in pixels: the texture size every graphics card accepts.
-  static const int MAX_SIZE = 8192;
+  /// Largest side of the image, in pixels: about 180 MB of graphics memory with its second
+  /// image and its mipmaps.
+  static const int MAX_SIZE = 4096;
+
+  /// Id of the resolution that matches no preset.
+  static const QString CUSTOM_RESOLUTION;
 
   /// Frees the textures of the image once a context is current (see orphanTexture()).
   virtual ~Generator();
@@ -61,11 +66,20 @@ public:
   virtual bool isAnimated() const { return false; }
 
   virtual SourceType getSourceType() const { return SourceType::Generator; }
-  virtual int getWidth() const { return _width; }
-  virtual int getHeight() const { return _height; }
+  virtual int getWidth() const { return _size; }
+  virtual int getHeight() const { return _size; }
 
-  /// Sets the size of the image, kept within 1 and MAX_SIZE; notifies width and height.
-  void setSize(int width, int height);
+  /// Returns the side of the square image, in pixels.
+  int resolution() const { return _size; }
+
+  /// Sets the side of the image, kept within 1 and MAX_SIZE; notifies the setting resolution.
+  void setResolution(int size);
+
+  /// Returns the id of the preset that the resolution matches, or CUSTOM_RESOLUTION.
+  QString resolutionPreset() const;
+
+  /// Reads the settings; a resolution read that matches no preset is the one Custom brings back.
+  virtual void read(const QJsonObject& obj);
 
   /// A generator has no image on the processor.
   virtual const uchar* getBits() { return nullptr; }
@@ -100,8 +114,11 @@ signals:
   void sizeChanged(int sourceId, int oldWidth, int oldHeight, int newWidth, int newHeight);
 
 protected:
-  /// Declares the settings width and height, of defaultSize by default.
+  /// Declares the setting resolution, of defaultSize by default, and its presets.
   Generator(uid id, int defaultSize = DEFAULT_SIZE);
+
+  /// The height of projects written before the image was square is not kept.
+  QStringList _reservedKeys() const override;
 
   /// Draws the image, with the intermediate image as the target (see IntermediateImage::render()).
   virtual void _render() = 0;
@@ -110,8 +127,19 @@ protected:
   virtual void _doPause();
 
 private:
-  int _width;
-  int _height;
+  /// Applies a preset; CUSTOM_RESOLUTION brings back the last resolution of the user's own,
+  /// or keeps the current one when there is none.
+  void _selectResolution(const QString& id);
+
+  /// Shows the preset that the resolution matches, and remembers it when it is custom.
+  void _followResolution();
+
+  int _size;
+
+  /// The preset shown, and the last resolution of the user's own (0 when none).
+  QString _resolutionId;
+  int _customSize;
+  bool _applyingPreset;
 
   /// True when a setting changed since the image was drawn.
   bool _changed;
