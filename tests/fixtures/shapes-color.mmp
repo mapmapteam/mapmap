@@ -237,6 +237,10 @@
             "visible": true
         }
     ],
+    "output_resolution": {
+        "height": 1080,
+        "width": 1920
+    },
     "sources": [
         {
             "className": "ColorGenerator",
