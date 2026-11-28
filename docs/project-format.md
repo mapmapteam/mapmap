@@ -32,7 +32,11 @@ Changing these types causes a one-time diff. For example, 36 lines in the existi
 
 ### Links
 
-A project may have a `links` array: what its triggers, such as the keys of the computer keyboard, do to its settings. It is written only when the project has at least one link, so a project without links keeps the same bytes. Each link has a `trigger`, a `target` and an `action`:
+A project may have a `links` array: what its triggers, such as the keys of the computer keyboard, do to its settings. It is written only when the project has at least one link, so a project without links keeps the same bytes.
+
+The links may still change before MapMap 1.0: commands as targets, other devices and other actions are planned. A project with links is not yet a stable contract; the reader keeps what it does not understand (see below), so that such changes lose nothing.
+
+Each link has a `trigger`, a `target` and an `action`:
 
 ```json
 "links": [
