@@ -49,6 +49,9 @@ const double PHASE_TOLERANCE = 0.05;
 /// pixel from the centre of the disk.
 const int CENTRE_TOLERANCE = 10;
 
+/// Alpha of an opaque pixel.
+const int OPAQUE_ALPHA = 255;
+
 /// Largest saturation, out of 255, of a colour that counts as nearly grey.
 const int NEARLY_GREY_SATURATION = 32;
 
@@ -584,14 +587,15 @@ void TestGenerators::colorWheelGeometries()
     QSKIP("No desktop OpenGL context available");
   const QColor white(Qt::white), black(Qt::black), grey(128, 128, 128);
 
-  // Two segments: white above, black below. Transparent outside the disk.
+  // Two segments: white above, black below, up to the corners of the image.
   ColorWheelGenerator pattern;
   makeBlackAndWhite(pattern);
   set(pattern, "angular_divisions", 2);
   QImage image = drawnImage(pattern);
   CHECK_PIXEL(image, THREE_QUARTERS, QUARTER, white);
   CHECK_PIXEL(image, THREE_QUARTERS, THREE_QUARTERS, black);
-  QCOMPARE(image.pixelColor(0, 0).alpha(), 0);
+  CHECK_PIXEL(image, 0, 0, white);
+  CHECK_PIXEL(image, SIZE - 1, SIZE - 1, black);
 
   // Full smoothness: the middle of a segment is half way to the next colour.
   set(pattern, "smoothness", 1.0);
@@ -617,11 +621,11 @@ void TestGenerators::colorWheelGeometries()
   CHECK_PIXEL(image, THREE_TENTHS_RADIUS, upper, black);
   CHECK_PIXEL(image, THREE_TENTHS_RADIUS, lower, white);
 
-  // The disk stays round in a wide image.
+  // A wide image is covered to its sides.
   pattern.setSize(2 * SIZE, SIZE);
   image = drawnImage(pattern);
-  QCOMPARE(image.pixelColor(SIZE / 4, CENTRE).alpha(), 0);
-  QVERIFY(image.pixelColor(SIZE, CENTRE).alpha() > 0);
+  QCOMPARE(image.pixelColor(0, CENTRE).alpha(), OPAQUE_ALPHA);
+  QCOMPARE(image.pixelColor(SIZE, CENTRE).alpha(), OPAQUE_ALPHA);
 }
 
 void TestGenerators::colorWheelColors()

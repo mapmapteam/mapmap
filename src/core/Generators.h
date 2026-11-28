@@ -70,7 +70,8 @@ protected:
  * - The colours come from a cyclic palette, spread so that it closes around the circle
  *   (see paletteScale()), turned by the hue shift.
  * - Radial saturation and lightness change the colours with the distance to the centre.
- * - Outside the disk, inscribed in the image, the image is transparent.
+ * - The pattern covers the whole image; the radial gradients stop at the edge of the disk
+ *   inscribed in it.
  * - The pattern turns at a speed in revolutions per minute; the angle is counted here,
  *   so that a change of speed or direction never makes it jump.
  */
