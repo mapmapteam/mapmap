@@ -219,6 +219,10 @@ MainWindow::MainWindow()
   // Start osc.
   startOscReceiver();
 
+  // Listen to the MIDI devices.
+  _midiInterface = new MidiInterface(this);
+  _midiInterface->setIgnoredPorts(settings.value("midiIgnoredPorts").toStringList());
+
 #ifdef HAVE_MCP
   // Start MCP server.
   startMcpServer();
@@ -4416,6 +4420,12 @@ void MainWindow::startOscReceiver()
     connect(osc_timer, &QTimer::timeout, this, &MainWindow::pollOscInterface);
   }
   osc_timer->start(MM::OSC_POLLING_INTERVAL);
+}
+
+void MainWindow::setIgnoredMidiPorts(const QStringList& ports)
+{
+  settings.setValue("midiIgnoredPorts", ports);
+  _midiInterface->setIgnoredPorts(ports);
 }
 
 bool MainWindow::setOscPort(int port)

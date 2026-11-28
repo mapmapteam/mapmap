@@ -38,6 +38,7 @@
 #include "TestInspector.h"
 #include "TestLinks.h"
 #include "TestLinkKeys.h"
+#include "TestMidi.h"
 
 #ifdef Q_OS_MACOS
 namespace {
@@ -145,6 +146,10 @@ int main(int argc, char** argv)
   }
   {
     TestLinkKeys test;
+    status |= QTest::qExec(&test, argc, argv);
+  }
+  {
+    TestMidi test;
     status |= QTest::qExec(&test, argc, argv);
   }
   {
