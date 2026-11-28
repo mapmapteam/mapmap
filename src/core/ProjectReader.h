@@ -65,8 +65,9 @@ private:
     void parseOutputResolution(const QJsonObject& project);
     Source::ptr   parseSource(QJsonObject obj, bool legacyPaths);
     Layer::ptr parseLayer(const QJsonObject& obj);
-    /// Reads the links, once the sources and the layers are read: a link to a setting the
-    /// project does not have is skipped, with a warning naming its target.
+    /// Reads the links, once the sources and the layers are read. A link this version cannot
+    /// use (unknown trigger, action or target, or a setting the project does not have) is
+    /// kept as it was read, to be written back, with a warning naming it.
     void parseLinks(const QJsonObject& project);
 
     /// Gives a colour layer of an earlier version, read as a texture layer, the input shape

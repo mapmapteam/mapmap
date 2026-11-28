@@ -341,6 +341,7 @@ void MappingManager::clearAll()
   _outputResolution = QSize();
   _links->clear();
   _unknownProjectKeys = QJsonObject();
+  _unusableLinks = QJsonArray();
 }
 
 Element::ptr MappingManager::linkTargetElement(const LinkTarget& target) const

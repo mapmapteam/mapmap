@@ -191,29 +191,31 @@ void ProjectReader::parseLinks(const QJsonObject& project)
   if (!project.contains(ProjectLabels::LINKS))
     return;
 
-  QStringList skipped;
-  LinkTable read;
-  read.fromJson(project.value(ProjectLabels::LINKS).toArray(), &skipped);
-  QList<Link> kept;
-  for (const Link& link : read.links())
+  // A link this version cannot use does nothing, but it is not lost: a later version, or the
+  // project after a missing element comes back, may use it.
+  QJsonArray unusable;
+  const QJsonArray links = project.value(ProjectLabels::LINKS).toArray();
+  for (qsizetype i = 0; i < links.size(); ++i)
   {
-    const Setting* setting = _manager.linkTargetSetting(link.target);
-    if (!setting)
-      skipped << QStringLiteral("link %1 to %2: the project has no such setting")
-                 .arg(link.trigger.key, link.target.describe());
-    else if (!canBeLinked(setting))
-      skipped << QStringLiteral("link %1 to %2: this setting cannot be linked")
-                 .arg(link.trigger.key, link.target.describe());
-    else
-      kept << link;
+    Link link;
+    QString reason;
+    if (Link::fromJson(links.at(i).toObject(), &link, &reason))
+    {
+      const Setting* setting = _manager.linkTargetSetting(link.target);
+      if (!setting)
+        reason = QStringLiteral("the project has no setting %1").arg(link.target.describe());
+      else if (!canBeLinked(setting))
+        reason = QStringLiteral("the setting %1 cannot be linked").arg(link.target.describe());
+      else
+      {
+        _manager.links().add(link);
+        continue;
+      }
+    }
+    qWarning().noquote() << QStringLiteral("Keeping links[%1] unused: %2").arg(i).arg(reason);
+    unusable.append(links.at(i));
   }
-  for (const QString& entry : skipped)
-  {
-    _skippedEntries << entry;
-    qWarning() << "Skipping" << entry;
-  }
-  for (const Link& link : kept)
-    _manager.links().add(link);
+  _manager.setUnusableLinks(unusable);
 }
 
 Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)

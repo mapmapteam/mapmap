@@ -689,8 +689,11 @@ void TestProjectRoundTrip::keepsLinks()
   QCOMPARE(writeProject(manager), original);
 }
 
-void TestProjectRoundTrip::skipsLinksToMissingSettings()
+void TestProjectRoundTrip::keepsLinksItCannotUse()
 {
+  // Links this version cannot use: a missing layer, a setting that cannot be linked, a missing
+  // setting, a device, an action and a target of a later version, and something that is not a
+  // link at all. They do nothing, are not reported as skipped entries, and are written back.
   const QByteArray project = R"({
     "version": "1.0.0-beta.2",
     "sources": [ { "className": "Color", "id": 1, "name": "red", "color": "#ff0000" } ],
@@ -702,9 +705,15 @@ void TestProjectRoundTrip::skipsLinksToMissingSettings()
       { "trigger": { "kind": "key", "key": "M" }, "target": { "element": "layer", "id": 1, "setting": "visible" } },
       { "trigger": { "kind": "key", "key": "N" }, "target": { "element": "layer", "id": 9, "setting": "visible" } },
       { "trigger": { "kind": "key", "key": "O" }, "target": { "element": "layer", "id": 1, "setting": "name" } },
-      { "trigger": { "kind": "key", "key": "P" }, "target": { "element": "layer", "id": 1, "setting": "nothing" } }
+      { "trigger": { "kind": "key", "key": "P" }, "target": { "element": "layer", "id": 1, "setting": "nothing" } },
+      { "trigger": { "kind": "midi", "message": "control_change", "channel": 1, "number": 21 },
+        "target": { "element": "layer", "id": 1, "setting": "opacity" }, "action": "position" },
+      { "trigger": { "kind": "key", "key": "Q" }, "target": { "element": "layer", "id": 1, "setting": "solo" }, "action": "flash" },
+      { "trigger": { "kind": "key", "key": "Space" }, "target": { "element": "command", "path": "/mapmap/play" } },
+      "not a link"
     ]
   })";
+  const QJsonArray readLinks = parse(project)["links"].toArray();
 
   MappingManager manager;
   QBuffer buffer;
@@ -714,12 +723,24 @@ void TestProjectRoundTrip::skipsLinksToMissingSettings()
   QVERIFY2(reader.readFile(&buffer), qPrintable(reader.errorString()));
   QCOMPARE(manager.links().count(), 1);
   QCOMPARE(manager.links().links().first().trigger.key, QString("M"));
-  // The warnings name the target of each link left out.
-  const QString skipped = reader.skippedEntries().join("\n");
-  QCOMPARE(reader.skippedEntries().size(), 3);
-  QVERIFY2(skipped.contains("layer 9, visible"), qPrintable(skipped));
-  QVERIFY2(skipped.contains("layer 1, name"), qPrintable(skipped));
-  QVERIFY2(skipped.contains("layer 1, nothing"), qPrintable(skipped));
+  QCOMPARE(manager.unusableLinks().size(), 7);
+  QVERIFY2(reader.skippedEntries().isEmpty(), qPrintable(reader.skippedEntries().join(", ")));
+
+  // Every link is written back: the one in use in its full form, with its action, and each
+  // of the others as it was read.
+  const QByteArray firstWrite = writeProject(manager);
+  const QJsonArray written = parse(firstWrite)["links"].toArray();
+  QCOMPARE(written.size(), readLinks.size());
+  QCOMPARE(written.first().toObject()["trigger"].toObject()["key"].toString(), QString("M"));
+  QCOMPARE(written.first().toObject()["action"].toString(), QString("toggle"));
+  for (qsizetype i = 1; i < readLinks.size(); ++i)
+    QVERIFY2(written.contains(readLinks.at(i)), qPrintable(jsonText(readLinks.at(i))));
+
+  // And again after a second reading.
+  manager.clearAll();
+  QVERIFY(manager.unusableLinks().isEmpty());
+  QVERIFY(readProject(manager, firstWrite));
+  QCOMPARE(writeProject(manager), firstWrite);
 }
 
 void TestProjectRoundTrip::leavesOutLinksOfDeletedLayers()

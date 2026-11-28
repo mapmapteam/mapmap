@@ -48,7 +48,7 @@ A project may have a `links` array: what its triggers, such as the keys of the c
 - `target.element` is `source` or `layer`, `target.id` the id of the element, `target.setting` the path of the setting, as in OSC.
 - `action` is `toggle`, `on` or `off`. A link without an action toggles.
 
-The reader skips, with a warning naming its target, a link to an element or a setting the project does not have, and a link to a setting that cannot be linked (one without a position between 0 and 1, such as a point or a text). The writer leaves out a link whose element was deleted.
+A link this version cannot use does nothing, but it is kept as it was read and written back after the links in use, with a warning naming it: a trigger, an action or a target it does not know (a later version may add MIDI triggers, new actions or commands as targets), an element or a setting the project does not have, or a setting that cannot be linked (one without a position between 0 and 1, such as a point or a text). Opening and saving a project with an older version then keeps its links. The writer leaves out a link whose element was deleted during the session.
 
 ### Convert a beta.1 project with Python
 
