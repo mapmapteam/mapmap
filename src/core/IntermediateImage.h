@@ -57,7 +57,8 @@ public:
    * and gives back the framebuffer, the viewport and the tests of the caller. The
    * new image is the one bind() binds from then on.
    *
-   * @param size the size of the image, in pixels
+   * @param size the size of the image, in pixels; reduced to the largest texture the
+   *        graphics card accepts, with a warning the first time
    * @param draw draws the image
    * @return false, with a warning, when no context is current or the target cannot be drawn into
    */
@@ -93,6 +94,9 @@ private:
   /// Marks the end of the last drawing; null without fences. The fence left when the
   /// image is destroyed is not deleted: no context is current then.
   GLsync _fence;
+
+  /// Whether the warning about a size too large for the graphics card was given.
+  bool _warnedAboutSize;
 };
 
 } // namespace mmp

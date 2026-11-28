@@ -116,7 +116,8 @@ IntermediateImage::IntermediateImage()
   : _textures { 0, 0 },
     _front(0),
     _drawn(false),
-    _fence(nullptr)
+    _fence(nullptr),
+    _warnedAboutSize(false)
 {
 }
 
@@ -129,15 +130,31 @@ QVector<GLuint> IntermediateImage::textureIds() const
   return ids;
 }
 
-bool IntermediateImage::render(const QSize& size, const std::function<void()>& draw)
+bool IntermediateImage::render(const QSize& requestedSize, const std::function<void()>& draw)
 {
   QOpenGLContext* context = QOpenGLContext::currentContext();
-  if (!context || size.isEmpty())
+  if (!context || requestedSize.isEmpty())
   {
     qWarning() << "An intermediate image cannot be drawn without a context and a size.";
     return false;
   }
   QOpenGLFunctions* gl = context->functions();
+
+  // A graphics card that does not accept a texture this large gets the largest it accepts:
+  // the image is less sharp, but shapes read it the same way.
+  GLint maxSide = 0;
+  gl->glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSide);
+  QSize size = requestedSize;
+  if (maxSide > 0 && (size.width() > maxSide || size.height() > maxSide))
+  {
+    size = size.boundedTo(QSize(maxSide, maxSide));
+    if (!_warnedAboutSize)
+    {
+      qWarning() << "This graphics card draws images of" << maxSide << "pixels at most:"
+                 << requestedSize << "is drawn as" << size;
+      _warnedAboutSize = true;
+    }
+  }
 
   // Drawn into the texture the views are not reading.
   const int target = _drawn ? (_front + 1) % N_TEXTURES : _front;
