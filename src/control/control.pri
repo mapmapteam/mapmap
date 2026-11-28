@@ -38,3 +38,21 @@ HEADERS += \
     $$PWD/qosc/oscreceiver.h \
     $$PWD/qosc/oscsender.h
 
+# MIDI support: RtMidi (MIT-style license), copied in third_party/rtmidi/.
+# It talks to CoreMIDI on macOS, ALSA on Linux and the Windows Multimedia API.
+RTMIDI_DIR = $$PWD/../../third_party/rtmidi
+INCLUDEPATH += $$RTMIDI_DIR
+HEADERS += $$RTMIDI_DIR/RtMidi.h
+SOURCES += $$RTMIDI_DIR/RtMidi.cpp
+macx {
+  # __MACOSX_CORE__ is defined for every file by src.pri.
+  LIBS += -framework CoreMIDI -framework CoreAudio -framework CoreFoundation
+}
+unix:!macx {
+  DEFINES += __LINUX_ALSA__
+  LIBS += -lasound -lpthread
+}
+win32 {
+  DEFINES += __WINDOWS_MM__
+  LIBS += -lwinmm
+}
