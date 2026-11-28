@@ -1,11 +1,13 @@
 include(../src.pri)
 
 HEADERS += $$PWD/ConcurrentQueue.h \
+    $$PWD/MidiInterface.h \
     $$PWD/OscInterface.h \
     $$PWD/OscAction.h \
     $$PWD/RemoteSettingWrite.h
 
-SOURCES += $$PWD/OscInterface.cpp \
+SOURCES += $$PWD/MidiInterface.cpp \
+    $$PWD/OscInterface.cpp \
     $$PWD/OscAction.cpp \
     $$PWD/RemoteSettingWrite.cpp
 

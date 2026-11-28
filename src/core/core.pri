@@ -13,6 +13,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/Link.h \
     $$PWD/MappingManager.h \
     $$PWD/Maths.h \
+    $$PWD/MidiMessage.h \
     $$PWD/MetaObjectRegistry.h \
     $$PWD/MM.h \
     $$PWD/Palette.h \
@@ -43,6 +44,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/Link.cpp \
     $$PWD/MappingManager.cpp \
     $$PWD/MetaObjectRegistry.cpp \
+    $$PWD/MidiMessage.cpp \
     $$PWD/MetaObjectRegistryBuiltins.cpp \
     $$PWD/MM.cpp \
     $$PWD/Palette.cpp \

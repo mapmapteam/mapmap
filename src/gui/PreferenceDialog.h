@@ -61,6 +61,13 @@ private slots:
   void _updateCurrentProjectResolution();
   void refreshCurrentIP();
 
+  // Shows the MIDI ports seen, with a box to listen to each.
+  void _showMidiPorts();
+  // Shows the last MIDI message received, soon.
+  void _midiMessageReceived();
+  // Shows the last MIDI message received, at most ten times per second.
+  void _showLastMidiMessage();
+
 private:
   // Reset port number
   void updatePortNumber();
@@ -69,6 +76,7 @@ private:
   void createMappingPage();
   void createOutputPage();
   void createControlsPage();
+  void createMidiTab();
   void createAdvancedPage();
 
   // Create List
@@ -118,6 +126,14 @@ private:
   QCheckBox *_oscSameMediaSourceBox;
   QCheckBox *_oscAcceptNetworkBox;
   QCheckBox *_oscAllowQuitBox;
+  // MIDI
+  QWidget *_midiWidget;
+  QListWidget *_midiPortList;
+  QLabel *_midiLastMessageLabel;
+  // Delays the showing of the last message, so that a knob turned fast does not slow MapMap.
+  QTimer *_midiMessageTimer;
+  // The ports ignored, as ticked in the list; applied with OK.
+  QStringList _midiIgnoredPorts;
 #ifdef HAVE_MCP
   // MCP
   QWidget *_mcpWidget;
@@ -146,6 +162,8 @@ private:
   static const int PREFERENCES_WINDOW_WIDTH = 720;
   static const int PREFERENCES_WINDOW_HEIGHT = 540;
   static const int LIST_ITEM_HEIGHT = 36;
+  // Delay between two showings of the last MIDI message, in milliseconds.
+  static const int MIDI_MESSAGE_REFRESH_MS = 100;
   // Item data of the "Custom..." frame rate entry.
   static constexpr qreal CUSTOM_FRAME_RATE = -1;
   // Two frame rates closer than this are the same list entry.

@@ -22,6 +22,7 @@
 #include "PreferenceDialog.h"
 
 #include <QPushButton>
+#include <QTimer>
 
 namespace mmp {
 
@@ -137,6 +138,15 @@ bool PreferenceDialog::loadSettings()
   _oscAcceptNetworkBox->setChecked(settings.value("oscAcceptNetwork", false).toBool());
   // Allow the OSC quit command (off by default)
   _oscAllowQuitBox->setChecked(settings.value("oscAllowQuit", false).toBool());
+  // MIDI ports ignored, and what the devices send now.
+  if (MidiInterface* midi = MainWindow::window()->midiInterface())
+  {
+    _midiIgnoredPorts = midi->ignoredPorts();
+    connect(midi, &MidiInterface::portsChanged, this, &PreferenceDialog::_showMidiPorts, Qt::UniqueConnection);
+    connect(midi, &MidiInterface::messageReceived, this, &PreferenceDialog::_midiMessageReceived, Qt::UniqueConnection);
+  }
+  _showMidiPorts();
+  _showLastMidiMessage();
 #ifdef HAVE_MCP
   // MCP port
   _mcpPortNumber->setValue(settings.value("mcpListeningPort", MM::DEFAULT_MCP_PORT).toInt());
@@ -195,6 +205,9 @@ void PreferenceDialog::applySettings()
   settings.setValue("language", _languageBox->currentData());
   // Allow OSC message with same media source
   settings.setValue("oscSameMediaSource", _oscSameMediaSourceBox->isChecked());
+
+  if (mainWindow->midiInterface())
+    mainWindow->setIgnoredMidiPorts(_midiIgnoredPorts);
 #ifdef HAVE_MCP
   // MCP port
   settings.setValue("mcpListeningPort", _mcpPortNumber->value());
@@ -485,6 +498,8 @@ void PreferenceDialog::createControlsPage()
 
   _controlsPage->addTab(_oscWidget, tr("OSC Setup"));
 
+  createMidiTab();
+
 #ifdef HAVE_MCP
   // MCP Tab
   _mcpWidget = new QWidget;
@@ -508,6 +523,94 @@ void PreferenceDialog::createControlsPage()
 #endif
 
   refreshCurrentIP();
+}
+
+void PreferenceDialog::createMidiTab()
+{
+  _midiWidget = new QWidget;
+
+  QLabel* intro = new QLabel(tr("MapMap listens to every MIDI device connected to this computer. "
+                                "Untick a device to ignore it."));
+  intro->setWordWrap(true);
+
+  _midiPortList = new QListWidget;
+  connect(_midiPortList, &QListWidget::itemChanged, this, [this](QListWidgetItem* item) {
+    const QString port = item->data(Qt::UserRole).toString();
+    _midiIgnoredPorts.removeAll(port);
+    if (item->checkState() != Qt::Checked)
+      _midiIgnoredPorts.append(port);
+  });
+
+  _midiLastMessageLabel = new QLabel;
+  _midiLastMessageLabel->setWordWrap(true);
+  _midiLastMessageLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+
+  _midiMessageTimer = new QTimer(this);
+  _midiMessageTimer->setSingleShot(true);
+  _midiMessageTimer->setInterval(MIDI_MESSAGE_REFRESH_MS);
+  connect(_midiMessageTimer, &QTimer::timeout, this, &PreferenceDialog::_showLastMidiMessage);
+
+  QVBoxLayout* midiLayout = new QVBoxLayout;
+  midiLayout->addWidget(intro);
+  midiLayout->addWidget(new QLabel(tr("Devices:")));
+  midiLayout->addWidget(_midiPortList, 1);
+  midiLayout->addWidget(_midiLastMessageLabel);
+  _midiWidget->setLayout(midiLayout);
+
+  _controlsPage->addTab(_midiWidget, tr("MIDI"));
+}
+
+void PreferenceDialog::_showMidiPorts()
+{
+  MidiInterface* midi = MainWindow::window() ? MainWindow::window()->midiInterface() : nullptr;
+  const QSignalBlocker blocker(_midiPortList);
+  _midiPortList->clear();
+  if (!midi || !midi->isAvailable())
+  {
+    QListWidgetItem* item = new QListWidgetItem(tr("MIDI is not available on this computer."), _midiPortList);
+    item->setFlags(Qt::NoItemFlags);
+    return;
+  }
+
+  // The ports connected, then those ignored that are not connected now.
+  QStringList ports = midi->ports();
+  for (const QString& port : _midiIgnoredPorts)
+  {
+    if (!ports.contains(port))
+      ports.append(port);
+  }
+  if (ports.isEmpty())
+  {
+    QListWidgetItem* item = new QListWidgetItem(tr("No MIDI device found. Connect one: it appears here."), _midiPortList);
+    item->setFlags(Qt::NoItemFlags);
+    return;
+  }
+  for (const QString& port : ports)
+  {
+    const bool connected = midi->ports().contains(port);
+    QListWidgetItem* item = new QListWidgetItem(connected ? port : tr("%1 (not connected)").arg(port), _midiPortList);
+    item->setData(Qt::UserRole, port);
+    item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
+    item->setCheckState(_midiIgnoredPorts.contains(port) ? Qt::Unchecked : Qt::Checked);
+  }
+}
+
+void PreferenceDialog::_midiMessageReceived()
+{
+  if (!_midiMessageTimer->isActive())
+    _midiMessageTimer->start();
+}
+
+void PreferenceDialog::_showLastMidiMessage()
+{
+  MidiInterface* midi = MainWindow::window() ? MainWindow::window()->midiInterface() : nullptr;
+  if (!midi || !midi->isAvailable())
+    _midiLastMessageLabel->clear();
+  else if (!midi->hasLastMessage())
+    _midiLastMessageLabel->setText(tr("Last message received: none yet. Turn a knob or press a pad to see it here."));
+  else
+    _midiLastMessageLabel->setText(tr("Last message received: %1, from %2")
+                                   .arg(midi->lastMessage().text(), midi->lastPort()));
 }
 
 void PreferenceDialog::createAdvancedPage()

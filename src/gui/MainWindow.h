@@ -36,6 +36,7 @@
 
 #include "MapperGLCanvas.h"
 #include "MapperGLCanvasToolbar.h"
+#include "MidiInterface.h"
 #include "OscInterface.h"
 #ifdef HAVE_MCP
 #include "McpServer.h"
@@ -435,6 +436,12 @@ public:
   /// What learning shows and which setting is chosen (owned by the window).
   LearnMode* learnMode() const { return _learnMode; }
 
+  /// Receives the MIDI devices (owned by the window).
+  MidiInterface* midiInterface() const { return _midiInterface; }
+
+  /// Ignores the MIDI ports named, and listens to the others; remembered in the settings.
+  void setIgnoredMidiPorts(const QStringList& ports);
+
 private:
   // Follows R and S for the handles of the shapes (owned by the window).
   HandleModeKeys* _handleModeKeys = nullptr;
@@ -704,6 +711,9 @@ private:
   // sender cannot close the application mid-show.
   bool oscAllowQuit;
   QTimer *osc_timer = nullptr;
+
+  // MIDI: every input port, except those ignored in the preferences.
+  MidiInterface* _midiInterface = nullptr;
 
 #ifdef HAVE_MCP
   // MCP server.

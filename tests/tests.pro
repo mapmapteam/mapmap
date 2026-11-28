@@ -28,6 +28,7 @@ INCLUDEPATH += $$CORE $$SHAPE $$CONTROL $$GUI $$GUI/inspector
 HEADERS += \
     $$CORE/MM.h \
     $$CORE/Maths.h \
+    $$CORE/MidiMessage.h \
     $$CORE/Util.h \
     $$CORE/ShapeGeometry.h \
     $$CORE/ShapeRenderer.h \
@@ -89,10 +90,12 @@ HEADERS += \
     TestSettingFormat.h \
     TestInspector.h \
     TestLinks.h \
-    TestLinkKeys.h
+    TestLinkKeys.h \
+    TestMidi.h
 
 SOURCES += \
     $$CORE/MM.cpp \
+    $$CORE/MidiMessage.cpp \
     $$CORE/Util.cpp \
     $$CORE/ShapeGeometry.cpp \
     $$CORE/ShapeRenderer.cpp \
@@ -153,7 +156,8 @@ SOURCES += \
     TestSettingFormat.cpp \
     TestInspector.cpp \
     TestLinks.cpp \
-    TestLinkKeys.cpp
+    TestLinkKeys.cpp \
+    TestMidi.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h \
@@ -163,3 +167,21 @@ SOURCES += $$GUI/inspector/SettingFormat.cpp $$GUI/inspector/SettingControl.cpp 
 
 # Projects read by TestProjectRoundTrip.
 DEFINES += MAPMAP_TEST_FIXTURES_DIR=\\\"$$PWD/fixtures\\\"
+
+# The reception of MIDI, with RtMidi (see src/control/control.pri).
+RTMIDI_DIR = $$PWD/../third_party/rtmidi
+INCLUDEPATH += $$RTMIDI_DIR
+HEADERS += $$CONTROL/MidiInterface.h $$RTMIDI_DIR/RtMidi.h
+SOURCES += $$CONTROL/MidiInterface.cpp $$RTMIDI_DIR/RtMidi.cpp
+macx {
+  DEFINES += __MACOSX_CORE__
+  LIBS += -framework CoreMIDI -framework CoreAudio -framework CoreFoundation
+}
+unix:!macx {
+  DEFINES += __LINUX_ALSA__
+  LIBS += -lasound -lpthread
+}
+win32 {
+  DEFINES += __WINDOWS_MM__
+  LIBS += -lwinmm
+}
