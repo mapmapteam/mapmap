@@ -32,6 +32,9 @@ const int TOLERANCE = 2;
 /// Largest difference allowed on a coordinate.
 const float EPSILON = 1e-5f;
 
+/// Alpha of an opaque pixel.
+const int OPAQUE_ALPHA = 255;
+
 /// The colors of the 2 × 2 texture, and where their middle lands in the drawn image.
 struct Texel
 {
@@ -81,7 +84,7 @@ GLuint makeTexture()
   return id;
 }
 
-/// Draws @a vertices over opaque black, blended as MapMap blends, and returns the image
+/// Draws @a vertices over opaque black, blended as the renderer blends, and returns the image
 /// with the values of the framebuffer (premultiplied), or a null image if nothing was drawn.
 QImage draw(const QVector<TexturedVertex>& vertices, float opacity)
 {
@@ -90,8 +93,6 @@ QImage draw(const QVector<TexturedVertex>& vertices, float opacity)
   glViewport(0, 0, SIZE, SIZE);
   glClearColor(0, 0, 0, 1);
   glClear(GL_COLOR_BUFFER_BIT);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
   GLuint texture = makeTexture();
   const QMatrix4x4 matrix = ShapeRenderer::viewMatrix(QTransform(), QSize(SIZE, SIZE));
@@ -184,6 +185,21 @@ void TestShapeRenderer::opacityScalesAlpha()
     QSKIP("No desktop OpenGL context available");
   const float opacity = 0.5f;
   checkTexels(draw(ShapeGeometry::rectangle(QRectF(0, 0, SIZE, SIZE)), opacity), opacity);
+}
+
+void TestShapeRenderer::opaqueViewStaysOpaque()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // A half transparent image over an opaque view: the view stays opaque, so that no
+  // compositor shows the desktop through the window.
+  const float opacity = 0.5f;
+  const QImage image = draw(ShapeGeometry::rectangle(QRectF(0, 0, SIZE, SIZE)), opacity);
+  QVERIFY2(!image.isNull(), "The shaders do not build");
+  for (const Texel& texel : TEXELS)
+    QCOMPARE(qAlpha(image.pixel(texel.x, texel.y)), OPAQUE_ALPHA);
 }
 
 void TestShapeRenderer::textureCoordinateIsDividedByQ()
