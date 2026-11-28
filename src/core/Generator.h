@@ -50,7 +50,7 @@ public:
   static const int DEFAULT_SIZE = 1024;
 
   /// Largest side of the image, in pixels: about 180 MB of graphics memory with its second
-  /// image and its mipmaps.
+  /// image and its mipmaps. A graphics card that accepts less draws a smaller image.
   static const int MAX_SIZE = 4096;
 
   /// Id of the resolution that matches no preset.
