@@ -178,7 +178,18 @@ void AboutDialog::createLicenseTab()
   QFile licenseFile(":/license");
   if (!licenseFile.open(QIODevice::ReadOnly | QIODevice::Text))
     qWarning() << "AboutDialog: could not open" << licenseFile.fileName();
-  licenseTextBrowser->setText(QString::fromUtf8(licenseFile.readAll()));
+  QString licenseText = QString::fromUtf8(licenseFile.readAll());
+
+  // The libraries copied in MapMap, under their own licenses.
+  QFile rtMidiLicenseFile(":/rtmidi-license");
+  if (!rtMidiLicenseFile.open(QIODevice::ReadOnly | QIODevice::Text))
+    qWarning() << "AboutDialog: could not open" << rtMidiLicenseFile.fileName();
+  licenseText.append(QStringLiteral("\n\n"));
+  licenseText.append(tr("MapMap includes RtMidi, which receives the MIDI devices, under this license:"));
+  licenseText.append(QStringLiteral("\n"));
+  licenseText.append(QString::fromUtf8(rtMidiLicenseFile.readAll()));
+
+  licenseTextBrowser->setPlainText(licenseText);
 
   _tabWidget->addTab(licenseTextBrowser, tr("License"));
 }

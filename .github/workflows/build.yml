@@ -71,6 +71,7 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y \
           build-essential \
+          libasound2-dev \
           libqt6opengl6-dev \
           libqt6openglwidgets6 \
           pkg-config \

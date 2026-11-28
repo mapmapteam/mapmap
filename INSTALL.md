@@ -23,8 +23,12 @@ sudo apt-get install -y \
       qt6-multimedia-dev \
       qt6-base-dev \
       libqt6opengl6-dev \
-      libqt6openglwidgets6
+      libqt6openglwidgets6 \
+      libasound2-dev
 ```
+
+`libasound2-dev` lets MapMap receive MIDI devices, through ALSA. The MIDI
+library itself, RtMidi, is in `third_party/rtmidi/` and is built with MapMap.
 
 Install these optional packages to enable the MCP server (control by an AI
 assistant). The Qt HttpServer module needs Qt WebSockets, which Ubuntu does not
@@ -55,7 +59,7 @@ sudo apt-get install -y \
 Install basic development tools for Qt 6 projects:
 
 ```
-sudo pacman -S qt6-tools qt6-multimedia qt6-base
+sudo pacman -S qt6-tools qt6-multimedia qt6-base alsa-lib
 ```
 
 Build on macOS

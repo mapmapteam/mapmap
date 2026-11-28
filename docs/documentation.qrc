@@ -2,6 +2,7 @@
     <qresource prefix="/">
         <file alias="license">informations/LICENSE</file>
         <file alias="license-short">informations/LICENSE_SHORT.txt</file>
+        <file alias="rtmidi-license">../third_party/rtmidi/LICENSE.txt</file>
         <file alias="projection-mapping">informations/MAPPING</file>
         <file alias="contributors_md">informations/CONTRIBUTORS.md</file>
         <file alias="osc-documentation_md">informations/osc.md</file>
