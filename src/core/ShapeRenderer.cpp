@@ -181,8 +181,12 @@ bool ShapeRenderer::drawTriangles(const QVector<TexturedVertex>& vertices, const
     return true;
 
   QOpenGLFunctions* gl = QOpenGLContext::currentContext()->functions();
+  // The colours are mixed by the alpha of the image; the alpha of the view only grows, so
+  // that an opaque view stays opaque. With glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA),
+  // a half transparent image would leave the view at 75 % alpha, and a compositor that
+  // honours it, as under Wayland, would show the desktop through the window.
   gl->glEnable(GL_BLEND);
-  gl->glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  gl->glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
   QOpenGLShaderProgram* program = yuv ? resources->yuv : resources->rgba;
   program->bind();

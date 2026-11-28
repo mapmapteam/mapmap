@@ -24,6 +24,7 @@ private slots:
   void drawingNeedsAContext();
   void drawsRgbaTexture();
   void opacityScalesAlpha();
+  void opaqueViewStaysOpaque();
   void textureCoordinateIsDividedByQ();
 };
 

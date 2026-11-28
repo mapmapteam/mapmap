@@ -57,6 +57,7 @@ Fix:
 - Fix a crash on macOS when importing a media file or adding a color.
 - Fix a video racing through its frames at a speed of zero or below: it now stops. A negative speed is kept in the project, for when videos can play backwards again.
 - Fix a vertex staying selected in one editor after selecting a vertex in the other.
+- Fix the desktop showing through the editors under Wayland, where a translucent image is drawn, when a dialog opens.
 
 ## 1.0.0-beta.1 - 2026-11-23
 
