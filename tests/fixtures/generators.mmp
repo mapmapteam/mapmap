@@ -231,8 +231,7 @@
             "opacity": 1,
             "x": 0,
             "y": 0,
-            "width": 1024,
-            "height": 512,
+            "resolution": 512,
             "count": 6,
             "back_color": "#202020",
             "front_color": "#ffffff"
@@ -245,8 +244,7 @@
             "opacity": 1,
             "x": 0,
             "y": 0,
-            "width": 1920,
-            "height": 1080,
+            "resolution": 1500,
             "columns": 16,
             "rows": 9,
             "thickness": 2.5,
@@ -261,8 +259,7 @@
             "opacity": 0.75,
             "x": 0,
             "y": 0,
-            "width": 1024,
-            "height": 1024,
+            "resolution": 1024,
             "angular_divisions": 6,
             "radial_divisions": -2.5,
             "grid_blend": 0.25,
@@ -284,8 +281,7 @@
             "opacity": 1,
             "x": 0,
             "y": 0,
-            "width": 1024,
-            "height": 1024,
+            "resolution": 1024,
             "color": "#3366cc"
         }
     ]

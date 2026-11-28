@@ -78,12 +78,11 @@
         {
             "className": "ColorGenerator",
             "color": "#55aa7f",
-            "height": 256,
             "id": 3,
             "locked": false,
             "name": "green",
             "opacity": 1,
-            "width": 256,
+            "resolution": 256,
             "x": 0,
             "y": 0
         }

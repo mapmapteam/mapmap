@@ -49,9 +49,6 @@ const double PHASE_TOLERANCE = 0.05;
 /// pixel from the centre of the disk.
 const int CENTRE_TOLERANCE = 10;
 
-/// Alpha of an opaque pixel.
-const int OPAQUE_ALPHA = 255;
-
 /// Largest saturation, out of 255, of a colour that counts as nearly grey.
 const int NEARLY_GREY_SATURATION = 32;
 
@@ -84,7 +81,7 @@ void collectLeafPaths(SettingNode* node, QStringList* paths)
 /// A colour wheel of size SIZE with the black and white palette.
 void makeBlackAndWhite(ColorWheelGenerator& pattern)
 {
-  pattern.setSize(SIZE, SIZE);
+  pattern.setResolution(SIZE);
   QVERIFY(pattern.settings()->find("palette")->setValue("black_and_white"));
 }
 
@@ -174,7 +171,7 @@ QString colorText(const QColor& c)
 
 void TestGenerators::generatorsDeclareTheirSettings()
 {
-  const QStringList generator = { "id", "name", "locked", "opacity", "x", "y", "width", "height" };
+  const QStringList generator = { "id", "name", "locked", "opacity", "x", "y", "resolution_preset", "resolution" };
 
   CheckerGenerator checker;
   const QStringList checkerPaths = generator + QStringList { "count", "back_color", "front_color" };
@@ -220,33 +217,78 @@ void TestGenerators::sizeStaysWithinBounds()
   // A plain colour has a smaller image, by default and in its settings.
   ColorGenerator color;
   QCOMPARE(color.getWidth(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
-  QCOMPARE(color.settings()->find("height")->value().toInt(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
-  QCOMPARE(color.settings()->find("width")->info().defaultValue().toInt(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
+  QCOMPARE(color.settings()->find("resolution")->value().toInt(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
+  QCOMPARE(color.settings()->find("resolution")->info().defaultValue().toInt(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
 
-  checker.setSize(0, Generator::MAX_SIZE + 1);
-  QCOMPARE(checker.getWidth(), 1);
+  checker.setResolution(0);
+  QCOMPARE(checker.resolution(), 1);
+  checker.setResolution(Generator::MAX_SIZE + 1);
+  QCOMPARE(checker.getWidth(), int(Generator::MAX_SIZE));
   QCOMPARE(checker.getHeight(), int(Generator::MAX_SIZE));
 
-  // Through the settings, as the inspector, OSC and project files write them.
-  QVERIFY(checker.settings()->find("width")->setValue(640));
-  QCOMPARE(checker.getWidth(), 640);
-  QCOMPARE(checker.getRect(), QRectF(0, 0, 640, Generator::MAX_SIZE));
+  // Through the settings, as the inspector, OSC and project files write them. The image
+  // stays square.
+  QVERIFY(checker.settings()->find("resolution")->setValue(640));
+  QCOMPARE(checker.getRect(), QRectF(0, 0, 640, 640));
+}
+
+void TestGenerators::resolutionPresets()
+{
+  GridGenerator grid;
+  Setting* preset = grid.settings()->find("resolution_preset");
+  QCOMPARE(preset->value().toString(), QString::number(Generator::DEFAULT_SIZE));
+
+  // A preset sets the side; a side typed by hand shows Custom.
+  QVERIFY(preset->setValue("512"));
+  QCOMPARE(grid.resolution(), 512);
+  set(grid, "resolution", 700);
+  QCOMPARE(preset->value().toString(), Generator::CUSTOM_RESOLUTION);
+  set(grid, "resolution", 2048);
+  QCOMPARE(preset->value().toString(), QString("2048"));
+
+  // Custom brings back the last side typed; without one, it keeps the side, to change.
+  QVERIFY(preset->setValue(Generator::CUSTOM_RESOLUTION));
+  QCOMPARE(grid.resolution(), 700);
+  CheckerGenerator fresh;
+  QVERIFY(fresh.settings()->find("resolution_preset")->setValue(Generator::CUSTOM_RESOLUTION));
+  QCOMPARE(fresh.resolution(), int(Generator::DEFAULT_SIZE));
+  QCOMPARE(fresh.settings()->find("resolution_preset")->value().toString(), Generator::CUSTOM_RESOLUTION);
+
+  // The preset is not saved, only the side.
+  QJsonObject obj;
+  grid.write(obj);
+  QCOMPARE(obj.value("resolution").toInt(), 700);
+  QVERIFY(!obj.contains("resolution_preset"));
+}
+
+void TestGenerators::widthOfEarlierProjectsIsTheResolution()
+{
+  // Projects written before the image was square give a width and a height: the width is
+  // the side, and the height is not written back.
+  CheckerGenerator checker;
+  checker.read(QJsonObject { { "className", "CheckerGenerator" }, { "width", 800 }, { "height", 600 } });
+  QCOMPARE(checker.resolution(), 800);
+  QJsonObject written;
+  checker.write(written);
+  QCOMPARE(written.value("resolution").toInt(), 800);
+  QVERIFY(!written.contains("width"));
+  QVERIFY(!written.contains("height"));
 }
 
 void TestGenerators::sizeChangeIsSignalled()
 {
   GridGenerator grid;
   QSignalSpy spy(&grid, &Generator::sizeChanged);
-  grid.setSize(800, 600);
+  grid.setResolution(800);
   QCOMPARE(spy.count(), 1);
   const QList<QVariant> arguments = spy.takeFirst();
   QCOMPARE(arguments.at(1).toInt(), int(Generator::DEFAULT_SIZE));
   QCOMPARE(arguments.at(2).toInt(), int(Generator::DEFAULT_SIZE));
   QCOMPARE(arguments.at(3).toInt(), 800);
-  QCOMPARE(arguments.at(4).toInt(), 600);
+  QCOMPARE(arguments.at(4).toInt(), 800);
 
   // The same size again changes nothing.
-  grid.setSize(800, 600);
+  grid.setResolution(800);
   QCOMPARE(spy.count(), 0);
 }
 
@@ -258,7 +300,7 @@ void TestGenerators::colorFillsTheImage()
 
   const QColor color(10, 200, 30, 128);
   ColorGenerator generator(color);
-  generator.setSize(SIZE, SIZE);
+  generator.setResolution(SIZE);
   const QImage image = drawnImage(generator);
   QCOMPARE(generator.renderCount(), 1);
   CHECK_PIXEL(image, 0, 0, color);
@@ -273,7 +315,7 @@ void TestGenerators::checkerStartsWithFrontColorAtTopLeft()
     QSKIP("No desktop OpenGL context available");
 
   CheckerGenerator checker;
-  checker.setSize(SIZE, SIZE);
+  checker.setResolution(SIZE);
   const QImage image = drawnImage(checker);
   const int square = SIZE / CheckerGenerator::DEFAULT_COUNT;
   const QColor front(Qt::white), back(Qt::black);
@@ -298,7 +340,7 @@ void TestGenerators::gridLinesArePixelExact()
     QSKIP("No desktop OpenGL context available");
 
   GridGenerator grid;
-  grid.setSize(SIZE, SIZE);
+  grid.setResolution(SIZE);
   const QImage image = drawnImage(grid);
   const int cell = SIZE / GridGenerator::DEFAULT_COUNT;
   const QColor line(Qt::white), back(Qt::black);
@@ -334,7 +376,7 @@ void TestGenerators::stillGeneratorDrawsOnlyWhenChanged()
     QSKIP("No desktop OpenGL context available");
 
   CheckerGenerator checker;
-  checker.setSize(SIZE, SIZE);
+  checker.setResolution(SIZE);
   checker.play();
   checker.update();
   QCOMPARE(checker.renderCount(), 1);
@@ -364,7 +406,7 @@ void TestGenerators::animatedGeneratorDrawsOncePerFrameAcrossContexts()
     QSKIP("No second shared OpenGL context available");
 
   ColorWheelGenerator wheel;
-  wheel.setSize(SIZE, SIZE);
+  wheel.setResolution(SIZE);
   wheel.play();
   QVERIFY(wheel.needsRedraw());
 
@@ -407,7 +449,7 @@ void TestGenerators::colorWheelTurnsWithTime()
     QSKIP("No desktop OpenGL context available");
 
   ColorWheelGenerator wheel;
-  wheel.setSize(SIZE, SIZE);
+  wheel.setResolution(SIZE);
   set(wheel, "speed", ONE_TURN_PER_SECOND_RPM);
   const QImage before = drawnImage(wheel);
 
@@ -620,12 +662,6 @@ void TestGenerators::colorWheelGeometries()
   CHECK_PIXEL(image, CENTRE + 1, lower, black);
   CHECK_PIXEL(image, THREE_TENTHS_RADIUS, upper, black);
   CHECK_PIXEL(image, THREE_TENTHS_RADIUS, lower, white);
-
-  // A wide image is covered to its sides.
-  pattern.setSize(2 * SIZE, SIZE);
-  image = drawnImage(pattern);
-  QCOMPARE(image.pixelColor(0, CENTRE).alpha(), OPAQUE_ALPHA);
-  QCOMPARE(image.pixelColor(SIZE, CENTRE).alpha(), OPAQUE_ALPHA);
 }
 
 void TestGenerators::colorWheelColors()
@@ -636,7 +672,7 @@ void TestGenerators::colorWheelColors()
 
   // A monochromatic pattern turned to green; greys keep their colour.
   ColorWheelGenerator pattern;
-  pattern.setSize(SIZE, SIZE);
+  pattern.setResolution(SIZE);
   set(pattern, "angular_divisions", 0);
   set(pattern, "palette", "monochromatic");
   set(pattern, "hue_shift", 120.0);
@@ -756,7 +792,7 @@ void TestGenerators::drawingIsTimedWhenEnabled()
   FrameStats::setEnabled(true);
   CheckerGenerator checker;
   checker.setName("timed checker");
-  checker.setSize(SIZE, SIZE);
+  checker.setResolution(SIZE);
   checker.update();
   const FrameStats::Summary summary = checker.frameStats()->summary();
   FrameStats::setEnabled(false);

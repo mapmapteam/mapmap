@@ -100,6 +100,9 @@ const int SWATCH_SIZE = 22;
 /// Spacing inside a control, in pixels.
 const int CONTROL_SPACING = 6;
 
+/// Number of characters a menu shows at least: a longer option is cut short in a narrow panel.
+const int MENU_MIN_CHARACTERS = 6;
+
 /// Steps moved by the arrow keys with Shift pressed.
 const double BIG_STEPS = 10.0;
 
@@ -671,6 +674,10 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   else {
     _menu = new RefreshingComboBox(this);
     _menu->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    // The menu takes the width of its row, not of its longest option: next to another
+    // control, it must not make the panel scroll sideways.
+    _menu->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    _menu->setMinimumContentsLength(MENU_MIN_CHARACTERS);
     // Options that come from a provider may change: ask for them each time the menu opens.
     _menu->setAboutToShow([this]() { _fillMenu(); });
     connect(_menu, QOverload<int>::of(&QComboBox::activated), this, [this](int index) {

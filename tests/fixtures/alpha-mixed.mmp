@@ -241,12 +241,11 @@
         {
             "className": "ColorGenerator",
             "color": "#ff0000",
-            "height": 256,
             "id": 1,
             "locked": true,
             "name": "red",
             "opacity": 1,
-            "width": 256,
+            "resolution": 256,
             "x": 0,
             "y": 0
         },
@@ -264,12 +263,11 @@
         {
             "className": "ColorGenerator",
             "color": "#ffffff",
-            "height": 256,
             "id": 5,
             "locked": false,
             "name": "white",
             "opacity": 1,
-            "width": 256,
+            "resolution": 256,
             "x": 0,
             "y": 0
         }

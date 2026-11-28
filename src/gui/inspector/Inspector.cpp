@@ -779,10 +779,14 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
         if (sharedRowsMade.contains(rowId))
           continue;
         sharedRowsMade.insert(rowId);
-        QStringList labels;
-        for (Setting* shared : sharedRows.value(rowId))
-          labels << shared->info().label();
-        made << _buildRow(labels.join(SHARED_LABEL_SEPARATOR), sharedRows.value(rowId));
+        QString label = group->displayRowLabel(rowId);
+        if (label.isEmpty()) {
+          QStringList labels;
+          for (Setting* shared : sharedRows.value(rowId))
+            labels << shared->info().label();
+          label = labels.join(SHARED_LABEL_SEPARATOR);
+        }
+        made << _buildRow(label, sharedRows.value(rowId));
       }
       else {
         made << _buildRow(info.label(), { setting });

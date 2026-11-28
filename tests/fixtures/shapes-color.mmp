@@ -245,36 +245,33 @@
         {
             "className": "ColorGenerator",
             "color": "#ffaa00",
-            "height": 256,
             "id": 1,
             "locked": false,
             "name": "orange",
             "opacity": 0.800000011920929,
-            "width": 256,
+            "resolution": 256,
             "x": 0,
             "y": 0
         },
         {
             "className": "ColorGenerator",
             "color": "#2060ff",
-            "height": 256,
             "id": 2,
             "locked": false,
             "name": "blue",
             "opacity": 1,
-            "width": 256,
+            "resolution": 256,
             "x": 0,
             "y": 0
         },
         {
             "className": "ColorGenerator",
             "color": "#33cc66",
-            "height": 256,
             "id": 3,
             "locked": false,
             "name": "green",
             "opacity": 1,
-            "width": 256,
+            "resolution": 256,
             "x": 0,
             "y": 0
         }

@@ -38,6 +38,7 @@
 #include <utility>
 #include <vector>
 
+#include <QHash>
 #include <QList>
 #include <QMetaType>
 #include <QString>
@@ -477,6 +478,12 @@ public:
   /// Returns the display groups described on this group.
   QList<SettingDisplayGroup> displayGroups() const { return _displayGroups; }
 
+  /// Names a display row shared by several settings; without it, the panel joins their labels.
+  void describeDisplayRow(const QString& rowId, const QString& label) { _displayRowLabels[rowId] = label; }
+
+  /// Returns the label of a display row, or an empty string if none was described.
+  QString displayRowLabel(const QString& rowId) const { return _displayRowLabels.value(rowId); }
+
   /// Sets the object notified of changes; only the listener of the topmost group is called.
   void setListener(SettingListener* listener) { _listener = listener; }
 
@@ -512,6 +519,7 @@ private:
 
   QList<Child> _children;
   QList<SettingDisplayGroup> _displayGroups;
+  QHash<QString, QString> _displayRowLabels;
   SettingListener* _listener;
   std::function<void(Setting*)> _settingAddedHandler;
 };

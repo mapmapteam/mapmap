@@ -46,6 +46,8 @@ private slots:
   void switchToggles();
   void shortChoiceShowsButtons();
   void menuIgnoresWheel();
+  void menuIsNoWiderThanItsRow();
+  void sharedRowTakesItsDescribedLabel();
   void currentPageCanBeChosen();
   void choiceKeepsMissingId();
   void referenceMenuFollowsSources();
