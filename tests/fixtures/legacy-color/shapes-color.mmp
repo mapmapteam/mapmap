@@ -1,6 +1,6 @@
 {
   "version": "1.0.0-beta.1",
-  "output_resolution": { "width": 1920, "height": 1080 },
+  "outputResolution": { "width": 1920, "height": 1080 },
   "sources": [
     { "className": "Color", "id": 1, "name": "orange", "color": "#ffaa00", "opacity": "0.8" },
     { "className": "Color", "id": 2, "name": "blue", "color": "#802060ff", "opacity": "1" },

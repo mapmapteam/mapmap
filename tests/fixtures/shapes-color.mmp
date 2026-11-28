@@ -237,7 +237,7 @@
             "visible": true
         }
     ],
-    "output_resolution": {
+    "outputResolution": {
         "height": 1080,
         "width": 1920
     },
