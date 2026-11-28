@@ -10,6 +10,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/Generators.h \
     $$PWD/IntermediateImage.h \
     $$PWD/Layer.h \
+    $$PWD/Link.h \
     $$PWD/MappingManager.h \
     $$PWD/Maths.h \
     $$PWD/MetaObjectRegistry.h \
@@ -39,6 +40,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/Generators.cpp \
     $$PWD/IntermediateImage.cpp \
     $$PWD/Layer.cpp \
+    $$PWD/Link.cpp \
     $$PWD/MappingManager.cpp \
     $$PWD/MetaObjectRegistry.cpp \
     $$PWD/MetaObjectRegistryBuiltins.cpp \
