@@ -13,6 +13,7 @@
 
 #include <QAbstractButton>
 #include <QComboBox>
+#include <QLabel>
 #include <QTableWidget>
 
 #include "Generators.h"
@@ -281,6 +282,15 @@ void TestLinks::windowListsLinks()
 
   LinksWindow window(&manager);
   QVERIFY(!window.table()->isVisibleTo(&window));
+
+  // The links of the file this version cannot use are counted, not listed.
+  manager.setUnusableLinks(QJsonArray{ QJsonObject{ { "trigger", QJsonObject{ { "kind", "midi" } } } } });
+  window.refresh();
+  bool counted = false;
+  for (QLabel* label : window.findChildren<QLabel*>())
+    counted |= label->isVisibleTo(&window) && label->text().startsWith("1 link");
+  QVERIFY(counted);
+  manager.setUnusableLinks(QJsonArray());
 
   manager.links().add(keyLink("M", layer->getId(), "visible"));
   QTRY_COMPARE(window.table()->rowCount(), 1);

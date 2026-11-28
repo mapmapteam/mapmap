@@ -24,6 +24,7 @@
 #include <QVector>
 #include <QMap>
 #include <QRegularExpression>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QSize>
 
@@ -68,6 +69,11 @@ private:
   /// as they are, so that a project saved by a later version keeps what it added.
   QJsonObject _unknownProjectKeys;
 
+  /// The links of the project file that this version cannot use (a trigger, an action or a
+  /// target it does not know, or a target the project does not have), written back as they
+  /// are, so that a project saved by a later version keeps them.
+  QJsonArray _unusableLinks;
+
 public:
   /**
    * Returns the size of the output frame: the rectangle from (0, 0) to this
@@ -105,6 +111,12 @@ public:
 
   /// Keeps the keys at the top of the project file that this version does not know.
   void setUnknownProjectKeys(const QJsonObject& keys) { _unknownProjectKeys = keys; }
+
+  /// Returns the links of the project file that this version cannot use, as they were read.
+  const QJsonArray& unusableLinks() const { return _unusableLinks; }
+
+  /// Keeps the links of the project file that this version cannot use, to write them back.
+  void setUnusableLinks(const QJsonArray& links) { _unusableLinks = links; }
 
   /// Returns the element a link target names, or a null pointer when the project has none.
   Element::ptr linkTargetElement(const LinkTarget& target) const;

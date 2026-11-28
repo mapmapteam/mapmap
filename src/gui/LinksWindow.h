@@ -71,6 +71,8 @@ private:
   void _paintRow(int index, bool lit);
 
   MappingManager* _manager;
+  /// Says how many links of the project file this version cannot use.
+  QLabel* _unusable;
   /// The triggers whose rows are lit, as written in project files.
   QStringList _lit;
   QLabel* _empty;

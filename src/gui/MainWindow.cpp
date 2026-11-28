@@ -3171,17 +3171,18 @@ bool MainWindow::loadFile(const QString &fileName)
                          .arg(reader.skippedEntries().join(", ")));
   settings.setValue("defaultProjectDir", currentDir.absoluteFilePath(fileName));
 
-  // Before the show, say how many links act and how many were left out (their element or
-  // setting is missing), rather than finding out during it.
-  const int skippedLinks = int(std::count_if(reader.skippedEntries().cbegin(), reader.skippedEntries().cend(),
-                                             [](const QString& entry) { return entry.startsWith(QStringLiteral("link")); }));
+  // Before the show, say how many links act and how many this version cannot use (their
+  // element or setting is missing, or they come from a later version), rather than finding
+  // out during it. Those are kept in the file.
+  const int unusableLinks = int(mappingManager->unusableLinks().size());
   const int links = mappingManager->links().count();
-  if (links == 0 && skippedLinks == 0)
+  if (links == 0 && unusableLinks == 0)
     statusBar()->showMessage(tr("File loaded"), 2000);
-  else if (skippedLinks == 0)
+  else if (unusableLinks == 0)
     statusBar()->showMessage(tr("File loaded: %n link(s) active", "", links), LOADED_LINKS_MESSAGE_MS);
   else
-    statusBar()->showMessage(tr("File loaded: %n link(s) active", "", links) + tr(", %n left out", "", skippedLinks),
+    statusBar()->showMessage(tr("File loaded: %n link(s) active", "", links)
+                             + tr(", %n kept but not usable here", "", unusableLinks),
                              LOADED_LINKS_MESSAGE_MS);
   setCurrentFile(fileName);
 

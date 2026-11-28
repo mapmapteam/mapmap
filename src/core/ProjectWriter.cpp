@@ -83,13 +83,16 @@ bool ProjectWriter::writeFile(QIODevice* device, const QString& projectDirectory
   project[ProjectLabels::LAYERS] = layers;
 
   // Links, only when there are some, so that a project without links is written as before.
-  // A link to an element deleted since it was made is left out of the file.
+  // A link to an element deleted since it was made is left out of the file. The links this
+  // version could not use when the project was read follow, as they were read.
   QJsonArray links;
   for (const Link& link : manager.links().links())
   {
     if (manager.linkTargetSetting(link.target))
       links.append(link.toJson());
   }
+  for (const QJsonValue& link : manager.unusableLinks())
+    links.append(link);
   if (!links.isEmpty())
     project[ProjectLabels::LINKS] = links;
 

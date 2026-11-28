@@ -45,7 +45,7 @@ private slots:
   void keepsOutputResolution();
   void skipsInvalidOutputResolution();
   void keepsLinks();
-  void skipsLinksToMissingSettings();
+  void keepsLinksItCannotUse();
   void leavesOutLinksOfDeletedLayers();
   void keepsUnknownTopKeys();
 

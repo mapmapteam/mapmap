@@ -51,6 +51,7 @@ const LinkAction ACTIONS[] = { LinkAction::Toggle, LinkAction::SwitchOn, LinkAct
 LinksWindow::LinksWindow(MappingManager* manager, QWidget* parent)
   : QWidget(parent, Qt::Window),
     _manager(manager),
+    _unusable(new QLabel(this)),
     _empty(new QLabel(this)),
     _table(new QTableWidget(this))
 {
@@ -63,6 +64,9 @@ LinksWindow::LinksWindow(MappingManager* manager, QWidget* parent)
   _empty->setText(tr("No link yet. Choose Edit > Keyboard Learn, click a control, then press a key."));
   _empty->setWordWrap(true);
   layout->addWidget(_empty);
+
+  _unusable->setWordWrap(true);
+  layout->addWidget(_unusable);
 
   _table->setColumnCount(ColumnCount);
   _table->setHorizontalHeaderLabels({ tr("Trigger"), tr("Device"), tr("Element"), tr("Setting"), tr("Action"), QString() });
@@ -87,6 +91,11 @@ void LinksWindow::showEvent(QShowEvent* event)
 void LinksWindow::refresh()
 {
   const QList<Link>& links = _manager->links().links();
+  const int unusable = int(_manager->unusableLinks().size());
+  _unusable->setText(tr("%n link(s) of the project file cannot be used by this version of MapMap: "
+                        "an element or a setting is missing, or the link comes from a later version. "
+                        "They do nothing, and they are kept in the file.", "", unusable));
+  _unusable->setVisible(unusable > 0);
   _empty->setVisible(links.isEmpty());
   _table->setVisible(!links.isEmpty());
   _table->setRowCount(links.size());
