@@ -265,9 +265,6 @@ const float TAU = 6.28318530718;
 // Below this distance to the centre, the angle is undefined: it is taken as 0.
 const float CENTER_EPSILON = 0.000001;
 
-// Smallest antialiasing width, so that no division is by zero.
-const float MIN_AA_WIDTH = 0.000001;
-
 // Added to palette positions, so that a position that should be a whole index is not
 // rounded down to the previous one.
 const float INDEX_EPSILON = 0.0001;
@@ -391,10 +388,9 @@ void main()
   hsl.z = mix(hsl.z, step(0.0, radial_lightness), abs(radial_lightness) * lightnessWeight);
   vec3 color = hslToRgb(hsl);
 
-  // 10-11. Transparent outside the disk, with an antialiased edge.
-  float edge = max(fwidth(r), MIN_AA_WIDTH);
-  float alpha = 1.0 - smoothstep(1.0 - edge, 1.0 + edge, r);
-  gl_FragColor = vec4(color, mixed.a * alpha);
+  // 10. The pattern covers the whole image, corners included; the radial gradients stop at
+  // the edge of the disk.
+  gl_FragColor = vec4(color, mixed.a);
 }
 )glsl";
 
@@ -681,7 +677,7 @@ QIcon ColorWheelGenerator::getIcon() const
     gradient.setColorAt(qreal(i) / qMax(1, int(_colors.size())), _colors.value(i % qMax(1, int(_colors.size()))));
   painter.setPen(Qt::NoPen);
   painter.setBrush(gradient);
-  painter.drawEllipse(pixmap.rect());
+  painter.drawRect(pixmap.rect());
   return QIcon(pixmap);
 }
 
