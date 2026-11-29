@@ -692,8 +692,9 @@ void TestProjectRoundTrip::keepsLinks()
 void TestProjectRoundTrip::keepsLinksItCannotUse()
 {
   // Links this version cannot use: a missing layer, a setting that cannot be linked, a missing
-  // setting, a device, an action and a target of a later version, and something that is not a
-  // link at all. They do nothing, are not reported as skipped entries, and are written back.
+  // setting, a MIDI message, an action and a target of a later version, an action its trigger
+  // cannot have, and something that is not a link at all. They do nothing, are not reported
+  // as skipped entries, and are written back.
   const QByteArray project = R"({
     "version": "1.0.0-beta.2",
     "sources": [ { "className": "Color", "id": 1, "name": "red", "color": "#ff0000" } ],
@@ -710,6 +711,7 @@ void TestProjectRoundTrip::keepsLinksItCannotUse()
         "target": { "element": "layer", "id": 1, "setting": "opacity" }, "action": "position" },
       { "trigger": { "kind": "key", "key": "Q" }, "target": { "element": "layer", "id": 1, "setting": "solo" }, "action": "flash" },
       { "trigger": { "kind": "key", "key": "Space" }, "target": { "element": "command", "path": "/mapmap/play" } },
+      { "trigger": { "kind": "key", "key": "R" }, "target": { "element": "layer", "id": 1, "setting": "opacity" }, "action": "follow" },
       "not a link"
     ]
   })";
@@ -723,7 +725,7 @@ void TestProjectRoundTrip::keepsLinksItCannotUse()
   QVERIFY2(reader.readFile(&buffer), qPrintable(reader.errorString()));
   QCOMPARE(manager.links().count(), 1);
   QCOMPARE(manager.links().links().first().trigger.key, QString("M"));
-  QCOMPARE(manager.unusableLinks().size(), 7);
+  QCOMPARE(manager.unusableLinks().size(), 8);
   QVERIFY2(reader.skippedEntries().isEmpty(), qPrintable(reader.skippedEntries().join(", ")));
 
   // Every link is written back: the one in use in its full form, with its action, and each
@@ -739,6 +741,51 @@ void TestProjectRoundTrip::keepsLinksItCannotUse()
   // And again after a second reading.
   manager.clearAll();
   QVERIFY(manager.unusableLinks().isEmpty());
+  QVERIFY(readProject(manager, firstWrite));
+  QCOMPARE(writeProject(manager), firstWrite);
+}
+
+void TestProjectRoundTrip::keepsMidiLinks()
+{
+  // A knob that follows, a pad that hides and a key, on the same layer.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "sources": [ { "className": "Color", "id": 1, "name": "red", "color": "#ff0000" } ],
+    "layers": [
+      { "className": "ColorLayer", "id": 1, "name": "wall", "source_id": 1,
+        "destination": { "className": "Quad", "vertices": [[0,0],[1,0],[1,1],[0,1]] } }
+    ],
+    "links": [
+      { "trigger": { "kind": "midi", "message": "control", "channel": 1, "number": 21 },
+        "target": { "element": "layer", "id": 1, "setting": "opacity" }, "action": "follow" },
+      { "trigger": { "kind": "midi", "message": "note", "channel": 10, "number": 36 },
+        "target": { "element": "layer", "id": 1, "setting": "visible" }, "action": "off" },
+      { "trigger": { "kind": "key", "key": "M" }, "target": { "element": "layer", "id": 1, "setting": "visible" } }
+    ]
+  })";
+  MappingManager manager;
+  QVERIFY(readProject(manager, project));
+  QCOMPARE(manager.links().count(), 3);
+  QVERIFY(manager.unusableLinks().isEmpty());
+  const Link knob = manager.links().links().at(0);
+  QCOMPARE(knob.trigger, LinkTrigger::forMidi(MidiMessage::ControlChange, 1, 21));
+  QVERIFY(knob.action == LinkAction::Follow);
+  const Link pad = manager.links().links().at(1);
+  QCOMPARE(pad.trigger, LinkTrigger::forMidi(MidiMessage::Note, 10, 36));
+  QVERIFY(pad.action == LinkAction::SwitchOff);
+  QCOMPARE(manager.links().links().at(2).trigger, LinkTrigger::forKey("M"));
+
+  // Written with every field, then read and written again the same.
+  const QByteArray firstWrite = writeProject(manager);
+  const QJsonArray written = parse(firstWrite)["links"].toArray();
+  QCOMPARE(written.size(), 3);
+  const QJsonObject trigger = written.at(0).toObject()["trigger"].toObject();
+  QCOMPARE(trigger["kind"].toString(), QString("midi"));
+  QCOMPARE(trigger["message"].toString(), QString("control"));
+  QCOMPARE(trigger["channel"].toInt(), 1);
+  QCOMPARE(trigger["number"].toInt(), 21);
+  QCOMPARE(written.at(0).toObject()["action"].toString(), QString("follow"));
+  manager.clearAll();
   QVERIFY(readProject(manager, firstWrite));
   QCOMPARE(writeProject(manager), firstWrite);
 }

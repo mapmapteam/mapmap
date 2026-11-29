@@ -43,8 +43,8 @@ const int WINDOW_MARGIN = 8;
 /// Colour of the row of a link whose trigger just arrived.
 const QColor LIT_ROW_COLOR(0x3d, 0xae, 0xe9);
 
-/// The actions offered for a link, in the order of the menu.
-const LinkAction ACTIONS[] = { LinkAction::Toggle, LinkAction::SwitchOn, LinkAction::SwitchOff };
+/// The actions offered for a link, in the order of the menu, if its trigger can have them.
+const LinkAction ACTIONS[] = { LinkAction::Follow, LinkAction::Toggle, LinkAction::SwitchOn, LinkAction::SwitchOff };
 
 } // namespace
 
@@ -61,7 +61,8 @@ LinksWindow::LinksWindow(MappingManager* manager, QWidget* parent)
   QVBoxLayout* layout = new QVBoxLayout(this);
   layout->setContentsMargins(WINDOW_MARGIN, WINDOW_MARGIN, WINDOW_MARGIN, WINDOW_MARGIN);
 
-  _empty->setText(tr("No link yet. Choose Edit > Keyboard Learn, click a control, then press a key."));
+  _empty->setText(tr("No link yet. Choose Edit > Keyboard Learn, click a control, then press a key; "
+                     "or Edit > MIDI Learn, click a control, then move a control of a MIDI device."));
   _empty->setWordWrap(true);
   layout->addWidget(_empty);
 
@@ -116,10 +117,13 @@ void LinksWindow::refresh()
       _table->setItem(row, column, item);
     }
 
-    // A link toggles its setting, or always turns it on, or off.
+    // A link toggles its setting, or always turns it on, or off; a MIDI control may also give
+    // its position.
     QComboBox* action = new QComboBox(_table);
-    for (LinkAction choice : ACTIONS)
-      action->addItem(linkActionText(choice, setting), int(choice));
+    for (LinkAction choice : ACTIONS) {
+      if (canTriggerAction(link.trigger, choice))
+        action->addItem(linkActionText(choice, setting), int(choice));
+    }
     action->setCurrentIndex(action->findData(int(link.action)));
     action->setEnabled(bool(element));
     connect(action, &QComboBox::activated, this, [this, link, action]() {
@@ -149,7 +153,7 @@ void LinksWindow::refresh()
 bool LinksWindow::isLit(int index) const
 {
   const QList<Link>& links = _manager->links().links();
-  return index >= 0 && index < links.size() && _lit.contains(links.at(index).trigger.key);
+  return index >= 0 && index < links.size() && _lit.contains(links.at(index).trigger);
 }
 
 void LinksWindow::flash(int index)
@@ -157,12 +161,15 @@ void LinksWindow::flash(int index)
   const QList<Link>& links = _manager->links().links();
   if (index < 0 || index >= links.size())
     return;
-  const QString key = links.at(index).trigger.key;
-  _lit << key;
+  const LinkTrigger trigger = links.at(index).trigger;
+  // A knob turned sends many messages: the row stays lit for the first one.
+  if (_lit.contains(trigger))
+    return;
+  _lit << trigger;
   _paintRow(index, true);
-  QTimer::singleShot(FLASH_MS, this, [this, key]() {
-    _lit.removeOne(key);
-    const int row = _manager->links().indexOf(LinkTrigger::forKey(key));
+  QTimer::singleShot(FLASH_MS, this, [this, trigger]() {
+    _lit.removeOne(trigger);
+    const int row = _manager->links().indexOf(trigger);
     if (row >= 0)
       _paintRow(row, isLit(row));
   });
