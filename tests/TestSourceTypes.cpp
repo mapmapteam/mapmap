@@ -81,7 +81,7 @@ void TestSourceTypes::builtinTypesAreRegistered()
   for (const SourceTypeInfo* type : registry.types(SourceTypeInfo::Generator))
     generators << type->id;
   QCOMPARE(generators, QStringList({ "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs",
-                                     "ColorWheelGenerator", "ColorGenerator" }));
+                                     "mapmap.shaders:color-wheel.fs", "ColorGenerator" }));
 
   // The colour keeps its shortcut.
   QCOMPARE(registry.find("ColorGenerator")->shortcut, QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));

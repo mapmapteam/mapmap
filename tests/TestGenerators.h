@@ -36,6 +36,8 @@ private slots:
   void colorWheelSpeedChangesDoNotJump();
   void colorWheelGeometryPresets();
   void colorWheelPalettes();
+  void colorWheelPaletteColors_data();
+  void colorWheelPaletteColors();
   void colorWheelPaletteClosesTheCircle();
   void colorWheelSavesItsPalette();
   void colorWheelGeometries();
@@ -48,6 +50,7 @@ private slots:
   void isfGeneratorMakesItsIcon();
   void isfGeneratorSavesItsSettings();
   void isfTimeBaseDoesNotJumpWhenSpeedChanges();
+  void isfAnimatorTurnsWithoutJumps();
   void shaderLibraryRefusesOnlyTheBadFiles();
   void shippedCheckerAndGridDrawAsBefore();
 };

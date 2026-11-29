@@ -47,17 +47,11 @@ void SourceTypeRegistry::_addBuiltinTypes()
                                           []() { return Source::tr("Image"); }));
 
   // Generators.
-  // Checker and Grid are shader files (see ShaderLibrary): projects of earlier versions
-  // name them by their classes.
+  // Checker, Grid and Color Wheel are shader files (see ShaderLibrary): projects of
+  // earlier versions name them by their classes.
   addAlias(QStringLiteral("CheckerGenerator"), QStringLiteral("mapmap.shaders:checker.fs"));
   addAlias(QStringLiteral("GridGenerator"), QStringLiteral("mapmap.shaders:grid.fs"));
-
-  SourceTypeInfo wheel = SourceTypeInfo::ofClass<ColorWheelGenerator>(
-      QStringLiteral("ColorWheelGenerator"), SourceTypeInfo::Generator, []() { return ColorWheelGenerator::tr("Color Wheel"); });
-  wheel.menuText = []() { return ColorWheelGenerator::tr("Color &Wheel"); };
-  wheel.toolTip = []() { return ColorWheelGenerator::tr("Add a generator of colour wheels, spirals, rings and polar checkerboards"); };
-  wheel.menuOrder = COLOR_WHEEL_MENU_ORDER;
-  add(wheel);
+  addAlias(QStringLiteral("ColorWheelGenerator"), ColorWheelGenerator::SHADER_ID);
 
   SourceTypeInfo color = SourceTypeInfo::ofClass<ColorGenerator>(
       QStringLiteral("ColorGenerator"), SourceTypeInfo::Generator, []() { return ColorGenerator::tr("Color"); });

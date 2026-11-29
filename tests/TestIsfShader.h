@@ -23,7 +23,7 @@ private slots:
   void readsMapMapKeys();
   void readsGroupsFromLabels();
   void namesOptionsAfterTheirLabels();
-  void readsTimeBases();
+  void readsGenerators();
   void refusesIncompleteHeaders_data();
   void refusesIncompleteHeaders();
   void refusesWhatItDoesNotRead_data();

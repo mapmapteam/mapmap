@@ -18,7 +18,6 @@
 #include "IsfGenerator.h"
 #include "ShaderLibrary.h"
 #include "SourceTypes.h"
-#include "Palette.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
@@ -29,6 +28,7 @@
 #include <QOpenGLFunctions>
 #include <QSignalSpy>
 #include <cmath>
+#include <QtMath>
 #include <memory>
 
 using namespace mmp;
@@ -64,8 +64,6 @@ const int QUARTER = SIZE / 4;
 const int THREE_QUARTERS = 3 * SIZE / 4;
 const int THREE_TENTHS_RADIUS = CENTRE + 3 * CENTRE / 10;
 
-/// Added to palette positions by the colour wheel shader, against rounding.
-const double PALETTE_INDEX_EPSILON = 0.0001;
 
 /// Default number of squares of a checker, and of columns and rows of a grid.
 const int DEFAULT_COUNT = 4;
@@ -78,6 +76,25 @@ GeneratorPtr shipped(const char* fileName)
 {
   const QString id = ShaderLibrary::SHIPPED_ID_PREFIX + QString::fromLatin1(fileName);
   return GeneratorPtr(qobject_cast<Generator*>(SourceTypeRegistry::instance().create(id, NULL_UID)));
+}
+
+/// Default number of segments of a colour wheel.
+const int DEFAULT_ANGULAR_DIVISIONS = 12;
+
+/// A colour wheel owned by a test.
+typedef std::unique_ptr<ColorWheelGenerator> WheelPtr;
+
+/// Returns a new colour wheel, read from the shipped shader file.
+WheelPtr shippedWheel()
+{
+  return WheelPtr(qobject_cast<ColorWheelGenerator*>(
+      SourceTypeRegistry::instance().create(ColorWheelGenerator::SHADER_ID, NULL_UID)));
+}
+
+/// Returns the angle a colour wheel has turned, in turns, between 0 and 1.
+double phaseOf(const ColorWheelGenerator& wheel)
+{
+  return wheel.generatorValue("rotation");
 }
 
 /// Appends the paths of the settings under node, in declaration order.
@@ -209,7 +226,8 @@ void TestGenerators::generatorsDeclareTheirSettings()
   QCOMPARE(leafPaths(grid), gridPaths);
   QCOMPARE(undescribedPaths(grid), QStringList());
 
-  ColorWheelGenerator wheel;
+  WheelPtr wheelOwner = shippedWheel();
+  ColorWheelGenerator& wheel = *wheelOwner;
   const QStringList wheelPaths = generator
       + QStringList { "geometry", "angular_divisions", "radial_divisions", "grid_blend", "smoothness",
                       "palette", "hue_shift", "radial_saturation", "radial_lightness",
@@ -439,7 +457,8 @@ void TestGenerators::animatedGeneratorDrawsOncePerFrameAcrossContexts()
   if (!second.ok)
     QSKIP("No second shared OpenGL context available");
 
-  ColorWheelGenerator wheel;
+  WheelPtr wheelOwner = shippedWheel();
+  ColorWheelGenerator& wheel = *wheelOwner;
   wheel.setResolution(SIZE);
   wheel.play();
   QVERIFY(wheel.needsRedraw());
@@ -482,7 +501,8 @@ void TestGenerators::colorWheelTurnsWithTime()
   if (!gl.ok)
     QSKIP("No desktop OpenGL context available");
 
-  ColorWheelGenerator wheel;
+  WheelPtr wheelOwner = shippedWheel();
+  ColorWheelGenerator& wheel = *wheelOwner;
   wheel.setResolution(SIZE);
   set(wheel, "speed", ONE_TURN_PER_SECOND_RPM);
   const QImage before = drawnImage(wheel);
@@ -508,7 +528,8 @@ void TestGenerators::colorWheelSpeedChangesDoNotJump()
 {
   // The angles are compared with the time the generator played, not with the time waited:
   // a busy computer may wait longer than asked.
-  ColorWheelGenerator wheel;
+  WheelPtr wheelOwner = shippedWheel();
+  ColorWheelGenerator& wheel = *wheelOwner;
   set(wheel, "speed", ONE_TURN_PER_SECOND_RPM);
   wheel.play();
   QTest::qWait(PLAY_MS);
@@ -516,7 +537,7 @@ void TestGenerators::colorWheelSpeedChangesDoNotJump()
   // Stopping keeps the angle turned so far, and the pattern is then still.
   set(wheel, "speed", 0.0);
   const double stopTime = wheel.time();
-  const double stopped = wheel.phase();
+  const double stopped = phaseOf(wheel);
   QVERIFY2(turnDistance(stopped, stopTime) < PHASE_TOLERANCE,
            qPrintable(QString("%1 after %2 s").arg(stopped).arg(stopTime)));
   QVERIFY(!wheel.isAnimated());
@@ -526,18 +547,19 @@ void TestGenerators::colorWheelSpeedChangesDoNotJump()
   set(wheel, "reverse", true);
   set(wheel, "speed", ONE_TURN_PER_SECOND_RPM);
   const double restartTime = wheel.time();
-  QVERIFY(turnDistance(wheel.phase(), stopped) < PHASE_TOLERANCE);
+  QVERIFY(turnDistance(phaseOf(wheel), stopped) < PHASE_TOLERANCE);
   QVERIFY(wheel.isAnimated());
   QTest::qWait(PLAY_MS);
   set(wheel, "speed", 0.0);
   const double turned = wheel.time() - restartTime;
-  QVERIFY2(turnDistance(wheel.phase(), stopped - turned) < PHASE_TOLERANCE,
-           qPrintable(QString("%1 after turning back for %2 s").arg(wheel.phase()).arg(turned)));
+  QVERIFY2(turnDistance(phaseOf(wheel), stopped - turned) < PHASE_TOLERANCE,
+           qPrintable(QString("%1 after turning back for %2 s").arg(phaseOf(wheel)).arg(turned)));
 }
 
 void TestGenerators::colorWheelGeometryPresets()
 {
-  ColorWheelGenerator pattern;
+  WheelPtr patternOwner = shippedWheel();
+  ColorWheelGenerator& pattern = *patternOwner;
   QCOMPARE(pattern.geometryPreset(), QString("segments"));
   QCOMPARE(pattern.settings()->find("geometry")->value().toString(), QString("segments"));
 
@@ -572,15 +594,17 @@ void TestGenerators::colorWheelGeometryPresets()
   QCOMPARE(pattern.settings()->find("grid_blend")->value().toDouble(), 0.0);
 
   // Without one, Custom keeps the geometry, to change.
-  ColorWheelGenerator fresh;
+  WheelPtr freshOwner = shippedWheel();
+  ColorWheelGenerator& fresh = *freshOwner;
   set(fresh, "geometry", ColorWheelGenerator::CUSTOM_GEOMETRY);
   QCOMPARE(fresh.settings()->find("geometry")->value().toString(), ColorWheelGenerator::CUSTOM_GEOMETRY);
-  QCOMPARE(fresh.settings()->find("angular_divisions")->value().toInt(), ColorWheelGenerator::DEFAULT_ANGULAR_DIVISIONS);
+  QCOMPARE(fresh.settings()->find("angular_divisions")->value().toInt(), DEFAULT_ANGULAR_DIVISIONS);
 
   // A custom geometry read from a project is the one Custom brings back.
   QJsonObject obj;
   pattern.write(obj);
-  ColorWheelGenerator reread;
+  WheelPtr rereadOwner = shippedWheel();
+  ColorWheelGenerator& reread = *rereadOwner;
   reread.read(obj);
   set(reread, "geometry", "segments");
   set(reread, "geometry", ColorWheelGenerator::CUSTOM_GEOMETRY);
@@ -589,71 +613,116 @@ void TestGenerators::colorWheelGeometryPresets()
 
 void TestGenerators::colorWheelPalettes()
 {
-  ColorWheelGenerator pattern;
-  QCOMPARE(pattern.paletteColors().size(), 12);
-  QCOMPARE(pattern.paletteColors().first(), QColor(Qt::red));
+  // The palettes of the projects of beta.2, by the same ids.
+  WheelPtr pattern = shippedWheel();
+  QStringList ids;
+  for (const SettingOption& option : pattern->settings()->find("palette")->info().options())
+    ids << option.id;
+  QCOMPARE(ids, QStringList({ "spectrum", "monochromatic", "grayscale", "black_and_white",
+                              "complementary", "analogous", "triadic" }));
+  QCOMPARE(pattern->settings()->find("palette")->value().toString(), QString("spectrum"));
+}
 
-  // A preset replaces the colours.
-  set(pattern, "palette", "triadic");
-  QCOMPARE(pattern.paletteColors().size(), 3);
-  QCOMPARE(pattern.paletteColors(), Palette::presetColors("triadic"));
+void TestGenerators::colorWheelPaletteColors_data()
+{
+  // Each palette on as many segments as it has colours: one colour per segment.
+  QTest::addColumn<QString>("palette");
+  QTest::addColumn<QList<QColor>>("colors");
+  auto hue = [](double degrees) { return QColor::fromHslF(float(degrees / 360.0), 1.0f, 0.5f).toRgb(); };
+  auto light = [](double lightness) { return QColor::fromHslF(0.0f, 1.0f, float(lightness)).toRgb(); };
+  auto grey = [](double level) { return QColor::fromRgbF(float(level), float(level), float(level)); };
+  QList<QColor> spectrum;
+  for (int i = 0; i < 12; i++)
+    spectrum << hue(30.0 * i);
+  QTest::newRow("spectrum") << "spectrum" << spectrum;
+  QTest::newRow("monochromatic") << "monochromatic"
+      << QList<QColor>({ light(0.2), light(0.4), light(0.6), light(0.8), light(0.6), light(0.4) });
+  QTest::newRow("grayscale") << "grayscale"
+      << QList<QColor>({ grey(0.0), grey(1.0 / 3), grey(2.0 / 3), grey(1.0), grey(2.0 / 3), grey(1.0 / 3) });
+  QTest::newRow("black and white") << "black_and_white" << QList<QColor>({ Qt::white, Qt::black });
+  QTest::newRow("complementary") << "complementary" << QList<QColor>({ hue(0), hue(180) });
+  QTest::newRow("analogous") << "analogous" << QList<QColor>({ hue(330), hue(0), hue(30) });
+  QTest::newRow("triadic") << "triadic" << QList<QColor>({ hue(0), hue(120), hue(240) });
+}
 
-  // Every preset has colours, within the size a shader receives.
-  for (const SettingOption& option : Palette::presetOptions())
+void TestGenerators::colorWheelPaletteColors()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  QFETCH(QString, palette);
+  QFETCH(QList<QColor>, colors);
+
+  WheelPtr pattern = shippedWheel();
+  pattern->setResolution(SIZE);
+  set(*pattern, "speed", 0.0);
+  set(*pattern, "palette", palette);
+  set(*pattern, "angular_divisions", int(colors.size()));
+  const QImage image = drawnImage(*pattern);
+  for (int k = 0; k < colors.size(); k++)
   {
-    const QVector<QColor> colors = Palette::presetColors(option.id);
-    QVERIFY2(!colors.isEmpty(), qPrintable(option.id));
-    QVERIFY(colors.size() <= Palette::MAX_SIZE);
+    // The middle of segment k, counted counterclockwise from the right.
+    const double angle = 2 * M_PI * (k + 0.5) / colors.size();
+    const int x = CENTRE + int(std::lround(0.6 * CENTRE * std::cos(angle)));
+    const int y = CENTRE - int(std::lround(0.6 * CENTRE * std::sin(angle)));
+    CHECK_PIXEL(image, x, y, colors.at(k));
   }
 }
 
 void TestGenerators::colorWheelPaletteClosesTheCircle()
 {
-  // One colour per segment, two alternating colours, every other colour, none at all.
-  QCOMPARE(ColorWheelGenerator::paletteScale(12, 12), 1.0);
-  QCOMPARE(ColorWheelGenerator::paletteScale(12, 2), 1.0);
-  QCOMPARE(ColorWheelGenerator::paletteScale(6, 12), 2.0);
-  QCOMPARE(ColorWheelGenerator::paletteScale(0, 5), 1.0);
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
 
-  // Three colours on 25 divisions: a whole number of cycles, skipping two entries.
-  QCOMPARE(ColorWheelGenerator::paletteScale(25, 3), 27.0 / 25.0);
-
-  for (int divisions = 1; divisions <= 64; divisions++)
-    for (int size = 1; size <= Palette::MAX_SIZE; size++)
+  // Around the circle, the palette goes round a whole number of times, and neighbours never
+  // have the same colour: three colours on 25 segments skip two entries, spread evenly.
+  WheelPtr pattern = shippedWheel();
+  pattern->setResolution(SIZE * 4);
+  set(*pattern, "speed", 0.0);
+  set(*pattern, "palette", "triadic");
+  for (int divisions : { 4, 5, 7, 25 })
+  {
+    set(*pattern, "angular_divisions", divisions);
+    const QImage image = drawnImage(*pattern);
+    const int centre = image.width() / 2;
+    QColor previous;
+    for (int k = 0; k <= divisions; k++)
     {
-      // Around the circle, the palette always goes round a whole number of times.
-      const double scale = ColorWheelGenerator::paletteScale(divisions, size);
-      const double turns = scale * divisions / size;
-      QVERIFY(qAbs(turns - qRound(turns)) < 1e-9 && qRound(turns) >= 1);
-
-      // Neighbours never have the same colour, but with two colours on an odd number of
-      // divisions, or with one colour.
-      if (size == 1 || (size == 2 && divisions % 2 == 1) || divisions == 1)
-        continue;
-      for (int k = 0; k < divisions; k++)
-      {
-        const int entry = int(std::floor(k * scale + PALETTE_INDEX_EPSILON)) % size;
-        const int next = int(std::floor((k + 1) * scale + PALETTE_INDEX_EPSILON)) % size;
-        QVERIFY2(entry != next, qPrintable(QString("%1 divisions, %2 colours, division %3")
-                                           .arg(divisions).arg(size).arg(k)));
-      }
+      const double angle = 2 * M_PI * (k % divisions + 0.5) / divisions;
+      const QColor color = image.pixelColor(centre + int(std::lround(0.8 * centre * std::cos(angle))),
+                                            centre - int(std::lround(0.8 * centre * std::sin(angle))));
+      if (k > 0)
+        QVERIFY2(!closeColors(color, previous), qPrintable(QString("%1 divisions, segment %2").arg(divisions).arg(k)));
+      previous = color;
     }
+  }
+
+  // Six segments of the twelve hues of the spectrum take every other one.
+  set(*pattern, "palette", "spectrum");
+  set(*pattern, "angular_divisions", 6);
+  const QImage image = drawnImage(*pattern);
+  const int centre = image.width() / 2;
+  const double angle = 2 * M_PI * 1.5 / 6;
+  const QColor second = image.pixelColor(centre + int(std::lround(0.6 * centre * std::cos(angle))),
+                                         centre - int(std::lround(0.6 * centre * std::sin(angle))));
+  QVERIFY2(qAbs(second.hue() - 60) <= 2, qPrintable(colorText(second)));
 }
 
 void TestGenerators::colorWheelSavesItsPalette()
 {
-  ColorWheelGenerator pattern;
-  set(pattern, "palette", "complementary");
+  WheelPtr pattern = shippedWheel();
+  set(*pattern, "palette", "complementary");
   QJsonObject obj;
-  pattern.write(obj);
+  pattern->write(obj);
+  QCOMPARE(obj.value(ProjectLabels::CLASS_NAME).toString(), ColorWheelGenerator::SHADER_ID);
   QCOMPARE(obj.value("palette").toString(), QString("complementary"));
   QVERIFY(!obj.contains("colors"));
   QVERIFY(!obj.contains("geometry"));
 
-  // The colours come from the preset.
-  ColorWheelGenerator reread;
-  reread.read(obj);
-  QCOMPARE(reread.paletteColors(), Palette::presetColors("complementary"));
+  WheelPtr reread = shippedWheel();
+  reread->read(obj);
+  QCOMPARE(reread->settings()->find("palette")->value().toString(), QString("complementary"));
 }
 
 void TestGenerators::colorWheelGeometries()
@@ -664,7 +733,8 @@ void TestGenerators::colorWheelGeometries()
   const QColor white(Qt::white), black(Qt::black), grey(128, 128, 128);
 
   // Two segments: white above, black below, up to the corners of the image.
-  ColorWheelGenerator pattern;
+  WheelPtr patternOwner = shippedWheel();
+  ColorWheelGenerator& pattern = *patternOwner;
   makeBlackAndWhite(pattern);
   set(pattern, "angular_divisions", 2);
   QImage image = drawnImage(pattern);
@@ -705,7 +775,8 @@ void TestGenerators::colorWheelColors()
     QSKIP("No desktop OpenGL context available");
 
   // A monochromatic pattern turned to green; greys keep their colour.
-  ColorWheelGenerator pattern;
+  WheelPtr patternOwner = shippedWheel();
+  ColorWheelGenerator& pattern = *patternOwner;
   pattern.setResolution(SIZE);
   set(pattern, "angular_divisions", 0);
   set(pattern, "palette", "monochromatic");
@@ -876,6 +947,25 @@ void main() {
 }
 )";
 
+/// A shader whose blue is an animator at the speed of the input bpm, in cycles per minute.
+const char* const ANIMATOR_SHADER = R"(/*{
+  "INPUTS": [
+    { "NAME": "bpm", "TYPE": "float", "MIN": 0, "DEFAULT": 0 },
+    { "NAME": "backwards", "TYPE": "bool", "DEFAULT": false }
+  ],
+  "GENERATORS": [
+    { "NAME": "cycle", "TYPE": "animator", "PARAMS": { "shape": "In", "bpm": "bpm", "reverse": "backwards" } },
+    { "NAME": "pulse", "TYPE": "animator", "PARAMS": { "shape": "Cut", "period": 0.0 } }
+  ]
+}*/
+void main() {
+  gl_FragColor = vec4(pulse, 0.0, cycle, 1.0);
+}
+)";
+
+/// One cycle per second, in cycles per minute.
+const double ONE_CYCLE_PER_SECOND_BPM = 60.0;
+
 /// Speed of the time base in the tests, and the faster speed it changes to.
 const double SLOW_SPEED = 1.0;
 const double FAST_SPEED = 10.0;
@@ -1006,21 +1096,21 @@ void TestGenerators::isfTimeBaseDoesNotJumpWhenSpeedChanges()
 
   // Ten times faster: the value reached so far is kept, it does not become ten times larger.
   set(generator, "speed", FAST_SPEED);
-  QVERIFY(qAbs(generator.timeBaseValue("position") - slowTime * SLOW_SPEED) < TIME_BASE_TOLERANCE);
+  QVERIFY(qAbs(generator.generatorValue("position") - slowTime * SLOW_SPEED) < TIME_BASE_TOLERANCE);
 
   QTest::qWait(PLAY_MS);
   const double fastTime = generator.time();
   set(generator, "backwards", true);
   const double expected = slowTime * SLOW_SPEED + (fastTime - slowTime) * FAST_SPEED;
-  QVERIFY2(qAbs(generator.timeBaseValue("position") - expected) < FAST_SPEED * TIME_BASE_TOLERANCE,
-           qPrintable(QString("%1, expected %2").arg(generator.timeBaseValue("position")).arg(expected)));
+  QVERIFY2(qAbs(generator.generatorValue("position") - expected) < FAST_SPEED * TIME_BASE_TOLERANCE,
+           qPrintable(QString("%1, expected %2").arg(generator.generatorValue("position")).arg(expected)));
 
   // Backwards, it goes down; rewound, it starts again from 0.
   QTest::qWait(PLAY_MS);
   set(generator, "speed", 0.0);
-  QVERIFY(generator.timeBaseValue("position") < expected);
+  QVERIFY(generator.generatorValue("position") < expected);
   generator.rewind();
-  QCOMPARE(generator.timeBaseValue("position"), 0.0);
+  QCOMPARE(generator.generatorValue("position"), 0.0);
 }
 
 void TestGenerators::shaderLibraryRefusesOnlyTheBadFiles()
@@ -1128,4 +1218,39 @@ void TestGenerators::shippedCheckerAndGridDrawAsBefore()
   set(*grid, "line_color", QColor(0, 255, 0));
   ReferenceGenerator gridBefore(REFERENCE_GRID, *grid);
   QCOMPARE(drawnImage(*grid), drawnImage(gridBefore));
+}
+
+void TestGenerators::isfAnimatorTurnsWithoutJumps()
+{
+  IsfGenerator generator(shaderOf(ANIMATOR_SHADER));
+  // A period of 0 would be infinitely fast: it stays still.
+  QVERIFY(!generator.isAnimated());
+  set(generator, "bpm", ONE_CYCLE_PER_SECOND_BPM);
+  QVERIFY(generator.isAnimated());
+
+  generator.play();
+  QTest::qWait(PLAY_MS);
+  set(generator, "bpm", 0.0);
+  const double played = generator.time();
+  const double reached = generator.generatorValue("cycle");
+  QVERIFY2(turnDistance(reached, played) < PHASE_TOLERANCE,
+           qPrintable(QString("%1 after %2 s").arg(reached).arg(played)));
+  QVERIFY(!generator.isAnimated());
+
+  // Stopped, then backwards: it goes on from where it stopped, the other way, wrapping
+  // below 0.
+  QTest::qWait(PLAY_MS);
+  QCOMPARE(generator.generatorValue("cycle"), reached);
+  set(generator, "backwards", true);
+  set(generator, "bpm", ONE_CYCLE_PER_SECOND_BPM);
+  const double restart = generator.time();
+  QTest::qWait(2 * PLAY_MS);
+  set(generator, "bpm", 0.0);
+  const double turnedBack = generator.time() - restart;
+  QVERIFY2(turnDistance(generator.generatorValue("cycle"), reached - turnedBack) < PHASE_TOLERANCE,
+           qPrintable(QString("%1 after turning back for %2 s").arg(generator.generatorValue("cycle")).arg(turnedBack)));
+
+  generator.rewind();
+  QCOMPARE(generator.generatorValue("cycle"), 0.0);
+  QCOMPARE(generator.generatorValue("pulse"), 0.0);
 }

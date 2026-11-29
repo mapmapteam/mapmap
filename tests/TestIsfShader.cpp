@@ -172,7 +172,7 @@ void TestIsfShader::namesOptionsAfterTheirLabels()
   QCOMPARE(mode->setting.defaultValue().toString(), QString("2"));
 }
 
-void TestIsfShader::readsTimeBases()
+void TestIsfShader::readsGenerators()
 {
   const IsfShader shader = shaderOf(R"({
     "INPUTS": [
@@ -181,25 +181,50 @@ void TestIsfShader::readsTimeBases()
     ],
     "GENERATORS": [
       { "NAME": "turns", "TYPE": "time_base", "PARAMS": { "speed": "speed", "reverse": "backwards" } },
-      { "NAME": "steady", "TYPE": "time_base", "PARAMS": { "speed": 0.5, "speed_curve": 2 } },
+      { "NAME": "steady", "TYPE": "time_base", "PARAMS": { "speed": 0.5, "speed_curve": 2, "bpm": 60 } },
+      { "NAME": "wave", "TYPE": "animator", "PARAMS": { "shape": "Smooth", "bpm": "speed" } },
+      { "NAME": "slow", "TYPE": "animator", "PARAMS": { "period": 4, "speed": 2 } },
+      { "NAME": "ramp", "TYPE": "animator", "FILTERS": { "speed": 0.25 } },
+      { "NAME": "noisy", "TYPE": "animator", "PARAMS": { "shape": "Noise" } },
       { "NAME": "smooth", "TYPE": "damper", "PARAMS": { "input": "speed" } }
     ]
   })", "uniform float turns;\nvoid main() { gl_FragColor = vec4(turns); }\n");
   QVERIFY2(shader.isValid(), qPrintable(shader.error()));
-  QCOMPARE(shader.timeBases().size(), 2);
+  QCOMPARE(shader.generators().size(), 5);
 
-  const IsfShader::TimeBase& turns = shader.timeBases().at(0);
+  const IsfShader::Generator& turns = shader.generators().at(0);
   QCOMPARE(turns.name, QString("turns"));
-  QCOMPARE(turns.speed.toString(), QString("speed"));
+  QCOMPARE(turns.type, IsfShader::TimeBase);
+  QCOMPARE(turns.rate.toString(), QString("speed"));
+  QCOMPARE(turns.rateUnit, IsfShader::CyclesPerSecond);
   QCOMPARE(turns.reverse.toString(), QString("backwards"));
 
-  const IsfShader::TimeBase& steady = shader.timeBases().at(1);
-  QCOMPARE(steady.speed.toDouble(), 0.5);
+  // A time base reads speed and reverse only, as MadMapper.
+  const IsfShader::Generator& steady = shader.generators().at(1);
+  QCOMPARE(steady.rate.toDouble(), 0.5);
   QCOMPARE(steady.reverse.toBool(), false);
 
-  // Other parameters and other generators are ignored, with a warning.
-  QCOMPARE(shader.ignoredGenerators(), QStringList({ "smooth" }));
-  QCOMPARE(shader.warnings().size(), 2);
+  // An animator also reads period and bpm, as Plaquette, and its shape.
+  const IsfShader::Generator& wave = shader.generators().at(2);
+  QCOMPARE(wave.type, IsfShader::Animator);
+  QCOMPARE(wave.rate.toString(), QString("speed"));
+  QCOMPARE(wave.rateUnit, IsfShader::CyclesPerMinute);
+  QCOMPARE(wave.shape, Phase::Sine);
+
+  // One speed only: the first of speed, period and bpm.
+  const IsfShader::Generator& slow = shader.generators().at(3);
+  QCOMPARE(slow.rateUnit, IsfShader::CyclesPerSecond);
+  QCOMPARE(slow.rate.toDouble(), 2.0);
+
+  // In by default; FILTERS as one example of MadMapper names the parameters.
+  const IsfShader::Generator& ramp = shader.generators().at(4);
+  QCOMPARE(ramp.shape, Phase::Ramp);
+  QCOMPARE(ramp.rate.toDouble(), 0.25);
+
+  // Noise, other generators and other parameters are ignored, with a warning: speed_curve
+  // and bpm of a time base, period given after speed, Noise and the damper.
+  QCOMPARE(shader.ignoredGenerators(), QStringList({ "noisy", "smooth" }));
+  QCOMPARE(shader.warnings().size(), 5);
 
   // A generator that names an input that does not exist is refused.
   QVERIFY(!shaderOf(R"({ "GENERATORS": [ { "NAME": "t", "TYPE": "time_base", "PARAMS": { "speed": "nothing" } } ] })").isValid());
@@ -289,3 +314,4 @@ void TestIsfShader::hashesTheWholeText()
   QVERIFY(a.hash() != b.hash());
   QCOMPARE(shaderOf("{}").hash(), a.hash());
 }
+

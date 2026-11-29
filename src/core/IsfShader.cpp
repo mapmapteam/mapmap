@@ -28,6 +28,8 @@
 #include <QPointF>
 #include <QRegularExpression>
 
+#include <iterator>
+
 namespace mmp {
 
 const QString IsfShader::SHIPPED_PREFIX = QStringLiteral("mapmap.");
@@ -133,6 +135,28 @@ QVariant numberOf(const QJsonValue& value)
 {
   return value.isDouble() ? QVariant(value.toDouble()) : QVariant();
 }
+
+/// The ways to give the speed of an animator.
+struct RateNames
+{
+  const char* key;
+  IsfShader::RateUnit unit;
+};
+
+/// The shapes of an animator, as MadMapper names them; it also has Noise, which MapMap
+/// does not draw.
+struct ShapeName
+{
+  const char* name;
+  Phase::Wave wave;
+};
+const ShapeName SHAPE_NAMES[] = {
+  { "In",     Phase::Ramp },
+  { "Out",    Phase::ReverseRamp },
+  { "Linear", Phase::Triangle },
+  { "Smooth", Phase::Sine },
+  { "Cut",    Phase::Square },
+};
 
 } // namespace
 
@@ -421,7 +445,10 @@ void IsfShader::_readGenerator(const QJsonObject& object, int index)
       return;
     }
 
-  if (type != QLatin1String("time_base"))
+  GeneratorType generatorType = TimeBase;
+  if (type == QLatin1String("animator"))
+    generatorType = Animator;
+  else if (type != QLatin1String("time_base"))
   {
     _warn(tr("%1: generators of type %2 are not read: %3 stays at 0.").arg(_fileName, type, name));
     _ignoredGenerators << name;
@@ -448,14 +475,57 @@ void IsfShader::_readGenerator(const QJsonObject& object, int index)
     return value.toVariant();
   };
 
-  TimeBase timeBase;
-  timeBase.name = name;
-  timeBase.speed = parameter(params.value(QLatin1String("speed")), 1.0);
-  timeBase.reverse = parameter(params.value(QLatin1String("reverse")), false);
+  Generator generator;
+  generator.name = name;
+  generator.type = generatorType;
+  generator.reverse = parameter(params.value(QLatin1String("reverse")), false);
+  QStringList read = { QStringLiteral("speed"), QStringLiteral("reverse") };
+
+  // The speed of an animator may also be given as Plaquette does: one of them only.
+  const RateNames rates[] = {
+    { "speed", CyclesPerSecond }, { "period", SecondsPerCycle }, { "bpm", CyclesPerMinute },
+  };
+  const int nRates = generatorType == Animator ? int(std::size(rates)) : 1;
+  bool hasRate = false;
+  for (int i = 0; i < nRates; i++)
+  {
+    const QString key = QLatin1String(rates[i].key);
+    read << key;
+    if (!params.contains(key))
+      continue;
+    if (hasRate)
+    {
+      _warn(tr("%1: the generator %2 gives its speed twice: %3 is ignored.").arg(_fileName, name, key));
+      continue;
+    }
+    hasRate = true;
+    generator.rate = parameter(params.value(key), 1.0);
+    generator.rateUnit = rates[i].unit;
+  }
+
+  if (generatorType == Animator)
+  {
+    read << QStringLiteral("shape");
+    const QString shape = params.value(QLatin1String("shape")).toString(QStringLiteral("In"));
+    bool known = false;
+    for (const ShapeName& shapeName : SHAPE_NAMES)
+      if (shape == QLatin1String(shapeName.name))
+      {
+        generator.shape = shapeName.wave;
+        known = true;
+      }
+    if (!known)
+    {
+      _warn(tr("%1: the animator %2 has a shape MapMap does not draw, %3: it stays at 0.").arg(_fileName, name, shape));
+      _ignoredGenerators << name;
+      return;
+    }
+  }
+
   for (auto it = params.constBegin(); it != params.constEnd(); ++it)
-    if (it.key() != QLatin1String("speed") && it.key() != QLatin1String("reverse"))
+    if (!read.contains(it.key()))
       _warn(tr("%1: the parameter %2 of the generator %3 is ignored.").arg(_fileName, it.key(), name));
-  _timeBases.append(timeBase);
+  _generators.append(generator);
 }
 
 void IsfShader::_readCode(const QString& code)

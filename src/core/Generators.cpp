@@ -20,14 +20,9 @@
 
 #include "Generators.h"
 
-#include "Palette.h"
-
-#include <QConicalGradient>
-#include <QVector4D>
-#include <QOpenGLShaderProgram>
-#include <QPainter>
 #include <QPixmap>
 #include <cmath>
+#include <iterator>
 
 namespace mmp {
 
@@ -53,40 +48,19 @@ QColor colorSetting(const Source* source, const QString& id)
 
 } // namespace
 
+const QString ColorWheelGenerator::SHADER_ID = QStringLiteral("mapmap.shaders:color-wheel.fs");
 const QString ColorWheelGenerator::CUSTOM_GEOMETRY = QStringLiteral("custom");
 
 namespace {
 
-/// Bounds and defaults of the settings of a colour wheel.
-const int MAX_ANGULAR_DIVISIONS = 64;
-const double MAX_RADIAL_DIVISIONS = 32.0;
-const double RADIAL_DIVISIONS_STEP = 0.1;
-const double FRACTION_STEP = 0.01;
-const double PERCENT_SCALE = 100.0;
-const double MAX_HUE_SHIFT = 180.0;
-const double HUE_SHIFT_STEP = 1.0;
-const double MIN_RADIAL_FALLOFF = 0.1;
-const double MAX_RADIAL_FALLOFF = 5.0;
-const double DEFAULT_RADIAL_FALLOFF = 1.0;
-const double MAX_SPEED_RPM = 120.0;
-const double SPEED_STEP = 0.1;
-const double DEFAULT_SPEED_RPM = 5.0;
-
-/// Seconds in a minute, to turn revolutions per minute into turns per second.
-const double SECONDS_PER_MINUTE = 60.0;
-
 /// Two geometry settings closer than this are equal, for matching a preset.
 const double PRESET_TOLERANCE = 1e-6;
 
-/// The settings that make the geometry, and the display groups of the panel.
+/// The settings that make the geometry, in the order of the presets.
 const char* const GEOMETRY_SETTINGS[] = { "angular_divisions", "radial_divisions", "grid_blend", "smoothness" };
-const char* const GEOMETRY_GROUP = "geometry";
-const char* const COLOR_GROUP = "color";
-const char* const RADIAL_COLOR_GROUP = "radial_color";
-const char* const ANIMATION_GROUP = "animation";
 
-/// Order of the display groups in the panel.
-enum DisplayGroupOrder { GEOMETRY_ORDER, COLOR_ORDER, RADIAL_COLOR_ORDER, ANIMATION_ORDER };
+/// The setting before which the presets are shown.
+const char* const FIRST_GEOMETRY_SETTING = "angular_divisions";
 
 /// A shortcut that sets the four geometry settings.
 struct GeometryPreset
@@ -121,263 +95,14 @@ QList<SettingOption> geometryOptions()
   };
 }
 
-/// The fragment shader of a colour wheel; its inputs and extra uniforms are declared before it.
-const char* COLOR_WHEEL_SHADER = R"glsl(
-// Color Wheel: one fragment shader for colour wheels, spirals, rings and polar checkerboards.
-// Inputs (declared by ShaderGenerator from the settings): angular_divisions (int),
-// radial_divisions, grid_blend, smoothness, hue_shift (degrees),
-// radial_saturation, radial_lightness, radial_falloff (float), radial_reverse (bool).
-// Extra uniforms: phase, palette[] (with alpha), palette_size, palette_scale.
-// The output is not premultiplied: MapMap blends with the alpha.
-
-const float TAU = 6.28318530718;
-
-// Below this distance to the centre, the angle is undefined: it is taken as 0.
-const float CENTER_EPSILON = 0.000001;
-
-// Added to palette positions, so that a position that should be a whole index is not
-// rounded down to the previous one.
-const float INDEX_EPSILON = 0.0001;
-
-// ---- Palette ---------------------------------------------------------------
-
-// The colour at a whole palette index, cycling through the palette, negative indices included.
-vec4 paletteColor(float index)
-{
-  float size = float(palette_size);
-  float wrapped = index - size * floor(index / size);
-  return palette[int(clamp(wrapped, 0.0, size - 1.0))];
-}
-
-// Weight of the next colour at the fractional position f within a band or cell: 0 until
-// the last `width` of it, then rising to 1 at its end. A width of 0 keeps hard edges.
-float transition(float f, float width)
-{
-  if (width <= 0.0)
-    return 0.0;
-  return clamp((f - 1.0 + width) / width, 0.0, 1.0);
-}
-
-// The palette sampled at a position in palette entries: interpolated with the smoothness.
-vec4 samplePalette(float position)
-{
-  float index = floor(position);
-  return mix(paletteColor(index), paletteColor(index + 1.0), transition(position - index, smoothness));
-}
-
-// The colour of band k: the palette scaled so that it closes around the circle (palette_scale).
-vec4 bandColor(float k)
-{
-  return samplePalette(k * palette_scale + INDEX_EPSILON);
-}
-
-// The colour of the cell at angular index i and radial index j.
-vec4 cellColor(float i, float j)
-{
-  return samplePalette(i * palette_scale + j + INDEX_EPSILON);
-}
-
-// ---- Colour spaces ---------------------------------------------------------
-
-vec3 rgbToHsl(vec3 c)
-{
-  float maxC = max(max(c.r, c.g), c.b);
-  float minC = min(min(c.r, c.g), c.b);
-  float lightness = (maxC + minC) * 0.5;
-  float delta = maxC - minC;
-  if (delta <= 0.0)
-    return vec3(0.0, 0.0, lightness);
-  float saturation = delta / (1.0 - abs(2.0 * lightness - 1.0));
-  float hue;
-  if (maxC == c.r)
-    hue = mod((c.g - c.b) / delta, 6.0);
-  else if (maxC == c.g)
-    hue = (c.b - c.r) / delta + 2.0;
-  else
-    hue = (c.r - c.g) / delta + 4.0;
-  return vec3(hue / 6.0, clamp(saturation, 0.0, 1.0), lightness);
-}
-
-vec3 hslToRgb(vec3 hsl)
-{
-  vec3 rgb = clamp(abs(mod(hsl.x * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
-  return hsl.z + hsl.y * (rgb - 0.5) * (1.0 - abs(2.0 * hsl.z - 1.0));
-}
-
-// ---- Main ------------------------------------------------------------------
-
-void main()
-{
-  // 1. Centred coordinates, the disk inscribed in the image and kept round.
-  vec2 p = (isf_FragNormCoord - 0.5) * 2.0;
-  p *= RENDERSIZE / min(RENDERSIZE.x, RENDERSIZE.y);
-
-  // 2-3. Polar coordinates, turned by the phase. The angle is undefined at the centre.
-  float r = length(p);
-  float a = 0.0;
-  if (r > CENTER_EPSILON)
-    a = fract(atan(p.y, p.x) / TAU - phase);
-
-  float angularDivisions = float(angular_divisions);
-  float u = a * angularDivisions;
-  float v = r * radial_divisions;
-
-  // Antialiasing widths, in bands, from the size of a pixel. The angle jumps from 1 to 0
-  // at the seam: its derivative is computed from the position instead.
-  float pixel = length(fwidth(p));
-  float du = min(angularDivisions * pixel / (TAU * max(r, CENTER_EPSILON)), 1.0);
-  float dv = min(abs(radial_divisions) * fwidth(r), 1.0);
-
-  // 4. Bands: segments, spirals or rings, from the sum of both coordinates.
-  float band = u + v;
-  float k = floor(band);
-  vec4 bands = mix(bandColor(k), bandColor(k + 1.0),
-                   transition(band - k, max(smoothness, min(du + dv, 1.0))));
-
-  // 5. Cells: both coordinates divided on their own, interpolated along each axis.
-  float i = floor(u);
-  float j = floor(v);
-  float tu = transition(u - i, max(smoothness, du));
-  float tv = transition(v - j, max(smoothness, dv));
-  vec4 cells = mix(mix(cellColor(i, j), cellColor(i + 1.0, j), tu),
-                   mix(cellColor(i, j + 1.0), cellColor(i + 1.0, j + 1.0), tu), tv);
-
-  // 7. Blend of the two organisations.
-  vec4 mixed = mix(bands, cells, grid_blend);
-
-  // 8. Hue rotation; greys have no hue and stay as they are.
-  vec3 hsl = rgbToHsl(mixed.rgb);
-  hsl.x = fract(hsl.x + hue_shift / 360.0);
-
-  // 9. Radial saturation and lightness, by the distance to the centre.
-  float radius = clamp(r, 0.0, 1.0);
-  float w = radial_reverse ? radius : 1.0 - radius;
-  float lightnessWeight = pow(w, radial_falloff);
-  float saturationWeight = pow(radial_saturation < 0.0 ? 1.0 - w : w, radial_falloff);
-  hsl.y *= 1.0 - abs(radial_saturation) * saturationWeight;
-  hsl.z = mix(hsl.z, step(0.0, radial_lightness), abs(radial_lightness) * lightnessWeight);
-  vec3 color = hslToRgb(hsl);
-
-  // 10. The pattern covers the whole image, corners included; the radial gradients stop at
-  // the edge of the disk.
-  gl_FragColor = vec4(color, mixed.a);
-}
-)glsl";
-
 } // namespace
 
-ColorWheelGenerator::ColorWheelGenerator(int id)
-  : ShaderGenerator(id),
-    _applyingGeometry(false),
-    _paletteId(Palette::SPECTRUM),
-    _colors(Palette::presetColors(Palette::SPECTRUM)),
-    _phase(0),
-    _phaseTime(0),
-    _phaseRate(0)
+ColorWheelGenerator::ColorWheelGenerator(const ShaderPtr& shader, uid id)
+  : IsfGenerator(shader, id, [this](SettingGroup* root, const QString& inputName) {
+      _declarePreset(this, root, inputName);
+    }),
+    _applyingGeometry(false)
 {
-  SettingGroup* root = settings();
-  root->describeDisplayGroup(GEOMETRY_GROUP, tr("Geometry"), GEOMETRY_ORDER, false);
-  root->describeDisplayGroup(COLOR_GROUP, tr("Color"), COLOR_ORDER, false);
-  root->describeDisplayGroup(RADIAL_COLOR_GROUP, tr("Radial Color"), RADIAL_COLOR_ORDER, false);
-  root->describeDisplayGroup(ANIMATION_GROUP, tr("Animation"), ANIMATION_ORDER, false);
-
-  // Geometry.
-  root->addSetting(SettingInfo::choice("geometry", tr("Preset"), geometryOptions())
-                   .notStored()
-                   .displayGroup(GEOMETRY_GROUP)
-                   .description(tr("Sets the four geometry settings to a usual pattern; Custom brings back the last ones of your own.")))
-      ->bind([this]() { return QVariant(_geometryId); },
-             [this](const QVariant& value) { _selectGeometry(value.toString()); return true; });
-  root->addSetting(SettingInfo::integer("angular_divisions", tr("Angular Divisions"))
-                   .bounds(0, MAX_ANGULAR_DIVISIONS)
-                   .defaultValue(DEFAULT_ANGULAR_DIVISIONS)
-                   .displayGroup(GEOMETRY_GROUP)
-                   .description(tr("Number of subdivisions around the circumference.")));
-  root->addSetting(SettingInfo::number("radial_divisions", tr("Radial Divisions"))
-                   .bounds(-MAX_RADIAL_DIVISIONS, MAX_RADIAL_DIVISIONS)
-                   .step(RADIAL_DIVISIONS_STEP)
-                   .defaultValue(0.0)
-                   .displayGroup(GEOMETRY_GROUP)
-                   .description(tr("Controls concentric subdivisions and spiral curvature. Negative values reverse the spiral orientation.")));
-  root->addSetting(SettingInfo::number("grid_blend", tr("Grid Blend"))
-                   .bounds(0.0, 1.0)
-                   .step(FRACTION_STEP)
-                   .defaultValue(0.0)
-                   .unit(SettingInfo::Percent)
-                   .displayScale(PERCENT_SCALE)
-                   .displayGroup(GEOMETRY_GROUP)
-                   .description(tr("Blends continuous bands with independently subdivided angular and radial cells.")));
-  root->addSetting(SettingInfo::number("smoothness", tr("Smoothness"))
-                   .bounds(0.0, 1.0)
-                   .step(FRACTION_STEP)
-                   .defaultValue(0.0)
-                   .unit(SettingInfo::Percent)
-                   .displayScale(PERCENT_SCALE)
-                   .displayGroup(GEOMETRY_GROUP)
-                   .description(tr("Interpolation between neighbouring colours: sharp at 0, continuous at 100%.")));
-
-  // Colour.
-  root->addSetting(SettingInfo::choice("palette", tr("Palette"), Palette::presetOptions())
-                   .defaultValue(Palette::SPECTRUM)
-                   .displayGroup(COLOR_GROUP)
-                   .description(tr("The colours of the pattern, in the order of their cycle.")))
-      ->bind([this]() { return QVariant(_paletteId); },
-             [this](const QVariant& value) { _setPaletteId(value.toString()); return true; });
-  root->addSetting(SettingInfo::number("hue_shift", tr("Hue Shift"))
-                   .bounds(-MAX_HUE_SHIFT, MAX_HUE_SHIFT)
-                   .step(HUE_SHIFT_STEP)
-                   .defaultValue(0.0)
-                   .unit(SettingInfo::Degrees)
-                   .displayGroup(COLOR_GROUP)
-                   .description(tr("Turns the hue of every colour; greys stay as they are.")));
-
-  // Radial colour.
-  root->addSetting(SettingInfo::number("radial_saturation", tr("Radial Saturation"))
-                   .bounds(-1.0, 1.0)
-                   .step(FRACTION_STEP)
-                   .defaultValue(0.0)
-                   .unit(SettingInfo::Percent)
-                   .displayScale(PERCENT_SCALE)
-                   .displayGroup(RADIAL_COLOR_GROUP)
-                   .description(tr("Positive: grey centre; negative: grey circumference. The lightness is kept.")));
-  root->addSetting(SettingInfo::number("radial_lightness", tr("Radial Lightness"))
-                   .bounds(-1.0, 1.0)
-                   .step(FRACTION_STEP)
-                   .defaultValue(0.0)
-                   .unit(SettingInfo::Percent)
-                   .displayScale(PERCENT_SCALE)
-                   .displayGroup(RADIAL_COLOR_GROUP)
-                   .description(tr("Positive: white centre; negative: black centre.")));
-  root->addSetting(SettingInfo::number("radial_falloff", tr("Radial Falloff"))
-                   .bounds(MIN_RADIAL_FALLOFF, MAX_RADIAL_FALLOFF)
-                   .step(FRACTION_STEP)
-                   .defaultValue(DEFAULT_RADIAL_FALLOFF)
-                   .displayGroup(RADIAL_COLOR_GROUP)
-                   .description(tr("The curve of both radial gradients: broad below 1, linear at 1, concentrated above 1.")));
-  root->addSetting(SettingInfo::boolean("radial_reverse", tr("Reverse Radial Gradient"))
-                   .defaultValue(false)
-                   .displayGroup(RADIAL_COLOR_GROUP)
-                   .description(tr("Swaps the centre and the circumference in both radial gradients.")));
-
-  // Animation.
-  root->addSetting(SettingInfo::number("speed", tr("Speed"))
-                   .bounds(0.0, MAX_SPEED_RPM)
-                   .step(SPEED_STEP)
-                   .defaultValue(DEFAULT_SPEED_RPM)
-                   .unit(SettingInfo::RevolutionsPerMinute)
-                   .displayGroup(ANIMATION_GROUP)
-                   .description(tr("How fast the pattern turns; 0 keeps it still.")));
-  root->addSetting(SettingInfo::boolean("reverse", tr("Reverse"))
-                   .defaultValue(false)
-                   .displayGroup(ANIMATION_GROUP)
-                   .description(tr("Turns the pattern the other way.")));
-
-  for (const char* id : { "angular_divisions", "radial_divisions", "grid_blend", "smoothness",
-                          "hue_shift", "radial_saturation", "radial_lightness",
-                          "radial_falloff", "radial_reverse" })
-    _addShaderInput(QString::fromLatin1(id));
-
-  _phaseRate = _turnsPerSecond();
   _followGeometry();
 
   connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
@@ -387,39 +112,51 @@ ColorWheelGenerator::ColorWheelGenerator(int id)
       if (path == QLatin1String(id) && !_applyingGeometry)
       {
         _followGeometry();
-        settings()->find("geometry")->notifyChanged();
+        if (Setting* preset = settings()->find("geometry"))
+          preset->notifyChanged();
       }
-    // The angle turned so far is kept when the speed or the direction changes.
-    if (path == QLatin1String("speed") || path == QLatin1String("reverse"))
-      _advancePhase();
   });
 }
 
-bool ColorWheelGenerator::isAnimated() const
+void ColorWheelGenerator::_declarePreset(ColorWheelGenerator* self, SettingGroup* root, const QString& inputName)
 {
-  return settings()->find("speed")->effectiveValue().toDouble() > 0;
+  if (inputName != QLatin1String(FIRST_GEOMETRY_SETTING))
+    return;
+  // In the group of the geometry settings, as the file names it.
+  QString group;
+  for (const IsfShader::Input& input : self->shader().inputs())
+    if (input.name == inputName)
+      group = input.setting.displayGroup();
+  // Called while IsfGenerator is constructed: the functions only keep self, for later.
+  root->addSetting(SettingInfo::choice("geometry", tr("Preset"), geometryOptions())
+                   .notStored()
+                   .displayGroup(group)
+                   .description(tr("Sets the four geometry settings to a usual pattern; Custom brings back the last ones of your own.")))
+      ->bind([self]() { return QVariant(self->_geometryId); },
+             [self](const QVariant& value) { self->_selectGeometry(value.toString()); return true; });
 }
 
 QString ColorWheelGenerator::geometryPreset() const
 {
-  const int angular = settings()->find("angular_divisions")->value().toInt();
-  const double radial = settings()->find("radial_divisions")->value().toDouble();
-  const double gridBlend = settings()->find("grid_blend")->value().toDouble();
-  const double smoothness = settings()->find("smoothness")->value().toDouble();
+  const QVector<double> values = _geometryValues();
+  if (values.size() != int(std::size(GEOMETRY_SETTINGS)))
+    return CUSTOM_GEOMETRY;
   for (const GeometryPreset& preset : GEOMETRY_PRESETS)
-    if (preset.angularDivisions == angular &&
-        std::fabs(preset.radialDivisions - radial) < PRESET_TOLERANCE &&
-        std::fabs(preset.gridBlend - gridBlend) < PRESET_TOLERANCE &&
-        std::fabs(preset.smoothness - smoothness) < PRESET_TOLERANCE)
+    if (preset.angularDivisions == int(values.at(0)) &&
+        std::fabs(preset.radialDivisions - values.at(1)) < PRESET_TOLERANCE &&
+        std::fabs(preset.gridBlend - values.at(2)) < PRESET_TOLERANCE &&
+        std::fabs(preset.smoothness - values.at(3)) < PRESET_TOLERANCE)
       return QString::fromLatin1(preset.id);
   return CUSTOM_GEOMETRY;
 }
 
 QVector<double> ColorWheelGenerator::_geometryValues() const
 {
+  // An edited file may lack a geometry setting: then no preset matches.
   QVector<double> values;
   for (const char* id : GEOMETRY_SETTINGS)
-    values.append(settings()->find(id)->value().toDouble());
+    if (const Setting* setting = settings()->find(id))
+      values.append(setting->value().toDouble());
   return values;
 }
 
@@ -428,7 +165,11 @@ void ColorWheelGenerator::_setGeometryValues(const QVector<double>& values)
   _applyingGeometry = true;
   int index = 0;
   for (const char* id : GEOMETRY_SETTINGS)
-    settings()->find(id)->setValue(values.value(index++));
+  {
+    if (Setting* setting = settings()->find(id))
+      setting->setValue(values.value(index));
+    index++;
+  }
   _applyingGeometry = false;
 }
 
@@ -462,93 +203,10 @@ void ColorWheelGenerator::_followGeometry()
 
 void ColorWheelGenerator::read(const QJsonObject& obj)
 {
-  ShaderGenerator::read(obj);
+  IsfGenerator::read(obj);
   // The geometry read is the user's own only when it matches no preset.
   _customGeometry.clear();
   _followGeometry();
-}
-
-void ColorWheelGenerator::_setPaletteId(const QString& id)
-{
-  _paletteId = id;
-  const QVector<QColor> colors = Palette::presetColors(id);
-  if (!colors.isEmpty())
-    _colors = colors;
-}
-
-double ColorWheelGenerator::_turnsPerSecond() const
-{
-  const double speed = settings()->find("speed")->effectiveValue().toDouble();
-  const bool reverse = settings()->find("reverse")->effectiveValue().toBool();
-  return speed / SECONDS_PER_MINUTE * (reverse ? -1.0 : 1.0);
-}
-
-void ColorWheelGenerator::_advancePhase()
-{
-  const double now = time();
-  _phase += (now - _phaseTime) * _phaseRate;
-  _phase -= std::floor(_phase);
-  _phaseTime = now;
-  _phaseRate = _turnsPerSecond();
-}
-
-void ColorWheelGenerator::rewind()
-{
-  ShaderGenerator::rewind();
-  _phase = 0;
-  _phaseTime = 0;
-  _phaseRate = _turnsPerSecond();
-}
-
-double ColorWheelGenerator::paletteScale(int angularDivisions, int paletteSize)
-{
-  if (angularDivisions <= 0 || paletteSize <= 0)
-    return 1.0;
-  // Rounded up, so that each division advances by one entry at least: neighbours never
-  // repeat a colour (but with two colours on an odd number of divisions).
-  const int cycles = qMax(1, int(std::ceil(double(angularDivisions) / paletteSize)));
-  return double(paletteSize * cycles) / angularDivisions;
-}
-
-QString ColorWheelGenerator::_extraUniforms() const
-{
-  return QStringLiteral("uniform float phase;\n"
-                        "uniform vec4 palette[%1];\n"
-                        "uniform int palette_size;\n"
-                        "uniform float palette_scale;\n").arg(Palette::MAX_SIZE);
-}
-
-void ColorWheelGenerator::_setExtraUniforms(QOpenGLShaderProgram* program)
-{
-  _advancePhase();
-  program->setUniformValue("phase", GLfloat(_phase));
-
-  QVector<QVector4D> colors;
-  for (const QColor& color : std::as_const(_colors))
-    colors.append(QVector4D(color.redF(), color.greenF(), color.blueF(), color.alphaF()));
-  program->setUniformValueArray("palette", colors.constData(), int(colors.size()));
-  program->setUniformValue("palette_size", GLint(colors.size()));
-  program->setUniformValue("palette_scale", GLfloat(paletteScale(
-    settings()->find("angular_divisions")->effectiveValue().toInt(), int(colors.size()))));
-}
-
-QString ColorWheelGenerator::_fragmentShader() const
-{
-  return QString::fromLatin1(COLOR_WHEEL_SHADER);
-}
-
-QIcon ColorWheelGenerator::getIcon() const
-{
-  QPixmap pixmap = iconPixmap(Qt::transparent);
-  QPainter painter(&pixmap);
-  painter.setRenderHint(QPainter::Antialiasing);
-  QConicalGradient gradient(pixmap.rect().center(), 0);
-  for (int i = 0; i <= _colors.size(); i++)
-    gradient.setColorAt(qreal(i) / qMax(1, int(_colors.size())), _colors.value(i % qMax(1, int(_colors.size()))));
-  painter.setPen(Qt::NoPen);
-  painter.setBrush(gradient);
-  painter.drawRect(pixmap.rect());
-  return QIcon(pixmap);
 }
 
 ColorGenerator::ColorGenerator(int id)

@@ -27,6 +27,7 @@
 #include <QPixmap>
 #include <QVector4D>
 
+#include <cmath>
 #include <cstring>
 
 namespace mmp {
@@ -69,7 +70,7 @@ QString glslTypeOf(IsfShader::InputType type)
 
 } // namespace
 
-IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id)
+IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& beforeInput)
   : ShaderGenerator(id),
     _shader(shader),
     _lastRenderTime(0),
@@ -82,24 +83,26 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id)
   for (const IsfShader::Input& input : _shader->inputs())
   {
     // Points have no text form: this class reads and writes them (see read()).
+    if (beforeInput)
+      beforeInput(root, input.name);
     SettingInfo info = input.setting;
     if (input.type == IsfShader::Point2D)
       info.notStored();
     root->addSetting(info);
   }
 
-  _timeBases.resize(int(_shader->timeBases().size()));
-  for (int i = 0; i < _timeBases.size(); i++)
-    _timeBases[i].rate = _timeBaseRate(_shader->timeBases().at(i));
+  _generators.resize(int(_shader->generators().size()));
+  for (int i = 0; i < _generators.size(); i++)
+    _generators[i].rate = _rateOf(_shader->generators().at(i));
 
   connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
     _iconDue = true;
-    // A time base keeps the value it reached when its speed or direction changes.
-    for (int i = 0; i < _timeBases.size(); i++)
+    // A generator keeps the value it reached when its speed or direction changes.
+    for (int i = 0; i < _generators.size(); i++)
     {
-      const IsfShader::TimeBase& timeBase = _shader->timeBases().at(i);
-      if (timeBase.speed.toString() == path || timeBase.reverse.toString() == path)
-        _advanceTimeBase(i);
+      const IsfShader::Generator& generator = _shader->generators().at(i);
+      if (generator.rate.toString() == path || generator.reverse.toString() == path)
+        _advanceGenerator(i);
     }
   });
 }
@@ -108,13 +111,13 @@ bool IsfGenerator::isAnimated() const
 {
   if (_shader->readsTime())
     return true;
-  for (const IsfShader::TimeBase& timeBase : _shader->timeBases())
-    if (_timeBaseRate(timeBase) != 0)
+  for (const IsfShader::Generator& generator : _shader->generators())
+    if (_rateOf(generator) != 0)
       return true;
   return false;
 }
 
-double IsfGenerator::_timeBaseRate(const IsfShader::TimeBase& timeBase) const
+double IsfGenerator::_rateOf(const IsfShader::Generator& generator) const
 {
   // A parameter is a value, or the name of an input.
   auto valueOf = [this](const QVariant& parameter) -> QVariant {
@@ -125,24 +128,42 @@ double IsfGenerator::_timeBaseRate(const IsfShader::TimeBase& timeBase) const
     }
     return parameter;
   };
-  const double speed = valueOf(timeBase.speed).toDouble();
-  return valueOf(timeBase.reverse).toBool() ? -speed : speed;
+  const double given = valueOf(generator.rate).toDouble();
+  double rate = given;
+  switch (generator.rateUnit) {
+  case IsfShader::CyclesPerSecond: rate = given; break;
+  // A period of 0 would be infinitely fast: it stops instead.
+  case IsfShader::SecondsPerCycle: rate = given > 0 ? 1.0 / given : 0.0; break;
+  case IsfShader::CyclesPerMinute: rate = given / SECONDS_PER_MINUTE; break;
+  }
+  return valueOf(generator.reverse).toBool() ? -rate : rate;
 }
 
-void IsfGenerator::_advanceTimeBase(int index)
+void IsfGenerator::_advanceGenerator(int index)
 {
-  TimeBaseState& state = _timeBases[index];
+  GeneratorState& state = _generators[index];
   const double now = time();
-  state.value += (now - state.time) * state.rate;
+  const double advance = (now - state.time) * state.rate;
+  if (_shader->generators().at(index).type == IsfShader::Animator)
+    state.phase.advance(advance);
+  else
+    state.value += advance;
   state.time = now;
-  state.rate = _timeBaseRate(_shader->timeBases().at(index));
+  state.rate = _rateOf(_shader->generators().at(index));
 }
 
-double IsfGenerator::timeBaseValue(const QString& name) const
+double IsfGenerator::_valueOf(int index) const
 {
-  for (int i = 0; i < _timeBases.size(); i++)
-    if (_shader->timeBases().at(i).name == name)
-      return _timeBases.at(i).value;
+  const GeneratorState& state = _generators.at(index);
+  const IsfShader::Generator& generator = _shader->generators().at(index);
+  return generator.type == IsfShader::Animator ? state.phase.wave(generator.shape) : state.value;
+}
+
+double IsfGenerator::generatorValue(const QString& name) const
+{
+  for (int i = 0; i < _generators.size(); i++)
+    if (_shader->generators().at(i).name == name)
+      return _valueOf(i);
   return 0;
 }
 
@@ -150,10 +171,10 @@ void IsfGenerator::rewind()
 {
   ShaderGenerator::rewind();
   _lastRenderTime = 0;
-  for (int i = 0; i < _timeBases.size(); i++)
+  for (int i = 0; i < _generators.size(); i++)
   {
-    _timeBases[i] = TimeBaseState();
-    _timeBases[i].rate = _timeBaseRate(_shader->timeBases().at(i));
+    _generators[i] = GeneratorState();
+    _generators[i].rate = _rateOf(_shader->generators().at(i));
   }
 }
 
@@ -173,8 +194,8 @@ QString IsfGenerator::_extraUniforms() const
   QString uniforms = QString::fromLatin1(ISF_UNIFORMS);
   for (const IsfShader::Input& input : _shader->inputs())
     uniforms += QStringLiteral("uniform %1 %2;\n").arg(glslTypeOf(input.type), input.name);
-  for (const IsfShader::TimeBase& timeBase : _shader->timeBases())
-    uniforms += QStringLiteral("uniform float %1;\n").arg(timeBase.name);
+  for (const IsfShader::Generator& generator : _shader->generators())
+    uniforms += QStringLiteral("uniform float %1;\n").arg(generator.name);
   // Generators of other types stay at 0.
   for (const QString& name : _shader->ignoredGenerators())
     uniforms += QStringLiteral("const float %1 = 0.0;\n").arg(name);
@@ -239,11 +260,10 @@ void IsfGenerator::_setExtraUniforms(QOpenGLShaderProgram* program)
     }
   }
 
-  for (int i = 0; i < _timeBases.size(); i++)
+  for (int i = 0; i < _generators.size(); i++)
   {
-    _advanceTimeBase(i);
-    program->setUniformValue(_shader->timeBases().at(i).name.toLatin1().constData(),
-                             GLfloat(_timeBases.at(i).value));
+    _advanceGenerator(i);
+    program->setUniformValue(_shader->generators().at(i).name.toLatin1().constData(), GLfloat(_valueOf(i)));
   }
 
   // An event is true for one frame.

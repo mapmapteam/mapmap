@@ -19,6 +19,7 @@
 
 #include "ShaderLibrary.h"
 
+#include "Generators.h"
 #include "SourceTypes.h"
 
 #include <QCoreApplication>
@@ -90,6 +91,11 @@ QStringList ShaderLibrary::shippedFolders()
 
 int ShaderLibrary::loadShipped()
 {
+  // The shipped shaders that need more than their file.
+  setFactory(ColorWheelGenerator::SHADER_ID, [](const IsfGenerator::ShaderPtr& shader, uid id) -> IsfGenerator* {
+    return new ColorWheelGenerator(shader, id);
+  });
+
   // The installed files, which the user may edit, then the built-in copy of the others.
   int count = 0;
   QStringList loaded;
