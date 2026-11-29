@@ -61,6 +61,11 @@ jobs:
       # MapMap renders with OpenGL and does not compile Direct3D shaders.
       run: windeployqt --release --no-system-dxc-compiler --no-system-d3d-compiler "MapMap\MapMap.exe"
 
+    - name: Add the shipped shaders
+      if: github.event_name != 'pull_request'
+      # Next to the program, where the user can edit them (see ShaderLibrary).
+      run: Copy-Item -Recurse resources\shaders MapMap\shaders
+
     - uses: actions/upload-artifact@v7
       if: github.event_name != 'pull_request'
       with:

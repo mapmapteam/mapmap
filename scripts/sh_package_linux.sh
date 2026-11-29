@@ -140,6 +140,8 @@ cp "${PROJECT_ROOT}/resources/app_icons/mapmap.png" "${package_directory}/mapmap
 cp "${PROJECT_ROOT}/LICENSE" "${package_directory}/LICENSE"
 cp "${PROJECT_ROOT}/README.md" "${package_directory}/README.md"
 cp "${PROJECT_ROOT}/CHANGELOG.md" "${package_directory}/CHANGELOG.md"
+# The shipped shaders, next to the program, where the user can edit them.
+cp -R "${PROJECT_ROOT}/resources/shaders" "${package_directory}/shaders"
 
 {
     echo "MapMap ${display_version} for GNU/Linux (${architecture})"
