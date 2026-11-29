@@ -54,6 +54,7 @@ src/*/objs/*
 src/*/qrc/*
 *_plugin_import.cpp
 tests/target_wrapper.sh
+tests/test-results/
 
 # Shadow build directory
 build/

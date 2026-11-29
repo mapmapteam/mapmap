@@ -12,6 +12,7 @@
 
 #include <QApplication>
 #include <QtTest/QtTest>
+#include <QDir>
 
 #ifdef Q_OS_MACOS
 #include <QTimer>
@@ -40,6 +41,36 @@
 #include "TestLinkKeys.h"
 #include "TestMidi.h"
 #include "TestMidiLinks.h"
+
+namespace {
+
+/// Environment variable naming a folder where each test class also writes its results.
+const char* const LOG_DIR_VARIABLE = "MAPMAP_TESTS_LOG_DIR";
+
+/**
+ * Runs the tests of @a test with the arguments of the command line.
+ *
+ * When MAPMAP_TESTS_LOG_DIR names a folder, the results of each class are also written there,
+ * in <class>.txt. The automated builds of Windows need it: there, the results written to the
+ * console never reach the log of the build, even redirected to a file.
+ */
+int runTests(QObject* test, int argc, char** argv)
+{
+  const QString logDir = qEnvironmentVariable(LOG_DIR_VARIABLE);
+  if (logDir.isEmpty())
+    return QTest::qExec(test, argc, argv);
+
+  QDir().mkpath(logDir);
+  const QString className = QString::fromLatin1(test->metaObject()->className()).section("::", -1);
+  QStringList arguments;
+  for (int i = 0; i < argc; ++i)
+    arguments << QString::fromLocal8Bit(argv[i]);
+  // Once a logger is given with -o, the console needs one too.
+  arguments << "-o" << QDir(logDir).filePath(className + ".txt") + ",txt" << "-o" << "-,txt";
+  return QTest::qExec(test, arguments);
+}
+
+} // namespace
 
 #ifdef Q_OS_MACOS
 namespace {
@@ -87,67 +118,67 @@ int main(int argc, char** argv)
   int status = 0;
   {
     TestMaths test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestUtil test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestFrameStats test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestUidAllocator test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestShape test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestShapeGeometry test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestShapeRenderer test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestGenerators test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestHandleModeKeys test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestOsc test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestFileVersion test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestVideo test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestCameraSource test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestMappingManager test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestLinks test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestLinkKeys test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestMidi test;
@@ -159,19 +190,19 @@ int main(int argc, char** argv)
   }
   {
     TestProjectRoundTrip test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestSettings test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestSettingFormat test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
   {
     TestInspector test;
-    status |= QTest::qExec(&test, argc, argv);
+    status |= runTests(&test, argc, argv);
   }
 
   return status;
