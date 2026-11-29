@@ -46,6 +46,15 @@ jobs:
         mingw32-make check
       env:
         QT_QPA_PLATFORM: offscreen
+        # The results written to the console do not reach this log on Windows:
+        # each test class also writes them to a file, shown by the next step.
+        MAPMAP_TESTS_LOG_DIR: test-results
+
+    - name: Show the results of the tests
+      if: always()
+      run: |
+        Get-ChildItem tests/test-results -Filter *.txt | Select-String -Pattern '^Totals' | ForEach-Object { $_.ToString() }
+        Get-ChildItem tests/test-results -Filter *.txt | Select-String -Pattern '^(FAIL!|XPASS|QFATAL)' -Context 0,8 | ForEach-Object { $_.ToString() }
 
     - name: Deploy Qt
       if: github.event_name != 'pull_request'
