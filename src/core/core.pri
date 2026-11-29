@@ -46,6 +46,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/IsfShader.cpp \
     $$PWD/Phase.cpp \
     $$PWD/ShaderLibrary.cpp \
+    $$PWD/ShaderStrings.cpp \
     $$PWD/IsfGenerator.cpp \
     $$PWD/Generators.cpp \
     $$PWD/IntermediateImage.cpp \

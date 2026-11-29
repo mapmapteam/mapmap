@@ -115,6 +115,7 @@ SOURCES += \
     $$CORE/IsfShader.cpp \
     $$CORE/Phase.cpp \
     $$CORE/ShaderLibrary.cpp \
+    $$CORE/ShaderStrings.cpp \
     $$CORE/IsfGenerator.cpp \
     $$CORE/Generators.cpp \
     $$CORE/PendingSource.cpp \

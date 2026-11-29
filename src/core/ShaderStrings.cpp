@@ -1,0 +1,81 @@
+/*
+ * ShaderStrings.cpp
+ *
+ * Written by scripts/extract-shader-strings.py from resources/shaders: do not edit.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+#include "ShaderLibrary.h"
+
+#include <QCoreApplication>
+
+namespace mmp {
+
+QStringList ShaderLibrary::shippedTexts()
+{
+  // For lupdate: the texts of the shipped shaders, translated by IsfShader::translated().
+  return {
+    QT_TRANSLATE_NOOP("Shaders", "Checker"),
+    QT_TRANSLATE_NOOP("Shaders", "A checkerboard of two colours; the square at the top left has the front colour."),
+    QT_TRANSLATE_NOOP("Shaders", "Count"),
+    QT_TRANSLATE_NOOP("Shaders", "The number of squares on each side."),
+    QT_TRANSLATE_NOOP("Shaders", "Back Color"),
+    QT_TRANSLATE_NOOP("Shaders", "The colour of every other square."),
+    QT_TRANSLATE_NOOP("Shaders", "Front Color"),
+    QT_TRANSLATE_NOOP("Shaders", "The colour of the square at the top left, and of every other square."),
+    QT_TRANSLATE_NOOP("Shaders", "Color Wheel"),
+    QT_TRANSLATE_NOOP("Shaders", "Colour wheels, spirals, concentric rings and polar checkerboards, from one set of settings."),
+    QT_TRANSLATE_NOOP("Shaders", "Geometry"),
+    QT_TRANSLATE_NOOP("Shaders", "Angular Divisions"),
+    QT_TRANSLATE_NOOP("Shaders", "Number of subdivisions around the circumference."),
+    QT_TRANSLATE_NOOP("Shaders", "Radial Divisions"),
+    QT_TRANSLATE_NOOP("Shaders", "Controls concentric subdivisions and spiral curvature. Negative values reverse the spiral orientation."),
+    QT_TRANSLATE_NOOP("Shaders", "Grid Blend"),
+    QT_TRANSLATE_NOOP("Shaders", "Blends continuous bands with independently subdivided angular and radial cells."),
+    QT_TRANSLATE_NOOP("Shaders", "Smoothness"),
+    QT_TRANSLATE_NOOP("Shaders", "Interpolation between neighbouring colours: sharp at 0, continuous at 100%."),
+    QT_TRANSLATE_NOOP("Shaders", "Color"),
+    QT_TRANSLATE_NOOP("Shaders", "Palette"),
+    QT_TRANSLATE_NOOP("Shaders", "The colours of the pattern, in the order of their cycle."),
+    QT_TRANSLATE_NOOP("Shaders", "Spectrum"),
+    QT_TRANSLATE_NOOP("Shaders", "Monochromatic"),
+    QT_TRANSLATE_NOOP("Shaders", "Grayscale"),
+    QT_TRANSLATE_NOOP("Shaders", "Black and White"),
+    QT_TRANSLATE_NOOP("Shaders", "Complementary"),
+    QT_TRANSLATE_NOOP("Shaders", "Analogous"),
+    QT_TRANSLATE_NOOP("Shaders", "Triadic"),
+    QT_TRANSLATE_NOOP("Shaders", "Hue Shift"),
+    QT_TRANSLATE_NOOP("Shaders", "Turns the hue of every colour; greys stay as they are."),
+    QT_TRANSLATE_NOOP("Shaders", "Radial Color"),
+    QT_TRANSLATE_NOOP("Shaders", "Radial Saturation"),
+    QT_TRANSLATE_NOOP("Shaders", "Positive: grey centre; negative: grey circumference. The lightness is kept."),
+    QT_TRANSLATE_NOOP("Shaders", "Radial Lightness"),
+    QT_TRANSLATE_NOOP("Shaders", "Positive: white centre; negative: black centre."),
+    QT_TRANSLATE_NOOP("Shaders", "Radial Falloff"),
+    QT_TRANSLATE_NOOP("Shaders", "The curve of both radial gradients: broad below 1, linear at 1, concentrated above 1."),
+    QT_TRANSLATE_NOOP("Shaders", "Reverse Radial Gradient"),
+    QT_TRANSLATE_NOOP("Shaders", "Swaps the centre and the circumference in both radial gradients."),
+    QT_TRANSLATE_NOOP("Shaders", "Animation"),
+    QT_TRANSLATE_NOOP("Shaders", "Speed"),
+    QT_TRANSLATE_NOOP("Shaders", "How fast the pattern turns; 0 keeps it still."),
+    QT_TRANSLATE_NOOP("Shaders", "Reverse"),
+    QT_TRANSLATE_NOOP("Shaders", "Turns the pattern the other way."),
+    QT_TRANSLATE_NOOP("Shaders", "Grid"),
+    QT_TRANSLATE_NOOP("Shaders", "Lines of a colour on a background, along the borders and between columns and rows."),
+    QT_TRANSLATE_NOOP("Shaders", "Columns"),
+    QT_TRANSLATE_NOOP("Shaders", "The number of columns between the lines."),
+    QT_TRANSLATE_NOOP("Shaders", "Rows"),
+    QT_TRANSLATE_NOOP("Shaders", "The number of rows between the lines."),
+    QT_TRANSLATE_NOOP("Shaders", "Thickness"),
+    QT_TRANSLATE_NOOP("Shaders", "The thickness of the lines."),
+    QT_TRANSLATE_NOOP("Shaders", "The colour between the lines."),
+    QT_TRANSLATE_NOOP("Shaders", "Line Color"),
+    QT_TRANSLATE_NOOP("Shaders", "The colour of the lines.")
+  };
+}
+
+} // namespace mmp
