@@ -73,6 +73,7 @@ HEADERS += \
     $$GUI/EffectInspector.h \
     $$GUI/SourceItemDelegate.h \
     $$GUI/SourceListItem.h \
+    $$GUI/OutputScreen.h \
     $$CONTROL/OscAction.h \
     $$CONTROL/RemoteSettingWrite.h \
     $$CORE/VideoImpl.h \
@@ -109,7 +110,8 @@ HEADERS += \
     TestSourceTypes.h \
     TestIsfShader.h \
     TestLayerTree.h \
-    TestEffects.h
+    TestEffects.h \
+    TestOutputScreen.h
 
 SOURCES += \
     $$CORE/MM.cpp \
@@ -156,6 +158,7 @@ SOURCES += \
     $$GUI/EffectInspector.cpp \
     $$GUI/SourceItemDelegate.cpp \
     $$GUI/SourceListItem.cpp \
+    $$GUI/OutputScreen.cpp \
     $$CONTROL/OscAction.cpp \
     $$CONTROL/RemoteSettingWrite.cpp \
     $$CORE/VideoImpl.cpp \
@@ -194,7 +197,8 @@ SOURCES += \
     TestSourceTypes.cpp \
     TestIsfShader.cpp \
     TestLayerTree.cpp \
-    TestEffects.cpp
+    TestEffects.cpp \
+    TestOutputScreen.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h \
