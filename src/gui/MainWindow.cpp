@@ -1987,9 +1987,17 @@ void MainWindow::createLayout()
   learnBanner = new QWidget;
   learnBanner->setObjectName(QStringLiteral("learnBanner"));
   learnBanner->setAttribute(Qt::WA_StyledBackground);
+  // The button is outlined on the banner, without the dark background of the other tool
+  // buttons, on which its dark text could not be read.
   learnBanner->setStyleSheet(QStringLiteral("#learnBanner { background-color: %1; } "
-                                            "#learnBanner QLabel, #learnBanner QToolButton { color: %2; font-weight: bold; }")
-                             .arg(MM::LEARN_COLOR.name(), MM::DARK_GRAY.name()));
+                                            "#learnBanner QLabel, #learnBanner QToolButton { color: %2; font-weight: bold; } "
+                                            "#learnBanner QToolButton { background-color: transparent; "
+                                            "border: %3px solid %2; border-radius: %4px; padding: %4px %5px; } "
+                                            "#learnBanner QToolButton:hover { background-color: %2; color: %1; }")
+                             .arg(MM::LEARN_COLOR.name(), MM::DARK_GRAY.name())
+                             .arg(LEARN_BANNER_BUTTON_BORDER)
+                             .arg(LEARN_BANNER_MARGIN / 2)
+                             .arg(LEARN_BANNER_MARGIN));
   QHBoxLayout* bannerLayout = new QHBoxLayout(learnBanner);
   bannerLayout->setContentsMargins(LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2,
                                    LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2);
@@ -1998,7 +2006,7 @@ void MainWindow::createLayout()
   bannerLayout->addWidget(learnBannerText, 1);
   QToolButton* stopLearning = new QToolButton(learnBanner);
   stopLearning->setText(tr("Stop Learning"));
-  stopLearning->setToolTip(tr("Stop learning keys (Escape)"));
+  stopLearning->setToolTip(tr("Stop learning (Escape)"));
   connect(stopLearning, &QToolButton::clicked, _learnMode, &LearnMode::stop);
   bannerLayout->addWidget(stopLearning);
   learnBanner->setVisible(false);
