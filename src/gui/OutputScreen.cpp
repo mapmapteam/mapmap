@@ -19,6 +19,10 @@
 
 #include "OutputScreen.h"
 
+#ifdef Q_OS_MACOS
+#include "MacScreen.h"
+#endif
+
 #include <QGuiApplication>
 #include <QScreen>
 
@@ -104,6 +108,11 @@ ScreenIdentity ScreenIdentity::fromScreen(const QScreen* screen)
   identity.model = screen->model();
   identity.serialNumber = screen->serialNumber();
   identity.position = screen->geometry().topLeft();
+#ifdef Q_OS_MACOS
+  // Qt gives no manufacturer, model or serial number on macOS: ask the system.
+  if (identity.model.isEmpty() && identity.serialNumber.isEmpty())
+    readMacDisplayNumbers(screen->geometry(), &identity.manufacturer, &identity.model, &identity.serialNumber);
+#endif
   return identity;
 }
 
