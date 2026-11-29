@@ -492,13 +492,18 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
   }
 
   // While learning, a click on a vertex of the current shape chooses it, to learn the
-  // triggers that move it; it is not dragged.
+  // triggers that move it; it is selected, to show which one, but not dragged.
   if (event->button() == Qt::LeftButton && _mainWindow->learnMode()
       && _mainWindow->learnMode()->isActive())
   {
     const int vertex = _vertexAt(event->pos());
     if (vertex >= 0 && _mainWindow->learnVertex(isOutput(), vertex))
+    {
+      _activeVertex = vertex;
+      _deselectVerticesOnOtherSide();
+      viewport()->update();
       return;
+    }
   }
 
   // The handles of the current shape come before its vertices and the other
