@@ -861,6 +861,11 @@ public:
   static const int PAINT_PROPERTY_PANEL_MINIMUM_HEIGHT = 290;
   static const int MAPPING_PROPERTY_PANEL_MINIMUM_HEIGHT = 290;
   static const int CANVAS_MINIMUM_WIDTH  = 480;
+  /// Least width of the side panel (library, layers and their settings): the width at
+  /// which the settings panel shows every row without scrolling sideways.
+  static const int SIDE_PANEL_MINIMUM_WIDTH = 360;
+  /// Width of the side panel when MapMap is first opened.
+  static const int SIDE_PANEL_DEFAULT_WIDTH = 400;
   static const int CANVAS_MINIMUM_HEIGHT = 270;
   // How long the status bar says that the learned keys were turned on or off, in milliseconds.
   static const int LEARNED_KEYS_MESSAGE_MS = 3000;

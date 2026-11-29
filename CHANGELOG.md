@@ -26,6 +26,7 @@ Improvements:
 - Turning the mouse wheel over a menu of the settings panel scrolls the panel instead of changing the value.
 - A new shape opens the settings panel on the Media tab, the settings of its source.
 - A menu of the settings panel takes the width of its row: a long option no longer makes the panel scroll sideways.
+- The side panel opens 400 pixels wide instead of about 290, and is at least 360 pixels wide: the settings panel shows its rows whole. A width chosen earlier is kept when it is larger.
 - Draw the shapes with shaders instead of the legacy OpenGL calls. A mesh is drawn in a single call: a heavily distorted mesh in fullscreen takes about half the time to draw.
 - Check the values sent by OSC or MCP against the bounds and the type of the setting: an opacity above 1 stops at 1, and an unknown property name, an invalid color, or a text other than true, false, 1 or 0 for a boolean is refused with a warning. A boolean takes any finite number other than 0 as true; a number that is not finite is refused.
 - Keep the unknown keys of a project file when the project is saved again, at the top of the file as inside a source or a layer.
