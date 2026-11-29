@@ -1,0 +1,192 @@
+/*
+ * IsfShader.h
+ *
+ * (c) 2026 MapMap contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef ISFSHADER_H_
+#define ISFSHADER_H_
+
+#include <QCoreApplication>
+#include <QJsonObject>
+#include <QList>
+#include <QString>
+#include <QStringList>
+#include <QVariant>
+
+#include "Setting.h"
+
+namespace mmp {
+
+/**
+ * A fragment shader in the ISF format (isf.video), read from its text: the JSON header
+ * in the first comment, then the GLSL code. No OpenGL is needed to read it.
+ *
+ * MapMap reads the generators of one pass: inputs of type float, long, bool, color,
+ * point2D and event. A file with several passes, imported images or other inputs is
+ * refused, with a message, and does not affect the other files. A key MapMap does not
+ * know is ignored, with a warning.
+ *
+ * Inputs become settings. Besides the keys of ISF, an input may give, as MapMap reads
+ * them (see docs/extensions/isf.md):
+ * - "LABEL": "Group/Label", which puts the setting in a group of the panel, as MadMapper;
+ * - "DESCRIPTION": one sentence saying what the setting does;
+ * - "UNIT": percent (a value from 0 to 1 shown from 0 to 100), degrees, hertz, seconds,
+ *   pixels or rpm;
+ * - "STEP": the increment of the interface;
+ * - "SLIDER_MIN", "SLIDER_MAX": the ends of the slider when they differ from MIN and MAX;
+ *   without MAX, larger values can be typed.
+ *
+ * The file may also have GENERATORS, as MadMapper: a "time_base" generator gives the
+ * shader a value that MapMap advances at each frame by its speed times the time
+ * elapsed, so that changing the speed does not make the image jump.
+ *
+ * Shipped labels and descriptions are translated in the context "Shaders".
+ */
+class IsfShader
+{
+  Q_DECLARE_TR_FUNCTIONS(IsfShader)
+
+public:
+  /// Prefix of the identifiers of what is shipped with MapMap: no extension may take it.
+  static const QString SHIPPED_PREFIX;
+
+  /// Context in which the labels and descriptions of the shipped shaders are translated.
+  static const char* const TRANSLATION_CONTEXT;
+
+  /// The kinds of inputs MapMap reads.
+  enum InputType { Float, Long, Bool, Color, Point2D, Event };
+
+  /// An input of the shader, and the setting it becomes.
+  struct Input
+  {
+    /// Name of the uniform, and id of the setting.
+    QString name;
+    InputType type = Float;
+    /// The setting, labelled, bounded and grouped as the file says.
+    SettingInfo setting = SettingInfo::number(QString(), QString());
+    /// For a long input with VALUES: the value of the uniform for each option, in order.
+    QList<int> values;
+  };
+
+  /// A group of the panel, named by the labels "Group/Label", in order of appearance.
+  struct Group
+  {
+    QString id;
+    QString label;
+  };
+
+  /// A "time_base" generator: a value advanced by speed × elapsed time.
+  struct TimeBase
+  {
+    /// Name of the uniform float.
+    QString name;
+    /// The speed: a number, or the name of an input.
+    QVariant speed = 1.0;
+    /// Whether the speed is reversed: a boolean, or the name of an input.
+    QVariant reverse = false;
+  };
+
+  /// Reads a shader from its text. id identifies it, as "mapmap.shaders:checker.fs";
+  /// fileName is used for its name and in messages.
+  static IsfShader fromText(const QByteArray& text, const QString& id, const QString& fileName);
+
+  /// Reads a shader from a file; a file that cannot be read gives an invalid shader.
+  static IsfShader fromFile(const QString& path, const QString& id);
+
+  /// Returns the name of a kind of generator from the name of its file: "color-wheel.fs"
+  /// gives "Color Wheel".
+  static QString nameFromFileName(const QString& fileName);
+
+  /// Returns the text translated in the context of the shipped shaders.
+  static QString translated(const QString& text);
+
+  /// True when the shader can be used.
+  bool isValid() const { return _error.isEmpty(); }
+
+  /// Returns why the shader is refused, or an empty text.
+  QString error() const { return _error; }
+
+  /// Returns the warnings about what was ignored.
+  QStringList warnings() const { return _warnings; }
+
+  /// Returns the identifier given to fromText().
+  QString id() const { return _id; }
+
+  /// Returns the translated name of the kind of generator.
+  QString name() const { return _name; }
+
+  /// Returns the translated DESCRIPTION of the file, or an empty text.
+  QString description() const { return _description; }
+
+  /// Returns a hash of the whole text, as hexadecimal digits of its SHA-256.
+  QString hash() const { return _hash; }
+
+  /// Returns the inputs, in the order of the file.
+  const QList<Input>& inputs() const { return _inputs; }
+
+  /// Returns the groups of the panel, in order of appearance.
+  const QList<Group>& groups() const { return _groups; }
+
+  /// Returns the time_base generators.
+  const QList<TimeBase>& timeBases() const { return _timeBases; }
+
+  /// Returns the names of the generators of other types: uniforms that stay at 0.
+  QStringList ignoredGenerators() const { return _ignoredGenerators; }
+
+  /// Returns the GLSL code after the header, without a #version line.
+  QString code() const { return _code; }
+
+  /// True when the code reads the time (TIME, TIMEDELTA, FRAMEINDEX or DATE): the image
+  /// then changes at each frame.
+  bool readsTime() const { return _readsTime; }
+
+private:
+  IsfShader() {}
+
+  void _refuse(const QString& reason) { if (_error.isEmpty()) _error = reason; }
+  void _warn(const QString& warning) { _warnings << warning; }
+
+  void _readHeader(const QJsonObject& header);
+  void _readInput(const QJsonObject& object, int index);
+  void _readGenerator(const QJsonObject& object, int index);
+  void _readCode(const QString& code);
+
+  /// Applies the keys that MapMap adds to an input: description, unit, step, slider.
+  void _readSettingKeys(const QJsonObject& object, SettingInfo& setting);
+
+  /// Returns the id of the group of a label "Group/Label", adding the group if new, and
+  /// gives the label without the group; an empty id when there is no group.
+  QString _groupOf(QString* label);
+
+  QString _id;
+  QString _fileName;
+  QString _name;
+  QString _description;
+  QString _hash;
+  QString _error;
+  QStringList _warnings;
+  QList<Input> _inputs;
+  QList<Group> _groups;
+  QList<TimeBase> _timeBases;
+  QStringList _ignoredGenerators;
+  QString _code;
+  bool _readsTime = false;
+};
+
+} // namespace mmp
+
+#endif /* ISFSHADER_H_ */

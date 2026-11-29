@@ -1,0 +1,37 @@
+/*
+ * TestIsfShader.h
+ *
+ * Unit tests for the reader of ISF shaders (src/core/IsfShader).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+#ifndef TEST_ISF_SHADER_H_
+#define TEST_ISF_SHADER_H_
+
+#include <QtTest/QtTest>
+
+class TestIsfShader : public QObject
+{
+  Q_OBJECT
+
+private slots:
+  void readsInputsAsSettings();
+  void readsMapMapKeys();
+  void readsGroupsFromLabels();
+  void namesOptionsAfterTheirLabels();
+  void readsTimeBases();
+  void refusesIncompleteHeaders_data();
+  void refusesIncompleteHeaders();
+  void refusesWhatItDoesNotRead_data();
+  void refusesWhatItDoesNotRead();
+  void warnsAboutUnknownKeys();
+  void namesGeneratorsAfterTheirFiles();
+  void knowsWhenTheImageChangesWithTime();
+  void hashesTheWholeText();
+};
+
+#endif /* TEST_ISF_SHADER_H_ */

@@ -1,0 +1,291 @@
+/*
+ * TestIsfShader.cpp
+ *
+ * Unit tests for the reader of ISF shaders (src/core/IsfShader).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+#include "TestIsfShader.h"
+
+#include "IsfShader.h"
+
+#include <QColor>
+#include <QPointF>
+
+using namespace mmp;
+
+namespace {
+
+/// Identifier given to the shaders of the tests.
+const char* const TEST_ID = "test.shaders:test.fs";
+
+/// Reads a shader from a header and a body.
+IsfShader shaderOf(const QByteArray& header, const QByteArray& body = "void main() { gl_FragColor = vec4(1.0); }\n")
+{
+  return IsfShader::fromText("/*" + header + "*/\n" + body, TEST_ID, "test.fs");
+}
+
+/// Returns the input of a shader named name; fails the test when there is none.
+const IsfShader::Input* inputOf(const IsfShader& shader, const QString& name)
+{
+  for (const IsfShader::Input& input : shader.inputs())
+    if (input.name == name)
+      return &input;
+  return nullptr;
+}
+
+} // namespace
+
+void TestIsfShader::readsInputsAsSettings()
+{
+  const IsfShader shader = shaderOf(R"({
+    "DESCRIPTION": "All the inputs",
+    "INPUTS": [
+      { "NAME": "amount", "TYPE": "float", "LABEL": "Amount", "MIN": 0.0, "MAX": 2.0, "DEFAULT": 0.5 },
+      { "NAME": "count", "TYPE": "long", "MIN": 1, "MAX": 10, "DEFAULT": 4 },
+      { "NAME": "flip", "TYPE": "bool", "DEFAULT": true },
+      { "NAME": "tint", "TYPE": "color", "DEFAULT": [1.0, 0.0, 0.0, 0.5] },
+      { "NAME": "center", "TYPE": "point2D", "DEFAULT": [0.25, 0.75], "MIN": [0, 0], "MAX": [1, 1] },
+      { "NAME": "flash", "TYPE": "event" }
+    ]
+  })");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QCOMPARE(shader.inputs().size(), 6);
+  QCOMPARE(shader.description(), QString("All the inputs"));
+  QCOMPARE(shader.id(), QString(TEST_ID));
+
+  const SettingInfo& amount = inputOf(shader, "amount")->setting;
+  QCOMPARE(amount.type(), SettingInfo::Number);
+  QCOMPARE(amount.id(), QString("amount"));
+  QCOMPARE(amount.label(), QString("Amount"));
+  QCOMPARE(amount.minimum().toDouble(), 0.0);
+  QCOMPARE(amount.maximum().toDouble(), 2.0);
+  QCOMPARE(amount.defaultValue().toDouble(), 0.5);
+
+  const SettingInfo& count = inputOf(shader, "count")->setting;
+  QCOMPARE(count.type(), SettingInfo::Integer);
+  QCOMPARE(count.label(), QString("count"));
+  QCOMPARE(count.defaultValue().toInt(), 4);
+  QCOMPARE(count.maximum().toInt(), 10);
+
+  QCOMPARE(inputOf(shader, "flip")->setting.type(), SettingInfo::Boolean);
+  QCOMPARE(inputOf(shader, "flip")->setting.defaultValue().toBool(), true);
+
+  const QColor tint = inputOf(shader, "tint")->setting.defaultValue().value<QColor>();
+  QCOMPARE(tint.red(), 255);
+  QCOMPARE(tint.green(), 0);
+  QCOMPARE(tint.alpha(), 128);
+
+  const SettingInfo& center = inputOf(shader, "center")->setting;
+  QCOMPARE(center.type(), SettingInfo::Point);
+  QCOMPARE(center.defaultValue().toPointF(), QPointF(0.25, 0.75));
+  QCOMPARE(center.maximum().toDouble(), 1.0);
+
+  // An event is true for one frame: nothing to save.
+  QCOMPARE(inputOf(shader, "flash")->type, IsfShader::Event);
+  QVERIFY(!inputOf(shader, "flash")->setting.isStored());
+
+  QVERIFY(shader.warnings().isEmpty());
+}
+
+void TestIsfShader::readsMapMapKeys()
+{
+  const IsfShader shader = shaderOf(R"({
+    "INPUTS": [
+      { "NAME": "blend", "TYPE": "float", "MIN": 0, "MAX": 1, "DEFAULT": 0.25,
+        "UNIT": "percent", "STEP": 0.01, "DESCRIPTION": "How much of each." },
+      { "NAME": "speed", "TYPE": "float", "MIN": 0, "SLIDER_MAX": 120, "DEFAULT": 5, "UNIT": "rpm" },
+      { "NAME": "angle", "TYPE": "float", "UNIT": "degrees" }
+    ]
+  })");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+
+  const SettingInfo& blend = inputOf(shader, "blend")->setting;
+  QCOMPARE(blend.unit(), SettingInfo::Percent);
+  QCOMPARE(blend.displayScale(), 100.0);
+  QCOMPARE(blend.step(), 0.01);
+  QCOMPARE(blend.description(), QString("How much of each."));
+
+  // Without MAX, larger values than the end of the slider can be typed.
+  const SettingInfo& speed = inputOf(shader, "speed")->setting;
+  QCOMPARE(speed.unit(), SettingInfo::RevolutionsPerMinute);
+  QVERIFY(!speed.maximum().isValid());
+  QCOMPARE(speed.sliderMinimum().toDouble(), 0.0);
+  QCOMPARE(speed.sliderMaximum().toDouble(), 120.0);
+
+  QCOMPARE(inputOf(shader, "angle")->setting.unit(), SettingInfo::Degrees);
+  QCOMPARE(inputOf(shader, "angle")->setting.displayScale(), 1.0);
+}
+
+void TestIsfShader::readsGroupsFromLabels()
+{
+  const IsfShader shader = shaderOf(R"({
+    "INPUTS": [
+      { "NAME": "a", "TYPE": "float", "LABEL": "Geometry/Divisions" },
+      { "NAME": "b", "TYPE": "float", "LABEL": "Radial Color/Falloff" },
+      { "NAME": "c", "TYPE": "float", "LABEL": "Geometry/Smoothness" },
+      { "NAME": "d", "TYPE": "float", "LABEL": "Plain" }
+    ]
+  })");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QCOMPARE(shader.groups().size(), 2);
+  QCOMPARE(shader.groups().at(0).id, QString("geometry"));
+  QCOMPARE(shader.groups().at(0).label, QString("Geometry"));
+  QCOMPARE(shader.groups().at(1).id, QString("radial_color"));
+  QCOMPARE(shader.groups().at(1).label, QString("Radial Color"));
+
+  QCOMPARE(inputOf(shader, "a")->setting.label(), QString("Divisions"));
+  QCOMPARE(inputOf(shader, "a")->setting.displayGroup(), QString("geometry"));
+  QCOMPARE(inputOf(shader, "c")->setting.displayGroup(), QString("geometry"));
+  QCOMPARE(inputOf(shader, "b")->setting.displayGroup(), QString("radial_color"));
+  QVERIFY(inputOf(shader, "d")->setting.displayGroup().isEmpty());
+}
+
+void TestIsfShader::namesOptionsAfterTheirLabels()
+{
+  const IsfShader shader = shaderOf(R"({
+    "INPUTS": [
+      { "NAME": "palette", "TYPE": "long", "VALUES": [0, 1, 5], "LABELS": ["Spectrum", "Black and White", "Triadic"],
+        "DEFAULT": 5 },
+      { "NAME": "mode", "TYPE": "long", "VALUES": [2, 3] }
+    ]
+  })");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+
+  const IsfShader::Input* palette = inputOf(shader, "palette");
+  QCOMPARE(palette->setting.type(), SettingInfo::Choice);
+  QStringList ids;
+  for (const SettingOption& option : palette->setting.options())
+    ids << option.id;
+  QCOMPARE(ids, QStringList({ "spectrum", "black_and_white", "triadic" }));
+  QCOMPARE(palette->setting.options().at(1).label, QString("Black and White"));
+  QCOMPARE(palette->values, QList<int>({ 0, 1, 5 }));
+  QCOMPARE(palette->setting.defaultValue().toString(), QString("triadic"));
+
+  // Without labels, the options are named after their values.
+  const IsfShader::Input* mode = inputOf(shader, "mode");
+  QCOMPARE(mode->setting.options().at(0).id, QString("2"));
+  QCOMPARE(mode->setting.defaultValue().toString(), QString("2"));
+}
+
+void TestIsfShader::readsTimeBases()
+{
+  const IsfShader shader = shaderOf(R"({
+    "INPUTS": [
+      { "NAME": "speed", "TYPE": "float", "DEFAULT": 1 },
+      { "NAME": "backwards", "TYPE": "bool" }
+    ],
+    "GENERATORS": [
+      { "NAME": "turns", "TYPE": "time_base", "PARAMS": { "speed": "speed", "reverse": "backwards" } },
+      { "NAME": "steady", "TYPE": "time_base", "PARAMS": { "speed": 0.5, "speed_curve": 2 } },
+      { "NAME": "smooth", "TYPE": "damper", "PARAMS": { "input": "speed" } }
+    ]
+  })", "uniform float turns;\nvoid main() { gl_FragColor = vec4(turns); }\n");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QCOMPARE(shader.timeBases().size(), 2);
+
+  const IsfShader::TimeBase& turns = shader.timeBases().at(0);
+  QCOMPARE(turns.name, QString("turns"));
+  QCOMPARE(turns.speed.toString(), QString("speed"));
+  QCOMPARE(turns.reverse.toString(), QString("backwards"));
+
+  const IsfShader::TimeBase& steady = shader.timeBases().at(1);
+  QCOMPARE(steady.speed.toDouble(), 0.5);
+  QCOMPARE(steady.reverse.toBool(), false);
+
+  // Other parameters and other generators are ignored, with a warning.
+  QCOMPARE(shader.ignoredGenerators(), QStringList({ "smooth" }));
+  QCOMPARE(shader.warnings().size(), 2);
+
+  // A generator that names an input that does not exist is refused.
+  QVERIFY(!shaderOf(R"({ "GENERATORS": [ { "NAME": "t", "TYPE": "time_base", "PARAMS": { "speed": "nothing" } } ] })").isValid());
+}
+
+void TestIsfShader::refusesIncompleteHeaders_data()
+{
+  QTest::addColumn<QByteArray>("text");
+  QTest::newRow("no header") << QByteArray("void main() { gl_FragColor = vec4(1.0); }\n");
+  QTest::newRow("code before the header") << QByteArray("float x;\n/*{}*/\nvoid main() {}\n");
+  QTest::newRow("header not closed") << QByteArray("/*{ \"INPUTS\": [] }\nvoid main() {}\n");
+  QTest::newRow("not JSON") << QByteArray("/* a comment */\nvoid main() {}\n");
+  QTest::newRow("input without name") << QByteArray("/*{ \"INPUTS\": [ { \"TYPE\": \"float\" } ] }*/\n");
+  QTest::newRow("input without type") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"a\" } ] }*/\n");
+  QTest::newRow("name not a uniform") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"two words\", \"TYPE\": \"float\" } ] }*/\n");
+  QTest::newRow("reserved name") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"TIME\", \"TYPE\": \"float\" } ] }*/\n");
+  QTest::newRow("setting of every generator") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"opacity\", \"TYPE\": \"float\" } ] }*/\n");
+  QTest::newRow("two inputs of one name") << QByteArray(
+      "/*{ \"INPUTS\": [ { \"NAME\": \"a\", \"TYPE\": \"float\" }, { \"NAME\": \"a\", \"TYPE\": \"bool\" } ] }*/\n");
+}
+
+void TestIsfShader::refusesIncompleteHeaders()
+{
+  QFETCH(QByteArray, text);
+  const IsfShader shader = IsfShader::fromText(text, TEST_ID, "test.fs");
+  QVERIFY(!shader.isValid());
+  QVERIFY(shader.error().contains("test.fs"));
+}
+
+void TestIsfShader::refusesWhatItDoesNotRead_data()
+{
+  QTest::addColumn<QByteArray>("header");
+  QTest::newRow("several passes") << QByteArray(R"({ "PASSES": [ { "TARGET": "a" }, {} ] })");
+  QTest::newRow("pass into an image") << QByteArray(R"({ "PASSES": [ { "TARGET": "a", "PERSISTENT": true } ] })");
+  QTest::newRow("persistent buffers") << QByteArray(R"({ "PERSISTENT_BUFFERS": [ "a" ] })");
+  QTest::newRow("imported images") << QByteArray(R"({ "IMPORTED": { "a": { "PATH": "a.png" } } })");
+  QTest::newRow("image input") << QByteArray(R"({ "INPUTS": [ { "NAME": "inputImage", "TYPE": "image" } ] })");
+  QTest::newRow("audio input") << QByteArray(R"({ "INPUTS": [ { "NAME": "sound", "TYPE": "audioFFT" } ] })");
+  QTest::newRow("value range of MadMapper") << QByteArray(R"({ "INPUTS": [ { "NAME": "r", "TYPE": "floatRange" } ] })");
+}
+
+void TestIsfShader::refusesWhatItDoesNotRead()
+{
+  QFETCH(QByteArray, header);
+  const IsfShader shader = shaderOf(header);
+  QVERIFY(!shader.isValid());
+  QVERIFY(!shader.error().isEmpty());
+
+  // One pass without a target is a plain generator.
+  QVERIFY(shaderOf(R"({ "PASSES": [ {} ] })").isValid());
+}
+
+void TestIsfShader::warnsAboutUnknownKeys()
+{
+  const IsfShader shader = shaderOf(R"({
+    "ISFVSN": "2", "CREDIT": "MapMap", "CATEGORIES": ["Generator"],
+    "LATER_KEY": 1,
+    "INPUTS": [ { "NAME": "a", "TYPE": "bool", "FLAGS": "button", "UNIT": "furlongs" } ]
+  })", "#version 150\nvoid main() { gl_FragColor = vec4(1.0); }\n");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  // LATER_KEY, FLAGS, the unit and the #version line.
+  QCOMPARE(shader.warnings().size(), 4);
+  QVERIFY(!shader.code().contains("#version"));
+}
+
+void TestIsfShader::namesGeneratorsAfterTheirFiles()
+{
+  QCOMPARE(IsfShader::nameFromFileName("checker.fs"), QString("Checker"));
+  QCOMPARE(IsfShader::nameFromFileName("color-wheel.fs"), QString("Color Wheel"));
+  QCOMPARE(IsfShader::nameFromFileName("Noise_Field.fs"), QString("Noise Field"));
+  QCOMPARE(IsfShader::nameFromFileName("CMYK halftone.fs"), QString("CMYK Halftone"));
+}
+
+void TestIsfShader::knowsWhenTheImageChangesWithTime()
+{
+  QVERIFY(!shaderOf("{}").readsTime());
+  QVERIFY(shaderOf("{}", "void main() { gl_FragColor = vec4(fract(TIME)); }\n").readsTime());
+  QVERIFY(shaderOf("{}", "void main() { gl_FragColor = vec4(float(FRAMEINDEX)); }\n").readsTime());
+  QVERIFY(!shaderOf("{}", "float TIMEOUT = 1.0;\nvoid main() { gl_FragColor = vec4(TIMEOUT); }\n").readsTime());
+}
+
+void TestIsfShader::hashesTheWholeText()
+{
+  const IsfShader a = shaderOf("{}");
+  const IsfShader b = shaderOf("{}", "void main() { gl_FragColor = vec4(0.5); }\n");
+  QCOMPARE(a.hash().size(), 64);
+  QVERIFY(a.hash() != b.hash());
+  QCOMPARE(shaderOf("{}").hash(), a.hash());
+}
