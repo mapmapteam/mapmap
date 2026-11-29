@@ -70,6 +70,10 @@ public:
   /// call before the shader is loaded.
   static void setFactory(const QString& id, Factory factory);
 
+  /// Returns the texts of the shipped shaders shown to the user, as lupdate finds them in
+  /// ShaderStrings.cpp, written by scripts/extract-shader-strings.py.
+  static QStringList shippedTexts();
+
 private:
   static QHash<QString, Factory>& _factories();
 };

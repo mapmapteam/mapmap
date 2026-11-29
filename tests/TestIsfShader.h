@@ -32,6 +32,7 @@ private slots:
   void namesGeneratorsAfterTheirFiles();
   void knowsWhenTheImageChangesWithTime();
   void hashesTheWholeText();
+  void shippedTextsCanBeTranslated();
 };
 
 #endif /* TEST_ISF_SHADER_H_ */

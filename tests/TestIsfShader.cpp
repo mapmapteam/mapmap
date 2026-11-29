@@ -12,6 +12,9 @@
 #include "TestIsfShader.h"
 
 #include "IsfShader.h"
+#include "ShaderLibrary.h"
+
+#include <QDir>
 
 #include <QColor>
 #include <QPointF>
@@ -315,3 +318,30 @@ void TestIsfShader::hashesTheWholeText()
   QCOMPARE(shaderOf("{}").hash(), a.hash());
 }
 
+void TestIsfShader::shippedTextsCanBeTranslated()
+{
+  // Every text of a shipped shader shown to the user is in ShaderStrings.cpp: run
+  // scripts/extract-shader-strings.py after changing a shipped shader.
+  const QStringList known = ShaderLibrary::shippedTexts();
+  const QDir folder(QStringLiteral(MAPMAP_SHADERS_SOURCE_DIR));
+  const QStringList files = folder.entryList({ "*.fs" }, QDir::Files);
+  QVERIFY(!files.isEmpty());
+  for (const QString& file : files)
+  {
+    const IsfShader shader = IsfShader::fromFile(folder.filePath(file), ShaderLibrary::SHIPPED_ID_PREFIX + file);
+    QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+    QVERIFY2(shader.warnings().isEmpty(), qPrintable(shader.warnings().join("\n")));
+    QStringList texts = { shader.name(), shader.description() };
+    for (const IsfShader::Group& group : shader.groups())
+      texts << group.label;
+    for (const IsfShader::Input& input : shader.inputs())
+    {
+      texts << input.setting.label() << input.setting.description();
+      for (const SettingOption& option : input.setting.options())
+        texts << option.label;
+    }
+    for (const QString& text : std::as_const(texts))
+      QVERIFY2(text.isEmpty() || known.contains(text),
+               qPrintable(QString("%1: \"%2\" is not in ShaderStrings.cpp").arg(file, text)));
+  }
+}
