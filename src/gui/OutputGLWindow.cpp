@@ -23,15 +23,21 @@
 
 #include "MainWindow.h"
 
+#ifdef Q_OS_MACOS
+#include "MacWindowLevel.h"
+#endif
+
+#include <QCloseEvent>
 #include <QGuiApplication>
 #include <QScreen>
 #include <QOpenGLWidget>
 
 namespace mmp {
 
-OutputGLWindow:: OutputGLWindow(QWidget* parent, const MapperGLCanvas* canvas_) : QDialog(parent)
+OutputGLWindow:: OutputGLWindow(QWidget* parent, const MapperGLCanvas* canvas_) : QWidget(parent, Qt::Window)
 {
-  resize(MainWindow::OUTPUT_WINDOW_MINIMUM_WIDTH, MainWindow::OUTPUT_WINDOW_MINIMUM_HEIGHT);
+  setWindowTitle(tr("MapMap - Output"));
+  resize(DEFAULT_WIDTH, DEFAULT_HEIGHT);
 
   canvas = new OutputGLCanvas(canvas_->getMainWindow(), this, qobject_cast<QOpenGLWidget*>(canvas_->viewport()), canvas_->scene());
   canvas->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -48,48 +54,152 @@ OutputGLWindow:: OutputGLWindow(QWidget* parent, const MapperGLCanvas* canvas_) 
   setLayout(layout);
 
   setCanvasDisplayCrosshair(false); // default
-
-  _isFullScreen = false;
-  _preferredScreen = QApplication::screens().size() - 1;
 }
 
-//OutputGLWindow::OutputGLWindow(MainWindow* mainWindow, QWidget* parent, const QGLWidget * shareWidget) : QDialog(parent)
-//{
-//  resize(MainWindow::OUTPUT_WINDOW_MINIMUM_WIDTH, MainWindow::OUTPUT_WINDOW_MINIMUM_HEIGHT);
-//
-//  canvas = new DestinationGLCanvas(mainWindow, this, shareWidget);
-//  canvas->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-//  canvas->setMinimumSize(MainWindow::OUTPUT_WINDOW_MINIMUM_WIDTH, MainWindow::OUTPUT_WINDOW_MINIMUM_HEIGHT);
-//
-//  QLayout* layout = new QVBoxLayout;
-//  layout->setContentsMargins(0,0,0,0); // remove margin
-//  layout->addWidget(canvas);
-//  setLayout(layout);
-//
-//  // Save window geometry.
-//  _geometry = saveGeometry();
-//
-//  _pointerIsVisible = true;
-//
-//}
-
-void OutputGLWindow::setFullScreen(bool fullscreen)
+void OutputGLWindow::setMode(OutputMode mode, QScreen* screen)
 {
-  _setFullScreen(fullscreen);
-  _isFullScreen = fullscreen;
+  if (mode != OutputMode::Screen)
+    screen = nullptr;
+  else if (!screen)
+    mode = OutputMode::Hidden;
 
-  _resetCursor(_isFullScreen);
+  // Already there: only follow a change of resolution of the screen.
+  if (mode == _mode && screen == _screen)
+  {
+    if (mode == OutputMode::Screen && geometry() != screen->geometry())
+      setGeometry(screen->geometry());
+    return;
+  }
+
+  _isChangingMode = true;
+  _setAboveMenuBar(false);
+  hide();
+  _mode = mode;
+  _screen = screen;
+
+  switch (mode)
+  {
+  case OutputMode::Hidden:
+    break;
+
+  case OutputMode::Window:
+    // A full screen state left by Linux would come back with the window.
+    setWindowState(Qt::WindowNoState);
+    setWindowFlags(Qt::Window);
+    setGeometry(_visibleWindowGeometry());
+    show();
+    raise();
+    break;
+
+  case OutputMode::Screen:
+    setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+    setGeometry(screen->geometry());
+#ifdef Q_OS_MACOS
+    // The full screen of macOS opens a desktop of its own, with an animation.
+    show();
+    _setAboveMenuBar(true);
+#else
+    // Linux and Windows cover their task bars this way only, without animation.
+    showFullScreen();
+#endif
+    raise();
+    break;
+  }
+
+  _isChangingMode = false;
+  _resetCursor();
 }
 
-void OutputGLWindow::_resetCursor(bool fullscreen)
+void OutputGLWindow::setWindowGeometry(const QRect& geometry)
 {
-  setCursor(fullscreen ? Qt::BlankCursor : Qt::ArrowCursor);
+  if (!geometry.isValid())
+    return;
+  _windowGeometry = geometry;
+  if (_mode == OutputMode::Window)
+  {
+    _isChangingMode = true;
+    setGeometry(_visibleWindowGeometry());
+    _isChangingMode = false;
+  }
+}
+
+QRect OutputGLWindow::_visibleWindowGeometry() const
+{
+  // Its screen may have been unplugged since.
+  if (_windowGeometry.isValid())
+  {
+    for (const QScreen* screen : QGuiApplication::screens())
+    {
+      if (screen->availableGeometry().intersects(_windowGeometry))
+        return _windowGeometry;
+    }
+  }
+
+  // The first time, or out of every screen: in the middle of the screen of MapMap.
+  const QScreen* screen = parentWidget() ? parentWidget()->screen() : QGuiApplication::primaryScreen();
+  QRect geometry(QPoint(), _windowGeometry.isValid() ? _windowGeometry.size() : QSize(DEFAULT_WIDTH, DEFAULT_HEIGHT));
+  if (screen)
+    geometry.moveCenter(screen->availableGeometry().center());
+  return geometry;
+}
+
+void OutputGLWindow::_rememberWindowGeometry()
+{
+  if (_mode == OutputMode::Window && !_isChangingMode && isVisible())
+    _windowGeometry = geometry();
+}
+
+void OutputGLWindow::closeEvent(QCloseEvent* event)
+{
+  // Only the button of the window: when MapMap quits, the mode is kept for next time.
+  if (event->spontaneous() && _mode != OutputMode::Hidden)
+  {
+    event->ignore();
+    emit closed();
+    return;
+  }
+  QWidget::closeEvent(event);
+}
+
+void OutputGLWindow::moveEvent(QMoveEvent* event)
+{
+  QWidget::moveEvent(event);
+  _rememberWindowGeometry();
+}
+
+void OutputGLWindow::resizeEvent(QResizeEvent* event)
+{
+  QWidget::resizeEvent(event);
+  _rememberWindowGeometry();
+}
+
+void OutputGLWindow::changeEvent(QEvent* event)
+{
+  QWidget::changeEvent(event);
+  // Qt may set the level of the window again when MapMap comes to the front.
+  if (event->type() == QEvent::ActivationChange && _mode == OutputMode::Screen)
+    _setAboveMenuBar(true);
+}
+
+void OutputGLWindow::_setAboveMenuBar(bool above)
+{
+#ifdef Q_OS_MACOS
+  if (isVisible())
+    setMacWindowAboveMenuBar(this, above);
+#else
+  Q_UNUSED(above);
+#endif
+}
+
+void OutputGLWindow::_resetCursor()
+{
+  setCursor(_mode == OutputMode::Screen ? Qt::BlankCursor : Qt::ArrowCursor);
 }
 
 void OutputGLWindow::setCanvasDisplayCrosshair(bool crosshair)
 {
   canvas->setDisplayCrosshair(crosshair);
-  _resetCursor(_isFullScreen);
+  _resetCursor();
 }
 
 void OutputGLWindow::setSyphonOutputEnabled(bool on)
@@ -100,48 +210,7 @@ void OutputGLWindow::setSyphonOutputEnabled(bool on)
 void OutputGLWindow::setDisplayTestSignal(bool displayTestSignal)
 {
   canvas->setDisplayTestSignal(displayTestSignal);
-
-  // Force fullscreen if needed.
-  if (!_isFullScreen)
-    _setFullScreen(displayTestSignal);
-
   canvas->update();
-}
-
-void OutputGLWindow::setPreferredScreen(int screen)
-{
-  _preferredScreen = qBound(0, screen, int(QApplication::screens().size()) - 1);
-}
-
-
-void OutputGLWindow::_updateToPreferredScreen()
-{
-  // Check if user is on multiple screen (always pre
-  int screen = getPreferredScreen();
-  //Move window to second screen before fullscreening it.
-  const QList<QScreen*> screens = QGuiApplication::screens();
-  if (screen < screens.size())
-    setGeometry(screens.at(screen)->geometry());
-}
-
-void OutputGLWindow::_setFullScreen(bool fullscreen)
-{
-  if (fullscreen)
-  {
-    _updateToPreferredScreen();
-#ifdef Q_OS_LINUX
-    // The problem related to the full screen on linux seems to be resolved with Qt 5.5 on Debian.
-    // However this still seems to be needed on Ubuntu 15.10.
-    // Fix source:
-    // http://stackoverflow.com/questions/12645880/fullscreen-for-qdialog-from-within-mainwindow-only-working-sometimes
-    setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
-#endif
-    showFullScreen();
-  }
-  else
-  {
-    hide();
-  }
 }
 
 }

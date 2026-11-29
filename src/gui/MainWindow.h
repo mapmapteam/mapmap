@@ -43,6 +43,7 @@
 #endif
 
 #include "OutputGLWindow.h"
+#include "OutputScreen.h"
 #include "ConsoleWindow.h"
 
 #include "MappingManager.h"
@@ -85,6 +86,7 @@ public:
 protected:
   // Events ///////////////////////////////////////////////////////////////////////////////////////////////////
   void closeEvent(QCloseEvent *event);
+  void showEvent(QShowEvent *event) override;
   void keyPressEvent(QKeyEvent *event);
   bool eventFilter(QObject *object, QEvent *event);
 
@@ -130,9 +132,6 @@ private slots:
   void deleteSourceItem();
   void renameSourceItem();
   void sourceListEditEnd(QWidget* editor);
-  // Output menu
-  void setupOutputScreen();
-  void updateScreenCount();
 
   // Widget callbacks.
   void handleSourceItemSelectionChanged();
@@ -170,7 +169,15 @@ private slots:
 
   // Other.
   void pollOscInterface();
+  /// Escape: leaves the screen covered by the output, and turns the test signal off.
   void exitFullScreen();
+
+  /// Ctrl+F: covers the chosen screen with the output, or goes back to how it was shown before.
+  void toggleOutputFillsScreen();
+  /// Rebuilds the list of screens and follows the chosen screen when screens are plugged or unplugged.
+  void updateOutputScreens();
+  /// Shows the test signal, and opens the output when it is hidden.
+  void setDisplayTestSignal(bool display);
 
   // Some help links
   void documentation() {
@@ -398,8 +405,25 @@ public slots:
 private:
   // Internal methods. //////////////////////////////////////////////////////////////////////////////////////
 
-  // Returns the screen chosen for the output window, or null.
-  QScreen* _outputScreen() const;
+  /// Shows the output window as _outputMode says, on the chosen screen.
+  void _applyOutputMode();
+  /// Checks the actions of the current mode and of the chosen screen.
+  void _updateOutputActions();
+  /// Chooses the output screen; kept in the settings when `save` is true.
+  void _setOutputScreen(const ScreenIdentity& screen, bool save);
+  /// Returns the index of the chosen screen in QGuiApplication::screens(), or -1.
+  int _outputScreenIndex() const;
+  /// Returns the name of the chosen screen for messages.
+  QString _outputScreenName() const;
+  /**
+   * When `screen` is the screen of this window, asks before covering it, unless
+   * the user said not to ask again.
+   *
+   * @return true when the output may cover `screen`.
+   */
+  bool _confirmCoveringScreen(QScreen* screen);
+  /// Reads how the output was shown when MapMap quit, once this window is shown.
+  void _restoreOutputMode();
 
   /// Shows the Media tab of a layer the user just made.
   void showNewLayerMedia(uid layerId);
@@ -414,7 +438,6 @@ private:
   void createStatusBar();
   void updateRecentFileActions();
   void updateRecentVideoActions();
-  void updateScreenActions();
   void updateMediaListActions();
   void updateLayerActions();
 
@@ -635,7 +658,7 @@ private:
   QMenu *helpMenu;
 
   // Sub-menus.
-  QMenu *outputScreenMenu;
+  QMenu *outputMenu = nullptr;
   QMenu *recentFileMenu;
   QMenu *addGeneratorMenu;
   QMenu *recentVideoMenu;
@@ -708,7 +731,12 @@ private:
   QAction *pauseAction;
   QAction *rewindAction;
 
-  QAction *outputFullScreenAction;
+  // The three modes of the output window, and the button of the toolbar with their menu.
+  QAction *outputHiddenAction;
+  QAction *outputWindowAction;
+  QAction *outputFillsScreenAction;
+  QAction *outputButtonAction;
+  QActionGroup *outputModeGroup;
   QAction *displayControlsAction;
   QAction *displaySourceControlsAction;
   QAction *displayTestSignalAction;
@@ -739,9 +767,9 @@ private:
   QAction *shortcutAction;
   QAction *welcomeAction;
 
-  // Screen output action
+  // One action per screen in the output menu, and the chosen screen when it is disconnected.
   QList<QAction *> screenActions;
-  QActionGroup *screenActionGroup;
+  QActionGroup *screenActionGroup = nullptr;
 
   // Canvas zoom actions
   QAction *zoomInAction;
@@ -836,6 +864,23 @@ private:
   // Number of frames per second.
   qreal _framesPerSecond;
 
+  // How the output is shown: in OutputMode::Screen, it may wait for its screen to come back.
+  OutputMode _outputMode = OutputMode::Hidden;
+  // Where Ctrl+F and Escape go back to from OutputMode::Screen.
+  OutputMode _outputModeBeforeScreen = OutputMode::Hidden;
+  // The chosen output screen. Empty: the last screen of the list, as before it was retained.
+  ScreenIdentity _outputScreenIdentity;
+  // False when the screen was chosen for this session only (--output-screen, OSC).
+  bool _outputScreenIsSaved = true;
+  // True when the output waits for its screen to come back.
+  bool _outputScreenIsMissing = false;
+  // True when the test signal opened the output, which hides again with it.
+  bool _testSignalOpenedOutput = false;
+  // True when the command line said how to show the output: the settings do not.
+  bool _outputModeGivenAtLaunch = false;
+  // True once the mode of the output was read from the settings, when this window was first shown.
+  bool _outputModeRestored = false;
+
   // True iff the play button is currently pressed.
   bool _isPlaying;
 
@@ -919,7 +964,36 @@ public:
   void updateMouseCoordinates();
   MapperGLCanvas* getSourceCanvas() const { return sourceCanvas; }
   MapperGLCanvas* getDestinationCanvas() const { return destinationCanvas; }
-  int getPreferredScreen() const { return outputWindow->getPreferredScreen(); }
+
+  /**
+   * Shows the output in `mode`.
+   *
+   * @param mode              how to show it.
+   * @param askBeforeCovering when the output would cover the screen of this window, ask first
+   *                          (from the menus and the keyboard; not from the command line or OSC).
+   */
+  void setOutputMode(OutputMode mode, bool askBeforeCovering = false);
+
+  /// Returns how the output is shown, or would be when its screen is disconnected.
+  OutputMode outputMode() const { return _outputMode; }
+
+  /// Returns the chosen output screen, or nullptr when it is disconnected.
+  QScreen* outputScreen() const;
+
+  /**
+   * Chooses the output screen for this session only, by its name or by its
+   * number from 1, as --list-screens writes them.
+   *
+   * @return false when no connected screen has that name or number.
+   */
+  bool setOutputScreenByNameOrNumber(const QString& nameOrNumber);
+  /// Chooses the output screen for this session only, by its name. Returns false if none has it.
+  bool setOutputScreenByName(const QString& name);
+  /// Chooses the output screen for this session only, by its number from 1. Returns false if none has it.
+  bool setOutputScreenByNumber(int number);
+
+  /// Places the ordinary output window, in the coordinates of the desktop.
+  void setOutputWindowGeometry(const QRect& geometry);
 
   /// Returns the number of frames per second.
   qreal framesPerSecond() const { return _framesPerSecond; }
@@ -939,6 +1013,7 @@ public:
   // Use the same undoStack for whole program
   QUndoStack* getUndoStack() const { return undoStack; }
 
+  /// Covers the chosen screen with the output, without asking: the --fullscreen option.
   void startFullScreen();
   bool setOscPort(QString portNumber);
   bool setOscPort(int portNumber);
@@ -955,7 +1030,6 @@ public:
   bool setMcpPort(int portNumber);
   int getMcpPort() const;
 #endif
-  void setOutputWindowFullScreen(bool enable);
 
 public:
   // Constants. ///////////////////////////////////////////////////////////////////////////////////////
