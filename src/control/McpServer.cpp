@@ -33,6 +33,7 @@
 #include "MM.h"
 #include "Element.h"
 #include "Source.h"
+#include "SourceTypes.h"
 #include "Layer.h"
 #include "SettingJson.h"
 #include "Shape.h"
@@ -498,13 +499,16 @@ QJsonObject McpServer::sourceSummary(int sourceId) const
   o["name"] = source->getName();
   o["opacity"] = source->getOpacity();
   o["locked"] = source->isLocked();
-  switch (source->getSourceType())
+  // The family of its kind, and the kind itself: its type in project files.
+  const SourceTypeInfo* type = SourceTypeRegistry::instance().typeOf(source.data());
+  switch (type ? type->kind : SourceTypeInfo::Unknown)
   {
-    case Source::Video: o["type"] = "video"; break;
-    case Source::Image: o["type"] = "image"; break;
-    case Source::Generator: o["type"] = "generator"; break;
-    default:           o["type"] = "unknown"; break;
+    case SourceTypeInfo::Video:     o["type"] = "video"; break;
+    case SourceTypeInfo::Image:     o["type"] = "image"; break;
+    case SourceTypeInfo::Generator: o["type"] = "generator"; break;
+    default:                        o["type"] = "unknown"; break;
   }
+  o["source_type"] = source->typeName();
   return o;
 }
 

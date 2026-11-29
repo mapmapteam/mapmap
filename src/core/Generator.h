@@ -65,7 +65,6 @@ public:
   /// Whether the image changes with time; a still generator draws only when a setting changes.
   virtual bool isAnimated() const { return false; }
 
-  virtual SourceType getSourceType() const { return SourceType::Generator; }
   virtual int getWidth() const { return _size; }
   virtual int getHeight() const { return _size; }
 

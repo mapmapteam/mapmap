@@ -57,9 +57,8 @@ public:
   static MetaObjectRegistry& instance();
 
   /**
-   * Registers the cross-platform sources, layers and shapes that can be read
-   * from a project file. Platform-specific types (eg. Syphon) are registered
-   * by the application itself.
+   * Registers the layers and shapes that can be read from a project file. Sources are
+   * registered by type in the SourceTypeRegistry.
    */
   void addBuiltinTypes();
 

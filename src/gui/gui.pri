@@ -2,6 +2,7 @@
 include(../src.pri)
 
 HEADERS += $$PWD/AboutDialog.h \
+    $$PWD/AddSourceActions.h \
     $$PWD/ConsoleWindow.h \
     $$PWD/GuiForward.h \
     $$PWD/HandleModeKeys.h \
@@ -29,6 +30,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/inspector/SettingFormat.h
 
 SOURCES += $$PWD/AboutDialog.cpp \
+    $$PWD/AddSourceActions.cpp \
     $$PWD/ConsoleWindow.cpp \
     $$PWD/HandleModeKeys.cpp \
     $$PWD/LearnMode.cpp \

@@ -101,8 +101,8 @@ private slots:
   bool saveAs();
   void importMedia();
   void openCameraDevice();
-  /// Adds a colour generator, of its default colour.
-  void addColor();
+  /// Adds a source of a type of the SourceTypeRegistry, with its default settings.
+  uid addSourceOfType(const QString& typeId);
   void addSyphon();
   void about();
   void updateStatusBar();
@@ -407,8 +407,9 @@ public:
   /// Adds a colour generator of the given colour, as a command that can be undone; false if the colour is invalid.
   bool addColorSource(const QColor& color);
 
-  /// Adds a generator to the project, as a command that can be undone; takes ownership.
-  uid addGenerator(Generator* generator);
+  /// Adds a new source to the project, named after its kind when it has no name, as a
+  /// command that can be undone; takes ownership.
+  uid addNewSource(Source* source);
   void addLayerItem(uid mappingId);
   void removeLayerItem(uid mappingId);
   void moveLayerItem(uid mappingId, int steps);
@@ -594,10 +595,6 @@ private:
   QAction *importMediaAction;
   QAction *AddCameraAction;
   QAction *addGeneratorAction;
-  QAction *addColorAction;
-  QAction *addCheckerAction;
-  QAction *addGridAction;
-  QAction *addColorWheelAction;
   QAction *addSyphonAction;
   QAction *saveAction;
   QAction *saveAsAction;
@@ -818,7 +815,6 @@ private:
   QLabel *mousePosLabel;
   QLabel *trueFramesPerSecondsLabel;
 
-  typedef Source::SourceType SourceType;
   typedef MShape::ShapeType ShapeType ;
 
 public:

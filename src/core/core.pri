@@ -18,6 +18,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/MM.h \
     $$PWD/Palette.h \
     $$PWD/Source.h \
+    $$PWD/SourceTypes.h \
     $$PWD/ProjectLabels.h \
     $$PWD/ProjectReader.h \
     $$PWD/ProjectWriter.h \
@@ -49,6 +50,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/MM.cpp \
     $$PWD/Palette.cpp \
     $$PWD/Source.cpp \
+    $$PWD/SourceTypes.cpp \
     $$PWD/ProjectLabels.cpp \
     $$PWD/ProjectReader.cpp \
     $$PWD/ProjectWriter.cpp \

@@ -19,6 +19,7 @@
  */
 #include "ProjectReader.h"
 #include "Generators.h"
+#include "SourceTypes.h"
 #include "Shapes.h"
 #include "Util.h"
 #include <QDir>
@@ -223,21 +224,19 @@ void ProjectReader::parseLinks(const QJsonObject& project)
 
 Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
 {
-  QString className = Serializable::classNameCleanToReal(obj[ProjectLabels::CLASS_NAME].toString());
+  QString typeName = obj[ProjectLabels::CLASS_NAME].toString();
   int id            = obj[ProjectLabels::ID].toInt(NULL_UID);
 
   if (id <= NULL_UID || Source::getUidAllocator().exists(id))
     return Source::ptr();
 
-  qDebug() << "Found source with classname: " << className << Qt::endl;
-
-  const QMetaObject* metaObject = MetaObjectRegistry::instance().getMetaObject(className);
+  qDebug() << "Found source of type: " << typeName << Qt::endl;
 
   // A colour source of an earlier version is a colour generator: same id, name, colour and
   // opacity, and an image that its layers read through an input shape.
-  if (className == Serializable::classNameCleanToReal(QLatin1String(LEGACY_COLOR_CLASS)))
+  if (typeName == QLatin1String(LEGACY_COLOR_CLASS))
   {
-    metaObject = &ColorGenerator::staticMetaObject;
+    typeName = QStringLiteral("ColorGenerator");
     // Those sources drew their colour opaque, at the opacity of the source and the layer:
     // the alpha of the colour was not used. It is dropped, so that the project looks the same.
     QColor color(obj.value(LEGACY_COLOR_KEY).toString());
@@ -250,28 +249,28 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
 
   // Projects saved before the Camera class existed recorded a camera as a
   // plain Video whose URI is a capture device ID: reopen those as cameras.
-  if (metaObject == &Video::staticMetaObject
+  if (typeName == QLatin1String("Video")
       && Camera::isCaptureDeviceId(obj[ProjectLabels::URI].toString()))
   {
-    metaObject = &Camera::staticMetaObject;
+    typeName = QStringLiteral("Camera");
   }
 
-  if (metaObject && metaObject->inherits(&Source::staticMetaObject))
+  const SourceTypeRegistry& registry = SourceTypeRegistry::instance();
+  if (registry.find(typeName))
   {
-    Source::ptr source(qobject_cast<Source*>(metaObject->newInstance(Q_ARG(int, id))));
+    Source::ptr source(registry.create(typeName, id));
 
     if (source.isNull())
     {
       // Registered type that could not be instantiated (malformed or
       // incompatible entry). Bail out instead of dereferencing a null source.
-      qWarning() << "Could not instantiate source of type" << className;
+      qWarning() << "Could not instantiate source of type" << typeName;
       return Source::ptr();
     }
 
     qDebug() << "Created new instance with id: " << source->getId();
-    const bool isImage = metaObject->inherits(&Image::staticMetaObject);
-    const bool isVideoFile = metaObject->inherits(&Video::staticMetaObject)
-        && !metaObject->inherits(&Camera::staticMetaObject);
+    const bool isImage = qobject_cast<Image*>(source.data()) != nullptr;
+    const bool isVideoFile = qobject_cast<Video*>(source.data()) && !qobject_cast<Camera*>(source.data());
     QString path = obj.value(ProjectLabels::URI).toString();
     if ((isImage || isVideoFile) && !path.isEmpty())
     {
@@ -298,7 +297,7 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
   {
     // Unknown source type (e.g. a macOS-only Syphon source opened on another
     // platform). Skip it with a warning rather than failing the whole load.
-    qWarning() << "Skipping unsupported source of type" << className;
+    qWarning() << "Skipping unsupported source of type" << typeName;
     return Source::ptr();
   }
 }

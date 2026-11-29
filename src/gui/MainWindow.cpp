@@ -20,6 +20,8 @@
  */
 
 #include "MainWindow.h"
+#include "AddSourceActions.h"
+#include "SourceTypes.h"
 
 #include <algorithm>
 
@@ -396,7 +398,7 @@ void MainWindow::handleSourceChanged(Source::ptr source)
 
 //  QSharedPointer<Texture> texture;
 
-  if (source->getSourceType() == SourceType::Video)
+  if (qobject_cast<Video*>(source.data()))
   {
     QSharedPointer<Video> media = qSharedPointerCast<Video>(source);
     Q_CHECK_PTR(media);
@@ -407,7 +409,7 @@ void MainWindow::handleSourceChanged(Source::ptr source)
     //    if (!fileName.isEmpty())
     //      importMediaFile(fileName, source, false);
   }
-  if (source->getSourceType() == SourceType::Image)
+  if (qobject_cast<Image*>(source.data()))
   {
     QSharedPointer<Image> image = qSharedPointerCast<Image>(source);
     Q_CHECK_PTR(image);
@@ -419,13 +421,13 @@ void MainWindow::handleSourceChanged(Source::ptr source)
     //      importMediaFile(fileName, source, true);
   }
 #ifdef Q_OS_MAC
-  else if (source->getSourceType() == SourceType::Syphon)
+  else if (qobject_cast<Syphon*>(source.data()))
   {
     // Keep the list item label/icon in sync (e.g. after re-pointing the server).
     updateSourceItem(sourceId, getSourceIcon(source), source->getName());
   }
 #endif
-  else if (source->getSourceType() == SourceType::Generator)
+  else if (qobject_cast<Generator*>(source.data()))
     updateSourceItem(sourceId, getSourceIcon(source), source->getName());
 
   if (curLayerId != NULL_UID)
@@ -507,12 +509,12 @@ void MainWindow::sourcePropertyChanged(uid id, QString propertyName, QVariant va
     updateMappers();
   }
   else if (propertyName == "uri"
-           && (source->getSourceType() == SourceType::Image || source->getSourceType() == SourceType::Video))
+           && (qobject_cast<Image*>(source.data()) || qobject_cast<Video*>(source.data())))
   {
     // The list shows the file name of a media source, however it was changed.
     updateSourceItem(id, getSourceIcon(source), strippedName(value.toString()));
   }
-  else if (source->getSourceType() == SourceType::Generator)
+  else if (qobject_cast<Generator*>(source.data()))
   {
     // The icon of a generator shows its colours and divisions.
     updateSourceItem(id, getSourceIcon(source), source->getName());
@@ -859,10 +861,15 @@ void MainWindow::openCameraDevice()
 #endif
 }
 
-void MainWindow::addColor()
+uid MainWindow::addSourceOfType(const QString& typeId)
 {
-  // A colour is a generator like the others: its colour is set in its settings.
-  addGenerator(new ColorGenerator);
+  Source* source = SourceTypeRegistry::instance().create(typeId, NULL_UID);
+  if (!source)
+  {
+    qWarning() << "Cannot make a source of type" << typeId;
+    return NULL_UID;
+  }
+  return addNewSource(source);
 }
 
 void MainWindow::addSyphon()
@@ -898,7 +905,7 @@ void MainWindow::autoFitSyphonInputShapes(int sourceId, int width, int height)
 {
 #ifdef HAVE_SYPHON
   Source::ptr source = mappingManager->getSourceById(sourceId);
-  if (source.isNull() || source->getSourceType() != SourceType::Syphon)
+  if (source.isNull() || !qobject_cast<Syphon*>(source.data()))
     return;
   fitDefaultShapesToFrameSize(source, QSizeF(Syphon::DEFAULT_WIDTH, Syphon::DEFAULT_HEIGHT), QSizeF(width, height));
 #else
@@ -909,7 +916,7 @@ void MainWindow::autoFitSyphonInputShapes(int sourceId, int width, int height)
 void MainWindow::autoFitVideoInputShapes(int sourceId, int width, int height)
 {
   Source::ptr source = mappingManager->getSourceById(sourceId);
-  if (source.isNull() || source->getSourceType() != SourceType::Video)
+  if (source.isNull() || !qobject_cast<Video*>(source.data()))
     return;
   fitDefaultShapesToFrameSize(source, QSizeF(Video::DEFAULT_WIDTH, Video::DEFAULT_HEIGHT), QSizeF(width, height));
 }
@@ -917,7 +924,7 @@ void MainWindow::autoFitVideoInputShapes(int sourceId, int width, int height)
 void MainWindow::autoFitGeneratorInputShapes(int sourceId, int oldWidth, int oldHeight, int newWidth, int newHeight)
 {
   Source::ptr source = mappingManager->getSourceById(sourceId);
-  if (source.isNull() || source->getSourceType() != SourceType::Generator)
+  if (source.isNull() || !qobject_cast<Generator*>(source.data()))
     return;
   fitDefaultShapesToFrameSize(source, QSizeF(oldWidth, oldHeight), QSizeF(newWidth, newHeight));
 }
@@ -2284,27 +2291,8 @@ void MainWindow::createActions()
   // Generators, chosen in a menu: in the toolbar, on the File menu.
   addGeneratorAction = new QAction(tr("Add &Generator"), this);
   addGeneratorAction->setIcon(QIcon(":/add-generator"));
-  addGeneratorAction->setToolTip(tr("Add a generator: checker, grid, color wheel or color"));
+  addGeneratorAction->setToolTip(tr("Add a generator"));
   addGeneratorAction->setIconVisibleInMenu(false);
-
-  addColorAction = new QAction(tr("C&olor"), this);
-  addColorAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_A);
-  addColorAction->setToolTip(tr("Add a plain color generator"));
-  addColorAction->setShortcutContext(Qt::ApplicationShortcut);
-  addAction(addColorAction);
-  connect(addColorAction, &QAction::triggered, this, &MainWindow::addColor);
-
-  addCheckerAction = new QAction(tr("&Checker"), this);
-  addCheckerAction->setToolTip(tr("Add a checkerboard generator"));
-  connect(addCheckerAction, &QAction::triggered, this, [this]() { addGenerator(new CheckerGenerator); });
-
-  addGridAction = new QAction(tr("&Grid"), this);
-  addGridAction->setToolTip(tr("Add a grid generator"));
-  connect(addGridAction, &QAction::triggered, this, [this]() { addGenerator(new GridGenerator); });
-
-  addColorWheelAction = new QAction(tr("Color &Wheel"), this);
-  addColorWheelAction->setToolTip(tr("Add a generator of colour wheels, spirals, rings and polar checkerboards"));
-  connect(addColorWheelAction, &QAction::triggered, this, [this]() { addGenerator(new ColorWheelGenerator); });
 
 #ifdef Q_OS_MAC
   // Add Syphon source (macOS only).
@@ -2885,10 +2873,9 @@ void MainWindow::createMenus()
   fileMenu->addAction(AddCameraAction);
   // The same menu opens from the generator button of the toolbar.
   addGeneratorMenu = new QMenu(tr("Add &Generator"), this);
-  addGeneratorMenu->addAction(addCheckerAction);
-  addGeneratorMenu->addAction(addGridAction);
-  addGeneratorMenu->addAction(addColorWheelAction);
-  addGeneratorMenu->addAction(addColorAction);
+  // One item per kind of generator in the registry, in the order they were registered.
+  addGeneratorMenu->addActions(makeAddSourceActions(SourceTypeInfo::Generator, this,
+                                                    [this](const QString& typeId) { addSourceOfType(typeId); }));
   addGeneratorAction->setMenu(addGeneratorMenu);
   fileMenu->addAction(addGeneratorAction);
 #ifdef Q_OS_MAC
@@ -3652,17 +3639,18 @@ bool MainWindow::addColorSource(const QColor& color)
   // A colour is a generator: its layers have an input shape, like those of an image.
   ColorGenerator* generator = new ColorGenerator(color);
   generator->setName(strippedName(color.name()));
-  return addGenerator(generator) != NULL_UID;
+  return addNewSource(generator) != NULL_UID;
 }
 
-uid MainWindow::addGenerator(Generator* generator)
+uid MainWindow::addNewSource(Source* newSource)
 {
-  Source::ptr source(generator);
+  Source::ptr source(newSource);
+  const QString kind = SourceTypeRegistry::instance().nameOf(newSource);
   if (source->getName().isEmpty())
-    source->setName(generator->generatorName());
+    source->setName(kind);
   const uid id = mappingManager->addSource(source);
   undoStack->push(new AddSourceCommand(this, id, source->getIcon(), source->getName()));
-  statusBar()->showMessage(tr("%1 generator added").arg(generator->generatorName()), STATUS_MESSAGE_MS);
+  statusBar()->showMessage(tr("%1 added").arg(kind), STATUS_MESSAGE_MS);
   return id;
 }
 
@@ -3672,14 +3660,7 @@ void MainWindow::addSourceItem(uid sourceId, const QIcon& icon, const QString& n
   Q_CHECK_PTR(source);
 
   // Create source gui.
-  SourceGui::ptr sourceGui;
-  SourceType sourceType = source->getSourceType();
-#ifdef Q_OS_MAC
-  if (sourceType == SourceType::Syphon)
-    sourceGui = SourceGui::ptr(new SyphonGui(source));
-#endif
-  if (sourceGui.isNull())
-    sourceGui = SourceGui::ptr(new SourceGui(source));
+  SourceGui::ptr sourceGui = SourceGui::create(source);
 
   // Add to list of source guis..
   sourceGuis[sourceId] = sourceGui;
@@ -3705,21 +3686,21 @@ void MainWindow::addSourceItem(uid sourceId, const QIcon& icon, const QString& n
   // Fit input shapes once a Syphon source's real resolution becomes known.
   // Queued so the shapes are not mutated mid-paint (the signal fires while
   // rendering the source).
-  if (sourceType == SourceType::Syphon)
+  if (qobject_cast<Syphon*>(source.data()))
     connect(qSharedPointerCast<Syphon>(source).data(), &Syphon::frameSizeKnown, this, &MainWindow::autoFitSyphonInputShapes, Qt::QueuedConnection);
 #endif
 
   // Fit input shapes once a Video/Camera source's real resolution becomes
   // known (it may still be the DEFAULT_WIDTH/HEIGHT placeholder if a shape
   // gets added before the first frame has arrived).
-  if (sourceType == SourceType::Video)
+  if (qobject_cast<Video*>(source.data()))
     connect(qSharedPointerCast<Video>(source).data(),
             SIGNAL(frameSizeKnown(int, int, int)),
             this, SLOT(autoFitVideoInputShapes(int, int, int)),
             Qt::QueuedConnection);
 
   // Fit input shapes to the new size of a generator's image. Queued, like the above.
-  if (sourceType == SourceType::Generator)
+  if (qobject_cast<Generator*>(source.data()))
     connect(qSharedPointerCast<Generator>(source).data(), &Generator::sizeChanged,
             this, &MainWindow::autoFitGeneratorInputShapes, Qt::QueuedConnection);
 
