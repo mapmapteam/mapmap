@@ -45,6 +45,7 @@
 #include "TestIsfShader.h"
 #include "TestLayerTree.h"
 #include "TestEffects.h"
+#include "TestOutputScreen.h"
 
 namespace {
 
@@ -191,6 +192,10 @@ int main(int argc, char** argv)
   {
     TestMidiLinks test;
     status |= QTest::qExec(&test, argc, argv);
+  }
+  {
+    TestOutputScreen test;
+    status |= runTests(&test, argc, argv);
   }
   {
     TestProjectRoundTrip test;

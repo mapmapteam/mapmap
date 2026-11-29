@@ -19,6 +19,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/OutputGLCanvas.h \
     $$PWD/OutputGLWindow.h \
     $$PWD/OutputResolutionEditor.h \
+    $$PWD/OutputScreen.h \
     $$PWD/SourceGui.h \
     $$PWD/PreferenceDialog.h \
     $$PWD/ShapeControlPainter.h \
@@ -47,6 +48,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/OutputGLCanvas.cpp \
     $$PWD/OutputGLWindow.cpp \
     $$PWD/OutputResolutionEditor.cpp \
+    $$PWD/OutputScreen.cpp \
     $$PWD/SourceGui.cpp \
     $$PWD/PreferenceDialog.cpp \
     $$PWD/ShapeControlPainter.cpp \
