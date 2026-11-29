@@ -18,6 +18,7 @@
 #include "MetaObjectRegistry.h"
 #include "ProjectReader.h"
 #include "ProjectWriter.h"
+#include "ShaderLibrary.h"
 #include "SourceTypes.h"
 
 #include <QAction>
@@ -58,6 +59,7 @@ void addDummyType()
 void TestSourceTypes::initTestCase()
 {
   MetaObjectRegistry::instance().addBuiltinTypes();
+  ShaderLibrary::loadShipped();
 }
 
 void TestSourceTypes::cleanup()
@@ -78,7 +80,7 @@ void TestSourceTypes::builtinTypesAreRegistered()
   QStringList generators;
   for (const SourceTypeInfo* type : registry.types(SourceTypeInfo::Generator))
     generators << type->id;
-  QCOMPARE(generators, QStringList({ "CheckerGenerator", "GridGenerator",
+  QCOMPARE(generators, QStringList({ "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs",
                                      "ColorWheelGenerator", "ColorGenerator" }));
 
   // The colour keeps its shortcut.
@@ -90,9 +92,10 @@ void TestSourceTypes::sourcesNameTheirKind()
   const SourceTypeRegistry& registry = SourceTypeRegistry::instance();
   Camera camera;
   QCOMPARE(registry.nameOf(&camera), QString("Camera"));
-  CheckerGenerator checker;
-  QCOMPARE(registry.nameOf(&checker), QString("Checker"));
-  QCOMPARE(registry.typeOf(&checker)->kind, SourceTypeInfo::Generator);
+  QScopedPointer<Source> checker(registry.create("CheckerGenerator", NULL_UID));
+  QCOMPARE(checker->typeName(), QString("mapmap.shaders:checker.fs"));
+  QCOMPARE(registry.nameOf(checker.data()), QString("Checker"));
+  QCOMPARE(registry.typeOf(checker.data())->kind, SourceTypeInfo::Generator);
 }
 
 void TestSourceTypes::newTypeIsOfferedInTheAddMenu()

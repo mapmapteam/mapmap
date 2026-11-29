@@ -38,6 +38,7 @@ private slots:
   void keepsMediaUriWhenLocateIsCancelled();
   void resolvesProjectMediaPaths();
   void skipsLayerWithoutSource();
+  void opensBeta2GeneratorsAsShaders();
   void keepsSourcesOfUnknownTypes();
   void readsFormerKeys();
   void prefersNewKeysOverFormerKeys();

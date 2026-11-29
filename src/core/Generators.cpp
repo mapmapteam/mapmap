@@ -33,18 +33,8 @@ namespace mmp {
 
 namespace {
 
-/// End of the slider of a number of squares, columns or rows; larger numbers can be typed.
-const int COUNT_SLIDER_MAX = 32;
-
-/// Default and largest suggested thickness of the lines of a grid, in pixels.
-const double DEFAULT_THICKNESS = 1.0;
-const double THICKNESS_SLIDER_MAX = 20.0;
-
 /// Default colour of a colour generator: a mid grey.
 const QColor DEFAULT_GENERATOR_COLOR(128, 128, 128);
-
-/// Squares, cells or lines on each side of an icon.
-const int ICON_DIVISIONS = 4;
 
 /// Returns an empty icon-sized pixmap and a painter on it.
 QPixmap iconPixmap(const QColor& fill)
@@ -61,127 +51,7 @@ QColor colorSetting(const Source* source, const QString& id)
   return setting ? setting->value().value<QColor>() : QColor();
 }
 
-/// Returns the integer value of a setting of a source.
-int intSetting(const Source* source, const QString& id)
-{
-  const Setting* setting = source->settings()->find(id);
-  return setting ? setting->value().toInt() : 0;
-}
-
 } // namespace
-
-CheckerGenerator::CheckerGenerator(int id)
-  : ShaderGenerator(id)
-{
-  SettingGroup* root = settings();
-  root->addSetting(SettingInfo::integer("count", tr("Count"))
-                   .bounds(1, QVariant())
-                   .sliderRange(1, COUNT_SLIDER_MAX)
-                   .defaultValue(DEFAULT_COUNT)
-                   .description(tr("The number of squares on each side.")));
-  root->addSetting(SettingInfo::color("back_color", tr("Back Color"))
-                   .defaultValue(QColor(Qt::black))
-                   .description(tr("The colour of every other square.")));
-  root->addSetting(SettingInfo::color("front_color", tr("Front Color"))
-                   .defaultValue(QColor(Qt::white))
-                   .description(tr("The colour of the square at the top left, and of every other square.")));
-  _addShaderInput("count");
-  _addShaderInput("back_color");
-  _addShaderInput("front_color");
-}
-
-QString CheckerGenerator::_fragmentShader() const
-{
-  return QStringLiteral(
-    "void main() {\n"
-    "  float column = floor(isf_FragNormCoord.x * float(count));\n"
-    "  float row = floor((1.0 - isf_FragNormCoord.y) * float(count));\n"
-    "  gl_FragColor = (mod(column + row, 2.0) < 1.0) ? front_color : back_color;\n"
-    "}\n");
-}
-
-QIcon CheckerGenerator::getIcon() const
-{
-  QPixmap pixmap = iconPixmap(colorSetting(this, "back_color"));
-  QPainter painter(&pixmap);
-  const qreal cell = qreal(pixmap.width()) / ICON_DIVISIONS;
-  for (int row = 0; row < ICON_DIVISIONS; row++)
-    for (int column = 0; column < ICON_DIVISIONS; column++)
-      if ((row + column) % 2 == 0)
-        painter.fillRect(QRectF(column * cell, row * cell, cell, cell), colorSetting(this, "front_color"));
-  return QIcon(pixmap);
-}
-
-GridGenerator::GridGenerator(int id)
-  : ShaderGenerator(id)
-{
-  SettingGroup* root = settings();
-  root->addSetting(SettingInfo::integer("columns", tr("Columns"))
-                   .bounds(1, QVariant())
-                   .sliderRange(1, COUNT_SLIDER_MAX)
-                   .defaultValue(DEFAULT_COUNT)
-                   .description(tr("The number of columns between the lines.")));
-  root->addSetting(SettingInfo::integer("rows", tr("Rows"))
-                   .bounds(1, QVariant())
-                   .sliderRange(1, COUNT_SLIDER_MAX)
-                   .defaultValue(DEFAULT_COUNT)
-                   .description(tr("The number of rows between the lines.")));
-  root->addSetting(SettingInfo::number("thickness", tr("Thickness"))
-                   .bounds(0, QVariant())
-                   .sliderRange(0, THICKNESS_SLIDER_MAX)
-                   .defaultValue(DEFAULT_THICKNESS)
-                   .unit(SettingInfo::Pixels)
-                   .description(tr("The thickness of the lines.")));
-  root->addSetting(SettingInfo::color("back_color", tr("Back Color"))
-                   .defaultValue(QColor(Qt::black))
-                   .description(tr("The colour between the lines.")));
-  root->addSetting(SettingInfo::color("line_color", tr("Line Color"))
-                   .defaultValue(QColor(Qt::white))
-                   .description(tr("The colour of the lines.")));
-  _addShaderInput("columns");
-  _addShaderInput("rows");
-  _addShaderInput("thickness");
-  _addShaderInput("back_color");
-  _addShaderInput("line_color");
-}
-
-QString GridGenerator::_fragmentShader() const
-{
-  // Positions are counted from the top left. A line covers the pixels whose centre
-  // is within half a thickness of it, the lower edge excluded, so that a line one
-  // pixel thick covers exactly one pixel, the one after it. The lines of the
-  // borders are moved inside, to be seen whole.
-  return QStringLiteral(
-    "bool onLine(float position, float cell, float size, float halfThickness, float count) {\n"
-    "  float nearest = clamp(floor(position / cell + 0.5), 0.0, count);\n"
-    "  float line = clamp(nearest * cell, halfThickness, size - halfThickness);\n"
-    "  float offset = position - line;\n"
-    "  return offset > -halfThickness && offset <= halfThickness;\n"
-    "}\n"
-    "void main() {\n"
-    "  vec2 position = vec2(isf_FragNormCoord.x, 1.0 - isf_FragNormCoord.y) * RENDERSIZE;\n"
-    "  vec2 cell = RENDERSIZE / vec2(float(columns), float(rows));\n"
-    "  float halfThickness = thickness * 0.5;\n"
-    "  bool line = onLine(position.x, cell.x, RENDERSIZE.x, halfThickness, float(columns)) ||\n"
-    "              onLine(position.y, cell.y, RENDERSIZE.y, halfThickness, float(rows));\n"
-    "  gl_FragColor = line ? line_color : back_color;\n"
-    "}\n");
-}
-
-QIcon GridGenerator::getIcon() const
-{
-  QPixmap pixmap = iconPixmap(colorSetting(this, "back_color"));
-  QPainter painter(&pixmap);
-  painter.setPen(colorSetting(this, "line_color"));
-  const int last = pixmap.width() - 1;
-  const int columns = qMax(1, qMin(intSetting(this, "columns"), ICON_DIVISIONS));
-  const int rows = qMax(1, qMin(intSetting(this, "rows"), ICON_DIVISIONS));
-  for (int i = 0; i <= columns; i++)
-    painter.drawLine(i * last / columns, 0, i * last / columns, last);
-  for (int i = 0; i <= rows; i++)
-    painter.drawLine(0, i * last / rows, last, i * last / rows);
-  return QIcon(pixmap);
-}
 
 const QString ColorWheelGenerator::CUSTOM_GEOMETRY = QStringLiteral("custom");
 

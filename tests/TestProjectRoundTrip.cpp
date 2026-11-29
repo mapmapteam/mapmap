@@ -20,9 +20,11 @@
 #include "Generators.h"
 #include "MappingManager.h"
 #include "MetaObjectRegistry.h"
+#include "IsfGenerator.h"
 #include "PendingSource.h"
 #include "ProjectReader.h"
 #include "ProjectWriter.h"
+#include "ShaderLibrary.h"
 
 using namespace mmp;
 
@@ -156,6 +158,8 @@ QJsonObject parse(const QByteArray& data)
 void TestProjectRoundTrip::initTestCase()
 {
   MetaObjectRegistry::instance().addBuiltinTypes();
+  // The shipped shaders, from the sources (see MAPMAP_SHADERS_SOURCE_DIR in tests.pro).
+  QVERIFY(ShaderLibrary::loadShipped() > 0);
 
   // Media paths in the fixtures are relative to the fixtures directory.
   _previousDir = QDir::currentPath();
@@ -455,6 +459,38 @@ void TestProjectRoundTrip::skipsLayerWithoutSource()
   QCOMPARE(manager.nSources(), 2);
   QCOMPARE(manager.nLayers(), 1);
   QCOMPARE(manager.getLayer(0)->getName(), QString("kept"));
+}
+
+void TestProjectRoundTrip::opensBeta2GeneratorsAsShaders()
+{
+  // The generators of a beta.2 project, named by their classes, open as the shader files
+  // that replaced them, with their settings, and are saved under the shaders' identifiers.
+  const QByteArray original = readFixture(fixturesDir() + "/beta.2/generators.mmp");
+  QVERIFY(!original.isEmpty());
+  MappingManager manager;
+  QString error;
+  QVERIFY2(readProject(manager, original, &error), qPrintable(error));
+  QCOMPARE(manager.nSources(), 4);
+  QCOMPARE(manager.nLayers(), 4);
+
+  const QJsonArray originalSources = parse(original).value("sources").toArray();
+  const QJsonArray writtenSources = parse(writeProject(manager)).value("sources").toArray();
+  const QStringList expectedTypes = { "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs" };
+  for (int i = 0; i < expectedTypes.size(); i++)
+  {
+    QCOMPARE(manager.getSource(i)->typeName(), expectedTypes.at(i));
+    QVERIFY(qobject_cast<IsfGenerator*>(manager.getSource(i).data()));
+
+    // Every setting read is written back, under the new type, with the hash of the file.
+    QJsonObject expected = originalSources.at(i).toObject();
+    QJsonObject written = writtenSources.at(i).toObject();
+    QCOMPARE(written.value(ProjectLabels::CLASS_NAME).toString(), expectedTypes.at(i));
+    QVERIFY(!written.value("shader_hash").toString().isEmpty());
+    expected.remove(ProjectLabels::CLASS_NAME);
+    written.remove(ProjectLabels::CLASS_NAME);
+    written.remove("shader_hash");
+    QCOMPARE(written, expected);
+  }
 }
 
 void TestProjectRoundTrip::keepsSourcesOfUnknownTypes()

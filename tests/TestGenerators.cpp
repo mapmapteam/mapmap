@@ -67,6 +67,19 @@ const int THREE_TENTHS_RADIUS = CENTRE + 3 * CENTRE / 10;
 /// Added to palette positions by the colour wheel shader, against rounding.
 const double PALETTE_INDEX_EPSILON = 0.0001;
 
+/// Default number of squares of a checker, and of columns and rows of a grid.
+const int DEFAULT_COUNT = 4;
+
+/// A generator owned by a test.
+typedef std::unique_ptr<Generator> GeneratorPtr;
+
+/// Returns a new generator of a shader shipped with MapMap, such as "checker.fs".
+GeneratorPtr shipped(const char* fileName)
+{
+  const QString id = ShaderLibrary::SHIPPED_ID_PREFIX + QString::fromLatin1(fileName);
+  return GeneratorPtr(qobject_cast<Generator*>(SourceTypeRegistry::instance().create(id, NULL_UID)));
+}
+
 /// Appends the paths of the settings under node, in declaration order.
 void collectLeafPaths(SettingNode* node, QStringList* paths)
 {
@@ -174,16 +187,24 @@ QString colorText(const QColor& c)
 
 } // namespace
 
+void TestGenerators::initTestCase()
+{
+  // The shipped shaders, from the sources (see MAPMAP_SHADERS_SOURCE_DIR in tests.pro).
+  QVERIFY(ShaderLibrary::loadShipped() >= 2);
+}
+
 void TestGenerators::generatorsDeclareTheirSettings()
 {
   const QStringList generator = { "id", "name", "locked", "opacity", "x", "y", "resolution_preset", "resolution" };
 
-  CheckerGenerator checker;
+  GeneratorPtr checkerOwner = shipped("checker.fs");
+  Generator& checker = *checkerOwner;
   const QStringList checkerPaths = generator + QStringList { "count", "back_color", "front_color" };
   QCOMPARE(leafPaths(checker), checkerPaths);
   QCOMPARE(undescribedPaths(checker), QStringList());
 
-  GridGenerator grid;
+  GeneratorPtr gridOwner = shipped("grid.fs");
+  Generator& grid = *gridOwner;
   const QStringList gridPaths = generator + QStringList { "columns", "rows", "thickness", "back_color", "line_color" };
   QCOMPARE(leafPaths(grid), gridPaths);
   QCOMPARE(undescribedPaths(grid), QStringList());
@@ -215,7 +236,8 @@ void TestGenerators::frameCounterGrows()
 
 void TestGenerators::sizeStaysWithinBounds()
 {
-  CheckerGenerator checker;
+  GeneratorPtr checkerOwner = shipped("checker.fs");
+  Generator& checker = *checkerOwner;
   QCOMPARE(checker.getWidth(), int(Generator::DEFAULT_SIZE));
   QCOMPARE(checker.getHeight(), int(Generator::DEFAULT_SIZE));
 
@@ -239,7 +261,8 @@ void TestGenerators::sizeStaysWithinBounds()
 
 void TestGenerators::resolutionPresets()
 {
-  GridGenerator grid;
+  GeneratorPtr gridOwner = shipped("grid.fs");
+  Generator& grid = *gridOwner;
   Setting* preset = grid.settings()->find("resolution_preset");
   QCOMPARE(preset->value().toString(), QString::number(Generator::DEFAULT_SIZE));
 
@@ -254,7 +277,8 @@ void TestGenerators::resolutionPresets()
   // Custom brings back the last side typed; without one, it keeps the side, to change.
   QVERIFY(preset->setValue(Generator::CUSTOM_RESOLUTION));
   QCOMPARE(grid.resolution(), 700);
-  CheckerGenerator fresh;
+  GeneratorPtr freshOwner = shipped("checker.fs");
+  Generator& fresh = *freshOwner;
   QVERIFY(fresh.settings()->find("resolution_preset")->setValue(Generator::CUSTOM_RESOLUTION));
   QCOMPARE(fresh.resolution(), int(Generator::DEFAULT_SIZE));
   QCOMPARE(fresh.settings()->find("resolution_preset")->value().toString(), Generator::CUSTOM_RESOLUTION);
@@ -270,7 +294,8 @@ void TestGenerators::widthOfEarlierProjectsIsTheResolution()
 {
   // Projects written before the image was square give a width and a height: the width is
   // the side, and the height is not written back.
-  CheckerGenerator checker;
+  GeneratorPtr checkerOwner = shipped("checker.fs");
+  Generator& checker = *checkerOwner;
   checker.read(QJsonObject { { "className", "CheckerGenerator" }, { "width", 800 }, { "height", 600 } });
   QCOMPARE(checker.resolution(), 800);
   QJsonObject written;
@@ -282,7 +307,8 @@ void TestGenerators::widthOfEarlierProjectsIsTheResolution()
 
 void TestGenerators::sizeChangeIsSignalled()
 {
-  GridGenerator grid;
+  GeneratorPtr gridOwner = shipped("grid.fs");
+  Generator& grid = *gridOwner;
   QSignalSpy spy(&grid, &Generator::sizeChanged);
   grid.setResolution(800);
   QCOMPARE(spy.count(), 1);
@@ -319,10 +345,11 @@ void TestGenerators::checkerStartsWithFrontColorAtTopLeft()
   if (!gl.ok)
     QSKIP("No desktop OpenGL context available");
 
-  CheckerGenerator checker;
+  GeneratorPtr checkerOwner = shipped("checker.fs");
+  Generator& checker = *checkerOwner;
   checker.setResolution(SIZE);
   const QImage image = drawnImage(checker);
-  const int square = SIZE / CheckerGenerator::DEFAULT_COUNT;
+  const int square = SIZE / DEFAULT_COUNT;
   const QColor front(Qt::white), back(Qt::black);
   CHECK_PIXEL(image, 0, 0, front);
   CHECK_PIXEL(image, square, 0, back);
@@ -344,10 +371,11 @@ void TestGenerators::gridLinesArePixelExact()
   if (!gl.ok)
     QSKIP("No desktop OpenGL context available");
 
-  GridGenerator grid;
+  GeneratorPtr gridOwner = shipped("grid.fs");
+  Generator& grid = *gridOwner;
   grid.setResolution(SIZE);
   const QImage image = drawnImage(grid);
-  const int cell = SIZE / GridGenerator::DEFAULT_COUNT;
+  const int cell = SIZE / DEFAULT_COUNT;
   const QColor line(Qt::white), back(Qt::black);
   const int middle = cell / 2;
 
@@ -380,7 +408,8 @@ void TestGenerators::stillGeneratorDrawsOnlyWhenChanged()
   if (!gl.ok)
     QSKIP("No desktop OpenGL context available");
 
-  CheckerGenerator checker;
+  GeneratorPtr checkerOwner = shipped("checker.fs");
+  Generator& checker = *checkerOwner;
   checker.setResolution(SIZE);
   checker.play();
   checker.update();
@@ -795,7 +824,8 @@ void TestGenerators::drawingIsTimedWhenEnabled()
     QSKIP("No desktop OpenGL context available");
 
   FrameStats::setEnabled(true);
-  CheckerGenerator checker;
+  GeneratorPtr checkerOwner = shipped("checker.fs");
+  Generator& checker = *checkerOwner;
   checker.setName("timed checker");
   checker.setResolution(SIZE);
   checker.update();
@@ -1018,4 +1048,84 @@ void TestGenerators::shaderLibraryRefusesOnlyTheBadFiles()
   QVERIFY(qobject_cast<IsfGenerator*>(source.data()));
   QCOMPARE(registry.nameOf(source.data()), QString("Good"));
   registry.remove("test.library:good.fs");
+}
+
+namespace {
+
+/// The checker and the grid as they were written in C++, before they became shader files.
+const char* const REFERENCE_CHECKER =
+  "void main() {\n"
+  "  float column = floor(isf_FragNormCoord.x * float(count));\n"
+  "  float row = floor((1.0 - isf_FragNormCoord.y) * float(count));\n"
+  "  gl_FragColor = (mod(column + row, 2.0) < 1.0) ? front_color : back_color;\n"
+  "}\n";
+
+const char* const REFERENCE_GRID =
+  "bool onLine(float position, float cell, float size, float halfThickness, float count) {\n"
+  "  float nearest = clamp(floor(position / cell + 0.5), 0.0, count);\n"
+  "  float line = clamp(nearest * cell, halfThickness, size - halfThickness);\n"
+  "  float offset = position - line;\n"
+  "  return offset > -halfThickness && offset <= halfThickness;\n"
+  "}\n"
+  "void main() {\n"
+  "  vec2 position = vec2(isf_FragNormCoord.x, 1.0 - isf_FragNormCoord.y) * RENDERSIZE;\n"
+  "  vec2 cell = RENDERSIZE / vec2(float(columns), float(rows));\n"
+  "  float halfThickness = thickness * 0.5;\n"
+  "  bool line = onLine(position.x, cell.x, RENDERSIZE.x, halfThickness, float(columns)) ||\n"
+  "              onLine(position.y, cell.y, RENDERSIZE.y, halfThickness, float(rows));\n"
+  "  gl_FragColor = line ? line_color : back_color;\n"
+  "}\n";
+
+/// A generator drawing one of the reference shaders, with the settings of the shader file.
+class ReferenceGenerator : public ShaderGenerator
+{
+public:
+  ReferenceGenerator(const char* code, const Generator& model)
+    : ShaderGenerator(NULL_UID), _code(code)
+  {
+    for (SettingNode* node : model.settings()->children())
+    {
+      const Setting* setting = static_cast<const Setting*>(node);
+      if (settings()->find(setting->id()))
+        continue;
+      settings()->addSetting(setting->info())->setValue(setting->value());
+      _addShaderInput(setting->id());
+    }
+    setResolution(model.resolution());
+  }
+  QString generatorName() const override { return QStringLiteral("Reference"); }
+
+protected:
+  QString _fragmentShader() const override { return QString::fromLatin1(_code); }
+  QString _programKey() const override { return QStringLiteral("reference:") + QString::number(qHash(QByteArray(_code))); }
+
+private:
+  const char* _code;
+};
+
+} // namespace
+
+void TestGenerators::shippedCheckerAndGridDrawAsBefore()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Odd sizes and thick lines, where rounding would show.
+  const int oddSize = 97;
+  GeneratorPtr checker = shipped("checker.fs");
+  checker->setResolution(oddSize);
+  set(*checker, "count", 7);
+  set(*checker, "back_color", QColor(20, 40, 60, 200));
+  ReferenceGenerator checkerBefore(REFERENCE_CHECKER, *checker);
+  QCOMPARE(drawnImage(*checker), drawnImage(checkerBefore));
+
+  GeneratorPtr grid = shipped("grid.fs");
+  grid->setResolution(oddSize);
+  set(*grid, "columns", 5);
+  set(*grid, "rows", 3);
+  set(*grid, "thickness", 2.5);
+  set(*grid, "line_color", QColor(0, 255, 0));
+  ReferenceGenerator gridBefore(REFERENCE_GRID, *grid);
+  QCOMPARE(drawnImage(*grid), drawnImage(gridBefore));
 }
