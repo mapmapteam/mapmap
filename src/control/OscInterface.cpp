@@ -245,6 +245,23 @@ bool OscInterface::applyAction(MainWindow &main_window, const OscAction& action)
   case OscAction::PauseAll:  main_window.pause();  return true;
   case OscAction::RewindAll: main_window.rewind(); return true;
 
+  // The output window. Covering the screen of MapMap does not ask: an installation starts on its own.
+  case OscAction::OutputSetMode:
+    main_window.setOutputMode(action.outputMode);
+    return true;
+  case OscAction::OutputSetScreen:
+  {
+    const bool found = action.selectByName ? main_window.setOutputScreenByName(action.name)
+                                           : main_window.setOutputScreenByNumber(action.id);
+    if (!found)
+      qWarning() << "Ignoring OSC /mapmap/output/screen: no screen is"
+                 << (action.selectByName ? action.name : QString::number(action.id));
+    return found;
+  }
+  case OscAction::OutputSetWindow:
+    main_window.setOutputWindowGeometry(action.windowGeometry);
+    return true;
+
   // Per-source commands.
   case OscAction::SourcePlay:
   case OscAction::SourcePause:

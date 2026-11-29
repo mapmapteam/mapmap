@@ -101,6 +101,15 @@ Play: `/mapmap/play`
 Rewind/reset: `/mapmap/rewind`  
 Quit: `/mapmap/quit`
 
+## Output window
+
+Hide the output, show it in a window, or cover the output screen: `/mapmap/output/mode ,s <hidden|window|screen>`  
+Choose the output screen for this session, by its name: `/mapmap/output/screen ,s <name>`  
+Or by its number, from 1: `/mapmap/output/screen ,i <number>`  
+Place the output window: `/mapmap/output/window ,iiii <x> <y> <width> <height>`
+
+The names and numbers of the screens are those that `mapmap --list-screens` writes. Covering the screen of MapMap does not ask first, so that an installation with a single screen starts on its own. The place of the window is in the coordinates of the desktop: it applies at once when the output is in a window, else the next time it is.
+
 ## Security
 
 OSC has no authentication. By default MapMap listens on the loopback

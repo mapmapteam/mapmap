@@ -118,6 +118,28 @@ Examples::
   /mapmap/layer/vertex/source/xy ,iiff  0 2 320.0 240.0
 
 
+Output window
+-------------
+
+::
+
+  /mapmap/output/mode    ,s     <hidden|window|screen>   Hide the output, show it in a window, or cover the output screen.
+  /mapmap/output/screen  ,s|i   <name or number>         Choose the output screen for this session.
+  /mapmap/output/window  ,iiii  <x> <y> <width> <height> Place the output window.
+
+A screen is named as ``mapmap --list-screens`` writes it, or numbered from 1
+in that list. Covering the screen of MapMap does not ask first, as
+``--fullscreen`` does not: an installation with a single screen must start
+on its own. The place of the window is in the coordinates of the desktop; it
+applies at once when the output is in a window, else the next time it is.
+
+Examples::
+
+  /mapmap/output/screen  ,s     "HDMI-1"
+  /mapmap/output/mode    ,s     "screen"
+  /mapmap/output/window  ,iiii  100 100 800 450
+
+
 Security
 --------
 

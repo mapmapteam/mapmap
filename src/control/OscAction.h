@@ -19,9 +19,12 @@
 
 #pragma once
 
+#include <QRect>
 #include <QString>
 #include <QVariant>
 #include <QVariantList>
+
+#include "OutputScreen.h"
 
 namespace mmp {
 
@@ -60,6 +63,11 @@ struct OscAction {
     LayerVertex,     ///< Set one vertex of the input or output shape.
     LayerFlip,       ///< Flip the output shape, or the image inside it (input shape).
     LayerRotate,     ///< Turn the output shape, or the image inside it (input shape).
+
+    // The output window.
+    OutputSetMode,   ///< Hide the output, show it in a window, or cover a screen.
+    OutputSetScreen, ///< Choose the output screen, by name or by number from 1 (selector).
+    OutputSetWindow, ///< Place the ordinary output window.
   };
 
   /// Direction of a LayerFlip.
@@ -100,6 +108,10 @@ struct OscAction {
   // --- Payload for LayerFlip / LayerRotate (shapeRole selects the shape). ---
   FlipDirection flipDirection = FlipHorizontal;
   Turn          turn = Turn90CW;
+
+  // --- Payload for OutputSetMode / OutputSetWindow. ---
+  OutputMode outputMode = OutputMode::Hidden;
+  QRect      windowGeometry; ///< In the coordinates of the desktop.
 
   // Human-readable reason, set when type == Invalid (for verbose logging / tests).
   QString error;
