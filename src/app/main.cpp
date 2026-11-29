@@ -12,6 +12,7 @@
 #include "FrameStats.h"
 #include "VideoImpl.h"
 #include "MainWindow.h"
+#include "OutputScreen.h"
 #include "MainApplication.h"
 
 #include "MetaObjectRegistry.h"
@@ -81,8 +82,19 @@ int main(int argc, char *argv[])
 
   // --fullscreen option
   QCommandLineOption fullscreenOption(QStringList() << "F" << "fullscreen",
-    "Display the output window and make it fullscreen.");
+    "Cover the output screen with the output, without asking (see --output-screen).");
   parser.addOption(fullscreenOption);
+
+  // --output-screen option
+  QCommandLineOption outputScreenOption("output-screen",
+    "Show the output on <screen> for this session: its name, as --list-screens writes it, or its number in that list.",
+    "screen");
+  parser.addOption(outputScreenOption);
+
+  // --list-screens option
+  QCommandLineOption listScreensOption("list-screens",
+    "Write the number and the name of each connected screen, then quit.");
+  parser.addOption(listScreensOption);
 
   // --file option
   QCommandLineOption fileOption(QStringList() << "f" << "file",
@@ -142,6 +154,13 @@ int main(int argc, char *argv[])
   parser.process(app);
   if (parser.isSet(versionOption) || parser.isSet(helpOption))
   {
+    return 0;
+  }
+  // Written to the terminal, not to the log: a Raspberry Pi without a desktop has nothing else.
+  if (parser.isSet(listScreensOption))
+  {
+    for (const QString& line : describeConnectedScreens())
+      std::cout << line.toStdString() << std::endl;
     return 0;
   }
   if (parser.isSet(resetSettingsOption))
@@ -271,6 +290,14 @@ int main(int argc, char *argv[])
 
   // Launch program.
   win->show();
+
+  if (parser.isSet(outputScreenOption))
+  {
+    const QString screen = parser.value(outputScreenOption);
+    if (!win->setOutputScreenByNameOrNumber(screen))
+      qWarning().noquote() << "No screen is called" << screen << "- the output stays on the retained screen."
+                           << "Connected screens:\n" << describeConnectedScreens().join('\n');
+  }
 
   if (parser.isSet(fullscreenOption))
   {
