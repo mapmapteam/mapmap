@@ -7,6 +7,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/FrameCounter.h \
     $$PWD/FrameStats.h \
     $$PWD/Generator.h \
+    $$PWD/IsfShader.h \
     $$PWD/Generators.h \
     $$PWD/IntermediateImage.h \
     $$PWD/Layer.h \
@@ -40,6 +41,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/FrameCounter.cpp \
     $$PWD/FrameStats.cpp \
     $$PWD/Generator.cpp \
+    $$PWD/IsfShader.cpp \
     $$PWD/Generators.cpp \
     $$PWD/IntermediateImage.cpp \
     $$PWD/Layer.cpp \

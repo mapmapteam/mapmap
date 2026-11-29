@@ -36,6 +36,7 @@ HEADERS += \
     $$CORE/FrameCounter.h \
     $$CORE/IntermediateImage.h \
     $$CORE/Generator.h \
+    $$CORE/IsfShader.h \
     $$CORE/Generators.h \
     $$CORE/Palette.h \
     $$CORE/PendingSource.h \
@@ -96,7 +97,8 @@ HEADERS += \
     TestLinkKeys.h \
     TestMidi.h \
     TestMidiLinks.h \
-    TestSourceTypes.h
+    TestSourceTypes.h \
+    TestIsfShader.h
 
 SOURCES += \
     $$CORE/MM.cpp \
@@ -108,6 +110,7 @@ SOURCES += \
     $$CORE/FrameCounter.cpp \
     $$CORE/IntermediateImage.cpp \
     $$CORE/Generator.cpp \
+    $$CORE/IsfShader.cpp \
     $$CORE/Generators.cpp \
     $$CORE/Palette.cpp \
     $$CORE/PendingSource.cpp \
@@ -167,7 +170,8 @@ SOURCES += \
     TestLinkKeys.cpp \
     TestMidi.cpp \
     TestMidiLinks.cpp \
-    TestSourceTypes.cpp
+    TestSourceTypes.cpp \
+    TestIsfShader.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h \

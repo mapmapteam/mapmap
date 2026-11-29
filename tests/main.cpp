@@ -42,6 +42,7 @@
 #include "TestMidi.h"
 #include "TestMidiLinks.h"
 #include "TestSourceTypes.h"
+#include "TestIsfShader.h"
 
 namespace {
 
@@ -207,6 +208,10 @@ int main(int argc, char** argv)
   }
   {
     TestSourceTypes test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestIsfShader test;
     status |= runTests(&test, argc, argv);
   }
 

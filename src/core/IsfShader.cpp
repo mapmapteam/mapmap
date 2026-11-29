@@ -1,0 +1,477 @@
+/*
+ * IsfShader.cpp
+ *
+ * (c) 2026 MapMap contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "IsfShader.h"
+
+#include <QColor>
+#include <QCryptographicHash>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QPointF>
+#include <QRegularExpression>
+
+namespace mmp {
+
+const QString IsfShader::SHIPPED_PREFIX = QStringLiteral("mapmap.");
+const char* const IsfShader::TRANSLATION_CONTEXT = "Shaders";
+
+namespace {
+
+/// Factor between a value from 0 to 1 and the percentage shown.
+const double PERCENT_SCALE = 100.0;
+
+/// Number of components of a colour (red, green, blue, alpha) and of a point.
+const int COLOR_COMPONENTS = 4;
+const int POINT_COMPONENTS = 2;
+
+/// Keys of the header that MapMap reads or knowingly ignores.
+const char* const HEADER_KEYS[] = {
+  "ISFVSN", "VSN", "DESCRIPTION", "CREDIT", "CATEGORIES", "INPUTS", "PASSES",
+  "IMPORTED", "PERSISTENT_BUFFERS", "GENERATORS"
+};
+
+/// Keys of an input that MapMap reads or knowingly ignores.
+const char* const INPUT_KEYS[] = {
+  "NAME", "TYPE", "LABEL", "DEFAULT", "MIN", "MAX", "IDENTITY", "VALUES", "LABELS",
+  "DESCRIPTION", "UNIT", "STEP", "SLIDER_MIN", "SLIDER_MAX"
+};
+
+/// Names that an input or a generator cannot take: the values MapMap gives every shader,
+/// and the settings that every generator has.
+const char* const RESERVED_NAMES[] = {
+  "TIME", "TIMEDELTA", "RENDERSIZE", "FRAMEINDEX", "DATE", "PASSINDEX", "isf_FragNormCoord",
+  "id", "name", "locked", "opacity", "resolution", "resolution_preset", "width", "height", "x", "y"
+};
+
+/// The units of the key UNIT.
+struct UnitName
+{
+  const char* name;
+  SettingInfo::Unit unit;
+};
+const UnitName UNIT_NAMES[] = {
+  { "percent", SettingInfo::Percent },
+  { "degrees", SettingInfo::Degrees },
+  { "hertz",   SettingInfo::Hertz },
+  { "seconds", SettingInfo::Seconds },
+  { "pixels",  SettingInfo::Pixels },
+  { "rpm",     SettingInfo::RevolutionsPerMinute },
+};
+
+/// Returns true when name is one of the names of a list.
+template<size_t N>
+bool isOneOf(const QString& name, const char* const (&names)[N])
+{
+  for (const char* known : names)
+    if (name == QLatin1String(known))
+      return true;
+  return false;
+}
+
+/// Returns true when name can be the name of a GLSL uniform.
+bool isIdentifier(const QString& name)
+{
+  static const QRegularExpression identifier(QStringLiteral("^[A-Za-z_][A-Za-z0-9_]*$"));
+  return identifier.match(name).hasMatch() && !name.startsWith(QLatin1String("gl_"));
+}
+
+/// Returns a label as an option id: lowercase, words joined by underscores.
+QString optionId(const QString& label)
+{
+  static const QRegularExpression separators(QStringLiteral("[^a-z0-9]+"));
+  QString id = label.toLower();
+  id.replace(separators, QStringLiteral("_"));
+  while (id.startsWith(QLatin1Char('_')))
+    id.remove(0, 1);
+  while (id.endsWith(QLatin1Char('_')))
+    id.chop(1);
+  return id;
+}
+
+/// Returns the colour of an ISF array of components from 0 to 1, opaque when no alpha.
+QColor colorOf(const QJsonValue& value)
+{
+  const QJsonArray components = value.toArray();
+  if (components.size() < COLOR_COMPONENTS - 1)
+    return QColor(Qt::black);
+  const double alpha = components.size() >= COLOR_COMPONENTS ? components.at(3).toDouble(1.0) : 1.0;
+  return QColor::fromRgbF(float(qBound(0.0, components.at(0).toDouble(), 1.0)),
+                          float(qBound(0.0, components.at(1).toDouble(), 1.0)),
+                          float(qBound(0.0, components.at(2).toDouble(), 1.0)),
+                          float(qBound(0.0, alpha, 1.0)));
+}
+
+/// Returns the point of an ISF array [x, y].
+QPointF pointOf(const QJsonValue& value)
+{
+  const QJsonArray components = value.toArray();
+  if (components.size() < POINT_COMPONENTS)
+    return QPointF();
+  return QPointF(components.at(0).toDouble(), components.at(1).toDouble());
+}
+
+/// Returns a number of a JSON value, or an invalid QVariant when it is not a number.
+QVariant numberOf(const QJsonValue& value)
+{
+  return value.isDouble() ? QVariant(value.toDouble()) : QVariant();
+}
+
+} // namespace
+
+QString IsfShader::translated(const QString& text)
+{
+  if (text.isEmpty())
+    return text;
+  return QCoreApplication::translate(TRANSLATION_CONTEXT, text.toUtf8().constData());
+}
+
+QString IsfShader::nameFromFileName(const QString& fileName)
+{
+  static const QRegularExpression separators(QStringLiteral("[-_ ]+"));
+  QStringList words = QFileInfo(fileName).completeBaseName().split(separators, Qt::SkipEmptyParts);
+  for (QString& word : words)
+    if (word == word.toLower())
+      word[0] = word.at(0).toUpper();
+  return words.join(QLatin1Char(' '));
+}
+
+IsfShader IsfShader::fromFile(const QString& path, const QString& id)
+{
+  QFile file(path);
+  if (!file.open(QIODevice::ReadOnly))
+  {
+    IsfShader shader;
+    shader._id = id;
+    shader._fileName = QFileInfo(path).fileName();
+    shader._refuse(tr("The file %1 cannot be read.").arg(path));
+    return shader;
+  }
+  return fromText(file.readAll(), id, QFileInfo(path).fileName());
+}
+
+IsfShader IsfShader::fromText(const QByteArray& bytes, const QString& id, const QString& fileName)
+{
+  IsfShader shader;
+  shader._id = id;
+  shader._fileName = fileName;
+  shader._name = translated(nameFromFileName(fileName));
+  shader._hash = QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex());
+
+  // The header is the JSON in the first comment, which only white space may precede.
+  const QString text = QString::fromUtf8(bytes);
+  const qsizetype start = text.indexOf(QLatin1String("/*"));
+  if (start < 0 || !text.left(start).trimmed().isEmpty())
+  {
+    shader._refuse(tr("%1 does not start with an ISF header.").arg(fileName));
+    return shader;
+  }
+  const qsizetype end = text.indexOf(QLatin1String("*/"), start + 2);
+  if (end < 0)
+  {
+    shader._refuse(tr("The ISF header of %1 is not closed.").arg(fileName));
+    return shader;
+  }
+  QJsonParseError parseError;
+  const QJsonDocument header = QJsonDocument::fromJson(text.mid(start + 2, end - start - 2).toUtf8(), &parseError);
+  if (!header.isObject())
+  {
+    shader._refuse(tr("The ISF header of %1 is not a JSON object: %2.").arg(fileName, parseError.errorString()));
+    return shader;
+  }
+
+  shader._readHeader(header.object());
+  shader._readCode(text.mid(end + 2));
+  return shader;
+}
+
+void IsfShader::_readHeader(const QJsonObject& header)
+{
+  for (auto it = header.constBegin(); it != header.constEnd(); ++it)
+    if (!isOneOf(it.key(), HEADER_KEYS))
+      _warn(tr("%1: the key %2 is ignored.").arg(_fileName, it.key()));
+
+  _description = translated(header.value(QLatin1String("DESCRIPTION")).toString());
+
+  // Only generators of one pass, without images.
+  const QJsonArray passes = header.value(QLatin1String("PASSES")).toArray();
+  if (passes.size() > 1)
+    _refuse(tr("%1 has %2 passes: MapMap reads shaders of one pass only.").arg(_fileName).arg(passes.size()));
+  else if (passes.size() == 1 && !passes.at(0).toObject().isEmpty())
+    _refuse(tr("%1 draws its pass into an image: MapMap does not read such passes yet.").arg(_fileName));
+  if (!header.value(QLatin1String("PERSISTENT_BUFFERS")).toVariant().toList().isEmpty() ||
+      !header.value(QLatin1String("PERSISTENT_BUFFERS")).toObject().isEmpty())
+    _refuse(tr("%1 keeps images from one frame to the next: MapMap does not read such shaders yet.").arg(_fileName));
+  if (!header.value(QLatin1String("IMPORTED")).toObject().isEmpty() ||
+      !header.value(QLatin1String("IMPORTED")).toArray().isEmpty())
+    _refuse(tr("%1 imports images: MapMap does not read such shaders yet.").arg(_fileName));
+
+  const QJsonArray inputs = header.value(QLatin1String("INPUTS")).toArray();
+  for (int i = 0; i < inputs.size() && isValid(); i++)
+    _readInput(inputs.at(i).toObject(), i);
+
+  // After the inputs, which generators may name.
+  const QJsonArray generators = header.value(QLatin1String("GENERATORS")).toArray();
+  for (int i = 0; i < generators.size() && isValid(); i++)
+    _readGenerator(generators.at(i).toObject(), i);
+}
+
+QString IsfShader::_groupOf(QString* label)
+{
+  // "Group/Label", as MadMapper; deeper levels stay in the group's label.
+  const qsizetype slash = label->lastIndexOf(QLatin1Char('/'));
+  if (slash < 0)
+    return QString();
+  const QString groupLabel = label->left(slash).trimmed();
+  *label = label->mid(slash + 1).trimmed();
+  if (groupLabel.isEmpty())
+    return QString();
+
+  const QString id = optionId(groupLabel);
+  for (const Group& group : std::as_const(_groups))
+    if (group.id == id)
+      return id;
+  _groups.append({ id, translated(groupLabel) });
+  return id;
+}
+
+void IsfShader::_readInput(const QJsonObject& object, int index)
+{
+  const QString name = object.value(QLatin1String("NAME")).toString();
+  const QString type = object.value(QLatin1String("TYPE")).toString();
+  if (!isIdentifier(name))
+  {
+    _refuse(tr("%1: input %2 has no valid NAME.").arg(_fileName).arg(index));
+    return;
+  }
+  if (isOneOf(name, RESERVED_NAMES))
+  {
+    _refuse(tr("%1: the name %2 is reserved.").arg(_fileName, name));
+    return;
+  }
+  for (const Input& input : std::as_const(_inputs))
+    if (input.name == name)
+    {
+      _refuse(tr("%1: two inputs are named %2.").arg(_fileName, name));
+      return;
+    }
+  for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+    if (!isOneOf(it.key(), INPUT_KEYS))
+      _warn(tr("%1: the key %2 of the input %3 is ignored.").arg(_fileName, it.key(), name));
+
+  QString label = object.value(QLatin1String("LABEL")).toString();
+  if (label.isEmpty())
+    label = name;
+  const QString group = _groupOf(&label);
+  label = translated(label);
+
+  const QJsonValue defaultValue = object.value(QLatin1String("DEFAULT"));
+  const QVariant minimum = numberOf(object.value(QLatin1String("MIN")));
+  const QVariant maximum = numberOf(object.value(QLatin1String("MAX")));
+
+  Input input;
+  input.name = name;
+  if (type == QLatin1String("float"))
+  {
+    input.type = Float;
+    input.setting = SettingInfo::number(name, label).bounds(minimum, maximum)
+                    .defaultValue(defaultValue.toDouble(minimum.isValid() ? minimum.toDouble() : 0.0));
+  }
+  else if (type == QLatin1String("long"))
+  {
+    input.type = Long;
+    const QJsonArray values = object.value(QLatin1String("VALUES")).toArray();
+    const QJsonArray labels = object.value(QLatin1String("LABELS")).toArray();
+    if (values.isEmpty() && labels.isEmpty())
+    {
+      input.setting = SettingInfo::integer(name, label).bounds(minimum, maximum)
+                      .defaultValue(defaultValue.toInt(minimum.isValid() ? minimum.toInt() : 0));
+    }
+    else
+    {
+      // Options named after their labels, so that projects and OSC read words, not numbers.
+      QList<SettingOption> options;
+      const int count = int(qMax(values.size(), labels.size()));
+      QString defaultId;
+      for (int i = 0; i < count; i++)
+      {
+        const int value = i < values.size() ? values.at(i).toInt() : i;
+        const QString optionLabel = i < labels.size() ? labels.at(i).toString() : QString::number(value);
+        QString id = optionId(optionLabel);
+        for (const SettingOption& option : std::as_const(options))
+          if (option.id == id)
+            id.clear();
+        if (id.isEmpty())
+          id = QString::number(value);
+        options.append({ id, translated(optionLabel) });
+        input.values.append(value);
+        if (defaultValue.toInt() == value && defaultId.isEmpty())
+          defaultId = id;
+      }
+      input.setting = SettingInfo::choice(name, label, options)
+                      .defaultValue(defaultId.isEmpty() ? options.value(0).id : defaultId);
+    }
+  }
+  else if (type == QLatin1String("bool"))
+  {
+    input.type = Bool;
+    input.setting = SettingInfo::boolean(name, label).defaultValue(defaultValue.toBool());
+  }
+  else if (type == QLatin1String("color"))
+  {
+    input.type = Color;
+    input.setting = SettingInfo::color(name, label)
+                    .defaultValue(defaultValue.isArray() ? colorOf(defaultValue) : QColor(Qt::black));
+  }
+  else if (type == QLatin1String("point2D"))
+  {
+    input.type = Point2D;
+    const QPointF low = pointOf(object.value(QLatin1String("MIN")));
+    const QPointF high = pointOf(object.value(QLatin1String("MAX")));
+    input.setting = SettingInfo::point(name, label).defaultValue(pointOf(defaultValue));
+    // The bounds of a point apply to both coordinates.
+    if (object.value(QLatin1String("MIN")).isArray() && object.value(QLatin1String("MAX")).isArray())
+      input.setting.bounds(qMin(low.x(), low.y()), qMax(high.x(), high.y()));
+  }
+  else if (type == QLatin1String("event"))
+  {
+    // True for one frame after it is set; nothing to save.
+    input.type = Event;
+    input.setting = SettingInfo::boolean(name, label).defaultValue(false).notStored();
+  }
+  else
+  {
+    _refuse(tr("%1: inputs of type %2 are not read by MapMap.").arg(_fileName, type.isEmpty() ? tr("(none)") : type));
+    return;
+  }
+
+  if (!group.isEmpty())
+    input.setting.displayGroup(group);
+  _readSettingKeys(object, input.setting);
+  _inputs.append(input);
+}
+
+void IsfShader::_readSettingKeys(const QJsonObject& object, SettingInfo& setting)
+{
+  const QString description = object.value(QLatin1String("DESCRIPTION")).toString();
+  if (!description.isEmpty())
+    setting.description(translated(description));
+
+  const QString unit = object.value(QLatin1String("UNIT")).toString();
+  if (!unit.isEmpty())
+  {
+    bool known = false;
+    for (const UnitName& unitName : UNIT_NAMES)
+    {
+      if (unit != QLatin1String(unitName.name))
+        continue;
+      known = true;
+      setting.unit(unitName.unit);
+      // A percentage is a value from 0 to 1, shown from 0 to 100.
+      if (unitName.unit == SettingInfo::Percent)
+        setting.displayScale(PERCENT_SCALE);
+    }
+    if (!known)
+      _warn(tr("%1: the unit %2 of the input %3 is ignored.").arg(_fileName, unit, setting.id()));
+  }
+
+  if (object.value(QLatin1String("STEP")).isDouble())
+    setting.step(object.value(QLatin1String("STEP")).toDouble());
+
+  const QJsonValue sliderMin = object.value(QLatin1String("SLIDER_MIN"));
+  const QJsonValue sliderMax = object.value(QLatin1String("SLIDER_MAX"));
+  if (sliderMin.isDouble() || sliderMax.isDouble())
+  {
+    const double low = sliderMin.isDouble() ? sliderMin.toDouble() : setting.minimum().toDouble();
+    const double high = sliderMax.isDouble() ? sliderMax.toDouble() : setting.maximum().toDouble();
+    setting.sliderRange(low, high);
+  }
+}
+
+void IsfShader::_readGenerator(const QJsonObject& object, int index)
+{
+  const QString name = object.value(QLatin1String("NAME")).toString();
+  const QString type = object.value(QLatin1String("TYPE")).toString();
+  if (!isIdentifier(name) || isOneOf(name, RESERVED_NAMES))
+  {
+    _refuse(tr("%1: generator %2 has no valid NAME.").arg(_fileName).arg(index));
+    return;
+  }
+  for (const Input& input : std::as_const(_inputs))
+    if (input.name == name)
+    {
+      _refuse(tr("%1: the generator %2 has the name of an input.").arg(_fileName, name));
+      return;
+    }
+
+  if (type != QLatin1String("time_base"))
+  {
+    _warn(tr("%1: generators of type %2 are not read: %3 stays at 0.").arg(_fileName, type, name));
+    _ignoredGenerators << name;
+    return;
+  }
+
+  // MadMapper's documentation names the parameters PARAMS, and FILTERS in one example.
+  QJsonObject params = object.value(QLatin1String("PARAMS")).toObject();
+  if (params.isEmpty())
+    params = object.value(QLatin1String("FILTERS")).toObject();
+
+  // A parameter is a value, or the name of an input.
+  auto parameter = [this, &name](const QJsonValue& value, const QVariant& fallback) -> QVariant {
+    if (value.isUndefined())
+      return fallback;
+    if (value.isString())
+    {
+      for (const Input& input : std::as_const(_inputs))
+        if (input.name == value.toString())
+          return value.toString();
+      _refuse(tr("%1: the generator %2 names an input that does not exist: %3.").arg(_fileName, name, value.toString()));
+      return fallback;
+    }
+    return value.toVariant();
+  };
+
+  TimeBase timeBase;
+  timeBase.name = name;
+  timeBase.speed = parameter(params.value(QLatin1String("speed")), 1.0);
+  timeBase.reverse = parameter(params.value(QLatin1String("reverse")), false);
+  for (auto it = params.constBegin(); it != params.constEnd(); ++it)
+    if (it.key() != QLatin1String("speed") && it.key() != QLatin1String("reverse"))
+      _warn(tr("%1: the parameter %2 of the generator %3 is ignored.").arg(_fileName, it.key(), name));
+  _timeBases.append(timeBase);
+}
+
+void IsfShader::_readCode(const QString& code)
+{
+  // MapMap gives the version of the language (GLSL 1.20).
+  static const QRegularExpression versionLine(QStringLiteral("^\\s*#version[^\\n]*$"),
+                                              QRegularExpression::MultilineOption);
+  _code = code;
+  if (_code.contains(versionLine))
+  {
+    _warn(tr("%1: its #version line is ignored: MapMap compiles shaders in GLSL 1.20.").arg(_fileName));
+    _code.remove(versionLine);
+  }
+
+  static const QRegularExpression timeName(QStringLiteral("\\b(TIME|TIMEDELTA|FRAMEINDEX|DATE)\\b"));
+  _readsTime = timeName.match(_code).hasMatch();
+}
+
+} // namespace mmp
