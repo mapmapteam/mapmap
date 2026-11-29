@@ -41,6 +41,7 @@
 #include "TestLinkKeys.h"
 #include "TestMidi.h"
 #include "TestMidiLinks.h"
+#include "TestSourceTypes.h"
 
 namespace {
 
@@ -202,6 +203,10 @@ int main(int argc, char** argv)
   }
   {
     TestInspector test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestSourceTypes test;
     status |= runTests(&test, argc, argv);
   }
 

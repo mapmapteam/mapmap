@@ -60,6 +60,13 @@ public:
   /// Returns the "cleaned" classname ie. without the namespace prefix.
   QString cleanClassName() const;
 
+  /**
+   * Returns the type written in project files: the cleaned class name by default. A class
+   * whose objects are of several types, such as a generator read from a shader file,
+   * returns the type of each object.
+   */
+  virtual QString typeName() const { return cleanClassName(); }
+
   /*
    * Used for file loading/saving. File save uses a "clean" version of the classname that
    * removes the namespace prefix (mmp::) to avoid useless repetitions in the saved file.

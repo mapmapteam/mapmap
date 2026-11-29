@@ -62,8 +62,9 @@ QString Serializable::cleanClassName() const
 
 QString Serializable::classNameRealToClean(const QString& realClassName)
 {
-  Q_ASSERT(realClassName.startsWith(MM::NAMESPACE_PREFIX));
-  // Removes the NAMESPACE:: prefix.
+  // Removes the NAMESPACE:: prefix, when there is one.
+  if (!realClassName.startsWith(MM::NAMESPACE_PREFIX))
+    return realClassName;
   return realClassName.right( realClassName.size() - MM::NAMESPACE_PREFIX.size() );
 }
 
@@ -113,7 +114,7 @@ void Serializable::write(QJsonObject& obj)
   for (auto it = _pendingKeys.constBegin(); it != _pendingKeys.constEnd(); ++it)
     obj[it.key()] = it.value();
 
-  obj[ProjectLabels::CLASS_NAME] = cleanClassName();
+  obj[ProjectLabels::CLASS_NAME] = typeName();
 
   const QList<SettingNode*> children = settings()->children();
   for (SettingNode* node : children)

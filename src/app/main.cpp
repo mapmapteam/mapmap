@@ -15,6 +15,7 @@
 #include "MainApplication.h"
 
 #include "MetaObjectRegistry.h"
+#include "SourceTypes.h"
 
 #ifdef Q_OS_MAC
 #include "Syphon.h"
@@ -44,7 +45,8 @@ void initRegistry()
   MetaObjectRegistry& registry = MetaObjectRegistry::instance();
   registry.addBuiltinTypes();
 #ifdef Q_OS_MAC
-  registry.add<Syphon>();
+  SourceTypeRegistry::instance().add(SourceTypeInfo::ofClass<Syphon>(
+      QStringLiteral("Syphon"), SourceTypeInfo::Live, []() { return Source::tr("Syphon"); }));
 #endif
 }
 

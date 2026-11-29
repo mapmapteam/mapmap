@@ -88,7 +88,6 @@ public:
   virtual void build();
   virtual void update();
 
-  virtual SourceType getSourceType() const { return SourceType::Syphon; }
 
   virtual int getWidth() const;
   virtual int getHeight() const;

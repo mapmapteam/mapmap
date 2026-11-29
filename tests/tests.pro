@@ -46,6 +46,7 @@ HEADERS += \
     $$CORE/Element.h \
     $$CORE/MetaObjectRegistry.h \
     $$CORE/Source.h \
+    $$CORE/SourceTypes.h \
     $$SHAPE/Shape.h \
     $$SHAPE/Polygon.h \
     $$SHAPE/Triangle.h \
@@ -54,6 +55,7 @@ HEADERS += \
     $$SHAPE/Ellipse.h \
     $$SHAPE/Shapes.h \
     $$SHAPE/ShapeHandles.h \
+    $$GUI/AddSourceActions.h \
     $$GUI/HandleModeKeys.h \
     $$GUI/LearnMode.h \
     $$GUI/LinkKeys.h \
@@ -92,7 +94,8 @@ HEADERS += \
     TestLinks.h \
     TestLinkKeys.h \
     TestMidi.h \
-    TestMidiLinks.h
+    TestMidiLinks.h \
+    TestSourceTypes.h
 
 SOURCES += \
     $$CORE/MM.cpp \
@@ -114,11 +117,13 @@ SOURCES += \
     $$CORE/Element.cpp \
     $$CORE/MetaObjectRegistry.cpp \
     $$CORE/Source.cpp \
+    $$CORE/SourceTypes.cpp \
     $$SHAPE/Shape.cpp \
     $$SHAPE/Polygon.cpp \
     $$SHAPE/Mesh.cpp \
     $$SHAPE/Ellipse.cpp \
     $$SHAPE/ShapeHandles.cpp \
+    $$GUI/AddSourceActions.cpp \
     $$GUI/HandleModeKeys.cpp \
     $$GUI/LearnMode.cpp \
     $$GUI/LinkKeys.cpp \
@@ -159,7 +164,8 @@ SOURCES += \
     TestLinks.cpp \
     TestLinkKeys.cpp \
     TestMidi.cpp \
-    TestMidiLinks.cpp
+    TestMidiLinks.cpp \
+    TestSourceTypes.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h \

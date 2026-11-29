@@ -21,6 +21,8 @@
 #define SOURCEGUI_H_
 
 
+#include <functional>
+
 #include <QtGlobal>
 
 #include <QtGui/qopengl.h>
@@ -64,6 +66,13 @@ public:
 
   /// Returns the translated kind of a source, such as "Video", shown in the inspector.
   static QString kindOf(const Source::ptr& source);
+
+  /// Makes the editor of a source: the one registered for its type, or an inspector of
+  /// its settings.
+  static SourceGui::ptr create(const Source::ptr& source);
+
+  /// Makes the sources of the type typeId edited by the editors that factory makes.
+  static void registerEditor(const QString& typeId, std::function<SourceGui*(Source::ptr)> factory);
 
 signals:
   void valueChanged(Source::ptr);

@@ -21,8 +21,6 @@
  */
 
 #include "MetaObjectRegistry.h"
-#include "Source.h"
-#include "Generators.h"
 #include "Layer.h"
 #include "Shapes.h"
 
@@ -30,22 +28,14 @@ namespace mmp {
 
 void MetaObjectRegistry::addBuiltinTypes()
 {
-  // Sources.
-  add<Video>();
-  add<Camera>();
-  add<Image>();
-  add<CheckerGenerator>();
-  add<GridGenerator>();
-  add<ColorWheelGenerator>();
-  add<ColorGenerator>();
+  // Sources are registered by type in the SourceTypeRegistry.
 
   // Layers (formerly Mappings).
   add<TextureLayer>();
 
   // Backward compatibility for old project files.
   addAlias("mmp::TextureMapping", &TextureLayer::staticMetaObject);
-  // Colour sources and colour layers (formerly ColorMapping) are read as colour generators
-  // and texture layers: see ProjectReader.
+  // Colour layers (formerly ColorMapping) are read as texture layers: see ProjectReader.
 
   // Shapes.
   add<Quad>();

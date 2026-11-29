@@ -19,10 +19,11 @@
 
 #include <SourceGui.h>
 #include "ProjectLabels.h"
-#include "Generator.h"
+#include "SourceTypes.h"
 
 #ifdef HAVE_SYPHON
 #include <QAbstractItemView>
+#include <QHash>
 #include <QLabel>
 #include <QTimer>
 #endif
@@ -69,22 +70,38 @@ QWidget* SourceGui::getPropertiesEditor()
   return _inspector;
 }
 
+namespace {
+
+/// The editors of the types that have one of their own, by type.
+QHash<QString, std::function<SourceGui*(Source::ptr)>>& editorFactories()
+{
+  static QHash<QString, std::function<SourceGui*(Source::ptr)>> factories = {
+#ifdef HAVE_SYPHON
+    { QStringLiteral("Syphon"), [](Source::ptr source) -> SourceGui* { return new SyphonGui(source); } },
+#endif
+  };
+  return factories;
+}
+
+} // namespace
+
+SourceGui::ptr SourceGui::create(const Source::ptr& source)
+{
+  const auto factory = editorFactories().constFind(source->typeName());
+  if (factory != editorFactories().constEnd())
+    return SourceGui::ptr(factory.value()(source));
+  return SourceGui::ptr(new SourceGui(source));
+}
+
+void SourceGui::registerEditor(const QString& typeId, std::function<SourceGui*(Source::ptr)> factory)
+{
+  editorFactories().insert(typeId, factory);
+}
+
 QString SourceGui::kindOf(const Source::ptr& source)
 {
-  if (!source)
-    return QString();
-  if (qobject_cast<Camera*>(source.data()))
-    return tr("Camera");
-  switch (source->getSourceType()) {
-  case Source::Video:  return tr("Video");
-  case Source::Image:  return tr("Image");
-  case Source::Syphon: return tr("Syphon");
-  case Source::Generator: {
-    const Generator* generator = qobject_cast<const Generator*>(source.data());
-    return generator ? generator->generatorName() : tr("Generator");
-  }
-  }
-  return QString();
+  // The name of its kind in the registry: "Video", "Camera", "Checker"…
+  return SourceTypeRegistry::instance().nameOf(source.data());
 }
 
 #ifdef HAVE_SYPHON

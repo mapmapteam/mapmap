@@ -75,10 +75,6 @@ protected:
 
 public:
 
-  enum SourceType {
-    Video, Image, Syphon, Generator
-  };
-
   typedef QSharedPointer<Source> ptr;
 
   virtual ~Source();
@@ -126,8 +122,6 @@ public:
 
   /// Unlocks mutex (default = no effect).
   virtual void unlockMutex() {}
-
-  virtual SourceType getSourceType() const = 0;
 
 signals:
   /// Emitted when getIcon() returns a new icon (eg. once the thumbnail of a video is ready).
@@ -314,7 +308,6 @@ public:
   const QString getUri() const { return _uri; }
   bool setUri(const QString &uri);
 
-  virtual SourceType getSourceType() const { return SourceType::Image; }
 
   bool isAnimation() const { return (_images.size() > 1); }
 
@@ -404,7 +397,6 @@ public:
   /// Unlocks mutex (default = no effect).
   virtual void unlockMutex();
 
-  virtual SourceType getSourceType() const { return SourceType::Video; }
 
   /// Returns true if this source reads a live capture device, not a file.
   bool isCamera() const { return _videoType == VIDEO_WEBCAM; }

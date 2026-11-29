@@ -14,7 +14,7 @@
 #include <QMediaDevices>
 #include <QScopedPointer>
 
-#include "MetaObjectRegistry.h"
+#include "SourceTypes.h"
 #include "ProjectLabels.h"
 #include "Source.h"
 
@@ -22,10 +22,7 @@ using namespace mmp;
 
 void TestCameraSource::initTestCase()
 {
-  // Same registrations as the application does at start-up (see main.cpp).
-  MetaObjectRegistry& registry = MetaObjectRegistry::instance();
-  registry.add<Video>();
-  registry.add<Camera>();
+  // Video and Camera are registered with the SourceTypeRegistry on its first use.
 }
 
 void TestCameraSource::cameraIsSavedUnderItsOwnClassName()
@@ -56,11 +53,8 @@ void TestCameraSource::savedClassNameReloadsAsTheSameKindOfSource()
   QFETCH(bool, expectedIsCamera);
 
   // Same steps as ProjectReader::parseSource().
-  const QMetaObject* metaObject = MetaObjectRegistry::instance().getMetaObject(
-      Serializable::classNameCleanToReal(savedClassName));
-  QVERIFY(metaObject != nullptr);
-
-  QScopedPointer<QObject> instance(metaObject->newInstance(Q_ARG(int, NULL_UID)));
+  QVERIFY(SourceTypeRegistry::instance().find(savedClassName) != nullptr);
+  QScopedPointer<Source> instance(SourceTypeRegistry::instance().create(savedClassName, NULL_UID));
   Video* source = qobject_cast<Video*>(instance.data());
   QVERIFY(source != nullptr);
   QCOMPARE(source->isCamera(), expectedIsCamera);
