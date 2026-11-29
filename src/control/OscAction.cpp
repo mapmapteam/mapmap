@@ -256,6 +256,47 @@ OscAction parseLayer(const QStringList& sub, const QVariantList& args)
   return invalid("unknown layer subcommand: " + sub.join('/'));
 }
 
+// Parses /mapmap/output/<mode|screen|window>: sub is what follows "output".
+OscAction parseOutput(const QStringList& sub, const QVariantList& args)
+{
+  if (sub.size() != 1)
+    return invalid("unknown output command: " + sub.join('/'));
+
+  const QString& what = sub.first();
+  OscAction a;
+  if (what == QLatin1String("mode"))
+  {
+    if (args.isEmpty())
+      return invalid("output mode needs hidden, window or screen");
+    if (!outputModeFromName(args.at(0).toString(), &a.outputMode))
+      return invalid("output mode needs hidden, window or screen, not: " + args.at(0).toString());
+    a.type = OscAction::OutputSetMode;
+    return a;
+  }
+
+  if (what == QLatin1String("screen"))
+  {
+    if (args.isEmpty())
+      return invalid("output screen needs the name or the number of a screen");
+    parseSelector(a, args.at(0));
+    a.type = OscAction::OutputSetScreen;
+    return a;
+  }
+
+  if (what == QLatin1String("window"))
+  {
+    if (args.size() < 4)
+      return invalid("output window needs <x> <y> <width> <height>");
+    a.windowGeometry = QRect(args.at(0).toInt(), args.at(1).toInt(), args.at(2).toInt(), args.at(3).toInt());
+    if (a.windowGeometry.width() <= 0 || a.windowGeometry.height() <= 0)
+      return invalid("output window needs a width and a height above 0");
+    a.type = OscAction::OutputSetWindow;
+    return a;
+  }
+
+  return invalid("unknown output command: " + sub.join('/'));
+}
+
 } // namespace
 
 OscAction parseOscAction(const QString& address, const QVariantList& args)
@@ -298,6 +339,9 @@ OscAction parseOscAction(const QString& address, const QVariantList& args)
       return parseSettingPath(OscAction::LayerSetting, head, rest.mid(1), args);
     return parseLayer(rest.mid(1), args);
   }
+
+  if (head == QLatin1String("output"))
+    return parseOutput(rest.mid(1), args);
 
   return invalid("unknown command: " + address);
 }

@@ -44,6 +44,10 @@ private slots:
   void legacyPropertyFormStillParses();
   void unchangedVideoFileIsAccepted();
   void writesEffectSetting();
+  void parsesOutputMode();
+  void parsesOutputScreen();
+  void parsesOutputWindow();
+  void rejectsMalformedOutput();
 };
 
 #endif /* TEST_OSC_H_ */

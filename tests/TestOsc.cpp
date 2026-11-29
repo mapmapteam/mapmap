@@ -338,3 +338,46 @@ void TestOsc::writesEffectSetting()
   QVERIFY(!effect->isEnabled());
 }
 
+void TestOsc::parsesOutputMode()
+{
+  const OscAction hidden = parseOscAction("/mapmap/output/mode", { QString("hidden") });
+  QCOMPARE(typeOf(hidden), int(OscAction::OutputSetMode));
+  QCOMPARE(hidden.outputMode, OutputMode::Hidden);
+  QCOMPARE(parseOscAction("/mapmap/output/mode", { QString("window") }).outputMode, OutputMode::Window);
+  QCOMPARE(parseOscAction("/mapmap/output/mode", { QString("screen") }).outputMode, OutputMode::Screen);
+}
+
+void TestOsc::parsesOutputScreen()
+{
+  const OscAction byName = parseOscAction("/mapmap/output/screen", { QString("HDMI-1") });
+  QCOMPARE(typeOf(byName), int(OscAction::OutputSetScreen));
+  QVERIFY(byName.selectByName);
+  QCOMPARE(byName.name, QString("HDMI-1"));
+
+  const OscAction byNumber = parseOscAction("/mapmap/output/screen", { 2 });
+  QCOMPARE(typeOf(byNumber), int(OscAction::OutputSetScreen));
+  QVERIFY(!byNumber.selectByName);
+  QCOMPARE(byNumber.id, 2);
+}
+
+void TestOsc::parsesOutputWindow()
+{
+  const OscAction a = parseOscAction("/mapmap/output/window", { 100, 50, 800, 450 });
+  QCOMPARE(typeOf(a), int(OscAction::OutputSetWindow));
+  QCOMPARE(a.windowGeometry, QRect(100, 50, 800, 450));
+  // A window may start left of or above the main screen.
+  QCOMPARE(parseOscAction("/mapmap/output/window", { -1280, 0, 640, 360 }).windowGeometry,
+           QRect(-1280, 0, 640, 360));
+}
+
+void TestOsc::rejectsMalformedOutput()
+{
+  QCOMPARE(typeOf(parseOscAction("/mapmap/output/mode", {})), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/output/mode", { QString("fullscreen") })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/output/screen", {})), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/output/window", { 0, 0, 800 })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/output/window", { 0, 0, 0, 450 })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/output/size", { 1 })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/output", {})), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/output/mode/screen", { QString("screen") })), int(OscAction::Invalid));
+}
