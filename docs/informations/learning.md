@@ -80,7 +80,7 @@ To set a corner of a shape right from in front of the surface, far from the comp
 
 1. Choose Edit > Keyboard Learn or Edit > MIDI Learn.
 2. Choose the layer, then click a vertex of its shape in the output editor (or in the input editor). MapMap then asks, one after the other, for the key that moves it right, left, up, then down: "Facade: Point 3, x: Move right".
-3. Press a key, or a pad, for each direction. With MIDI, turning a knob for "Move right" links the knob to the whole x: turning it moves the vertex both ways, and MapMap goes on to the y.
+3. Press a key, or a pad, for each direction. With MIDI, turning a knob for "Move right" links the knob to the whole x: turning it moves the vertex both ways, and MapMap goes on to the y. Turned up, a knob moves the vertex right, or up.
 4. Press <kbd>Escape</kbd> to stop learning. <kbd>Delete</kbd>, while a vertex is chosen, removes its links of the kind being learned.
 
 In the inspector, a right-click on the row of a point gives "Learn Keys to Move It", "Learn MIDI Controls to Move It" and "Remove the Links That Move It".
