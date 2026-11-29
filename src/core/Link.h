@@ -239,7 +239,8 @@ bool applyLinkAction(Setting* setting, LinkAction action,
  * Applies a MIDI message to the setting of its link, or to a coordinate of it. Follow sets the
  * position of a control change. Relative moves the value by the difference between the value
  * of the control and previousValue, its value in its previous message (nothing when it is
- * unknown, -1). The other actions act on a press: a note pressed, or a control change from 64
+ * unknown, -1); on the y of a point, a control turned up moves it up, toward smaller y.
+ * The other actions act on a press: a note pressed, or a control change from 64
  * (a button that sends 127 when pressed and 0 when released). Returns true when the setting
  * was written.
  */

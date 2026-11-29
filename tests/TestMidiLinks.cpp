@@ -376,6 +376,12 @@ void TestMidiLinks::relativeFollowsTurns()
   QVERIFY(!applyMidiLink(vertex, LinkAction::Relative, control(21, 58), LinkTarget::XCoordinate, 58));
   // A note has no turns.
   QVERIFY(!applyMidiLink(vertex, LinkAction::Relative, note(21, 100), LinkTarget::XCoordinate, 50));
+  // A control turned up moves the vertex up, though y grows downward on the screen, as the
+  // knob is learned for "Move up".
+  QVERIFY(applyMidiLink(vertex, LinkAction::Relative, control(22, 64), LinkTarget::YCoordinate, 60));
+  QCOMPARE(vertex->value().toPointF(), QPointF(98, 96));
+  QVERIFY(applyMidiLink(vertex, LinkAction::Relative, control(22, 62), LinkTarget::YCoordinate, 64));
+  QCOMPARE(vertex->value().toPointF(), QPointF(98, 98));
 
   // On a number, a step is a hundredth of its range.
   Setting* opacity = root.addSetting(SettingInfo::number("opacity", "Opacity").bounds(0.0, 1.0).defaultValue(0.5));

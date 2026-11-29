@@ -509,7 +509,12 @@ bool applyMidiLink(Setting* setting, LinkAction action, const MidiMessage& messa
   if (action == LinkAction::Relative) {
     if (message.kind != MidiMessage::ControlChange || previousValue < 0)
       return false;
-    return stepLinkedValue(setting, component, message.value - previousValue);
+    int steps = message.value - previousValue;
+    // A knob is learned for "Move up": turned up, it moves the vertex up, though y grows
+    // downward on the screen.
+    if (component == LinkTarget::YCoordinate)
+      steps = -steps;
+    return stepLinkedValue(setting, component, steps);
   }
   if (action == LinkAction::Follow) {
     if (message.kind != MidiMessage::ControlChange)
