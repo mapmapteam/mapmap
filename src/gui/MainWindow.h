@@ -907,6 +907,8 @@ public:
   static const int LEARNED_KEYS_MESSAGE_MS = 3000;
   // Margin around the text of the banner shown while learning, in pixels.
   static const int LEARN_BANNER_MARGIN = 8;
+  // Width of the outline of the button that stops learning, in pixels.
+  static const int LEARN_BANNER_BUTTON_BORDER = 1;
   // How long the status bar gives the links of a project just opened, in milliseconds.
   static const int LOADED_LINKS_MESSAGE_MS = 8000;
   // Size of the area a new shape is placed in, relative to the output frame.
