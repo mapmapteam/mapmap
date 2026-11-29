@@ -218,6 +218,7 @@ MainWindow::MainWindow()
 
   // Load settings.
   readSettings();
+  updateOutputScreens();
 
   // Start osc.
   startOscReceiver();
@@ -692,14 +693,6 @@ void MainWindow::dropEvent(QDropEvent *event)
   }
   event->acceptProposedAction();
 }
-
-void MainWindow::setOutputWindowFullScreen(bool enable)
-{
-  outputWindow->setFullScreen(enable);
-  // setCheckState
-  displayControlsAction->setChecked(enable);
-  displaySourceControlsAction->setChecked(enable);
- }
 
 void MainWindow::newFile()
 {
@@ -1666,32 +1659,6 @@ void MainWindow::sourceListEditEnd(QWidget *editor)
   renameSource(getItemId(*sourceList->currentItem()), name);
 }
 
-void MainWindow::setupOutputScreen()
-{
-  QAction *actionSender = qobject_cast<QAction *>(sender());
-
-  if (actionSender)
-    outputWindow->setPreferredScreen(actionSender->data().toInt());
-  // If want that the changes take effect immediatelly
-  // when the output is in fullscreen mode
-  if (outputFullScreenAction->isChecked()) {
-    // XXX: Close and reopen // It's not the best way to do
-    outputFullScreenAction->toggle();
-    outputFullScreenAction->trigger();
-  }
-}
-
-void MainWindow::updateScreenCount()
-{
-  // Clear action list before
-  screenActions.clear();
-  // Refresh screen action
-  updateScreenActions();
-  // Update Output menu
-  outputScreenMenu->clear();
-  outputScreenMenu->addActions(screenActions);
-}
-
 void MainWindow::openRecentFile()
 {
   QAction *action = qobject_cast<QAction *>(sender());
@@ -2653,21 +2620,52 @@ void MainWindow::createActions()
   addAction(rewindAction);
   connect(rewindAction, &QAction::triggered, this, &MainWindow::rewind);
 
-  // Toggle display of output window.
-  outputFullScreenAction = new QAction(tr("Toggle &Fullscreen"), this);
-  outputFullScreenAction->setShortcut(Qt::CTRL | Qt::Key_F);
-  outputFullScreenAction->setIcon(QIcon(":/fullscreen"));
-  outputFullScreenAction->setToolTip(tr("Toggle Fullscreen"));
-  outputFullScreenAction->setIconVisibleInMenu(false);
-  outputFullScreenAction->setCheckable(true);
-  // Don't be displayed by default
-  outputFullScreenAction->setChecked(false);
-  outputFullScreenAction->setShortcutContext(Qt::ApplicationShortcut);
-  addAction(outputFullScreenAction);
-  // Manage fullscreen/modal show of GL output window.
-  connect(outputFullScreenAction, &QAction::toggled, outputWindow, &OutputGLWindow::setFullScreen);
-  connect(qApp, &QGuiApplication::screenAdded,   this, [this](QScreen*){ updateScreenCount(); });
-  connect(qApp, &QGuiApplication::screenRemoved,  this, [this](QScreen*){ updateScreenCount(); });
+  // How the output window is shown: hidden, in a window, or covering a screen.
+  outputHiddenAction = new QAction(tr("&Hide Output"), this);
+  outputHiddenAction->setCheckable(true);
+  connect(outputHiddenAction, &QAction::triggered, this, [this]() { setOutputMode(OutputMode::Hidden); });
+
+  outputWindowAction = new QAction(tr("Output in a &Window"), this);
+  outputWindowAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_F);
+  outputWindowAction->setCheckable(true);
+  outputWindowAction->setShortcutContext(Qt::ApplicationShortcut);
+  addAction(outputWindowAction);
+  connect(outputWindowAction, &QAction::triggered, this, [this]() { setOutputMode(OutputMode::Window); });
+
+  outputFillsScreenAction = new QAction(tr("Output &Fills a Screen"), this);
+  outputFillsScreenAction->setShortcut(Qt::CTRL | Qt::Key_F);
+  outputFillsScreenAction->setCheckable(true);
+  outputFillsScreenAction->setShortcutContext(Qt::ApplicationShortcut);
+  addAction(outputFillsScreenAction);
+  connect(outputFillsScreenAction, &QAction::triggered, this, &MainWindow::toggleOutputFillsScreen);
+
+  outputModeGroup = new QActionGroup(this);
+  outputModeGroup->addAction(outputHiddenAction);
+  outputModeGroup->addAction(outputWindowAction);
+  outputModeGroup->addAction(outputFillsScreenAction);
+  outputHiddenAction->setChecked(true);
+
+  // The button of the toolbar does what Ctrl+F does; its arrow opens the output menu.
+  outputButtonAction = new QAction(tr("Output"), this);
+  outputButtonAction->setIcon(QIcon(":/fullscreen"));
+  outputButtonAction->setToolTip(tr("Output Fills a Screen (%1). The arrow chooses how and where the output is shown.")
+                                 .arg(outputFillsScreenAction->shortcut().toString(QKeySequence::NativeText)));
+  outputButtonAction->setCheckable(true);
+  connect(outputButtonAction, &QAction::triggered, this, &MainWindow::toggleOutputFillsScreen);
+
+  // The window closed by its button is hidden.
+  connect(outputWindow, &OutputGLWindow::closed, this, [this]() { setOutputMode(OutputMode::Hidden); });
+
+  // Follow the screens plugged and unplugged, once Qt has updated its list.
+  connect(qApp, &QGuiApplication::screenAdded, this, [this](QScreen* screen) {
+    connect(screen, &QScreen::geometryChanged, this, &MainWindow::updateOutputScreens, Qt::UniqueConnection);
+    QTimer::singleShot(0, this, &MainWindow::updateOutputScreens);
+  });
+  connect(qApp, &QGuiApplication::screenRemoved, this, [this](QScreen*) {
+    QTimer::singleShot(0, this, &MainWindow::updateOutputScreens);
+  });
+  for (QScreen* screen : QGuiApplication::screens())
+    connect(screen, &QScreen::geometryChanged, this, &MainWindow::updateOutputScreens, Qt::UniqueConnection);
   // Create hiden action for closing output window
   QAction *closeOutput = new QAction(this);
   closeOutput->setShortcut(Qt::Key_Escape);
@@ -2752,7 +2750,7 @@ void MainWindow::createActions()
   displayTestSignalAction->setShortcutContext(Qt::ApplicationShortcut);
   addAction(displayTestSignalAction);
   // Manage show/hide of test signal
-  connect(displayTestSignalAction, &QAction::toggled, outputWindow, &OutputGLWindow::setDisplayTestSignal);
+  connect(displayTestSignalAction, &QAction::toggled, this, &MainWindow::setDisplayTestSignal);
 //  connect(displayTestSignalAction, SIGNAL(toggled(bool)), this, SLOT(update()));
 
 #if defined(HAVE_SYPHON) && defined(SYPHON_OUTPUT_EXPERIMENTAL)
@@ -2908,18 +2906,15 @@ void MainWindow::createActions()
   // Welcome / onboarding dialog
   welcomeAction = new QAction(tr("Welcome to %1…").arg(MM::APPLICATION_NAME), this);
   connect(welcomeAction, &QAction::triggered, this, &MainWindow::showWelcomeDialog);
-
-  // All available screen as action
-  updateScreenActions();
-//  outputScreenMenu->addActions(screenActions);
 }
 
 void MainWindow::startFullScreen()
 {
   // Remove canvas controls.
   displayControlsAction->setChecked(false);
-  // Display output window.
-  outputFullScreenAction->setChecked(true);
+  // An installation with a single screen starts on its own: nothing to confirm.
+  _outputModeGivenAtLaunch = true;
+  setOutputMode(OutputMode::Screen);
 }
 
 void MainWindow::createMenus()
@@ -3023,15 +3018,19 @@ void MainWindow::createMenus()
   viewMenu->addAction(resetZoomAction);
   viewMenu->addAction(fitToViewAction);
   viewMenu->addSeparator();
-  viewMenu->addAction(outputFullScreenAction);
+  outputMenu = viewMenu->addMenu(tr("&Output"));
+  outputMenu->addAction(outputHiddenAction);
+  outputMenu->addAction(outputWindowAction);
+  outputMenu->addAction(outputFillsScreenAction);
+  outputMenu->addSeparator();
+  // The screens are added by updateOutputScreens().
+  outputButtonAction->setMenu(outputMenu);
   viewMenu->addAction(displayTestSignalAction);
 #if defined(HAVE_SYPHON) && defined(SYPHON_OUTPUT_EXPERIMENTAL)
   viewMenu->addAction(publishSyphonOutputAction);
 #endif
   viewMenu->addAction(displayControlsAction);
   viewMenu->addAction(displaySourceControlsAction);
-  outputScreenMenu = viewMenu->addMenu(tr("&Output screen"));
-  outputScreenMenu->addActions(screenActions);
   viewMenu->addAction(outputResolutionAction);
   viewMenu->addSeparator();
   // Playback.
@@ -3169,7 +3168,10 @@ void MainWindow::createToolBars()
   mainToolBar->addAction(addEllipseAction);
   mainToolBar->addSeparator();
 
-  mainToolBar->addAction(outputFullScreenAction);
+  mainToolBar->addAction(outputButtonAction);
+  // A click covers the screen; the arrow opens the output menu.
+  if (QToolButton* outputButton = qobject_cast<QToolButton*>(mainToolBar->widgetForAction(outputButtonAction)))
+    outputButton->setPopupMode(QToolButton::MenuButtonPopup);
   mainToolBar->addAction(displayTestSignalAction);
 
   // XXX: style hack: dummy expanding widget allows the placement of toolbar at the top right
@@ -3279,11 +3281,12 @@ void MainWindow::readSettings()
   sourceSplitter->restoreState(settings.value("sourceSplitter").toByteArray());
   layerSplitter->restoreState(settings.value("layerSplitter").toByteArray());
   canvasSplitter->restoreState(settings.value("canvasSplitter").toByteArray());
-  outputWindow->restoreGeometry(settings.value("outputWindow").toByteArray());
+
+  // new in 1.0.0: the output window, and the screen it covers (see _restoreOutputMode()).
+  outputWindow->setWindowGeometry(settings.value("outputWindowGeometry").toRect());
+  _outputScreenIdentity = ScreenIdentity::fromVariant(settings.value("outputScreen"));
 
   // new in 0.1.2:
-  outputFullScreenAction->setChecked(settings.value("displayOutputWindow", MM::DISPLAY_OUTPUT_WINDOW).toBool());
-  displayTestSignalAction->setChecked(settings.value("displayTestSignal", MM::DISPLAY_TEST_SIGNAL).toBool());
   displayControlsAction->setChecked(settings.value("displayControls", MM::DISPLAY_CONTROLS).toBool());
   outputWindow->setCanvasDisplayCrosshair(settings.value("displayControls", MM::DISPLAY_CONTROLS).toBool());
   oscListeningPort = settings.value("oscListeningPort", MM::DEFAULT_OSC_PORT).toInt();
@@ -3319,8 +3322,13 @@ void MainWindow::writeSettings()
   settings.setValue("sourceSplitter", sourceSplitter->saveState());
   settings.setValue("layerSplitter", layerSplitter->saveState());
   settings.setValue("canvasSplitter", canvasSplitter->saveState());
-  settings.setValue("outputWindow", outputWindow->saveGeometry());
-  settings.setValue("displayOutputWindow", outputFullScreenAction->isChecked());
+  if (outputWindow->windowGeometry().isValid())
+    settings.setValue("outputWindowGeometry", outputWindow->windowGeometry());
+  // Opened by the test signal, the output was hidden.
+  settings.setValue("outputMode", outputModeName(_testSignalOpenedOutput ? _outputModeBeforeScreen : _outputMode));
+  // A screen chosen for this session only leaves the retained one.
+  if (_outputScreenIsSaved && !_outputScreenIdentity.isEmpty())
+    settings.setValue("outputScreen", _outputScreenIdentity.toVariant());
   settings.setValue("displayTestSignal", displayTestSignalAction->isChecked());
   settings.setValue("displayControls", displayControlsAction->isChecked());
   settings.setValue("displayAllControls", displaySourceControlsAction->isChecked());
@@ -3384,8 +3392,8 @@ bool MainWindow::loadFile(const QString &fileName)
   // Projects saved before MapMap had output resolutions were drawn in pixels
   // of the output screen, as Qt counts them (scaled on high-density screens).
   if (!mappingManager->hasOutputResolution())
-    mappingManager->setOutputResolution(_outputScreen() ? _outputScreen()->geometry().size()
-                                                        : defaultOutputResolution());
+    mappingManager->setOutputResolution(outputScreen() ? outputScreen()->geometry().size()
+                                                       : defaultOutputResolution());
   setOutputResolution(mappingManager->getOutputResolution());
 
   // Create the list items of what was read (even partially). Layers are
@@ -3558,35 +3566,6 @@ void MainWindow::updateRecentVideoActions()
   if (numRecentVideos >  0)
   {
     emptyRecentVideos->setVisible(false);
-  }
-}
-
-void MainWindow::updateScreenActions()
-{
-  // Add new action for each screen
-  for (QScreen *screen: QApplication::screens()) {
-    QString actionLabel = tr("%1 - %2x%3")
-        .arg(screen->name())
-        .arg(QString::number(screen->size().width()))
-        .arg(QString::number(screen->size().height()));
-    if (screen == QApplication::primaryScreen()) {
-      actionLabel.append(tr(" - Primary"));
-    }
-    QAction *action = new QAction(actionLabel, this);
-    screenActions.append(action);
-    action->setData(screenActions.count() - 1);
-  }
-
-  // Configure actions
-  screenActionGroup = new QActionGroup(this);
-  int preferredScreen = outputWindow->getPreferredScreen();
-  for (QAction *action: screenActions) {
-    action->setCheckable(true);
-    if (action == screenActions.at(preferredScreen)) {
-      action->setChecked(true);
-    }
-    connect(action, &QAction::triggered, this, &MainWindow::setupOutputScreen);
-    screenActionGroup->addAction(action);
   }
 }
 
@@ -4099,17 +4078,263 @@ QSize MainWindow::defaultOutputResolution() const
       : QSize(MM::DEFAULT_OUTPUT_WIDTH, MM::DEFAULT_OUTPUT_HEIGHT);
 }
 
-QScreen* MainWindow::_outputScreen() const
+QScreen* MainWindow::outputScreen() const
 {
   const QList<QScreen*> screens = QGuiApplication::screens();
-  const int screen = getPreferredScreen();
-  return (screen >= 0 && screen < screens.size()) ? screens.at(screen) : nullptr;
+  const int index = _outputScreenIndex();
+  return (index >= 0 && index < screens.size()) ? screens.at(index) : nullptr;
+}
+
+int MainWindow::_outputScreenIndex() const
+{
+  // Until one is chosen, the last screen of the list, as in earlier versions.
+  if (_outputScreenIdentity.isEmpty())
+    return int(QGuiApplication::screens().size()) - 1;
+  return findScreen(_outputScreenIdentity, connectedScreenIdentities());
+}
+
+QString MainWindow::_outputScreenName() const
+{
+  if (QScreen* screen = outputScreen())
+    return screen->name();
+  return _outputScreenIdentity.name;
+}
+
+void MainWindow::setOutputMode(OutputMode mode, bool askBeforeCovering)
+{
+  _testSignalOpenedOutput = false;
+  if (mode == OutputMode::Screen && _outputMode != OutputMode::Screen)
+  {
+    if (askBeforeCovering && !_confirmCoveringScreen(outputScreen()))
+    {
+      _updateOutputActions();
+      return;
+    }
+    _outputModeBeforeScreen = _outputMode;
+  }
+  _outputMode = mode;
+  _applyOutputMode();
+}
+
+void MainWindow::toggleOutputFillsScreen()
+{
+  if (_outputMode == OutputMode::Screen)
+    setOutputMode(_outputModeBeforeScreen);
+  else
+    setOutputMode(OutputMode::Screen, true);
+}
+
+void MainWindow::_applyOutputMode()
+{
+  QScreen* screen = outputScreen();
+  const bool isMissing = (_outputMode == OutputMode::Screen && !screen);
+  if (isMissing && !_outputScreenIsMissing)
+    statusBar()->showMessage(tr("The output screen %1 is disconnected: the output is hidden until it comes back.")
+                             .arg(_outputScreenName()));
+  else if (!isMissing && _outputScreenIsMissing && _outputMode == OutputMode::Screen)
+    statusBar()->showMessage(tr("The output screen %1 is back.").arg(_outputScreenName()), STATUS_MESSAGE_MS);
+  else if (!isMissing && _outputScreenIsMissing)
+    statusBar()->clearMessage();
+  _outputScreenIsMissing = isMissing;
+
+  outputWindow->setMode(_outputMode, screen);
+  _updateOutputActions();
+}
+
+void MainWindow::_updateOutputActions()
+{
+  switch (_outputMode)
+  {
+  case OutputMode::Hidden: outputHiddenAction->setChecked(true); break;
+  case OutputMode::Window: outputWindowAction->setChecked(true); break;
+  case OutputMode::Screen: outputFillsScreenAction->setChecked(true); break;
+  }
+  outputButtonAction->setChecked(_outputMode == OutputMode::Screen);
+}
+
+void MainWindow::updateOutputScreens()
+{
+  if (!outputMenu)
+    return;
+
+  // Rebuild the list of screens: their order may have changed.
+  for (QAction* action : screenActions)
+  {
+    outputMenu->removeAction(action);
+    action->deleteLater();
+  }
+  screenActions.clear();
+  if (screenActionGroup)
+    screenActionGroup->deleteLater();
+  screenActionGroup = new QActionGroup(this);
+
+  const QList<QScreen*> screens = QGuiApplication::screens();
+  const int chosen = _outputScreenIndex();
+  for (int i = 0; i < screens.size(); i++)
+  {
+    QScreen* screen = screens.at(i);
+    QString label = tr("%1 - %2x%3")
+        .arg(screen->name())
+        .arg(QString::number(screen->size().width()))
+        .arg(QString::number(screen->size().height()));
+    if (screen == QGuiApplication::primaryScreen())
+      label.append(tr(" - Primary"));
+    QAction* action = new QAction(label, this);
+    action->setCheckable(true);
+    action->setChecked(i == chosen);
+    // Described when chosen: the screens may have moved since the menu was made.
+    QPointer<QScreen> pointer(screen);
+    connect(action, &QAction::triggered, this, [this, pointer]() {
+      if (pointer)
+        _setOutputScreen(ScreenIdentity::fromScreen(pointer), true);
+    });
+    screenActionGroup->addAction(action);
+    screenActions.append(action);
+  }
+
+  // The retained screen stays in the menu while it is unplugged.
+  if (chosen < 0 && !_outputScreenIdentity.isEmpty())
+  {
+    QAction* action = new QAction(tr("%1 - disconnected").arg(_outputScreenIdentity.name), this);
+    action->setCheckable(true);
+    action->setChecked(true);
+    action->setEnabled(false);
+    screenActionGroup->addAction(action);
+    screenActions.append(action);
+  }
+  outputMenu->addActions(screenActions);
+
+  // Follow the chosen screen: hide while it is unplugged, come back with it.
+  _applyOutputMode();
+}
+
+void MainWindow::_setOutputScreen(const ScreenIdentity& screen, bool save)
+{
+  QScreen* previous = outputScreen();
+  _outputScreenIdentity = screen;
+  _outputScreenIsSaved = save;
+
+  // Chosen from the menu while the output covers a screen: it may now cover this window.
+  if (save && _outputMode == OutputMode::Screen && outputScreen() != previous
+      && !_confirmCoveringScreen(outputScreen()))
+  {
+    _outputMode = _outputModeBeforeScreen;
+  }
+  updateOutputScreens();
+}
+
+bool MainWindow::setOutputScreenByNameOrNumber(const QString& nameOrNumber)
+{
+  const int index = findScreenByNameOrNumber(nameOrNumber, connectedScreenIdentities());
+  if (index < 0)
+    return false;
+  _setOutputScreen(ScreenIdentity::fromScreen(QGuiApplication::screens().at(index)), false);
+  return true;
+}
+
+bool MainWindow::setOutputScreenByName(const QString& name)
+{
+  const int index = findScreenByName(name, connectedScreenIdentities());
+  if (index < 0)
+    return false;
+  _setOutputScreen(ScreenIdentity::fromScreen(QGuiApplication::screens().at(index)), false);
+  return true;
+}
+
+bool MainWindow::setOutputScreenByNumber(int number)
+{
+  const QList<QScreen*> screens = QGuiApplication::screens();
+  if (number < 1 || number > screens.size())
+    return false;
+  _setOutputScreen(ScreenIdentity::fromScreen(screens.at(number - 1)), false);
+  return true;
+}
+
+void MainWindow::setOutputWindowGeometry(const QRect& geometry)
+{
+  outputWindow->setWindowGeometry(geometry);
+}
+
+bool MainWindow::_confirmCoveringScreen(QScreen* screen)
+{
+  if (!screen || screen != this->screen())
+    return true;
+
+  QSettings settings;
+  if (!settings.value("askBeforeCoveringScreen", true).toBool())
+    return true;
+
+  QMessageBox box(QMessageBox::Warning, tr("Output Fills a Screen"),
+                  tr("The output will cover this screen. Press Esc to bring MapMap back."),
+                  QMessageBox::Ok | QMessageBox::Cancel, this);
+  box.button(QMessageBox::Ok)->setText(tr("Cover the Screen"));
+  box.setDefaultButton(QMessageBox::Ok);
+  QCheckBox* dontAskAgain = new QCheckBox(tr("Don't ask again"), &box);
+  box.setCheckBox(dontAskAgain);
+  if (box.exec() != QMessageBox::Ok)
+    return false;
+  if (dontAskAgain->isChecked())
+    settings.setValue("askBeforeCoveringScreen", false);
+  return true;
+}
+
+void MainWindow::setDisplayTestSignal(bool display)
+{
+  outputWindow->setDisplayTestSignal(display);
+  if (display)
+  {
+    // Hidden, the output opens on the chosen screen, and hides again with the test signal.
+    if (_outputMode != OutputMode::Hidden)
+      return;
+    setOutputMode(OutputMode::Screen, true);
+    if (_outputMode == OutputMode::Hidden)
+    {
+      QSignalBlocker blocker(displayTestSignalAction);
+      displayTestSignalAction->setChecked(false);
+      outputWindow->setDisplayTestSignal(false);
+      return;
+    }
+    _testSignalOpenedOutput = true;
+  }
+  else if (_testSignalOpenedOutput)
+  {
+    _testSignalOpenedOutput = false;
+    if (_outputMode == OutputMode::Screen)
+      setOutputMode(_outputModeBeforeScreen);
+  }
+}
+
+void MainWindow::showEvent(QShowEvent* event)
+{
+  QMainWindow::showEvent(event);
+  // After the command line options, and with this window on its screen to ask before covering it.
+  if (!_outputModeRestored)
+  {
+    _outputModeRestored = true;
+    QTimer::singleShot(0, this, &MainWindow::_restoreOutputMode);
+  }
+}
+
+void MainWindow::_restoreOutputMode()
+{
+  QSettings settings;
+  if (!_outputModeGivenAtLaunch)
+  {
+    OutputMode mode = OutputMode::Hidden;
+    if (settings.contains("outputMode"))
+      outputModeFromName(settings.value("outputMode").toString(), &mode);
+    // Before 1.0.0, the output was hidden or full screen.
+    else if (settings.value("displayOutputWindow", MM::DISPLAY_OUTPUT_WINDOW).toBool())
+      mode = OutputMode::Screen;
+    setOutputMode(mode, true);
+  }
+  displayTestSignalAction->setChecked(settings.value("displayTestSignal", MM::DISPLAY_TEST_SIGNAL).toBool());
 }
 
 QSize MainWindow::outputScreenResolution() const
 {
   // In physical pixels: what the projector or screen calls its resolution.
-  QScreen* screen = _outputScreen();
+  QScreen* screen = outputScreen();
   if (!screen)
     return QSize();
   return (QSizeF(screen->geometry().size()) * screen->devicePixelRatio()).toSize();
@@ -4765,8 +4990,11 @@ void MainWindow::pollOscInterface()
 
 void MainWindow::exitFullScreen()
 {
-  outputFullScreenAction->setChecked(false);
+  // Opened by the test signal, the output hides with it.
   displayTestSignalAction->setChecked(false);
+  // An ordinary window stays: Escape only brings MapMap back from a covered screen.
+  if (_outputMode == OutputMode::Screen)
+    setOutputMode(_outputModeBeforeScreen);
 }
 
 void MainWindow::openShortcutWindow()

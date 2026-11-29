@@ -21,56 +21,89 @@
 #ifndef OUTPUTGLWINDOW_H_
 #define OUTPUTGLWINDOW_H_
 
-#include <QDialog>
+#include <QPointer>
+#include <QWidget>
 #include <QtGlobal>
-#include <QTimer>
 #include "OutputGLCanvas.h"
+#include "OutputScreen.h"
+
+class QScreen;
 
 namespace mmp {
 
-// TODO: add SLOT for mySetVisible
-// TODO: Maybe improve support for Ubuntu: http://stackoverflow.com/questions/12645880/fullscreen-for-qdialog-from-within-mainwindow-only-working-sometimes
-
 /**
- * This class acts as the pop-up window containing a copy of the destination canvas (see OutputGLCanvas)
- * and that can be put to fullscreen. Aside from the fullscreen functionality, it adds the possibility of
- * removing the cursor and displaying a cross-hair.
+ * The window that shows the output (see OutputGLCanvas), in one of three
+ * modes: hidden, an ordinary window, or a window without a frame that covers
+ * exactly one screen. Covering a screen is not the full screen of the system:
+ * on macOS, no animation and no separate desktop.
+ *
+ * The cursor is hidden while the window covers a screen.
  */
-class OutputGLWindow : public QDialog
+class OutputGLWindow : public QWidget
 {
   Q_OBJECT
 
 public:
   OutputGLWindow(QWidget* parent, const MapperGLCanvas* canvas_);
-  //OutputGLWindow(MainWindow* mainWindow, QWidget* parent = 0, const QGLWidget * shareWidget = 0);
+
+  /**
+   * Shows the output in `mode`.
+   *
+   * @param mode   how to show it.
+   * @param screen the screen to cover in OutputMode::Screen; without one, the window is hidden.
+   */
+  void setMode(OutputMode mode, QScreen* screen = nullptr);
+
+  /// Returns how the output is shown.
+  OutputMode mode() const { return _mode; }
+
+  /// Returns the place of the ordinary window, in the coordinates of the desktop.
+  QRect windowGeometry() const { return _windowGeometry; }
+
+  /**
+   * Sets the place of the ordinary window. It moves at once when the output
+   * is in a window, else the next time it is.
+   */
+  void setWindowGeometry(const QRect& geometry);
 
 public slots:
-  void setFullScreen(bool fullScreen);
   void setCanvasDisplayCrosshair(bool crosshair);
   void setDisplayTestSignal(bool displayTestSignal);
   void setSyphonOutputEnabled(bool on);
 
 signals:
+  /// The ordinary window was closed by its button.
   void closed();
 
 public:
   OutputGLCanvas* getCanvas() const { return canvas; }
-  void setPointerHasMoved();
 
-  int getPreferredScreen() const { return _preferredScreen; }
-  void setPreferredScreen(int screen);
+  /// Size of the ordinary window the first time it is shown.
+  static const int DEFAULT_WIDTH = 800;
+  static const int DEFAULT_HEIGHT = 450;
+
+protected:
+  void closeEvent(QCloseEvent* event) override;
+  void moveEvent(QMoveEvent* event) override;
+  void resizeEvent(QResizeEvent* event) override;
+  void changeEvent(QEvent* event) override;
 
 private:
   OutputGLCanvas* canvas;
 
-  void _updateToPreferredScreen();
+  void _resetCursor();
+  /// Keeps the place of the ordinary window, while it is shown.
+  void _rememberWindowGeometry();
+  /// Returns a place for the ordinary window on a connected screen.
+  QRect _visibleWindowGeometry() const;
+  /// Puts the window above the menu bar and the Dock, on macOS.
+  void _setAboveMenuBar(bool above);
 
-  // Actually sets window to fullscreen (without affecting _isFullScreen).
-  void _setFullScreen(bool fullscreen);
-  void _resetCursor(bool fullscreen);
-
-  bool _isFullScreen;
-  int _preferredScreen;
+  OutputMode _mode = OutputMode::Hidden;
+  QPointer<QScreen> _screen;
+  QRect _windowGeometry;
+  /// True while the mode changes: the window moves without the user.
+  bool _isChangingMode = false;
 };
 
 }

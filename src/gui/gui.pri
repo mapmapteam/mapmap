@@ -60,9 +60,9 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/inspector/SettingControl.cpp \
     $$PWD/inspector/SettingFormat.cpp
 
-# Syphon source picker, and hiding the mouse cursor (macOS-only).
+# Syphon source picker, hiding the mouse cursor, and covering the menu bar (macOS-only).
 macx {
-    HEADERS += $$PWD/SyphonServerDialog.h $$PWD/MacCursor.h
+    HEADERS += $$PWD/SyphonServerDialog.h $$PWD/MacCursor.h $$PWD/MacWindowLevel.h
     SOURCES += $$PWD/SyphonServerDialog.cpp
-    OBJECTIVE_SOURCES += $$PWD/MacCursor.mm
+    OBJECTIVE_SOURCES += $$PWD/MacCursor.mm $$PWD/MacWindowLevel.mm
 }
