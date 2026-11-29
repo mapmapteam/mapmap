@@ -217,3 +217,20 @@ void TestLinkKeys::samePressReceivedTwiceActsOnce()
     QCOMPARE(_triggered.size() + _offered.size(), 2);
   }
 }
+
+void TestLinkKeys::heldKeyRepeatsSteps()
+{
+  // A key that moves a vertex keeps moving it while held.
+  Link step;
+  step.trigger = LinkTrigger::forKey("L");
+  step.target = LinkTarget::of(LinkTarget::LayerElement, 1, "output/vertices/0", LinkTarget::XCoordinate);
+  step.action = LinkAction::StepUp;
+  QVERIFY(_table->add(step));
+  const int index = _table->indexOf(step.trigger);
+  _canvas->setFocus();
+  QTest::keyClick(_canvas, Qt::Key_L);
+  QKeyEvent repeat(QEvent::KeyPress, Qt::Key_L, Qt::NoModifier, "l", true);
+  QApplication::sendEvent(_canvas, &repeat);
+  QCOMPARE(_triggered, (QList<int>{ index, index }));
+  _table->removeAt(index);
+}

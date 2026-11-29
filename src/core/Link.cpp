@@ -39,6 +39,9 @@ const QString SETTING_KEY = QStringLiteral("setting");
 const QString MESSAGE_KEY = QStringLiteral("message");
 const QString CHANNEL_KEY = QStringLiteral("channel");
 const QString NUMBER_KEY = QStringLiteral("number");
+const QString COMPONENT_KEY = QStringLiteral("component");
+const QString X_COMPONENT = QStringLiteral("x");
+const QString Y_COMPONENT = QStringLiteral("y");
 
 // Values of the links in project files.
 const QString KEY_KIND = QStringLiteral("key");
@@ -51,6 +54,9 @@ const QString TOGGLE_ACTION = QStringLiteral("toggle");
 const QString ON_ACTION = QStringLiteral("on");
 const QString OFF_ACTION = QStringLiteral("off");
 const QString FOLLOW_ACTION = QStringLiteral("follow");
+const QString INCREASE_ACTION = QStringLiteral("increase");
+const QString DECREASE_ACTION = QStringLiteral("decrease");
+const QString RELATIVE_ACTION = QStringLiteral("relative");
 
 /// Position of the minimum of a setting, between 0 and 1.
 const double MINIMUM_POSITION = 0.0;
@@ -67,7 +73,13 @@ QString portableKey(const QString& key)
   return QKeySequence::fromString(key, QKeySequence::PortableText).toString(QKeySequence::PortableText);
 }
 
+/// The smallest step of a whole number, as when it has few values.
+const double MINIMUM_INTEGER_STEP = 1.0;
+
 } // namespace
+
+const double POINT_STEP = 1.0;
+const int STEPS_PER_RANGE = 100;
 
 // ---------------------------------------------------------------------------------------------
 // LinkTrigger
@@ -196,12 +208,20 @@ bool LinkTrigger::operator==(const LinkTrigger& other) const
 // ---------------------------------------------------------------------------------------------
 // LinkTarget
 
-LinkTarget LinkTarget::of(ElementKind element, uid id, const QString& path)
+LinkTarget LinkTarget::of(ElementKind element, uid id, const QString& path, Component component)
 {
   LinkTarget target;
   target.element = element;
   target.id = id;
   target.path = path;
+  target.component = component;
+  return target;
+}
+
+LinkTarget LinkTarget::withComponent(Component other) const
+{
+  LinkTarget target = *this;
+  target.component = other;
   return target;
 }
 
@@ -216,6 +236,11 @@ QJsonObject LinkTarget::toJson() const
   object[ELEMENT_KEY] = element == SourceElement ? SOURCE_ELEMENT : LAYER_ELEMENT;
   object[ID_KEY] = id;
   object[SETTING_KEY] = path;
+  // The whole value is written as before, without a component.
+  if (component == XCoordinate)
+    object[COMPONENT_KEY] = X_COMPONENT;
+  else if (component == YCoordinate)
+    object[COMPONENT_KEY] = Y_COMPONENT;
   return object;
 }
 
@@ -231,20 +256,33 @@ LinkTarget LinkTarget::fromJson(const QJsonObject& object)
     return LinkTarget();
   target.id = object.value(ID_KEY).toInt(NULL_UID);
   target.path = object.value(SETTING_KEY).toString();
+  if (object.contains(COMPONENT_KEY)) {
+    const QString component = object.value(COMPONENT_KEY).toString();
+    if (component == X_COMPONENT)
+      target.component = XCoordinate;
+    else if (component == Y_COMPONENT)
+      target.component = YCoordinate;
+    else
+      return LinkTarget();
+  }
   return target;
 }
 
 QString LinkTarget::describe() const
 {
-  return QStringLiteral("%1 %2, %3")
+  QString text = QStringLiteral("%1 %2, %3")
       .arg(element == SourceElement ? SOURCE_ELEMENT : LAYER_ELEMENT)
       .arg(id)
       .arg(path);
+  if (component != WholeValue)
+    text += QStringLiteral(", ") + (component == XCoordinate ? X_COMPONENT : Y_COMPONENT);
+  return text;
 }
 
 bool LinkTarget::operator==(const LinkTarget& other) const
 {
-  return element == other.element && id == other.id && path == other.path;
+  return element == other.element && id == other.id && path == other.path
+      && component == other.component;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -257,6 +295,9 @@ QString linkActionName(LinkAction action)
   case LinkAction::SwitchOn:  return ON_ACTION;
   case LinkAction::SwitchOff: return OFF_ACTION;
   case LinkAction::Follow:    return FOLLOW_ACTION;
+  case LinkAction::StepUp:    return INCREASE_ACTION;
+  case LinkAction::StepDown:  return DECREASE_ACTION;
+  case LinkAction::Relative:  return RELATIVE_ACTION;
   }
   return TOGGLE_ACTION;
 }
@@ -271,15 +312,39 @@ bool linkActionFromName(const QString& name, LinkAction* action)
     *action = LinkAction::SwitchOff;
   else if (name == FOLLOW_ACTION)
     *action = LinkAction::Follow;
+  else if (name == INCREASE_ACTION)
+    *action = LinkAction::StepUp;
+  else if (name == DECREASE_ACTION)
+    *action = LinkAction::StepDown;
+  else if (name == RELATIVE_ACTION)
+    *action = LinkAction::Relative;
   else
     return false;
   return true;
 }
 
-QString linkActionText(LinkAction action, const Setting* setting)
+QString linkActionText(LinkAction action, const Setting* setting, LinkTarget::Component component)
 {
-  if (action == LinkAction::Follow)
+  switch (action) {
+  case LinkAction::Follow:
     return QObject::tr("Follow the control");
+  case LinkAction::Relative:
+    return QObject::tr("Follow the turns");
+  case LinkAction::StepUp:
+    if (component == LinkTarget::XCoordinate)
+      return QObject::tr("Move right");
+    if (component == LinkTarget::YCoordinate)
+      return QObject::tr("Move down");
+    return QObject::tr("Increase");
+  case LinkAction::StepDown:
+    if (component == LinkTarget::XCoordinate)
+      return QObject::tr("Move left");
+    if (component == LinkTarget::YCoordinate)
+      return QObject::tr("Move up");
+    return QObject::tr("Decrease");
+  default:
+    break;
+  }
   const SettingInfo::Type type = setting ? setting->info().type() : SettingInfo::Boolean;
   switch (type) {
   case SettingInfo::Boolean:
@@ -287,7 +352,7 @@ QString linkActionText(LinkAction action, const Setting* setting)
     case LinkAction::Toggle:    return QObject::tr("Toggle");
     case LinkAction::SwitchOn:  return QObject::tr("Turn on");
     case LinkAction::SwitchOff: return QObject::tr("Turn off");
-    case LinkAction::Follow:    break;
+    default:                    break;
     }
     break;
   case SettingInfo::Choice:
@@ -295,7 +360,7 @@ QString linkActionText(LinkAction action, const Setting* setting)
     case LinkAction::Toggle:    return QObject::tr("Next option");
     case LinkAction::SwitchOn:  return QObject::tr("Last option");
     case LinkAction::SwitchOff: return QObject::tr("First option");
-    case LinkAction::Follow:    break;
+    default:                    break;
     }
     break;
   default:
@@ -303,7 +368,7 @@ QString linkActionText(LinkAction action, const Setting* setting)
     case LinkAction::Toggle:    return QObject::tr("Minimum or maximum");
     case LinkAction::SwitchOn:  return QObject::tr("Set to maximum");
     case LinkAction::SwitchOff: return QObject::tr("Set to minimum");
-    case LinkAction::Follow:    break;
+    default:                    break;
     }
     break;
   }
@@ -315,9 +380,78 @@ bool canBeLinked(const Setting* setting)
   return setting && setting->hasNormalized() && !setting->info().isReadOnly();
 }
 
+QString linkSettingLabel(const LinkTarget& target, const Setting* setting)
+{
+  if (!setting)
+    return target.path;
+  QString label = setting->info().label();
+  // An item of a list, such as a vertex, is named by its rank.
+  bool isItem = false;
+  const int index = target.path.section(QLatin1Char('/'), -1).toInt(&isItem);
+  if (isItem)
+    label = QObject::tr("%1 %2").arg(label).arg(index + 1);
+  if (target.component == LinkTarget::XCoordinate)
+    label = QObject::tr("%1, x").arg(label);
+  else if (target.component == LinkTarget::YCoordinate)
+    label = QObject::tr("%1, y").arg(label);
+  return label;
+}
+
+bool isStepAction(LinkAction action)
+{
+  return action == LinkAction::StepUp || action == LinkAction::StepDown || action == LinkAction::Relative;
+}
+
+bool canLinkComponent(const Setting* setting, LinkTarget::Component component)
+{
+  if (component == LinkTarget::WholeValue)
+    return canBeLinked(setting);
+  return setting && setting->info().type() == SettingInfo::Point && !setting->info().isReadOnly();
+}
+
 bool canTriggerAction(const LinkTrigger& trigger, LinkAction action)
 {
-  return action != LinkAction::Follow || trigger.isMidiControl();
+  if (action == LinkAction::Follow || action == LinkAction::Relative)
+    return trigger.isMidiControl();
+  return true;
+}
+
+bool canTargetAction(const Setting* setting, LinkTarget::Component component, LinkAction action)
+{
+  if (!canLinkComponent(setting, component))
+    return false;
+  // A coordinate has no position between 0 and 1: it only moves by steps.
+  if (component != LinkTarget::WholeValue)
+    return isStepAction(action);
+  if (isStepAction(action)) {
+    const SettingInfo::Type type = setting->info().type();
+    return type == SettingInfo::Number || type == SettingInfo::Integer;
+  }
+  return true;
+}
+
+bool stepLinkedValue(Setting* setting, LinkTarget::Component component, int steps)
+{
+  if (steps == 0 || !canLinkComponent(setting, component))
+    return false;
+
+  if (component != LinkTarget::WholeValue) {
+    QPointF point = setting->value().toPointF();
+    if (component == LinkTarget::XCoordinate)
+      point.rx() += steps * POINT_STEP;
+    else
+      point.ry() += steps * POINT_STEP;
+    return setting->setValue(point);
+  }
+
+  const SettingInfo& info = setting->info();
+  if (info.type() != SettingInfo::Number && info.type() != SettingInfo::Integer)
+    return false;
+  // A hundredth of the range; at least one for a whole number with few values.
+  double step = (info.maximum().toDouble() - info.minimum().toDouble()) / STEPS_PER_RANGE;
+  if (info.type() == SettingInfo::Integer)
+    step = qMax(MINIMUM_INTEGER_STEP, qRound(step) * 1.0);
+  return setting->setValue(setting->value().toDouble() + steps * step);
 }
 
 LinkAction defaultLinkAction(const LinkTrigger& trigger)
@@ -325,9 +459,9 @@ LinkAction defaultLinkAction(const LinkTrigger& trigger)
   return trigger.isMidiControl() ? LinkAction::Follow : LinkAction::Toggle;
 }
 
-bool applyLinkAction(Setting* setting, LinkAction action)
+bool applyLinkAction(Setting* setting, LinkAction action, LinkTarget::Component component)
 {
-  if (!canBeLinked(setting))
+  if (!canTargetAction(setting, component, action))
     return false;
 
   switch (action) {
@@ -335,7 +469,12 @@ bool applyLinkAction(Setting* setting, LinkAction action)
     return setting->setNormalized(MAXIMUM_POSITION);
   case LinkAction::SwitchOff:
     return setting->setNormalized(MINIMUM_POSITION);
+  case LinkAction::StepUp:
+    return stepLinkedValue(setting, component, 1);
+  case LinkAction::StepDown:
+    return stepLinkedValue(setting, component, -1);
   case LinkAction::Follow:
+  case LinkAction::Relative:
     return false;
   case LinkAction::Toggle:
     break;
@@ -362,10 +501,16 @@ bool applyLinkAction(Setting* setting, LinkAction action)
                                                                          : MINIMUM_POSITION);
 }
 
-bool applyMidiLink(Setting* setting, LinkAction action, const MidiMessage& message)
+bool applyMidiLink(Setting* setting, LinkAction action, const MidiMessage& message,
+                   LinkTarget::Component component, int previousValue)
 {
-  if (!canBeLinked(setting))
+  if (!canTargetAction(setting, component, action))
     return false;
+  if (action == LinkAction::Relative) {
+    if (message.kind != MidiMessage::ControlChange || previousValue < 0)
+      return false;
+    return stepLinkedValue(setting, component, message.value - previousValue);
+  }
   if (action == LinkAction::Follow) {
     if (message.kind != MidiMessage::ControlChange)
       return false;
@@ -376,7 +521,7 @@ bool applyMidiLink(Setting* setting, LinkAction action, const MidiMessage& messa
                                                           : message.value >= MidiMessage::ON_THRESHOLD;
   if (!pressed)
     return false;
-  return applyLinkAction(setting, action);
+  return applyLinkAction(setting, action, component);
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -230,13 +230,14 @@ bool KeyLinkFilter::eventFilter(QObject* watched, QEvent* event)
     return QObject::eventFilter(watched, event);
 
   // A learned key belongs to its link: a list does not search for the letter, and a repeated
-  // key does nothing more.
+  // key does nothing more, unless it moves its setting by steps: held down, it keeps moving.
   if (event->type() == QEvent::ShortcutOverride) {
     event->accept();
     return true;
   }
   event->accept();
-  if (!keyEvent->isAutoRepeat() && !_isHandledAlready(keyEvent))
+  const bool repeats = isStepAction(_table->links().at(index).action);
+  if ((repeats || !keyEvent->isAutoRepeat()) && !_isHandledAlready(keyEvent))
     emit linkTriggered(index);
   return true;
 }

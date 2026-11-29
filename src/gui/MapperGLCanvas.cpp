@@ -434,6 +434,26 @@ void MapperGLCanvas::dropEvent(QDropEvent *event)
 }
 
 
+int MapperGLCanvas::_vertexAt(const QPoint& viewPosition)
+{
+  MShape::ptr shape = getCurrentShape();
+  if (!shape)
+    return -1;
+  // Squared distances, as for choosing a vertex with the mouse.
+  int minDistance = sq(MM::VERTEX_SELECT_RADIUS);
+  int nearest = -1;
+  for (int i = 0; i < shape->nVertices(); i++)
+  {
+    const int dist = distSq(viewPosition, mapFromScene(shape->getVertex(i)));
+    if (dist < minDistance)
+    {
+      nearest = i;
+      minDistance = dist;
+    }
+  }
+  return nearest;
+}
+
 //
 void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
 {
@@ -469,6 +489,16 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
     if (event->button() != Qt::LeftButton)
       return;
     _endHandleDrag(true);
+  }
+
+  // While learning, a click on a vertex of the current shape chooses it, to learn the
+  // triggers that move it; it is not dragged.
+  if (event->button() == Qt::LeftButton && _mainWindow->learnMode()
+      && _mainWindow->learnMode()->isActive())
+  {
+    const int vertex = _vertexAt(event->pos());
+    if (vertex >= 0 && _mainWindow->learnVertex(isOutput(), vertex))
+      return;
   }
 
   // The handles of the current shape come before its vertices and the other

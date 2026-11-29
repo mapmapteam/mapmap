@@ -11,6 +11,7 @@
 
 #include "TestMidiLinks.h"
 
+#include "LearnMode.h"
 #include "Link.h"
 #include "Setting.h"
 
@@ -289,4 +290,181 @@ void TestMidiLinks::controlDrivesOneSetting()
   // The same number on another channel is another knob.
   QVERIFY(table.add(linkOf(LinkTrigger::forMidi(MidiMessage::ControlChange, 2, 21), "opacity", LinkAction::Follow)));
   QCOMPARE(table.count(), 2);
+}
+
+void TestMidiLinks::stepsMoveNumber()
+{
+  SettingGroup root;
+  Setting* opacity = root.addSetting(SettingInfo::number("opacity", "Opacity").bounds(0.0, 1.0).defaultValue(0.5));
+  // A hundredth of the range.
+  QVERIFY(applyLinkAction(opacity, LinkAction::StepUp));
+  QCOMPARE(opacity->value().toDouble(), 0.51);
+  QVERIFY(applyLinkAction(opacity, LinkAction::StepDown));
+  QVERIFY(applyLinkAction(opacity, LinkAction::StepDown));
+  QCOMPARE(opacity->value().toDouble(), 0.49);
+  // Kept within the bounds.
+  opacity->setValue(1.0);
+  applyLinkAction(opacity, LinkAction::StepUp);
+  QCOMPARE(opacity->value().toDouble(), 1.0);
+
+  // A whole number with few values moves by one.
+  Setting* count = root.addSetting(SettingInfo::integer("count", "Count").bounds(0, 3).defaultValue(1));
+  QVERIFY(applyLinkAction(count, LinkAction::StepUp));
+  QCOMPARE(count->value().toInt(), 2);
+
+  // A switch or a menu does not move by steps.
+  Setting* visible = root.addSetting(SettingInfo::boolean("visible", "Visible"));
+  QVERIFY(!canTargetAction(visible, LinkTarget::WholeValue, LinkAction::StepUp));
+  QVERIFY(!applyLinkAction(visible, LinkAction::StepUp));
+}
+
+void TestMidiLinks::stepsMovePointCoordinate()
+{
+  SettingGroup root;
+  Setting* vertex = root.addSetting(SettingInfo::point("vertex", "Point").defaultValue(QPointF(10, 20)));
+  QVERIFY(applyLinkAction(vertex, LinkAction::StepUp, LinkTarget::XCoordinate));
+  QCOMPARE(vertex->value().toPointF(), QPointF(11, 20));
+  QVERIFY(applyLinkAction(vertex, LinkAction::StepDown, LinkTarget::YCoordinate));
+  QCOMPARE(vertex->value().toPointF(), QPointF(11, 19));
+  // A note pressed moves it a pixel, released does nothing.
+  QVERIFY(applyMidiLink(vertex, LinkAction::StepDown, note(36, 100), LinkTarget::XCoordinate));
+  QVERIFY(!applyMidiLink(vertex, LinkAction::StepDown, note(36, 0), LinkTarget::XCoordinate));
+  QCOMPARE(vertex->value().toPointF(), QPointF(10, 19));
+}
+
+void TestMidiLinks::coordinateOnlyMovesBySteps()
+{
+  SettingGroup root;
+  Setting* vertex = root.addSetting(SettingInfo::point("vertex", "Point"));
+  Setting* fixed = root.addSetting(SettingInfo::point("fixed", "Fixed").readOnly());
+  // A point has no position between 0 and 1: only its coordinates are linked.
+  QVERIFY(!canBeLinked(vertex));
+  QVERIFY(!canLinkComponent(vertex, LinkTarget::WholeValue));
+  QVERIFY(canLinkComponent(vertex, LinkTarget::XCoordinate));
+  QVERIFY(canLinkComponent(vertex, LinkTarget::YCoordinate));
+  QVERIFY(!canLinkComponent(fixed, LinkTarget::XCoordinate));
+  for (LinkAction action : { LinkAction::Toggle, LinkAction::SwitchOn, LinkAction::SwitchOff, LinkAction::Follow })
+    QVERIFY(!canTargetAction(vertex, LinkTarget::XCoordinate, action));
+  for (LinkAction action : { LinkAction::StepUp, LinkAction::StepDown, LinkAction::Relative })
+    QVERIFY(canTargetAction(vertex, LinkTarget::YCoordinate, action));
+  QVERIFY(!applyLinkAction(vertex, LinkAction::Toggle, LinkTarget::XCoordinate));
+
+  // A number has no coordinates.
+  Setting* opacity = root.addSetting(SettingInfo::number("opacity", "Opacity").bounds(0.0, 1.0));
+  QVERIFY(!canLinkComponent(opacity, LinkTarget::XCoordinate));
+
+  // Relative, like Follow, needs a MIDI control.
+  QVERIFY(canTriggerAction(LinkTrigger::forMidi(MidiMessage::ControlChange, 1, 21), LinkAction::Relative));
+  QVERIFY(!canTriggerAction(LinkTrigger::forMidi(MidiMessage::Note, 1, 36), LinkAction::Relative));
+  QVERIFY(!canTriggerAction(LinkTrigger::forKey("L"), LinkAction::Relative));
+  QVERIFY(canTriggerAction(LinkTrigger::forKey("L"), LinkAction::StepUp));
+}
+
+void TestMidiLinks::relativeFollowsTurns()
+{
+  SettingGroup root;
+  Setting* vertex = root.addSetting(SettingInfo::point("vertex", "Point").defaultValue(QPointF(100, 100)));
+  // The first message of a control gives no turn.
+  QVERIFY(!applyMidiLink(vertex, LinkAction::Relative, control(21, 60), LinkTarget::XCoordinate, -1));
+  QCOMPARE(vertex->value().toPointF(), QPointF(100, 100));
+  // Turned three steps up, then five down, wherever the knob is.
+  QVERIFY(applyMidiLink(vertex, LinkAction::Relative, control(21, 63), LinkTarget::XCoordinate, 60));
+  QCOMPARE(vertex->value().toPointF(), QPointF(103, 100));
+  QVERIFY(applyMidiLink(vertex, LinkAction::Relative, control(21, 58), LinkTarget::XCoordinate, 63));
+  QCOMPARE(vertex->value().toPointF(), QPointF(98, 100));
+  // The same value: nothing moves.
+  QVERIFY(!applyMidiLink(vertex, LinkAction::Relative, control(21, 58), LinkTarget::XCoordinate, 58));
+  // A note has no turns.
+  QVERIFY(!applyMidiLink(vertex, LinkAction::Relative, note(21, 100), LinkTarget::XCoordinate, 50));
+
+  // On a number, a step is a hundredth of its range.
+  Setting* opacity = root.addSetting(SettingInfo::number("opacity", "Opacity").bounds(0.0, 1.0).defaultValue(0.5));
+  QVERIFY(applyMidiLink(opacity, LinkAction::Relative, control(7, 74), LinkTarget::WholeValue, 64));
+  QCOMPARE(opacity->value().toDouble(), 0.6);
+}
+
+void TestMidiLinks::writesAndReadsCoordinates()
+{
+  const LinkTarget x = LinkTarget::of(LinkTarget::LayerElement, 3, "output/vertices/2", LinkTarget::XCoordinate);
+  QCOMPARE(x.toJson()["component"].toString(), QString("x"));
+  QCOMPARE(LinkTarget::fromJson(x.toJson()), x);
+  const LinkTarget y = x.withComponent(LinkTarget::YCoordinate);
+  QCOMPARE(y.toJson()["component"].toString(), QString("y"));
+  QCOMPARE(LinkTarget::fromJson(y.toJson()), y);
+  QVERIFY(x != y);
+  // The whole value is written without a component, as before.
+  QVERIFY(!x.withComponent(LinkTarget::WholeValue).toJson().contains("component"));
+  // An unknown component: the target cannot be read.
+  QJsonObject z = x.toJson();
+  z["component"] = "z";
+  QVERIFY(!LinkTarget::fromJson(z).isValid());
+  QCOMPARE(x.describe(), QString("layer 3, output/vertices/2, x"));
+
+  // The actions of steps.
+  for (LinkAction action : { LinkAction::StepUp, LinkAction::StepDown, LinkAction::Relative }) {
+    LinkAction read;
+    QVERIFY(linkActionFromName(linkActionName(action), &read));
+    QVERIFY(read == action);
+  }
+  QCOMPARE(linkActionName(LinkAction::StepUp), QString("increase"));
+  QCOMPARE(linkActionName(LinkAction::StepDown), QString("decrease"));
+  QCOMPARE(linkActionName(LinkAction::Relative), QString("relative"));
+}
+
+void TestMidiLinks::namesCoordinates()
+{
+  SettingGroup root;
+  Setting* vertex = root.addSetting(SettingInfo::point("vertex", "Point"));
+  const LinkTarget x = LinkTarget::of(LinkTarget::LayerElement, 3, "output/vertices/2", LinkTarget::XCoordinate);
+  QCOMPARE(linkSettingLabel(x, vertex), QString("Point 3, x"));
+  QCOMPARE(linkSettingLabel(x.withComponent(LinkTarget::YCoordinate), vertex), QString("Point 3, y"));
+  QCOMPARE(linkActionText(LinkAction::StepUp, vertex, LinkTarget::XCoordinate), QString("Move right"));
+  QCOMPARE(linkActionText(LinkAction::StepDown, vertex, LinkTarget::XCoordinate), QString("Move left"));
+  QCOMPARE(linkActionText(LinkAction::StepDown, vertex, LinkTarget::YCoordinate), QString("Move up"));
+  QCOMPARE(linkActionText(LinkAction::StepUp, vertex, LinkTarget::YCoordinate), QString("Move down"));
+  QCOMPARE(linkActionText(LinkAction::Relative, vertex, LinkTarget::XCoordinate), QString("Follow the turns"));
+  QCOMPARE(linkActionText(LinkAction::StepUp, nullptr), QString("Increase"));
+}
+
+void TestMidiLinks::learnsPointStepByStep()
+{
+  LearnMode learn;
+  const LinkTarget point = LinkTarget::of(LinkTarget::LayerElement, 3, "output/vertices/2");
+  const LinkTarget x = point.withComponent(LinkTarget::XCoordinate);
+  const LinkTarget y = point.withComponent(LinkTarget::YCoordinate);
+
+  // With keys: right, left, up, down, then nothing chosen.
+  learn.startPoint(point, LinkTrigger::Key);
+  QVERIFY(learn.isLearning(LinkTrigger::Key));
+  QVERIFY(learn.hasAction());
+  QCOMPARE(learn.target(), x);
+  QVERIFY(learn.action() == LinkAction::StepUp);
+  learn.learned();
+  QCOMPARE(learn.target(), x);
+  QVERIFY(learn.action() == LinkAction::StepDown);
+  learn.learned();
+  QCOMPARE(learn.target(), y);
+  QVERIFY(learn.action() == LinkAction::StepDown);
+  learn.learned();
+  QCOMPARE(learn.target(), y);
+  QVERIFY(learn.action() == LinkAction::StepUp);
+  learn.learned();
+  QVERIFY(!learn.hasTarget());
+  QVERIFY(!learn.hasAction());
+  QVERIFY(learn.isActive());
+
+  // With MIDI: a knob takes the whole coordinate, so two knobs are enough.
+  learn.startPoint(point, LinkTrigger::Midi);
+  QVERIFY(learn.isLearning(LinkTrigger::Midi));
+  learn.learned(true);
+  QCOMPARE(learn.target(), y);
+  learn.learned(true);
+  QVERIFY(!learn.hasTarget());
+
+  // Another setting chosen forgets the steps.
+  learn.startPoint(point, LinkTrigger::Key);
+  learn.choose(LinkTarget::of(LinkTarget::LayerElement, 3, "opacity"));
+  QVERIFY(!learn.hasAction());
+  learn.learned();
+  QVERIFY(!learn.hasTarget());
 }

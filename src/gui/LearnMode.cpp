@@ -31,7 +31,9 @@ LearnMode* currentLearnMode = nullptr;
 LearnMode::LearnMode(QObject* parent)
   : QObject(parent),
     _active(false),
-    _kind(LinkTrigger::Key)
+    _kind(LinkTrigger::Key),
+    _hasAction(false),
+    _action(LinkAction::Toggle)
 {
 }
 
@@ -100,6 +102,7 @@ void LearnMode::start(LinkTrigger::Kind kind)
 {
   if (_active && _kind == kind && !hasTarget())
     return;
+  _clearSteps();
   _active = true;
   _kind = kind;
   _target = LinkTarget();
@@ -108,6 +111,7 @@ void LearnMode::start(LinkTrigger::Kind kind)
 
 void LearnMode::startWith(const LinkTarget& target, LinkTrigger::Kind kind)
 {
+  _clearSteps();
   _active = true;
   _kind = kind;
   _target = target;
@@ -118,6 +122,7 @@ void LearnMode::stop()
 {
   if (!_active)
     return;
+  _clearSteps();
   _active = false;
   _target = LinkTarget();
   emit changed();
@@ -134,8 +139,59 @@ void LearnMode::clearTarget()
 {
   if (!hasTarget())
     return;
+  _clearSteps();
   _target = LinkTarget();
   emit changed();
+}
+
+void LearnMode::startPoint(const LinkTarget& point, LinkTrigger::Kind kind)
+{
+  _clearSteps();
+  _active = true;
+  _kind = kind;
+  // Right and left, then up and down: y grows downwards, as on the screen.
+  _steps = {
+    { point.withComponent(LinkTarget::XCoordinate), LinkAction::StepUp },
+    { point.withComponent(LinkTarget::XCoordinate), LinkAction::StepDown },
+    { point.withComponent(LinkTarget::YCoordinate), LinkAction::StepDown },
+    { point.withComponent(LinkTarget::YCoordinate), LinkAction::StepUp },
+  };
+  _nextStep();
+  emit changed();
+}
+
+void LearnMode::learned(bool axisTaken)
+{
+  if (!_hasAction) {
+    clearTarget();
+    return;
+  }
+  if (axisTaken) {
+    for (int i = _steps.size() - 1; i >= 0; --i) {
+      if (_steps.at(i).target == _target)
+        _steps.removeAt(i);
+    }
+  }
+  if (_steps.isEmpty()) {
+    clearTarget();
+    return;
+  }
+  _nextStep();
+  emit changed();
+}
+
+void LearnMode::_nextStep()
+{
+  const Step step = _steps.takeFirst();
+  _target = step.target;
+  _action = step.action;
+  _hasAction = true;
+}
+
+void LearnMode::_clearSteps()
+{
+  _steps.clear();
+  _hasAction = false;
 }
 
 } // namespace mmp

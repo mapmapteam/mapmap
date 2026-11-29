@@ -50,8 +50,8 @@ Each link has a `trigger`, a `target` and an `action`:
 
 - `trigger.kind` is `key` for a key of the computer keyboard. `trigger.key` is the key and its modifiers in the portable text of `QKeySequence`, such as `M` or `Shift+M`: the same in every language of the system.
 - `trigger.kind` is `midi` for a MIDI device: `trigger.message` is `control` (a control change: a knob, a fader, some buttons) or `note` (a key, a pad), `trigger.channel` the channel, from 1 to 16, and `trigger.number` the number of the control or of the note, from 0 to 127. The port is not written: a device plugged into another port, or replaced by another one, keeps its links.
-- `target.element` is `source` or `layer`, `target.id` the id of the element, `target.setting` the path of the setting, as in OSC.
-- `action` is `toggle`, `on`, `off` or `follow`. A link without an action toggles. `follow`, which sets the setting at the position of the control, is only for a MIDI `control`.
+- `target.element` is `source` or `layer`, `target.id` the id of the element, `target.setting` the path of the setting, as in OSC. `target.component`, `x` or `y`, makes the link drive one coordinate of a point, such as a vertex (`output/vertices/2`); without it, the link drives the whole value.
+- `action` is `toggle`, `on`, `off`, `follow`, `increase`, `decrease` or `relative`. A link without an action toggles. `follow`, which sets the setting at the position of the control, and `relative`, which moves it as much as the control turned since its previous message, are only for a MIDI `control`. `increase` and `decrease` move a number by a hundredth of its range, or a coordinate by a pixel. A coordinate only takes `increase`, `decrease` and `relative`.
 
 ```json
 {
@@ -61,7 +61,7 @@ Each link has a `trigger`, a `target` and an `action`:
 }
 ```
 
-A link this version cannot use does nothing, but it is kept as it was read and written back after the links in use, with a warning naming it: a trigger, an action or a target it does not know (a later version may add other devices, new actions or commands as targets), an action its trigger cannot have (`follow` for a key), an element or a setting the project does not have, or a setting that cannot be linked (one without a position between 0 and 1, such as a point or a text). Opening and saving a project with an older version then keeps its links. The writer leaves out a link whose element was deleted during the session.
+A link this version cannot use does nothing, but it is kept as it was read and written back after the links in use, with a warning naming it: a trigger, an action or a target it does not know (a later version may add other devices, new actions or commands as targets), an action its trigger or its setting cannot have (`follow` for a key, `toggle` for a coordinate), an element or a setting the project does not have, or a setting that cannot be linked (one without a position between 0 and 1, such as a point or a text). Opening and saving a project with an older version then keeps its links. The writer leaves out a link whose element was deleted during the session.
 
 ### Convert a beta.1 project with Python
 

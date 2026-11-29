@@ -44,7 +44,8 @@ const int WINDOW_MARGIN = 8;
 const QColor LIT_ROW_COLOR(0x3d, 0xae, 0xe9);
 
 /// The actions offered for a link, in the order of the menu, if its trigger can have them.
-const LinkAction ACTIONS[] = { LinkAction::Follow, LinkAction::Toggle, LinkAction::SwitchOn, LinkAction::SwitchOff };
+const LinkAction ACTIONS[] = { LinkAction::Follow, LinkAction::Toggle, LinkAction::SwitchOn, LinkAction::SwitchOff,
+                               LinkAction::StepUp, LinkAction::StepDown, LinkAction::Relative };
 
 } // namespace
 
@@ -108,7 +109,7 @@ void LinksWindow::refresh()
 
     // A link to a deleted element does nothing until the deletion is undone.
     const QString elementName = element ? element->getName() : tr("(deleted)");
-    const QString settingName = setting ? setting->info().label() : link.target.path;
+    const QString settingName = linkSettingLabel(link.target, setting);
 
     const QStringList texts = { link.trigger.text(), link.trigger.kindText(), elementName, settingName };
     for (int column = 0; column < texts.size(); ++column) {
@@ -121,8 +122,10 @@ void LinksWindow::refresh()
     // its position.
     QComboBox* action = new QComboBox(_table);
     for (LinkAction choice : ACTIONS) {
-      if (canTriggerAction(link.trigger, choice))
-        action->addItem(linkActionText(choice, setting), int(choice));
+      // Without its element, the setting is unknown: every action of the trigger is offered.
+      if (canTriggerAction(link.trigger, choice)
+          && (!setting || canTargetAction(setting, link.target.component, choice)))
+        action->addItem(linkActionText(choice, setting, link.target.component), int(choice));
     }
     action->setCurrentIndex(action->findData(int(link.action)));
     action->setEnabled(bool(element));

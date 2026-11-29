@@ -436,6 +436,10 @@ public:
   /// What learning shows and which setting is chosen (owned by the window).
   LearnMode* learnMode() const { return _learnMode; }
 
+  /// While learning, chooses a vertex of the current layer, in the output editor or in the
+  /// input editor, to learn the triggers that move it; returns false when not learning.
+  bool learnVertex(bool output, int vertexIndex);
+
   /// Receives the MIDI devices (owned by the window).
   MidiInterface* midiInterface() const { return _midiInterface; }
 
@@ -500,6 +504,14 @@ private:
   /// Returns true when a key is the shortcut of a command that starts or stops learning, and
   /// does what the command does.
   bool doLearnShortcut(const QString& key);
+
+  /// Returns the action named in the banner while learning the steps of a point, or an empty
+  /// text when the setting chosen has no action of its own.
+  QString learnStepText() const;
+
+  // The last value of each MIDI control, by channel and number, for the links that follow its
+  // turns (LinkAction::Relative).
+  QHash<int, int> _midiControlValues;
 
   /// Shows the state of learning: the command, the outlines and the status bar.
   void showLearnMode();

@@ -309,6 +309,10 @@ private:
   /// (never when the shape is locked or controls are hidden).
   bool _isOnHandle(const QPoint& viewPosition);
 
+  /// Returns the index of the vertex of the current shape nearest to a position of the view,
+  /// within MM::VERTEX_SELECT_RADIUS, or -1.
+  int _vertexAt(const QPoint& viewPosition);
+
   /// Returns true iff the shape whose handle is dragged is still the current,
   /// unlocked shape (a shortcut, OSC or MCP may change it during the drag).
   bool _handleShapeIsCurrent();
