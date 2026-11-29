@@ -57,6 +57,9 @@ public:
     bool readFile(QIODevice* device, std::function<void()> beforeReplace = {});
     /// Entries omitted from the last successfully opened project.
     const QStringList& skippedEntries() const { return _skippedEntries; }
+    /// Types of the sources of the last project read that this version cannot open: they
+    /// are kept as pending sources (see PendingSource), in the order they were found.
+    const QStringList& pendingTypes() const { return _pendingTypes; }
     QString errorString() const;
 
 private:
@@ -86,6 +89,7 @@ private:
     const QString _projectDirectory;
 
     QStringList _skippedEntries;
+    QStringList _pendingTypes;
     QString _errorString;
     MappingManager& _manager;
     MediaLocator _mediaLocator;

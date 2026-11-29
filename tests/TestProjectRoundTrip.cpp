@@ -20,6 +20,7 @@
 #include "Generators.h"
 #include "MappingManager.h"
 #include "MetaObjectRegistry.h"
+#include "PendingSource.h"
 #include "ProjectReader.h"
 #include "ProjectWriter.h"
 
@@ -432,18 +433,18 @@ void TestProjectRoundTrip::keepsMediaUriWhenLocateIsCancelled()
 
 void TestProjectRoundTrip::skipsLayerWithoutSource()
 {
-  // A layer whose source is missing (eg. a macOS-only Syphon source skipped
-  // on another platform) is dropped; the rest of the project still loads.
+  // A layer whose source is not in the project is dropped; the rest of the project
+  // still loads.
   const QByteArray project = R"({
     "version": "1.0.0-alpha.1",
     "sources": [
       { "className": "Color", "id": 1, "name": "red", "color": "#ff0000" },
-      { "className": "UnknownSource", "id": 2, "name": "elsewhere" }
+      { "className": "Color", "id": 2, "name": "green", "color": "#00ff00" }
     ],
     "layers": [
       { "className": "ColorLayer", "id": 1, "name": "kept", "source_id": 1,
         "destination": { "className": "Quad", "vertices": [[0,0],[1,0],[1,1],[0,1]] } },
-      { "className": "ColorLayer", "id": 2, "name": "dropped", "source_id": 2,
+      { "className": "ColorLayer", "id": 2, "name": "dropped", "source_id": 3,
         "destination": { "className": "Quad", "vertices": [[0,0],[1,0],[1,1],[0,1]] } }
     ]
   })";
@@ -451,9 +452,49 @@ void TestProjectRoundTrip::skipsLayerWithoutSource()
   MappingManager manager;
   QString error;
   QVERIFY2(readProject(manager, project, &error), qPrintable(error));
-  QCOMPARE(manager.nSources(), 1);
+  QCOMPARE(manager.nSources(), 2);
   QCOMPARE(manager.nLayers(), 1);
   QCOMPARE(manager.getLayer(0)->getName(), QString("kept"));
+}
+
+void TestProjectRoundTrip::keepsSourcesOfUnknownTypes()
+{
+  // A Syphon source opened where there is no Syphon: kept with its layer, which is not
+  // counted as damaged, and written back as it was read.
+  const QByteArray original = readFixture(fixturesDir() + "/unknown-source.mmp");
+  QVERIFY(!original.isEmpty());
+
+  MappingManager manager;
+  QBuffer buffer;
+  buffer.setData(original);
+  buffer.open(QIODevice::ReadOnly);
+  ProjectReader reader(manager);
+  QVERIFY2(reader.readFile(&buffer), qPrintable(reader.errorString()));
+  QVERIFY(reader.skippedEntries().isEmpty());
+  QCOMPARE(reader.pendingTypes(), QStringList({ "Syphon" }));
+  QCOMPARE(manager.nSources(), 1);
+  QCOMPARE(manager.nLayers(), 1);
+
+  // The source shows the "missing" image, of the default size.
+  QSharedPointer<PendingSource> pending = qSharedPointerDynamicCast<PendingSource>(manager.getSource(0));
+  QVERIFY(pending);
+  QCOMPARE(pending->getName(), QString("Resolume"));
+  QCOMPARE(pending->getWidth(), int(PendingSource::DEFAULT_WIDTH));
+  QVERIFY(pending->bitsHaveChanged());
+  QVERIFY(pending->getBits() != nullptr);
+
+  // Written back identical, a later key included.
+  const QJsonObject originalSource = parse(original).value("sources").toArray().at(0).toObject();
+  const QJsonObject written = parse(writeProject(manager));
+  QCOMPARE(written.value("sources").toArray().at(0).toObject(), originalSource);
+  QCOMPARE(written.value("layers").toArray().at(0).toObject(),
+           parse(original).value("layers").toArray().at(0).toObject());
+
+  // The settings of every source can still be changed, and are written.
+  QVERIFY(pending->settings()->find("name")->setValue("Arena"));
+  QJsonObject renamed = originalSource;
+  renamed.insert("name", "Arena");
+  QCOMPARE(parse(writeProject(manager)).value("sources").toArray().at(0).toObject(), renamed);
 }
 
 void TestProjectRoundTrip::readsFormerKeys()

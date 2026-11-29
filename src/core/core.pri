@@ -17,6 +17,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/MetaObjectRegistry.h \
     $$PWD/MM.h \
     $$PWD/Palette.h \
+    $$PWD/PendingSource.h \
     $$PWD/Source.h \
     $$PWD/SourceTypes.h \
     $$PWD/ProjectLabels.h \
@@ -49,6 +50,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/MetaObjectRegistryBuiltins.cpp \
     $$PWD/MM.cpp \
     $$PWD/Palette.cpp \
+    $$PWD/PendingSource.cpp \
     $$PWD/Source.cpp \
     $$PWD/SourceTypes.cpp \
     $$PWD/ProjectLabels.cpp \

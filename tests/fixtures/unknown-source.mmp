@@ -1,0 +1,42 @@
+{
+    "version": "1.0.0-beta.2",
+    "layers": [
+        {
+            "className": "TextureLayer",
+            "id": 1,
+            "depth": 1,
+            "name": "Syphon on a triangle",
+            "locked": false,
+            "opacity": 0.75,
+            "solo": false,
+            "visible": true,
+            "source_id": 1,
+            "destination": {
+                "className": "Triangle",
+                "locked": false,
+                "vertices": [[100, 100], [600, 120], [300, 500]]
+            },
+            "source": {
+                "className": "Triangle",
+                "locked": false,
+                "vertices": [[0, 0], [640, 0], [320, 480]]
+            }
+        }
+    ],
+    "sources": [
+        {
+            "className": "Syphon",
+            "id": 1,
+            "name": "Resolume",
+            "locked": false,
+            "opacity": 1,
+            "server_uuid": "5A0D4C7E-0000-4000-8000-000000000001",
+            "server_name": "Composition",
+            "app_name": "Arena",
+            "respect_alpha": true,
+            "x": 0,
+            "y": 0,
+            "a_later_key": { "nested": [1, 2, 3] }
+        }
+    ]
+}
