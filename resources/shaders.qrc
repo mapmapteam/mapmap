@@ -1,0 +1,8 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <!-- The shaders shipped with MapMap, used when the installed folder lacks one (see ShaderLibrary). -->
+  <qresource prefix="/shaders">
+    <file alias="checker.fs">shaders/checker.fs</file>
+    <file alias="grid.fs">shaders/grid.fs</file>
+  </qresource>
+</RCC>

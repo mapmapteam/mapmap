@@ -20,6 +20,7 @@ class TestGenerators: public QObject
   Q_OBJECT
 
 private slots:
+  void initTestCase();
   void generatorsDeclareTheirSettings();
   void frameCounterGrows();
   void sizeStaysWithinBounds();
@@ -48,6 +49,7 @@ private slots:
   void isfGeneratorSavesItsSettings();
   void isfTimeBaseDoesNotJumpWhenSpeedChanges();
   void shaderLibraryRefusesOnlyTheBadFiles();
+  void shippedCheckerAndGridDrawAsBefore();
 };
 
 #endif /* TEST_GENERATORS_H_ */

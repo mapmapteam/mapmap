@@ -38,7 +38,8 @@ RESOURCES = \
     main.qrc \
     translations/translation.qrc \
     docs/documentation.qrc \
-    resources/interface.qrc
+    resources/interface.qrc \
+    resources/shaders.qrc
 
 # Manage lrelease (for translations)
 isEmpty(QMAKE_LRELEASE) {

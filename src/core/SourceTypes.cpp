@@ -46,20 +46,11 @@ void SourceTypeRegistry::_addBuiltinTypes()
   add(SourceTypeInfo::ofClass<mmp::Image>(QStringLiteral("Image"), SourceTypeInfo::Image,
                                           []() { return Source::tr("Image"); }));
 
-  // Generators, in the order of the Add Generator menu.
-  SourceTypeInfo checker = SourceTypeInfo::ofClass<CheckerGenerator>(
-      QStringLiteral("CheckerGenerator"), SourceTypeInfo::Generator, []() { return CheckerGenerator::tr("Checker"); });
-  checker.menuText = []() { return CheckerGenerator::tr("&Checker"); };
-  checker.toolTip = []() { return CheckerGenerator::tr("Add a checkerboard generator"); };
-  checker.menuOrder = CHECKER_MENU_ORDER;
-  add(checker);
-
-  SourceTypeInfo grid = SourceTypeInfo::ofClass<GridGenerator>(
-      QStringLiteral("GridGenerator"), SourceTypeInfo::Generator, []() { return GridGenerator::tr("Grid"); });
-  grid.menuText = []() { return GridGenerator::tr("&Grid"); };
-  grid.toolTip = []() { return GridGenerator::tr("Add a grid generator"); };
-  grid.menuOrder = GRID_MENU_ORDER;
-  add(grid);
+  // Generators.
+  // Checker and Grid are shader files (see ShaderLibrary): projects of earlier versions
+  // name them by their classes.
+  addAlias(QStringLiteral("CheckerGenerator"), QStringLiteral("mapmap.shaders:checker.fs"));
+  addAlias(QStringLiteral("GridGenerator"), QStringLiteral("mapmap.shaders:grid.fs"));
 
   SourceTypeInfo wheel = SourceTypeInfo::ofClass<ColorWheelGenerator>(
       QStringLiteral("ColorWheelGenerator"), SourceTypeInfo::Generator, []() { return ColorWheelGenerator::tr("Color Wheel"); });

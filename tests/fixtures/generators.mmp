@@ -224,7 +224,7 @@
     ],
     "sources": [
         {
-            "className": "CheckerGenerator",
+            "className": "mapmap.shaders:checker.fs",
             "id": 1,
             "name": "Checker",
             "locked": false,
@@ -237,7 +237,7 @@
             "front_color": "#ffffff"
         },
         {
-            "className": "GridGenerator",
+            "className": "mapmap.shaders:grid.fs",
             "id": 2,
             "name": "Grid",
             "locked": false,

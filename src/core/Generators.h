@@ -25,42 +25,6 @@
 
 namespace mmp {
 
-/// A checkerboard of two colours; the square at the top left has the front colour.
-class CheckerGenerator : public ShaderGenerator
-{
-  Q_OBJECT
-
-public:
-  /// Default number of squares on each side.
-  static const int DEFAULT_COUNT = 4;
-
-  Q_INVOKABLE CheckerGenerator(int id = NULL_UID);
-
-  virtual QString generatorName() const { return tr("Checker"); }
-  virtual QIcon getIcon() const;
-
-protected:
-  virtual QString _fragmentShader() const;
-};
-
-/// Lines of a colour on a background, along the borders and between columns and rows.
-class GridGenerator : public ShaderGenerator
-{
-  Q_OBJECT
-
-public:
-  /// Default number of columns and of rows.
-  static const int DEFAULT_COUNT = 4;
-
-  Q_INVOKABLE GridGenerator(int id = NULL_UID);
-
-  virtual QString generatorName() const { return tr("Grid"); }
-  virtual QIcon getIcon() const;
-
-protected:
-  virtual QString _fragmentShader() const;
-};
-
 /**
  * Colour wheels, spirals, concentric rings and polar checkerboards, drawn by one shader
  * from one set of settings: there are no modes, each pattern is a configuration.
