@@ -222,6 +222,7 @@ MainWindow::MainWindow()
   // Listen to the MIDI devices.
   _midiInterface = new MidiInterface(this);
   _midiInterface->setIgnoredPorts(settings.value("midiIgnoredPorts").toStringList());
+  connect(_midiInterface, &MidiInterface::messageReceived, this, &MainWindow::handleMidiMessage);
 
 #ifdef HAVE_MCP
   // Start MCP server.
@@ -1090,50 +1091,93 @@ void MainWindow::about()
 void MainWindow::setKeyboardLearning(bool learning)
 {
   if (learning)
-    _learnMode->start();
-  else
+    _learnMode->start(LinkTrigger::Key);
+  else if (_learnMode->isLearning(LinkTrigger::Key))
+    _learnMode->stop();
+}
+
+void MainWindow::setMidiLearning(bool learning)
+{
+  if (learning)
+    _learnMode->start(LinkTrigger::Midi);
+  else if (_learnMode->isLearning(LinkTrigger::Midi))
     _learnMode->stop();
 }
 
 void MainWindow::showLearnMode()
 {
   const bool learning = _learnMode->isActive();
+  const bool midi = _learnMode->kind() == LinkTrigger::Midi;
   {
-    QSignalBlocker blocker(keyboardLearnAction);
-    keyboardLearnAction->setChecked(learning);
+    QSignalBlocker keyboardBlocker(keyboardLearnAction);
+    keyboardLearnAction->setChecked(learning && !midi);
+    QSignalBlocker midiBlocker(midiLearnAction);
+    midiLearnAction->setChecked(learning && midi);
   }
+  // While learning MIDI too, Escape stops learning and Delete removes.
   _keyLinkFilter->setLearning(learning);
   layerList->viewport()->update();
 
   learnBanner->setVisible(learning);
-  if (_learnMode->hasTarget())
-    learnBannerText->setText(tr("Learning keys: press a key for %1. Delete removes its key.")
-                             .arg(linkTargetLabel(_learnMode->target())));
+  const QString target = _learnMode->hasTarget() ? linkTargetLabel(_learnMode->target()) : QString();
+  if (midi && _learnMode->hasTarget())
+    learnBannerText->setText(tr("Learning MIDI: move a control or press a pad for %1. Delete removes its MIDI control.")
+                             .arg(target));
+  else if (midi)
+    learnBannerText->setText(tr("Learning MIDI: click a control outlined in blue, then move a control of the MIDI device. "
+                                "The MIDI controls already learned act."));
+  else if (_learnMode->hasTarget())
+    learnBannerText->setText(tr("Learning keys: press a key for %1. Delete removes its key.").arg(target));
   else
     learnBannerText->setText(tr("Learning keys: click a control outlined in blue, then press a key. "
                                 "Learned keys do not act until learning stops (Escape)."));
 
   if (!learning)
     statusBar()->clearMessage();
+  else if (midi && _learnMode->hasTarget())
+    statusBar()->showMessage(tr("Move a MIDI control for %1. Delete removes its MIDI control, Escape stops learning.")
+                             .arg(target));
+  else if (midi)
+    statusBar()->showMessage(tr("MIDI learn: click a control outlined in blue, then move a control of the MIDI device. "
+                                "Escape stops learning."));
   else if (_learnMode->hasTarget())
-    statusBar()->showMessage(tr("Press a key for %1. Delete removes its key, Escape stops learning.")
-                             .arg(linkTargetLabel(_learnMode->target())));
+    statusBar()->showMessage(tr("Press a key for %1. Delete removes its key, Escape stops learning.").arg(target));
   else
     statusBar()->showMessage(tr("Keyboard learn: click a control outlined in blue, then press a key. "
                                 "Escape stops learning."));
 }
 
-void MainWindow::learnKey(const QString& key)
+bool MainWindow::doLearnShortcut(const QString& key)
 {
-  // The shortcut of the command stops learning, as the command does.
+  // While learning, every key is taken: the shortcuts of the learning commands do what the
+  // commands do, from one kind of learning to the other, or to stop.
   const QKeySequence sequence = QKeySequence::fromString(key, QKeySequence::PortableText);
   if (keyboardLearnAction->shortcut().matches(sequence) == QKeySequence::ExactMatch)
   {
-    _learnMode->stop();
-    return;
+    setKeyboardLearning(!_learnMode->isLearning(LinkTrigger::Key));
+    return true;
   }
+  if (midiLearnAction->shortcut().matches(sequence) == QKeySequence::ExactMatch)
+  {
+    setMidiLearning(!_learnMode->isLearning(LinkTrigger::Midi));
+    return true;
+  }
+  return false;
+}
+
+void MainWindow::learnKey(const QString& key)
+{
+  if (doLearnShortcut(key))
+    return;
 
   const LinkTrigger trigger = LinkTrigger::forKey(key);
+  if (_learnMode->kind() == LinkTrigger::Midi)
+  {
+    // Learning MIDI: a key is not learned.
+    statusBar()->showMessage(tr("Learning MIDI: move a control of the MIDI device, not a key. "
+                                "Edit > Keyboard Learn learns keys."));
+    return;
+  }
   if (!_learnMode->hasTarget())
   {
     // While learning, a learned key does not act: say so, rather than seem broken.
@@ -1169,10 +1213,56 @@ void MainWindow::removeLearnedKey()
   if (!_learnMode->hasTarget())
     return;
   const LinkTarget target = _learnMode->target();
-  const bool removed = mappingManager->links().remove(target, LinkTrigger::Key);
+  const LinkTrigger::Kind kind = _learnMode->kind();
+  const bool removed = mappingManager->links().remove(target, kind);
   _learnMode->clearTarget();
   if (removed)
-    statusBar()->showMessage(tr("Key removed from %1").arg(linkTargetLabel(target)));
+    statusBar()->showMessage(kind == LinkTrigger::Midi ? tr("MIDI control removed from %1").arg(linkTargetLabel(target))
+                                                       : tr("Key removed from %1").arg(linkTargetLabel(target)));
+}
+
+void MainWindow::handleMidiMessage(const QString& port, const MidiMessage& message)
+{
+  Q_UNUSED(port);
+  // A control, or a note pressed: a released note learns nothing.
+  const bool offered = message.kind == MidiMessage::ControlChange || message.isNoteOn();
+  const LinkTrigger trigger = LinkTrigger::forMidiMessage(message);
+  LinkTable& links = mappingManager->links();
+
+  if (_learnMode->isLearning(LinkTrigger::Midi) && _learnMode->hasTarget())
+  {
+    if (!offered)
+      return;
+    Link link;
+    link.trigger = trigger;
+    link.target = _learnMode->target();
+    link.action = defaultLinkAction(trigger);
+    links.add(link);
+    const QString label = linkTargetLabel(link.target);
+    _learnMode->clearTarget();
+    statusBar()->showMessage(tr("%1 → %2").arg(trigger.text(), label));
+    // A control gives its position at once: the setting follows from the first message.
+    if (link.action == LinkAction::Follow)
+      applyMidiLink(mappingManager->linkTargetSetting(link.target), link.action, message);
+    return;
+  }
+
+  // While learning keys, nothing acts.
+  if (_learnMode->isLearning(LinkTrigger::Key))
+    return;
+
+  const int index = links.indexOf(trigger);
+  if (index < 0)
+  {
+    if (_learnMode->isActive() && offered)
+      statusBar()->showMessage(tr("Click a control outlined in blue first, then move %1.").arg(trigger.text()));
+    return;
+  }
+  // A link to a deleted element does nothing, until the deletion is undone.
+  const Link& link = links.links().at(index);
+  if (applyMidiLink(mappingManager->linkTargetSetting(link.target), link.action, message)
+      && _linksWindow->isVisible())
+    _linksWindow->flash(index);
 }
 
 void MainWindow::applyLink(int index)
@@ -2507,6 +2597,14 @@ void MainWindow::createActions()
   addAction(keyboardLearnAction);
   connect(keyboardLearnAction, &QAction::toggled, this, &MainWindow::setKeyboardLearning);
 
+  midiLearnAction = new QAction(tr("&MIDI Learn"), this);
+  midiLearnAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_M);
+  midiLearnAction->setToolTip(tr("Link controls and notes of a MIDI device to settings: click a control, then move a MIDI control"));
+  midiLearnAction->setCheckable(true);
+  midiLearnAction->setShortcutContext(Qt::ApplicationShortcut);
+  addAction(midiLearnAction);
+  connect(midiLearnAction, &QAction::toggled, this, &MainWindow::setMidiLearning);
+
   learnedKeysActiveAction = new QAction(tr("Learned K&eys Active"), this);
   learnedKeysActiveAction->setShortcut(Qt::CTRL | Qt::ALT | Qt::Key_K);
   learnedKeysActiveAction->setToolTip(tr("Turn the learned keys off while typing for something else, and on again"));
@@ -2784,6 +2882,7 @@ void MainWindow::createMenus()
   editMenu->addAction(stickyVerticesAction);
   editMenu->addSeparator();
   editMenu->addAction(keyboardLearnAction);
+  editMenu->addAction(midiLearnAction);
   editMenu->addAction(learnedKeysActiveAction);
   editMenu->addSeparator();
   // Preferences
@@ -3027,7 +3126,11 @@ void MainWindow::setLearnedKeysActive(bool active)
 void MainWindow::showLearnedKeysState()
 {
   const bool active = _keyLinkFilter->linksActive();
-  learnedKeysLabel->setVisible(!mappingManager->links().isEmpty());
+  // The MIDI controls always act: only the keys are turned off, for typing.
+  bool hasKeys = false;
+  for (const Link& link : mappingManager->links().links())
+    hasKeys = hasKeys || link.trigger.kind == LinkTrigger::Key;
+  learnedKeysLabel->setVisible(hasKeys);
   learnedKeysLabel->setText(active ? tr("Learned keys: on") : tr("Learned keys: off"));
   learnedKeysLabel->setToolTip(tr("Edit > Learned Keys Active (%1) turns them on and off.")
                                .arg(learnedKeysActiveAction->shortcut().toString(QKeySequence::NativeText)));

@@ -672,14 +672,31 @@ void TestInspector::rowShowsItsKey()
   QVERIFY(row->linkButton()->isVisibleTo(row));
   QCOMPARE(row->toolTip(), QString("How opaque.\nKeyboard: M"));
 
-  // The menu of the row learns and removes its key.
+  // A MIDI control is named too.
+  Link knob;
+  knob.trigger = LinkTrigger::forMidi(MidiMessage::ControlChange, 1, 21);
+  knob.target = link.target;
+  knob.action = LinkAction::Follow;
+  links.add(knob);
+  QCOMPARE(row->toolTip(), QString("How opaque.\nKeyboard: M\nMIDI: Control 21, channel 1"));
+
+  // The menu of the row learns and removes its key and its MIDI control: Learn a Key,
+  // Remove the Key, a separator, Learn a MIDI Control, Remove the MIDI Control.
   std::unique_ptr<QMenu> menu(row->createLinkMenu(nullptr));
   QVERIFY(menu);
-  QCOMPARE(menu->actions().size(), 2);
+  QCOMPARE(menu->actions().size(), 5);
   menu->actions().at(0)->trigger();
-  QVERIFY(learn.isActive());
+  QVERIFY(learn.isLearning(LinkTrigger::Key));
   QVERIFY(learn.isChosen(link.target));
+  QCOMPARE(learn.triggerText(link.target), QString("M"));
+  menu->actions().at(3)->trigger();
+  QVERIFY(learn.isLearning(LinkTrigger::Midi));
+  QVERIFY(learn.isChosen(link.target));
+  QCOMPARE(learn.triggerText(link.target), QString("CC 21"));
   menu->actions().at(1)->trigger();
+  QCOMPARE(links.count(), 1);
+  QVERIFY(row->linkButton()->isVisibleTo(row));
+  menu->actions().at(4)->trigger();
   QVERIFY(links.isEmpty());
   QVERIFY(!row->linkButton()->isVisibleTo(row));
 

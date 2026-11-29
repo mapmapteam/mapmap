@@ -30,7 +30,8 @@ LearnMode* currentLearnMode = nullptr;
 
 LearnMode::LearnMode(QObject* parent)
   : QObject(parent),
-    _active(false)
+    _active(false),
+    _kind(LinkTrigger::Key)
 {
 }
 
@@ -78,7 +79,7 @@ QString LearnMode::triggerText(const LinkTarget& target, LinkTrigger::Kind kind)
   QStringList texts;
   for (int index : _links->indexesOf(target)) {
     if (_links->links().at(index).trigger.kind == kind)
-      texts << _links->links().at(index).trigger.text();
+      texts << _links->links().at(index).trigger.shortText();
   }
   return texts.join(QStringLiteral(", "));
 }
@@ -95,18 +96,20 @@ QStringList LearnMode::triggerLines(const LinkTarget& target) const
   return lines;
 }
 
-void LearnMode::start()
+void LearnMode::start(LinkTrigger::Kind kind)
 {
-  if (_active && !hasTarget())
+  if (_active && _kind == kind && !hasTarget())
     return;
   _active = true;
+  _kind = kind;
   _target = LinkTarget();
   emit changed();
 }
 
-void LearnMode::startWith(const LinkTarget& target)
+void LearnMode::startWith(const LinkTarget& target, LinkTrigger::Kind kind)
 {
   _active = true;
+  _kind = kind;
   _target = target;
   emit changed();
 }
@@ -124,7 +127,7 @@ void LearnMode::choose(const LinkTarget& target)
 {
   if (_active && _target == target)
     return;
-  startWith(target);
+  startWith(target, _active ? _kind : LinkTrigger::Key);
 }
 
 void LearnMode::clearTarget()

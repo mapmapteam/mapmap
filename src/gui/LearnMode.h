@@ -33,7 +33,8 @@ class SettingGroup;
 
 /**
  * The state of learning, shared by the widgets that show the controls one can link: whether
- * MapMap is learning, and which setting was chosen to receive the next trigger.
+ * MapMap is learning, the kind of trigger learned (keys of the keyboard, or MIDI), and which
+ * setting was chosen to receive the next trigger.
  *
  * The main window creates one and makes it current; the rows of the inspector and the list of
  * layers ask the current one, if any, what to show. It also tells them the links of the
@@ -75,6 +76,12 @@ public:
   /// Returns true while learning.
   bool isActive() const { return _active; }
 
+  /// Returns the kind of trigger learned: keys, or MIDI controls and notes.
+  LinkTrigger::Kind kind() const { return _kind; }
+
+  /// Returns true while learning triggers of a kind.
+  bool isLearning(LinkTrigger::Kind kind) const { return _active && _kind == kind; }
+
   /// Returns true when a setting was chosen to receive the next trigger.
   bool hasTarget() const { return _target.isValid(); }
 
@@ -84,25 +91,28 @@ public:
   /// Returns true when target is the setting chosen.
   bool isChosen(const LinkTarget& target) const { return hasTarget() && _target == target; }
 
-  /// Returns the triggers of a kind linked to a target, as shown to the user and joined by
-  /// commas, or an empty text.
-  QString triggerText(const LinkTarget& target, LinkTrigger::Kind kind = LinkTrigger::Key) const;
+  /// Returns the triggers of a kind linked to a target, in a few letters (see
+  /// LinkTrigger::shortText()) and joined by commas, or an empty text.
+  QString triggerText(const LinkTarget& target, LinkTrigger::Kind kind) const;
+
+  /// Returns the triggers of the kind learned linked to a target, as triggerText() does.
+  QString triggerText(const LinkTarget& target) const { return triggerText(target, _kind); }
 
   /// Returns the lines naming the triggers linked to a target, such as "Keyboard: M", for
   /// tooltips; an empty list when there is none.
   QStringList triggerLines(const LinkTarget& target) const;
 
 public slots:
-  /// Starts learning, with no setting chosen.
-  void start();
+  /// Starts learning triggers of a kind, with no setting chosen.
+  void start(LinkTrigger::Kind kind = LinkTrigger::Key);
 
-  /// Starts learning, with a setting already chosen.
-  void startWith(const LinkTarget& target);
+  /// Starts learning triggers of a kind, with a setting already chosen.
+  void startWith(const LinkTarget& target, LinkTrigger::Kind kind = LinkTrigger::Key);
 
   /// Stops learning.
   void stop();
 
-  /// Chooses the setting that receives the next trigger; starts learning when needed.
+  /// Chooses the setting that receives the next trigger; starts learning keys when needed.
   void choose(const LinkTarget& target);
 
   /// Forgets the setting chosen, and keeps learning.
@@ -117,6 +127,7 @@ signals:
 
 private:
   bool _active;
+  LinkTrigger::Kind _kind;
   LinkTarget _target;
   QPointer<LinkTable> _links;
   QMetaObject::Connection _linksConnection;
