@@ -8,6 +8,8 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/FrameStats.h \
     $$PWD/Generator.h \
     $$PWD/IsfShader.h \
+    $$PWD/ShaderLibrary.h \
+    $$PWD/IsfGenerator.h \
     $$PWD/Generators.h \
     $$PWD/IntermediateImage.h \
     $$PWD/Layer.h \
@@ -42,6 +44,8 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/FrameStats.cpp \
     $$PWD/Generator.cpp \
     $$PWD/IsfShader.cpp \
+    $$PWD/ShaderLibrary.cpp \
+    $$PWD/IsfGenerator.cpp \
     $$PWD/Generators.cpp \
     $$PWD/IntermediateImage.cpp \
     $$PWD/Layer.cpp \

@@ -37,6 +37,8 @@ HEADERS += \
     $$CORE/IntermediateImage.h \
     $$CORE/Generator.h \
     $$CORE/IsfShader.h \
+    $$CORE/ShaderLibrary.h \
+    $$CORE/IsfGenerator.h \
     $$CORE/Generators.h \
     $$CORE/Palette.h \
     $$CORE/PendingSource.h \
@@ -111,6 +113,8 @@ SOURCES += \
     $$CORE/IntermediateImage.cpp \
     $$CORE/Generator.cpp \
     $$CORE/IsfShader.cpp \
+    $$CORE/ShaderLibrary.cpp \
+    $$CORE/IsfGenerator.cpp \
     $$CORE/Generators.cpp \
     $$CORE/Palette.cpp \
     $$CORE/PendingSource.cpp \
@@ -181,6 +185,8 @@ SOURCES += $$GUI/inspector/SettingFormat.cpp $$GUI/inspector/SettingControl.cpp 
 
 # Projects read by TestProjectRoundTrip.
 DEFINES += MAPMAP_TEST_FIXTURES_DIR=\\\"$$PWD/fixtures\\\"
+# The shipped shaders, read from the sources.
+DEFINES += MAPMAP_SHADERS_SOURCE_DIR=\\\"$$PWD/../resources/shaders\\\"
 
 # The reception of MIDI, with RtMidi (see src/control/control.pri).
 RTMIDI_DIR = $$PWD/../third_party/rtmidi
