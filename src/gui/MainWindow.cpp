@@ -1973,12 +1973,12 @@ void MainWindow::createLayout()
   mainSplitter->addWidget(canvasSplitter);
   mainSplitter->addWidget(contentTab);
 
-  // Initialize size to 9:1 proportions.
-  QSize sz = mainSplitter->size();
-  QList<int> sizes;
-  sizes.append(sz.width() * 0.9);
-  sizes.append(sz.width() - sizes.at(0));
-  mainSplitter->setSizes(sizes);
+  // The side panel starts at its default width and the canvases take the rest. The splitter
+  // has no size yet: it is given the default size of the window, so that the widths below
+  // are kept as they are. A width the user chose is restored later, by readSettings().
+  contentTab->setMinimumWidth(SIDE_PANEL_MINIMUM_WIDTH);
+  mainSplitter->resize(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+  mainSplitter->setSizes({ DEFAULT_WIDTH - SIDE_PANEL_DEFAULT_WIDTH, SIDE_PANEL_DEFAULT_WIDTH });
 
   // Upon resizing window, give some extra stretch expansion to canvasSplitter.
   mainSplitter->setStretchFactor(0, 1);
