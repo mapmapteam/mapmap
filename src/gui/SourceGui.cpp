@@ -101,7 +101,10 @@ void SourceGui::registerEditor(const QString& typeId, std::function<SourceGui*(S
 QString SourceGui::kindOf(const Source::ptr& source)
 {
   // The name of its kind in the registry: "Video", "Camera", "Checker"…
-  return SourceTypeRegistry::instance().nameOf(source.data());
+  if (!source)
+    return QString();
+  const QString name = SourceTypeRegistry::instance().nameOf(source.data());
+  return name.isEmpty() ? tr("Missing (%1)").arg(source->typeName()) : name;
 }
 
 #ifdef HAVE_SYPHON

@@ -19,6 +19,7 @@
  */
 #include "ProjectReader.h"
 #include "Generators.h"
+#include "PendingSource.h"
 #include "SourceTypes.h"
 #include "Shapes.h"
 #include "Util.h"
@@ -60,6 +61,7 @@ bool ProjectReader::readFile(QIODevice* device, std::function<void()> beforeRepl
 {
   _errorString.clear();
   _skippedEntries.clear();
+  _pendingTypes.clear();
   QByteArray data = device->readAll();
   QJsonParseError parseError;
   QJsonDocument doc = QJsonDocument::fromJson(data, &parseError);
@@ -151,6 +153,10 @@ void ProjectReader::parseProject(const QJsonObject& project)
       manager.addSource(source);
     }
   }
+
+  if (!_pendingTypes.isEmpty())
+    qWarning().noquote() << "Keeping the sources of types this version cannot open, with their layers:"
+                         << _pendingTypes.join(", ");
 
   // Parse layers (formerly mappings).
   QVector<Layer::ptr> allLayers;
@@ -293,11 +299,19 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
     source->read(obj);
     return source;
   }
+  else if (!typeName.isEmpty())
+  {
+    // A type this version cannot open, as a Syphon source on another platform or a shader
+    // that is not installed: kept as it was read, with its layers, to be written back.
+    if (!_pendingTypes.contains(typeName))
+      _pendingTypes << typeName;
+    Source::ptr source(new PendingSource(obj, id));
+    source->read(obj);
+    return source;
+  }
   else
   {
-    // Unknown source type (e.g. a macOS-only Syphon source opened on another
-    // platform). Skip it with a warning rather than failing the whole load.
-    qWarning() << "Skipping unsupported source of type" << typeName;
+    qWarning() << "Skipping a source without a type";
     return Source::ptr();
   }
 }

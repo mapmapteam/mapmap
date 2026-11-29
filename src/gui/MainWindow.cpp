@@ -3332,6 +3332,13 @@ bool MainWindow::loadFile(const QString &fileName)
     QMessageBox::warning(this, tr("Project opened with missing entries"),
                          tr("MapMap skipped these project entries:\n%1")
                          .arg(reader.skippedEntries().join(", ")));
+  // Not an error of the file: those sources come back where their type is known.
+  if (!reader.pendingTypes().isEmpty())
+    QMessageBox::information(this, tr("Sources this version cannot open"),
+                             tr("This project has sources of types this version of MapMap cannot open: %1.\n"
+                                "They are kept with their layers, which show a \"missing\" image, "
+                                "and saved as they are.")
+                             .arg(reader.pendingTypes().join(", ")));
   settings.setValue("defaultProjectDir", currentDir.absoluteFilePath(fileName));
 
   // Before the show, say how many links act and how many this version cannot use (their
