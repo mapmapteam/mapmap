@@ -2365,6 +2365,71 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
         <source>Flip Vertically</source>
         <translation>Retourner verticalement</translation>
     </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="4080"/>
+        <source>The output screen %1 is disconnected: the output is hidden until it comes back.</source>
+        <translation>L&apos;écran de sortie %1 est débranché : la sortie est cachée jusqu&apos;à son retour.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="4083"/>
+        <source>The output screen %1 is back.</source>
+        <translation>L&apos;écran de sortie %1 est revenu.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="2565"/>
+        <source>&amp;Hide Output</source>
+        <translation>&amp;Cacher la sortie</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="2569"/>
+        <source>Output in a &amp;Window</source>
+        <translation>Sortie dans une &amp;fenêtre</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="2576"/>
+        <source>Output &amp;Fills a Screen</source>
+        <translation>La sortie &amp;couvre un écran</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="2590"/>
+        <source>Output</source>
+        <translation>Sortie</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="2592"/>
+        <source>Output Fills a Screen (%1). The arrow chooses how and where the output is shown.</source>
+        <translation>La sortie couvre un écran (%1). La flèche choisit comment et où montrer la sortie.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="4146"/>
+        <source>%1 - disconnected</source>
+        <translation>%1 - débranché</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="4215"/>
+        <source>Output Fills a Screen</source>
+        <translation>La sortie couvre un écran</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="4216"/>
+        <source>The output will cover this screen. Press Esc to bring MapMap back.</source>
+        <translation>La sortie va couvrir cet écran. Appuyez sur Échap pour faire revenir MapMap.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="4218"/>
+        <source>Cover the Screen</source>
+        <translation>Couvrir l&apos;écran</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="4220"/>
+        <source>Don&apos;t ask again</source>
+        <translation>Ne plus demander</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="2963"/>
+        <source>&amp;Output</source>
+        <translation>&amp;Sortie</translation>
+    </message>
 </context>
 <context>
     <name>mmp::MapperGLCanvasToolbar</name>
@@ -2430,6 +2495,14 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
     <message>
         <source>Vertical</source>
         <translation type="vanished">Vertical</translation>
+    </message>
+</context>
+<context>
+    <name>mmp::OutputGLWindow</name>
+    <message>
+        <location filename="../src/gui/OutputGLWindow.cpp" line="39"/>
+        <source>MapMap - Output</source>
+        <translation>MapMap - Sortie</translation>
     </message>
 </context>
 <context>
