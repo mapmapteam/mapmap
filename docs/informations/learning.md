@@ -43,3 +43,33 @@ To type for something else during a show without changing it, choose Edit > Lear
 When a project opens, the status bar says how many links act, and how many this version cannot use, because their layer, source or setting is missing or because they come from a later version of MapMap: "File loaded: 6 links active, 1 kept but not usable here". Those links do nothing, but they stay in the project file; Window > Links counts them.
 
 Deleting a layer makes its keys do nothing; undoing the deletion brings them back. Duplicating a layer does not copy its keys.
+
+## MIDI: drive a setting with a knob, a fader or a pad
+
+A MIDI device (a control surface with knobs and faders, pads, a DJ controller, a piano keyboard) drives settings the same way. MapMap listens to every MIDI device connected: plug it in, by cable, and it works. The MIDI tab of Preferences > Controls lists the devices, with a box to ignore each, and shows the last message received ("Control 21, channel 1, value 64"): turn a knob to see its number.
+
+### Learn a MIDI control
+
+1. Choose Edit > MIDI Learn (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd>). The blue banner says that MIDI is being learned, and the controls one can link are outlined, as for keys.
+2. Click a control in MapMap.
+3. Move a knob or a fader, or press a pad or a key of the device. The status bar confirms: "Control 21, channel 1 → Facade: Opacity". A knob takes the setting to its position at once.
+4. Click another control to link another one, or press <kbd>Escape</kbd> to stop learning. While learning MIDI, the MIDI controls already learned act: turn the knob to try it.
+
+A right-click on a row of the inspector, then "Learn a MIDI Control", starts learning MIDI with that row already chosen; "Remove the MIDI Control" removes it.
+
+A MIDI control drives one setting: learning it for another setting moves it there. A setting may have both a key and a MIDI control. A MIDI control is known by its channel and its number, not by its device: the same device plugged into another port keeps its links.
+
+### What a MIDI control does
+
+| MIDI control | Setting | It |
+| --- | --- | --- |
+| A knob or a fader (a control change) | A slider | Follows it: the setting goes to the position of the knob, from its minimum to its maximum |
+| A knob or a fader | A switch | Turns it on from the middle of its travel (64 of 127) |
+| A knob or a fader | A menu | Chooses an option along its travel, in order |
+| A pad or a key (a note) | Any | Acts when pressed, like a key of the keyboard: turns a switch on or off, chooses the next option, sends a slider to the other end. Releasing it does nothing |
+
+A knob follows: in Window > Links, its Action menu says "Follow the control". Some buttons of control surfaces send a control change, 127 when pressed and 0 when released: linked as they are, they show a layer only while held. Change their action to "Toggle" in Window > Links: they then act once on each press, like a pad. The actions "Turn on" and "Turn off" are offered for MIDI controls as for keys.
+
+When a knob is turned, the setting jumps to its position, even if it was elsewhere.
+
+The MIDI controls keep acting when Edit > Learned Keys Active is off: only the keys are turned off, for typing. Window > Links lights the row of a MIDI control when it acts. The tooltips name it: "MIDI: Control 21, channel 1".

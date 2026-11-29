@@ -455,6 +455,9 @@ private:
   // Starts and stops learning keys.
   QAction* keyboardLearnAction = nullptr;
 
+  // Starts and stops learning MIDI controls and notes.
+  QAction* midiLearnAction = nullptr;
+
   // The banner across the top of the window while learning, so that one sees that keys are
   // being learned rather than acting.
   QWidget* learnBanner = nullptr;
@@ -486,6 +489,17 @@ private:
 
   /// Starts or stops learning keys, from the command of the menu.
   void setKeyboardLearning(bool learning);
+
+  /// Starts or stops learning MIDI controls and notes, from the command of the menu.
+  void setMidiLearning(bool learning);
+
+  /// Learns a MIDI message for the setting chosen while learning MIDI, or applies it to the
+  /// setting of its link.
+  void handleMidiMessage(const QString& port, const mmp::MidiMessage& message);
+
+  /// Returns true when a key is the shortcut of a command that starts or stops learning, and
+  /// does what the command does.
+  bool doLearnShortcut(const QString& key);
 
   /// Shows the state of learning: the command, the outlines and the status bar.
   void showLearnMode();

@@ -404,12 +404,19 @@ QMenu* InspectorRow::createLinkMenu(QWidget* parent)
     QMenu* part = menu;
     if (_controls.size() > 1)
       part = menu->addMenu(control->setting()->info().label());
-    part->addAction(tr("Learn a Key"), learn, [learn, target]() { learn->startWith(target); });
+    part->addAction(tr("Learn a Key"), learn, [learn, target]() { learn->startWith(target, LinkTrigger::Key); });
     QAction* remove = part->addAction(tr("Remove the Key"), learn, [learn, target]() {
       if (learn->links())
         learn->links()->remove(target, LinkTrigger::Key);
     });
-    remove->setEnabled(!learn->triggerText(target).isEmpty());
+    remove->setEnabled(!learn->triggerText(target, LinkTrigger::Key).isEmpty());
+    part->addSeparator();
+    part->addAction(tr("Learn a MIDI Control"), learn, [learn, target]() { learn->startWith(target, LinkTrigger::Midi); });
+    QAction* removeMidi = part->addAction(tr("Remove the MIDI Control"), learn, [learn, target]() {
+      if (learn->links())
+        learn->links()->remove(target, LinkTrigger::Midi);
+    });
+    removeMidi->setEnabled(!learn->triggerText(target, LinkTrigger::Midi).isEmpty());
   }
   if (menu->isEmpty()) {
     delete menu;
