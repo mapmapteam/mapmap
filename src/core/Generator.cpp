@@ -326,6 +326,11 @@ ShaderGenerator::ShaderGenerator(uid id, int defaultSize)
 {
 }
 
+QString ShaderGenerator::_programKey() const
+{
+  return QString::fromLatin1(metaObject()->className());
+}
+
 void ShaderGenerator::_addShaderInput(const QString& id)
 {
   Setting* setting = settings()->find(id);
@@ -344,7 +349,7 @@ QOpenGLShaderProgram* ShaderGenerator::_program()
     return nullptr;
 
   // One program per kind of generator.
-  const QString kind = QString::fromLatin1(metaObject()->className());
+  const QString kind = _programKey();
   auto found = resources->programs.constFind(kind);
   if (found != resources->programs.constEnd())
     return found.value();

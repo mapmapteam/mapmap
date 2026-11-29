@@ -15,9 +15,14 @@
 #include "FrameCounter.h"
 #include "Generators.h"
 #include "IntermediateImage.h"
+#include "IsfGenerator.h"
+#include "ShaderLibrary.h"
+#include "SourceTypes.h"
 #include "Palette.h"
 
+#include <QJsonArray>
 #include <QJsonObject>
+#include <QTemporaryDir>
 
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
@@ -801,4 +806,216 @@ void TestGenerators::drawingIsTimedWhenEnabled()
   QCOMPARE(summary.name, QString("timed checker"));
   QVERIFY(summary.path.contains("Checker"));
   QVERIFY(FrameStats::summaryLine(summary).contains("render"));
+}
+
+namespace {
+
+/// A shader of every kind of input: the colour of each pixel says their values.
+const char* const ALL_INPUTS_SHADER = R"(/*{
+  "INPUTS": [
+    { "NAME": "tint", "TYPE": "color", "LABEL": "Look/Tint", "DEFAULT": [1.0, 0.0, 0.0, 1.0] },
+    { "NAME": "level", "TYPE": "float", "MIN": 0, "MAX": 1, "DEFAULT": 0.5 },
+    { "NAME": "mode", "TYPE": "long", "VALUES": [0, 2, 4], "LABELS": ["None", "Some", "Most"], "DEFAULT": 2 },
+    { "NAME": "show", "TYPE": "bool", "DEFAULT": true },
+    { "NAME": "spot", "TYPE": "point2D", "DEFAULT": [0.25, 0.5] },
+    { "NAME": "flash", "TYPE": "event" }
+  ]
+}*/
+void main() {
+  if (flash)
+    gl_FragColor = vec4(1.0);
+  else if (!show)
+    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+  else
+    gl_FragColor = vec4(tint.r, level, float(mode) / 4.0, spot.x);
+}
+)";
+
+/// A shader whose blue is the fraction of a time base, advanced by the input speed.
+const char* const TIME_BASE_SHADER = R"(/*{
+  "INPUTS": [
+    { "NAME": "speed", "TYPE": "float", "MIN": 0, "DEFAULT": 0 },
+    { "NAME": "backwards", "TYPE": "bool", "DEFAULT": false }
+  ],
+  "GENERATORS": [
+    { "NAME": "position", "TYPE": "time_base", "PARAMS": { "speed": "speed", "reverse": "backwards" } }
+  ]
+}*/
+void main() {
+  gl_FragColor = vec4(0.0, 0.0, fract(position), 1.0);
+}
+)";
+
+/// Speed of the time base in the tests, and the faster speed it changes to.
+const double SLOW_SPEED = 1.0;
+const double FAST_SPEED = 10.0;
+
+/// Largest difference allowed on a time base, for the timers of the tests.
+const double TIME_BASE_TOLERANCE = 0.08;
+
+/// Returns a shader read from a text, as shared by the generators of a kind.
+IsfGenerator::ShaderPtr shaderOf(const char* text, const QString& fileName = QStringLiteral("test.fs"))
+{
+  return IsfGenerator::ShaderPtr(new IsfShader(IsfShader::fromText(text, "test.shaders:" + fileName, fileName)));
+}
+
+/// Writes a file in a folder.
+void writeFile(const QString& path, const QByteArray& text)
+{
+  QFile file(path);
+  QVERIFY(file.open(QIODevice::WriteOnly));
+  file.write(text);
+}
+
+} // namespace
+
+void TestGenerators::isfGeneratorDeclaresItsInputs()
+{
+  const IsfGenerator::ShaderPtr shader = shaderOf(ALL_INPUTS_SHADER, "all-inputs.fs");
+  QVERIFY2(shader->isValid(), qPrintable(shader->error()));
+  IsfGenerator generator(shader);
+  QCOMPARE(generator.typeName(), QString("test.shaders:all-inputs.fs"));
+  QCOMPARE(generator.generatorName(), QString("All Inputs"));
+
+  const QStringList common = { "id", "name", "locked", "opacity", "x", "y", "resolution_preset", "resolution" };
+  QCOMPARE(leafPaths(generator), common + QStringList({ "tint", "level", "mode", "show", "spot", "flash" }));
+  QCOMPARE(generator.settings()->find("tint")->info().displayGroup(), QString("look"));
+  QCOMPARE(generator.settings()->displayGroups().size(), 1);
+  QCOMPARE(generator.settings()->find("mode")->value().toString(), QString("some"));
+
+  // Without TIME nor a time base, the image changes only with its settings.
+  QVERIFY(!generator.isAnimated());
+}
+
+void TestGenerators::isfGeneratorDrawsItsInputs()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  IsfGenerator generator(shaderOf(ALL_INPUTS_SHADER));
+  generator.setResolution(SIZE);
+  CHECK_PIXEL(drawnImage(generator), 0, 0, QColor(255, 128, 128, 64));
+
+  set(generator, "tint", QColor(0, 0, 0));
+  set(generator, "level", 1.0);
+  set(generator, "mode", "most");
+  set(generator, "spot", QPointF(1.0, 0.0));
+  CHECK_PIXEL(drawnImage(generator), 0, 0, QColor(0, 255, 255, 255));
+
+  set(generator, "show", false);
+  CHECK_PIXEL(drawnImage(generator), SIZE - 1, SIZE - 1, QColor(0, 0, 0, 255));
+
+  // An event is true for one frame, then false again.
+  set(generator, "show", true);
+  set(generator, "flash", true);
+  CHECK_PIXEL(drawnImage(generator), 0, 0, QColor(255, 255, 255, 255));
+  QCOMPARE(generator.settings()->find("flash")->value().toBool(), false);
+  CHECK_PIXEL(drawnImage(generator), 0, 0, QColor(0, 255, 255, 255));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::isfGeneratorMakesItsIcon()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  IsfGenerator generator(shaderOf(ALL_INPUTS_SHADER));
+  QSignalSpy iconChanged(&generator, &Source::iconChanged);
+  QVERIFY(generator.needsRedraw());
+  drawnImage(generator);
+  QCOMPARE(iconChanged.count(), 1);
+  QVERIFY(!generator.needsRedraw());
+  const QImage icon = generator.getIcon().pixmap(MM::MAPPING_LIST_ICON_SIZE).toImage();
+  QVERIFY(!icon.isNull());
+  QVERIFY(closeColors(icon.pixelColor(0, 0), QColor(255, 128, 128, 64)));
+}
+
+void TestGenerators::isfGeneratorSavesItsSettings()
+{
+  const IsfGenerator::ShaderPtr shader = shaderOf(ALL_INPUTS_SHADER);
+  IsfGenerator generator(shader);
+  set(generator, "spot", QPointF(0.75, 0.125));
+  set(generator, "mode", "most");
+  QJsonObject saved;
+  generator.write(saved);
+  QCOMPARE(saved.value(ProjectLabels::CLASS_NAME).toString(), QString("test.shaders:test.fs"));
+  QCOMPARE(saved.value("shader_hash").toString(), shader->hash());
+  QCOMPARE(saved.value("spot").toArray(), QJsonArray({ 0.75, 0.125 }));
+  QCOMPARE(saved.value("mode").toString(), QString("most"));
+  QVERIFY(!saved.contains("flash"));
+
+  IsfGenerator read(shader);
+  read.read(saved);
+  QCOMPARE(read.settings()->find("spot")->value().toPointF(), QPointF(0.75, 0.125));
+  QCOMPARE(read.settings()->find("mode")->value().toString(), QString("most"));
+  QJsonObject again;
+  read.write(again);
+  again.remove(ProjectLabels::ID);
+  saved.remove(ProjectLabels::ID);
+  QCOMPARE(again, saved);
+
+  // A project saved with another version of the file says so.
+  saved.insert("shader_hash", "0000");
+  IsfGenerator changed(shader);
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("changed since the project was saved"));
+  changed.read(saved);
+}
+
+void TestGenerators::isfTimeBaseDoesNotJumpWhenSpeedChanges()
+{
+  IsfGenerator generator(shaderOf(TIME_BASE_SHADER));
+  QVERIFY(!generator.isAnimated());
+  set(generator, "speed", SLOW_SPEED);
+  QVERIFY(generator.isAnimated());
+
+  generator.play();
+  QTest::qWait(PLAY_MS);
+  const double slowTime = generator.time();
+
+  // Ten times faster: the value reached so far is kept, it does not become ten times larger.
+  set(generator, "speed", FAST_SPEED);
+  QVERIFY(qAbs(generator.timeBaseValue("position") - slowTime * SLOW_SPEED) < TIME_BASE_TOLERANCE);
+
+  QTest::qWait(PLAY_MS);
+  const double fastTime = generator.time();
+  set(generator, "backwards", true);
+  const double expected = slowTime * SLOW_SPEED + (fastTime - slowTime) * FAST_SPEED;
+  QVERIFY2(qAbs(generator.timeBaseValue("position") - expected) < FAST_SPEED * TIME_BASE_TOLERANCE,
+           qPrintable(QString("%1, expected %2").arg(generator.timeBaseValue("position")).arg(expected)));
+
+  // Backwards, it goes down; rewound, it starts again from 0.
+  QTest::qWait(PLAY_MS);
+  set(generator, "speed", 0.0);
+  QVERIFY(generator.timeBaseValue("position") < expected);
+  generator.rewind();
+  QCOMPARE(generator.timeBaseValue("position"), 0.0);
+}
+
+void TestGenerators::shaderLibraryRefusesOnlyTheBadFiles()
+{
+  // The identifiers of the shipped shaders, whatever the order the constants are made in.
+  QCOMPARE(ShaderLibrary::SHIPPED_ID_PREFIX, QString("mapmap.shaders:"));
+  QVERIFY(ShaderLibrary::SHIPPED_ID_PREFIX.startsWith(IsfShader::SHIPPED_PREFIX));
+
+  QTemporaryDir folder;
+  QVERIFY(folder.isValid());
+  writeFile(folder.filePath("good.fs"), ALL_INPUTS_SHADER);
+  writeFile(folder.filePath("two-passes.fs"), R"(/*{ "PASSES": [ { "TARGET": "a" }, {} ] }*/ void main() {})");
+  writeFile(folder.filePath("no-header.fs"), "void main() { gl_FragColor = vec4(1.0); }");
+  writeFile(folder.filePath("ignored.txt"), ALL_INPUTS_SHADER);
+
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: two-passes.fs has 2 passes"));
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: no-header.fs"));
+  QCOMPARE(ShaderLibrary::loadFolder(folder.path(), "test.library:"), 1);
+
+  SourceTypeRegistry& registry = SourceTypeRegistry::instance();
+  QVERIFY(registry.find("test.library:good.fs"));
+  QVERIFY(!registry.find("test.library:two-passes.fs"));
+  QVERIFY(!registry.find("test.library:no-header.fs"));
+  QScopedPointer<Source> source(registry.create("test.library:good.fs", NULL_UID));
+  QVERIFY(qobject_cast<IsfGenerator*>(source.data()));
+  QCOMPARE(registry.nameOf(source.data()), QString("Good"));
+  registry.remove("test.library:good.fs");
 }

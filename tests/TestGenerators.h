@@ -42,6 +42,12 @@ private slots:
   void intermediateImageGivesBackTheFramebuffer();
   void intermediateImagesTakeTurns();
   void drawingIsTimedWhenEnabled();
+  void isfGeneratorDeclaresItsInputs();
+  void isfGeneratorDrawsItsInputs();
+  void isfGeneratorMakesItsIcon();
+  void isfGeneratorSavesItsSettings();
+  void isfTimeBaseDoesNotJumpWhenSpeedChanges();
+  void shaderLibraryRefusesOnlyTheBadFiles();
 };
 
 #endif /* TEST_GENERATORS_H_ */

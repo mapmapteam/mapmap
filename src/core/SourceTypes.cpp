@@ -22,6 +22,8 @@
 #include "Generators.h"
 #include "Source.h"
 
+#include <algorithm>
+
 namespace mmp {
 
 SourceTypeRegistry& SourceTypeRegistry::instance()
@@ -49,18 +51,21 @@ void SourceTypeRegistry::_addBuiltinTypes()
       QStringLiteral("CheckerGenerator"), SourceTypeInfo::Generator, []() { return CheckerGenerator::tr("Checker"); });
   checker.menuText = []() { return CheckerGenerator::tr("&Checker"); };
   checker.toolTip = []() { return CheckerGenerator::tr("Add a checkerboard generator"); };
+  checker.menuOrder = CHECKER_MENU_ORDER;
   add(checker);
 
   SourceTypeInfo grid = SourceTypeInfo::ofClass<GridGenerator>(
       QStringLiteral("GridGenerator"), SourceTypeInfo::Generator, []() { return GridGenerator::tr("Grid"); });
   grid.menuText = []() { return GridGenerator::tr("&Grid"); };
   grid.toolTip = []() { return GridGenerator::tr("Add a grid generator"); };
+  grid.menuOrder = GRID_MENU_ORDER;
   add(grid);
 
   SourceTypeInfo wheel = SourceTypeInfo::ofClass<ColorWheelGenerator>(
       QStringLiteral("ColorWheelGenerator"), SourceTypeInfo::Generator, []() { return ColorWheelGenerator::tr("Color Wheel"); });
   wheel.menuText = []() { return ColorWheelGenerator::tr("Color &Wheel"); };
   wheel.toolTip = []() { return ColorWheelGenerator::tr("Add a generator of colour wheels, spirals, rings and polar checkerboards"); };
+  wheel.menuOrder = COLOR_WHEEL_MENU_ORDER;
   add(wheel);
 
   SourceTypeInfo color = SourceTypeInfo::ofClass<ColorGenerator>(
@@ -68,6 +73,7 @@ void SourceTypeRegistry::_addBuiltinTypes()
   color.menuText = []() { return ColorGenerator::tr("C&olor"); };
   color.toolTip = []() { return ColorGenerator::tr("Add a plain color generator"); };
   color.shortcut = QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A);
+  color.menuOrder = COLOR_MENU_ORDER;
   add(color);
 }
 
@@ -123,6 +129,9 @@ QList<const SourceTypeInfo*> SourceTypeRegistry::types(SourceTypeInfo::Kind kind
   for (const SourceTypeInfo& type : _types)
     if (type.kind == kind)
       found.append(&type);
+  std::stable_sort(found.begin(), found.end(), [](const SourceTypeInfo* a, const SourceTypeInfo* b) {
+    return a->menuOrder < b->menuOrder;
+  });
   return found;
 }
 

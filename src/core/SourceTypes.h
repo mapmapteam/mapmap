@@ -34,6 +34,13 @@ namespace mmp {
 
 class Source;
 
+/// Ranks of the shipped generators in the Add Generator menu; the others come after them.
+const int CHECKER_MENU_ORDER = 10;
+const int GRID_MENU_ORDER = 20;
+const int COLOR_WHEEL_MENU_ORDER = 30;
+const int COLOR_MENU_ORDER = 40;
+const int OTHER_GENERATORS_MENU_ORDER = 100;
+
 /**
  * Describes a kind of source once: how it is named, where it is offered, and how it is
  * made. Reading a project, adding a source from a menu and naming a source in the
@@ -71,6 +78,10 @@ struct SourceTypeInfo
 
   /// The shortcut of its menu item; none when empty.
   QKeySequence shortcut;
+
+  /// Rank of its menu item among the kinds of its kind: lower first; equal ranks keep the
+  /// order of registration.
+  int menuOrder = 0;
 
   /// Makes a source of this kind with the given id, or returns nullptr when it cannot.
   std::function<Source*(uid)> create;
@@ -115,7 +126,8 @@ public:
   /// Returns the kind of a source, or nullptr when it is not registered.
   const SourceTypeInfo* typeOf(const Source* source) const;
 
-  /// Returns the kinds of sources of a kind, in the order they were registered.
+  /// Returns the kinds of sources of a kind, by menuOrder, then in the order they were
+  /// registered.
   QList<const SourceTypeInfo*> types(SourceTypeInfo::Kind kind) const;
 
   /// Returns the translated name of the kind of a source, or an empty text when unknown.

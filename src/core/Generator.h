@@ -183,6 +183,11 @@ protected:
   /// Returns the declarations of uniforms other than its inputs, added to the shader.
   virtual QString _extraUniforms() const { return QString(); }
 
+  /// Returns what identifies the program of this kind of generator among the programs
+  /// built: the class name, by default. Generators of one class that draw different
+  /// shaders return different keys.
+  virtual QString _programKey() const;
+
   virtual void _render();
 
 private:
