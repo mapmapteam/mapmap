@@ -475,7 +475,8 @@ void TestProjectRoundTrip::opensBeta2GeneratorsAsShaders()
 
   const QJsonArray originalSources = parse(original).value("sources").toArray();
   const QJsonArray writtenSources = parse(writeProject(manager)).value("sources").toArray();
-  const QStringList expectedTypes = { "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs" };
+  const QStringList expectedTypes = { "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs",
+                                      "mapmap.shaders:color-wheel.fs" };
   for (int i = 0; i < expectedTypes.size(); i++)
   {
     QCOMPARE(manager.getSource(i)->typeName(), expectedTypes.at(i));

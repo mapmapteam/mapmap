@@ -37,10 +37,10 @@ HEADERS += \
     $$CORE/IntermediateImage.h \
     $$CORE/Generator.h \
     $$CORE/IsfShader.h \
+    $$CORE/Phase.h \
     $$CORE/ShaderLibrary.h \
     $$CORE/IsfGenerator.h \
     $$CORE/Generators.h \
-    $$CORE/Palette.h \
     $$CORE/PendingSource.h \
     $$CORE/Serializable.h \
     $$CORE/Setting.h \
@@ -113,10 +113,10 @@ SOURCES += \
     $$CORE/IntermediateImage.cpp \
     $$CORE/Generator.cpp \
     $$CORE/IsfShader.cpp \
+    $$CORE/Phase.cpp \
     $$CORE/ShaderLibrary.cpp \
     $$CORE/IsfGenerator.cpp \
     $$CORE/Generators.cpp \
-    $$CORE/Palette.cpp \
     $$CORE/PendingSource.cpp \
     $$CORE/Serializable.cpp \
     $$CORE/Setting.cpp \

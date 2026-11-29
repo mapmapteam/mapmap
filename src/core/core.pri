@@ -8,6 +8,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/FrameStats.h \
     $$PWD/Generator.h \
     $$PWD/IsfShader.h \
+    $$PWD/Phase.h \
     $$PWD/ShaderLibrary.h \
     $$PWD/IsfGenerator.h \
     $$PWD/Generators.h \
@@ -19,7 +20,6 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/MidiMessage.h \
     $$PWD/MetaObjectRegistry.h \
     $$PWD/MM.h \
-    $$PWD/Palette.h \
     $$PWD/PendingSource.h \
     $$PWD/Source.h \
     $$PWD/SourceTypes.h \
@@ -44,6 +44,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/FrameStats.cpp \
     $$PWD/Generator.cpp \
     $$PWD/IsfShader.cpp \
+    $$PWD/Phase.cpp \
     $$PWD/ShaderLibrary.cpp \
     $$PWD/IsfGenerator.cpp \
     $$PWD/Generators.cpp \
@@ -55,7 +56,6 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/MidiMessage.cpp \
     $$PWD/MetaObjectRegistryBuiltins.cpp \
     $$PWD/MM.cpp \
-    $$PWD/Palette.cpp \
     $$PWD/PendingSource.cpp \
     $$PWD/Source.cpp \
     $$PWD/SourceTypes.cpp \

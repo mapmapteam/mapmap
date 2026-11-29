@@ -4,5 +4,6 @@
   <qresource prefix="/shaders">
     <file alias="checker.fs">shaders/checker.fs</file>
     <file alias="grid.fs">shaders/grid.fs</file>
+    <file alias="color-wheel.fs">shaders/color-wheel.fs</file>
   </qresource>
 </RCC>

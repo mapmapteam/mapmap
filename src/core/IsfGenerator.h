@@ -20,6 +20,8 @@
 #ifndef ISFGENERATOR_H_
 #define ISFGENERATOR_H_
 
+#include <functional>
+
 #include <QImage>
 #include <QSharedPointer>
 #include <QVector>
@@ -36,7 +38,7 @@ namespace mmp {
  * "mapmap.shaders:checker.fs", written with a hash of the file, so that a project opened
  * with another version of the file says so. Each input of the shader is a setting; the
  * shader also receives TIME, TIMEDELTA, RENDERSIZE, FRAMEINDEX and DATE, and the value
- * of each time_base generator, which MapMap advances at each frame.
+ * of each of its time bases and animators, which MapMap advances at each frame.
  *
  * A class that needs more than the file can say, such as presets that set several
  * settings at once, derives from this one and adds its settings in C++.
@@ -49,15 +51,19 @@ public:
   /// The shader shared by the generators of a kind.
   typedef QSharedPointer<const IsfShader> ShaderPtr;
 
+  /// Called with the settings and the name of each input before its setting is declared,
+  /// so that a derived class can declare its own settings before it.
+  typedef std::function<void(SettingGroup* root, const QString& inputName)> InputHook;
+
   /// Makes a generator of a shader that IsfShader::isValid().
-  IsfGenerator(const ShaderPtr& shader, uid id = NULL_UID);
+  IsfGenerator(const ShaderPtr& shader, uid id = NULL_UID, const InputHook& beforeInput = InputHook());
 
   /// Returns the identifier of the shader.
   QString typeName() const override { return _shader->id(); }
 
   QString generatorName() const override { return _shader->name(); }
 
-  /// Animated while the shader reads the time, or a time base has a speed.
+  /// Animated while the shader reads the time, or a time base or an animator has a speed.
   bool isAnimated() const override;
 
   /// Returns a small copy of the image, made after a setting changed.
@@ -66,7 +72,7 @@ public:
   /// Draws the image if due, then copies it for the icon when a setting changed.
   void update() override;
 
-  /// Sets the time and the time bases back to 0.
+  /// Sets the time, the time bases and the animators back to 0.
   void rewind() override;
 
   /// Reads the settings, the points included; warns when the project was saved with
@@ -79,8 +85,9 @@ public:
   /// Returns the shader.
   const IsfShader& shader() const { return *_shader; }
 
-  /// Returns the value of the time base of the given name, or 0 when there is none.
-  double timeBaseValue(const QString& name) const;
+  /// Returns the value that the generator of the given name gives the shader, or 0 when
+  /// there is none.
+  double generatorValue(const QString& name) const;
 
 protected:
   QStringList _reservedKeys() const override;
@@ -90,25 +97,31 @@ protected:
   void _setExtraUniforms(QOpenGLShaderProgram* program) override;
 
 private:
-  /// The state of a time base: its value, when it was last advanced, and its rate since.
-  struct TimeBaseState
+  /// The state of a generator: the value of a time base or the phase of an animator, when
+  /// it was last advanced, and its rate since, in units or cycles per second.
+  struct GeneratorState
   {
     double value = 0;
+    Phase phase;
     double time = 0;
     double rate = 0;
   };
 
-  /// Returns the speed of a time base now, reversed if it says so.
-  double _timeBaseRate(const IsfShader::TimeBase& timeBase) const;
+  /// Returns the rate of a generator now, in units or cycles per second, reversed if it
+  /// says so.
+  double _rateOf(const IsfShader::Generator& generator) const;
 
-  /// Advances a time base to now at the rate it had, and takes the rate of now.
-  void _advanceTimeBase(int index);
+  /// Advances a generator to now at the rate it had, and takes the rate of now.
+  void _advanceGenerator(int index);
+
+  /// Returns the value of a generator for the shader.
+  double _valueOf(int index) const;
 
   /// Copies a small mipmap level of the image for the icon.
   void _captureIcon();
 
   ShaderPtr _shader;
-  QVector<TimeBaseState> _timeBases;
+  QVector<GeneratorState> _generators;
 
   /// The time of the last drawing, for TIMEDELTA.
   double _lastRenderTime;

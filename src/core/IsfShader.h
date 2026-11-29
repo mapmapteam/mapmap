@@ -27,6 +27,7 @@
 #include <QStringList>
 #include <QVariant>
 
+#include "Phase.h"
 #include "Setting.h"
 
 namespace mmp {
@@ -50,9 +51,19 @@ namespace mmp {
  * - "SLIDER_MIN", "SLIDER_MAX": the ends of the slider when they differ from MIN and MAX;
  *   without MAX, larger values can be typed.
  *
- * The file may also have GENERATORS, as MadMapper: a "time_base" generator gives the
- * shader a value that MapMap advances at each frame by its speed times the time
- * elapsed, so that changing the speed does not make the image jump.
+ * The file may also have GENERATORS, as MadMapper:
+ * - a "time_base" gives the shader a value that MapMap advances at each frame by its speed
+ *   times the time elapsed, so that changing the speed does not make the image jump; it
+ *   reads "speed" and "reverse";
+ * - an "animator" gives a wave from 0 to 1 over each cycle, of the "shape" In, Out,
+ *   Linear, Smooth or Cut; it reads "speed" (cycles per second) and "reverse", as
+ *   MadMapper, or instead of "speed", "period" (seconds) or "bpm" (cycles per minute), as
+ *   Plaquette. Its phase is kept as a 32-bit fraction of a cycle (see Phase): it keeps its
+ *   precision however long MapMap runs.
+ *
+ * The syntax of GENERATORS and of the groups comes from the documentation of the MadMapper
+ * materials (MaterialsDoc.md, github.com/madmappersoftware/MadMapper-Materials, Apache
+ * License 2.0).
  *
  * Shipped labels and descriptions are translated in the context "Shaders".
  */
@@ -89,15 +100,37 @@ public:
     QString label;
   };
 
-  /// A "time_base" generator: a value advanced by speed × elapsed time.
-  struct TimeBase
+  /// The kinds of GENERATORS that MapMap reads, as MadMapper names them.
+  enum GeneratorType {
+    /// "time_base": a value that grows by its speed times the time elapsed.
+    TimeBase,
+    /// "animator": a wave from 0 to 1 over each cycle, at its speed.
+    Animator
+  };
+
+  /// How the speed of an animator is given.
+  enum RateUnit {
+    /// "speed", as MadMapper: cycles per second.
+    CyclesPerSecond,
+    /// "period", as Plaquette: seconds per cycle.
+    SecondsPerCycle,
+    /// "bpm", as Plaquette: cycles per minute.
+    CyclesPerMinute
+  };
+
+  /// A generator: a value that MapMap advances at each frame and gives the shader.
+  struct Generator
   {
     /// Name of the uniform float.
     QString name;
+    GeneratorType type = TimeBase;
     /// The speed: a number, or the name of an input.
-    QVariant speed = 1.0;
+    QVariant rate = 1.0;
+    RateUnit rateUnit = CyclesPerSecond;
     /// Whether the speed is reversed: a boolean, or the name of an input.
     QVariant reverse = false;
+    /// The shape of the wave of an animator.
+    Phase::Wave shape = Phase::Ramp;
   };
 
   /// Reads a shader from its text. id identifies it, as "mapmap.shaders:checker.fs";
@@ -141,8 +174,8 @@ public:
   /// Returns the groups of the panel, in order of appearance.
   const QList<Group>& groups() const { return _groups; }
 
-  /// Returns the time_base generators.
-  const QList<TimeBase>& timeBases() const { return _timeBases; }
+  /// Returns the generators that MapMap reads, time bases and animators.
+  const QList<Generator>& generators() const { return _generators; }
 
   /// Returns the names of the generators of other types: uniforms that stay at 0.
   QStringList ignoredGenerators() const { return _ignoredGenerators; }
@@ -181,7 +214,7 @@ private:
   QStringList _warnings;
   QList<Input> _inputs;
   QList<Group> _groups;
-  QList<TimeBase> _timeBases;
+  QList<Generator> _generators;
   QStringList _ignoredGenerators;
   QString _code;
   bool _readsTime = false;

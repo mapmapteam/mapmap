@@ -252,7 +252,7 @@
             "line_color": "#00ff00"
         },
         {
-            "className": "ColorWheelGenerator",
+            "className": "mapmap.shaders:color-wheel.fs",
             "id": 3,
             "name": "Color Wheel",
             "locked": false,

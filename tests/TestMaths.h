@@ -25,6 +25,9 @@ private slots:
   void squareAndDistance();
   void distanceInside();
   void booleanXor();
+  void phaseWrapsAround();
+  void phaseKeepsItsPrecision();
+  void phaseWaves();
 };
 
 #endif /* TEST_MATHS_H_ */
