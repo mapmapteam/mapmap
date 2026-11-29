@@ -39,6 +39,10 @@ class SettingGroup;
  * The main window creates one and makes it current; the rows of the inspector and the list of
  * layers ask the current one, if any, what to show. It also tells them the links of the
  * project, so that a control shows the key it is linked to.
+ *
+ * A point, such as a vertex of a shape, is learned in steps: one trigger to move it right, one
+ * to move it left, one up and one down. A MIDI control learned for a direction drives the
+ * whole coordinate by its turns, and the other direction of that coordinate is skipped.
  */
 class LearnMode : public QObject
 {
@@ -91,6 +95,13 @@ public:
   /// Returns true when target is the setting chosen.
   bool isChosen(const LinkTarget& target) const { return hasTarget() && _target == target; }
 
+  /// Returns true when the setting chosen comes with the action its trigger gets, as for the
+  /// steps of a point; otherwise the trigger gets defaultLinkAction().
+  bool hasAction() const { return _hasAction; }
+
+  /// Returns the action the next trigger gets, when hasAction().
+  LinkAction action() const { return _action; }
+
   /// Returns the triggers of a kind linked to a target, in a few letters (see
   /// LinkTrigger::shortText()) and joined by commas, or an empty text.
   QString triggerText(const LinkTarget& target, LinkTrigger::Kind kind) const;
@@ -112,6 +123,15 @@ public slots:
   /// Stops learning.
   void stop();
 
+  /// Starts learning the triggers that move a point (the whole value of point): right, left,
+  /// up, then down.
+  void startPoint(const LinkTarget& point, LinkTrigger::Kind kind = LinkTrigger::Key);
+
+  /// Says that a trigger was learned for the setting chosen: goes to the next step of a point,
+  /// or forgets the setting chosen. axisTaken: a MIDI control now drives the whole coordinate,
+  /// whose other direction is skipped.
+  void learned(bool axisTaken = false);
+
   /// Chooses the setting that receives the next trigger; starts learning keys when needed.
   void choose(const LinkTarget& target);
 
@@ -126,9 +146,24 @@ signals:
   void linksChanged();
 
 private:
+  /// A coordinate of a point to learn, and the action of its trigger.
+  struct Step {
+    LinkTarget target;
+    LinkAction action;
+  };
+
+  /// Chooses the next step of a point.
+  void _nextStep();
+
+  /// Forgets the steps of a point.
+  void _clearSteps();
+
   bool _active;
   LinkTrigger::Kind _kind;
   LinkTarget _target;
+  bool _hasAction;
+  LinkAction _action;
+  QList<Step> _steps;
   QPointer<LinkTable> _links;
   QMetaObject::Connection _linksConnection;
   ElementFinder _finder;

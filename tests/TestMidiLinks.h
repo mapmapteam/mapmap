@@ -2,7 +2,8 @@
  * TestMidiLinks.h
  *
  * Unit tests for the links of MIDI controls and notes (src/core/Link): their triggers, as
- * shown and as written in project files, and what a message does to each kind of setting.
+ * shown and as written in project files, and what a message does to each kind of setting; the
+ * steps that move a number or a coordinate of a point, and how a point is learned.
  *
  * (c) 2026 MapMap contributors
  *
@@ -34,6 +35,13 @@ private slots:
   void controlActsAsButton();
   void keyAndMidiDriveSameSetting();
   void controlDrivesOneSetting();
+  void stepsMoveNumber();
+  void stepsMovePointCoordinate();
+  void coordinateOnlyMovesBySteps();
+  void relativeFollowsTurns();
+  void writesAndReadsCoordinates();
+  void namesCoordinates();
+  void learnsPointStepByStep();
 };
 
 #endif /* TEST_MIDI_LINKS_H_ */

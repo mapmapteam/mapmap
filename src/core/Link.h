@@ -110,10 +110,14 @@ struct LinkTrigger {
   bool operator!=(const LinkTrigger& other) const { return !(*this == other); }
 };
 
-/// The setting a link drives.
+/// The setting a link drives, or one coordinate of a point.
 struct LinkTarget {
   /// The kinds of elements whose settings can be linked.
   enum ElementKind { SourceElement, LayerElement };
+
+  /// What part of the value a link drives: all of it, or one coordinate of a point, such as
+  /// a vertex of a shape, which has no position between 0 and 1.
+  enum Component { WholeValue, XCoordinate, YCoordinate };
 
   /// The kind of the element.
   ElementKind element = LayerElement;
@@ -121,11 +125,19 @@ struct LinkTarget {
   /// The id of the element.
   uid id = NULL_UID;
 
-  /// The path of the setting in the tree of the element, such as "visible" or "opacity".
+  /// The path of the setting in the tree of the element, such as "visible", "opacity" or
+  /// "output/vertices/2".
   QString path;
 
+  /// The part of the value: all of it, or the x or the y of a point.
+  Component component = WholeValue;
+
   /// Returns a target.
-  static LinkTarget of(ElementKind element, uid id, const QString& path);
+  static LinkTarget of(ElementKind element, uid id, const QString& path,
+                       Component component = WholeValue);
+
+  /// Returns the same setting, with another component.
+  LinkTarget withComponent(Component other) const;
 
   /// Returns true when the target names an element and a setting.
   bool isValid() const;
@@ -136,7 +148,8 @@ struct LinkTarget {
   /// Reads a target written by toJson(); returns an invalid target when it cannot.
   static LinkTarget fromJson(const QJsonObject& object);
 
-  /// Returns the target as text for warnings, such as "layer 3, visible".
+  /// Returns the target as text for warnings, such as "layer 3, visible" or
+  /// "layer 3, output/vertices/2, x".
   QString describe() const;
 
   bool operator==(const LinkTarget& other) const;
@@ -155,41 +168,83 @@ enum class LinkAction {
   SwitchOff,
   /// Sets the setting at the position of a MIDI control: 0 is the minimum, 127 the maximum; a
   /// Boolean is on from 64. Only for a MIDI control.
-  Follow
+  Follow,
+  /// Moves a number, or a coordinate of a point, one step up: a hundredth of the range of a
+  /// number, a pixel for a point. A key held down repeats it.
+  StepUp,
+  /// Moves a number, or a coordinate of a point, one step down.
+  StepDown,
+  /// Moves a number, or a coordinate of a point, as many steps as a MIDI control turned since
+  /// its last message: turning a knob nudges the value, wherever the knob was. Only for a MIDI
+  /// control.
+  Relative
 };
 
-/// Returns the action as written in project files: "toggle", "on", "off" or "follow".
+/// The size of a step of a coordinate of a point, in pixels.
+extern const double POINT_STEP;
+
+/// The number of steps across the range of a number.
+extern const int STEPS_PER_RANGE;
+
+/// Returns the action as written in project files: "toggle", "on", "off", "follow",
+/// "increase", "decrease" or "relative".
 QString linkActionName(LinkAction action);
 
 /// Reads an action written by linkActionName(); returns false when the name is unknown.
 bool linkActionFromName(const QString& name, LinkAction* action);
 
 /// Returns the translated name of an action for a setting of the type of setting, such as
-/// "Toggle", "Turn on" or "Set to maximum".
-QString linkActionText(LinkAction action, const Setting* setting);
+/// "Toggle", "Turn on", "Set to maximum" or, for the x of a point, "Move right".
+QString linkActionText(LinkAction action, const Setting* setting,
+                       LinkTarget::Component component = LinkTarget::WholeValue);
+
+/// Returns the name of the setting of a target, as shown to the user: its label, followed by
+/// its number when it is an item of a list, from 1 ("Point 3"), and by its coordinate
+/// ("Point 3, x").
+QString linkSettingLabel(const LinkTarget& target, const Setting* setting);
+
+/// Returns true for the actions that move a value by steps: StepUp, StepDown and Relative.
+bool isStepAction(LinkAction action);
 
 /// Returns true when a trigger can drive the setting: it has a position between 0 and 1
 /// (see Setting::hasNormalized()) and accepts writes.
 bool canBeLinked(const Setting* setting);
 
-/// Returns true when a trigger can have an action: Follow needs a MIDI control.
+/// Returns true when a coordinate of a setting can be driven: a point that accepts writes.
+/// For the whole value, as canBeLinked().
+bool canLinkComponent(const Setting* setting, LinkTarget::Component component);
+
+/// Returns true when a trigger can have an action: Follow and Relative need a MIDI control.
 bool canTriggerAction(const LinkTrigger& trigger, LinkAction action);
+
+/// Returns true when a setting, or a coordinate of it, can have an action: a coordinate only
+/// moves by steps; steps need a number (Number or Integer with bounds).
+bool canTargetAction(const Setting* setting, LinkTarget::Component component, LinkAction action);
+
+/// Moves a number, or a coordinate of a point, by steps (negative to go down); returns false,
+/// writing nothing, when it cannot.
+bool stepLinkedValue(Setting* setting, LinkTarget::Component component, int steps);
 
 /// Returns the action a trigger gets when it is learned: Follow for a MIDI control, which
 /// gives a position, Toggle for the others.
 LinkAction defaultLinkAction(const LinkTrigger& trigger);
 
-/// Applies an action to a setting, for a press. Returns false, writing nothing, when the
-/// setting cannot be linked. Follow, which needs a position, does nothing here.
-bool applyLinkAction(Setting* setting, LinkAction action);
+/// Applies an action to a setting, or to a coordinate of it, for a press. Returns false,
+/// writing nothing, when it cannot have the action. Follow and Relative, which need a MIDI
+/// control, do nothing here.
+bool applyLinkAction(Setting* setting, LinkAction action,
+                     LinkTarget::Component component = LinkTarget::WholeValue);
 
 /**
- * Applies a MIDI message to the setting of its link. Follow sets the position of a control
- * change. The other actions act on a press: a note pressed, or a control change from 64 (a
- * button that sends 127 when pressed and 0 when released). Returns true when the setting was
- * written.
+ * Applies a MIDI message to the setting of its link, or to a coordinate of it. Follow sets the
+ * position of a control change. Relative moves the value by the difference between the value
+ * of the control and previousValue, its value in its previous message (nothing when it is
+ * unknown, -1). The other actions act on a press: a note pressed, or a control change from 64
+ * (a button that sends 127 when pressed and 0 when released). Returns true when the setting
+ * was written.
  */
-bool applyMidiLink(Setting* setting, LinkAction action, const MidiMessage& message);
+bool applyMidiLink(Setting* setting, LinkAction action, const MidiMessage& message,
+                   LinkTarget::Component component = LinkTarget::WholeValue, int previousValue = -1);
 
 /// A trigger, the setting it drives, and what it does to it.
 struct Link {

@@ -73,3 +73,18 @@ A knob follows: in Window > Links, its Action menu says "Follow the control". So
 When a knob is turned, the setting jumps to its position, even if it was elsewhere.
 
 The MIDI controls keep acting when Edit > Learned Keys Active is off: only the keys are turned off, for typing. Window > Links lights the row of a MIDI control when it acts. The tooltips name it: "MIDI: Control 21, channel 1".
+
+## Move a vertex with keys or MIDI controls
+
+To set a corner of a shape right from in front of the surface, far from the computer, link keys or MIDI controls to a vertex: they move it a pixel at a time.
+
+1. Choose Edit > Keyboard Learn or Edit > MIDI Learn.
+2. Choose the layer, then click a vertex of its shape in the output editor (or in the input editor). MapMap then asks, one after the other, for the key that moves it right, left, up, then down: "Facade: Point 3, x: Move right".
+3. Press a key, or a pad, for each direction. With MIDI, turning a knob for "Move right" links the knob to the whole x: turning it moves the vertex both ways, and MapMap goes on to the y.
+4. Press <kbd>Escape</kbd> to stop learning. <kbd>Delete</kbd>, while a vertex is chosen, removes its links of the kind being learned.
+
+In the inspector, a right-click on the row of a point gives "Learn Keys to Move It", "Learn MIDI Controls to Move It" and "Remove the Links That Move It".
+
+A key held down keeps moving the vertex. A knob moves it as many pixels as it turned since its last message, wherever it was: a knob with stops, at the end of its travel, moves it no further, so turn it back and start again. The arrow keys are kept for moving the selected vertex in the editors: choose other keys.
+
+The same steps move a slider: in Window > Links, the Action menu of a key or a pad linked to a slider offers "Increase" and "Decrease", a hundredth of its range at a time, and that of a knob "Follow the turns".

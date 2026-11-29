@@ -1120,7 +1120,14 @@ void MainWindow::showLearnMode()
 
   learnBanner->setVisible(learning);
   const QString target = _learnMode->hasTarget() ? linkTargetLabel(_learnMode->target()) : QString();
-  if (midi && _learnMode->hasTarget())
+  const QString step = learnStepText();
+  if (!step.isEmpty() && midi)
+    learnBannerText->setText(tr("Learning MIDI for %1: press a pad for \"%2\", or turn a knob to move it both ways. "
+                                "Escape stops, Delete removes the MIDI controls of the point.").arg(target, step));
+  else if (!step.isEmpty())
+    learnBannerText->setText(tr("Learning keys for %1: press a key for \"%2\". "
+                                "Escape stops, Delete removes the keys of the point.").arg(target, step));
+  else if (midi && _learnMode->hasTarget())
     learnBannerText->setText(tr("Learning MIDI: move a control or press a pad for %1. Delete removes its MIDI control.")
                              .arg(target));
   else if (midi)
@@ -1134,6 +1141,8 @@ void MainWindow::showLearnMode()
 
   if (!learning)
     statusBar()->clearMessage();
+  else if (!step.isEmpty())
+    statusBar()->showMessage(tr("%1: %2").arg(target, step));
   else if (midi && _learnMode->hasTarget())
     statusBar()->showMessage(tr("Move a MIDI control for %1. Delete removes its MIDI control, Escape stops learning.")
                              .arg(target));
@@ -1145,6 +1154,28 @@ void MainWindow::showLearnMode()
   else
     statusBar()->showMessage(tr("Keyboard learn: click a control outlined in blue, then press a key. "
                                 "Escape stops learning."));
+}
+
+QString MainWindow::learnStepText() const
+{
+  if (!_learnMode->hasTarget() || !_learnMode->hasAction())
+    return QString();
+  const LinkTarget target = _learnMode->target();
+  return linkActionText(_learnMode->action(), mappingManager->linkTargetSetting(target), target.component);
+}
+
+bool MainWindow::learnVertex(bool output, int vertexIndex)
+{
+  if (!_learnMode->isActive() || !_hasCurrentLayer)
+    return false;
+  const LinkTarget point = LinkTarget::of(LinkTarget::LayerElement, currentLayerId,
+                                          QStringLiteral("%1/vertices/%2")
+                                          .arg(output ? QStringLiteral("output") : QStringLiteral("input"))
+                                          .arg(vertexIndex));
+  if (!canLinkComponent(mappingManager->linkTargetSetting(point), LinkTarget::XCoordinate))
+    return false;
+  _learnMode->startPoint(point, _learnMode->kind());
+  return true;
 }
 
 bool MainWindow::doLearnShortcut(const QString& key)
@@ -1202,10 +1233,14 @@ void MainWindow::learnKey(const QString& key)
   Link link;
   link.trigger = trigger;
   link.target = _learnMode->target();
+  link.action = _learnMode->hasAction() ? _learnMode->action() : defaultLinkAction(trigger);
   mappingManager->links().add(link);
   const QString label = linkTargetLabel(link.target);
-  _learnMode->clearTarget();
-  statusBar()->showMessage(tr("%1 → %2").arg(trigger.text(), label));
+  const QString step = learnStepText();
+  _learnMode->learned();
+  // Shown after learned(), which shows the next step of a point.
+  statusBar()->showMessage(step.isEmpty() ? tr("%1 → %2").arg(trigger.text(), label)
+                                          : tr("%1 → %2: %3").arg(trigger.text(), label, step));
 }
 
 void MainWindow::removeLearnedKey()
@@ -1214,7 +1249,16 @@ void MainWindow::removeLearnedKey()
     return;
   const LinkTarget target = _learnMode->target();
   const LinkTrigger::Kind kind = _learnMode->kind();
-  const bool removed = mappingManager->links().remove(target, kind);
+  bool removed = false;
+  if (target.component == LinkTarget::WholeValue)
+    removed = mappingManager->links().remove(target, kind);
+  else
+  {
+    // The triggers of both coordinates of the point.
+    const bool x = mappingManager->links().remove(target.withComponent(LinkTarget::XCoordinate), kind);
+    const bool y = mappingManager->links().remove(target.withComponent(LinkTarget::YCoordinate), kind);
+    removed = x || y;
+  }
   _learnMode->clearTarget();
   if (removed)
     statusBar()->showMessage(kind == LinkTrigger::Midi ? tr("MIDI control removed from %1").arg(linkTargetLabel(target))
@@ -1229,6 +1273,15 @@ void MainWindow::handleMidiMessage(const QString& port, const MidiMessage& messa
   const LinkTrigger trigger = LinkTrigger::forMidiMessage(message);
   LinkTable& links = mappingManager->links();
 
+  // The value before this message, for the links that follow the turns of a control.
+  const int controlKey = message.channel * (MidiMessage::MAXIMUM_DATA + 1) + message.number;
+  int previousValue = -1;
+  if (message.kind == MidiMessage::ControlChange)
+  {
+    previousValue = _midiControlValues.value(controlKey, -1);
+    _midiControlValues.insert(controlKey, message.value);
+  }
+
   if (_learnMode->isLearning(LinkTrigger::Midi) && _learnMode->hasTarget())
   {
     if (!offered)
@@ -1237,9 +1290,16 @@ void MainWindow::handleMidiMessage(const QString& port, const MidiMessage& messa
     link.trigger = trigger;
     link.target = _learnMode->target();
     link.action = defaultLinkAction(trigger);
+    // The steps of a point: a pad moves one way, a knob both ways, by its turns.
+    bool axisTaken = false;
+    if (_learnMode->hasAction())
+    {
+      axisTaken = trigger.isMidiControl();
+      link.action = axisTaken ? LinkAction::Relative : _learnMode->action();
+    }
     links.add(link);
     const QString label = linkTargetLabel(link.target);
-    _learnMode->clearTarget();
+    _learnMode->learned(axisTaken);
     statusBar()->showMessage(tr("%1 → %2").arg(trigger.text(), label));
     // A control gives its position at once: the setting follows from the first message.
     if (link.action == LinkAction::Follow)
@@ -1260,7 +1320,8 @@ void MainWindow::handleMidiMessage(const QString& port, const MidiMessage& messa
   }
   // A link to a deleted element does nothing, until the deletion is undone.
   const Link& link = links.links().at(index);
-  if (applyMidiLink(mappingManager->linkTargetSetting(link.target), link.action, message)
+  if (applyMidiLink(mappingManager->linkTargetSetting(link.target), link.action, message,
+                    link.target.component, previousValue)
       && _linksWindow->isVisible())
     _linksWindow->flash(index);
 }
@@ -1271,8 +1332,8 @@ void MainWindow::applyLink(int index)
   if (index < 0 || index >= links.count())
     return;
   // A link to a deleted element does nothing, until the deletion is undone.
-  applyLinkAction(mappingManager->linkTargetSetting(links.links().at(index).target),
-                  links.links().at(index).action);
+  const Link& link = links.links().at(index);
+  applyLinkAction(mappingManager->linkTargetSetting(link.target), link.action, link.target.component);
   // The list of the links shows which one acted.
   if (_linksWindow->isVisible())
     _linksWindow->flash(index);
@@ -1290,7 +1351,7 @@ QString MainWindow::linkTargetLabel(const LinkTarget& target) const
   const Setting* setting = mappingManager->linkTargetSetting(target);
   if (!element || !setting)
     return target.describe();
-  return tr("%1: %2").arg(element->getName(), setting->info().label());
+  return tr("%1: %2").arg(element->getName(), linkSettingLabel(target, setting));
 }
 
 void MainWindow::updateStatusBar()

@@ -373,7 +373,12 @@ void InspectorRow::_showLinks()
     LinkTarget target;
     if (!learn || !learn->targetOf(control->root(), control->path(), &target))
       continue;
-    const QStringList triggers = learn->triggerLines(target);
+    QStringList triggers = learn->triggerLines(target);
+    // The triggers that move a point, coordinate by coordinate.
+    for (LinkTarget::Component component : { LinkTarget::XCoordinate, LinkTarget::YCoordinate }) {
+      for (const QString& line : learn->triggerLines(target.withComponent(component)))
+        triggers << tr("%1: %2").arg(component == LinkTarget::XCoordinate ? QStringLiteral("x") : QStringLiteral("y"), line);
+    }
     // A row shared by several settings says which one each key drives.
     for (const QString& trigger : triggers) {
       lines << (_controls.size() > 1 && control->setting()
@@ -398,7 +403,36 @@ QMenu* InspectorRow::createLinkMenu(QWidget* parent)
   QMenu* menu = new QMenu(parent);
   for (SettingControl* control : _controls) {
     LinkTarget target;
-    if (!canBeLinked(control->setting()) || !learn->targetOf(control->root(), control->path(), &target))
+    if (!learn->targetOf(control->root(), control->path(), &target))
+      continue;
+    // A point, such as a vertex, has no position between 0 and 1: triggers move it by steps,
+    // learned one direction after the other.
+    if (!canBeLinked(control->setting())
+        && canLinkComponent(control->setting(), LinkTarget::XCoordinate)) {
+      QMenu* part = menu;
+      if (_controls.size() > 1)
+        part = menu->addMenu(control->setting()->info().label());
+      part->addAction(tr("Learn Keys to Move It"), learn, [learn, target]() {
+        learn->startPoint(target, LinkTrigger::Key);
+      });
+      part->addAction(tr("Learn MIDI Controls to Move It"), learn, [learn, target]() {
+        learn->startPoint(target, LinkTrigger::Midi);
+      });
+      const LinkTarget x = target.withComponent(LinkTarget::XCoordinate);
+      const LinkTarget y = target.withComponent(LinkTarget::YCoordinate);
+      QAction* remove = part->addAction(tr("Remove the Links That Move It"), learn, [learn, x, y]() {
+        if (!learn->links())
+          return;
+        for (LinkTrigger::Kind kind : { LinkTrigger::Key, LinkTrigger::Midi }) {
+          learn->links()->remove(x, kind);
+          learn->links()->remove(y, kind);
+        }
+      });
+      remove->setEnabled(learn->links() && !(learn->links()->indexesOf(x).isEmpty()
+                                             && learn->links()->indexesOf(y).isEmpty()));
+      continue;
+    }
+    if (!canBeLinked(control->setting()))
       continue;
     // A row shared by several settings has a part of the menu for each.
     QMenu* part = menu;

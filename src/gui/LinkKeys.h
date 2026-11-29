@@ -62,7 +62,8 @@ bool keysAreForLinks(QObject* receiver);
  * Listens to the keys of the whole application for the learned ones; install it with
  * qApp->installEventFilter().
  *
- * A learned key acts once per press, not while it repeats; it acts nowhere keys are for typing
+ * A learned key acts once per press, not while it repeats, except a key that moves its setting
+ * by steps (LinkAction::StepUp, StepDown), which repeats while held; it acts nowhere keys are for typing
  * (see keysAreForLinks()) and never while the keys are being learned. While learning, the
  * filter takes every key: Escape stops learning, Delete and Backspace remove the link of the
  * target chosen, and any other key is offered for it, even a key that is a shortcut.

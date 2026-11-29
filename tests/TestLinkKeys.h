@@ -43,6 +43,7 @@ private slots:
   void learningTakesEveryKey();
   void learningEscapeAndDelete();
   void samePressReceivedTwiceActsOnce();
+  void heldKeyRepeatsSteps();
 
 private:
   mmp::LinkTable* _table = nullptr;

@@ -204,8 +204,11 @@ void ProjectReader::parseLinks(const QJsonObject& project)
       const Setting* setting = _manager.linkTargetSetting(link.target);
       if (!setting)
         reason = QStringLiteral("the project has no setting %1").arg(link.target.describe());
-      else if (!canBeLinked(setting))
+      else if (!canLinkComponent(setting, link.target.component))
         reason = QStringLiteral("the setting %1 cannot be linked").arg(link.target.describe());
+      else if (!canTargetAction(setting, link.target.component, link.action))
+        reason = QStringLiteral("the setting %1 cannot have the action %2")
+            .arg(link.target.describe(), linkActionName(link.action));
       else
       {
         _manager.links().add(link);

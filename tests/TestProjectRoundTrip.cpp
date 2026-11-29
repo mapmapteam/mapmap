@@ -760,12 +760,24 @@ void TestProjectRoundTrip::keepsMidiLinks()
         "target": { "element": "layer", "id": 1, "setting": "opacity" }, "action": "follow" },
       { "trigger": { "kind": "midi", "message": "note", "channel": 10, "number": 36 },
         "target": { "element": "layer", "id": 1, "setting": "visible" }, "action": "off" },
-      { "trigger": { "kind": "key", "key": "M" }, "target": { "element": "layer", "id": 1, "setting": "visible" } }
+      { "trigger": { "kind": "key", "key": "M" }, "target": { "element": "layer", "id": 1, "setting": "visible" } },
+      { "trigger": { "kind": "key", "key": "L" }, "action": "increase",
+        "target": { "element": "layer", "id": 1, "setting": "output/vertices/2", "component": "x" } },
+      { "trigger": { "kind": "midi", "message": "control", "channel": 1, "number": 22 }, "action": "relative",
+        "target": { "element": "layer", "id": 1, "setting": "output/vertices/2", "component": "y" } },
+      { "trigger": { "kind": "key", "key": "K" }, "action": "toggle",
+        "target": { "element": "layer", "id": 1, "setting": "output/vertices/2", "component": "x" } }
     ]
   })";
   MappingManager manager;
   QVERIFY(readProject(manager, project));
-  QCOMPARE(manager.links().count(), 3);
+  // A coordinate only moves by steps: the last link is kept, unused.
+  QCOMPARE(manager.links().count(), 5);
+  QCOMPARE(manager.unusableLinks().size(), 1);
+  QCOMPARE(manager.links().links().at(3).target.component, LinkTarget::XCoordinate);
+  QVERIFY(manager.links().links().at(3).action == LinkAction::StepUp);
+  QVERIFY(manager.links().links().at(4).action == LinkAction::Relative);
+  manager.setUnusableLinks(QJsonArray());
   QVERIFY(manager.unusableLinks().isEmpty());
   const Link knob = manager.links().links().at(0);
   QCOMPARE(knob.trigger, LinkTrigger::forMidi(MidiMessage::ControlChange, 1, 21));
@@ -778,7 +790,9 @@ void TestProjectRoundTrip::keepsMidiLinks()
   // Written with every field, then read and written again the same.
   const QByteArray firstWrite = writeProject(manager);
   const QJsonArray written = parse(firstWrite)["links"].toArray();
-  QCOMPARE(written.size(), 3);
+  QCOMPARE(written.size(), 5);
+  QCOMPARE(written.at(3).toObject()["target"].toObject()["component"].toString(), QString("x"));
+  QCOMPARE(written.at(4).toObject()["action"].toString(), QString("relative"));
   const QJsonObject trigger = written.at(0).toObject()["trigger"].toObject();
   QCOMPARE(trigger["kind"].toString(), QString("midi"));
   QCOMPARE(trigger["message"].toString(), QString("control"));
