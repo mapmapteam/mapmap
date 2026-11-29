@@ -11,6 +11,12 @@ DEFINES += UNICODE QT_THREAD_SUPPORT QT_CORE_LIB QT_GUI_LIB QT_MESSAGELOGCONTEXT
 unix:!macx: DEFINES += UNIX
 win32: LIBS += -lopengl32
 macx: LIBS += -framework CoreFoundation
+# The numbers macOS gives the displays, read by OutputScreen.
+macx {
+  HEADERS += $$PWD/../src/gui/MacScreen.h
+  OBJECTIVE_SOURCES += $$PWD/../src/gui/MacScreen.mm
+  LIBS += -framework CoreGraphics
+}
 macx: DEFINES += GL_SILENCE_DEPRECATION
 
 CORE    = $$PWD/../src/core
