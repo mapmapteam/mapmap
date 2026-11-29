@@ -18,13 +18,14 @@
  */
 
 /**
- * Links: what a trigger, such as a key of the computer keyboard, does to a setting.
+ * Links: what a trigger, such as a key of the computer keyboard or a knob of a MIDI device,
+ * does to a setting.
  *
  * A link joins a trigger to a target, the setting of a source or of a layer, and says what
  * the trigger does to it (its action). The links of a project are kept in a LinkTable, saved
  * with the project. A trigger drives one setting only, and a setting has at most one trigger
  * of each kind for each action: one key that toggles it, one that turns it on, one that turns
- * it off. The kind of a trigger lets other devices (MIDI, game controllers) be added without
+ * it off. The kind of a trigger lets other devices (game controllers) be added without
  * changing the table.
  */
 
@@ -38,6 +39,7 @@
 #include <QString>
 #include <QStringList>
 
+#include "MidiMessage.h"
 #include "UidAllocator.h"
 
 namespace mmp {
@@ -49,7 +51,9 @@ struct LinkTrigger {
   /// The devices a trigger comes from.
   enum Kind {
     /// A key of the computer keyboard, with its modifiers.
-    Key
+    Key,
+    /// A control (knob, fader, button) or a note (key, pad) of a MIDI device, on a channel.
+    Midi
   };
 
   /// The device.
@@ -59,16 +63,41 @@ struct LinkTrigger {
   /// or "Shift+M", which does not depend on the language of the system.
   QString key;
 
+  /// For MIDI: a control or a note.
+  MidiMessage::Kind midiKind = MidiMessage::ControlChange;
+
+  /// For MIDI: the channel, from 1 to 16. Whatever the port: a device plugged into another
+  /// port, or replaced by another one, keeps its links.
+  int channel = MidiMessage::FIRST_CHANNEL;
+
+  /// For MIDI: the number of the control or of the note, from 0 to 127.
+  int number = -1;
+
   /// Returns a trigger for a key, given in the portable text of QKeySequence.
   static LinkTrigger forKey(const QString& key);
 
-  /// Returns true when the trigger names something: a key with a name.
+  /// Returns a trigger for a control or a note of a MIDI device.
+  static LinkTrigger forMidi(MidiMessage::Kind midiKind, int channel, int number);
+
+  /// Returns the trigger of a MIDI message: its control or its note, whatever its value.
+  static LinkTrigger forMidiMessage(const MidiMessage& message);
+
+  /// Returns true for a control of a MIDI device, which gives a position, not a press.
+  bool isMidiControl() const { return kind == Midi && midiKind == MidiMessage::ControlChange; }
+
+  /// Returns true when the trigger names something: a key with a name, or a control or a note
+  /// with a channel and a number in range.
   bool isValid() const;
 
-  /// Returns the trigger as shown to the user, such as "M" or "Shift+M" (translated keys).
+  /// Returns the trigger as shown to the user, such as "M", "Shift+M" (translated keys) or
+  /// "Control 21, channel 1".
   QString text() const;
 
-  /// Returns the translated name of the kind, such as "Keyboard".
+  /// Returns the trigger in a few letters, for the outlines shown while learning: the key, or
+  /// "CC 21" for a control and "C4" for a note, followed by the channel when it is not 1.
+  QString shortText() const;
+
+  /// Returns the translated name of the kind, such as "Keyboard" or "MIDI".
   QString kindText() const;
 
   /// Returns the trigger as written in project files.
@@ -114,7 +143,8 @@ struct LinkTarget {
   bool operator!=(const LinkTarget& other) const { return !(*this == other); }
 };
 
-/// What a trigger does to its setting.
+/// What a trigger does to its setting. A key, a MIDI note and a MIDI control used as a button
+/// act on each press; a MIDI control that follows gives its position.
 enum class LinkAction {
   /// Switches a Boolean, goes to the next option of a Choice, sends a number from one end of
   /// its range to the other (to its maximum from below the middle, else to its minimum).
@@ -122,10 +152,13 @@ enum class LinkAction {
   /// Turns a Boolean on, or sends a number or a Choice to its maximum (its last option).
   SwitchOn,
   /// Turns a Boolean off, or sends a number or a Choice to its minimum (its first option).
-  SwitchOff
+  SwitchOff,
+  /// Sets the setting at the position of a MIDI control: 0 is the minimum, 127 the maximum; a
+  /// Boolean is on from 64. Only for a MIDI control.
+  Follow
 };
 
-/// Returns the action as written in project files: "toggle", "on" or "off".
+/// Returns the action as written in project files: "toggle", "on", "off" or "follow".
 QString linkActionName(LinkAction action);
 
 /// Reads an action written by linkActionName(); returns false when the name is unknown.
@@ -139,9 +172,24 @@ QString linkActionText(LinkAction action, const Setting* setting);
 /// (see Setting::hasNormalized()) and accepts writes.
 bool canBeLinked(const Setting* setting);
 
-/// Applies an action to a setting. Returns false, writing nothing, when the setting cannot
-/// be linked.
+/// Returns true when a trigger can have an action: Follow needs a MIDI control.
+bool canTriggerAction(const LinkTrigger& trigger, LinkAction action);
+
+/// Returns the action a trigger gets when it is learned: Follow for a MIDI control, which
+/// gives a position, Toggle for the others.
+LinkAction defaultLinkAction(const LinkTrigger& trigger);
+
+/// Applies an action to a setting, for a press. Returns false, writing nothing, when the
+/// setting cannot be linked. Follow, which needs a position, does nothing here.
 bool applyLinkAction(Setting* setting, LinkAction action);
+
+/**
+ * Applies a MIDI message to the setting of its link. Follow sets the position of a control
+ * change. The other actions act on a press: a note pressed, or a control change from 64 (a
+ * button that sends 127 when pressed and 0 when released). Returns true when the setting was
+ * written.
+ */
+bool applyMidiLink(Setting* setting, LinkAction action, const MidiMessage& message);
 
 /// A trigger, the setting it drives, and what it does to it.
 struct Link {
@@ -183,7 +231,7 @@ public:
 
   /// Adds a link, first removing the link of the same trigger and the link of the same kind
   /// of trigger to the same target with the same action. Refused, returning false, when the
-  /// trigger or the target is invalid.
+  /// trigger or the target is invalid, or the trigger cannot have the action.
   bool add(const Link& link);
 
   /// Removes the link at index; returns false when out of range.
@@ -193,7 +241,8 @@ public:
   bool remove(const LinkTarget& target, LinkTrigger::Kind kind);
 
   /// Changes the action of the link at index, removing the link of the same kind of trigger
-  /// to the same target that already had this action; returns false when out of range.
+  /// to the same target that already had this action; returns false when out of range or
+  /// when its trigger cannot have the action.
   bool setAction(int index, LinkAction action);
 
   /// Removes every link.

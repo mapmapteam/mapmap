@@ -20,7 +20,10 @@
 #ifndef LINKS_WINDOW_H_
 #define LINKS_WINDOW_H_
 
+#include <QList>
 #include <QWidget>
+
+#include "Link.h"
 
 class QLabel;
 class QTableWidget;
@@ -73,8 +76,8 @@ private:
   MappingManager* _manager;
   /// Says how many links of the project file this version cannot use.
   QLabel* _unusable;
-  /// The triggers whose rows are lit, as written in project files.
-  QStringList _lit;
+  /// The triggers whose rows are lit.
+  QList<LinkTrigger> _lit;
   QLabel* _empty;
   QTableWidget* _table;
 };

@@ -36,14 +36,21 @@ const QString KEY_KEY = QStringLiteral("key");
 const QString ELEMENT_KEY = QStringLiteral("element");
 const QString ID_KEY = QStringLiteral("id");
 const QString SETTING_KEY = QStringLiteral("setting");
+const QString MESSAGE_KEY = QStringLiteral("message");
+const QString CHANNEL_KEY = QStringLiteral("channel");
+const QString NUMBER_KEY = QStringLiteral("number");
 
 // Values of the links in project files.
 const QString KEY_KIND = QStringLiteral("key");
+const QString MIDI_KIND = QStringLiteral("midi");
+const QString CONTROL_MESSAGE = QStringLiteral("control");
+const QString NOTE_MESSAGE = QStringLiteral("note");
 const QString SOURCE_ELEMENT = QStringLiteral("source");
 const QString LAYER_ELEMENT = QStringLiteral("layer");
 const QString TOGGLE_ACTION = QStringLiteral("toggle");
 const QString ON_ACTION = QStringLiteral("on");
 const QString OFF_ACTION = QStringLiteral("off");
+const QString FOLLOW_ACTION = QStringLiteral("follow");
 
 /// Position of the minimum of a setting, between 0 and 1.
 const double MINIMUM_POSITION = 0.0;
@@ -73,11 +80,29 @@ LinkTrigger LinkTrigger::forKey(const QString& key)
   return trigger;
 }
 
+LinkTrigger LinkTrigger::forMidi(MidiMessage::Kind midiKind, int channel, int number)
+{
+  LinkTrigger trigger;
+  trigger.kind = Midi;
+  trigger.midiKind = midiKind;
+  trigger.channel = channel;
+  trigger.number = number;
+  return trigger;
+}
+
+LinkTrigger LinkTrigger::forMidiMessage(const MidiMessage& message)
+{
+  return forMidi(message.kind, message.channel, message.number);
+}
+
 bool LinkTrigger::isValid() const
 {
   switch (kind) {
   case Key:
     return !key.isEmpty() && QKeySequence::fromString(key, QKeySequence::PortableText).count() == 1;
+  case Midi:
+    return channel >= MidiMessage::FIRST_CHANNEL && channel <= MidiMessage::LAST_CHANNEL
+        && number >= 0 && number <= MidiMessage::MAXIMUM_DATA;
   }
   return false;
 }
@@ -87,8 +112,21 @@ QString LinkTrigger::text() const
   switch (kind) {
   case Key:
     return QKeySequence::fromString(key, QKeySequence::PortableText).toString(QKeySequence::NativeText);
+  case Midi:
+    return midiSourceText(midiKind, channel, number);
   }
   return QString();
+}
+
+QString LinkTrigger::shortText() const
+{
+  if (kind != Midi)
+    return text();
+  const QString name = midiKind == MidiMessage::Note ? midiNoteName(number)
+                                                     : QObject::tr("CC %1").arg(number);
+  if (channel == MidiMessage::FIRST_CHANNEL)
+    return name;
+  return QObject::tr("%1 ch %2").arg(name).arg(channel);
 }
 
 QString LinkTrigger::kindText() const
@@ -96,6 +134,8 @@ QString LinkTrigger::kindText() const
   switch (kind) {
   case Key:
     return QObject::tr("Keyboard");
+  case Midi:
+    return QObject::tr("MIDI");
   }
   return QString();
 }
@@ -108,6 +148,12 @@ QJsonObject LinkTrigger::toJson() const
     object[KIND_KEY] = KEY_KIND;
     object[KEY_KEY] = key;
     break;
+  case Midi:
+    object[KIND_KEY] = MIDI_KIND;
+    object[MESSAGE_KEY] = midiKind == MidiMessage::Note ? NOTE_MESSAGE : CONTROL_MESSAGE;
+    object[CHANNEL_KEY] = channel;
+    object[NUMBER_KEY] = number;
+    break;
   }
   return object;
 }
@@ -115,16 +161,36 @@ QJsonObject LinkTrigger::toJson() const
 LinkTrigger LinkTrigger::fromJson(const QJsonObject& object)
 {
   LinkTrigger trigger;
-  if (object.value(KIND_KEY).toString() == KEY_KIND)
-    trigger = forKey(object.value(KEY_KEY).toString());
-  else
-    trigger.key.clear();
+  const QString kind = object.value(KIND_KEY).toString();
+  if (kind == KEY_KIND)
+    return forKey(object.value(KEY_KEY).toString());
+  if (kind == MIDI_KIND) {
+    const QString message = object.value(MESSAGE_KEY).toString();
+    // A channel or a number that is not a whole number gives an invalid trigger.
+    const int channel = object.value(CHANNEL_KEY).isDouble() ? object.value(CHANNEL_KEY).toInt(-1) : -1;
+    const int number = object.value(NUMBER_KEY).isDouble() ? object.value(NUMBER_KEY).toInt(-1) : -1;
+    if (message == CONTROL_MESSAGE)
+      return forMidi(MidiMessage::ControlChange, channel, number);
+    if (message == NOTE_MESSAGE)
+      return forMidi(MidiMessage::Note, channel, number);
+    trigger.kind = Midi;
+    return trigger;
+  }
+  trigger.key.clear();
   return trigger;
 }
 
 bool LinkTrigger::operator==(const LinkTrigger& other) const
 {
-  return kind == other.kind && key == other.key;
+  if (kind != other.kind)
+    return false;
+  switch (kind) {
+  case Key:
+    return key == other.key;
+  case Midi:
+    return midiKind == other.midiKind && channel == other.channel && number == other.number;
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -190,6 +256,7 @@ QString linkActionName(LinkAction action)
   case LinkAction::Toggle:    return TOGGLE_ACTION;
   case LinkAction::SwitchOn:  return ON_ACTION;
   case LinkAction::SwitchOff: return OFF_ACTION;
+  case LinkAction::Follow:    return FOLLOW_ACTION;
   }
   return TOGGLE_ACTION;
 }
@@ -202,6 +269,8 @@ bool linkActionFromName(const QString& name, LinkAction* action)
     *action = LinkAction::SwitchOn;
   else if (name == OFF_ACTION)
     *action = LinkAction::SwitchOff;
+  else if (name == FOLLOW_ACTION)
+    *action = LinkAction::Follow;
   else
     return false;
   return true;
@@ -209,6 +278,8 @@ bool linkActionFromName(const QString& name, LinkAction* action)
 
 QString linkActionText(LinkAction action, const Setting* setting)
 {
+  if (action == LinkAction::Follow)
+    return QObject::tr("Follow the control");
   const SettingInfo::Type type = setting ? setting->info().type() : SettingInfo::Boolean;
   switch (type) {
   case SettingInfo::Boolean:
@@ -216,6 +287,7 @@ QString linkActionText(LinkAction action, const Setting* setting)
     case LinkAction::Toggle:    return QObject::tr("Toggle");
     case LinkAction::SwitchOn:  return QObject::tr("Turn on");
     case LinkAction::SwitchOff: return QObject::tr("Turn off");
+    case LinkAction::Follow:    break;
     }
     break;
   case SettingInfo::Choice:
@@ -223,6 +295,7 @@ QString linkActionText(LinkAction action, const Setting* setting)
     case LinkAction::Toggle:    return QObject::tr("Next option");
     case LinkAction::SwitchOn:  return QObject::tr("Last option");
     case LinkAction::SwitchOff: return QObject::tr("First option");
+    case LinkAction::Follow:    break;
     }
     break;
   default:
@@ -230,6 +303,7 @@ QString linkActionText(LinkAction action, const Setting* setting)
     case LinkAction::Toggle:    return QObject::tr("Minimum or maximum");
     case LinkAction::SwitchOn:  return QObject::tr("Set to maximum");
     case LinkAction::SwitchOff: return QObject::tr("Set to minimum");
+    case LinkAction::Follow:    break;
     }
     break;
   }
@@ -239,6 +313,16 @@ QString linkActionText(LinkAction action, const Setting* setting)
 bool canBeLinked(const Setting* setting)
 {
   return setting && setting->hasNormalized() && !setting->info().isReadOnly();
+}
+
+bool canTriggerAction(const LinkTrigger& trigger, LinkAction action)
+{
+  return action != LinkAction::Follow || trigger.isMidiControl();
+}
+
+LinkAction defaultLinkAction(const LinkTrigger& trigger)
+{
+  return trigger.isMidiControl() ? LinkAction::Follow : LinkAction::Toggle;
 }
 
 bool applyLinkAction(Setting* setting, LinkAction action)
@@ -251,6 +335,8 @@ bool applyLinkAction(Setting* setting, LinkAction action)
     return setting->setNormalized(MAXIMUM_POSITION);
   case LinkAction::SwitchOff:
     return setting->setNormalized(MINIMUM_POSITION);
+  case LinkAction::Follow:
+    return false;
   case LinkAction::Toggle:
     break;
   }
@@ -274,6 +360,23 @@ bool applyLinkAction(Setting* setting, LinkAction action)
   // A number goes to the other end.
   return setting->setNormalized(setting->normalized() < MIDDLE_POSITION ? MAXIMUM_POSITION
                                                                          : MINIMUM_POSITION);
+}
+
+bool applyMidiLink(Setting* setting, LinkAction action, const MidiMessage& message)
+{
+  if (!canBeLinked(setting))
+    return false;
+  if (action == LinkAction::Follow) {
+    if (message.kind != MidiMessage::ControlChange)
+      return false;
+    // A Boolean is on from position 0.5, which is 64 of 127.
+    return setting->setNormalized(message.position());
+  }
+  const bool pressed = message.kind == MidiMessage::Note ? message.isNoteOn()
+                                                          : message.value >= MidiMessage::ON_THRESHOLD;
+  if (!pressed)
+    return false;
+  return applyLinkAction(setting, action);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -306,6 +409,10 @@ bool Link::fromJson(const QJsonObject& object, Link* link, QString* reason)
     *reason = QStringLiteral("its action %1 is unknown").arg(object.value(ACTION_KEY).toString());
     return false;
   }
+  if (!canTriggerAction(read.trigger, read.action)) {
+    *reason = QStringLiteral("its action %1 needs a MIDI control").arg(linkActionName(read.action));
+    return false;
+  }
   *link = read;
   return true;
 }
@@ -335,7 +442,7 @@ void LinkTable::_removeContradicted(const Link& link, int kept)
 
 bool LinkTable::add(const Link& link)
 {
-  if (!link.trigger.isValid() || !link.target.isValid())
+  if (!link.trigger.isValid() || !link.target.isValid() || !canTriggerAction(link.trigger, link.action))
     return false;
   _removeContradicted(link);
   _links.append(link);
@@ -368,7 +475,7 @@ bool LinkTable::remove(const LinkTarget& target, LinkTrigger::Kind kind)
 
 bool LinkTable::setAction(int index, LinkAction action)
 {
-  if (index < 0 || index >= _links.size())
+  if (index < 0 || index >= _links.size() || !canTriggerAction(_links.at(index).trigger, action))
     return false;
   if (_links.at(index).action != action) {
     Link changedLink = _links.at(index);

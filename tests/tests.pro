@@ -91,7 +91,8 @@ HEADERS += \
     TestInspector.h \
     TestLinks.h \
     TestLinkKeys.h \
-    TestMidi.h
+    TestMidi.h \
+    TestMidiLinks.h
 
 SOURCES += \
     $$CORE/MM.cpp \
@@ -157,7 +158,8 @@ SOURCES += \
     TestInspector.cpp \
     TestLinks.cpp \
     TestLinkKeys.cpp \
-    TestMidi.cpp
+    TestMidi.cpp \
+    TestMidiLinks.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h \
