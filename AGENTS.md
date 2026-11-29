@@ -86,6 +86,8 @@ The same commands run on macOS, Ubuntu and Windows for every pull request. A pul
 | `src/app` | `main.cpp`: command-line options, start-up |
 | `tests` | Unit tests (Qt Test), one `Test*.cpp` per area |
 | `docs/informations` | Documentation shown inside the software (OSC commands, keyboard shortcuts) |
+| `docs/extensions` | What MapMap reads of the ISF format, and what it adds |
+| `resources/shaders` | The ISF shaders shipped with MapMap: Checker, Grid, Color Wheel |
 | `scripts` | Build and release scripts |
 
 ## When you change something
@@ -100,7 +102,9 @@ The same commands run on macOS, Ubuntu and Windows for every pull request. A pul
 
 - Document every public class and function. Give every number used in a calculation a named constant.
 
-- Text shown to the user goes through `tr()`.
+- Text shown to the user goes through `tr()`. The texts of a shipped shader are translated too: after changing one, run `python3 scripts/extract-shader-strings.py`.
+
+- A new kind of source is registered in `SourceTypeRegistry` (`src/core/SourceTypes.h`), not added to `MainWindow`.
 
 - In `CHANGELOG.md`, the title of a section gives the version number before the date: `## 1.0.0-beta.1 - 2026-11-23`.
 
