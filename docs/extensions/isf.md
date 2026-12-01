@@ -1,6 +1,6 @@
 # ISF shaders in MapMap
 
-MapMap draws generators from fragment shaders written in the [ISF format](https://isf.video) (Interactive Shader Format): a JSON header in the first comment of the file, which describes the inputs of the shader, then GLSL code. Checker, Grid and Color Wheel are such files, shipped with MapMap.
+MapMap draws generators and effects from fragment shaders written in the [ISF format](https://isf.video) (Interactive Shader Format): a JSON header in the first comment of the file, which describes the inputs of the shader, then GLSL code. Checker, Grid and Color Wheel are such generators, and Color Adjustment such an effect, shipped with MapMap.
 
 ## Where the shipped shaders are
 
@@ -21,7 +21,7 @@ A file that MapMap cannot read is refused with a message in the log (Window > Co
 ## The part of ISF that MapMap reads
 
 - Generators of one pass. A file with several `PASSES`, a pass with a `TARGET`, `PERSISTENT_BUFFERS` or `IMPORTED` images is refused.
-- Inputs of type `float`, `long`, `bool`, `color`, `point2D` and `event`, each with `NAME`, `TYPE`, `LABEL`, `DEFAULT`, `MIN` and `MAX`, and `VALUES` and `LABELS` for a `long`. An input of another type (`image`, `audio`, `audioFFT`…) makes the file refused.
+- Inputs of type `float`, `long`, `bool`, `color`, `point2D` and `event`, each with `NAME`, `TYPE`, `LABEL`, `DEFAULT`, `MIN` and `MAX`, and `VALUES` and `LABELS` for a `long`. One input of type `image` named `inputImage` makes the file an effect (see below). An input of another type (`audio`, `audioFFT`…), or another `image`, makes the file refused.
 - Each input becomes a setting of the generator, of the same name, which the panel, OSC, MCP, the links and the project file reach like any other setting. A `long` with `LABELS` becomes a menu whose options are named after their labels, in lowercase with underscores: "Black and White" is `black_and_white`. An `event` is true for one frame, and is not saved.
 - The shader receives `TIME`, `TIMEDELTA`, `RENDERSIZE`, `FRAMEINDEX`, `DATE` and `isf_FragNormCoord`. A shader that reads the time is drawn at each frame while MapMap plays; the others are drawn only when a setting changes.
 - `DESCRIPTION`, `CREDIT`, `CATEGORIES`, `ISFVSN` and `VSN` are read or knowingly ignored. Another key of the header or of an input is ignored, with a warning in the log.
@@ -31,6 +31,32 @@ The names `TIME`, `TIMEDELTA`, `RENDERSIZE`, `FRAMEINDEX`, `DATE`, `PASSINDEX` a
 ### The version of GLSL
 
 MapMap compiles shaders in GLSL 1.20, which every platform it runs on accepts, the Raspberry Pi included: write `gl_FragColor`, `texture2D`, `attribute` and `varying`. A `#version` line is removed, with a warning. Shaders written for another version, as the materials of MadMapper (GLSL 1.50), are not read yet.
+
+## Effects
+
+A file with one input of type `image` named `inputImage` is an effect, not a generator: it is not offered in File > Add Generator. MapMap gives it the image of a source or of a layer. The same file serves both places, each with its own settings:
+
+- **On a source**, the effect changes the image of the source, so all the shapes that use it, and the source view. It is drawn over the whole image, into an image of the same size, once per frame at most: when the image of the source may have changed, or when a setting of the effect changed. `isf_FragNormCoord` goes from (0, 0) at the bottom left of the image to (1, 1) at the top right, and `RENDERSIZE` is the size of the image in pixels.
+- **On a layer**, the effect changes only the shape of that layer, in the output views, and is drawn with the shape, in the same shader, perspective included. `isf_FragNormCoord` goes from (0, 0) to (1, 1) across the part of the image the layer shows: the rectangle around its input shape. `RENDERSIZE` is the size of that part, in pixels of the source. The effect may change the transparency; the opacity of the layer applies after it.
+
+The effect reads its image with the functions of ISF, which MapMap gives it:
+
+| Function | Reads |
+|---|---|
+| `IMG_THIS_PIXEL(inputImage)`, `IMG_THIS_NORM_PIXEL(inputImage)` | the image at `isf_FragNormCoord` |
+| `IMG_NORM_PIXEL(inputImage, coord)` | the image at `coord`, from (0, 0) to (1, 1) as `isf_FragNormCoord` |
+| `IMG_PIXEL(inputImage, coord)` | the image at `coord`, in pixels of `RENDERSIZE` |
+| `IMG_SIZE(inputImage)` | `RENDERSIZE` |
+
+On a layer, a reading outside its part gives the image of the source there; outside the source, transparent, whatever the source.
+
+What is refused, with a message in the log:
+
+- an effect that reads the time (`TIME`, `TIMEDELTA`, `FRAMEINDEX`, `DATE`), declares `GENERATORS` or has an `event` input: effects do not animate yet;
+- an input whose name starts with `mm_`, which names what MapMap adds to the code;
+- on a layer, an effect that reads `gl_FragCoord`, the position on the screen, which says nothing of the image there: the shape is drawn without it, and it can be put on a source.
+
+In this version, one effect acts on each source and each layer. Effects are put and set through MCP (`list_effect_types`, `add_effect`, `remove_effect`, and `set_property` at the path `effect/<id>/<setting>`), by OSC at that path, by links, and in project files (see `docs/project-format.md`). Lists and an inspector page for them come next.
 
 ## What MapMap adds to ISF
 
@@ -102,4 +128,4 @@ The texts of the shipped shaders (their names, labels, groups, descriptions and 
 
 ## Not yet
 
-Adding shaders of one's own, effects that change an image, several passes, presets, settings that show or hide others, and the materials of MadMapper come with later work.
+Adding shaders of one's own, several effects on one place, animated effects, several passes, presets, settings that show or hide others, and the materials of MadMapper come with later work.

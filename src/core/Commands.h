@@ -24,6 +24,8 @@
 
 #include <QUndoCommand>
 #include "MM.h"
+#include "Effect.h"
+#include "Link.h"
 #include "ShapeHandles.h"
 
 namespace mmp {
@@ -284,6 +286,60 @@ private:
   QSize _before;
   QSize _after;
   QVector<ShapeChange> _shapeChanges;
+};
+
+/**
+ * Puts an effect on a source or a layer, or takes it off, with the links to its settings.
+ * The effect keeps its id: undoing a removal gives back the same effect, and its links.
+ */
+class EffectPlacementCommand : public QUndoCommand
+{
+protected:
+  /**
+   * @param element the kind of the element
+   * @param elementId the id of the source or the layer
+   * @param effect the effect
+   * @param index where the effect is in the list of the element
+   */
+  EffectPlacementCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
+                         const Effect::ptr& effect, int index, QUndoCommand *parent);
+
+  /// Puts the effect back at its index, and its links.
+  void _put();
+
+  /// Takes the effect off and keeps its links.
+  void _take();
+
+private:
+  MainWindow *_mainWindow;
+  LinkTarget::ElementKind _element;
+  uid _elementId;
+  Effect::ptr _effect;
+  int _index;
+  QList<Link> _links;
+};
+
+/// Adds an effect at the end of the list of a source or a layer.
+class AddEffectCommand : public EffectPlacementCommand
+{
+public:
+  AddEffectCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
+                   const Effect::ptr& effect, QUndoCommand *parent = 0);
+
+  void undo() Q_DECL_OVERRIDE { _take(); }
+  void redo() Q_DECL_OVERRIDE { _put(); }
+};
+
+/// Removes an effect from a source or a layer, with the links to its settings.
+class RemoveEffectCommand : public EffectPlacementCommand
+{
+public:
+  /// The effect must be in the list of the element.
+  RemoveEffectCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
+                      const Effect::ptr& effect, int index, QUndoCommand *parent = 0);
+
+  void undo() Q_DECL_OVERRIDE { _put(); }
+  void redo() Q_DECL_OVERRIDE { _take(); }
 };
 
 }

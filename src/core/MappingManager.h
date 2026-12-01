@@ -125,6 +125,16 @@ public:
   /// element or the element no such setting.
   Setting* linkTargetSetting(const LinkTarget& target) const;
 
+  /**
+   * Removes the links whose target is a setting of an effect of an element, and returns
+   * them, in their order, so that they can be added back (see LinkTable::add()).
+   *
+   * @param element the kind of the element that has the effect
+   * @param elementId the id of that element
+   * @param effectId the id of the effect
+   */
+  QList<Link> takeEffectLinks(LinkTarget::ElementKind element, uid elementId, uid effectId);
+
   /// Returns the list of mappings associated with given source.
   QMap<uid, Layer::ptr> getSourceLayers(const Source::ptr source) const;
 

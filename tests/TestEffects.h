@@ -33,6 +33,7 @@ private slots:
   void takeAndInsertKeepTheId();
   void onlyTheFirstEnabledEffectActs();
   void cloneOfLayerCopiesItsEffect();
+  void effectLinksAreTakenWithTheirEffect();
 
   // The project file.
   void elementWithoutEffectWritesNoEffects();
