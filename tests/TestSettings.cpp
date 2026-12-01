@@ -746,9 +746,14 @@ void TestSettings::elementsDeclareTheirSettings()
   QCOMPARE(undescribedPaths(image), QStringList());
 
   Video video;
-  const QStringList videoPaths = texture + QStringList { "uri", "rate", "volume" };
+  const QStringList videoPaths = texture + QStringList { "uri", "rate", "volume", "muted", "playing", "position", "duration" };
   QCOMPARE(leafPaths(video), videoPaths);
   QCOMPARE(undescribedPaths(video), QStringList());
+
+  // A camera cannot be sought, has no length and no sound to silence.
+  Camera camera;
+  const QStringList cameraPaths = texture + QStringList { "uri", "rate", "volume" };
+  QCOMPARE(leafPaths(camera), cameraPaths);
 
   Source::ptr red(new ColorGenerator(QColor(Qt::red)));
   TextureLayer layer(red, makeMesh(), makeMesh());

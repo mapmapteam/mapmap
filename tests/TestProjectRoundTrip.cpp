@@ -22,6 +22,7 @@
 #include "MetaObjectRegistry.h"
 #include "IsfGenerator.h"
 #include "PendingSource.h"
+#include "Source.h"
 #include "ProjectReader.h"
 #include "ProjectWriter.h"
 #include "ShaderLibrary.h"
@@ -915,4 +916,52 @@ void TestProjectRoundTrip::keepsUnknownTopKeys()
   QVERIFY(manager.unknownProjectKeys().isEmpty());
   QVERIFY(readProject(manager, readFixture(fixturesDir() + "/beta.2/triangle-color.mmp")));
   QVERIFY(!parse(writeProject(manager)).contains("scenes"));
+}
+
+void TestProjectRoundTrip::keepsVideoMuteOnly()
+{
+  // The sound of a video is kept muted; its position, duration and pause are not written.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "sources": [
+      { "className": "Video", "id": 1, "name": "clip", "uri": "media/does-not-exist.mp4",
+        "rate": "1", "volume": "0.5", "muted": "true" }
+    ],
+    "layers": []
+  })";
+
+  // The file is missing: the reader is told it was not located, and keeps the source.
+  auto readKeepingMissingMedia = [](MappingManager& manager, const QByteArray& data) {
+    QBuffer buffer;
+    buffer.setData(data);
+    buffer.open(QIODevice::ReadOnly);
+    ProjectReader reader(manager, [](const QString&, bool) { return QString(); });
+    return reader.readFile(&buffer);
+  };
+
+  MappingManager manager;
+  QVERIFY(readKeepingMissingMedia(manager, project));
+  QCOMPARE(manager.nSources(), 1);
+  QSharedPointer<Video> video = qSharedPointerCast<Video>(manager.getSource(0));
+  QVERIFY(!video.isNull());
+  QVERIFY(video->isMuted());
+  QCOMPARE(video->getVolume(), 0.5);
+
+  video->setPlayRequested(false);
+  const QJsonObject written = QJsonDocument::fromJson(writeProject(manager)).object();
+  const QJsonObject writtenSource = written.value("sources").toArray().first().toObject();
+  QCOMPARE(writtenSource.value("muted"), QJsonValue(true));
+  QVERIFY(!writtenSource.contains("position"));
+  QVERIFY(!writtenSource.contains("duration"));
+  QVERIFY(!writtenSource.contains("playing"));
+
+  // A project without the key opens with the sound on.
+  MappingManager other;
+  QByteArray withoutMute = project;
+  withoutMute.replace(", \"muted\": \"true\"", "");
+  withoutMute.replace("\"id\": 1", "\"id\": 2"); // Id 1 is still taken by the first video.
+  QVERIFY(withoutMute != project);
+  QVERIFY(readKeepingMissingMedia(other, withoutMute));
+  QCOMPARE(other.nSources(), 1);
+  QVERIFY(!qSharedPointerCast<Video>(other.getSource(0))->isMuted());
 }

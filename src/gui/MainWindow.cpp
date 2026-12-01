@@ -514,6 +514,11 @@ void MainWindow::sourcePropertyChanged(uid id, QString propertyName, QVariant va
     // The list shows the file name of a media source, however it was changed.
     updateSourceItem(id, getSourceIcon(source), strippedName(value.toString()));
   }
+  else if (propertyName == ProjectLabels::PLAYING)
+  {
+    // Plays or pauses this source alone, and strikes its icon through when paused.
+    updatePlayingState();
+  }
   else if (qobject_cast<Generator*>(source.data()))
   {
     // The icon of a generator shows its colours and divisions.
@@ -4265,7 +4270,8 @@ void MainWindow::updatePlayingState()
     for (int i=0; i<mappingManager->nSources(); i++)
     {
       Source::ptr source = mappingManager->getSource(i);
-      if (visibleSources.contains(source))
+      // A source paused alone stays paused (see Source::setPlayRequested()).
+      if (visibleSources.contains(source) && source->isPlayRequested())
       {
         source->play();
       }

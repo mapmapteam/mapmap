@@ -59,6 +59,9 @@ private slots:
   void rateKeptAfterSeek();
   void rateKeptAfterLoop();
   void pausedSeekDeliversFrame();
+  void videoSettingsSeekAndMute();
+  void cameraHasNoPlaybackSettings();
+  void pausedAloneStaysPaused();
 
 private:
   // Generates a quadrant test clip with the given pixel format, lasting the given seconds.

@@ -109,6 +109,17 @@ public:
   /// Rewinds.
   virtual void rewind() {}
 
+  /**
+   * Asks for this source to play with the others, or to stay paused alone. A source asked
+   * to stay paused is paused at once; one asked to play is played by the owner of the
+   * transport (MainWindow::updatePlayingState()), when the transport plays and the source
+   * is visible. Notifies the "playing" setting, for sources that have one.
+   */
+  void setPlayRequested(bool requested);
+
+  /// Returns false when the source was asked to stay paused alone (see setPlayRequested()).
+  bool isPlayRequested() const { return _playRequested; }
+
   /// Releases heavy external resources (capture devices, players, network
   /// clients) while keeping the object valid — e.g. when the source is removed
   /// but kept in the undo history. Reversible via reacquireResources().
@@ -133,6 +144,7 @@ protected:
 
 private:
   bool _isPlaying;
+  bool _playRequested;
 };
 
 /**
@@ -438,6 +450,28 @@ public:
   /// Returns audio playback volume.
   double getVolume() const;
 
+  /// Silences the sound, or gives it back at the same volume.
+  void setMuted(bool muted);
+
+  /// Returns true when the sound is silenced.
+  bool isMuted() const;
+
+  /// Returns the position in seconds (0 when not known, or for a camera).
+  double position() const;
+
+  /// Returns the duration in seconds (0 when not known, or for a camera).
+  double duration() const;
+
+  /**
+   * Moves to a moment of the video, in seconds, kept between the start and the end. A
+   * seek asked before the video is loaded is done once it is. A paused video shows the
+   * image at that moment. Returns false for a camera.
+   */
+  bool seek(double seconds);
+
+  /// Moves forward by a number of seconds, or back when it is negative (see seek()).
+  bool skip(double seconds);
+
   /**
    * Checks whether or not video is supported on this platform.
    */
@@ -469,6 +503,9 @@ protected:
   // Sets a generic fallback icon (file icon, or a generic video/camera icon).
   void _setFallbackIcon();
 
+  // Declares the settings of a video file: position, duration, muted and playing.
+  void _addPlaybackSettings();
+
   // Builds a thumbnail icon from the frame currently held by _impl. Assumes
   // the caller has already confirmed a fresh frame is available (see
   // _pollForBits()).
@@ -490,6 +527,10 @@ protected:
   VideoType _videoType;
 
   VideoImpl *_impl;
+
+  // Number of seeks asked by seek(): the thumbnail, which seeks to find a frame, only
+  // goes back where it was when nobody sought meanwhile.
+  int _seekCount;
 
   // GPU YUV path (see bind()). Created on first YUV frame.
   YuvTexture *_yuv;

@@ -51,6 +51,7 @@ private slots:
   void keepsMidiLinks();
   void leavesOutLinksOfDeletedLayers();
   void keepsUnknownTopKeys();
+  void keepsVideoMuteOnly();
 
 private:
   QString _previousDir;

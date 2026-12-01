@@ -19,6 +19,9 @@
 
 #include "FrameStats.h"
 #include "Source.h"
+#include "ProjectLabels.h"
+#include "Setting.h"
+#include "MM.h"
 #include "VideoPlayerImpl.h"
 #include "CameraImpl.h"
 #include "Util.h"
@@ -799,8 +802,69 @@ void TestVideo::pausedSeekDeliversFrame()
   QTRY_VERIFY_WITH_TIMEOUT(player.bitsHaveChanged(), FRAME_TIMEOUT_MS);
 }
 
+void TestVideo::videoSettingsSeekAndMute()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
 
+  Video video(_longClip, VIDEO_URI, 1.0);
+  Setting* position = video.settings()->find("position");
+  Setting* duration = video.settings()->find("duration");
+  Setting* muted = video.settings()->find("muted");
+  QVERIFY(position && duration && muted);
+  QVERIFY(position->info().isHidden());
+  QVERIFY(!position->info().isStored());
+  QVERIFY(duration->info().isReadOnly());
 
+  // A seek written before the video is loaded is done once it is.
+  QVERIFY(position->setValue(double(SEEK_TARGET_MS) / MM::MILLISECONDS_PER_SECOND));
+  QTRY_VERIFY_WITH_TIMEOUT(video.duration() > 0, FRAME_TIMEOUT_MS);
+  QVERIFY(qAbs(duration->value().toDouble() - LONG_CLIP_SECONDS) < double(SEEK_TOLERANCE_MS) / MM::MILLISECONDS_PER_SECOND);
+  QVERIFY(!duration->setValue(0.0));
+
+  // Seeking from the setting, and skipping back.
+  video.pause();
+  QTRY_VERIFY_WITH_TIMEOUT(qAbs(position->value().toDouble() - 1.0) < 0.25, FRAME_TIMEOUT_MS);
+  QVERIFY(video.skip(-0.5));
+  QTRY_VERIFY_WITH_TIMEOUT(qAbs(video.position() - 0.5) < 0.25, FRAME_TIMEOUT_MS);
+
+  // Mute keeps the volume.
+  video.setVolume(TEST_VOLUME);
+  QVERIFY(muted->setValue(true));
+  QVERIFY(video.isMuted());
+  QCOMPARE(video.getVolume(), TEST_VOLUME);
+  QVERIFY(muted->setValue(false));
+  QCOMPARE(video.getVolume(), TEST_VOLUME);
+}
+
+void TestVideo::cameraHasNoPlaybackSettings()
+{
+  // No device is opened: the camera is created without a device id.
+  Camera camera;
+  for (const char* id : { "position", "duration", "muted", "playing" })
+    QVERIFY2(!camera.settings()->find(id), id);
+  QVERIFY(!camera.seek(1.0));
+  QCOMPARE(camera.position(), 0.0);
+}
+
+void TestVideo::pausedAloneStaysPaused()
+{
+  // Without a file: what is tested is the source, not the player.
+  Video video;
+  Setting* playing = video.settings()->find(ProjectLabels::PLAYING);
+  QVERIFY(playing);
+  QVERIFY(!playing->info().isStored());
+  QCOMPARE(playing->value().toBool(), true);
+
+  video.play();
+  QVERIFY(video.isPlaying());
+  QVERIFY(playing->setValue(false));
+  QVERIFY(!video.isPlayRequested());
+  QVERIFY(!video.isPlaying());
+
+  QVERIFY(playing->setValue(true));
+  QVERIFY(video.isPlayRequested());
+}
 
 void TestVideo::rateKeptAfterLoop()
 {
