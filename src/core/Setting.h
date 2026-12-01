@@ -484,6 +484,14 @@ public:
   /// Returns the label of a display row, or an empty string if none was described.
   QString displayRowLabel(const QString& rowId) const { return _displayRowLabels.value(rowId); }
 
+  /// Keeps the group, and all it holds, out of the pages that the panel builds on the tree it
+  /// is in, such as the effects of an element, which have pages of their own. Its settings
+  /// can still be reached by path. Shown by default.
+  void setHiddenFromPanel(bool hidden) { _hiddenFromPanel = hidden; }
+
+  /// Returns true when the panel does not show the group in the pages of its tree.
+  bool isHiddenFromPanel() const { return _hiddenFromPanel; }
+
   /// Sets the object notified of changes; only the listener of the topmost group is called.
   void setListener(SettingListener* listener) { _listener = listener; }
 
@@ -522,6 +530,7 @@ private:
   QHash<QString, QString> _displayRowLabels;
   SettingListener* _listener;
   std::function<void(Setting*)> _settingAddedHandler;
+  bool _hiddenFromPanel;
 };
 
 } // namespace mmp

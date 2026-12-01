@@ -32,6 +32,33 @@ Write a numeric setting such as `opacity` as a number and a boolean setting such
 
 Changing these types causes a one-time diff. For example, 36 lines in the existing `alpha-mixed.mmp` fixture contain numeric or boolean settings stored as strings. Keep the legacy fixture as input and check the types and values of the saved project separately. Beta.1 expects strings for these settings and can misread a beta.2 project.
 
+### Effects
+
+A source or a layer may have an `effects` array: the effects put on it, in order. It is written only when there is at least one effect, so a project without effects keeps the same bytes. In this version only the first effect acts, when it is enabled; the others are kept and written back, with a warning.
+
+```json
+"effects": [
+    {
+        "brightness": 0,
+        "className": "mapmap.shaders:color-adjustment.fs",
+        "contrast": 1,
+        "enabled": true,
+        "hue": 0,
+        "id": 1,
+        "saturation": 0.25,
+        "shader_hash": "5f0c…"
+    }
+]
+```
+
+- `className` is the type of the effect: the identifier of its shader file, as for a generator.
+- `id` is unique among the effects of the project. The settings of the effect are at the path `effect/<id>/<setting>` of its source or layer, for OSC, MCP and links. An effect without an id, or with the id of another one, is given a new id, with a warning.
+- `enabled` says whether the effect acts; off, the image passes unchanged.
+- `shader_hash` is a hash of the shader file; opening a project saved with another version of the file writes a warning.
+- The other keys are the settings of the effect, named after the inputs of its shader.
+
+An effect of a type this version does not know is kept as it was read, written back, and not drawn: the image passes unchanged. An entry that is not an object or has no `className` is skipped, with a warning; `effects` that is not an array is skipped as a whole.
+
 ### Links
 
 A project may have a `links` array: what its triggers, such as the keys of the computer keyboard, do to its settings. It is written only when the project has at least one link, so a project without links keeps the same bytes.

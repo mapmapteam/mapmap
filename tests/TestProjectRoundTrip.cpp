@@ -9,6 +9,8 @@
 
 #include "TestProjectRoundTrip.h"
 
+#include "Effect.h"
+
 #include <QBuffer>
 #include <algorithm>
 #include <QDir>
@@ -965,3 +967,49 @@ void TestProjectRoundTrip::keepsVideoMuteOnly()
   QCOMPARE(other.nSources(), 1);
   QVERIFY(!qSharedPointerCast<Video>(other.getSource(0))->isMuted());
 }
+
+void TestProjectRoundTrip::keepsEffects()
+{
+  // An effect on the source; on the layer, one turned off and one of an unknown type, which
+  // is kept but does nothing.
+  const QByteArray original = readFixture(fixturesDir() + "/effects.mmp");
+  QVERIFY(!original.isEmpty());
+  MappingManager manager;
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Keeping the effect of type example.shaders:glow.fs"));
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("the effect 3 is kept but does nothing"));
+  QVERIFY(readProject(manager, original));
+
+  const Source::ptr source = manager.getSource(0);
+  QCOMPARE(source->effects().size(), 1);
+  QVERIFY(source->activeEffect());
+  QCOMPARE(source->settings()->find("effect/1/saturation")->value().toDouble(), 0.25);
+
+  const Layer::ptr layer = manager.getLayer(0);
+  QCOMPARE(layer->effects().size(), 2);
+  QVERIFY(!layer->effects().at(0)->isEnabled());
+  QVERIFY(!layer->activeEffect());
+  QCOMPARE(layer->settings()->find("effect/2/hue")->value().toDouble(), 90.0);
+  QVERIFY(qobject_cast<PendingEffect*>(layer->effects().at(1).data()));
+
+  // Written back as read, the hash of the shipped shader added.
+  const QJsonObject written = parse(writeProject(manager));
+  const QJsonArray originalLayerEffects = parse(original)["layers"].toArray().at(0).toObject()["effects"].toArray();
+  const QJsonArray layerEffects = written["layers"].toArray().at(0).toObject()["effects"].toArray();
+  QCOMPARE(layerEffects.size(), 2);
+  QCOMPARE(layerEffects.at(1).toObject(), originalLayerEffects.at(1).toObject());
+  QJsonObject adjusted = layerEffects.at(0).toObject();
+  QVERIFY(!adjusted.take("shader_hash").toString().isEmpty());
+  QCOMPARE(adjusted, originalLayerEffects.at(0).toObject());
+}
+
+void TestProjectRoundTrip::projectWithoutEffectsWritesNone()
+{
+  const QByteArray original = readFixture(fixturesDir() + "/quad-color.mmp");
+  MappingManager manager;
+  QVERIFY(readProject(manager, original));
+  const QJsonObject written = parse(writeProject(manager));
+  QVERIFY(!written["sources"].toArray().at(0).toObject().contains("effects"));
+  QVERIFY(!written["layers"].toArray().at(0).toObject().contains("effects"));
+  QVERIFY(manager.getSource(0)->settings()->findNode("effect") == nullptr);
+}
+

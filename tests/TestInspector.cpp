@@ -37,6 +37,7 @@
 #include <QtTest>
 
 #include "ColorPicker.h"
+#include "Effect.h"
 #include "Generators.h"
 #include "Inspector.h"
 #include "Layer.h"
@@ -744,3 +745,28 @@ void TestInspector::rowShowsItsKey()
   std::unique_ptr<QMenu> none(page.row("label")->createLinkMenu(nullptr));
   QVERIFY(!none);
 }
+
+void TestInspector::effectsHaveNoRowsInTheirElementPage()
+{
+  // The settings of an effect have a page of their own (second pull request): not in the
+  // "Media" page of their source.
+  ColorGenerator source{QColor(Qt::red)};
+  InspectorPage before(source.settings(), "source");
+  const int rowsBefore = int(before.controls().size());
+  const int groupsBefore = int(before.groups().size());
+
+  const QByteArray text = "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\" },"
+                          " { \"NAME\": \"amount\", \"TYPE\": \"float\" } ] }*/\n"
+                          "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage) * amount; }\n";
+  Effect::ptr effect(new IsfEffect(IsfEffect::ShaderPtr(new IsfShader(IsfShader::fromText(text, "test.inspector:effect.fs", "effect.fs")))));
+  source.insertEffect(0, effect);
+  InspectorPage page(source.settings(), "source");
+  QCOMPARE(int(page.controls().size()), rowsBefore);
+  QCOMPARE(int(page.groups().size()), groupsBefore);
+  QVERIFY(!page.control(QString("effect/%1/amount").arg(effect->getId())));
+
+  // A page built on the effect shows them.
+  InspectorPage own(effect->settings(), "effect");
+  QCOMPARE(int(own.controls().size()), 2);
+}
+

@@ -848,6 +848,9 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
     }
     case SettingNode::GroupKind: {
       SettingGroup* subgroup = static_cast<SettingGroup*>(child);
+      // Such as the effects of an element, which have pages of their own.
+      if (subgroup->isHiddenFromPanel())
+        continue;
       const QString path = subgroup->path();
       // A group of the tree, such as a shape of a layer, starts folded.
       InspectorGroup* fold = new InspectorGroup(_key + QChar('/') + TREE_GROUP_KEY + path,
