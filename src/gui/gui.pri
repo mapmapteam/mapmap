@@ -14,7 +14,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/MapperGLCanvasToolbar.h \
     $$PWD/LayerGui.h \
     $$PWD/LayerItemDelegate.h \
-    $$PWD/LayerListModel.h \
+    $$PWD/LayerTreeModel.h \
     $$PWD/OutputGLCanvas.h \
     $$PWD/OutputGLWindow.h \
     $$PWD/OutputResolutionEditor.h \
@@ -41,7 +41,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/MapperGLCanvasToolbar.cpp \
     $$PWD/LayerGui.cpp \
     $$PWD/LayerItemDelegate.cpp \
-    $$PWD/LayerListModel.cpp \
+    $$PWD/LayerTreeModel.cpp \
     $$PWD/OutputGLCanvas.cpp \
     $$PWD/OutputGLWindow.cpp \
     $$PWD/OutputResolutionEditor.cpp \

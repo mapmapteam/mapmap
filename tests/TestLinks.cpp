@@ -20,11 +20,11 @@
 #include "Link.h"
 #include "LinksWindow.h"
 #include "LayerItemDelegate.h"
-#include "LayerListModel.h"
+#include "LayerTreeModel.h"
 #include "LearnMode.h"
 
 #include <QHeaderView>
-#include <QTableView>
+#include <QTreeView>
 #include "MappingManager.h"
 #include "Setting.h"
 #include "Shapes.h"
@@ -337,17 +337,20 @@ void TestLinks::clickOnEyeChoosesItWhileLearning()
   layer->setName("Facade");
 
   // The list of layers, as the main window makes it.
-  LayerListModel model;
+  LayerTreeModel model;
   model.addItem(layer, QIcon(), layer->getName());
   LayerItemDelegate delegate;
-  QTableView view;
+  QTreeView view;
   view.setModel(&model);
   view.setItemDelegate(&delegate);
   view.setMouseTracking(true);
+  view.setRootIsDecorated(false);
+  view.setIndentation(0);
+  view.header()->hide();
+  view.header()->setStretchLastSection(false);
   view.setColumnWidth(MM::HideColumn, MM::MAPPING_LIST_HIDE_COLUMN);
   view.setColumnWidth(MM::IconAndNameColum, MM::MAPPING_LIST_NAME_COLUMN);
   view.setColumnWidth(MM::GroupButtonColum, MM::MAPPING_LIST_BUTTONS_COLUMN);
-  view.verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
   view.show();
   QVERIFY(QTest::qWaitForWindowExposed(&view));
 

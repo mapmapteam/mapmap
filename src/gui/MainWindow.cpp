@@ -307,9 +307,11 @@ void MainWindow::handleSourceItemSelectionChanged()
 
 void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
 {
-  // Set current source and mappings.
-  uid layerId = layerListModel->getItemId(index);
+  // Set current source and mappings. A row under a layer stands for its layer.
+  uid layerId = layerListModel->layerIdOf(index);
   Layer::ptr layer = mappingManager->getLayerById(layerId);
+  if (layer.isNull())
+    return;
   uid sourceId = layer->getSource()->getId();
   // Set current mapping and source
   setCurrentLayer(layerId);
@@ -349,6 +351,10 @@ void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
 
 void MainWindow::handleLayerItemChanged(const QModelIndex &index)
 {
+  // Only the rows of layers carry their settings.
+  if (layerListModel->rowKind(index) != LayerTreeModel::RowKind::Layer)
+    return;
+
   // Get item.
   uid layerId = layerListModel->getItemId(index);
 
@@ -367,6 +373,20 @@ void MainWindow::handleLayerItemChanged(const QModelIndex &index)
 
   updatePlayingState();
  }
+
+void MainWindow::updateLayerTreeDecoration()
+{
+  const bool hasChildRows = layerListModel->hasChildRows();
+  layerList->setRootIsDecorated(hasChildRows);
+  // A row under a layer is indented by the usual width of the style.
+  if (hasChildRows)
+    layerList->resetIndentation();
+  else
+    layerList->setIndentation(0);
+  // Rows under a layer are shown unfolded, also after the model is read again.
+  if (hasChildRows)
+    layerList->expandAll();
+}
 
 void MainWindow::handleLayerIndexesMoved()
 {
@@ -2019,8 +2039,10 @@ void MainWindow::createLayout()
   sourcePropertyPanel->setDisabled(true);
   sourcePropertyPanel->setMinimumHeight(PAINT_PROPERTY_PANEL_MINIMUM_HEIGHT);
 
-  // Create mapping list.
-  layerList = new QTableView;
+  // Create mapping list: a tree, whose rows are the layers.
+  layerList = new QTreeView;
+  // Named for the stylesheet, which gives it the look of the other lists.
+  layerList->setObjectName(QStringLiteral("layerList"));
   layerList->setSelectionMode(QAbstractItemView::SingleSelection);
   layerList->setSelectionBehavior(QAbstractItemView::SelectRows);
   layerList->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
@@ -2031,23 +2053,27 @@ void MainWindow::createLayout()
   layerList->setMinimumHeight(MAPPING_LIST_MINIMUM_HEIGHT);
   layerList->setContentsMargins(0, 0, 0, 0);
   // Set view delegate
-  layerListModel = new LayerListModel;
+  layerListModel = new LayerTreeModel;
   layerItemDelegate = new LayerItemDelegate;
   layerList->setModel(layerListModel);
   layerList->setItemDelegate(layerItemDelegate);
   // Pimp Mapping table widget
-  layerList->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-  layerList->setShowGrid(false);
-  layerList->horizontalHeader()->hide();
-  layerList->verticalHeader()->hide();
+  layerList->header()->hide();
+  layerList->setUniformRowHeights(true);
+  layerList->setAllColumnsShowFocus(true);
+  // A double click renames a layer; it never folds it.
+  layerList->setExpandsOnDoubleClick(false);
   layerList->setMouseTracking(true);// Important
   // The eye and the buttons keep their width; the name takes the rest, so that the eye and
   // the buttons stay in view whatever the width of the panel.
+  layerList->header()->setStretchLastSection(false);
   layerList->setColumnWidth(MM::HideColumn, MM::MAPPING_LIST_HIDE_COLUMN);
   layerList->setColumnWidth(MM::GroupButtonColum, MM::MAPPING_LIST_BUTTONS_COLUMN);
-  layerList->horizontalHeader()->setSectionResizeMode(MM::HideColumn, QHeaderView::Fixed);
-  layerList->horizontalHeader()->setSectionResizeMode(MM::IconAndNameColum, QHeaderView::Stretch);
-  layerList->horizontalHeader()->setSectionResizeMode(MM::GroupButtonColum, QHeaderView::Fixed);
+  layerList->header()->setSectionResizeMode(MM::HideColumn, QHeaderView::Fixed);
+  layerList->header()->setSectionResizeMode(MM::IconAndNameColum, QHeaderView::Stretch);
+  layerList->header()->setSectionResizeMode(MM::GroupButtonColum, QHeaderView::Fixed);
+  // No triangle and no indentation while no row is under a layer: the list looks flat.
+  updateLayerTreeDecoration();
   layerList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   layerList->setMinimumWidth(MM::MAPPING_LIST_HIDE_COLUMN + MAPPING_LIST_NAME_MINIMUM_WIDTH
                              + MM::MAPPING_LIST_BUTTONS_COLUMN);
@@ -4436,9 +4462,13 @@ void MainWindow::connectProjectWidgets()
 
   connect(layerList->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &MainWindow::handleLayerItemSelectionChanged);
 
-  connect(layerListModel, &LayerListModel::dataChanged, this, &MainWindow::handleLayerItemChanged);
+  connect(layerListModel, &LayerTreeModel::dataChanged, this, &MainWindow::handleLayerItemChanged);
 
-  connect(layerListModel, &LayerListModel::rowsMoved, this, &MainWindow::handleLayerIndexesMoved);
+  connect(layerListModel, &LayerTreeModel::rowsMoved, this, &MainWindow::handleLayerIndexesMoved);
+
+  connect(layerListModel, &LayerTreeModel::modelReset, this, &MainWindow::updateLayerTreeDecoration);
+  connect(layerListModel, &LayerTreeModel::rowsInserted, this, &MainWindow::updateLayerTreeDecoration);
+  connect(layerListModel, &LayerTreeModel::rowsRemoved, this, &MainWindow::updateLayerTreeDecoration);
 
   connect(layerItemDelegate, &LayerItemDelegate::itemDuplicated, this, &MainWindow::duplicateLayer);
 
@@ -4457,9 +4487,13 @@ void MainWindow::disconnectProjectWidgets()
 
   disconnect(layerList->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &MainWindow::handleLayerItemSelectionChanged);
 
-  disconnect(layerListModel, &LayerListModel::dataChanged, this, &MainWindow::handleLayerItemChanged);
+  disconnect(layerListModel, &LayerTreeModel::dataChanged, this, &MainWindow::handleLayerItemChanged);
 
-  disconnect(layerListModel, &LayerListModel::rowsMoved, this, &MainWindow::handleLayerIndexesMoved);
+  disconnect(layerListModel, &LayerTreeModel::rowsMoved, this, &MainWindow::handleLayerIndexesMoved);
+
+  disconnect(layerListModel, &LayerTreeModel::modelReset, this, &MainWindow::updateLayerTreeDecoration);
+  disconnect(layerListModel, &LayerTreeModel::rowsInserted, this, &MainWindow::updateLayerTreeDecoration);
+  disconnect(layerListModel, &LayerTreeModel::rowsRemoved, this, &MainWindow::updateLayerTreeDecoration);
 
   disconnect(layerItemDelegate, &LayerItemDelegate::itemDuplicated, this, &MainWindow::duplicateLayer);
 

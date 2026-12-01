@@ -48,7 +48,7 @@
 #include "MappingManager.h"
 #include "Generators.h"
 #include "LayerItemDelegate.h"
-#include "LayerListModel.h"
+#include "LayerTreeModel.h"
 
 #include "SourceGui.h"
 #include "HandleModeKeys.h"
@@ -137,6 +137,8 @@ private slots:
   void handleLayerItemSelectionChanged(const QModelIndex &index);
   void handleLayerItemChanged(const QModelIndex &index);
   void handleLayerIndexesMoved();
+  /// Shows the triangle and the indentation of the list of layers only when a row is under a layer.
+  void updateLayerTreeDecoration();
   void handleSourceItemSelected(QListWidgetItem* item);
   void handleSourceChanged(Source::ptr source);
 
@@ -686,7 +688,7 @@ private:
   QStackedWidget* sourcePropertyPanel;
 
   QSplitter* layerSplitter;
-  QTableView* layerList;
+  QTreeView* layerList;
   QStackedWidget* layerPropertyPanel;
 
   QUndoView* undoView;
@@ -721,7 +723,7 @@ private:
 
   // Model.
   MappingManager* mappingManager;
-  LayerListModel *layerListModel;
+  LayerTreeModel *layerListModel;
   LayerItemDelegate *layerItemDelegate;
 
   // OSC.

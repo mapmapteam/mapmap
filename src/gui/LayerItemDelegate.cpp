@@ -20,6 +20,7 @@
 #include "LayerItemDelegate.h"
 #include <QPainterPath>
 
+#include "LayerTreeModel.h"
 #include "LearnMode.h"
 
 namespace mmp {
@@ -62,6 +63,14 @@ const LayerRowButton LINKABLE_BUTTONS[] = { LayerRowButton::Hide, LayerRowButton
 /// The buttons, in the order they are looked for under the mouse.
 const LayerRowButton ALL_BUTTONS[] = { LayerRowButton::Hide, LayerRowButton::Solo, LayerRowButton::Lock,
                                        LayerRowButton::Duplicate, LayerRowButton::Delete };
+
+/// Returns whether the row of an index is a layer, rather than a row under one: only a layer
+/// has an eye and buttons.
+bool isLayerRow(const QModelIndex& index)
+{
+  return index.isValid()
+      && index.data(LayerTreeModel::RowKindRole).toInt() == int(LayerTreeModel::RowKind::Layer);
+}
 
 } // namespace
 
@@ -162,7 +171,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       painter->fillRect(rect, MM::DARK_GRAY);
     }
 
-    if (index.column() == MM::HideColumn)
+    if (index.column() == MM::HideColumn && isLayerRow(index))
     {
       bool isVisible = index.model()->data(index, Qt::CheckStateRole).toBool();
       if (isVisible)
@@ -199,7 +208,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
               textColor, true, mappingName, QPalette::Window);
     }
 
-    if (index.column() == MM::GroupButtonColum)
+    if (index.column() == MM::GroupButtonColum && isLayerRow(index))
     {
       bool isSolo = index.model()->data(index, Qt::CheckStateRole + 1).toBool();
       bool isLocked = index.model()->data(index, Qt::CheckStateRole + 2).toBool();
@@ -276,7 +285,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
   }
 
   // While learning, outline the buttons one can link.
-  if (index.isValid())
+  if (isLayerRow(index))
   {
     const uid layerId = index.model()->data(index, Qt::UserRole).toInt();
     for (LayerRowButton button : LINKABLE_BUTTONS)
@@ -328,7 +337,7 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
         const QStyleOptionViewItem &option, const QModelIndex &index)
 {
   LayerRowButton button;
-  if (event->type() != QEvent::ToolTip || !index.isValid()
+  if (event->type() != QEvent::ToolTip || !isLayerRow(index)
       || !layerRowButtonAt(index.column(), option.rect, event->pos(), &button))
     return QStyledItemDelegate::helpEvent(event, view, option, index);
 
@@ -356,7 +365,7 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
     QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
     LayerRowButton button;
     LearnMode* learn = LearnMode::current();
-    if (mouseEvent->buttons() & Qt::LeftButton && index.isValid()
+    if (mouseEvent->buttons() & Qt::LeftButton && isLayerRow(index)
         && layerRowButtonAt(index.column(), option.rect, mouseEvent->pos(), &button)
         && learn && learn->isActive())
     {
@@ -366,7 +375,7 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
         learn->choose(LinkTarget::of(LinkTarget::LayerElement, index.data(Qt::UserRole).toInt(), setting));
       return true;
     }
-    else if (mouseEvent->buttons() & Qt::LeftButton && index.isValid()
+    else if (mouseEvent->buttons() & Qt::LeftButton && isLayerRow(index)
         && layerRowButtonAt(index.column(), option.rect, mouseEvent->pos(), &button))
     {
       switch (button)
