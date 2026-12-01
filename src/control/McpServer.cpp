@@ -329,6 +329,20 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     _mainWindow->deleteSource(id);
     return textResult(QString("Deleted source %1.").arg(id));
   }
+  if (name == "skip_source")
+  {
+    const int id = static_cast<int>(args.value("id").toInteger(0));
+    Source::ptr source = mm.getSourceById(id);
+    if (source.isNull()) return textResult(QString("No source with id %1.").arg(id), true);
+    if (!args.value("seconds").isDouble()) return textResult("Missing required number 'seconds'.", true);
+    Video* video = qobject_cast<Video*>(source.data());
+    if (!video || video->isCamera())
+      return textResult(QString("Source %1 is not a video file: it cannot be sought.").arg(id), true);
+    if (!video->skip(args.value("seconds").toDouble()))
+      return textResult(QString("Could not skip in source %1.").arg(id), true);
+    _mainWindow->updateCanvases();
+    return textResult(QString("Source %1 skipped to %2 s.").arg(id).arg(video->position()));
+  }
 
   // ---- Layers ----
   if (name == "delete_layer")
@@ -558,9 +572,12 @@ QJsonArray McpServer::toolDefinitions() const
 
   QJsonArray tools;
 
-  tools.append(tool("play", "Start playback of all sources.", QJsonObject(), QJsonArray()));
-  tools.append(tool("pause", "Pause playback.", QJsonObject(), QJsonArray()));
-  tools.append(tool("rewind", "Rewind all sources to the start.", QJsonObject(), QJsonArray()));
+  tools.append(tool("play", "Start playback of all sources. To play or pause one video alone, "
+                    "set its 'playing' setting with set_property.", QJsonObject(), QJsonArray()));
+  tools.append(tool("pause", "Pause playback of all sources. To pause one video alone, "
+                    "set its 'playing' setting to false with set_property.", QJsonObject(), QJsonArray()));
+  tools.append(tool("rewind", "Rewind all sources to the start. To move one video to a moment, "
+                    "set its 'position' setting (in seconds) with set_property.", QJsonObject(), QJsonArray()));
   tools.append(tool("quit", "Quit the MapMap application.", QJsonObject(), QJsonArray()));
   tools.append(tool("clear_project", "Clear all sources and layers from the project.",
                     QJsonObject(), QJsonArray()));
@@ -594,6 +611,13 @@ QJsonArray McpServer::toolDefinitions() const
                     QJsonArray{"source_id", "shape"}));
   tools.append(tool("delete_source", "Delete a source and its associated layers.",
                     QJsonObject{{"id", prop("integer", "Source id.")}}, QJsonArray{"id"}));
+  tools.append(tool("skip_source", "Move a video source forward by a number of seconds, or back when "
+                    "it is negative. get_source gives its 'position' and 'duration', in seconds.",
+                    QJsonObject{
+                      {"id", prop("integer", "Source id.")},
+                      {"seconds", prop("number", "Seconds to move by; negative to move back.")}
+                    },
+                    QJsonArray{"id", "seconds"}));
 
   tools.append(tool("delete_layer", "Delete a layer.",
                     QJsonObject{{"id", prop("integer", "Layer id.")}}, QJsonArray{"id"}));
