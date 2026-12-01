@@ -34,6 +34,8 @@ namespace mmp {
 
 const QString IsfShader::SHIPPED_PREFIX = QStringLiteral("mapmap.");
 const char* const IsfShader::TRANSLATION_CONTEXT = "Shaders";
+const char* const IsfShader::EFFECT_IMAGE_INPUT = "inputImage";
+const char* const IsfShader::RESERVED_PREFIX = "mm_";
 
 namespace {
 
@@ -223,6 +225,8 @@ IsfShader IsfShader::fromText(const QByteArray& bytes, const QString& id, const 
 
   shader._readHeader(header.object());
   shader._readCode(text.mid(end + 2));
+  if (shader._isEffect)
+    shader._checkEffect(header.object());
   return shader;
 }
 
@@ -283,6 +287,17 @@ void IsfShader::_readInput(const QJsonObject& object, int index)
   if (!isIdentifier(name))
   {
     _refuse(tr("%1: input %2 has no valid NAME.").arg(_fileName).arg(index));
+    return;
+  }
+  if (type == QLatin1String("image"))
+  {
+    // The image of an effect, given by MapMap; no other image.
+    if (name != QLatin1String(EFFECT_IMAGE_INPUT))
+      _refuse(tr("%1: the image input %2 is refused: MapMap gives an effect one image, named %3.")
+              .arg(_fileName, name, QLatin1String(EFFECT_IMAGE_INPUT)));
+    else if (_isEffect)
+      _refuse(tr("%1: two inputs are named %2.").arg(_fileName, name));
+    _isEffect = true;
     return;
   }
   if (isOneOf(name, RESERVED_NAMES))
@@ -542,6 +557,27 @@ void IsfShader::_readCode(const QString& code)
 
   static const QRegularExpression timeName(QStringLiteral("\\b(TIME|TIMEDELTA|FRAMEINDEX|DATE)\\b"));
   _readsTime = timeName.match(_code).hasMatch();
+
+  static const QRegularExpression fragCoord(QStringLiteral("\\bgl_FragCoord\\b"));
+  _readsFragCoord = fragCoord.match(_code).hasMatch();
+}
+
+void IsfShader::_checkEffect(const QJsonObject& header)
+{
+  // Effects do not animate yet: the clock and the generators belong to the generators.
+  if (_readsTime)
+    _refuse(tr("%1 is an effect that reads the time: MapMap does not animate effects yet.").arg(_fileName));
+  if (!header.value(QLatin1String("GENERATORS")).toArray().isEmpty())
+    _refuse(tr("%1 is an effect with GENERATORS: MapMap does not animate effects yet.").arg(_fileName));
+  for (const Input& input : std::as_const(_inputs))
+  {
+    if (input.type == Event)
+      _refuse(tr("%1 is an effect with the event input %2: MapMap does not animate effects yet.")
+              .arg(_fileName, input.name));
+    if (input.name.startsWith(QLatin1String(RESERVED_PREFIX)))
+      _refuse(tr("%1: the name %2 is reserved: names starting with %3 are MapMap's.")
+              .arg(_fileName, input.name, QLatin1String(RESERVED_PREFIX)));
+  }
 }
 
 } // namespace mmp

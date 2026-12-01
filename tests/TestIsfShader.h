@@ -33,6 +33,10 @@ private slots:
   void knowsWhenTheImageChangesWithTime();
   void hashesTheWholeText();
   void shippedTextsCanBeTranslated();
+  void readsEffects();
+  void refusesWhatEffectsDoNotRead_data();
+  void refusesWhatEffectsDoNotRead();
+  void notesTheReadingOfTheScreenPosition();
 };
 
 #endif /* TEST_ISF_SHADER_H_ */
