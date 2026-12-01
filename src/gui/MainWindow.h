@@ -49,6 +49,7 @@
 #include "Generators.h"
 #include "LayerItemDelegate.h"
 #include "LayerTreeModel.h"
+#include "SourceListItem.h"
 
 #include "SourceGui.h"
 #include "HandleModeKeys.h"
@@ -139,7 +140,7 @@ private slots:
   void handleLayerIndexesMoved();
   /// Shows the triangle and the indentation of the list of layers only when a row is under a layer.
   void updateLayerTreeDecoration();
-  void handleSourceItemSelected(QListWidgetItem* item);
+  void handleSourceItemSelected(QTreeWidgetItem* item);
   void handleSourceChanged(Source::ptr source);
 
   // Fits a Syphon source's input shapes to its real resolution once known.
@@ -552,10 +553,10 @@ private:
   void disconnectProjectWidgets();
 
   // Get/set id from list item.
-  static uid getItemId(const QListWidgetItem& item);
-  static void setItemId(QListWidgetItem& item, uid id);
-  static QListWidgetItem* getItemFromId(const QListWidget& list, uid id);
-  static int getItemRowFromId(const QListWidget& list, uid id);
+  static uid getItemId(const QTreeWidgetItem& item);
+  static void setItemId(QTreeWidgetItem& item, uid id);
+  static QTreeWidgetItem* getItemFromId(const QTreeWidget& list, uid id);
+  static int getItemRowFromId(const QTreeWidget& list, uid id);
   uid currentLayerItemId() const;
 
   static QIcon createColorIcon(const QColor& color);
@@ -684,7 +685,7 @@ private:
   QTabWidget* contentTab;
 
   QSplitter* sourceSplitter;
-  QListWidget* sourceList;
+  QTreeWidget* sourceList;
   QStackedWidget* sourcePropertyPanel;
 
   QSplitter* layerSplitter;
@@ -790,7 +791,7 @@ private:
   bool _showMenuBar;
 
   // Keeps track of the current selected item, wether it's a source or mapping.
-  QListWidgetItem* currentSelectedItem;
+  QTreeWidgetItem* currentSelectedItem;
   QModelIndex currentSelectedIndex;
   QTimer *videoTimer;
   // Time since the frame schedule started, and frames scheduled since then.
@@ -886,7 +887,6 @@ public:
   // Constants. ///////////////////////////////////////////////////////////////////////////////////////
   static const int DEFAULT_WIDTH = 1360;
   static const int DEFAULT_HEIGHT = 768;
-  static const int PAINT_LIST_ITEM_HEIGHT = 40;
   static const int SHAPE_LIST_ITEM_HEIGHT = 40;
   static const int PAINT_LIST_MINIMUM_HEIGHT = 290;
   static const int MAPPING_LIST_MINIMUM_HEIGHT = 290;

@@ -1,7 +1,7 @@
 /*
  * TestLayerTree.h
  *
- * Unit tests for src/gui/LayerTreeModel, the list of layers as a tree.
+ * Unit tests for src/gui/LayerTreeModel and the list of sources, which are trees.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,6 +29,7 @@ private slots:
   void layerIdOfChildIsItsLayer();
   void childRowsAreNotEditable();
   void delegateIgnoresButtonsOnChildRows();
+  void sourceItemsRefuseDropsOnThem();
 };
 
 #endif /* TEST_LAYER_TREE_H_ */
