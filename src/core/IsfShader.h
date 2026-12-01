@@ -41,6 +41,11 @@ namespace mmp {
  * refused, with a message, and does not affect the other files. A key MapMap does not
  * know is ignored, with a warning.
  *
+ * A file with one input of type image named "inputImage" is an effect (see Effect): MapMap
+ * gives it the image of a source or of a layer. An effect does not animate: one that reads
+ * the time, declares GENERATORS or has an event input is refused. Its inputs may not start
+ * with "mm_", which names what MapMap adds to its code.
+ *
  * Inputs become settings. Besides the keys of ISF, an input may give, as MapMap reads
  * them (see docs/extensions/isf.md):
  * - "LABEL": "Group/Label", which puts the setting in a group of the panel, as MadMapper;
@@ -187,6 +192,20 @@ public:
   /// then changes at each frame.
   bool readsTime() const { return _readsTime; }
 
+  /// True when the file has one input of type image named "inputImage": it is an effect,
+  /// not a generator. That input is not in inputs(): MapMap gives the image.
+  bool isEffect() const { return _isEffect; }
+
+  /// True when the code reads gl_FragCoord, the position of the pixel on the screen: such an
+  /// effect is refused on a layer, where that position says nothing of the image.
+  bool readsFragCoord() const { return _readsFragCoord; }
+
+  /// Name of the image input of an effect.
+  static const char* const EFFECT_IMAGE_INPUT;
+
+  /// Prefix of the names that MapMap adds to the code of an effect.
+  static const char* const RESERVED_PREFIX;
+
 private:
   IsfShader() {}
 
@@ -197,6 +216,9 @@ private:
   void _readInput(const QJsonObject& object, int index);
   void _readGenerator(const QJsonObject& object, int index);
   void _readCode(const QString& code);
+
+  /// Refuses an effect that animates or uses a name of MapMap; called once all is read.
+  void _checkEffect(const QJsonObject& header);
 
   /// Applies the keys that MapMap adds to an input: description, unit, step, slider.
   void _readSettingKeys(const QJsonObject& object, SettingInfo& setting);
@@ -218,6 +240,8 @@ private:
   QStringList _ignoredGenerators;
   QString _code;
   bool _readsTime = false;
+  bool _isEffect = false;
+  bool _readsFragCoord = false;
 };
 
 } // namespace mmp

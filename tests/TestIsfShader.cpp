@@ -264,7 +264,7 @@ void TestIsfShader::refusesWhatItDoesNotRead_data()
   QTest::newRow("pass into an image") << QByteArray(R"({ "PASSES": [ { "TARGET": "a", "PERSISTENT": true } ] })");
   QTest::newRow("persistent buffers") << QByteArray(R"({ "PERSISTENT_BUFFERS": [ "a" ] })");
   QTest::newRow("imported images") << QByteArray(R"({ "IMPORTED": { "a": { "PATH": "a.png" } } })");
-  QTest::newRow("image input") << QByteArray(R"({ "INPUTS": [ { "NAME": "inputImage", "TYPE": "image" } ] })");
+  QTest::newRow("image input not named inputImage") << QByteArray(R"({ "INPUTS": [ { "NAME": "other", "TYPE": "image" } ] })");
   QTest::newRow("audio input") << QByteArray(R"({ "INPUTS": [ { "NAME": "sound", "TYPE": "audioFFT" } ] })");
   QTest::newRow("value range of MadMapper") << QByteArray(R"({ "INPUTS": [ { "NAME": "r", "TYPE": "floatRange" } ] })");
 }
@@ -344,4 +344,58 @@ void TestIsfShader::shippedTextsCanBeTranslated()
       QVERIFY2(text.isEmpty() || known.contains(text),
                qPrintable(QString("%1: \"%2\" is not in ShaderStrings.cpp").arg(file, text)));
   }
+}
+
+void TestIsfShader::readsEffects()
+{
+  const IsfShader shader = shaderOf(R"({
+    "INPUTS": [
+      { "NAME": "inputImage", "TYPE": "image" },
+      { "NAME": "amount", "TYPE": "float", "DEFAULT": 0.5 }
+    ]
+  })", "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage) * amount; }\n");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QVERIFY(shader.isEffect());
+  QVERIFY(!shader.readsFragCoord());
+  // The image is given by MapMap: it is not a setting.
+  QCOMPARE(shader.inputs().size(), 1);
+  QCOMPARE(shader.inputs().at(0).name, QString("amount"));
+
+  QVERIFY(!shaderOf(R"({ "INPUTS": [ { "NAME": "amount", "TYPE": "float" } ] })").isEffect());
+}
+
+void TestIsfShader::refusesWhatEffectsDoNotRead_data()
+{
+  QTest::addColumn<QByteArray>("header");
+  QTest::addColumn<QByteArray>("body");
+  const QByteArray plain = "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n";
+  const QByteArray image = R"({ "NAME": "inputImage", "TYPE": "image" })";
+  QTest::newRow("two images") << QByteArray(R"({ "INPUTS": [ )" + image + R"(, { "NAME": "mask", "TYPE": "image" } ] })") << plain;
+  QTest::newRow("two inputImage") << QByteArray(R"({ "INPUTS": [ )" + image + ", " + image + R"( ] })") << plain;
+  QTest::newRow("audio input") << QByteArray(R"({ "INPUTS": [ )" + image + R"(, { "NAME": "sound", "TYPE": "audio" } ] })") << plain;
+  QTest::newRow("event input") << QByteArray(R"({ "INPUTS": [ )" + image + R"(, { "NAME": "flash", "TYPE": "event" } ] })") << plain;
+  QTest::newRow("time") << QByteArray(R"({ "INPUTS": [ )" + image + R"( ] })")
+                        << QByteArray("void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage) * fract(TIME); }\n");
+  QTest::newRow("frame index") << QByteArray(R"({ "INPUTS": [ )" + image + R"( ] })")
+                               << QByteArray("void main() { gl_FragColor = vec4(float(FRAMEINDEX)); }\n");
+  QTest::newRow("generators") << QByteArray(R"({ "INPUTS": [ )" + image + R"( ],
+                                   "GENERATORS": [ { "NAME": "t", "TYPE": "time_base" } ] })") << plain;
+  QTest::newRow("name of MapMap") << QByteArray(R"({ "INPUTS": [ )" + image + R"(, { "NAME": "mm_rect", "TYPE": "float" } ] })") << plain;
+}
+
+void TestIsfShader::refusesWhatEffectsDoNotRead()
+{
+  QFETCH(QByteArray, header);
+  QFETCH(QByteArray, body);
+  const IsfShader shader = shaderOf(header, body);
+  QVERIFY(!shader.isValid());
+  QVERIFY(!shader.error().isEmpty());
+}
+
+void TestIsfShader::notesTheReadingOfTheScreenPosition()
+{
+  const IsfShader shader = shaderOf(R"({ "INPUTS": [ { "NAME": "inputImage", "TYPE": "image" } ] })",
+                                    "void main() { gl_FragColor = vec4(gl_FragCoord.x); }\n");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QVERIFY(shader.readsFragCoord());
 }
