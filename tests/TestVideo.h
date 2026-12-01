@@ -51,13 +51,23 @@ private slots:
   void cameraKeepsYuvFrames();
   void cameraConvertsOtherFrames();
 
+  void durationIsRead();
+  void seekMovesPosition();
+  void seekBeforeLoadIsApplied();
+  void seekIsBounded();
+  void muteKeepsVolume();
+  void rateKeptAfterSeek();
+  void rateKeptAfterLoop();
+  void pausedSeekDeliversFrame();
+
 private:
-  // Generates a quadrant test clip with the given pixel format.
-  QString _makeClip(const QString& pixelFormat);
+  // Generates a quadrant test clip with the given pixel format, lasting the given seconds.
+  QString _makeClip(const QString& pixelFormat, int seconds = 1);
 
   QTemporaryDir _tmpDir;
   QString _ffmpeg;
   QMap<QString, QString> _clips; // pixel format -> path
+  QString _longClip; // two seconds, for seeking
 };
 
 #endif /* TEST_VIDEO_H_ */

@@ -49,6 +49,21 @@ const int RATE_SETTLE_MS = 200;
 // Time without a new frame that shows a stopped video: several frames of the 15 fps clip.
 const int STOPPED_WAIT_MS = 500;
 
+// Length of the clip used to test seeking, and its length in milliseconds.
+const int LONG_CLIP_SECONDS = 2;
+const qint64 LONG_CLIP_MS = LONG_CLIP_SECONDS * 1000;
+
+// A position reached by a seek, in milliseconds, and how far from it the player may land
+// (the nearest frame, and the time it takes to read the position back).
+const qint64 SEEK_TARGET_MS = 1000;
+const qint64 SEEK_TOLERANCE_MS = 250;
+
+// A volume that is not the default one.
+const double TEST_VOLUME = 0.4;
+
+// A speed that is not the default one (#369).
+const double TEST_RATE = 3.0;
+
 struct Quadrant {
   const char* name;
   int x, y; // centre pixel
@@ -168,8 +183,10 @@ class FrameFeeder : public VideoImpl
 {
 public:
   bool isLive() override { return true; }
-  bool seekTo(qint64) override { return false; }
   void feed(const QVideoFrame& frame) { _setFrame(frame); }
+
+protected:
+  bool _doSeek(qint64) override { return false; }
 };
 
 /// Turns FrameStats on for the life of the object.
@@ -181,10 +198,10 @@ struct FrameStatsOn
 
 } // namespace
 
-QString TestVideo::_makeClip(const QString& pixelFormat)
+QString TestVideo::_makeClip(const QString& pixelFormat, int seconds)
 {
-  QString path = _tmpDir.filePath(QString("quadrants-%1.mp4").arg(pixelFormat));
-  QString src = QString("color=%2:s=%1x%1:d=1:r=15").arg(QUADRANT_SIZE);
+  QString path = _tmpDir.filePath(QString("quadrants-%1-%2s.mp4").arg(pixelFormat).arg(seconds));
+  QString src = QString("color=%3:s=%1x%1:d=%2:r=15").arg(QUADRANT_SIZE).arg(seconds);
   QStringList args = {
     "-y", "-hide_banner", "-loglevel", "error",
     "-f", "lavfi", "-i", src.arg("red"),
@@ -218,6 +235,7 @@ void TestVideo::initTestCase()
     if (!path.isEmpty())
       _clips[fmt] = path;
   }
+  _longClip = _makeClip("yuv420p", LONG_CLIP_SECONDS);
 }
 
 void TestVideo::decodeFrame_data()
@@ -656,4 +674,160 @@ void TestVideo::cameraConvertsOtherFrames()
   QVERIFY(!camera.bitsHaveChanged());
   QCOMPARE(camera.getWidth(), CLIP_SIZE);
   QVERIFY(_colorsClose(QColor(camera.getFrameImage().pixel(0, 0)), Qt::red));
+}
+
+void TestVideo::durationIsRead()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  VideoPlayerImpl player;
+  QCOMPARE(player.duration(), qint64(0));
+  QVERIFY(player.loadMovie(_longClip));
+  QTRY_VERIFY_WITH_TIMEOUT(player.duration() > 0, FRAME_TIMEOUT_MS);
+  QVERIFY(qAbs(player.duration() - LONG_CLIP_MS) < SEEK_TOLERANCE_MS);
+}
+
+void TestVideo::seekMovesPosition()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  VideoPlayerImpl player;
+  QVERIFY(player.loadMovie(_longClip));
+  QTRY_VERIFY_WITH_TIMEOUT(player.hasBits() && player.duration() > 0, FRAME_TIMEOUT_MS);
+  player.setPlayState(false);
+
+  QVERIFY(player.seekTo(SEEK_TARGET_MS));
+  QTRY_VERIFY_WITH_TIMEOUT(qAbs(player.position() - SEEK_TARGET_MS) < SEEK_TOLERANCE_MS, FRAME_TIMEOUT_MS);
+}
+
+void TestVideo::seekBeforeLoadIsApplied()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  // A project that opens and gets a seek at once, before the video is loaded.
+  VideoPlayerImpl player;
+  QVERIFY(player.loadMovie(_longClip));
+  player.setPlayState(false);
+  QCOMPARE(player.duration(), qint64(0));
+  QVERIFY(player.seekTo(SEEK_TARGET_MS));
+
+  QTRY_VERIFY_WITH_TIMEOUT(player.duration() > 0, FRAME_TIMEOUT_MS);
+  QTRY_VERIFY_WITH_TIMEOUT(qAbs(player.position() - SEEK_TARGET_MS) < SEEK_TOLERANCE_MS, FRAME_TIMEOUT_MS);
+}
+
+void TestVideo::seekIsBounded()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  VideoPlayerImpl player;
+  QVERIFY(player.loadMovie(_longClip));
+  QTRY_VERIFY_WITH_TIMEOUT(player.hasBits() && player.duration() > 0, FRAME_TIMEOUT_MS);
+  player.setPlayState(false);
+
+  QVERIFY(player.seekTo(SEEK_TARGET_MS));
+  QTRY_VERIFY_WITH_TIMEOUT(qAbs(player.position() - SEEK_TARGET_MS) < SEEK_TOLERANCE_MS, FRAME_TIMEOUT_MS);
+
+  // Before the start: the first frame.
+  QVERIFY(player.seekTo(-LONG_CLIP_MS));
+  QTRY_VERIFY_WITH_TIMEOUT(player.position() < SEEK_TOLERANCE_MS, FRAME_TIMEOUT_MS);
+
+  // After the end: never beyond the duration.
+  QVERIFY(player.seekTo(10 * LONG_CLIP_MS));
+  QTest::qWait(RATE_SETTLE_MS);
+  QVERIFY(player.position() <= player.duration());
+}
+
+void TestVideo::muteKeepsVolume()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  VideoPlayerImpl player;
+  QVERIFY(player.loadMovie(_longClip));
+  player.setVolume(TEST_VOLUME);
+  QVERIFY(!player.isMuted());
+
+  player.setMuted(true);
+  QVERIFY(player.isMuted());
+  QCOMPARE(player.getVolume(), TEST_VOLUME);
+
+  player.setMuted(false);
+  QVERIFY(!player.isMuted());
+  QCOMPARE(player.getVolume(), TEST_VOLUME);
+
+  // Kept when the video is loaded again.
+  player.setMuted(true);
+  QVERIFY(player.loadMovie(_longClip));
+  QVERIFY(player.isMuted());
+}
+
+void TestVideo::rateKeptAfterSeek()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  VideoPlayerImpl player;
+  QVERIFY(player.loadMovie(_longClip));
+  QTRY_VERIFY_WITH_TIMEOUT(player.hasBits() && player.duration() > 0, FRAME_TIMEOUT_MS);
+  player.setRate(TEST_RATE);
+  QVERIFY(player.seekTo(SEEK_TARGET_MS));
+  QTest::qWait(RATE_SETTLE_MS);
+  QCOMPARE(player.getRate(), TEST_RATE);
+  QCOMPARE(player.playbackRate(), TEST_RATE);
+}
+
+void TestVideo::pausedSeekDeliversFrame()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  VideoPlayerImpl player;
+  QVERIFY(player.loadMovie(_longClip));
+  QTRY_VERIFY_WITH_TIMEOUT(player.hasBits() && player.duration() > 0, FRAME_TIMEOUT_MS);
+  player.setPlayState(false);
+  QTest::qWait(RATE_SETTLE_MS);
+  player.getBits();
+  QTest::qWait(STOPPED_WAIT_MS);
+  QVERIFY(!player.bitsHaveChanged());
+
+  // A paused video shows the frame it was sent to.
+  QVERIFY(player.seekTo(SEEK_TARGET_MS));
+  QTRY_VERIFY_WITH_TIMEOUT(player.bitsHaveChanged(), FRAME_TIMEOUT_MS);
+}
+
+
+
+
+void TestVideo::rateKeptAfterLoop()
+{
+  if (!_clips.contains("yuv420p"))
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  // #369: a short video played at 300 % keeps its speed after looping twice.
+  VideoPlayerImpl player;
+  QVERIFY(player.loadMovie(_clips["yuv420p"]));
+  QTRY_VERIFY_WITH_TIMEOUT(player.hasBits() && player.duration() > 0, FRAME_TIMEOUT_MS);
+  player.setRate(TEST_RATE);
+
+  // A loop is seen when the position goes back.
+  int loops = 0;
+  qint64 last = player.position();
+  QElapsedTimer timer;
+  timer.start();
+  while (loops < 2 && timer.elapsed() < FRAME_TIMEOUT_MS)
+  {
+    QTest::qWait(STOPPED_WAIT_MS / 10);
+    player.update();
+    const qint64 now = player.position();
+    if (now < last)
+      loops++;
+    last = now;
+  }
+  QCOMPARE(loops, 2);
+  QCOMPARE(player.getRate(), TEST_RATE);
+  QCOMPARE(player.playbackRate(), TEST_RATE);
 }

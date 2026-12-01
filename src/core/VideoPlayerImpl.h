@@ -41,13 +41,24 @@ public:
   bool isLive() override { return false; }
 
   bool setPlayState(bool play) override;
-  bool seekTo(qint64 positionMs) override;
   void setRate(double rate) override;
   void setVolume(double volume) override;
+  void setMuted(bool muted) override;
+
+  qint64 position() const override;
+
+  /// Returns the speed the player plays at: the rate, or 0 before a video is loaded.
+  double playbackRate() const;
 
   void update() override;
 
+signals:
+  /// Emitted once the video is loaded and its duration known.
+  void loaded();
+
 protected:
+  bool _doSeek(qint64 positionMs) override;
+
   // Releases the player/audio/sink (called by unloadMovie() and the destructor).
   void freeResources() override;
 
