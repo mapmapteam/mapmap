@@ -168,8 +168,11 @@ Generator::Generator(uid id, int defaultSize)
              [this](const QVariant& value) { setResolution(value.toInt()); return true; });
   _followResolution();
 
-  // Any change of setting may change the image.
+  // Any change of setting may change the image, but those of its effects, which are drawn
+  // after it (see Texture::updateShown()).
   connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
+    if (path.startsWith(QLatin1String(ProjectLabels::EFFECT) + QLatin1Char('/')))
+      return;
     _changed = true;
     if (path == QLatin1String("name"))
       _frameStats.setName(getName());

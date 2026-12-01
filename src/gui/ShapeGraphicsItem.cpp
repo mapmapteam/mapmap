@@ -21,6 +21,8 @@
 
 #include "ShapeGraphicsItem.h"
 
+#include "EffectRenderer.h"
+
 #include "MainWindow.h"
 
 namespace mmp {
@@ -163,15 +165,15 @@ void TextureGraphicsItem::_prePaint(QPainter* painter,
   // current (see issue #229).
   Texture::deleteOrphanedTextures();
 
-  // Project source texture and sent it to destination.
-  texture->update();
+  // Project source texture and sent it to destination; with the effect of the source, if any.
+  texture->updateShown();
 
   // Only works for similar shapes.
   // TODO:remettre
   //Q_ASSERT( _inputShape->nVertices() == outputShape->nVertices());
 
   // Uploads new content if needed (YUV video is converted by a shader).
-  texture->bind();
+  texture->bindShown();
 
   // Opacity, applied by the shader.
   _opacity = isOutput() ? getLayer()->getComputedOpacity() : getLayer()->getSource()->getOpacity();
@@ -182,8 +184,27 @@ void TextureGraphicsItem::_prePaint(QPainter* painter,
 void TextureGraphicsItem::_drawTriangles(const QVector<TexturedVertex>& vertices)
 {
   QSharedPointer<Texture> texture = _getTexture();
-  if (texture)
-    ShapeRenderer::drawTriangles(vertices, _viewMatrix, _opacity, texture->boundYuv(), texture->isBottomUp());
+  if (!texture)
+    return;
+
+  // The effect of the layer is drawn with its shape, in the output views only.
+  LayerEffectDrawing effect;
+  Layer::ptr layer = getLayer();
+  if (isOutput() && layer)
+  {
+    effect.effect = layer->activeEffect();
+    MShape::ptr inputShape = layer->getInputShape();
+    if (effect.effect && inputShape)
+    {
+      const QRectF bounds = inputShape->getBoundingRect();
+      effect.part = EffectRenderer::layerPart(bounds, texture->getRect());
+      effect.size = bounds.size();
+    }
+    else
+      effect.effect = nullptr;
+  }
+  ShapeRenderer::drawTriangles(vertices, _viewMatrix, _opacity, texture->shownYuv(), texture->shownIsBottomUp(),
+                               effect.effect ? &effect : nullptr);
 }
 
 void TextureGraphicsItem::_postPaint(QPainter* painter,
@@ -191,7 +212,7 @@ void TextureGraphicsItem::_postPaint(QPainter* painter,
 {
   Q_UNUSED(option);
 
-  _getTexture()->release();
+  _getTexture()->releaseShown();
 
   painter->endNativePainting();
 }

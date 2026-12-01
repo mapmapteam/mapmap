@@ -13,15 +13,24 @@
 #include "TestEffects.h"
 
 #include "Effect.h"
+#include "EffectRenderer.h"
 #include "EffectTypes.h"
+#include "FrameCounter.h"
 #include "Generators.h"
 #include "Layer.h"
 #include "Mesh.h"
 #include "ShaderLibrary.h"
+#include "ShapeGeometry.h"
+#include "ShapeRenderer.h"
 #include "SourceTypes.h"
 
+#include <QOffscreenSurface>
+#include <QOpenGLContext>
+#include <QOpenGLFramebufferObject>
+#include <QOpenGLFunctions>
 #include <QTemporaryDir>
 
+#include <cstring>
 
 using namespace mmp;
 
@@ -30,14 +39,33 @@ namespace {
 /// Side of the images drawn into, and of the generators, in pixels.
 const int SIZE = 64;
 
+/// Largest difference allowed on a colour channel, out of 255.
+const int TOLERANCE = 6;
+
+/// Value of a full colour channel.
+const int FULL = 255;
+
 /// The shipped effect.
 const char* const COLOR_ADJUSTMENT = "mapmap.shaders:color-adjustment.fs";
+
+/// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
+const int RED_LUMA = 54;
 
 /// Identifier of the effects written by the tests.
 const char* const TEST_ID = "test.effects:effect.fs";
 
+/// An effect that writes its position as red and green.
+const char* const POSITION_BODY = "void main() { gl_FragColor = vec4(isf_FragNormCoord, 0.0, 1.0); }\n";
+
 /// An effect that shows its image as it is.
 const char* const IDENTITY_BODY = "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n";
+
+/// An effect that inverts the colours of its image.
+const char* const INVERT_BODY =
+  "void main() { vec4 c = IMG_THIS_PIXEL(inputImage); gl_FragColor = vec4(1.0 - c.rgb, c.a); }\n";
+
+/// The colours of the 2 × 2 texture, from the top left, row by row.
+const QColor TEXELS[] = { QColor(255, 0, 0), QColor(0, 255, 0), QColor(0, 0, 255), QColor(255, 255, 255) };
 
 /// Returns the shader of an effect with an inputImage, the extra inputs given as JSON objects.
 IsfEffect::ShaderPtr effectShader(const QByteArray& body, const QByteArray& extraInputs = QByteArray())
@@ -71,6 +99,129 @@ QStringList leafPaths(SettingNode* node)
 MShape::ptr makeQuad()
 {
   return MShape::ptr(new Mesh(QPointF(0, 0), QPointF(SIZE, 0), QPointF(SIZE, SIZE), QPointF(0, SIZE)));
+}
+
+/// An OpenGL context made current on an offscreen surface for the life of the object.
+struct OffscreenContext
+{
+  QOffscreenSurface surface;
+  QOpenGLContext context;
+  bool ok = false;
+
+  OffscreenContext()
+  {
+    surface.create();
+    ok = context.create() && context.makeCurrent(&surface) && !context.isOpenGLES();
+  }
+  ~OffscreenContext() { context.doneCurrent(); }
+};
+
+/// Uploads the 2 × 2 texture of TEXELS to texture unit 0 and returns its id.
+GLuint makeTexture()
+{
+  QImage image(2, 2, QImage::Format_RGBA8888);
+  for (int i = 0; i < 4; i++)
+    image.setPixelColor(i % 2, i / 2, TEXELS[i]);
+
+  GLuint id = 0;
+  glGenTextures(1, &id);
+  glBindTexture(GL_TEXTURE_2D, id);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, image.width(), image.height(), 0, GL_RGBA, GL_UNSIGNED_BYTE,
+               image.constBits());
+  return id;
+}
+
+/// Returns the two triangles over the whole image drawn into that read the bottom right
+/// quarter of the texture, each texture coordinate multiplied by q.
+QVector<TexturedVertex> quarterVertices(float q = 1.0f)
+{
+  QVector<TexturedVertex> vertices = ShapeGeometry::rectangle(QRectF(0, 0, SIZE, SIZE));
+  for (TexturedVertex& v : vertices)
+  {
+    v.s = (0.5f + 0.5f * v.s) * q;
+    v.t = (0.5f + 0.5f * v.t) * q;
+    v.q = q;
+  }
+  return vertices;
+}
+
+/// Draws vertices with the 2 × 2 texture, or with the image that source shows when it is
+/// given, over opaque black, and returns the image, top row first.
+QImage draw(const QVector<TexturedVertex>& vertices, const LayerEffectDrawing* effect, float opacity = 1.0f,
+            Texture* source = nullptr)
+{
+  QOpenGLFramebufferObject fbo(SIZE, SIZE);
+  fbo.bind();
+  glViewport(0, 0, SIZE, SIZE);
+  glClearColor(0, 0, 0, 1);
+  glClear(GL_COLOR_BUFFER_BIT);
+
+  // Bound once the framebuffer is made: making it binds its own texture.
+  const GLuint texture = source ? 0 : makeTexture();
+  if (source)
+    source->bindShown();
+  const QMatrix4x4 matrix = ShapeRenderer::viewMatrix(QTransform(), QSize(SIZE, SIZE));
+  const bool drawn = ShapeRenderer::drawTriangles(vertices, matrix, opacity, source ? source->shownYuv() : nullptr,
+                                                  source ? source->shownIsBottomUp() : false, effect);
+  if (texture)
+    glDeleteTextures(1, &texture);
+  if (source)
+    source->releaseShown();
+  glDisable(GL_BLEND);
+
+  QImage image = drawn ? fbo.toImage().convertToFormat(QImage::Format_ARGB32) : QImage();
+  fbo.release();
+  return image;
+}
+
+/// Returns the image the shapes of a texture show (Texture::bindShown()), top row first.
+QImage shownImage(Texture& texture)
+{
+  texture.bindShown();
+  GLint width = 0;
+  GLint height = 0;
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &width);
+  glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &height);
+  QImage raw(width, height, QImage::Format_RGBA8888);
+  glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, raw.bits());
+  texture.releaseShown();
+  if (!texture.shownIsBottomUp())
+    return raw;
+  QImage image(raw.size(), raw.format());
+  for (int y = 0; y < height; y++)
+    memcpy(image.scanLine(y), raw.constScanLine(height - 1 - y), size_t(image.bytesPerLine()));
+  return image;
+}
+
+bool closeColors(const QColor& a, const QColor& b)
+{
+  return qAbs(a.red() - b.red()) <= TOLERANCE && qAbs(a.green() - b.green()) <= TOLERANCE &&
+         qAbs(a.blue() - b.blue()) <= TOLERANCE;
+}
+
+QString colorText(const QColor& c)
+{
+  return QString("(%1, %2, %3, %4)").arg(c.red()).arg(c.green()).arg(c.blue()).arg(c.alpha());
+}
+
+/// Checks the colour of a pixel of an image, alpha left aside.
+#define CHECK_PIXEL(image, x, y, expected) \
+  QVERIFY2(closeColors((image).pixelColor((x), (y)), (expected)), \
+           qPrintable(QString("pixel (%1, %2) is %3, expected %4").arg(x).arg(y) \
+                      .arg(colorText((image).pixelColor((x), (y))), colorText(expected))))
+
+/// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
+LayerEffectDrawing quarterEffect(const Effect* effect)
+{
+  LayerEffectDrawing drawing;
+  drawing.effect = effect;
+  drawing.part = QRectF(0.5, 0.5, 0.5, 0.5);
+  drawing.size = QSizeF(1, 1);
+  return drawing;
 }
 
 } // namespace
@@ -347,13 +498,247 @@ void TestEffects::damagedEffectsAreSkipped()
   QCOMPARE(source.effects().size(), kept);
 }
 
+void TestEffects::fragmentShaderRenamesTheMainOfTheEffect()
+{
+  const IsfEffect::ShaderPtr shader = effectShader("void main () { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n"
+                                                   "// no other main( here\n",
+                                                   R"(, { "NAME": "amount", "TYPE": "float" })");
+  QVERIFY2(shader->isValid(), qPrintable(shader->error()));
+  for (EffectRenderer::Place place : { EffectRenderer::OnSource, EffectRenderer::OnLayer })
+  {
+    for (bool yuv : { false, true })
+    {
+      const QString text = EffectRenderer::fragmentShader(*shader, place, yuv);
+      QVERIFY(text.startsWith("#version 120\n"));
+      QVERIFY(text.contains("void mm_effectMain ()"));
+      QCOMPARE(text.count(QRegularExpression("\\bvoid main\\(\\)")), 1);
+      QVERIFY(text.contains("uniform float amount;"));
+      QCOMPARE(text.contains("mm_texY"), yuv);
+      QCOMPARE(text.contains("vTexCoord"), place == EffectRenderer::OnLayer);
+    }
+  }
+  QVERIFY(EffectRenderer::programKey(*shader, EffectRenderer::OnSource, false) !=
+          EffectRenderer::programKey(*shader, EffectRenderer::OnLayer, false));
+}
 
+void TestEffects::layerPartIsTheBoundsOfTheInputShape()
+{
+  // A texture of 200 × 100 placed at (10, 20); the input shape covers its right half.
+  const QRectF part = EffectRenderer::layerPart(QRectF(110, 20, 100, 100), QRectF(10, 20, 200, 100));
+  QCOMPARE(part, QRectF(0.5, 0.0, 0.5, 1.0));
 
+  // Vertices on a line: a tiny but finite part.
+  const QRectF line = EffectRenderer::layerPart(QRectF(10, 20, 0, 100), QRectF(10, 20, 200, 100));
+  QVERIFY(line.width() > 0);
+}
 
+void TestEffects::layerEffectPositionCoversThePart()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  IsfEffect effect(effectShader(POSITION_BODY));
+  const LayerEffectDrawing drawing = quarterEffect(&effect);
 
+  // From (0, 1) at the top left to (1, 0) at the bottom right of the part, as ISF says.
+  const QImage image = draw(quarterVertices(), &drawing);
+  QVERIFY2(!image.isNull(), "The shaders do not build");
+  CHECK_PIXEL(image, 0, 0, QColor(0, FULL, 0));
+  CHECK_PIXEL(image, SIZE - 1, 0, QColor(FULL, FULL, 0));
+  CHECK_PIXEL(image, 0, SIZE - 1, QColor(0, 0, 0));
+  CHECK_PIXEL(image, SIZE - 1, SIZE - 1, QColor(FULL, 0, 0));
+  CHECK_PIXEL(image, SIZE / 2, SIZE / 2, QColor(FULL / 2, FULL / 2, 0));
 
+  // A triangle: the corners of the part keep their positions.
+  const QPointF input[3] = { QPointF(1, 1), QPointF(2, 1), QPointF(1, 2) };
+  const QPointF output[3] = { QPointF(0, 0), QPointF(SIZE, 0), QPointF(0, SIZE) };
+  const QImage triangle = draw(ShapeGeometry::triangle(QRectF(0, 0, 2, 2), input, output), &drawing);
+  CHECK_PIXEL(triangle, 0, 0, QColor(0, FULL, 0));
+  CHECK_PIXEL(triangle, SIZE / 2, 1, QColor(FULL / 2, FULL, 0));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
 
+void TestEffects::layerEffectFollowsThePerspective()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  IsfEffect effect(effectShader(POSITION_BODY));
+  const LayerEffectDrawing drawing = quarterEffect(&effect);
 
+  // The texture coordinate is divided for each pixel, as for the shapes: the same image
+  // with every coordinate multiplied by q.
+  const QImage image = draw(quarterVertices(2.0f), &drawing);
+  CHECK_PIXEL(image, 0, 0, QColor(0, FULL, 0));
+  CHECK_PIXEL(image, SIZE - 1, SIZE - 1, QColor(FULL, 0, 0));
+  CHECK_PIXEL(image, SIZE / 2, SIZE / 2, QColor(FULL / 2, FULL / 2, 0));
+}
 
+void TestEffects::layerEffectReadsTheSourceAndTransparentOutside()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
 
+  // The part is the bottom right texel: white.
+  IsfEffect identity(effectShader(IDENTITY_BODY));
+  LayerEffectDrawing drawing = quarterEffect(&identity);
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[3]);
 
+  // To its left, outside the part but inside the source: the blue texel.
+  IsfEffect left(effectShader("void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, isf_FragNormCoord - vec2(1.0, 0.0)); }\n"));
+  drawing.effect = &left;
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[2]);
+
+  // In pixels: one pixel of the part up is the green texel.
+  IsfEffect up(effectShader("void main() { gl_FragColor = IMG_PIXEL(inputImage, isf_FragNormCoord * IMG_SIZE(inputImage) + vec2(0.0, 1.0)); }\n"));
+  drawing.effect = &up;
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[1]);
+
+  // To its right, outside the source: transparent, the black below shows.
+  IsfEffect right(effectShader("void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, isf_FragNormCoord + vec2(1.0, 0.0)); }\n"));
+  drawing.effect = &right;
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+}
+
+void TestEffects::layerEffectAlphaThenOpacity()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  IsfEffect half(effectShader("void main() { gl_FragColor = vec4(1.0, 1.0, 1.0, 0.5); }\n"));
+  const LayerEffectDrawing drawing = quarterEffect(&half);
+
+  // Half transparent, then half opaque: a quarter of white over black.
+  const int quarter = qRound(FULL * 0.25);
+  CHECK_PIXEL(draw(quarterVertices(), &drawing, 0.5f), SIZE / 2, SIZE / 2, QColor(quarter, quarter, quarter));
+}
+
+void TestEffects::layerEffectWithScreenPositionIsLeftOut()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  IsfEffect screen(effectShader("void main() { gl_FragColor = vec4(gl_FragCoord.xy, 0.0, 1.0); }\n"));
+  QVERIFY(screen.canDrawOnSource());
+  QVERIFY(!screen.canDrawOnLayer());
+  const LayerEffectDrawing drawing = quarterEffect(&screen);
+
+  // Drawn as without the effect.
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("cannot be drawn on a layer"));
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[3]);
+}
+
+void TestEffects::brokenLayerEffectIsLeftOut()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  const QByteArray body = "void main() { gl_FragColor = no_such_thing; }\n";
+  IsfEffect broken(IsfEffect::ShaderPtr(new IsfShader(IsfShader::fromText(
+      "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\" } ] }*/\n" + body,
+      "test.effects:broken.fs", "broken.fs"))));
+  const LayerEffectDrawing drawing = quarterEffect(&broken);
+
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("cannot be drawn: its shader does not build"));
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[3]);
+  // Once: the failure is remembered.
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[3]);
+}
+
+void TestEffects::sourceEffectIsDrawnOncePerFrame()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  ColorGenerator red{QColor(Qt::red)};
+  red.setResolution(SIZE);
+  red.play();
+  Effect::ptr effect(EffectTypeRegistry::instance().create(COLOR_ADJUSTMENT, NULL_UID));
+  red.insertEffect(0, effect);
+
+  // Three shapes in one frame: one drawing of the effect.
+  FrameCounter::advance();
+  for (int shape = 0; shape < 3; shape++)
+    red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 1);
+  QVERIFY(red.shownIsBottomUp());
+  QVERIFY(!red.shownYuv());
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
+
+  // A setting of the effect draws it again, in the same frame.
+  QVERIFY(red.settings()->find(QString("effect/%1/saturation").arg(effect->getId()))->setValue(0.0));
+  red.updateShown();
+  red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 2);
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(RED_LUMA, RED_LUMA, RED_LUMA));
+  // The generator itself was not drawn again.
+  QCOMPARE(red.renderCount(), 1);
+
+  // A still source in a new frame: nothing to draw.
+  FrameCounter::advance();
+  red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 2);
+
+  // Its colour changes: the next frame draws both.
+  QVERIFY(red.settings()->find("color")->setValue(QColor(Qt::green)));
+  FrameCounter::advance();
+  red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 3);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestEffects::sourceEffectOffShowsTheSource()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  ColorGenerator red{QColor(Qt::red)};
+  red.setResolution(SIZE);
+  Effect::ptr effect(EffectTypeRegistry::instance().create(COLOR_ADJUSTMENT, NULL_UID));
+  QVERIFY(effect->settings()->find("saturation")->setValue(0.0));
+  red.insertEffect(0, effect);
+  FrameCounter::advance();
+  red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 1);
+
+  // Off: the image of the source, without drawing the effect.
+  effect->setEnabled(false);
+  red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 1);
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
+
+  // An effect of a type this version does not know is not drawn either.
+  red.takeEffect(effect->getId());
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Keeping the effect"));
+  Effect::ptr pending(Effect::fromJson(QJsonObject { { "className", "test.missing:blur.fs" } }));
+  red.insertEffect(0, pending);
+  red.updateShown();
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
+}
+
+void TestEffects::sourceAndLayerEffectsCompose()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // The source in grey, the layer inverts it.
+  ColorGenerator red{QColor(Qt::red)};
+  red.setResolution(SIZE);
+  Effect::ptr grey(EffectTypeRegistry::instance().create(COLOR_ADJUSTMENT, NULL_UID));
+  QVERIFY(grey->settings()->find("saturation")->setValue(0.0));
+  red.insertEffect(0, grey);
+  IsfEffect invert(effectShader(INVERT_BODY));
+  LayerEffectDrawing drawing;
+  drawing.effect = &invert;
+  drawing.part = QRectF(0, 0, 1, 1);
+  drawing.size = QSizeF(SIZE, SIZE);
+
+  FrameCounter::advance();
+  red.updateShown();
+  const QImage image = draw(ShapeGeometry::rectangle(QRectF(0, 0, SIZE, SIZE)), &drawing, 1.0f, &red);
+  CHECK_PIXEL(image, SIZE / 2, SIZE / 2, QColor(FULL - RED_LUMA, FULL - RED_LUMA, FULL - RED_LUMA));
+}

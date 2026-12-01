@@ -25,6 +25,9 @@
 #include "VideoImpl.h"
 #include "VideoPlayerImpl.h"
 #include "CameraImpl.h"
+#include "Effect.h"
+#include "EffectRenderer.h"
+#include "FrameCounter.h"
 #include "FrameStats.h"
 #include "Util.h"
 #include "YuvTexture.h"
@@ -73,6 +76,78 @@ void Texture::deleteOrphanedTextures()
   _orphanedTextures.clear();
 }
 
+Texture::~Texture()
+{
+  // A Texture is usually destroyed (e.g. when its source is removed) when no
+  // GL context is current, so we cannot call glDeleteTextures here (issue
+  // #229). Instead the id is queued and freed by deleteOrphanedTextures(),
+  // which the renderer calls while a context is current.
+  if (textureId != 0)
+    orphanTexture(textureId);
+  if (_effectImage)
+    for (GLuint id : _effectImage->textureIds())
+      orphanTexture(id);
+}
+
+void Texture::updateShown()
+{
+  Effect* effect = activeEffect();
+  // Asked before update(), which may take the change, as a generator drawing its image.
+  const bool sourceChanged = needsRedraw();
+  update();
+  if (!effect || !effect->canDrawOnSource())
+  {
+    _showingEffect = false;
+    return;
+  }
+
+  if (!_effectImage)
+  {
+    _effectImage.reset(new SourceEffectImage);
+    _effectDue = true;
+  }
+  // Drawn by the first view that paints a frame; the others read it.
+  const quint64 frame = FrameCounter::current();
+  if (sourceChanged && frame != _effectFrame)
+    _effectDue = true;
+  if (!_effectDue)
+    return;
+
+  _effectDue = false;
+  _effectFrame = frame;
+  _showingEffect = _effectImage->render(*this, *effect);
+}
+
+void Texture::bindShown()
+{
+  if (_showingEffect)
+    _effectImage->bind();
+  else
+    bind();
+}
+
+void Texture::releaseShown()
+{
+  if (!_showingEffect)
+    release();
+}
+
+const YuvTexture* Texture::shownYuv() const
+{
+  return _showingEffect ? nullptr : boundYuv();
+}
+
+bool Texture::shownIsBottomUp() const
+{
+  // An image drawn by OpenGL.
+  return _showingEffect ? true : isBottomUp();
+}
+
+int Texture::effectRenderCount() const
+{
+  return _effectImage ? _effectImage->renderCount() : 0;
+}
+
 void Texture::update()
 {
   if (textureId == 0)
@@ -119,8 +194,18 @@ Texture::Texture(uid id) :
   y(0),
   bitsChanged(false),
   _uploadedWidth(0),
-  _uploadedHeight(0)
+  _uploadedHeight(0),
+  _effectDue(true),
+  _effectFrame(0),
+  _showingEffect(false)
 {
+  // The image of the effect is drawn again when the effect changes.
+  connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
+    if (path.startsWith(QLatin1String(ProjectLabels::EFFECT) + QLatin1Char('/')))
+      _effectDue = true;
+  });
+  connect(this, &Element::effectsChanged, this, [this](uid) { _effectDue = true; });
+
   SettingGroup* root = settings();
 
   // Read-only: x and y are written by the project reader, see read().

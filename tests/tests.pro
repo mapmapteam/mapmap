@@ -42,6 +42,7 @@ HEADERS += \
     $$CORE/IsfGenerator.h \
     $$CORE/IsfUniforms.h \
     $$CORE/Effect.h \
+    $$CORE/EffectRenderer.h \
     $$CORE/EffectTypes.h \
     $$CORE/Generators.h \
     $$CORE/PendingSource.h \
@@ -125,6 +126,7 @@ SOURCES += \
     $$CORE/IsfGenerator.cpp \
     $$CORE/IsfUniforms.cpp \
     $$CORE/Effect.cpp \
+    $$CORE/EffectRenderer.cpp \
     $$CORE/EffectTypes.cpp \
     $$CORE/Generators.cpp \
     $$CORE/PendingSource.cpp \

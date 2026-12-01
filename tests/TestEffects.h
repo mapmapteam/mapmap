@@ -39,6 +39,19 @@ private slots:
   void effectsAreWrittenAndReadBack();
   void damagedEffectsAreSkipped_data();
   void damagedEffectsAreSkipped();
+
+  // The drawing.
+  void fragmentShaderRenamesTheMainOfTheEffect();
+  void layerPartIsTheBoundsOfTheInputShape();
+  void layerEffectPositionCoversThePart();
+  void layerEffectFollowsThePerspective();
+  void layerEffectReadsTheSourceAndTransparentOutside();
+  void layerEffectAlphaThenOpacity();
+  void layerEffectWithScreenPositionIsLeftOut();
+  void brokenLayerEffectIsLeftOut();
+  void sourceEffectIsDrawnOncePerFrame();
+  void sourceEffectOffShowsTheSource();
+  void sourceAndLayerEffectsCompose();
 };
 
 #endif /* TEST_EFFECTS_H_ */

@@ -84,6 +84,9 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& bef
     _generators[i].rate = _rateOf(_shader->generators().at(i));
 
   connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
+    // The effects of the source are not in its icon.
+    if (path.startsWith(QLatin1String(ProjectLabels::EFFECT) + QLatin1Char('/')))
+      return;
     _iconDue = true;
     // A generator keeps the value it reached when its speed or direction changes.
     for (int i = 0; i < _generators.size(); i++)
