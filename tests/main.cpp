@@ -43,6 +43,7 @@
 #include "TestMidiLinks.h"
 #include "TestSourceTypes.h"
 #include "TestIsfShader.h"
+#include "TestLayerTree.h"
 
 namespace {
 
@@ -212,6 +213,10 @@ int main(int argc, char** argv)
   }
   {
     TestIsfShader test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestLayerTree test;
     status |= runTests(&test, argc, argv);
   }
 

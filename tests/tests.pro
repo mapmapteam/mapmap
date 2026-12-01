@@ -65,7 +65,7 @@ HEADERS += \
     $$GUI/LinkKeys.h \
     $$GUI/LinksWindow.h \
     $$GUI/LayerItemDelegate.h \
-    $$GUI/LayerListModel.h \
+    $$GUI/LayerTreeModel.h \
     $$CONTROL/OscAction.h \
     $$CONTROL/RemoteSettingWrite.h \
     $$CORE/VideoImpl.h \
@@ -100,7 +100,8 @@ HEADERS += \
     TestMidi.h \
     TestMidiLinks.h \
     TestSourceTypes.h \
-    TestIsfShader.h
+    TestIsfShader.h \
+    TestLayerTree.h
 
 SOURCES += \
     $$CORE/MM.cpp \
@@ -139,7 +140,7 @@ SOURCES += \
     $$GUI/LinkKeys.cpp \
     $$GUI/LinksWindow.cpp \
     $$GUI/LayerItemDelegate.cpp \
-    $$GUI/LayerListModel.cpp \
+    $$GUI/LayerTreeModel.cpp \
     $$CONTROL/OscAction.cpp \
     $$CONTROL/RemoteSettingWrite.cpp \
     $$CORE/VideoImpl.cpp \
@@ -176,7 +177,8 @@ SOURCES += \
     TestMidi.cpp \
     TestMidiLinks.cpp \
     TestSourceTypes.cpp \
-    TestIsfShader.cpp
+    TestIsfShader.cpp \
+    TestLayerTree.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h \

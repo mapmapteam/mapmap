@@ -66,7 +66,8 @@ QToolBar::separator:horizontal {
 }
 
 /*List item*/
-QListView, QTableView {
+/*The list of layers is a tree that looks like a plain list*/
+QListView, QTableView, QTreeView#layerList {
   background-color: #323541;
   border: 1px solid #323541;
 }
