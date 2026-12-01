@@ -116,6 +116,18 @@ OscAction parseSource(const QStringList& sub, const QVariantList& args)
     a.type = OscAction::SourceRewind;
     return a;
   }
+  if (sub.size() == 1 && (sub.at(0) == QLatin1String("seek") || sub.at(0) == QLatin1String("skip")))
+  {
+    if (args.size() < 2)
+      return invalid("source " + sub.at(0) + " needs <selector> <seconds>");
+    bool isNumber = false;
+    const double seconds = args.at(1).toDouble(&isNumber);
+    if (!isNumber || args.at(1).typeId() == QMetaType::QString || !qIsFinite(seconds))
+      return invalid("source " + sub.at(0) + " needs a number of seconds");
+    a.type = (sub.at(0) == QLatin1String("seek")) ? OscAction::SourceSeek : OscAction::SourceSkip;
+    a.value = seconds;
+    return a;
+  }
 
   // Otherwise a single token is treated as a property name to set.
   if (sub.size() == 1)

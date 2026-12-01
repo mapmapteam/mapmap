@@ -24,6 +24,8 @@ private slots:
   void parsesSourceTransport();
   void parsesSourceProperty();
   void parsesSourceByNamePattern();
+  void parsesSourceSeekAndSkip();
+  void rejectsMalformedSeekAndSkip();
   void parsesLayerProperty();
   void acceptsMappingAlias();
   void parsesLayerMoveAndTranslate();

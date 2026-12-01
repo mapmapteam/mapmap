@@ -47,6 +47,8 @@ struct OscAction {
     SourcePlay,
     SourcePause,
     SourceRewind,
+    SourceSeek,      ///< Move a video to a moment, in seconds (value).
+    SourceSkip,      ///< Move a video forward, or back, by a number of seconds (value).
     SourceProperty,  ///< Set a property of a source, named after the selector (old form).
     SourceSetting,   ///< Write a setting of a source, addressed by its path.
 
@@ -81,7 +83,7 @@ struct OscAction {
   int     id = -1;
   QString name;
 
-  // --- Payload for *Property commands. ---
+  // --- Payload for *Property commands, and seconds of SourceSeek / SourceSkip. ---
   QString  property;
   QVariant value;
 
