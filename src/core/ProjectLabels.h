@@ -35,6 +35,8 @@ public:
   static bool isProjectKey(const QString& key);
   /// Image or video path, or a camera device identifier.
   static const char* URI;
+  /// Setting of a video that plays it or pauses it alone (not written in project files).
+  static const char* PLAYING;
   static const char* CLASS_NAME;
   static const char* SOURCES;
   static const char* LAYERS;

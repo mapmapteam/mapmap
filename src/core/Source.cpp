@@ -164,8 +164,20 @@ void Texture::write(QJsonObject& obj)
 
 Source::Source(uid id)
   : Element(id, &allocator),
-    _isPlaying(false)
+    _isPlaying(false),
+    _playRequested(true)
 {
+}
+
+void Source::setPlayRequested(bool requested)
+{
+  if (requested == _playRequested)
+    return;
+  _playRequested = requested;
+  if (!requested)
+    pause();
+  if (settings()->find(ProjectLabels::PLAYING))
+    _emitPropertyChanged(ProjectLabels::PLAYING);
 }
 
 Source::~Source()
@@ -333,6 +345,7 @@ Video::Video(VideoType type, int id) : Texture(id),
     _uri(""),
     _videoType(type),
     _impl(nullptr),
+    _seekCount(0),
     _yuv(nullptr),
     _yuvActive(false)
 {
@@ -373,6 +386,10 @@ Video::Video(VideoType type, int id) : Texture(id),
       ->bind([this]() { return QVariant(getVolume()); },
              [this](const QVariant& value) { setVolume(value.toDouble()); return true; });
 
+  // A camera cannot be sought, has no length and no sound.
+  if (type != VIDEO_WEBCAM)
+    _addPlaybackSettings();
+
   setRate(DEFAULT_RATE);
   setVolume(DEFAULT_VOLUME);
 }
@@ -382,6 +399,52 @@ Video::Video(const QString uri_, VideoType type, double rate, uid id):
 {
   setRate(rate);
   setUri(uri_);
+}
+
+void Video::_addPlaybackSettings()
+{
+  SettingGroup* root = settings();
+
+  root->addSetting(SettingInfo::boolean("muted", tr("Mute"))
+                   .defaultValue(false)
+                   .description(tr("Silences the sound of the video; its volume comes back when the sound does.")))
+      ->bind([this]() { return QVariant(isMuted()); },
+             [this](const QVariant& value) { setMuted(value.toBool()); return true; });
+
+  root->addSetting(SettingInfo::boolean(ProjectLabels::PLAYING, tr("Play"))
+                   .defaultValue(true)
+                   .notStored()
+                   .description(tr("Plays this video, or pauses it alone while the others play.")))
+      ->bind([this]() { return QVariant(isPlayRequested()); },
+             [this](const QVariant& value) { setPlayRequested(value.toBool()); return true; });
+
+  // Changes at every image: hidden from the panel, which would redraw at that pace, and
+  // notified only after a seek.
+  root->addSetting(SettingInfo::number("position", tr("Position"))
+                   .bounds(0.0, QVariant())
+                   .unit(SettingInfo::Seconds)
+                   .notStored()
+                   .hidden()
+                   .description(tr("The moment of the video being played; writing it moves there.")))
+      ->bind([this]() { return QVariant(position()); },
+             [this](const QVariant& value) { return seek(value.toDouble()); });
+
+  root->addSetting(SettingInfo::number("duration", tr("Duration"))
+                   .unit(SettingInfo::Seconds)
+                   .readOnly()
+                   .notStored()
+                   .description(tr("How long the video lasts.")))
+      ->bind([this]() { return QVariant(duration()); },
+             [](const QVariant&) { return false; });
+
+  // The duration is known once the video is loaded, and a seek kept until then is done.
+  if (VideoPlayerImpl* player = dynamic_cast<VideoPlayerImpl*>(_impl))
+  {
+    connect(player, &VideoPlayerImpl::loaded, this, [this]() {
+      _emitPropertyChanged("duration");
+      _emitPropertyChanged("position");
+    });
+  }
 }
 
 // vertigo
@@ -583,6 +646,47 @@ double Video::getVolume() const
   return _impl->getVolume();
 }
 
+void Video::setMuted(bool muted)
+{
+  if (isCamera() || muted == _impl->isMuted())
+    return;
+  _impl->setMuted(muted);
+  _emitPropertyChanged("muted");
+}
+
+bool Video::isMuted() const
+{
+  return _impl->isMuted();
+}
+
+double Video::position() const
+{
+  return isCamera() ? 0.0 : double(_impl->position()) / MM::MILLISECONDS_PER_SECOND;
+}
+
+double Video::duration() const
+{
+  return isCamera() ? 0.0 : double(_impl->duration()) / MM::MILLISECONDS_PER_SECOND;
+}
+
+bool Video::seek(double seconds)
+{
+  if (isCamera() || !qIsFinite(seconds))
+    return false;
+  if (!_impl->seekTo(qint64(qRound64(seconds * MM::MILLISECONDS_PER_SECOND))))
+    return false;
+  _seekCount++;
+  _emitPropertyChanged("position");
+  return true;
+}
+
+bool Video::skip(double seconds)
+{
+  if (!qIsFinite(seconds))
+    return false;
+  return seek(position() + seconds);
+}
+
 bool Video::hasVideoSupport()
 {
   return VideoImpl::hasVideoSupport();
@@ -631,19 +735,27 @@ bool Video::setUri(const QString &uri)
         // the real resolution instead of the DEFAULT_WIDTH/HEIGHT placeholder.
         emit frameSizeKnown(getId(), getWidth(), getHeight());
 
-        // Try seeking to the middle of the movie for a representative frame.
+        // Try seeking to the middle of the movie for a representative frame, then go back
+        // where the video was: at the start, or where a seek asked before it was loaded
+        // sent it. A seek asked meanwhile is left alone.
+        const qint64 positionBefore = _impl->position();
+        const int seekCountBefore = _seekCount;
+        auto goBack = [this, positionBefore, seekCountBefore]() {
+          if (_seekCount == seekCountBefore)
+            _impl->seekTo(positionBefore);
+        };
         if (_impl->seekTo(0.5))
         {
-          _pollForBits([this]() {
+          _pollForBits([this, goBack]() {
             if (!_generateThumbnail())
               qDebug() << "Could not generate thumbnail for " << _uri << ": using generic icon." << Qt::endl;
-            _impl->resetMovie();
+            goBack();
             emit iconChanged(getId());
           }, thumbnailMaxAttempts);
         }
         else
         {
-          _impl->resetMovie();
+          goBack();
           emit iconChanged(getId());
         }
       }, firstFrameMaxAttempts);

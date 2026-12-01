@@ -61,6 +61,9 @@ Settable source properties (``<prop>``):
   uri       string   path of a video/image source
   rate      float    playback rate: 1.0 = normal speed, 0.5 = half, 2.0 = double
   volume    float    audio volume, 0.0 .. 1.0 (video sources)
+  muted     int/bool silences the sound, keeping the volume (video files)
+  playing   int/bool plays or pauses this video alone (video files)
+  position  float    moment of the video, in seconds; writing it seeks (video files)
   color     string   "#rrggbb" or a colour name (color sources)
   locked    int/bool
 

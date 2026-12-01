@@ -28,6 +28,14 @@ Adjust audio volume: `/mapmap/source/volume ,if <id> <volume>`
 
 (*) 1 = same speed, 0.5 = half speed, 2 = double speed, 0 = stopped. A negative speed plays an animated image backwards; a video cannot play backwards yet and stops.
 
+### Video file
+
+Mute or unmute, keeping the volume: `/mapmap/source/<id>/muted ,i <muted>`  
+Play or pause this video alone: `/mapmap/source/<id>/playing ,i <playing>`  
+Go to a moment, in seconds: `/mapmap/source/<id>/position ,f <seconds>`
+
+A seek is kept between the start and the end of the video; one received before the video is loaded is done once it is. A paused video shows the image at the new moment. A camera cannot be sought. The duration of a video is its read-only setting `duration`, in seconds, given by the MCP tool `get_source` with its `position`.
+
 ## Layers
 
 Rename: `/mapmap/layer/name ,is <id> <name>`  
