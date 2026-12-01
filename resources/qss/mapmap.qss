@@ -66,13 +66,13 @@ QToolBar::separator:horizontal {
 }
 
 /*List item*/
-/*The list of layers is a tree that looks like a plain list*/
-QListView, QTableView, QTreeView#layerList {
+/*The lists of layers and of sources are trees that look like plain lists*/
+QListView, QTableView, QTreeView#layerList, QTreeView#sourceList {
   background-color: #323541;
   border: 1px solid #323541;
 }
 
-QListView::item {
+QListView::item, QTreeView#sourceList::item {
    color: #f6f5f5;
 }
 
@@ -80,7 +80,7 @@ QListView::item:alternate {
      background: #EEEEEE;
 }
 
-QListView::item:selected {
+QListView::item:selected, QTreeView#sourceList::item:selected {
   background: #272a36;
 }
 

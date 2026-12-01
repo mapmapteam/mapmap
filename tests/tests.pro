@@ -66,6 +66,7 @@ HEADERS += \
     $$GUI/LinksWindow.h \
     $$GUI/LayerItemDelegate.h \
     $$GUI/LayerTreeModel.h \
+    $$GUI/SourceListItem.h \
     $$CONTROL/OscAction.h \
     $$CONTROL/RemoteSettingWrite.h \
     $$CORE/VideoImpl.h \
@@ -141,6 +142,7 @@ SOURCES += \
     $$GUI/LinksWindow.cpp \
     $$GUI/LayerItemDelegate.cpp \
     $$GUI/LayerTreeModel.cpp \
+    $$GUI/SourceListItem.cpp \
     $$CONTROL/OscAction.cpp \
     $$CONTROL/RemoteSettingWrite.cpp \
     $$CORE/VideoImpl.cpp \

@@ -275,7 +275,7 @@ MainWindow::~MainWindow()
 void MainWindow::handleSourceItemSelectionChanged()
 {
   // Set current source.
-  QListWidgetItem* item = sourceList->currentItem();
+  QTreeWidgetItem* item = sourceList->currentItem();
   currentSelectedItem = item;
 
   // Is a source item selected?
@@ -400,7 +400,7 @@ void MainWindow::handleLayerIndexesMoved()
   updatePlayingState();
 }
 
-void MainWindow::handleSourceItemSelected(QListWidgetItem* item)
+void MainWindow::handleSourceItemSelected(QTreeWidgetItem* item)
 {
   Q_UNUSED(item);
   // Change currently selected item.
@@ -519,10 +519,10 @@ void MainWindow::sourcePropertyChanged(uid id, QString propertyName, QVariant va
   // The panel of the source follows its settings by itself (see SourceGui).
 
   // Send to list items.
-  QListWidgetItem* sourceItem = getItemFromId(*sourceList, id);
+  QTreeWidgetItem* sourceItem = getItemFromId(*sourceList, id);
   if (propertyName == "name")
   {
-    sourceItem->setText(source->getName());
+    sourceItem->setText(0, source->getName());
     refreshLinksWindow();
 
     // The source menus of the layers show the new name.
@@ -550,9 +550,9 @@ void MainWindow::sourceIconChanged(uid id)
 {
   // A thumbnail may arrive after its source was removed.
   Source::ptr source = mappingManager->getSourceById(id);
-  QListWidgetItem* sourceItem = getItemFromId(*sourceList, id);
+  QTreeWidgetItem* sourceItem = getItemFromId(*sourceList, id);
   if (!source.isNull() && sourceItem)
-    sourceItem->setIcon(source->getIcon());
+    sourceItem->setIcon(0, source->getIcon());
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
@@ -1641,10 +1641,12 @@ void MainWindow::deleteSourceItem()
 void MainWindow::renameSourceItem()
 {
   // Set current item editable and rename it
-  QListWidgetItem* item = sourceList->currentItem();
+  QTreeWidgetItem* item = sourceList->currentItem();
+  if (!item)
+    return;
   item->setFlags(item->flags() | Qt::ItemIsEditable);
   // Used by context menu
-  sourceList->editItem(item);
+  sourceList->editItem(item, 0);
   // Switch to source tab
   contentTab->setCurrentWidget(sourceSplitter);
 }
@@ -2026,8 +2028,18 @@ void MainWindow::windowModified()
 
 void MainWindow::createLayout()
 {
-  // Create source list.
-  sourceList = new QListWidget;
+  // Create source list: a tree whose rows have no child yet, which looks like a plain list.
+  sourceList = new QTreeWidget;
+  // Named for the stylesheet, which gives it the look of the other lists.
+  sourceList->setObjectName(QStringLiteral("sourceList"));
+  sourceList->setColumnCount(1);
+  sourceList->header()->hide();
+  sourceList->setRootIsDecorated(false);
+  sourceList->setIndentation(0);
+  sourceList->setExpandsOnDoubleClick(false);
+  // The icons keep the size they had in a list.
+  const int sourceIconSize = sourceList->style()->pixelMetric(QStyle::PM_ListViewIconSize, nullptr, sourceList);
+  sourceList->setIconSize(QSize(sourceIconSize, sourceIconSize));
   sourceList->setSelectionMode(QAbstractItemView::SingleSelection);
   sourceList->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
   sourceList->setDefaultDropAction(Qt::MoveAction);
@@ -3104,7 +3116,7 @@ void MainWindow::createSourceContextMenu()
   sourceCanvas->setContextMenuPolicy(Qt::CustomContextMenu);
 
   // Connexions
-  connect(sourceList, &QListWidget::customContextMenuRequested, this, &MainWindow::showSourceContextMenu);
+  connect(sourceList, &QTreeWidget::customContextMenuRequested, this, &MainWindow::showSourceContextMenu);
   connect(sourceCanvas, &MapperGLCanvas::shapeContextMenuRequested, this, &MainWindow::showSourceContextMenu);
 }
 
@@ -3555,8 +3567,8 @@ void MainWindow::updateMediaListActions()
   // Clear media list menu
   _changeLayerMediaMenu->clear();
 
-  if (sourceList->count() > 1) { // No need to load the same video
-    for (auto i = 0; i < sourceList->count(); i++) {
+  if (sourceList->topLevelItemCount() > 1) { // No need to load the same video
+    for (auto i = 0; i < sourceList->topLevelItemCount(); i++) {
       QAction *mediaAction = new QAction(this);
       mediaAction->setText(tr("&%1 %2").arg(i + 1).arg(mappingManager->getSource(i)->getName()));
       mediaAction->setData(mappingManager->getSource(i)->getId());
@@ -3742,21 +3754,14 @@ void MainWindow::addSourceItem(uid sourceId, const QIcon& icon, const QString& n
     connect(qSharedPointerCast<Generator>(source).data(), &Generator::sizeChanged,
             this, &MainWindow::autoFitGeneratorInputShapes, Qt::QueuedConnection);
 
-  // Add source item to sourceList widget.
-  QListWidgetItem* item = new QListWidgetItem(icon, name);
-  setItemId(*item, sourceId); // TODO: could possibly be replaced by a Source pointer
-
-  // Set size.
-  item->setSizeHint(QSize(item->sizeHint().width(), MainWindow::PAINT_LIST_ITEM_HEIGHT));
-
-  // Set tooltip.
-  item->setToolTip(QString("ID: %1").arg(source->getId()));
+  // Add source item to sourceList widget, with its id and tooltip.
+  QTreeWidgetItem* item = makeSourceListItem(sourceId, icon, name);
 
   // Switch to source tab.
   contentTab->setCurrentWidget(sourceSplitter);
 
   // Add item to source list.
-  sourceList->addItem(item);
+  sourceList->addTopLevelItem(item);
   sourceList->setCurrentItem(item);
 
   // Update mapping guis.
@@ -3770,15 +3775,15 @@ void MainWindow::addSourceItem(uid sourceId, const QIcon& icon, const QString& n
 }
 
 void MainWindow::updateSourceItem(uid sourceId, const QIcon& icon, const QString& name) {
-  QListWidgetItem* item = getItemFromId(*sourceList, sourceId);
+  QTreeWidgetItem* item = getItemFromId(*sourceList, sourceId);
   if (item == nullptr) {
     // FIXME there was an assert that seemed to make MapMap crash, here.
     return;
   }
 
   // Update item info.
-  item->setIcon(icon);
-  item->setText(name);
+  item->setIcon(0, icon);
+  item->setText(0, name);
 
   // Update mapping guis.
   updateMappers();
@@ -3973,7 +3978,7 @@ void MainWindow::removeSourceItem(uid sourceId)
   // Remove widget from sourceList.
   int row = getItemRowFromId(*sourceList, sourceId);
   Q_ASSERT( row >= 0 );
-  QListWidgetItem* item = sourceList->takeItem(row);
+  QTreeWidgetItem* item = sourceList->takeTopLevelItem(row);
   if (item == currentSelectedItem)
     currentSelectedItem = nullptr;
   delete item;
@@ -4391,7 +4396,7 @@ void MainWindow::showSourceContextMenu(const QPoint &point)
 {
   QWidget *objectSender = dynamic_cast<QWidget*>(sender());
 
-  if (objectSender != nullptr && sourceList->count() > 0)
+  if (objectSender != nullptr && sourceList->topLevelItemCount() > 0)
     sourceContextMenu->exec(objectSender->mapToGlobal(point));
 }
 
@@ -4450,13 +4455,13 @@ const QIcon MainWindow::getSourceIcon(Source::ptr source)
 
 void MainWindow::connectProjectWidgets()
 {
-  connect(sourceList, &QListWidget::itemSelectionChanged, this, &MainWindow::handleSourceItemSelectionChanged);
+  connect(sourceList, &QTreeWidget::itemSelectionChanged, this, &MainWindow::handleSourceItemSelectionChanged);
 
-  connect(sourceList, &QListWidget::itemPressed, this, &MainWindow::handleSourceItemSelected);
+  connect(sourceList, &QTreeWidget::itemPressed, this, &MainWindow::handleSourceItemSelected);
 
-  connect(sourceList, &QListWidget::itemActivated, this, &MainWindow::handleSourceItemSelected);
+  connect(sourceList, &QTreeWidget::itemActivated, this, &MainWindow::handleSourceItemSelected);
   // Rename Source with double click
-  connect(sourceList, &QListWidget::itemDoubleClicked, this, &MainWindow::renameSourceItem);
+  connect(sourceList, &QTreeWidget::itemDoubleClicked, this, &MainWindow::renameSourceItem);
   // When finish to edit mapping item
   connect(sourceList->itemDelegate(), &QAbstractItemDelegate::commitData, this, &MainWindow::sourceListEditEnd);
 
@@ -4479,11 +4484,11 @@ void MainWindow::connectProjectWidgets()
 
 void MainWindow::disconnectProjectWidgets()
 {
-  disconnect(sourceList, &QListWidget::itemSelectionChanged, this, &MainWindow::handleSourceItemSelectionChanged);
+  disconnect(sourceList, &QTreeWidget::itemSelectionChanged, this, &MainWindow::handleSourceItemSelectionChanged);
 
-  disconnect(sourceList, &QListWidget::itemPressed, this, &MainWindow::handleSourceItemSelected);
+  disconnect(sourceList, &QTreeWidget::itemPressed, this, &MainWindow::handleSourceItemSelected);
 
-  disconnect(sourceList, &QListWidget::itemActivated, this, &MainWindow::handleSourceItemSelected);
+  disconnect(sourceList, &QTreeWidget::itemActivated, this, &MainWindow::handleSourceItemSelected);
 
   disconnect(layerList->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &MainWindow::handleLayerItemSelectionChanged);
 
@@ -4502,29 +4507,29 @@ void MainWindow::disconnectProjectWidgets()
   disconnect(_preferenceDialog, &PreferenceDialog::settingSaved, this, &MainWindow::updateSettings);
 }
 
-uid MainWindow::getItemId(const QListWidgetItem& item)
+uid MainWindow::getItemId(const QTreeWidgetItem& item)
 {
-  return item.data(Qt::UserRole).toInt();
+  return sourceListItemId(item);
 }
 
-void MainWindow::setItemId(QListWidgetItem& item, uid id)
+void MainWindow::setItemId(QTreeWidgetItem& item, uid id)
 {
-  item.setData(Qt::UserRole, id);
+  setSourceListItemId(item, id);
 }
 
-QListWidgetItem* MainWindow::getItemFromId(const QListWidget& list, uid id) {
+QTreeWidgetItem* MainWindow::getItemFromId(const QTreeWidget& list, uid id) {
   int row = getItemRowFromId(list, id);
   if (row >= 0)
-    return list.item( row );
+    return list.topLevelItem( row );
   else
     return nullptr;
 }
 
-int MainWindow::getItemRowFromId(const QListWidget& list, uid id)
+int MainWindow::getItemRowFromId(const QTreeWidget& list, uid id)
 {
-  for (int row=0; row<list.count(); row++)
+  for (int row=0; row<list.topLevelItemCount(); row++)
   {
-    QListWidgetItem* item = list.item(row);
+    QTreeWidgetItem* item = list.topLevelItem(row);
     if (getItemId(*item) == id)
       return row;
   }
@@ -4560,7 +4565,7 @@ void MainWindow::setCurrentSource(int uid)
   else {
     if (currentSourceId != uid) {
       currentSourceId = uid;
-      sourceList->setCurrentRow( getItemRowFromId(*sourceList, uid) );
+      sourceList->setCurrentItem( getItemFromId(*sourceList, uid) );
       sourcePropertyPanel->setCurrentWidget(sourceGuis[uid]->getPropertiesEditor());
     }
     _hasCurrentSource = true;

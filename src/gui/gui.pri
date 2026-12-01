@@ -15,6 +15,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/LayerGui.h \
     $$PWD/LayerItemDelegate.h \
     $$PWD/LayerTreeModel.h \
+    $$PWD/SourceListItem.h \
     $$PWD/OutputGLCanvas.h \
     $$PWD/OutputGLWindow.h \
     $$PWD/OutputResolutionEditor.h \
@@ -42,6 +43,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/LayerGui.cpp \
     $$PWD/LayerItemDelegate.cpp \
     $$PWD/LayerTreeModel.cpp \
+    $$PWD/SourceListItem.cpp \
     $$PWD/OutputGLCanvas.cpp \
     $$PWD/OutputGLWindow.cpp \
     $$PWD/OutputResolutionEditor.cpp \

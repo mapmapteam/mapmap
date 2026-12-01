@@ -1,7 +1,7 @@
 /*
  * TestLayerTree.cpp
  *
- * Unit tests for src/gui/LayerTreeModel, the list of layers as a tree.
+ * Unit tests for src/gui/LayerTreeModel and the list of sources, which are trees.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -15,12 +15,14 @@
 #include <QHeaderView>
 #include <QSignalSpy>
 #include <QTreeView>
+#include <QTreeWidget>
 
 #include "Generators.h"
 #include "LayerItemDelegate.h"
 #include "LayerTreeModel.h"
 #include "LearnMode.h"
 #include "Shapes.h"
+#include "SourceListItem.h"
 
 using namespace mmp;
 
@@ -256,3 +258,23 @@ void TestLayerTree::delegateIgnoresButtonsOnChildRows()
   QCOMPARE(duplicated.at(0).at(0).toInt(), t.id(2));
 }
 
+void TestLayerTree::sourceItemsRefuseDropsOnThem()
+{
+  QTreeWidget list;
+  list.setDragDropMode(QAbstractItemView::InternalMove);
+  QTreeWidgetItem* first = makeSourceListItem(3, QIcon(), "Video");
+  QTreeWidgetItem* second = makeSourceListItem(5, QIcon(), "Color");
+  list.addTopLevelItem(first);
+  list.addTopLevelItem(second);
+
+  QCOMPARE(sourceListItemId(*first), 3);
+  QCOMPARE(first->text(0), QString("Video"));
+  QCOMPARE(first->toolTip(0), QString("ID: 3"));
+  // A source can be dragged between two others, never onto one.
+  QVERIFY(first->flags() & Qt::ItemIsDragEnabled);
+  QVERIFY(first->flags() & Qt::ItemIsSelectable);
+  QVERIFY(!(first->flags() & Qt::ItemIsDropEnabled));
+  QVERIFY(!(list.model()->flags(list.model()->index(0, 0)) & Qt::ItemIsDropEnabled));
+  // Between two sources, the list itself takes the drop.
+  QVERIFY(list.model()->flags(QModelIndex()) & Qt::ItemIsDropEnabled);
+}
