@@ -40,6 +40,7 @@ HEADERS += \
     $$CORE/Phase.h \
     $$CORE/ShaderLibrary.h \
     $$CORE/IsfGenerator.h \
+    $$CORE/IsfUniforms.h \
     $$CORE/Generators.h \
     $$CORE/PendingSource.h \
     $$CORE/Serializable.h \
@@ -119,6 +120,7 @@ SOURCES += \
     $$CORE/ShaderLibrary.cpp \
     $$CORE/ShaderStrings.cpp \
     $$CORE/IsfGenerator.cpp \
+    $$CORE/IsfUniforms.cpp \
     $$CORE/Generators.cpp \
     $$CORE/PendingSource.cpp \
     $$CORE/Serializable.cpp \
