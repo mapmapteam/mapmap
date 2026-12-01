@@ -19,6 +19,8 @@
 
 #include "IsfGenerator.h"
 
+#include "IsfUniforms.h"
+
 #include <QDateTime>
 #include <QJsonArray>
 #include <QOpenGLContext>
@@ -53,20 +55,6 @@ const char* const ISF_UNIFORMS =
   "uniform float TIMEDELTA;\n"
   "uniform int FRAMEINDEX;\n"
   "uniform vec4 DATE;\n";
-
-/// Returns the GLSL type of the uniform of an input.
-QString glslTypeOf(IsfShader::InputType type)
-{
-  switch (type) {
-  case IsfShader::Float:   return QStringLiteral("float");
-  case IsfShader::Long:    return QStringLiteral("int");
-  case IsfShader::Bool:    return QStringLiteral("bool");
-  case IsfShader::Color:   return QStringLiteral("vec4");
-  case IsfShader::Point2D: return QStringLiteral("vec2");
-  case IsfShader::Event:   return QStringLiteral("bool");
-  }
-  return QString();
-}
 
 } // namespace
 
@@ -191,9 +179,7 @@ QString IsfGenerator::_fragmentShader() const
 
 QString IsfGenerator::_extraUniforms() const
 {
-  QString uniforms = QString::fromLatin1(ISF_UNIFORMS);
-  for (const IsfShader::Input& input : _shader->inputs())
-    uniforms += QStringLiteral("uniform %1 %2;\n").arg(glslTypeOf(input.type), input.name);
+  QString uniforms = QString::fromLatin1(ISF_UNIFORMS) + IsfUniforms::declarations(*_shader);
   for (const IsfShader::Generator& generator : _shader->generators())
     uniforms += QStringLiteral("uniform float %1;\n").arg(generator.name);
   // Generators of other types stay at 0.
@@ -218,47 +204,7 @@ void IsfGenerator::_setExtraUniforms(QOpenGLShaderProgram* program)
                                                    + clock.second() + clock.msec() / MS_PER_SECOND)));
 
   QStringList firedEvents;
-  for (const IsfShader::Input& input : _shader->inputs())
-  {
-    const Setting* setting = settings()->find(input.name);
-    if (!setting)
-      continue;
-    const QVariant value = setting->effectiveValue();
-    const QByteArray name = input.name.toLatin1();
-    switch (input.type) {
-    case IsfShader::Float:
-      program->setUniformValue(name.constData(), GLfloat(value.toDouble()));
-      break;
-    case IsfShader::Long:
-      if (input.values.isEmpty())
-        program->setUniformValue(name.constData(), GLint(value.toInt()));
-      else
-      {
-        // The value of the option chosen; the first one for an unknown option.
-        int index = 0;
-        const QList<SettingOption> options = setting->info().options();
-        for (int i = 0; i < options.size(); i++)
-          if (options.at(i).id == value.toString())
-            index = i;
-        program->setUniformValue(name.constData(), GLint(input.values.value(index)));
-      }
-      break;
-    case IsfShader::Bool:
-      program->setUniformValue(name.constData(), GLint(value.toBool()));
-      break;
-    case IsfShader::Color:
-      program->setUniformValue(name.constData(), value.value<QColor>());
-      break;
-    case IsfShader::Point2D:
-      program->setUniformValue(name.constData(), value.toPointF());
-      break;
-    case IsfShader::Event:
-      program->setUniformValue(name.constData(), GLint(value.toBool()));
-      if (value.toBool())
-        firedEvents << input.name;
-      break;
-    }
-  }
+  IsfUniforms::set(program, *_shader, settings(), &firedEvents);
 
   for (int i = 0; i < _generators.size(); i++)
   {
