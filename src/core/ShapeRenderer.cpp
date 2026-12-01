@@ -19,6 +19,8 @@
 
 #include "ShapeRenderer.h"
 
+#include "Effect.h"
+#include "EffectRenderer.h"
 #include "YuvTexture.h"
 
 #include <QDebug>
@@ -27,6 +29,7 @@
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QOpenGLShaderProgram>
+#include <QSet>
 #include <cstddef>
 
 namespace mmp {
@@ -110,6 +113,9 @@ struct GroupResources
   QOpenGLShaderProgram* yuv = nullptr;
   QOpenGLBuffer* vertexBuffer = nullptr;
   bool failed = false;
+  /// Programs of the effects of layers, by key (see EffectRenderer::programKey()); null
+  /// when the shader did not build.
+  QHash<QString, QOpenGLShaderProgram*> effects;
 };
 
 /// Builds a program from the vertex shader and @a fragmentShader, or returns null.
@@ -169,10 +175,42 @@ GroupResources* currentResources()
   return made.failed ? nullptr : &resources[group];
 }
 
+/// Returns the program that draws a shape with the effect of its layer, built on first use,
+/// or null, with a warning the first time, when the effect cannot be drawn on a layer.
+QOpenGLShaderProgram* effectProgram(GroupResources* resources, const Effect& effect, bool yuv)
+{
+  const IsfShader* shader = effect.shader();
+  if (!shader)
+    return nullptr;
+  if (!effect.canDrawOnLayer())
+  {
+    static QSet<QString> warned;
+    if (!warned.contains(shader->id()))
+    {
+      warned.insert(shader->id());
+      qWarning().noquote() << QStringLiteral("The effect %1 cannot be drawn on a layer: it reads gl_FragCoord, "
+                                             "the position on the screen. Put it on a source.").arg(effect.effectName());
+    }
+    return nullptr;
+  }
+
+  const QString key = EffectRenderer::programKey(*shader, EffectRenderer::OnLayer, yuv);
+  auto found = resources->effects.constFind(key);
+  if (found != resources->effects.constEnd())
+    return found.value();
+  QOpenGLShaderProgram* program =
+      EffectRenderer::buildProgram(QString::fromLatin1(VERTEX_SHADER),
+                                   EffectRenderer::fragmentShader(*shader, EffectRenderer::OnLayer, yuv),
+                                   effect.effectName());
+  resources->effects.insert(key, program);
+  return program;
+}
+
 } // namespace
 
 bool ShapeRenderer::drawTriangles(const QVector<TexturedVertex>& vertices, const QMatrix4x4& matrix,
-                                  float opacity, const YuvTexture* yuv, bool bottomUp)
+                                  float opacity, const YuvTexture* yuv, bool bottomUp,
+                                  const LayerEffectDrawing* effect)
 {
   GroupResources* resources = currentResources();
   if (!resources)
@@ -188,16 +226,22 @@ bool ShapeRenderer::drawTriangles(const QVector<TexturedVertex>& vertices, const
   gl->glEnable(GL_BLEND);
   gl->glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 
-  QOpenGLShaderProgram* program = yuv ? resources->yuv : resources->rgba;
+  QOpenGLShaderProgram* withEffect = (effect && effect->effect) ? effectProgram(resources, *effect->effect, yuv) : nullptr;
+  QOpenGLShaderProgram* program = withEffect ? withEffect : (yuv ? resources->yuv : resources->rgba);
   program->bind();
   program->setUniformValue("matrix", matrix);
-  program->setUniformValue("opacity", opacity);
-  if (!yuv)
-    program->setUniformValue("bottomUp", GLint(bottomUp));
-  if (yuv)
+  if (withEffect)
+    EffectRenderer::setUniforms(program, *effect->effect, yuv, bottomUp, effect->part, effect->size, opacity);
+  else
   {
-    program->setUniformValue("chromaLayout", yuv->chromaLayout());
-    program->setUniformValue("colorMatrix", yuv->conversionMatrix());
+    program->setUniformValue("opacity", opacity);
+    if (!yuv)
+      program->setUniformValue("bottomUp", GLint(bottomUp));
+    if (yuv)
+    {
+      program->setUniformValue("chromaLayout", yuv->chromaLayout());
+      program->setUniformValue("colorMatrix", yuv->conversionMatrix());
+    }
   }
 
   QOpenGLBuffer* buffer = resources->vertexBuffer;

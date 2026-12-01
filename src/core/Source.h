@@ -25,6 +25,7 @@
 #include <QtGlobal>
 
 #include <functional>
+#include <memory>
 #include <string>
 #include <QColor>
 #include <QElapsedTimer>
@@ -153,6 +154,7 @@ private:
  * This video texture is actually an OpenGL texture.
  */
 class YuvTexture;
+class SourceEffectImage;
 
 class Texture : public Source
 {
@@ -175,14 +177,8 @@ public:
   /// Records the spelling of a file reference read from a project.
   void setPrefersRelativeMediaPath(bool relative) { _relativeMediaPath = relative; }
 
-  virtual ~Texture() {
-    // A Texture is usually destroyed (e.g. when its source is removed) when no
-    // GL context is current, so we cannot call glDeleteTextures here (issue
-    // #229). Instead the id is queued and freed by deleteOrphanedTextures(),
-    // which the renderer calls while a context is current.
-    if (textureId != 0)
-      orphanTexture(textureId);
-  }
+  /// Queues its textures to be freed (see deleteOrphanedTextures()).
+  virtual ~Texture();
 
   /// Frees textures queued by destroyed Texture objects. MUST be called with a
   /// current GL context (the renderer calls it at the start of painting).
@@ -232,6 +228,33 @@ public:
   /// True when the first row of the texture is the bottom of the image, as for an
   /// image drawn by OpenGL; false when it is the top, as for files and videos.
   virtual bool isBottomUp() const { return false; }
+
+  /**
+   * Calls update(), then, when the source has an effect that acts (see
+   * Element::activeEffect()), draws the image of the effect if it is due: when the image of
+   * the source may have changed, at most once per frame (see FrameCounter), or when the
+   * effect changed. Called where shapes are drawn, instead of update(). MUST be called with
+   * a current GL context.
+   */
+  void updateShown();
+
+  /**
+   * Binds the image the shapes show: the image of the effect when updateShown() drew one,
+   * otherwise as bind(). Paired with releaseShown().
+   */
+  void bindShown();
+
+  /// Undoes bindShown().
+  void releaseShown();
+
+  /// The video planes that bindShown() bound, or null for an RGBA texture on unit 0.
+  const YuvTexture* shownYuv() const;
+
+  /// True when the first row of the image that bindShown() bound is the bottom of the image.
+  bool shownIsBottomUp() const;
+
+  /// Returns how many times the image of the effect was drawn.
+  int effectRenderCount() const;
 
 protected:
   /// uploadBits() with the mutex already locked.
@@ -283,6 +306,15 @@ private:
   // Size of the texture storage currently allocated on the GPU.
   int _uploadedWidth;
   int _uploadedHeight;
+
+  /// The image of the effect of the source, made the first time it is drawn.
+  std::unique_ptr<SourceEffectImage> _effectImage;
+  /// True when the effect changed since its image was drawn.
+  bool _effectDue;
+  /// The frame in which the image of the effect was drawn last.
+  quint64 _effectFrame;
+  /// True when the shapes show the image of the effect.
+  bool _showingEffect;
 };
 
 /**

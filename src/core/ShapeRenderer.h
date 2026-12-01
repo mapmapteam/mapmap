@@ -21,6 +21,8 @@
 #define SHAPE_RENDERER_H_
 
 #include <QMatrix4x4>
+#include <QRectF>
+#include <QSizeF>
 #include <QSize>
 #include <QTransform>
 #include <QVector>
@@ -29,7 +31,25 @@
 
 namespace mmp {
 
+class Effect;
 class YuvTexture;
+
+/**
+ * The effect of a layer, drawn with its shape (see EffectRenderer).
+ */
+struct LayerEffectDrawing
+{
+  /// The effect; nothing is added when null.
+  const Effect* effect = nullptr;
+
+  /// The part of the image the layer shows, the rectangle around its input shape, in
+  /// texture coordinates from (0, 0) at the top left of the image to (1, 1) at the bottom
+  /// right (see EffectRenderer::layerPart()).
+  QRectF part;
+
+  /// The size of that part, in pixels of the source: RENDERSIZE for the effect.
+  QSizeF size;
+};
 
 /**
  * Draws textured shapes with shaders.
@@ -55,10 +75,13 @@ public:
    * @param opacity multiplies the alpha of the texture
    * @param yuv the planes of a video bound on units 0 to 2, or null for an RGBA texture on unit 0
    * @param bottomUp true when the first row of the texture is the bottom of the image
+   * @param effect the effect of the layer, or null; one that cannot be drawn on a layer, or
+   *        whose shader does not build, is left out, with a warning the first time
    * @return false if the shaders could not be built (the reason is in the log)
    */
   static bool drawTriangles(const QVector<TexturedVertex>& vertices, const QMatrix4x4& matrix,
-                            float opacity, const YuvTexture* yuv, bool bottomUp = false);
+                            float opacity, const YuvTexture* yuv, bool bottomUp = false,
+                            const LayerEffectDrawing* effect = nullptr);
 
   /**
    * Returns the matrix from the logical coordinates of a painter to OpenGL's clip

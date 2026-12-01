@@ -1,0 +1,304 @@
+/*
+ * EffectRenderer.cpp
+ *
+ * (c) 2026 MapMap contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "EffectRenderer.h"
+
+#include "Effect.h"
+#include "IsfShader.h"
+#include "IsfUniforms.h"
+#include "Source.h"
+#include "YuvTexture.h"
+
+#include <QDebug>
+#include <QHash>
+#include <QOpenGLBuffer>
+#include <QOpenGLContext>
+#include <QOpenGLFunctions>
+#include <QOpenGLShaderProgram>
+#include <QRegularExpression>
+
+namespace mmp {
+
+namespace {
+
+/// Smallest side of the part of a layer, in texture coordinates: an input shape whose
+/// vertices are on a line still gives finite positions.
+const qreal MIN_PART_SIDE = 1e-6;
+
+/// Number of components of a position (x, y).
+const int POSITION_SIZE = 2;
+
+/// Two triangles covering the whole target, in clip coordinates.
+const GLfloat FULL_TARGET[] = {
+  -1, -1,   1, -1,   1, 1,
+  -1, -1,   1,  1,  -1, 1,
+};
+
+/// Number of vertices of FULL_TARGET.
+const int N_FULL_TARGET_VERTICES = int(sizeof(FULL_TARGET) / (POSITION_SIZE * sizeof(GLfloat)));
+
+/// The name the main() of an effect takes, so that the preamble's main() calls it.
+const char* const EFFECT_MAIN = "mm_effectMain";
+
+const char* const SOURCE_VERTEX_SHADER =
+  "#version 120\n"
+  "attribute vec2 position;\n"
+  "varying vec2 mm_normCoord;\n"
+  "void main() {\n"
+  "  mm_normCoord = position * 0.5 + 0.5;\n"
+  "  gl_Position = vec4(position, 0.0, 1.0);\n"
+  "}\n";
+
+// What every effect is given. mm_rect is the part read, in texture coordinates from the top
+// left; isf_FragNormCoord goes from the bottom left, as in ISF.
+const char* const COMMON_HEADER =
+  "#version 120\n"
+  "uniform vec2 RENDERSIZE;\n"
+  "uniform vec4 mm_rect;\n"
+  "uniform bool mm_bottomUp;\n"
+  "uniform float mm_opacity;\n"
+  "vec2 isf_FragNormCoord;\n";
+
+const char* const RGBA_SAMPLER =
+  "uniform sampler2D mm_tex;\n"
+  "vec4 mm_sample(vec2 tc) { return texture2D(mm_tex, tc); }\n";
+
+// As the YUV shader of ShapeRenderer: one plane per unit, or interleaved chroma.
+const char* const YUV_SAMPLER =
+  "uniform sampler2D mm_texY;\n"
+  "uniform sampler2D mm_texU;\n"
+  "uniform sampler2D mm_texV;\n"
+  "uniform int mm_chromaLayout;\n"
+  "uniform mat4 mm_colorMatrix;\n"
+  "vec4 mm_sample(vec2 tc) {\n"
+  "  float y = texture2D(mm_texY, tc).r;\n"
+  "  vec2 uv;\n"
+  "  if (mm_chromaLayout == 0) {\n"
+  "    uv = vec2(texture2D(mm_texU, tc).r, texture2D(mm_texV, tc).r);\n"
+  "  } else {\n"
+  "    vec4 c = texture2D(mm_texU, tc);\n"
+  "    uv = (mm_chromaLayout == 1) ? c.ra : c.ar;\n"
+  "  }\n"
+  "  return vec4(clamp((mm_colorMatrix * vec4(y, uv, 1.0)).rgb, 0.0, 1.0), 1.0);\n"
+  "}\n";
+
+// Transparent outside the source, whatever it is: the planes of a video repeat their border.
+const char* const READ_FUNCTIONS =
+  "vec4 mm_read(vec2 normCoord) {\n"
+  "  vec2 tc = mm_rect.xy + vec2(normCoord.x, 1.0 - normCoord.y) * mm_rect.zw;\n"
+  "  if (tc.x < 0.0 || tc.y < 0.0 || tc.x > 1.0 || tc.y > 1.0) return vec4(0.0);\n"
+  "  if (mm_bottomUp) tc.y = 1.0 - tc.y;\n"
+  "  return mm_sample(tc);\n"
+  "}\n"
+  "#define IMG_NORM_PIXEL(image, normCoord) mm_read(normCoord)\n"
+  "#define IMG_PIXEL(image, pixelCoord) mm_read((pixelCoord) / RENDERSIZE)\n"
+  "#define IMG_THIS_NORM_PIXEL(image) mm_read(isf_FragNormCoord)\n"
+  "#define IMG_THIS_PIXEL(image) mm_read(isf_FragNormCoord)\n"
+  "#define IMG_SIZE(image) RENDERSIZE\n";
+
+const char* const SOURCE_VARYINGS = "varying vec2 mm_normCoord;\n";
+const char* const LAYER_VARYINGS = "varying vec3 vTexCoord;\n";
+
+const char* const SOURCE_MAIN =
+  "void main() {\n"
+  "  isf_FragNormCoord = mm_normCoord;\n"
+  "  mm_effectMain();\n"
+  "  gl_FragColor.a *= mm_opacity;\n"
+  "}\n";
+
+// The texture coordinate divided per pixel, as for the shapes, gives the perspective.
+const char* const LAYER_MAIN =
+  "void main() {\n"
+  "  vec2 tc = vTexCoord.xy / vTexCoord.z;\n"
+  "  vec2 local = (tc - mm_rect.xy) / mm_rect.zw;\n"
+  "  isf_FragNormCoord = vec2(local.x, 1.0 - local.y);\n"
+  "  mm_effectMain();\n"
+  "  gl_FragColor.a *= mm_opacity;\n"
+  "}\n";
+
+/// The OpenGL objects of the effects on sources in a group of shared contexts.
+struct GroupResources
+{
+  /// Programs by key; null when the shader did not build.
+  QHash<QString, QOpenGLShaderProgram*> programs;
+  QOpenGLBuffer* fullTarget = nullptr;
+};
+
+/// Returns the resources of the current context's group, made on first use.
+GroupResources* currentResources()
+{
+  static QHash<QOpenGLContextGroup*, GroupResources> resources;
+
+  QOpenGLContext* context = QOpenGLContext::currentContext();
+  if (!context)
+    return nullptr;
+  QOpenGLContextGroup* group = context->shareGroup();
+
+  auto found = resources.find(group);
+  if (found != resources.end())
+    return &found.value();
+
+  GroupResources& made = resources[group];
+  made.fullTarget = new QOpenGLBuffer(QOpenGLBuffer::VertexBuffer);
+  if (made.fullTarget->create())
+  {
+    made.fullTarget->bind();
+    made.fullTarget->allocate(FULL_TARGET, int(sizeof(FULL_TARGET)));
+    made.fullTarget->release();
+  }
+  QObject::connect(group, &QObject::destroyed, [group]() {
+    // The OpenGL objects die with the group; just forget the wrappers.
+    resources.remove(group);
+  });
+  return &made;
+}
+
+} // namespace
+
+QString EffectRenderer::sourceVertexShader()
+{
+  return QString::fromLatin1(SOURCE_VERTEX_SHADER);
+}
+
+QString EffectRenderer::fragmentShader(const IsfShader& shader, Place place, bool yuv)
+{
+  // The effect's main() becomes a function that the preamble's main() calls.
+  static const QRegularExpression mainFunction(QStringLiteral("\\bmain(?=\\s*\\()"));
+  QString code = shader.code();
+  code.replace(mainFunction, QLatin1String(EFFECT_MAIN));
+
+  QString text = QString::fromLatin1(COMMON_HEADER);
+  text += QLatin1String(place == OnSource ? SOURCE_VARYINGS : LAYER_VARYINGS);
+  text += QLatin1String(yuv ? YUV_SAMPLER : RGBA_SAMPLER);
+  text += QLatin1String(READ_FUNCTIONS);
+  text += IsfUniforms::declarations(shader);
+  text += code;
+  text += QLatin1Char('\n');
+  text += QLatin1String(place == OnSource ? SOURCE_MAIN : LAYER_MAIN);
+  return text;
+}
+
+QString EffectRenderer::programKey(const IsfShader& shader, Place place, bool yuv)
+{
+  // Two versions of a file, such as one edited while MapMap runs, are two programs.
+  return QStringLiteral("%1#%2#%3#%4").arg(shader.id(), shader.hash())
+      .arg(place == OnSource ? QStringLiteral("source") : QStringLiteral("layer"))
+      .arg(yuv ? QStringLiteral("yuv") : QStringLiteral("rgba"));
+}
+
+QOpenGLShaderProgram* EffectRenderer::buildProgram(const QString& vertexShader, const QString& fragmentShader,
+                                                   const QString& effectName)
+{
+  QOpenGLShaderProgram* program = new QOpenGLShaderProgram;
+  program->bindAttributeLocation("position", POSITION_LOCATION);
+  program->bindAttributeLocation("texCoord", TEX_COORD_LOCATION);
+  if (!program->addShaderFromSourceCode(QOpenGLShader::Vertex, vertexShader) ||
+      !program->addShaderFromSourceCode(QOpenGLShader::Fragment, fragmentShader) ||
+      !program->link())
+  {
+    qWarning().noquote() << QStringLiteral("The effect %1 cannot be drawn: its shader does not build: %2")
+                            .arg(effectName, program->log());
+    delete program;
+    return nullptr;
+  }
+  return program;
+}
+
+void EffectRenderer::setUniforms(QOpenGLShaderProgram* program, const Effect& effect, const YuvTexture* yuv,
+                                 bool bottomUp, const QRectF& part, const QSizeF& renderSize, float opacity)
+{
+  if (yuv)
+  {
+    program->setUniformValue("mm_texY", Y_UNIT);
+    program->setUniformValue("mm_texU", U_UNIT);
+    program->setUniformValue("mm_texV", V_UNIT);
+    program->setUniformValue("mm_chromaLayout", yuv->chromaLayout());
+    program->setUniformValue("mm_colorMatrix", yuv->conversionMatrix());
+  }
+  else
+    program->setUniformValue("mm_tex", RGBA_UNIT);
+  program->setUniformValue("mm_bottomUp", GLint(bottomUp));
+  program->setUniformValue("mm_rect", GLfloat(part.x()), GLfloat(part.y()), GLfloat(part.width()), GLfloat(part.height()));
+  program->setUniformValue("RENDERSIZE", renderSize);
+  program->setUniformValue("mm_opacity", GLfloat(opacity));
+  if (effect.shader())
+    IsfUniforms::set(program, *effect.shader(), effect.settings());
+}
+
+QRectF EffectRenderer::layerPart(const QRectF& inputBounds, const QRectF& textureRect)
+{
+  if (textureRect.width() <= 0 || textureRect.height() <= 0)
+    return QRectF(0, 0, 1, 1);
+  return QRectF((inputBounds.x() - textureRect.x()) / textureRect.width(),
+                (inputBounds.y() - textureRect.y()) / textureRect.height(),
+                qMax(MIN_PART_SIDE, inputBounds.width() / textureRect.width()),
+                qMax(MIN_PART_SIDE, inputBounds.height() / textureRect.height()));
+}
+
+SourceEffectImage::SourceEffectImage()
+  : _renderCount(0)
+{
+}
+
+bool SourceEffectImage::render(Texture& source, const Effect& effect)
+{
+  const IsfShader* shader = effect.shader();
+  GroupResources* resources = currentResources();
+  const QSize size(source.getWidth(), source.getHeight());
+  if (!shader || !resources || !resources->fullTarget->isCreated() || size.isEmpty())
+    return false;
+
+  bool drawn = false;
+  const bool rendered = _image.render(size, [&]() {
+    // Uploads a new frame if there is one; a video is converted from its planes here.
+    source.bind();
+    const YuvTexture* yuv = source.boundYuv();
+    const QString key = EffectRenderer::programKey(*shader, EffectRenderer::OnSource, yuv != nullptr);
+    auto found = resources->programs.constFind(key);
+    QOpenGLShaderProgram* program = nullptr;
+    if (found != resources->programs.constEnd())
+      program = found.value();
+    else
+    {
+      program = EffectRenderer::buildProgram(EffectRenderer::sourceVertexShader(),
+                                             EffectRenderer::fragmentShader(*shader, EffectRenderer::OnSource, yuv != nullptr),
+                                             effect.effectName());
+      resources->programs.insert(key, program);
+    }
+    if (program)
+    {
+      program->bind();
+      EffectRenderer::setUniforms(program, effect, yuv, source.isBottomUp(), QRectF(0, 0, 1, 1), QSizeF(size), 1.0f);
+      resources->fullTarget->bind();
+      program->enableAttributeArray(EffectRenderer::POSITION_LOCATION);
+      program->setAttributeBuffer(EffectRenderer::POSITION_LOCATION, GL_FLOAT, 0, POSITION_SIZE);
+      QOpenGLContext::currentContext()->functions()->glDrawArrays(GL_TRIANGLES, 0, N_FULL_TARGET_VERTICES);
+      program->disableAttributeArray(EffectRenderer::POSITION_LOCATION);
+      resources->fullTarget->release();
+      program->release();
+      drawn = true;
+    }
+    source.release();
+  });
+  if (rendered && drawn)
+    _renderCount++;
+  return rendered && drawn;
+}
+
+} // namespace mmp
