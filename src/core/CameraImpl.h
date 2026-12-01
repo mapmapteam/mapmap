@@ -45,12 +45,14 @@ public:
 
   bool loadMovie(const QString& deviceName) override;
   bool isLive() override { return true; }
-  bool seekTo(qint64) override { return false; }
 
   /// The sink that receives the frames of the camera.
   QVideoSink* videoSink() const { return _videoSink; }
 
 protected:
+  // A camera cannot be sought.
+  bool _doSeek(qint64) override { return false; }
+
   // Stops and releases the capture device (called by unloadMovie() and dtor).
   void freeResources() override;
 

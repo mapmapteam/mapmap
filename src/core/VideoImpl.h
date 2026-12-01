@@ -125,14 +125,27 @@ public:
 
   /// Seek to a fractional position in [0, 1].
   bool seekTo(double position);
-  /// Seek to an absolute position in milliseconds.
-  virtual bool seekTo(qint64 positionMs) = 0;
+  /// Seeks to an absolute position in milliseconds, kept between 0 and the duration. A
+  /// seek asked before the duration is known is kept and done once the video is loaded.
+  /// Returns false when the video cannot be sought (a camera).
+  bool seekTo(qint64 positionMs);
+
+  /// Returns the position in milliseconds: the position of a seek still waiting for the
+  /// video to load, or 0 when it is not known.
+  virtual qint64 position() const;
+  /// Returns the duration in milliseconds, or 0 while it is not known.
+  qint64 duration() const { return _duration; }
 
   virtual void setRate(double rate = 1.0);
   double getRate() const { return _rate; }
 
   virtual void setVolume(double volume = 0.0);
   double getVolume() const { return _volume; }
+
+  /// Silences the sound, or gives it back, without changing the volume.
+  virtual void setMuted(bool muted);
+  /// Returns true when the sound is silenced.
+  bool isMuted() const { return _muted; }
 
   void resetMovie();
 
@@ -147,6 +160,16 @@ public:
 
 protected:
   virtual void freeResources();
+
+  /// Moves the player to a position in milliseconds, already bounded (see seekTo()).
+  virtual bool _doSeek(qint64 positionMs) = 0;
+
+  /// Does the seek kept by seekTo() before the duration was known; called by subclasses
+  /// once they know the duration.
+  void _applyPendingSeek();
+
+  /// Returns true while a seek waits for the duration (see seekTo()).
+  bool _hasPendingSeek() const { return _pendingSeekMs >= 0; }
 
   void _setMovieReady(bool ready) { _movieReady = ready; }
 
@@ -192,6 +215,11 @@ protected:
 
   double _rate;
   double _volume;
+  bool _muted;
+
+  // Position of a seek asked before the duration was known, or NO_PENDING_SEEK.
+  qint64 _pendingSeekMs;
+  static const qint64 NO_PENDING_SEEK = -1;
 
   bool _terminate;
   bool _movieReady;

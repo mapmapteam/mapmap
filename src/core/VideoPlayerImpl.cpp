@@ -76,6 +76,7 @@ bool VideoPlayerImpl::loadMovie(const QString& path)
   _audioIsConnected = true;
 
   _audioOutput->setVolume(_volume);
+  _audioOutput->setMuted(_muted);
   _playState = true;
   _applyRateAndPlayState();
 
@@ -98,6 +99,8 @@ void VideoPlayerImpl::onMediaStatusChanged(QMediaPlayer::MediaStatus status)
   case QMediaPlayer::LoadedMedia:
     _duration = _player->duration();
     _setMovieReady(true);
+    _applyPendingSeek();
+    emit loaded();
     break;
   case QMediaPlayer::EndOfMedia:
     _eos = true;
@@ -119,12 +122,31 @@ bool VideoPlayerImpl::setPlayState(bool play)
   return true;
 }
 
-bool VideoPlayerImpl::seekTo(qint64 positionMs)
+bool VideoPlayerImpl::_doSeek(qint64 positionMs)
 {
-  if (!_player || !_seekEnabled)
+  if (!_player)
     return false;
   _player->setPosition(positionMs);
   return true;
+}
+
+qint64 VideoPlayerImpl::position() const
+{
+  if (!_player || _hasPendingSeek())
+    return VideoImpl::position();
+  return _player->position();
+}
+
+double VideoPlayerImpl::playbackRate() const
+{
+  return _player ? _player->playbackRate() : 0.0;
+}
+
+void VideoPlayerImpl::setMuted(bool muted)
+{
+  VideoImpl::setMuted(muted);
+  if (_audioOutput)
+    _audioOutput->setMuted(muted);
 }
 
 void VideoPlayerImpl::setRate(double rate)

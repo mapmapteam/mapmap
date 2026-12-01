@@ -283,6 +283,8 @@ VideoImpl::VideoImpl()
     _seekEnabled(false),
     _rate(1.0),
     _volume(1.0),
+    _muted(false),
+    _pendingSeekMs(NO_PENDING_SEEK),
     _terminate(false),
     _movieReady(false),
     _playState(false),
@@ -317,6 +319,7 @@ void VideoImpl::freeResources()
   _bitsChanged = false;
   _width = _height = -1;
   _duration = 0;
+  _pendingSeekMs = NO_PENDING_SEEK;
   _videoIsConnected = false;
   _audioIsConnected = false;
 }
@@ -340,6 +343,36 @@ bool VideoImpl::seekTo(double position)
     return false;
   position = qBound(0.0, position, 1.0);
   return seekTo(qint64(position * _duration));
+}
+
+bool VideoImpl::seekTo(qint64 positionMs)
+{
+  if (!_seekEnabled)
+    return false;
+  positionMs = qMax(qint64(0), positionMs);
+  if (_duration <= 0)
+  {
+    _pendingSeekMs = positionMs;
+    return true;
+  }
+  _pendingSeekMs = NO_PENDING_SEEK;
+  return _doSeek(qMin(positionMs, _duration));
+}
+
+void VideoImpl::_applyPendingSeek()
+{
+  if (_hasPendingSeek())
+    seekTo(_pendingSeekMs);
+}
+
+qint64 VideoImpl::position() const
+{
+  return _hasPendingSeek() ? _pendingSeekMs : 0;
+}
+
+void VideoImpl::setMuted(bool muted)
+{
+  _muted = muted;
 }
 
 void VideoImpl::resetMovie()
