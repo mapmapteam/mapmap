@@ -35,6 +35,8 @@ QT_END_NAMESPACE
 
 namespace mmp {
 
+class Effect;
+
 class MainWindow;
 
 /**
@@ -85,8 +87,11 @@ private:
   // --- Read-back helpers ---
   QJsonObject sourceSummary(int sourceId) const;
   QJsonObject layerSummary(int layerId) const;
-  // Current values of the settings directly under the root of an Element (Source or Layer).
+  // Current values of the settings directly under the root of an Element (Source or Layer),
+  // and its effects.
   QJsonObject elementProperties(class Element* element) const;
+  /// Returns the id, type, name, state, path and settings of an effect.
+  QJsonObject effectSummary(Effect* effect) const;
 
   MainWindow* _mainWindow;
   QHttpServer* _httpServer;

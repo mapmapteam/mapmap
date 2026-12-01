@@ -301,6 +301,17 @@ public slots:
   /// Deletes/removes a source and all associated mappigns.
   void deleteSource(uid sourceId, bool replace = false);
 
+  /**
+   * Puts an effect of a type at the end of the effects of a source or a layer, as a command
+   * that can be undone. Returns the id of the effect, or NULL_UID when the element does not
+   * exist or the type is unknown.
+   */
+  uid addEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId);
+
+  /// Removes an effect from a source or a layer, with the links to its settings, as a
+  /// command that can be undone. Returns false when there is no such effect.
+  bool removeEffect(LinkTarget::ElementKind element, uid elementId, uid effectId);
+
   /// Updates all canvases.
   void updateCanvases();
 

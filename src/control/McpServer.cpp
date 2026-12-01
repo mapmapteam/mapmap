@@ -31,6 +31,8 @@
 #include <QDebug>
 
 #include "MM.h"
+#include "Effect.h"
+#include "EffectTypes.h"
 #include "Element.h"
 #include "Source.h"
 #include "SourceTypes.h"
@@ -435,6 +437,53 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     return textResult(QString("Set %1 %2 property '%3'.").arg(kind).arg(id).arg(property));
   }
 
+  // ---- Effects ----
+  if (name == "list_effect_types")
+  {
+    QJsonArray types;
+    for (const EffectTypeInfo* type : EffectTypeRegistry::instance().types())
+    {
+      QJsonObject o;
+      o["type"] = type->id;
+      o["name"] = type->name ? type->name() : type->id;
+      if (type->description)
+        o["description"] = type->description();
+      types.append(o);
+    }
+    QJsonObject result;
+    result["effect_types"] = types;
+    return jsonResult(result);
+  }
+  if (name == "add_effect" || name == "remove_effect")
+  {
+    const QString kind = args.value("kind").toString();
+    const int id = static_cast<int>(args.value("id").toInteger(0));
+    LinkTarget::ElementKind elementKind = LinkTarget::LayerElement;
+    QSharedPointer<Element> element;
+    if (kind == "source")     { element = mm.getSourceById(id); elementKind = LinkTarget::SourceElement; }
+    else if (kind == "layer") element = mm.getLayerById(id);
+    else return textResult("'kind' must be \"source\" or \"layer\".", true);
+    if (element.isNull()) return textResult(QString("No %1 with id %2.").arg(kind).arg(id), true);
+
+    if (name == "add_effect")
+    {
+      const QString type = args.value("type").toString();
+      if (!EffectTypeRegistry::instance().find(type))
+        return textResult(QString("Unknown effect type '%1': see list_effect_types.").arg(type), true);
+      // One effect acts per place in this version: a second one would do nothing.
+      if (!element->effects().isEmpty())
+        return textResult(QString("The %1 %2 already has an effect: remove it first.").arg(kind).arg(id), true);
+      const uid effectId = _mainWindow->addEffect(elementKind, id, type);
+      if (effectId == NULL_UID) return textResult("Failed to add the effect.", true);
+      return jsonResult(effectSummary(element->effectById(effectId).data()));
+    }
+
+    const int effectId = static_cast<int>(args.value("effect_id").toInteger(0));
+    if (!_mainWindow->removeEffect(elementKind, id, effectId))
+      return textResult(QString("The %1 %2 has no effect with id %3.").arg(kind).arg(id).arg(effectId), true);
+    return textResult(QString("Removed effect %1 from %2 %3.").arg(effectId).arg(kind).arg(id));
+  }
+
   // ---- Read-back ----
   if (name == "get_state")
   {
@@ -544,7 +593,29 @@ QJsonObject McpServer::layerSummary(int layerId) const
 
 QJsonObject McpServer::elementProperties(Element* element) const
 {
-  return element ? settingValues(element->settings()) : QJsonObject();
+  if (!element)
+    return QJsonObject();
+  QJsonObject properties = settingValues(element->settings());
+  QJsonArray effects;
+  for (const Effect::ptr& effect : element->effects())
+    effects.append(effectSummary(effect.data()));
+  properties[ProjectLabels::EFFECTS] = effects;
+  return properties;
+}
+
+QJsonObject McpServer::effectSummary(Effect* effect) const
+{
+  QJsonObject o;
+  if (!effect)
+    return o;
+  o["id"] = static_cast<qint64>(effect->getId());
+  o["type"] = effect->typeName();
+  o["name"] = effect->effectName();
+  o["enabled"] = effect->isEnabled();
+  // The settings are reached by set_property at this path, followed by their ids.
+  o["path"] = QStringLiteral("%1/%2").arg(QLatin1String(ProjectLabels::EFFECT)).arg(effect->getId());
+  o["settings"] = settingValues(effect->settings());
+  return o;
 }
 
 // --- Tool catalogue ----------------------------------------------------------
@@ -665,6 +736,28 @@ QJsonArray McpServer::toolDefinitions() const
                     },
                     QJsonArray{"kind", "id", "property", "value"}));
 
+  tools.append(tool("list_effect_types",
+                    "List the kinds of effects that can be put on a source or a layer.",
+                    QJsonObject(), QJsonArray()));
+  tools.append(tool("add_effect",
+                    "Put an effect on a source (all its shapes change) or on a layer (only its shape changes). "
+                    "One effect per source or layer. Returns the effect: its settings are set with set_property "
+                    "at its path, such as effect/3/saturation.",
+                    QJsonObject{
+                      {"kind", prop("string", "\"source\" or \"layer\".")},
+                      {"id", prop("integer", "Element id.")},
+                      {"type", prop("string", "Effect type, from list_effect_types.")}
+                    },
+                    QJsonArray{"kind", "id", "type"}));
+  tools.append(tool("remove_effect",
+                    "Remove an effect from a source or a layer, with the links to its settings.",
+                    QJsonObject{
+                      {"kind", prop("string", "\"source\" or \"layer\".")},
+                      {"id", prop("integer", "Element id.")},
+                      {"effect_id", prop("integer", "Effect id, from get_source or get_layer.")}
+                    },
+                    QJsonArray{"kind", "id", "effect_id"}));
+
   tools.append(tool("get_state",
                     "Get overall state: playing, fps, counts and current selection.",
                     QJsonObject(), QJsonArray()));
@@ -681,9 +774,9 @@ QJsonArray McpServer::toolDefinitions() const
                       {"id", prop("integer", "Element id.")}
                     },
                     QJsonArray{"kind", "id"}));
-  tools.append(tool("get_source", "Get all properties of a source.",
+  tools.append(tool("get_source", "Get all properties of a source, and its effects.",
                     QJsonObject{{"id", prop("integer", "Source id.")}}, QJsonArray{"id"}));
-  tools.append(tool("get_layer", "Get all properties of a layer.",
+  tools.append(tool("get_layer", "Get all properties of a layer, and its effects.",
                     QJsonObject{{"id", prop("integer", "Layer id.")}}, QJsonArray{"id"}));
 
   return tools;

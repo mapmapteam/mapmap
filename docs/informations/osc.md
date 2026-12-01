@@ -68,6 +68,11 @@ Give the mesh of layer 3 four columns of points: `/mapmap/layer/3/output/n_colum
 
 The shapes of a layer are under `output` and `input`; their points are numbered from 0.
 
+The settings of an effect put on a source or a layer are under `effect/<id of the effect>`; the MCP tools `get_source` and `get_layer` give the ids of the effects. Adding or removing an effect by OSC is not possible yet.
+
+Lower the saturation of effect 4 of source 2: `/mapmap/source/2/effect/4/saturation ,f 0.2`  
+Turn off effect 7 of layer 3: `/mapmap/layer/3/effect/7/enabled ,i 0`
+
 ## Name patterns
 
 Ids are hard to remember and manipulate. Alternatively, one can give a string pattern matched against the names of sources or layers. The pattern follows a simple "file globbing" / wildcard syntax (`*`, `?`, `[0-9]`). It is case-sensitive.

@@ -357,6 +357,24 @@ Setting* MappingManager::linkTargetSetting(const LinkTarget& target) const
   return element ? element->settings()->find(target.path) : nullptr;
 }
 
+QList<Link> MappingManager::takeEffectLinks(LinkTarget::ElementKind element, uid elementId, uid effectId)
+{
+  const QString prefix = QStringLiteral("%1/%2/").arg(QLatin1String(ProjectLabels::EFFECT)).arg(effectId);
+  QList<Link> taken;
+  for (int i = 0; i < _links->count();)
+  {
+    const LinkTarget& target = _links->links().at(i).target;
+    if (target.element == element && target.id == elementId && target.path.startsWith(prefix))
+    {
+      taken.append(_links->links().at(i));
+      _links->removeAt(i);
+    }
+    else
+      i++;
+  }
+  return taken;
+}
+
 void MappingManager::setOutputResolution(const QSize& resolution)
 {
   _outputResolution = isValidOutputResolution(resolution) ? resolution : QSize();

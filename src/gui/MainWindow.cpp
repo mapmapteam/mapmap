@@ -20,6 +20,7 @@
  */
 
 #include "MainWindow.h"
+#include "EffectTypes.h"
 #include "AddSourceActions.h"
 #include "SourceTypes.h"
 
@@ -1997,6 +1998,30 @@ void MainWindow::duplicateLayer(uid layerId)
 
   // Lets the undo-stack handle Undo/Redo the duplication of mapping item.
   undoStack->push(new DuplicateLayerCommand(this, cloneId));
+}
+
+uid MainWindow::addEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId)
+{
+  Element::ptr owner = mappingManager->linkTargetElement(LinkTarget::of(element, elementId, QString()));
+  if (owner.isNull())
+    return NULL_UID;
+  Effect::ptr effect(EffectTypeRegistry::instance().create(typeId, NULL_UID));
+  if (effect.isNull())
+    return NULL_UID;
+  undoStack->push(new AddEffectCommand(this, element, elementId, effect));
+  return effect->getId();
+}
+
+bool MainWindow::removeEffect(LinkTarget::ElementKind element, uid elementId, uid effectId)
+{
+  Element::ptr owner = mappingManager->linkTargetElement(LinkTarget::of(element, elementId, QString()));
+  if (owner.isNull())
+    return false;
+  const Effect::ptr effect = owner->effectById(effectId);
+  if (effect.isNull())
+    return false;
+  undoStack->push(new RemoveEffectCommand(this, element, elementId, effect, int(owner->effects().indexOf(effect))));
+  return true;
 }
 
 /// Deletes/removes a source and all associated mappigns.

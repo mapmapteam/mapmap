@@ -18,7 +18,10 @@
 #include "FrameCounter.h"
 #include "Generators.h"
 #include "Layer.h"
+#include "Link.h"
+#include "MappingManager.h"
 #include "Mesh.h"
+#include "MidiMessage.h"
 #include "ShaderLibrary.h"
 #include "ShapeGeometry.h"
 #include "ShapeRenderer.h"
@@ -420,6 +423,45 @@ void TestEffects::cloneOfLayerCopiesItsEffect()
   QVERIFY(copy->settings()->find(QString("effect/%1/amount").arg(copied->getId())));
 }
 
+void TestEffects::effectLinksAreTakenWithTheirEffect()
+{
+  MappingManager manager;
+  Source::ptr source(new ColorGenerator(QColor(Qt::red)));
+  manager.addSource(source);
+  Effect::ptr effect(EffectTypeRegistry::instance().create(COLOR_ADJUSTMENT, NULL_UID));
+  source->insertEffect(0, effect);
+
+  // A MIDI control on the saturation of the effect, a key on the opacity of the source.
+  const QString path = QString("effect/%1/saturation").arg(effect->getId());
+  Link toEffect;
+  toEffect.trigger = LinkTrigger::forMidi(MidiMessage::ControlChange, 1, 7);
+  toEffect.target = LinkTarget::of(LinkTarget::SourceElement, source->getId(), path);
+  toEffect.action = LinkAction::Follow;
+  Link toSource;
+  toSource.trigger = LinkTrigger::forKey("M");
+  toSource.target = LinkTarget::of(LinkTarget::SourceElement, source->getId(), "opacity");
+  QVERIFY(manager.links().add(toEffect));
+  QVERIFY(manager.links().add(toSource));
+
+  // The link reaches the setting of the effect, which a control moves.
+  Setting* saturation = manager.linkTargetSetting(toEffect.target);
+  QVERIFY(saturation);
+  QVERIFY(canLinkComponent(saturation, LinkTarget::WholeValue));
+  MidiMessage message;
+  message.kind = MidiMessage::ControlChange;
+  message.channel = 1;
+  message.number = 7;
+  message.value = 0;
+  QVERIFY(applyMidiLink(saturation, LinkAction::Follow, message));
+  QCOMPARE(effect->settings()->find("saturation")->value().toDouble(), 0.0);
+  QVERIFY(applyLinkAction(manager.linkTargetSetting(toSource.target), LinkAction::Toggle));
+
+  const QList<Link> taken = manager.takeEffectLinks(LinkTarget::SourceElement, source->getId(), effect->getId());
+  QCOMPARE(taken.size(), 1);
+  QCOMPARE(taken.first().target.path, path);
+  QCOMPARE(manager.links().count(), 1);
+  QCOMPARE(manager.links().links().first().target.path, QString("opacity"));
+}
 
 void TestEffects::elementWithoutEffectWritesNoEffects()
 {

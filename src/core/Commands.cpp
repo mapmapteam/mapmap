@@ -23,6 +23,8 @@
 #include "MapperGLCanvas.h"
 
 #include "Commands.h"
+
+#include <climits>
 #include "Util.h"
 
 namespace mmp {
@@ -468,6 +470,57 @@ void SetOutputResolutionCommand::_apply(const QSize& resolution, bool after)
   }
   _mainWindow->setOutputResolution(resolution);
   _mainWindow->windowModified();
+}
+
+EffectPlacementCommand::EffectPlacementCommand(MainWindow *mainWindow, LinkTarget::ElementKind element,
+                                               uid elementId, const Effect::ptr& effect, int index,
+                                               QUndoCommand *parent) :
+  QUndoCommand(parent),
+  _mainWindow(mainWindow),
+  _element(element),
+  _elementId(elementId),
+  _effect(effect),
+  _index(index)
+{
+}
+
+void EffectPlacementCommand::_put()
+{
+  MappingManager& manager = _mainWindow->getMappingManager();
+  Element::ptr element = manager.linkTargetElement(LinkTarget::of(_element, _elementId, QString()));
+  if (element.isNull())
+    return;
+  element->insertEffect(_index, _effect);
+  for (const Link& link : std::as_const(_links))
+    manager.links().add(link);
+  _links.clear();
+  _mainWindow->updateCanvases();
+}
+
+void EffectPlacementCommand::_take()
+{
+  MappingManager& manager = _mainWindow->getMappingManager();
+  Element::ptr element = manager.linkTargetElement(LinkTarget::of(_element, _elementId, QString()));
+  if (element.isNull())
+    return;
+  if (element->takeEffect(_effect->getId(), &_index).isNull())
+    return;
+  _links = manager.takeEffectLinks(_element, _elementId, _effect->getId());
+  _mainWindow->updateCanvases();
+}
+
+AddEffectCommand::AddEffectCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
+                                   const Effect::ptr& effect, QUndoCommand *parent) :
+  EffectPlacementCommand(mainWindow, element, elementId, effect, INT_MAX, parent)
+{
+  setText(QObject::tr("Add effect %1").arg(effect->effectName()));
+}
+
+RemoveEffectCommand::RemoveEffectCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
+                                         const Effect::ptr& effect, int index, QUndoCommand *parent) :
+  EffectPlacementCommand(mainWindow, element, elementId, effect, index, parent)
+{
+  setText(QObject::tr("Remove effect %1").arg(effect->effectName()));
 }
 
 }
