@@ -1,0 +1,44 @@
+/*
+ * TestEffects.h
+ *
+ * Unit tests for the effects put on sources and layers (src/core/Effect, EffectTypes,
+ * EffectRenderer, and their use by Element, Texture and ShapeRenderer).
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ */
+
+#ifndef TEST_EFFECTS_H_
+#define TEST_EFFECTS_H_
+
+#include <QtTest/QtTest>
+
+class TestEffects : public QObject
+{
+  Q_OBJECT
+
+private slots:
+  void initTestCase();
+
+  // The model.
+  void effectDeclaresItsInputs();
+  void effectIdsAreUnique();
+  void cloneHasNewIdAndSameSettings();
+  void shaderLibraryRegistersEffects();
+  void colorAdjustmentIsShipped();
+  void pendingEffectWritesBackWhatItRead();
+  void effectSettingsHaveTheirPath();
+  void takeAndInsertKeepTheId();
+  void onlyTheFirstEnabledEffectActs();
+  void cloneOfLayerCopiesItsEffect();
+
+  // The project file.
+  void elementWithoutEffectWritesNoEffects();
+  void effectsAreWrittenAndReadBack();
+  void damagedEffectsAreSkipped_data();
+  void damagedEffectsAreSkipped();
+};
+
+#endif /* TEST_EFFECTS_H_ */

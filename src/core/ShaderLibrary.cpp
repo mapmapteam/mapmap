@@ -19,6 +19,8 @@
 
 #include "ShaderLibrary.h"
 
+#include "Effect.h"
+#include "EffectTypes.h"
 #include "Generators.h"
 #include "SourceTypes.h"
 
@@ -136,6 +138,18 @@ bool ShaderLibrary::load(const QString& path, const QString& id)
   {
     qWarning().noquote() << QCoreApplication::translate("ShaderLibrary", "Shader refused: %1").arg(shader->error());
     return false;
+  }
+
+  // A shader that reads an image is an effect, not a generator.
+  if (shader->isEffect())
+  {
+    EffectTypeInfo info;
+    info.id = id;
+    info.name = [shader]() { return shader->name(); };
+    info.description = [shader]() { return shader->description(); };
+    info.create = [shader](uid effectId) -> Effect* { return new IsfEffect(shader, effectId); };
+    EffectTypeRegistry::instance().add(info);
+    return true;
   }
 
   const Factory factory = _factories().value(id, [](const IsfGenerator::ShaderPtr& s, uid sourceId) {

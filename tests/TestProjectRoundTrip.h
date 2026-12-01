@@ -52,6 +52,8 @@ private slots:
   void leavesOutLinksOfDeletedLayers();
   void keepsUnknownTopKeys();
   void keepsVideoMuteOnly();
+  void keepsEffects();
+  void projectWithoutEffectsWritesNone();
 
 private:
   QString _previousDir;

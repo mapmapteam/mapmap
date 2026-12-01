@@ -223,10 +223,13 @@ public:
   }
 
   // Return copy of this mapping.
+  /// Returns a copy of this layer, its effects copied with new ids.
   virtual Layer* clone() const {
     MShape::ptr shape(_shape->clone());
     MShape::ptr inputShape(_inputShape->clone());
-    return new TextureLayer(_source, shape, inputShape);
+    TextureLayer* copy = new TextureLayer(_source, shape, inputShape);
+    copy->copyEffectsFrom(*this);
+    return copy;
   }
 
   /// Returns true iff the mapping possesses an input (source) shape.

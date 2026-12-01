@@ -43,6 +43,11 @@ public:
   static const char* OUTPUT_RESOLUTION;
   /// The links of the project: what its triggers, such as keys, do to its settings.
   static const char* LINKS;
+  /// Key of the array of the effects of a source or of a layer, in project files and MCP.
+  static const char* EFFECTS;
+  /// Id of the group of the settings of the effects of a source or of a layer: their path
+  /// is "effect/<id of the effect>/<setting>", singular like "source" and "layer" in OSC.
+  static const char* EFFECT;
   static const char* WIDTH;
   static const char* HEIGHT;
 

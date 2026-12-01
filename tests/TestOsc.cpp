@@ -12,6 +12,8 @@
 #include "OscAction.h"
 #include "RemoteSettingWrite.h"
 #include "Source.h"
+#include "Effect.h"
+#include "Generators.h"
 
 using namespace mmp;
 
@@ -309,3 +311,30 @@ void TestOsc::unchangedVideoFileIsAccepted()
   QVERIFY(!writeRemoteSetting(video, rate, { QString("fast") }, false));
   QCOMPARE(video.getRate(), 0.5);
 }
+
+void TestOsc::writesEffectSetting()
+{
+  // The settings of an effect are reached at their path, without any OSC command of their own.
+  ColorGenerator source{QColor(Qt::red)};
+  const QByteArray text = "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\" },"
+                          " { \"NAME\": \"amount\", \"TYPE\": \"float\", \"MIN\": 0.0, \"MAX\": 1.0 } ] }*/\n"
+                          "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage) * amount; }\n";
+  Effect::ptr effect(new IsfEffect(IsfEffect::ShaderPtr(new IsfShader(IsfShader::fromText(text, "test.osc:effect.fs", "effect.fs")))));
+  source.insertEffect(0, effect);
+
+  const QString address = QString("/mapmap/source/%1/effect/%2/amount").arg(source.getId()).arg(effect->getId());
+  OscAction a = parseOscAction(address, { 0.75 });
+  QCOMPARE(typeOf(a), int(OscAction::SourceSetting));
+  QCOMPARE(a.path, QString("effect/%1/amount").arg(effect->getId()));
+
+  Setting* amount = source.settings()->find(a.path);
+  QVERIFY(amount);
+  QVERIFY(writeRemoteSetting(source, amount, a.values, false));
+  QCOMPARE(effect->settings()->find("amount")->value().toDouble(), 0.75);
+
+  // Turned off the same way.
+  OscAction off = parseOscAction(QString("/mapmap/source/%1/effect/%2/enabled").arg(source.getId()).arg(effect->getId()), { 0 });
+  QVERIFY(writeRemoteSetting(source, source.settings()->find(off.path), off.values, false));
+  QVERIFY(!effect->isEnabled());
+}
+

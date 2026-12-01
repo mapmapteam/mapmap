@@ -19,6 +19,8 @@
 
 #include "Element.h"
 
+#include "Effect.h"
+
 #include <QDebug>
 
 namespace mmp {
@@ -76,6 +78,9 @@ Element::Element(uid id, UidAllocator* allocator) : _name(""), _isLocked(false),
 }
 
 Element::~Element() {
+  // The effects may outlive the element, kept by the undo history.
+  settings()->setListener(nullptr);
+  _unmountEffects();
   _allocator->free(_id);
 }
 
@@ -118,6 +123,8 @@ void Element::read(const QJsonObject& obj)
 
   // Check id.
   Q_ASSERT(_id == obj["id"].toInt());
+
+  _readEffects(obj);
 }
 
 void Element::write(QJsonObject& obj)
@@ -125,6 +132,124 @@ void Element::write(QJsonObject& obj)
   Serializable::write(obj);
   // Set id.
   obj["id"] = getId();
+
+  // Nothing without an effect, so that a project without effects keeps its bytes.
+  if (_effects.isEmpty())
+    return;
+  QJsonArray effects;
+  for (const Effect::ptr& effect : std::as_const(_effects))
+  {
+    QJsonObject effectObj;
+    effect->write(effectObj);
+    effects.append(effectObj);
+  }
+  obj[ProjectLabels::EFFECTS] = effects;
+}
+
+void Element::_readEffects(const QJsonObject& obj)
+{
+  while (!_effects.isEmpty())
+    takeEffect(_effects.first()->getId());
+  if (!obj.contains(ProjectLabels::EFFECTS))
+    return;
+
+  const QJsonValue value = obj.value(ProjectLabels::EFFECTS);
+  if (!value.isArray())
+  {
+    qWarning() << "Element" << getId() << ": its effects are not an array: skipped";
+    return;
+  }
+  const QJsonArray effects = value.toArray();
+  for (qsizetype i = 0; i < effects.size(); i++)
+  {
+    if (!effects.at(i).isObject())
+    {
+      qWarning().noquote() << QStringLiteral("Element %1: skipping effects[%2], which is not an object").arg(getId()).arg(i);
+      continue;
+    }
+    Effect::ptr effect(Effect::fromJson(effects.at(i).toObject()));
+    if (effect.isNull())
+      continue;
+    if (!_effects.isEmpty())
+      qWarning().noquote() << QStringLiteral("Element %1: the effect %2 is kept but does nothing: "
+                                             "this version draws one effect per source or layer.")
+                              .arg(getId()).arg(effect->getId());
+    insertEffect(int(_effects.size()), effect);
+  }
+}
+
+Effect::ptr Element::effectById(uid effectId) const
+{
+  for (const Effect::ptr& effect : _effects)
+    if (effect->getId() == effectId)
+      return effect;
+  return Effect::ptr();
+}
+
+Effect* Element::activeEffect() const
+{
+  if (_effects.isEmpty() || !_effects.first()->isEnabled())
+    return nullptr;
+  return _effects.first().data();
+}
+
+void Element::insertEffect(int index, const Effect::ptr& effect)
+{
+  if (effect.isNull() || _effects.contains(effect))
+  {
+    qWarning() << "Element" << getId() << ": an effect that is null or already there is not added";
+    return;
+  }
+  SettingGroup* root = settings();
+  SettingGroup* group = static_cast<SettingGroup*>(root->findNode(ProjectLabels::EFFECT));
+  if (!group)
+  {
+    // Made with the first effect, so that an element without effects has the same tree as before.
+    group = root->addGroup(ProjectLabels::EFFECT);
+    group->setHiddenFromPanel(true);
+  }
+  _effects.insert(qBound(0, index, int(_effects.size())), effect);
+  group->mount(QString::number(effect->getId()), effect->settings());
+  emit effectsChanged(getId());
+}
+
+Effect::ptr Element::takeEffect(uid effectId, int* index)
+{
+  for (int i = 0; i < _effects.size(); i++)
+  {
+    if (_effects.at(i)->getId() != effectId)
+      continue;
+    Effect::ptr effect = _effects.takeAt(i);
+    SettingGroup* root = settings();
+    if (SettingGroup* group = static_cast<SettingGroup*>(root->findNode(ProjectLabels::EFFECT)))
+    {
+      group->unmount(QString::number(effectId));
+      if (_effects.isEmpty())
+        root->remove(ProjectLabels::EFFECT);
+    }
+    if (index)
+      *index = i;
+    emit effectsChanged(getId());
+    return effect;
+  }
+  return Effect::ptr();
+}
+
+void Element::copyEffectsFrom(const Element& other)
+{
+  for (const Effect::ptr& effect : other.effects())
+    insertEffect(int(_effects.size()), Effect::ptr(effect->clone()));
+}
+
+void Element::_unmountEffects()
+{
+  SettingGroup* root = settings();
+  SettingGroup* group = static_cast<SettingGroup*>(root->findNode(ProjectLabels::EFFECT));
+  if (!group)
+    return;
+  for (const Effect::ptr& effect : std::as_const(_effects))
+    if (group->findNode(QString::number(effect->getId())))
+      group->unmount(QString::number(effect->getId()));
 }
 
 void Element::settingValueChanged(const QString& path, const QVariant& value)

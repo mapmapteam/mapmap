@@ -70,6 +70,9 @@ def texts_of(path):
     if header.get("DESCRIPTION"):
         texts.append(header["DESCRIPTION"])
     for shader_input in header.get("INPUTS", []):
+        # The image of an effect is given by MapMap: it is not shown.
+        if shader_input.get("TYPE") == "image":
+            continue
         label = shader_input.get("LABEL") or shader_input.get("NAME", "")
         if "/" in label:
             group, label = label.rsplit("/", 1)

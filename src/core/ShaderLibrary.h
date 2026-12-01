@@ -32,7 +32,8 @@ namespace mmp {
 
 /**
  * Reads the ISF shaders shipped with MapMap and registers each one as a kind of generator
- * in the SourceTypeRegistry, under the identifier "mapmap.shaders:<file name>".
+ * in the SourceTypeRegistry, under the identifier "mapmap.shaders:<file name>", or, when it
+ * reads an image (see IsfShader::isEffect()), as a kind of effect in the EffectTypeRegistry.
  *
  * The shaders are read from the folder "shaders" installed with MapMap (see
  * shippedFolders()); a file missing from it is read from the copy built into MapMap. A

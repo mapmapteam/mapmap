@@ -41,6 +41,8 @@ HEADERS += \
     $$CORE/ShaderLibrary.h \
     $$CORE/IsfGenerator.h \
     $$CORE/IsfUniforms.h \
+    $$CORE/Effect.h \
+    $$CORE/EffectTypes.h \
     $$CORE/Generators.h \
     $$CORE/PendingSource.h \
     $$CORE/Serializable.h \
@@ -103,7 +105,8 @@ HEADERS += \
     TestMidiLinks.h \
     TestSourceTypes.h \
     TestIsfShader.h \
-    TestLayerTree.h
+    TestLayerTree.h \
+    TestEffects.h
 
 SOURCES += \
     $$CORE/MM.cpp \
@@ -121,6 +124,8 @@ SOURCES += \
     $$CORE/ShaderStrings.cpp \
     $$CORE/IsfGenerator.cpp \
     $$CORE/IsfUniforms.cpp \
+    $$CORE/Effect.cpp \
+    $$CORE/EffectTypes.cpp \
     $$CORE/Generators.cpp \
     $$CORE/PendingSource.cpp \
     $$CORE/Serializable.cpp \
@@ -182,7 +187,8 @@ SOURCES += \
     TestMidiLinks.cpp \
     TestSourceTypes.cpp \
     TestIsfShader.cpp \
-    TestLayerTree.cpp
+    TestLayerTree.cpp \
+    TestEffects.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h \

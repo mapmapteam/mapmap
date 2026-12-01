@@ -62,6 +62,7 @@ private slots:
   void pickerKeepsHueOfGrey();
   void noHorizontalScrollAtReferenceWidth();
   void rowShowsItsKey();
+  void effectsHaveNoRowsInTheirElementPage();
 
 private:
   QLocale _previousLocale;

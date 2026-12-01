@@ -1,0 +1,106 @@
+{
+    "layers": [
+        {
+            "className": "TextureLayer",
+            "depth": 1,
+            "destination": {
+                "className": "Mesh",
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "vertices": [
+                    [
+                        10.5,
+                        20
+                    ],
+                    [
+                        300,
+                        15.25
+                    ],
+                    [
+                        5,
+                        250
+                    ],
+                    [
+                        310,
+                        240
+                    ]
+                ]
+            },
+            "id": 1,
+            "locked": false,
+            "name": "Quad 1",
+            "opacity": 0.5,
+            "solo": false,
+            "source": {
+                "className": "Mesh",
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "vertices": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        256,
+                        0
+                    ],
+                    [
+                        0,
+                        256
+                    ],
+                    [
+                        256,
+                        256
+                    ]
+                ]
+            },
+            "source_id": 1,
+            "visible": true,
+            "effects": [
+                {
+                    "className": "mapmap.shaders:color-adjustment.fs",
+                    "id": 2,
+                    "enabled": false,
+                    "brightness": 0.1,
+                    "contrast": 1.5,
+                    "saturation": 1,
+                    "hue": 90
+                },
+                {
+                    "className": "example.shaders:glow.fs",
+                    "id": 3,
+                    "enabled": true,
+                    "radius": 4,
+                    "shader_hash": "0123abcd"
+                }
+            ]
+        }
+    ],
+    "sources": [
+        {
+            "className": "ColorGenerator",
+            "color": "#ffaa00",
+            "id": 1,
+            "locked": false,
+            "name": "orange",
+            "opacity": 0.800000011920929,
+            "resolution": 256,
+            "x": 0,
+            "y": 0,
+            "effects": [
+                {
+                    "className": "mapmap.shaders:color-adjustment.fs",
+                    "id": 1,
+                    "enabled": true,
+                    "brightness": 0,
+                    "contrast": 1,
+                    "saturation": 0.25,
+                    "hue": 0
+                }
+            ]
+        }
+    ],
+    "version": "1.0.0-beta.2"
+}

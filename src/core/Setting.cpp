@@ -787,7 +787,8 @@ SettingGroup::SettingGroup()
 
 SettingGroup::SettingGroup(const QString& id)
   : SettingNode(id),
-    _listener(nullptr)
+    _listener(nullptr),
+    _hiddenFromPanel(false)
 {
 }
 

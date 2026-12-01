@@ -44,6 +44,7 @@
 #include "TestSourceTypes.h"
 #include "TestIsfShader.h"
 #include "TestLayerTree.h"
+#include "TestEffects.h"
 
 namespace {
 
@@ -217,6 +218,10 @@ int main(int argc, char** argv)
   }
   {
     TestLayerTree test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestEffects test;
     status |= runTests(&test, argc, argv);
   }
 

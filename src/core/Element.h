@@ -23,6 +23,8 @@
 #include <QtGlobal>
 #include <QObject>
 #include <QIcon>
+#include <QList>
+#include <QSharedPointer>
 
 #include "Serializable.h"
 #include "UidAllocator.h"
@@ -31,12 +33,19 @@
 
 namespace mmp {
 
+class Effect;
+
 /**
  * An object of the project that the user names and adjusts: a source or a layer.
  *
  * Each element declares its settings in its constructor, in the tree returned by settings(),
  * and relays the notifications of that tree as the Qt signals settingChanged() and
  * settingsStructureChanged().
+ *
+ * An element keeps a list of effects (see Effect). The settings of each one are shown under
+ * "effect/<id of the effect>", in a group the panel leaves out of the pages of the element.
+ * In this version only the first effect acts (see activeEffect()); the others are kept and
+ * written back.
  */
 class Element : public Serializable, public SettingListener
 {
@@ -64,8 +73,33 @@ public:
 
   virtual QIcon getIcon() const { return QIcon(); }
 
+  /// Reads the settings and the effects; an effect that cannot be read is skipped with a warning.
   void read(const QJsonObject& obj) override;
+
+  /// Writes the settings, then the effects, only when there is one.
   void write(QJsonObject& obj) override;
+
+  /// Returns the effects, in order.
+  const QList<QSharedPointer<Effect>>& effects() const { return _effects; }
+
+  /// Returns the effect with this id, or a null pointer.
+  QSharedPointer<Effect> effectById(uid effectId) const;
+
+  /// Returns the effect that acts: the first one, when it is enabled; nullptr otherwise.
+  Effect* activeEffect() const;
+
+  /**
+   * Puts an effect at index in the list, kept within the list, and shows its settings under
+   * "effect/<id>". Refused, with a warning, when the effect is null or already in the list.
+   */
+  void insertEffect(int index, const QSharedPointer<Effect>& effect);
+
+  /// Takes an effect out of the list and its settings out of the tree; returns it, or a null
+  /// pointer when the element has no effect of this id. index receives where it was.
+  QSharedPointer<Effect> takeEffect(uid effectId, int* index = nullptr);
+
+  /// Adds a copy of each effect of other, with new ids, after the effects of this element.
+  void copyEffectsFrom(const Element& other);
 
   /// Relays a change of value of the tree as settingChanged().
   void settingValueChanged(const QString& path, const QVariant& value) override;
@@ -80,15 +114,29 @@ signals:
   /// Emitted when a setting was added or removed, a list resized or a setting made (un)available.
   void settingsStructureChanged(uid id);
 
+  /// Emitted when an effect was added to or taken from the list.
+  void effectsChanged(uid id);
+
 protected:
   /// Notifies the current value of the setting, or of the list, with this id: for setters
   /// that changed the value outside the tree.
   void _emitPropertyChanged(const QString& propertyName);
 
   /// The id is given to the constructor and written by Element::write().
-  QStringList _reservedKeys() const override { return Serializable::_reservedKeys() << ProjectLabels::ID; }
+  QStringList _reservedKeys() const override
+  {
+    return Serializable::_reservedKeys() << ProjectLabels::ID << ProjectLabels::EFFECTS;
+  }
+
+  /// Takes the settings of every effect out of the tree; for destructors that need the tree
+  /// before it goes away.
+  void _unmountEffects();
 
 private:
+  /// Reads the array "effects" of a project file.
+  void _readEffects(const QJsonObject& obj);
+
+  QList<QSharedPointer<Effect>> _effects;
   uid _id;
   QString _name;
   bool _isLocked;

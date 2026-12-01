@@ -86,6 +86,12 @@ void PendingSource::write(QJsonObject& obj)
       obj[key] = current.value(key);
   }
   obj[ProjectLabels::CLASS_NAME] = _typeName;
+
+  // Its effects as they are now: they can be added and removed.
+  if (current.contains(ProjectLabels::EFFECTS))
+    obj[ProjectLabels::EFFECTS] = current.value(ProjectLabels::EFFECTS);
+  else
+    obj.remove(ProjectLabels::EFFECTS);
 }
 
 const uchar* PendingSource::getBits()

@@ -3,6 +3,8 @@ include(../src.pri)
 
 HEADERS += $$PWD/Commands.h \
     $$PWD/CameraImpl.h \
+    $$PWD/Effect.h \
+    $$PWD/EffectTypes.h \
     $$PWD/Element.h \
     $$PWD/FrameCounter.h \
     $$PWD/FrameStats.h \
@@ -40,6 +42,8 @@ HEADERS += $$PWD/Commands.h \
 
 SOURCES += $$PWD/Commands.cpp \
     $$PWD/CameraImpl.cpp \
+    $$PWD/Effect.cpp \
+    $$PWD/EffectTypes.cpp \
     $$PWD/Element.cpp \
     $$PWD/FrameCounter.cpp \
     $$PWD/FrameStats.cpp \

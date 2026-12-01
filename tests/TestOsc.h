@@ -43,6 +43,7 @@ private slots:
   void rejectsSettingPathWithoutValue();
   void legacyPropertyFormStillParses();
   void unchangedVideoFileIsAccepted();
+  void writesEffectSetting();
 };
 
 #endif /* TEST_OSC_H_ */
