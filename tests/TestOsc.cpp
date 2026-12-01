@@ -65,6 +65,31 @@ void TestOsc::parsesSourceByNamePattern()
   QCOMPARE(a.value.toDouble(), 0.25);
 }
 
+void TestOsc::parsesSourceSeekAndSkip()
+{
+  OscAction seek = parseOscAction("/mapmap/source/seek", { 2, 30 });
+  QCOMPARE(typeOf(seek), int(OscAction::SourceSeek));
+  QVERIFY(!seek.selectByName);
+  QCOMPARE(seek.id, 2);
+  QCOMPARE(seek.value.toDouble(), 30.0);
+
+  OscAction skip = parseOscAction("/mapmap/source/skip", { QString("*.mov"), -5.0f });
+  QCOMPARE(typeOf(skip), int(OscAction::SourceSkip));
+  QVERIFY(skip.selectByName);
+  QCOMPARE(skip.name, QString("*.mov"));
+  QCOMPARE(skip.value.toDouble(), -5.0);
+}
+
+void TestOsc::rejectsMalformedSeekAndSkip()
+{
+  // No target, no seconds, or seconds that are not a number.
+  QCOMPARE(typeOf(parseOscAction("/mapmap/source/seek", {})), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/source/seek", { 2 })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/source/skip", { 2 })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/source/seek", { 2, QString("30") })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/source/skip", { 2, QString("ten") })), int(OscAction::Invalid));
+}
+
 void TestOsc::parsesLayerProperty()
 {
   OscAction a = parseOscAction("/mapmap/layer/visible", { 7, true });

@@ -16,6 +16,8 @@ Play: `/mapmap/source/play ,i <id>`
 Pause: `/mapmap/source/pause ,i <id>`  
 Rewind: `/mapmap/source/rewind ,i <id>`
 
+A source paused alone stays paused when the whole project plays again, until it is played alone.
+
 ### Color generator
 
 Adjust color (eg. "#ff0000"): `/mapmap/source/color ,is <id> <color>`
@@ -30,6 +32,8 @@ Adjust audio volume: `/mapmap/source/volume ,if <id> <volume>`
 
 ### Video file
 
+Go to a moment, in seconds: `/mapmap/source/seek ,if <id> <seconds>`  
+Move forward, or back when negative, by some seconds: `/mapmap/source/skip ,if <id> <seconds>`  
 Mute or unmute, keeping the volume: `/mapmap/source/<id>/muted ,i <muted>`  
 Play or pause this video alone: `/mapmap/source/<id>/playing ,i <playing>`  
 Go to a moment, in seconds: `/mapmap/source/<id>/position ,f <seconds>`
@@ -78,6 +82,9 @@ Change opacity of all sources whose name begins by "movie-" to 0.5 (50%):
 
 Rewind all .mov sources:  
 `/mapmap/source/rewind ,s "*.mov"`
+
+Move all .mov sources back by 5 seconds:  
+`/mapmap/source/skip ,sf "*.mov" -5`
 
 Set all layers that begin with "mesh-" followed by a single digit to solo mode:  
 `/mapmap/layer/solo ,si "mesh-[0-9]" 1`

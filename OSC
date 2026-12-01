@@ -50,6 +50,8 @@ Sources
   /mapmap/source/play     ,i|s  <target>            Start playback of the source(s).
   /mapmap/source/pause    ,i|s  <target>            Pause the source(s).
   /mapmap/source/rewind   ,i|s  <target>            Rewind the source(s).
+  /mapmap/source/seek     ,i|s f  <target> <secs>   Go to a moment of the video(s), in seconds.
+  /mapmap/source/skip     ,i|s f  <target> <secs>   Move forward (or back if negative) by seconds.
   /mapmap/source/<prop>   ,i|s ...  <target> <val>  Set a property (see below).
 
 Settable source properties (``<prop>``):

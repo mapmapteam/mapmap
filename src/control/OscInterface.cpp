@@ -249,6 +249,8 @@ bool OscInterface::applyAction(MainWindow &main_window, const OscAction& action)
   case OscAction::SourcePlay:
   case OscAction::SourcePause:
   case OscAction::SourceRewind:
+  case OscAction::SourceSeek:
+  case OscAction::SourceSkip:
   case OscAction::SourceProperty:
   case OscAction::SourceSetting:
   {
@@ -262,14 +264,28 @@ bool OscInterface::applyAction(MainWindow &main_window, const OscAction& action)
         continue;
       switch (action.type)
       {
-      case OscAction::SourcePlay:     source->play();   handled = true; break;
-      case OscAction::SourcePause:    source->pause();  handled = true; break;
+      // Played or paused alone: stays so when the transport or the visible layers change.
+      case OscAction::SourcePlay:     source->setPlayRequested(true);  handled = true; break;
+      case OscAction::SourcePause:    source->setPlayRequested(false); handled = true; break;
       case OscAction::SourceRewind:   source->rewind(); handled = true; break;
+      case OscAction::SourceSeek:
+      case OscAction::SourceSkip:
+      {
+        // Only a video file can be sought; other sources are skipped.
+        Video* video = qobject_cast<Video*>(source.data());
+        if (!video || video->isCamera())
+          break;
+        const double seconds = action.value.toDouble();
+        handled |= (action.type == OscAction::SourceSeek) ? video->seek(seconds) : video->skip(seconds);
+        break;
+      }
       case OscAction::SourceProperty: handled |= writeSetting(*source, action.property, { action.value }); break;
       case OscAction::SourceSetting:  handled |= writeSetting(*source, action.path, action.values); break;
       default: break;
       }
     }
+    if (action.type == OscAction::SourcePlay || action.type == OscAction::SourcePause)
+      main_window.updatePlayingState();
     return handled;
   }
 
