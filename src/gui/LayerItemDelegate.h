@@ -31,6 +31,7 @@
 #include <QHelpEvent>
 
 #include "MM.h"
+#include "Link.h"
 
 namespace mmp {
 
@@ -74,10 +75,13 @@ signals:
   void itemContextMenuRequested(const QPoint &pos);
   void itemDuplicated(uid itemId);
   void itemRemoved(uid itemId);
+  /// Tells that the cross of a row under a layer, such as an effect, was clicked.
+  void childRemoved(uid layerId, uid childId);
 
 private:
-  /// While learning, outlines the button of a layer one can link, with the key linked to it.
-  void _paintLearnOutline(QPainter* painter, LayerRowButton button, const QRect& cell, uid layerId) const;
+  /// While learning, outlines a button one can link, with the key linked to its target.
+  void _paintLearnOutline(QPainter* painter, LayerRowButton button, const QRect& cell,
+                          const LinkTarget& target) const;
 
 public:
   /// Shows the name of the button under the mouse, and the key linked to it.

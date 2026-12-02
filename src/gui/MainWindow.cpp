@@ -2103,6 +2103,8 @@ void MainWindow::createLayout()
   layerList->setAllColumnsShowFocus(true);
   // A double click renames a layer; it never folds it.
   layerList->setExpandsOnDoubleClick(false);
+  // The rows under a layer indent the name, not the eye: their eye stays under that of the layer.
+  layerList->setTreePosition(MM::IconAndNameColum);
   layerList->setMouseTracking(true);// Important
   // The eye and the buttons keep their width; the name takes the rest, so that the eye and
   // the buttons stay in view whatever the width of the panel.

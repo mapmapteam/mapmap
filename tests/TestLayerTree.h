@@ -29,6 +29,9 @@ private slots:
   void layerIdOfChildIsItsLayer();
   void childRowsAreNotEditable();
   void delegateIgnoresButtonsOnChildRows();
+  void childSwitchIsInTheEyeColumn();
+  void togglingChildSwitchEmitsWithoutChangingTheRow();
+  void delegateClicksOnChildButtons();
   void sourceItemsRefuseDropsOnThem();
 };
 

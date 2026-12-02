@@ -93,14 +93,23 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
   if (role == RowKindRole)
     return int(rowKind(index));
 
+  if (role == LayerIdRole)
+    return QVariant(layerIdOf(index));
+
   if (const LayerItem* layer = _parentItem(index)) {
-    // A child row shows a name and an icon, and has no eye, solo or lock.
+    // A child row shows a name and an icon, and a switch when it has a setting to write.
     const ChildRow& child = layer->children.at(index.row());
     switch (role) {
     case Qt::SizeHintRole:
       return rowSizeHint(index.column());
     case Qt::UserRole:
       return QVariant(child.id);
+    case SwitchSettingRole:
+      return child.switchSetting;
+    case Qt::CheckStateRole:
+      if (child.switchSetting.isEmpty())
+        return QVariant();
+      return child.enabled ? Qt::Checked : Qt::Unchecked;
     case Qt::EditRole:
     case Qt::DisplayRole:
       return QVariant(child.label);
@@ -241,9 +250,18 @@ bool LayerTreeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
 
 bool LayerTreeModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-  // Child rows are changed by setChildRows() only.
-  if (!index.isValid() || !_isLayerIndex(index))
+  if (!index.isValid())
     return false;
+
+  // Child rows are changed by setChildRows() only; their switch asks for a change.
+  if (const LayerItem* layer = _parentItem(index)) {
+    const ChildRow& child = layer->children.at(index.row());
+    if (role != Qt::CheckStateRole || value.typeId() != QMetaType::Bool
+        || index.column() != MM::HideColumn || child.switchSetting.isEmpty())
+      return false;
+    emit childSwitchToggled(layer->id, child.id, value.toBool());
+    return true;
+  }
 
   if (role == Qt::CheckStateRole && value.typeId() == QMetaType::Bool) {
     if (layerList[index.row()].isVisible != value.toBool()) {

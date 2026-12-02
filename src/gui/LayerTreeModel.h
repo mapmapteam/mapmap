@@ -53,11 +53,21 @@ public:
   /// The role that gives the kind of a row, as an int (see RowKind).
   static const int RowKindRole = Qt::UserRole + 1;
 
+  /// The role that gives the path of the setting that the switch of a child row writes, in
+  /// the settings of its layer (such as "effect/3/enabled"), or an empty text.
+  static const int SwitchSettingRole = Qt::UserRole + 2;
+
+  /// The role that gives the id of the layer of a row: the layer itself, or the one a child
+  /// row is under.
+  static const int LayerIdRole = Qt::UserRole + 3;
+
   /// A row attached under a layer.
   struct ChildRow {
     uid id;        ///< Id of what the row stands for.
     QIcon icon;    ///< Icon shown before the name.
     QString label; ///< Name shown in the row.
+    bool enabled = true;   ///< Whether the switch of the row is on.
+    QString switchSetting; ///< Setting of the layer the switch writes; empty: no switch, no buttons.
   };
 
   LayerTreeModel(QObject *parent = nullptr);
@@ -113,6 +123,13 @@ public:
   QList<ChildRow> childRows(uid layerId) const;
   /// Returns whether at least one layer has a row under it.
   bool hasChildRows() const;
+
+signals:
+  /**
+   * Tells that the switch of a child row was clicked: on is the value asked for. The row does
+   * not change by itself; it follows the setting through setChildRows().
+   */
+  void childSwitchToggled(uid layerId, uid childId, bool on);
 
 private:
   struct LayerItem {
