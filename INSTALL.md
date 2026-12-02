@@ -44,6 +44,17 @@ If MapMap was already built without them, rebuild from scratch (`qmake6
 mapmap.pro && make clean && make`): `qmake6` should print "MCP server enabled".
 Start MapMap with an MCP port, eg. `./mapmap -m 8765`.
 
+Install this optional package to receive game controllers, through SDL 2 (zlib
+license), on Ubuntu and on the Raspberry Pi:
+
+```
+sudo apt-get install -y libsdl2-dev
+```
+
+`qmake6` should print "game controllers enabled". `./mapmap --list-gamepads`
+writes the controllers it sees and each button pressed, without opening a
+window.
+
 Install extra packages if you want to build the documentation:
 
 ```
@@ -70,6 +81,10 @@ Install tools and dependencies:
 ```
 ./scripts/sh_install_deps_macos.sh
 ```
+
+It installs SDL 2 too, which receives the game controllers. Homebrew gives SDL
+2 for the processor of the Mac only: a build for both processors (Apple Silicon
+and Intel) is made without game controllers.
 
 Build:
 

@@ -88,6 +88,7 @@ jobs:
           libasound2-dev \
           libqt6opengl6-dev \
           libqt6openglwidgets6 \
+          libsdl2-dev \
           pkg-config \
           qmake6 \
           qt6-base-dev \
@@ -139,6 +140,12 @@ jobs:
 
     - name: Check Qt installation
       run: qmake --version
+
+    # SDL 2, for the game controllers. Homebrew gives it for the processor of
+    # the build machine only: a build for both processors, the one of the disk
+    # image, is made without it (see src/control/control.pri).
+    - name: Install SDL 2
+      run: brew install sdl2 pkgconf
 
     # A pull request is only built for the processor of the build machine.
     - name: Configure with qmake

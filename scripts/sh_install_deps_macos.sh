@@ -24,6 +24,12 @@ fi
 # ---------------------------------------------------------------------------
 brew install qt
 
+# ---------------------------------------------------------------------------
+# SDL 2, optional: it receives the game controllers. Without it, MapMap is
+# built without game controllers.
+# ---------------------------------------------------------------------------
+brew install sdl2 pkgconf
+
 # Make Qt 6 tools (qmake, lrelease, …) available on PATH for this session.
 QT_PREFIX="$(brew --prefix qt)"
 export PATH="${QT_PREFIX}/bin:${PATH}"
