@@ -1055,10 +1055,11 @@ void TestInspector::effectPageShowsOnlyItsGroup()
   int builds = page.buildCount();
   page.setFocusGroup(group);
   QTRY_COMPARE(page.buildCount(), builds + 1);
-  QCOMPARE(int(page.controls().size()), 2);
+  QCOMPARE(int(page.controls().size()), 3);
   SettingControl* amount = page.control(group + "/amount");
   QVERIFY(amount);
   QVERIFY(page.control(group + "/enabled"));
+  QVERIFY(page.control(group + "/mix"));
   QVERIFY(!page.control("color"));
 
   // The control reaches the setting of the effect.

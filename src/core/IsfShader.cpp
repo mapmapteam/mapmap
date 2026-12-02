@@ -60,12 +60,12 @@ const char* const INPUT_KEYS[] = {
 
 /// Names that an input or a generator cannot take: the values MapMap gives every shader,
 /// the settings that every generator has, the group of the effects of a source, the
-/// setting that every effect has, and the key of the type in project files, with its
+/// settings that every effect has, and the key of the type in project files, with its
 /// former name.
 const char* const RESERVED_NAMES[] = {
   "TIME", "TIMEDELTA", "RENDERSIZE", "FRAMEINDEX", "DATE", "PASSINDEX", "isf_FragNormCoord",
   "id", "name", "locked", "opacity", "resolution", "resolution_preset", "width", "height", "x", "y",
-  "effect", "enabled", "type", "className"
+  "effect", "enabled", "mix", "type", "className"
 };
 
 /// The units of the key UNIT.

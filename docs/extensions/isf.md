@@ -50,10 +50,12 @@ The effect reads its image with the functions of ISF, which MapMap gives it:
 
 On a layer, a reading outside its part gives the image of the source there; outside the source, transparent, whatever the source.
 
+Every effect has two settings that MapMap adds, before those of its file: `enabled`, which turns it on or off, and `mix`, which doses it from 0 % (the image as it is) to 100 % (the effect alone, the default). MapMap mixes the image and what the effect gives as colours multiplied by their alpha, so that an effect that makes the image transparent, as a key, leaves no dark fringe. At 0 % the effect is not drawn.
+
 What is refused, with a message in the log:
 
 - an effect that reads the time (`TIME`, `TIMEDELTA`, `FRAMEINDEX`, `DATE`), declares `GENERATORS` or has an `event` input: effects do not animate yet;
-- an input whose name starts with `mm_`, which names what MapMap adds to the code;
+- an input whose name starts with `mm_`, which names what MapMap adds to the code, or that is named `effect`, `enabled` or `mix`;
 - on a layer, an effect that reads `gl_FragCoord`, the position on the screen, which says nothing of the image there: the shape is drawn without it, and it can be put on a source.
 
 In this version, one effect acts on each source and each layer. An effect shows as a row under its source in the list of sources, and under its layer in the list of layers, with an eye that turns it on or off and a cross that removes it. A right-click on a source or a layer adds an effect, or replaces the one it has; Delete removes the effect whose row is selected. Selecting that row shows its settings in the inspector. Effects are also put and set through MCP (`list_effect_types`, `add_effect`, `remove_effect`, and `set_property` at the path `effect/<id>/<setting>`), by OSC at that path, by links, and in project files (see `docs/project-format.md`).

@@ -1086,6 +1086,7 @@ void TestProjectRoundTrip::keepsEffects()
   QCOMPARE(source->effects().size(), 1);
   QVERIFY(source->activeEffect());
   QCOMPARE(source->settings()->find("effect/1/saturation")->value().toDouble(), 0.25);
+  QCOMPARE(source->settings()->find("effect/1/mix")->value().toDouble(), 0.5);
 
   const Layer::ptr layer = manager.getLayer(0);
   QCOMPARE(layer->effects().size(), 2);

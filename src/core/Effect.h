@@ -34,7 +34,7 @@ namespace mmp {
  * shapes that use it, or only the pixels of the shape of the layer.
  *
  * An effect has a type (see EffectTypeRegistry), an id unique among the effects of the
- * project, the setting "enabled" and its own settings. Its element shows its settings
+ * project, the settings "enabled" and "mix", and its own settings. Its element shows its settings
  * under "effect/<id>" (see Element::insertEffect()): OSC, MCP and links reach them there.
  * It is written in project files in the array "effects" of its element.
  */
@@ -59,6 +59,13 @@ public:
 
   /// Turns the effect on or off; notifies the setting "enabled".
   void setEnabled(bool enabled);
+
+  /// Returns how much of the effect shows, from 0 (the image as it is) to 1 (the effect
+  /// alone, the default).
+  double mix() const { return _mix; }
+
+  /// Sets how much of the effect shows, kept from 0 to 1; notifies the setting "mix".
+  void setMix(double mix);
 
   /// Returns the translated name of the kind of effect, such as "Color Adjustment".
   virtual QString effectName() const = 0;
@@ -89,7 +96,7 @@ public:
   void write(QJsonObject& obj) override;
 
 protected:
-  /// Declares the setting "enabled"; a new id is given when id is NULL_UID.
+  /// Declares the settings "enabled" and "mix"; a new id is given when id is NULL_UID.
   explicit Effect(uid id);
 
   /// The id is given to the constructor and written by write().
@@ -100,6 +107,7 @@ private:
 
   uid _id;
   bool _enabled;
+  double _mix;
 };
 
 /**
@@ -145,7 +153,7 @@ private:
 /**
  * An effect of a type that this version of MapMap does not know, such as a shader that is
  * not installed. It is not drawn: the image passes unchanged. It is written back as it was
- * read, with its type; only "enabled" can be changed.
+ * read, with its type; only "enabled" and "mix" can be changed.
  */
 class PendingEffect : public Effect
 {
@@ -163,10 +171,10 @@ public:
 
   Effect* clone() const override;
 
-  /// Reads "enabled"; the rest is kept as read.
+  /// Reads "enabled" and "mix"; the rest is kept as read.
   void read(const QJsonObject& obj) override;
 
-  /// Writes the effect as it was read, with its id and "enabled".
+  /// Writes the effect as it was read, with its id, "enabled" and "mix".
   void write(QJsonObject& obj) override;
 
 private:

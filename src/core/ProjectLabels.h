@@ -80,6 +80,9 @@ public:
   static const char* EFFECT;
   /// The setting that turns an effect on and off: "effect/<id>/enabled".
   static const char* EFFECT_ENABLED;
+  /// The setting that doses an effect, from the image as it is to the effect alone:
+  /// "effect/<id>/mix".
+  static const char* EFFECT_MIX;
   static const char* WIDTH;
   static const char* HEIGHT;
 

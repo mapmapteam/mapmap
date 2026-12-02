@@ -37,12 +37,20 @@ const char* const SHADER_HASH_KEY = "shader_hash";
 /// Number of coordinates of a point written in a project file.
 const int POINT_COORDINATES = 2;
 
+/// Mix of the image as it is and of the effect alone.
+const double NO_MIX = 0.0;
+const double FULL_MIX = 1.0;
+
+/// Factor between the mix and the percentage shown.
+const double PERCENT_SCALE = 100.0;
+
 } // namespace
 
 UidAllocator Effect::allocator;
 
 Effect::Effect(uid id)
-  : _enabled(true)
+  : _enabled(true),
+    _mix(FULL_MIX)
 {
   if (id == NULL_UID)
     id = allocator.allocate();
@@ -58,6 +66,15 @@ Effect::Effect(uid id)
                          .description(tr("Whether this effect changes the image; off, the image passes unchanged.")))
       ->bind([this]() { return QVariant(isEnabled()); },
              [this](const QVariant& value) { setEnabled(value.toBool()); return true; });
+
+  settings()->addSetting(SettingInfo::number(ProjectLabels::EFFECT_MIX, tr("Mix"))
+                         .bounds(NO_MIX, FULL_MIX)
+                         .defaultValue(FULL_MIX)
+                         .unit(SettingInfo::Percent)
+                         .displayScale(PERCENT_SCALE)
+                         .description(tr("How much of the effect shows: at 0 % the image is unchanged, at 100 % only the effect shows.")))
+      ->bind([this]() { return QVariant(mix()); },
+             [this](const QVariant& value) { setMix(value.toDouble()); return true; });
 }
 
 Effect::~Effect()
@@ -71,6 +88,16 @@ void Effect::setEnabled(bool enabled)
     return;
   _enabled = enabled;
   if (Setting* setting = settings()->find(ProjectLabels::EFFECT_ENABLED))
+    setting->notifyChanged();
+}
+
+void Effect::setMix(double mix)
+{
+  mix = qBound(NO_MIX, mix, FULL_MIX);
+  if (mix == _mix)
+    return;
+  _mix = mix;
+  if (Setting* setting = settings()->find(ProjectLabels::EFFECT_MIX))
     setting->notifyChanged();
 }
 
@@ -199,6 +226,7 @@ Effect* PendingEffect::clone() const
   PendingEffect* copy = new PendingEffect(_saved);
   copy->read(_saved);
   copy->setEnabled(isEnabled());
+  copy->setMix(mix());
   return copy;
 }
 
@@ -217,6 +245,8 @@ void PendingEffect::write(QJsonObject& obj)
   // Written when the file had it or it was changed.
   if (_saved.contains(QLatin1String(ProjectLabels::EFFECT_ENABLED)) || !isEnabled())
     obj[QLatin1String(ProjectLabels::EFFECT_ENABLED)] = isEnabled();
+  if (_saved.contains(QLatin1String(ProjectLabels::EFFECT_MIX)) || mix() != FULL_MIX)
+    obj[QLatin1String(ProjectLabels::EFFECT_MIX)] = mix();
 }
 
 } // namespace mmp

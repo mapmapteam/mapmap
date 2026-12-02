@@ -43,6 +43,7 @@ const char* ProjectLabels::COLOR       = "color";
 const char* ProjectLabels::EFFECTS     = "effects";
 const char* ProjectLabels::EFFECT      = "effect";
 const char* ProjectLabels::EFFECT_ENABLED = "enabled";
+const char* ProjectLabels::EFFECT_MIX = "mix";
 const char* ProjectLabels::WIDTH       = "width";
 const char* ProjectLabels::HEIGHT      = "height";
 const char* ProjectLabels::ID          = "id";

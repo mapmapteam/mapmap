@@ -101,6 +101,7 @@ A source or a layer may have an `effects` array: the effects put on it, in order
         "enabled": true,
         "hue": 0,
         "id": 1,
+        "mix": 1,
         "saturation": 0.25,
         "shader_hash": "5f0c…",
         "type": "mapmap.shaders:color-adjustment.fs"
@@ -111,6 +112,7 @@ A source or a layer may have an `effects` array: the effects put on it, in order
 - `type` is the type of the effect: the identifier of its shader file, as for a generator.
 - `id` is unique among the effects of the project. The settings of the effect are at the path `effect/<id>/<setting>` of its source or layer, for OSC, MCP and links. An effect without an id, or with the id of another one, is given a new id, with a warning.
 - `enabled` says whether the effect acts; off, the image passes unchanged.
+- `mix` doses the effect, from 0 (the image as it is) to 1 (the effect alone). Without it, 1.
 - `shader_hash` is a hash of the shader file; opening a project saved with another version of the file writes a warning.
 - The other keys are the settings of the effect, named after the inputs of its shader.
 

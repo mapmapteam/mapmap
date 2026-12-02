@@ -97,7 +97,8 @@ QOpenGLShaderProgram* buildProgram(const QString& vertexShader, const QString& f
 
 /**
  * Gives the bound program of an effect its values: the texture units, the conversion of a
- * video, the part of the image, RENDERSIZE, the opacity and the settings of the effect.
+ * video, the part of the image, RENDERSIZE, the opacity, the mix and the settings of the
+ * effect.
  *
  * @param part the part of the image read, in texture coordinates from (0, 0) at the top left
  *        of the image to (1, 1) at the bottom right
