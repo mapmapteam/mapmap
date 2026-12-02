@@ -38,6 +38,9 @@
 #include "MapperGLCanvasToolbar.h"
 #include "MidiInterface.h"
 #include "OscInterface.h"
+#ifdef HAVE_GAMEPAD
+#include "GamepadInterface.h"
+#endif
 #ifdef HAVE_MCP
 #include "McpServer.h"
 #endif
@@ -505,6 +508,11 @@ public:
   /// Ignores the MIDI ports named, and listens to the others; remembered in the settings.
   void setIgnoredMidiPorts(const QStringList& ports);
 
+#ifdef HAVE_GAMEPAD
+  /// Receives the game controllers (owned by the window).
+  GamepadInterface* gamepadInterface() const { return _gamepadInterface; }
+#endif
+
 private:
   // Follows R and S for the handles of the shapes (owned by the window).
   HandleModeKeys* _handleModeKeys = nullptr;
@@ -842,6 +850,11 @@ private:
 
   // MIDI: every input port, except those ignored in the preferences.
   MidiInterface* _midiInterface = nullptr;
+
+#ifdef HAVE_GAMEPAD
+  // Game controllers: every one SDL recognizes.
+  GamepadInterface* _gamepadInterface = nullptr;
+#endif
 
 #ifdef HAVE_MCP
   // MCP server.

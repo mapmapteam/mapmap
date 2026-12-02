@@ -16,6 +16,23 @@ contains(DEFINES, HAVE_MCP) {
   SOURCES += $$PWD/McpServer.cpp
 }
 
+# Game controllers: SDL 2 (zlib license), optional. Without it, MapMap is built and works as
+# before, without game controllers. HAVE_GAMEPAD is passed to both the compiler and moc, like
+# HAVE_MCP. Homebrew gives SDL 2 for the processor of the machine only: a macOS build for
+# several processors at once (QMAKE_APPLE_DEVICE_ARCHS) is made without it.
+macx:count(QMAKE_APPLE_DEVICE_ARCHS, 1, >) {
+  message("Building for several processors — game controllers disabled")
+} else:packagesExist(sdl2) {
+  CONFIG += link_pkgconfig
+  PKGCONFIG += sdl2
+  DEFINES += HAVE_GAMEPAD
+  HEADERS += $$PWD/GamepadInterface.h
+  SOURCES += $$PWD/GamepadInterface.cpp
+  message("SDL 2 found — game controllers enabled")
+} else {
+  message("SDL 2 not found — game controllers disabled")
+}
+
 # OSC support:
 INCLUDEPATH += $$PWD/qosc
 INCLUDEPATH += $$PWD/qosc/contrib/packosc
