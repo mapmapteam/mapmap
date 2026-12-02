@@ -37,6 +37,9 @@ namespace {
 const int SWITCH_BUTTON_FROM_RIGHT = 58;
 const int REMOVE_BUTTON_FROM_RIGHT = 28;
 
+/// Opacity of the eye of an effect turned off, between 0 and 1, as in the list of layers.
+const qreal OFF_EYE_OPACITY = 0.25;
+
 /// Returns whether a row of the list of sources is that of an effect.
 bool isEffectRow(const QModelIndex& index)
 {
@@ -83,19 +86,21 @@ void SourceItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& op
   if (!isEffectRow(index))
     return;
 
-  // The eye only when the effect is on, as for a layer; the cross always.
-  const struct { SourceEffectButton button; const char* icon; bool shown; } buttons[] = {
+  // Off, the eye is faint rather than gone, as for a layer, so that it can be found again.
+  const struct { SourceEffectButton button; const char* icon; bool on; } buttons[] = {
     { SourceEffectButton::Switch, ":/visible-mapping", index.data(SourceEffectEnabledRole).toBool() },
     { SourceEffectButton::Remove, ":/delete-mapping", true } };
   for (const auto& entry : buttons) {
-    if (!entry.shown)
-      continue;
+    painter->save();
+    if (!entry.on)
+      painter->setOpacity(OFF_EYE_OPACITY);
     QStyleOptionToolButton button;
     button.state |= QStyle::State_Enabled;
     button.rect = sourceEffectButtonRect(entry.button, option.rect);
     button.icon = QIcon(entry.icon);
     button.iconSize = QSize(MM::MAPPING_LIST_ICON_SIZE, MM::MAPPING_LIST_ICON_SIZE);
     QApplication::style()->drawControl(QStyle::CE_ToolButtonLabel, &button, painter);
+    painter->restore();
   }
   paintLearnOutline(painter, sourceEffectButtonRect(SourceEffectButton::Switch, option.rect), switchTarget(index));
 }

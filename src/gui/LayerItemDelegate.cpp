@@ -39,6 +39,10 @@ const int LOCK_BUTTON_FROM_RIGHT = 88;
 const int DUPLICATE_BUTTON_FROM_RIGHT = 58;
 const int DELETE_BUTTON_FROM_RIGHT = 28;
 
+/// Opacity of the eye of a hidden layer or of an effect turned off, between 0 and 1: faint,
+/// so that one still sees where to click to show it again.
+const qreal OFF_EYE_OPACITY = 0.25;
+
 /// Colour of the outline of a button one can link, while learning.
 const QColor LEARN_OUTLINE_COLOR = MM::LEARN_COLOR;
 
@@ -204,7 +208,10 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
     if (index.column() == MM::HideColumn && (isLayerRow(index) || isSwitchRow(index)))
     {
       bool isVisible = index.model()->data(index, Qt::CheckStateRole).toBool();
-      if (isVisible)
+      // Off, the eye is faint rather than gone, so that it can be found again.
+      painter->save();
+      if (!isVisible)
+        painter->setOpacity(OFF_EYE_OPACITY);
       {
         QStyleOptionToolButton mappingMuteButton;
         mappingMuteButton.state |= QStyle::State_Enabled;
@@ -216,6 +223,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
         QApplication::style()->drawControl(
               QStyle::CE_ToolButtonLabel, &mappingMuteButton, painter);
       }
+      painter->restore();
     }
 
     if (index.column() == MM::IconAndNameColum)
