@@ -189,6 +189,17 @@ void AboutDialog::createLicenseTab()
   licenseText.append(QStringLiteral("\n"));
   licenseText.append(QString::fromUtf8(rtMidiLicenseFile.readAll()));
 
+#ifdef HAVE_GAMEPAD
+  // SDL is not copied in MapMap, but given with it, as a library.
+  QFile sdlLicenseFile(":/sdl-license");
+  if (!sdlLicenseFile.open(QIODevice::ReadOnly | QIODevice::Text))
+    qWarning() << "AboutDialog: could not open" << sdlLicenseFile.fileName();
+  licenseText.append(QStringLiteral("\n\n"));
+  licenseText.append(tr("MapMap uses SDL, which receives the game controllers, under this license:"));
+  licenseText.append(QStringLiteral("\n"));
+  licenseText.append(QString::fromUtf8(sdlLicenseFile.readAll()));
+#endif
+
   licenseTextBrowser->setPlainText(licenseText);
 
   _tabWidget->addTab(licenseTextBrowser, tr("License"));
