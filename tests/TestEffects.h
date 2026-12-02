@@ -66,6 +66,7 @@ private slots:
   void colorizeMixesTwoColors();
   void thresholdSplitsTheImage();
   void posterizeMakesBands();
+  void lumaKeyMakesTheDarkTransparent();
   void sourceAndLayerEffectsCompose();
 };
 

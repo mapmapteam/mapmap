@@ -55,6 +55,7 @@ const char* const INVERT = "mapmap.shaders:invert.fs";
 const char* const COLORIZE = "mapmap.shaders:colorize.fs";
 const char* const THRESHOLD = "mapmap.shaders:threshold.fs";
 const char* const POSTERIZE = "mapmap.shaders:posterize.fs";
+const char* const LUMA_KEY = "mapmap.shaders:luma-key.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -307,6 +308,8 @@ void addShippedEffectRows()
       << QStringList({ "threshold", "softness", "channel", "dark_color", "light_color", "transparent" });
   QTest::newRow("posterize") << QString(POSTERIZE) << QString("Posterize")
                              << QStringList({ "levels", "softness", "dithering", "brightness_only" });
+  QTest::newRow("luma key") << QString(LUMA_KEY) << QString("Luma Key")
+                            << QStringList({ "low_threshold", "high_threshold", "invert", "channel" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -1171,6 +1174,43 @@ void TestEffects::posterizeMakesBands()
         whites++;
     }
   QCOMPARE(whites, side * side / 2);
+}
+
+void TestEffects::lumaKeyMakesTheDarkTransparent()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // Black disappears: on the source it is see-through, on a layer over black, black shows.
+  const EffectColors black = shippedEffectColors(LUMA_KEY, QColor(Qt::black), QVariantMap());
+  QCOMPARE(black.onSource.alpha(), 0);
+  CHECK_COLOR(black.onLayer, QColor(Qt::black));
+  // White stays.
+  const EffectColors white = shippedEffectColors(LUMA_KEY, QColor(Qt::white), QVariantMap());
+  QCOMPARE(white.onSource.alpha(), FULL);
+  CHECK_COLOR(white.onLayer, QColor(Qt::white));
+
+  // A grey of 20 %, half way between the thresholds of 10 % and 30 %: half transparent, its
+  // colour kept.
+  const EffectColors grey = shippedEffectColors(LUMA_KEY, QColor(51, 51, 51), QVariantMap());
+  QVERIFY2(qAbs(grey.onSource.alpha() - 128) <= TOLERANCE, qPrintable(colorText(grey.onSource)));
+  CHECK_COLOR(grey.onSource, QColor(51, 51, 51));
+  CHECK_COLOR(grey.onLayer, QColor(26, 26, 26));
+
+  // Inverted: the light disappears.
+  QCOMPARE(shippedEffectColors(LUMA_KEY, QColor(Qt::white), QVariantMap({ { "invert", true } })).onSource.alpha(), 0);
+  QCOMPARE(shippedEffectColors(LUMA_KEY, QColor(Qt::black), QVariantMap({ { "invert", true } })).onSource.alpha(),
+           FULL);
+
+  // Pure blue is dark to the eye, but full in its own channel.
+  QCOMPARE(shippedEffectColors(LUMA_KEY, QColor(Qt::blue), QVariantMap()).onSource.alpha(), 0);
+  QCOMPARE(shippedEffectColors(LUMA_KEY, QColor(Qt::blue), QVariantMap({ { "channel", "blue" } })).onSource.alpha(),
+           FULL);
+
+  // Thresholds that cross: a sharp edge at the low one.
+  const QVariantMap crossed { { "low_threshold", 0.5 }, { "high_threshold", 0.2 } };
+  QCOMPARE(shippedEffectColors(LUMA_KEY, QColor(115, 115, 115), crossed).onSource.alpha(), 0);
+  QCOMPARE(shippedEffectColors(LUMA_KEY, QColor(140, 140, 140), crossed).onSource.alpha(), FULL);
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()
