@@ -16,6 +16,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/IsfGenerator.h \
     $$PWD/IsfUniforms.h \
     $$PWD/Generators.h \
+    $$PWD/GamepadEvent.h \
     $$PWD/IntermediateImage.h \
     $$PWD/Layer.h \
     $$PWD/Link.h \
@@ -57,6 +58,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/IsfGenerator.cpp \
     $$PWD/IsfUniforms.cpp \
     $$PWD/Generators.cpp \
+    $$PWD/GamepadEvent.cpp \
     $$PWD/IntermediateImage.cpp \
     $$PWD/Layer.cpp \
     $$PWD/Link.cpp \

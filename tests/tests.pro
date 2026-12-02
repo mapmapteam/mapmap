@@ -29,6 +29,7 @@ HEADERS += \
     $$CORE/MM.h \
     $$CORE/Maths.h \
     $$CORE/MidiMessage.h \
+    $$CORE/GamepadEvent.h \
     $$CORE/Util.h \
     $$CORE/ShapeGeometry.h \
     $$CORE/ShapeRenderer.h \
@@ -105,6 +106,7 @@ HEADERS += \
     TestLinks.h \
     TestLinkKeys.h \
     TestMidi.h \
+    TestGamepad.h \
     TestMidiLinks.h \
     TestSourceTypes.h \
     TestIsfShader.h \
@@ -114,6 +116,7 @@ HEADERS += \
 SOURCES += \
     $$CORE/MM.cpp \
     $$CORE/MidiMessage.cpp \
+    $$CORE/GamepadEvent.cpp \
     $$CORE/Util.cpp \
     $$CORE/ShapeGeometry.cpp \
     $$CORE/ShapeRenderer.cpp \
@@ -190,6 +193,7 @@ SOURCES += \
     TestLinks.cpp \
     TestLinkKeys.cpp \
     TestMidi.cpp \
+    TestGamepad.cpp \
     TestMidiLinks.cpp \
     TestSourceTypes.cpp \
     TestIsfShader.cpp \
