@@ -106,7 +106,17 @@ QStringList ShaderLibrary::shippedTexts()
     QT_TRANSLATE_NOOP("Shaders", "The thickness of the lines."),
     QT_TRANSLATE_NOOP("Shaders", "The colour between the lines."),
     QT_TRANSLATE_NOOP("Shaders", "Line Color"),
-    QT_TRANSLATE_NOOP("Shaders", "The colour of the lines.")
+    QT_TRANSLATE_NOOP("Shaders", "The colour of the lines."),
+    QT_TRANSLATE_NOOP("Shaders", "Invert"),
+    QT_TRANSLATE_NOOP("Shaders", "Inverts the colours of the image, as a photographic negative."),
+    QT_TRANSLATE_NOOP("Shaders", "Options"),
+    QT_TRANSLATE_NOOP("Shaders", "Keep Colors"),
+    QT_TRANSLATE_NOOP("Shaders", "Inverts the light and the dark but keeps the colours: red stays red, lighter or darker."),
+    QT_TRANSLATE_NOOP("Shaders", "Threshold"),
+    QT_TRANSLATE_NOOP("Shaders", "Only what is at least this light is inverted, as a solarized photograph."),
+    QT_TRANSLATE_NOOP("Shaders", "Inverts the red, unless the colours are kept."),
+    QT_TRANSLATE_NOOP("Shaders", "Inverts the green, unless the colours are kept."),
+    QT_TRANSLATE_NOOP("Shaders", "Inverts the blue, unless the colours are kept.")
   };
 }
 

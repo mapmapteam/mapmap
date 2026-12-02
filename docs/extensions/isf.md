@@ -1,6 +1,6 @@
 # ISF shaders in MapMap
 
-MapMap draws generators and effects from fragment shaders written in the [ISF format](https://isf.video) (Interactive Shader Format): a JSON header in the first comment of the file, which describes the inputs of the shader, then GLSL code. Checker, Grid and Color Wheel are such generators, and Color Adjustment such an effect, shipped with MapMap. A shipped shader that takes code from other free software names it in its `CREDIT`, and `CREDITS.md`, in the folder `shaders`, gives the licences.
+MapMap draws generators and effects from fragment shaders written in the [ISF format](https://isf.video) (Interactive Shader Format): a JSON header in the first comment of the file, which describes the inputs of the shader, then GLSL code. Checker, Grid and Color Wheel are such generators, shipped with MapMap, and so are the effects listed below. A shipped shader that takes code from other free software names it in its `CREDIT`, and `CREDITS.md`, in the folder `shaders`, gives the licences.
 
 ## Where the shipped shaders are
 
@@ -57,6 +57,15 @@ What is refused, with a message in the log:
 - an effect that reads the time (`TIME`, `TIMEDELTA`, `FRAMEINDEX`, `DATE`), declares `GENERATORS` or has an `event` input: effects do not animate yet;
 - an input whose name starts with `mm_`, which names what MapMap adds to the code, or that is named `effect`, `enabled` or `mix`;
 - on a layer, an effect that reads `gl_FragCoord`, the position on the screen, which says nothing of the image there: the shape is drawn without it, and it can be put on a source.
+
+### The shipped effects
+
+| Effect | What it does | Code taken from |
+|---|---|---|
+| Color Adjustment | Brightness, contrast, saturation and hue; levels; a gain per colour | Levels: Romain Dura (ISC License). Channels: RGB EQ by VIDVOX (MIT License) |
+| Invert | The negative of the image; or only its light and dark, keeping the colours; or only above a threshold, as a solarized photograph | Channels: RGB Invert by VIDVOX (MIT License) |
+
+The files of VIDVOX come from its collection ISF-Files (github.com/Vidvox/ISF-Files). `CREDITS.md`, in the folder `shaders`, gives the licences.
 
 In this version, one effect acts on each source and each layer. An effect shows as a row under its source in the list of sources, and under its layer in the list of layers, with an eye that turns it on or off and a cross that removes it. A right-click on a source or a layer adds an effect, or replaces the one it has; Delete removes the effect whose row is selected. Selecting that row shows its settings in the inspector. Effects are also put and set through MCP (`list_effect_types`, `add_effect`, `remove_effect`, and `set_property` at the path `effect/<id>/<setting>`), by OSC at that path, by links, and in project files (see `docs/project-format.md`).
 

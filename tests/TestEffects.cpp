@@ -49,8 +49,9 @@ const int TOLERANCE = 6;
 /// Value of a full colour channel.
 const int FULL = 255;
 
-/// The shipped effect.
+/// The shipped effects.
 const char* const COLOR_ADJUSTMENT = "mapmap.shaders:color-adjustment.fs";
+const char* const INVERT = "mapmap.shaders:invert.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -284,6 +285,20 @@ EffectColors shippedEffectColors(const char* type, const QColor& color, const QV
     CHECK_COLOR(colors.onLayer, (expected)); \
   } while (false)
 
+/// Adds a row per shipped effect: its type, its name and its settings after enabled and mix.
+void addShippedEffectRows()
+{
+  QTest::addColumn<QString>("type");
+  QTest::addColumn<QString>("name");
+  QTest::addColumn<QStringList>("settings");
+  QTest::newRow("color adjustment")
+      << QString(COLOR_ADJUSTMENT) << QString("Color Adjustment")
+      << QStringList({ "brightness", "contrast", "saturation", "hue", "black_point", "white_point", "gamma",
+                       "output_black", "output_white", "red", "green", "blue" });
+  QTest::newRow("invert") << QString(INVERT) << QString("Invert")
+                          << QStringList({ "keep_colors", "threshold", "red", "green", "blue" });
+}
+
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
 LayerEffectDrawing quarterEffect(const Effect* effect)
 {
@@ -393,20 +408,25 @@ void TestEffects::shaderLibraryRegistersEffects()
   EffectTypeRegistry::instance().remove("test.library:tint.fs");
 }
 
-void TestEffects::colorAdjustmentIsShipped()
+void TestEffects::shippedEffectsAreDescribed_data()
 {
-  const EffectTypeInfo* type = EffectTypeRegistry::instance().find(COLOR_ADJUSTMENT);
-  QVERIFY(type);
-  QCOMPARE(type->name(), QString("Color Adjustment"));
-  QScopedPointer<Effect> effect(EffectTypeRegistry::instance().create(COLOR_ADJUSTMENT, NULL_UID));
-  QCOMPARE(leafPaths(effect->settings()),
-           QStringList({ "enabled", "mix", "brightness", "contrast", "saturation", "hue", "black_point", "white_point",
-                         "gamma", "output_black", "output_white", "red", "green", "blue" }));
-  // Levels and Channels are seldom changed: folded at first.
-  const QList<SettingDisplayGroup> groups = effect->settings()->displayGroups();
-  QCOMPARE(groups.size(), 2);
-  QVERIFY(groups.at(0).collapsedByDefault);
-  QVERIFY(groups.at(1).collapsedByDefault);
+  addShippedEffectRows();
+}
+
+void TestEffects::shippedEffectsAreDescribed()
+{
+  QFETCH(QString, type);
+  QFETCH(QString, name);
+  QFETCH(QStringList, settings);
+  const EffectTypeInfo* info = EffectTypeRegistry::instance().find(type);
+  QVERIFY(info);
+  QCOMPARE(info->name(), name);
+  QVERIFY(!info->description().isEmpty());
+  QScopedPointer<Effect> effect(EffectTypeRegistry::instance().create(type, NULL_UID));
+  QCOMPARE(leafPaths(effect->settings()), QStringList({ "enabled", "mix" }) + settings);
+  // The groups hold options, seldom changed: folded at first.
+  for (const SettingDisplayGroup& group : effect->settings()->displayGroups())
+    QVERIFY2(group.collapsedByDefault, qPrintable(group.id));
   // Each setting says what it does.
   for (const QString& path : leafPaths(effect->settings()))
     QVERIFY2(!effect->settings()->find(path)->info().description().isEmpty(), qPrintable(path));
@@ -989,6 +1009,47 @@ void TestEffects::colorAdjustmentSetsLevelsAndChannels()
   // Half the red, twice the green, no blue.
   CHECK_SHIPPED_EFFECT(COLOR_ADJUSTMENT, color, QVariantMap({ { "red", 0.5 }, { "green", 2.0 }, { "blue", 0.0 } }),
                        QColor(102, 204, 0));
+}
+
+void TestEffects::shippedEffectsAtNoMixShowTheImage_data()
+{
+  addShippedEffectRows();
+}
+
+void TestEffects::shippedEffectsAtNoMixShowTheImage()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  QFETCH(QString, type);
+  const QColor color(204, 102, 51);
+  const EffectColors colors = shippedEffectColors(qPrintable(type), color, QVariantMap(), 0.0);
+  CHECK_COLOR(colors.onSource, color);
+  CHECK_COLOR(colors.onLayer, color);
+}
+
+void TestEffects::invertInvertsTheColors()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // 80 %, 40 % and 20 %.
+  const QColor color(204, 102, 51);
+  CHECK_SHIPPED_EFFECT(INVERT, color, QVariantMap(), QColor(51, 153, 204));
+
+  // Only what is at least half light: the red.
+  CHECK_SHIPPED_EFFECT(INVERT, color, QVariantMap({ { "threshold", 0.5 } }), QColor(51, 102, 51));
+
+  // Only the blue.
+  CHECK_SHIPPED_EFFECT(INVERT, color, QVariantMap({ { "red", false }, { "green", false } }), QColor(204, 102, 204));
+
+  // The colours kept: the same shift on each channel turns the brightness around.
+  const double luma = 0.2126 * 0.8 + 0.7152 * 0.4 + 0.0722 * 0.2;
+  const double shift = 1.0 - 2.0 * luma;
+  CHECK_SHIPPED_EFFECT(INVERT, color, QVariantMap({ { "keep_colors", true } }),
+                       QColor(qRound(FULL * (0.8 + shift)), qRound(FULL * (0.4 + shift)), qRound(FULL * (0.2 + shift))));
+  // Darker than the threshold: as it is.
+  CHECK_SHIPPED_EFFECT(INVERT, color, QVariantMap({ { "keep_colors", true }, { "threshold", 0.5 } }), color);
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()
