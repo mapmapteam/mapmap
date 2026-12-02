@@ -170,6 +170,17 @@ public:
   /// Shows another tree, such as the source a layer now uses; makes the rows again.
   void setRoot(SettingGroup* root);
 
+  /**
+   * Shows only the group at path under the root, even if it is hidden from the pages of its
+   * tree, such as the settings of an effect under "effect/<id>"; an empty path shows the whole
+   * tree. The paths of the controls stay relative to the root, as in OSC, links and projects.
+   * Makes the rows again.
+   */
+  void setFocusGroup(const QString& path);
+
+  /// Returns the group shown alone, or an empty string when the whole tree is shown.
+  QString focusGroup() const { return _focusGroup; }
+
   /// Returns the topmost group of the tree shown.
   SettingGroup* root() const { return _root; }
 
@@ -229,6 +240,7 @@ private:
   void _showLiveValues();
 
   SettingGroup* _root;
+  QString _focusGroup;
   QString _key;
   QLabel* _notice;
   QWidget* _content;

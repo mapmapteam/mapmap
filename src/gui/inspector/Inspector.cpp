@@ -626,6 +626,14 @@ void InspectorPage::setRoot(SettingGroup* root)
   rebuild();
 }
 
+void InspectorPage::setFocusGroup(const QString& path)
+{
+  if (path == _focusGroup)
+    return;
+  _focusGroup = path;
+  rebuild();
+}
+
 void InspectorPage::addExtraRow(const QString& label, QWidget* widget)
 {
   QWidget* row = new QWidget(_extras);
@@ -752,8 +760,15 @@ void InspectorPage::_build()
   _rowsLayout = new QVBoxLayout(_rows);
   _rowsLayout->setContentsMargins(0, 0, 0, 0);
   _rowsLayout->setSpacing(ROW_SPACING);
-  if (_root)
-    _buildGroup(_root, _rowsLayout);
+  if (_root) {
+    SettingGroup* shown = _root;
+    if (!_focusGroup.isEmpty()) {
+      SettingNode* node = _root->findNode(_focusGroup);
+      shown = (node && node->kind() == SettingNode::GroupKind) ? static_cast<SettingGroup*>(node) : nullptr;
+    }
+    if (shown)
+      _buildGroup(shown, _rowsLayout);
+  }
 
   // After the notice, before the stretch.
   static_cast<QVBoxLayout*>(_content->layout())->insertWidget(1, _rows);
