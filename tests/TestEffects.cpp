@@ -32,6 +32,7 @@
 #include <QOpenGLFramebufferObject>
 #include <QOpenGLFunctions>
 #include <QTemporaryDir>
+#include <QtMath>
 
 #include <cstring>
 
@@ -217,6 +218,72 @@ QString colorText(const QColor& c)
            qPrintable(QString("pixel (%1, %2) is %3, expected %4").arg(x).arg(y) \
                       .arg(colorText((image).pixelColor((x), (y))), colorText(expected))))
 
+/// Checks a colour, alpha left aside.
+#define CHECK_COLOR(actual, expected) \
+  QVERIFY2(closeColors((actual), (expected)), \
+           qPrintable(QString("colour is %1, expected %2").arg(colorText(actual), colorText(expected))))
+
+/// The colour at the centre of a source with a shipped effect: drawn on the source, then on a
+/// layer of the source.
+struct EffectColors
+{
+  QColor onSource;
+  QColor onLayer;
+};
+
+/// Draws the shipped effect of that type, with those settings and that mix, on a source of that
+/// colour, then on a layer of that source, and returns the colours at the centre. An unknown
+/// type or setting gives invalid colours, with a warning.
+EffectColors shippedEffectColors(const char* type, const QColor& color, const QVariantMap& settings,
+                                 double mix = 1.0)
+{
+  EffectColors colors;
+  Effect::ptr effect(EffectTypeRegistry::instance().create(type, NULL_UID));
+  if (!effect)
+  {
+    qWarning("No effect of type %s", type);
+    return colors;
+  }
+  for (auto it = settings.constBegin(); it != settings.constEnd(); ++it)
+  {
+    Setting* setting = effect->settings()->find(it.key());
+    if (!setting || !setting->setValue(it.value()))
+    {
+      qWarning("Cannot set %s of %s", qPrintable(it.key()), type);
+      return colors;
+    }
+  }
+  effect->setMix(mix);
+
+  ColorGenerator source{color};
+  source.setResolution(SIZE);
+  source.insertEffect(0, effect);
+  FrameCounter::advance();
+  source.updateShown();
+  colors.onSource = shownImage(source).pixelColor(SIZE / 2, SIZE / 2);
+
+  // The same effect on a layer of the source, which then has none.
+  source.takeEffect(effect->getId());
+  FrameCounter::advance();
+  source.updateShown();
+  LayerEffectDrawing drawing;
+  drawing.effect = effect.data();
+  drawing.part = QRectF(0, 0, 1, 1);
+  drawing.size = QSizeF(SIZE, SIZE);
+  const QImage image = draw(ShapeGeometry::rectangle(QRectF(0, 0, SIZE, SIZE)), &drawing, 1.0f, &source);
+  if (!image.isNull())
+    colors.onLayer = image.pixelColor(SIZE / 2, SIZE / 2);
+  return colors;
+}
+
+/// Checks that a shipped effect gives the colour expected, on a source and on a layer.
+#define CHECK_SHIPPED_EFFECT(type, color, settings, expected) \
+  do { \
+    const EffectColors colors = shippedEffectColors((type), (color), (settings)); \
+    CHECK_COLOR(colors.onSource, (expected)); \
+    CHECK_COLOR(colors.onLayer, (expected)); \
+  } while (false)
+
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
 LayerEffectDrawing quarterEffect(const Effect* effect)
 {
@@ -332,7 +399,14 @@ void TestEffects::colorAdjustmentIsShipped()
   QVERIFY(type);
   QCOMPARE(type->name(), QString("Color Adjustment"));
   QScopedPointer<Effect> effect(EffectTypeRegistry::instance().create(COLOR_ADJUSTMENT, NULL_UID));
-  QCOMPARE(leafPaths(effect->settings()), QStringList({ "enabled", "mix", "brightness", "contrast", "saturation", "hue" }));
+  QCOMPARE(leafPaths(effect->settings()),
+           QStringList({ "enabled", "mix", "brightness", "contrast", "saturation", "hue", "black_point", "white_point",
+                         "gamma", "output_black", "output_white", "red", "green", "blue" }));
+  // Levels and Channels are seldom changed: folded at first.
+  const QList<SettingDisplayGroup> groups = effect->settings()->displayGroups();
+  QCOMPARE(groups.size(), 2);
+  QVERIFY(groups.at(0).collapsedByDefault);
+  QVERIFY(groups.at(1).collapsedByDefault);
   // Each setting says what it does.
   for (const QString& path : leafPaths(effect->settings()))
     QVERIFY2(!effect->settings()->find(path)->info().description().isEmpty(), qPrintable(path));
@@ -881,6 +955,40 @@ void TestEffects::sourceEffectAtNoMixIsNotDrawn()
   red.updateShown();
   QCOMPARE(red.effectRenderCount(), 1);
   CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
+}
+
+void TestEffects::colorAdjustmentSetsLevelsAndChannels()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // 80 %, 40 % and 20 %.
+  const QColor color(204, 102, 51);
+
+  // At its defaults, the image as it is: a project of an earlier version looks the same.
+  CHECK_SHIPPED_EFFECT(COLOR_ADJUSTMENT, color, QVariantMap(), color);
+
+  // From 20 % to 60 %, stretched to the whole range.
+  const QVariantMap points { { "black_point", 0.2 }, { "white_point", 0.6 } };
+  CHECK_SHIPPED_EFFECT(COLOR_ADJUSTMENT, color, points, QColor(FULL, 128, 0));
+
+  // Then brought from 20 % to 60 %.
+  QVariantMap output = points;
+  output.insert("output_black", 0.2);
+  output.insert("output_white", 0.6);
+  CHECK_SHIPPED_EFFECT(COLOR_ADJUSTMENT, color, output, QColor(153, 102, 51));
+
+  // A gamma of 2: the square root, which lightens the middle tones.
+  CHECK_SHIPPED_EFFECT(COLOR_ADJUSTMENT, color, QVariantMap({ { "gamma", 2.0 } }),
+                       QColor(qRound(FULL * qSqrt(0.8)), qRound(FULL * qSqrt(0.4)), qRound(FULL * qSqrt(0.2))));
+
+  // The black point on the white point: no division by 0, everything above it is white.
+  CHECK_SHIPPED_EFFECT(COLOR_ADJUSTMENT, color, QVariantMap({ { "black_point", 0.5 }, { "white_point", 0.5 } }),
+                       QColor(FULL, 0, 0));
+
+  // Half the red, twice the green, no blue.
+  CHECK_SHIPPED_EFFECT(COLOR_ADJUSTMENT, color, QVariantMap({ { "red", 0.5 }, { "green", 2.0 }, { "blue", 0.0 } }),
+                       QColor(102, 204, 0));
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

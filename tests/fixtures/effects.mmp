@@ -67,7 +67,15 @@
                     "brightness": 0.1,
                     "contrast": 1.5,
                     "saturation": 1,
-                    "hue": 90
+                    "hue": 90,
+                    "black_point": 0.1,
+                    "white_point": 0.9,
+                    "gamma": 1.5,
+                    "output_black": 0,
+                    "output_white": 1,
+                    "red": 0.5,
+                    "green": 1,
+                    "blue": 1
                 },
                 {
                     "className": "example.shaders:glow.fs",
