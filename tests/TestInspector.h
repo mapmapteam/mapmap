@@ -65,6 +65,8 @@ private slots:
   void effectsHaveNoRowsInTheirElementPage();
   void effectPageShowsOnlyItsGroup();
   void effectPageControlsAreLearnable();
+  void effectInspectorShowsTheEffectOfItsOwner();
+  void effectInspectorClearsWhenTheEffectGoes();
 
 private:
   QLocale _previousLocale;

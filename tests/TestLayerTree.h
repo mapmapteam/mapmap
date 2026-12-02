@@ -32,6 +32,7 @@ private slots:
   void childSwitchIsInTheEyeColumn();
   void togglingChildSwitchEmitsWithoutChangingTheRow();
   void delegateClicksOnChildButtons();
+  void sameChildRowsAreUpdatedInPlace();
   void sourceItemsRefuseDropsOnThem();
   void effectItemKeepsItsIds();
   void sourceDelegateClicksOnEffectButtons();

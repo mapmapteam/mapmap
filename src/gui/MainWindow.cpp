@@ -108,6 +108,27 @@ private:
 
 }
 
+namespace {
+
+/// Icon of the rows of effects in the lists.
+const char* const EFFECT_ICON = ":/effect";
+
+/// Returns the path of the switch of an effect in the settings of its owner.
+QString effectSwitchPath(uid effectId)
+{
+  return QString("%1/%2/%3").arg(ProjectLabels::EFFECT).arg(effectId).arg(ProjectLabels::EFFECT_ENABLED);
+}
+
+/// Returns whether a path in the settings of an element is the switch of one of its effects.
+bool isEffectSwitchPath(const QString& path)
+{
+  const QStringList parts = path.split(QChar('/'));
+  return parts.size() == 3 && parts.first() == QLatin1String(ProjectLabels::EFFECT)
+      && parts.last() == QLatin1String(ProjectLabels::EFFECT_ENABLED);
+}
+
+} // namespace
+
 MainWindow::MainWindow()
 {
   _instance = this;
@@ -284,13 +305,16 @@ void MainWindow::handleSourceItemSelectionChanged()
 
   if (sourceItemSelected)
   {
-    // Set current source.
+    // Set current source; the row of an effect stands for its source.
     uid sourceId = getItemId(*item);
     // Unselect current mapping.
     if (currentSourceId != sourceId)
       removeCurrentLayer();
     // Set current source.
     setCurrentSource(sourceId);
+    // The row of an effect shows the page of the effect.
+    showEffectPage(LinkTarget::SourceElement, sourceId,
+                   isEffectListItem(*item) ? effectListItemId(*item) : NULL_UID);
   }
   else
     removeCurrentSource();
@@ -317,6 +341,11 @@ void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
   // Set current mapping and source
   setCurrentLayer(layerId);
   setCurrentSource(sourceId);
+  // A row under a layer shows the page of its effect; the layer stays current, with its
+  // handles in the editors.
+  showEffectPage(LinkTarget::LayerElement, layerId,
+                 layerListModel->rowKind(index) == LayerTreeModel::RowKind::Child
+                 ? layerListModel->rowId(index) : NULL_UID);
   // Enable destination zoom toolbar buttons and avoid loop
   if (!destinationCanvasToolbar->buttonsAreEnable()) {
     // Enable destination toolbar
@@ -387,6 +416,126 @@ void MainWindow::updateLayerTreeDecoration()
   // Rows under a layer are shown unfolded, also after the model is read again.
   if (hasChildRows)
     layerList->expandAll();
+}
+
+void MainWindow::updateSourceTreeDecoration()
+{
+  bool hasEffects = false;
+  for (int i = 0; i < sourceList->topLevelItemCount() && !hasEffects; i++)
+    hasEffects = sourceList->topLevelItem(i)->childCount() > 0;
+  sourceList->setRootIsDecorated(hasEffects);
+  if (hasEffects) {
+    sourceList->resetIndentation();
+    sourceList->expandAll();
+  }
+  else {
+    sourceList->setIndentation(0);
+  }
+}
+
+Element::ptr MainWindow::effectOwner(LinkTarget::ElementKind element, uid elementId) const
+{
+  return mappingManager->linkTargetElement(LinkTarget::of(element, elementId, QString()));
+}
+
+void MainWindow::updateEffectRows(LinkTarget::ElementKind element, uid elementId)
+{
+  const Element::ptr owner = effectOwner(element, elementId);
+  if (owner.isNull())
+    return;
+  const QList<Effect::ptr> effects = owner->effects();
+
+  if (element == LinkTarget::LayerElement) {
+    QList<LayerTreeModel::ChildRow> rows;
+    for (const Effect::ptr& effect : effects)
+      rows << LayerTreeModel::ChildRow{ effect->getId(), QIcon(EFFECT_ICON), effect->effectName(),
+                                        effect->isEnabled(), effectSwitchPath(effect->getId()) };
+    layerListModel->setChildRows(elementId, rows);
+    return;
+  }
+
+  QTreeWidgetItem* sourceItem = getItemFromId(*sourceList, elementId);
+  if (!sourceItem)
+    return;
+  // The same effects: changed in place, so that a selected row stays selected.
+  bool sameRows = sourceItem->childCount() == effects.size();
+  for (int i = 0; sameRows && i < effects.size(); i++)
+    sameRows = effectListItemId(*sourceItem->child(i)) == effects.at(i)->getId();
+  if (sameRows) {
+    for (int i = 0; i < effects.size(); i++) {
+      sourceItem->child(i)->setText(0, effects.at(i)->effectName());
+      sourceItem->child(i)->setData(0, SourceEffectEnabledRole, effects.at(i)->isEnabled());
+    }
+    return;
+  }
+  qDeleteAll(sourceItem->takeChildren());
+  for (const Effect::ptr& effect : effects)
+    sourceItem->addChild(makeEffectListItem(effect->getId(), QIcon(EFFECT_ICON), effect->effectName(),
+                                            effect->isEnabled(), effectSwitchPath(effect->getId())));
+  updateSourceTreeDecoration();
+}
+
+void MainWindow::followEffects(Element* element)
+{
+  // Member slots, so that adding the same element again (an undo) makes no second connection.
+  connect(element, &Element::effectsChanged, this, &MainWindow::handleElementEffectsChanged, Qt::UniqueConnection);
+  connect(element, &Element::settingChanged, this, &MainWindow::handleElementSettingChanged, Qt::UniqueConnection);
+}
+
+void MainWindow::handleElementEffectsChanged(uid elementId)
+{
+  updateEffectRows(dynamic_cast<Layer*>(sender()) ? LinkTarget::LayerElement : LinkTarget::SourceElement, elementId);
+}
+
+void MainWindow::handleElementSettingChanged(uid elementId, const QString& path, const QVariant& value)
+{
+  Q_UNUSED(value);
+  if (isEffectSwitchPath(path))
+    handleElementEffectsChanged(elementId);
+}
+
+void MainWindow::showEffectPage(LinkTarget::ElementKind element, uid elementId, uid effectId)
+{
+  const bool onLayer = element == LinkTarget::LayerElement;
+  EffectInspector* inspector = onLayer ? _layerEffectInspector : _sourceEffectInspector;
+  QStackedWidget* panel = onLayer ? layerPropertyPanel : sourcePropertyPanel;
+  const Element::ptr owner = effectOwner(element, elementId);
+
+  if (effectId == NULL_UID || owner.isNull() || owner->effectById(effectId).isNull()) {
+    inspector->clearEffect();
+    QWidget* ownPage = nullptr;
+    if (onLayer && layerGuis.contains(elementId))
+      ownPage = layerGuis[elementId]->getPropertiesEditor();
+    else if (!onLayer && sourceGuis.contains(elementId))
+      ownPage = sourceGuis[elementId]->getPropertiesEditor();
+    if (ownPage && panel->indexOf(ownPage) >= 0)
+      panel->setCurrentWidget(ownPage);
+    return;
+  }
+
+  // The effect of a shared source changes all its layers, as the Media tab says.
+  QString notice;
+  if (Source::ptr source = qSharedPointerDynamicCast<Source>(owner)) {
+    const int users = int(mappingManager->getSourceLayers(source).size());
+    if (users > 1)
+      notice = tr("Used by %1 layers: changing it changes them all.").arg(users);
+  }
+  inspector->showEffect(owner.data(), element, effectId, notice);
+  if (panel->indexOf(inspector) < 0)
+    panel->addWidget(inspector);
+  panel->setCurrentWidget(inspector);
+  panel->setEnabled(true);
+}
+
+void MainWindow::setEffectEnabled(LinkTarget::ElementKind element, uid elementId, uid effectId, bool on)
+{
+  const Element::ptr owner = effectOwner(element, elementId);
+  if (owner.isNull())
+    return;
+  if (Setting* setting = owner->settings()->find(effectSwitchPath(effectId))) {
+    if (setting->setValue(on))
+      windowModified();
+  }
 }
 
 void MainWindow::handleLayerIndexesMoved()
@@ -1149,6 +1298,7 @@ void MainWindow::showLearnMode()
   // While learning MIDI too, Escape stops learning and Delete removes.
   _keyLinkFilter->setLearning(learning);
   layerList->viewport()->update();
+  sourceList->viewport()->update();
 
   learnBanner->setVisible(learning);
   const QString target = _learnMode->hasTarget() ? linkTargetLabel(_learnMode->target()) : QString();
@@ -1727,6 +1877,8 @@ bool MainWindow::clearProject()
   sourceList->clear();
 
   // Clear property panel.
+  _layerEffectInspector->clearEffect();
+  _sourceEffectInspector->clearEffect();
   for (int i=layerPropertyPanel->count()-1; i>=0; i--)
     layerPropertyPanel->removeWidget(layerPropertyPanel->widget(i));
 
@@ -2073,11 +2225,20 @@ void MainWindow::createLayout()
   sourceList->setDefaultDropAction(Qt::MoveAction);
   sourceList->setDragDropMode(QAbstractItemView::InternalMove);
   sourceList->setMinimumWidth(PAINT_LIST_MINIMUM_HEIGHT);
+  // Paints the eye and the cross of the rows of effects.
+  sourceItemDelegate = new SourceItemDelegate(sourceList);
+  sourceList->setItemDelegate(sourceItemDelegate);
 
   // Create source panel.
   sourcePropertyPanel = new QStackedWidget;
   sourcePropertyPanel->setDisabled(true);
   sourcePropertyPanel->setMinimumHeight(PAINT_PROPERTY_PANEL_MINIMUM_HEIGHT);
+
+  // The pages of effects, put in the panels when first shown (clearing a project empties them).
+  _sourceEffectInspector = new EffectInspector(this);
+  _layerEffectInspector = new EffectInspector(this);
+  for (EffectInspector* inspector : { _sourceEffectInspector, _layerEffectInspector })
+    connect(inspector, &Inspector::edited, this, &MainWindow::windowModified);
 
   // Create mapping list: a tree, whose rows are the layers.
   layerList = new QTreeView;
@@ -2097,6 +2258,19 @@ void MainWindow::createLayout()
   layerItemDelegate = new LayerItemDelegate;
   layerList->setModel(layerListModel);
   layerList->setItemDelegate(layerItemDelegate);
+  // The eye and the cross of the rows of effects, in both lists.
+  connect(layerListModel, &LayerTreeModel::childSwitchToggled, this, [this](uid layerId, uid effectId, bool on) {
+    setEffectEnabled(LinkTarget::LayerElement, layerId, effectId, on);
+  });
+  connect(layerItemDelegate, &LayerItemDelegate::childRemoved, this, [this](uid layerId, uid effectId) {
+    removeEffect(LinkTarget::LayerElement, layerId, effectId);
+  });
+  connect(sourceItemDelegate, &SourceItemDelegate::effectSwitchToggled, this, [this](uid sourceId, uid effectId, bool on) {
+    setEffectEnabled(LinkTarget::SourceElement, sourceId, effectId, on);
+  });
+  connect(sourceItemDelegate, &SourceItemDelegate::effectRemoved, this, [this](uid sourceId, uid effectId) {
+    removeEffect(LinkTarget::SourceElement, sourceId, effectId);
+  });
   // Pimp Mapping table widget
   layerList->header()->hide();
   layerList->setUniformRowHeights(true);
@@ -3794,6 +3968,10 @@ void MainWindow::addSourceItem(uid sourceId, const QIcon& icon, const QString& n
   sourceList->addTopLevelItem(item);
   sourceList->setCurrentItem(item);
 
+  // The rows of its effects, under it.
+  followEffects(source.data());
+  updateEffectRows(LinkTarget::SourceElement, sourceId);
+
   // Update mapping guis.
   updateMappers();
 
@@ -3892,6 +4070,10 @@ void MainWindow::addLayerItem(uid layerId)
   layerListModel->updateModel();
   setCurrentLayer(layerId);
 
+  // The rows of its effects, under it.
+  followEffects(layer.data());
+  updateEffectRows(LinkTarget::LayerElement, layerId);
+
   // Add items to scenes.
   if (mapper->getInputGraphicsItem())
     sourceCanvas->scene()->addItem(mapper->getInputGraphicsItem().data());
@@ -3916,9 +4098,11 @@ void MainWindow::removeLayerItem(uid layerId)
   // Remove mapping from model.
   mappingManager->removeLayer(layerId);
 
-  // Remove associated mapper.
+  // Remove associated mapper, and the page of its effect.
   layerPropertyPanel->removeWidget(layerGuis[layerId]->getPropertiesEditor());
   layerGuis.remove(layerId);
+  if (_layerEffectInspector->elementId() == layerId)
+    _layerEffectInspector->clearEffect();
 
   // Remove widget from layerList.
   int row = layerListModel->getItemRowFromId(layerId);
@@ -3999,9 +4183,11 @@ void MainWindow::removeSourceItem(uid sourceId)
   Q_ASSERT(sourceRemoved);
   Q_UNUSED(sourceRemoved);
 
-  // Remove associated mapper.
+  // Remove associated mapper, and the page of its effect.
   sourcePropertyPanel->removeWidget(sourceGuis[sourceId]->getPropertiesEditor());
   sourceGuis.remove(sourceId);
+  if (_sourceEffectInspector->elementId() == sourceId)
+    _sourceEffectInspector->clearEffect();
 
   updateMappers();
 
@@ -4539,6 +4725,8 @@ void MainWindow::disconnectProjectWidgets()
 
 uid MainWindow::getItemId(const QTreeWidgetItem& item)
 {
+  if (isEffectListItem(item) && item.parent())
+    return sourceListItemId(*item.parent());
   return sourceListItemId(item);
 }
 
@@ -4595,7 +4783,9 @@ void MainWindow::setCurrentSource(int uid)
   else {
     if (currentSourceId != uid) {
       currentSourceId = uid;
-      sourceList->setCurrentItem( getItemFromId(*sourceList, uid) );
+      // A row of an effect of the source stays selected.
+      if (!sourceList->currentItem() || getItemId(*sourceList->currentItem()) != uid)
+        sourceList->setCurrentItem( getItemFromId(*sourceList, uid) );
       sourcePropertyPanel->setCurrentWidget(sourceGuis[uid]->getPropertiesEditor());
     }
     _hasCurrentSource = true;
@@ -4611,7 +4801,9 @@ void MainWindow::setCurrentLayer(int uid)
     if (currentLayerId != uid) {
       currentLayerId = uid;
       currentSelectedIndex = layerListModel->getIndexFromRow(layerListModel->getItemRowFromId(uid));
-      layerList->setCurrentIndex(currentSelectedIndex);
+      // A row under the layer, such as its effect, stays selected.
+      if (layerListModel->layerIdOf(layerList->currentIndex()) != uid)
+        layerList->setCurrentIndex(currentSelectedIndex);
       layerPropertyPanel->setCurrentWidget(layerGuis[uid]->getPropertiesEditor());
     }
     _hasCurrentLayer = true;

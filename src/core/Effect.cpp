@@ -19,6 +19,8 @@
 
 #include "Effect.h"
 
+#include "ProjectLabels.h"
+
 #include "EffectTypes.h"
 
 #include <QDebug>
@@ -31,9 +33,6 @@ namespace {
 
 /// Key of the hash of the shader file in project files.
 const char* const SHADER_HASH_KEY = "shader_hash";
-
-/// Id of the setting that turns an effect on and off.
-const char* const ENABLED_ID = "enabled";
 
 /// Number of coordinates of a point written in a project file.
 const int POINT_COORDINATES = 2;
@@ -54,7 +53,7 @@ Effect::Effect(uid id)
   }
   _id = id;
 
-  settings()->addSetting(SettingInfo::boolean(ENABLED_ID, tr("Enabled"))
+  settings()->addSetting(SettingInfo::boolean(ProjectLabels::EFFECT_ENABLED, tr("Enabled"))
                          .defaultValue(true)
                          .description(tr("Whether this effect changes the image; off, the image passes unchanged.")))
       ->bind([this]() { return QVariant(isEnabled()); },
@@ -71,7 +70,7 @@ void Effect::setEnabled(bool enabled)
   if (enabled == _enabled)
     return;
   _enabled = enabled;
-  if (Setting* setting = settings()->find(ENABLED_ID))
+  if (Setting* setting = settings()->find(ProjectLabels::EFFECT_ENABLED))
     setting->notifyChanged();
 }
 
@@ -215,8 +214,8 @@ void PendingEffect::write(QJsonObject& obj)
   obj[ProjectLabels::CLASS_NAME] = _typeName;
   obj[ProjectLabels::ID] = int(getId());
   // Written when the file had it or it was changed.
-  if (_saved.contains(QLatin1String(ENABLED_ID)) || !isEnabled())
-    obj[QLatin1String(ENABLED_ID)] = isEnabled();
+  if (_saved.contains(QLatin1String(ProjectLabels::EFFECT_ENABLED)) || !isEnabled())
+    obj[QLatin1String(ProjectLabels::EFFECT_ENABLED)] = isEnabled();
 }
 
 } // namespace mmp

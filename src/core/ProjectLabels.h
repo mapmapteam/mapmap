@@ -48,6 +48,8 @@ public:
   /// Id of the group of the settings of the effects of a source or of a layer: their path
   /// is "effect/<id of the effect>/<setting>", singular like "source" and "layer" in OSC.
   static const char* EFFECT;
+  /// The setting that turns an effect on and off: "effect/<id>/enabled".
+  static const char* EFFECT_ENABLED;
   static const char* WIDTH;
   static const char* HEIGHT;
 

@@ -70,6 +70,7 @@ HEADERS += \
     $$GUI/LinksWindow.h \
     $$GUI/LayerItemDelegate.h \
     $$GUI/LayerTreeModel.h \
+    $$GUI/EffectInspector.h \
     $$GUI/SourceItemDelegate.h \
     $$GUI/SourceListItem.h \
     $$CONTROL/OscAction.h \
@@ -152,6 +153,7 @@ SOURCES += \
     $$GUI/LinksWindow.cpp \
     $$GUI/LayerItemDelegate.cpp \
     $$GUI/LayerTreeModel.cpp \
+    $$GUI/EffectInspector.cpp \
     $$GUI/SourceItemDelegate.cpp \
     $$GUI/SourceListItem.cpp \
     $$CONTROL/OscAction.cpp \
