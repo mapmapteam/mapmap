@@ -25,6 +25,7 @@
 #include <QDialog>
 #include <QNetworkInterface>
 
+#include "GamepadEvent.h"
 #include "MainWindow.h"
 #include "OutputResolutionEditor.h"
 
@@ -68,6 +69,15 @@ private slots:
   // Shows the last MIDI message received, at most ten times per second.
   void _showLastMidiMessage();
 
+  // Shows the game controllers connected.
+  void _showGamepads();
+  // Shows the last button or axis of a game controller, soon; an axis at rest is not shown.
+  void _gamepadEventReceived(const QString& controller, const mmp::GamepadEvent& event);
+  // Shows the last button or axis of a game controller, at most ten times per second.
+  void _showLastGamepadEvent();
+  // Opens the folder of the file of mappings of the game controllers, creating it if needed.
+  void _openGamepadMappingsFolder();
+
 private:
   // Reset port number
   void updatePortNumber();
@@ -77,6 +87,7 @@ private:
   void createOutputPage();
   void createControlsPage();
   void createMidiTab();
+  void createGamepadTab();
   void createAdvancedPage();
 
   // Create List
@@ -134,6 +145,15 @@ private:
   QTimer *_midiMessageTimer;
   // The ports ignored, as ticked in the list; applied with OK.
   QStringList _midiIgnoredPorts;
+  // Game controllers
+  QWidget *_gamepadWidget;
+  QListWidget *_gamepadList = nullptr;
+  QLabel *_gamepadLastEventLabel = nullptr;
+  // Delays the showing of the last button or axis, so that a stick pushed does not slow MapMap.
+  QTimer *_gamepadEventTimer = nullptr;
+  // The last button or axis to show, and its controller; empty before the first.
+  QString _gamepadLastController;
+  GamepadEvent _gamepadLastEvent;
 #ifdef HAVE_MCP
   // MCP
   QWidget *_mcpWidget;
@@ -164,6 +184,8 @@ private:
   static const int LIST_ITEM_HEIGHT = 36;
   // Delay between two showings of the last MIDI message, in milliseconds.
   static const int MIDI_MESSAGE_REFRESH_MS = 100;
+  // Delay between two showings of the last button or axis of a game controller, in milliseconds.
+  static const int GAMEPAD_EVENT_REFRESH_MS = 100;
   // Item data of the "Custom..." frame rate entry.
   static constexpr qreal CUSTOM_FRAME_RATE = -1;
   // Two frame rates closer than this are the same list entry.
