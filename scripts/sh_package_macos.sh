@@ -47,6 +47,8 @@ MAXIMUM_RELOCATION_PASSES=10
 # Qt plugin that reads SVG images, and the Qt library it needs.
 SVG_IMAGE_PLUGIN="imageformats/libqsvg.dylib"
 SVG_FRAMEWORK="QtSvg"
+# The library of SDL 3, which the SDL 2 of Homebrew loads at run time.
+SDL3_LIBRARY="libSDL3.dylib"
 # hdiutil sometimes fails with "Resource busy", when the system still uses the
 # temporary disk it works with: how many times to try, and how long to wait.
 DISK_IMAGE_MAXIMUM_ATTEMPTS=5
@@ -230,6 +232,27 @@ if [ ! -d "${frameworks_directory}/${SVG_FRAMEWORK}.framework" ]; then
     install_name_tool \
         -id "${BUNDLED_LIBRARY_PREFIX}/${SVG_FRAMEWORK}.framework/Versions/A/${SVG_FRAMEWORK}" \
         "${frameworks_directory}/${SVG_FRAMEWORK}.framework/Versions/A/${SVG_FRAMEWORK}"
+fi
+
+# The SDL 2 of Homebrew, which receives the game controllers, is sdl2-compat:
+# it loads SDL 3 at run time, by a path the linker does not know, so
+# macdeployqt does not copy it. sdl2-compat looks for it next to itself.
+bundled_sdl2="$(find "${frameworks_directory}" -maxdepth 1 -name 'libSDL2*.dylib' | head -n 1)"
+if [ -n "${bundled_sdl2}" ] && strings "${bundled_sdl2}" | grep -q -x -F "@loader_path/${SDL3_LIBRARY}"; then
+    sdl3_source="$(pkg-config --variable=libdir sdl3 2>/dev/null || true)/${SDL3_LIBRARY}"
+    if [ ! -e "${sdl3_source}" ] && command -v brew >/dev/null 2>&1; then
+        sdl3_source="$(brew --prefix sdl3)/lib/${SDL3_LIBRARY}"
+    fi
+    if [ ! -e "${sdl3_source}" ]; then
+        echo "Error: ${bundled_sdl2} loads SDL 3, which is not found." >&2
+        echo "Install it with: brew install sdl3" >&2
+        exit 1
+    fi
+    # cp copies the library a symbolic link points to.
+    cp "${sdl3_source}" "${frameworks_directory}/${SDL3_LIBRARY}"
+    chmod u+w "${frameworks_directory}/${SDL3_LIBRARY}"
+    install_name_tool -id "${BUNDLED_LIBRARY_PREFIX}/${SDL3_LIBRARY}" \
+        "${frameworks_directory}/${SDL3_LIBRARY}"
 fi
 
 # The build leaves the libraries folder of the build machine in the search
