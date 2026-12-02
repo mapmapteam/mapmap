@@ -49,8 +49,11 @@ const int POINT_COMPONENTS = 2;
 /// Keys of the header that MapMap reads or knowingly ignores.
 const char* const HEADER_KEYS[] = {
   "ISFVSN", "VSN", "DESCRIPTION", "CREDIT", "CATEGORIES", "INPUTS", "PASSES",
-  "IMPORTED", "PERSISTENT_BUFFERS", "GENERATORS"
+  "IMPORTED", "PERSISTENT_BUFFERS", "GENERATORS", "GROUPS"
 };
+
+/// Keys of an entry of GROUPS.
+const char* const GROUP_KEYS[] = { "LABEL", "COLLAPSED" };
 
 /// Keys of an input that MapMap reads or knowingly ignores.
 const char* const INPUT_KEYS[] = {
@@ -262,6 +265,40 @@ void IsfShader::_readHeader(const QJsonObject& header)
   const QJsonArray generators = header.value(QLatin1String("GENERATORS")).toArray();
   for (int i = 0; i < generators.size() && isValid(); i++)
     _readGenerator(generators.at(i).toObject(), i);
+
+  // After the inputs, whose labels name the groups.
+  _readGroups(header.value(QLatin1String("GROUPS")));
+}
+
+void IsfShader::_readGroups(const QJsonValue& groups)
+{
+  if (groups.isUndefined())
+    return;
+  if (!groups.isArray())
+  {
+    _warn(tr("%1: GROUPS is not a list: it is ignored.").arg(_fileName));
+    return;
+  }
+  const QJsonArray entries = groups.toArray();
+  for (int i = 0; i < entries.size(); i++)
+  {
+    const QJsonObject entry = entries.at(i).toObject();
+    for (auto it = entry.constBegin(); it != entry.constEnd(); ++it)
+      if (!isOneOf(it.key(), GROUP_KEYS))
+        _warn(tr("%1: the key %2 of group %3 is ignored.").arg(_fileName, it.key()).arg(i));
+
+    const QString id = optionId(entry.value(QLatin1String("LABEL")).toString().trimmed());
+    Group* group = nullptr;
+    for (Group& candidate : _groups)
+      if (!id.isEmpty() && candidate.id == id)
+        group = &candidate;
+    if (!group)
+    {
+      _warn(tr("%1: group %2 of GROUPS names no group of the inputs: it is ignored.").arg(_fileName).arg(i));
+      continue;
+    }
+    group->collapsed = entry.value(QLatin1String("COLLAPSED")).toBool(false);
+  }
 }
 
 QString IsfShader::_groupOf(QString* label)

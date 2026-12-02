@@ -72,6 +72,14 @@ A `LABEL` of the form `"Group/Label"` puts the setting in a group of the panel, 
 { "NAME": "smoothness", "TYPE": "float", "LABEL": "Geometry/Smoothness" }
 ```
 
+### Folded groups, MapMap's own
+
+A group is shown unfolded. The key `GROUPS` of the header, which MadMapper does not have, lists groups by the `LABEL` they have in the inputs; `"COLLAPSED": true` shows a group folded at first, to keep the settings that are seldom changed out of the way. A group that no input names is ignored, with a warning.
+
+```json
+"GROUPS": [ { "LABEL": "Levels", "COLLAPSED": true } ]
+```
+
 ### How a setting is shown, MapMap's own
 
 | Key | Meaning |

@@ -148,6 +148,36 @@ void TestIsfShader::readsGroupsFromLabels()
   QVERIFY(inputOf(shader, "d")->setting.displayGroup().isEmpty());
 }
 
+void TestIsfShader::readsFoldedGroups()
+{
+  const IsfShader shader = shaderOf(R"({
+    "INPUTS": [
+      { "NAME": "a", "TYPE": "float", "LABEL": "Levels/Black Point" },
+      { "NAME": "b", "TYPE": "float", "LABEL": "Channels/Red" },
+      { "NAME": "c", "TYPE": "float", "LABEL": "Plain" }
+    ],
+    "GROUPS": [
+      { "LABEL": "levels", "COLLAPSED": true },
+      { "LABEL": "Channels", "COLLAPSED": false, "COLOR": "red" },
+      { "LABEL": "Missing", "COLLAPSED": true }
+    ]
+  })");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QCOMPARE(shader.groups().size(), 2);
+  QVERIFY(shader.groups().at(0).collapsed);
+  QVERIFY(!shader.groups().at(1).collapsed);
+  // The unknown key of Channels, and the group that names nothing.
+  QCOMPARE(shader.warnings().size(), 2);
+
+  const IsfShader notAList = shaderOf(R"({
+    "INPUTS": [ { "NAME": "a", "TYPE": "float", "LABEL": "Levels/Black Point" } ],
+    "GROUPS": { "Levels": true }
+  })");
+  QVERIFY(notAList.isValid());
+  QVERIFY(!notAList.groups().at(0).collapsed);
+  QCOMPARE(notAList.warnings().size(), 1);
+}
+
 void TestIsfShader::namesOptionsAfterTheirLabels()
 {
   const IsfShader shader = shaderOf(R"({

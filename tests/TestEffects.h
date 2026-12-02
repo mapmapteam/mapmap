@@ -25,6 +25,7 @@ private slots:
   // The model.
   void effectDeclaresItsInputs();
   void effectIdsAreUnique();
+  void effectFoldsTheGroupsOfItsFile();
   void cloneHasNewIdAndSameSettings();
   void shaderLibraryRegistersEffects();
   void colorAdjustmentIsShipped();

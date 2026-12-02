@@ -56,6 +56,9 @@ namespace mmp {
  * - "SLIDER_MIN", "SLIDER_MAX": the ends of the slider when they differ from MIN and MAX;
  *   without MAX, larger values can be typed.
  *
+ * The header may have "GROUPS", MapMap's own: a list of objects, each naming a group by its
+ * "LABEL" and saying with "COLLAPSED": true that the panel shows it folded at first.
+ *
  * The file may also have GENERATORS, as MadMapper:
  * - a "time_base" gives the shader a value that MapMap advances at each frame by its speed
  *   times the time elapsed, so that changing the speed does not make the image jump; it
@@ -103,6 +106,8 @@ public:
   {
     QString id;
     QString label;
+    /// True when the panel shows the group folded at first (see the header key GROUPS).
+    bool collapsed = false;
   };
 
   /// The kinds of GENERATORS that MapMap reads, as MadMapper names them.
@@ -215,6 +220,7 @@ private:
   void _readHeader(const QJsonObject& header);
   void _readInput(const QJsonObject& object, int index);
   void _readGenerator(const QJsonObject& object, int index);
+  void _readGroups(const QJsonValue& groups);
   void _readCode(const QString& code);
 
   /// Refuses an effect that animates or uses a name of MapMap; called once all is read.

@@ -249,6 +249,28 @@ void TestEffects::effectDeclaresItsInputs()
   QCOMPARE(effect.settings()->find("amount")->value().toDouble(), 0.25);
 }
 
+void TestEffects::effectFoldsTheGroupsOfItsFile()
+{
+  const QByteArray text = R"(/*{
+    "INPUTS": [
+      { "NAME": "inputImage", "TYPE": "image" },
+      { "NAME": "gain", "TYPE": "float", "LABEL": "Channels/Gain" },
+      { "NAME": "gamma", "TYPE": "float", "LABEL": "Levels/Gamma" }
+    ],
+    "GROUPS": [ { "LABEL": "Levels", "COLLAPSED": true } ]
+  }*/
+)" + QByteArray(IDENTITY_BODY);
+  const IsfEffect::ShaderPtr shader(new IsfShader(IsfShader::fromText(text, TEST_ID, "effect.fs")));
+  QVERIFY2(shader->isValid(), qPrintable(shader->error()));
+  IsfEffect effect(shader);
+  const QList<SettingDisplayGroup> groups = effect.settings()->displayGroups();
+  QCOMPARE(groups.size(), 2);
+  QCOMPARE(groups.at(0).id, QString("channels"));
+  QVERIFY(!groups.at(0).collapsedByDefault);
+  QCOMPARE(groups.at(1).id, QString("levels"));
+  QVERIFY(groups.at(1).collapsedByDefault);
+}
+
 void TestEffects::effectIdsAreUnique()
 {
   const IsfEffect::ShaderPtr shader = settingsShader();
