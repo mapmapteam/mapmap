@@ -23,9 +23,21 @@
 #include "Syphon.h"
 #endif
 
+#ifdef HAVE_GAMEPAD
+#include <QDir>
+#include <QFileInfo>
+#include <QSet>
+#include <QTimer>
+#include "GamepadInterface.h"
+#endif
+
 #include <stdlib.h>
 
 MM_USE_NAMESPACE
+
+// How long --list-gamepads waits for the controllers already connected before saying there are
+// none, in milliseconds.
+const int GAMEPAD_SEARCH_DELAY_MS = 1000;
 
 // This class is just used to provide sleep functionalities in the main() method.
 class I : public QThread
@@ -49,6 +61,71 @@ void initRegistry()
 #ifdef Q_OS_MAC
   SourceTypeRegistry::instance().add(SourceTypeInfo::ofClass<Syphon>(
       QStringLiteral("Syphon"), SourceTypeInfo::Live, []() { return Source::tr("Syphon"); }));
+#endif
+}
+
+// Writes the game controllers connected, then each button pressed and each axis pushed beyond
+// half way, until Ctrl+C, without a window: to check a controller before a show, even on a
+// computer without a desktop. Returns the exit code.
+int listGamepads(QApplication& app)
+{
+#ifdef HAVE_GAMEPAD
+  GamepadInterface gamepads;
+  if (!gamepads.isAvailable())
+  {
+    std::cerr << "Game controllers are not available on this computer." << std::endl;
+    return 1;
+  }
+  const QString mappings = GamepadInterface::mappingsFilePath();
+  std::cout << "Mappings of the user: " << QDir::toNativeSeparators(mappings).toStdString()
+            << (QFileInfo::exists(mappings) ? "" : " (not found)") << std::endl;
+  std::cout << "Listening to the game controllers. Press Ctrl+C to stop." << std::endl;
+
+  // The controllers already written, to write only those that come or go.
+  QStringList written;
+  QObject::connect(&gamepads, &GamepadInterface::controllersChanged, [&gamepads, &written]() {
+    const QStringList connected = gamepads.controllers();
+    for (const QString& name : connected)
+      if (!written.contains(name))
+        std::cout << "Connected: " << name.toStdString() << std::endl;
+    for (const QString& name : written)
+      if (!connected.contains(name))
+        std::cout << "Disconnected: " << name.toStdString() << std::endl;
+    written = connected;
+  });
+  QTimer::singleShot(GAMEPAD_SEARCH_DELAY_MS, &gamepads, [&gamepads]() {
+    if (gamepads.controllers().isEmpty())
+      std::cout << "No game controller found yet: connect one or turn it on." << std::endl;
+  });
+
+  // The axes pushed beyond half way, by controller and element: written once per push.
+  QSet<QString> pushed;
+  QObject::connect(&gamepads, &GamepadInterface::eventReceived,
+                   [&pushed](const QString& controller, const GamepadEvent& event) {
+    const std::string element = QString("%1 (%2)").arg(event.element, gamepadElementText(event.element)).toStdString();
+    if (event.kind == GamepadEvent::Button)
+    {
+      if (event.isPressed())
+        std::cout << controller.toStdString() << ": " << element << " pressed" << std::endl;
+      return;
+    }
+    const QString key = controller + QLatin1Char('/') + event.element;
+    if (!gamepadAxisCountsAsPressed(event.value))
+    {
+      pushed.remove(key);
+      return;
+    }
+    if (pushed.contains(key))
+      return;
+    pushed.insert(key);
+    std::cout << controller.toStdString() << ": " << element << " pushed to "
+              << QString::number(event.value, 'f', 2).toStdString() << std::endl;
+  });
+  return app.exec();
+#else
+  Q_UNUSED(app);
+  std::cerr << "MapMap was built without game controllers (SDL 2)." << std::endl;
+  return 1;
 #endif
 }
 
@@ -148,6 +225,11 @@ int main(int argc, char *argv[])
     "Convert the colors of videos on the processor instead of the graphics card, to compare.");
   parser.addOption(forceCpuConversionOption);
 
+  // --list-gamepads option
+  QCommandLineOption listGamepadsOption("list-gamepads",
+    "Write the game controllers connected, then each button pressed and each axis pushed beyond half way, until Ctrl+C. Opens no window.");
+  parser.addOption(listGamepadsOption);
+
   // Positional argument: file
   parser.addPositionalArgument("file", "Load project from that file.");
 
@@ -166,6 +248,10 @@ int main(int argc, char *argv[])
   if (parser.isSet(resetSettingsOption))
   {
     Util::eraseSettings();
+  }
+  if (parser.isSet(listGamepadsOption))
+  {
+    return listGamepads(app);
   }
 
   // Before any video is opened.
