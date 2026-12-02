@@ -56,7 +56,7 @@ What is refused, with a message in the log:
 - an input whose name starts with `mm_`, which names what MapMap adds to the code;
 - on a layer, an effect that reads `gl_FragCoord`, the position on the screen, which says nothing of the image there: the shape is drawn without it, and it can be put on a source.
 
-In this version, one effect acts on each source and each layer. Effects are put and set through MCP (`list_effect_types`, `add_effect`, `remove_effect`, and `set_property` at the path `effect/<id>/<setting>`), by OSC at that path, by links, and in project files (see `docs/project-format.md`). Lists and an inspector page for them come next.
+In this version, one effect acts on each source and each layer. An effect shows as a row under its source in the list of sources, and under its layer in the list of layers, with an eye that turns it on or off and a cross that removes it. A right-click on a source or a layer adds an effect, or replaces the one it has; Delete removes the effect whose row is selected. Selecting that row shows its settings in the inspector. Effects are also put and set through MCP (`list_effect_types`, `add_effect`, `remove_effect`, and `set_property` at the path `effect/<id>/<setting>`), by OSC at that path, by links, and in project files (see `docs/project-format.md`).
 
 ## What MapMap adds to ISF
 
