@@ -31,6 +31,9 @@ VideoPlayerImpl::~VideoPlayerImpl()
 void VideoPlayerImpl::freeResources()
 {
   if (_player) {
+    // Stopping brings the player back to "loaded": a player being let go announces nothing,
+    // or the source would report its duration while it is being deleted.
+    _player->disconnect(this);
     _player->stop();
     delete _player;
     _player = nullptr;

@@ -60,6 +60,7 @@ private slots:
   void rateKeptAfterLoop();
   void pausedSeekDeliversFrame();
   void videoSettingsSeekAndMute();
+  void deletedVideoChangesNoSetting();
   void cameraHasNoPlaybackSettings();
   void pausedAloneStaysPaused();
 
