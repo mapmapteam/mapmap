@@ -210,52 +210,161 @@ void TestLayerTree::childRowsAreNotEditable()
   QVERIFY(t.model.flags(child) & Qt::ItemIsSelectable);
 }
 
+namespace {
+
+/// Room left beside the columns of a test view, in pixels.
+const int VIEW_MARGIN = 40;
+
+/// Height of a test view, in pixels: enough for three layers and a row under one.
+const int VIEW_HEIGHT = 300;
+
+/// Shows a model in a tree view with the columns of the list of layers, all rows open.
+struct LayerView {
+  explicit LayerView(LayerTreeModel& model)
+  {
+    view.setModel(&model);
+    view.setItemDelegate(&delegate);
+    // As in the main window: the eye keeps its column, the name is indented.
+    view.setTreePosition(MM::IconAndNameColum);
+    view.header()->hide();
+    view.header()->setStretchLastSection(false);
+    view.header()->resizeSection(MM::HideColumn, MM::MAPPING_LIST_HIDE_COLUMN);
+    view.header()->resizeSection(MM::IconAndNameColum, MM::MAPPING_LIST_NAME_COLUMN);
+    view.header()->resizeSection(MM::GroupButtonColum, MM::MAPPING_LIST_BUTTONS_COLUMN);
+    view.expandAll();
+    // Wide enough for the three columns, so that every button can be clicked.
+    view.resize(MM::MAPPING_LIST_HIDE_COLUMN + MM::MAPPING_LIST_NAME_COLUMN
+                + MM::MAPPING_LIST_BUTTONS_COLUMN + VIEW_MARGIN, VIEW_HEIGHT);
+    view.show();
+  }
+
+  /// Clicks a button of the row of an index.
+  void click(LayerRowButton button, const QModelIndex& rowIndex)
+  {
+    const QModelIndex cell = rowIndex.siblingAtColumn(layerRowButtonColumn(button));
+    QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier,
+                      layerRowButtonRect(button, view.visualRect(cell)).center());
+  }
+
+  LayerItemDelegate delegate;
+  QTreeView view;
+};
+
+/// The switch setting of the effect row of the tests.
+const char* const EFFECT_SWITCH = "effect/42/enabled";
+
+}
+
 void TestLayerTree::delegateIgnoresButtonsOnChildRows()
 {
   ThreeLayers t;
   t.model.setChildRows(t.id(2), { { 42, QIcon(), "Color Adjustment" } });
+  LayerView v(t.model);
+  QVERIFY(QTest::qWaitForWindowExposed(&v.view));
+  QSignalSpy removed(&v.delegate, &LayerItemDelegate::itemRemoved);
+  QSignalSpy childRemoved(&v.delegate, &LayerItemDelegate::childRemoved);
+  QSignalSpy duplicated(&v.delegate, &LayerItemDelegate::itemDuplicated);
 
-  LayerItemDelegate delegate;
-  QSignalSpy removed(&delegate, &LayerItemDelegate::itemRemoved);
-  QSignalSpy duplicated(&delegate, &LayerItemDelegate::itemDuplicated);
-  QTreeView view;
-  view.setModel(&t.model);
-  view.setItemDelegate(&delegate);
-  view.header()->hide();
-  view.header()->setStretchLastSection(false);
-  view.header()->resizeSection(MM::HideColumn, MM::MAPPING_LIST_HIDE_COLUMN);
-  view.header()->resizeSection(MM::IconAndNameColum, MM::MAPPING_LIST_NAME_COLUMN);
-  view.header()->resizeSection(MM::GroupButtonColum, MM::MAPPING_LIST_BUTTONS_COLUMN);
-  view.expandAll();
-  view.show();
-  QVERIFY(QTest::qWaitForWindowExposed(&view));
-
+  // A row without a switch setting has no buttons.
   const QModelIndex layer = t.model.index(0, 0);
-  const QModelIndex childButtons = t.model.index(0, MM::GroupButtonColum, layer);
-  QVERIFY(view.visualRect(childButtons).isValid());
-  QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier,
-                    layerRowButtonRect(LayerRowButton::Delete, view.visualRect(childButtons)).center());
-  QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier,
-                    layerRowButtonRect(LayerRowButton::Duplicate, view.visualRect(childButtons)).center());
+  const QModelIndex child = t.model.index(0, 0, layer);
+  v.click(LayerRowButton::Delete, child);
+  v.click(LayerRowButton::Duplicate, child);
   QCOMPARE(removed.count(), 0);
+  QCOMPARE(childRemoved.count(), 0);
   QCOMPARE(duplicated.count(), 0);
 
   // While learning, a click where the eye would be chooses nothing.
   LearnMode learn;
   learn.makeCurrent();
   learn.start();
-  const QModelIndex childEye = t.model.index(0, MM::HideColumn, layer);
-  QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier,
-                    layerRowButtonRect(LayerRowButton::Hide, view.visualRect(childEye)).center());
+  v.click(LayerRowButton::Hide, child);
   QVERIFY(!learn.hasTarget());
 
   // The buttons of the layer itself still work.
-  const QModelIndex layerButtons = t.model.index(0, MM::GroupButtonColum);
   learn.stop();
-  QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier,
-                    layerRowButtonRect(LayerRowButton::Duplicate, view.visualRect(layerButtons)).center());
+  v.click(LayerRowButton::Duplicate, layer);
   QCOMPARE(duplicated.count(), 1);
   QCOMPARE(duplicated.at(0).at(0).toInt(), t.id(2));
+}
+
+
+void TestLayerTree::childSwitchIsInTheEyeColumn()
+{
+  ThreeLayers t;
+  t.model.setChildRows(t.id(1), { { 42, QIcon(), "Color Adjustment", false, EFFECT_SWITCH },
+                                  { 43, QIcon(), "No switch" } });
+  const QModelIndex layer = t.model.index(1, 0);
+  const QModelIndex eye = t.model.index(0, MM::HideColumn, layer);
+  QCOMPARE(eye.data(Qt::CheckStateRole).toInt(), int(Qt::Unchecked));
+  QCOMPARE(eye.data(LayerTreeModel::SwitchSettingRole).toString(), QString(EFFECT_SWITCH));
+  QCOMPARE(eye.data(LayerTreeModel::LayerIdRole).toInt(), t.id(1));
+  QCOMPARE(eye.data(Qt::UserRole).toInt(), 42);
+
+  // A row without a switch setting has no switch.
+  const QModelIndex other = t.model.index(1, MM::HideColumn, layer);
+  QVERIFY(!other.data(Qt::CheckStateRole).isValid());
+  QVERIFY(other.data(LayerTreeModel::SwitchSettingRole).toString().isEmpty());
+
+  // A layer row gives its own id as its layer.
+  QCOMPARE(layer.data(LayerTreeModel::LayerIdRole).toInt(), t.id(1));
+}
+
+void TestLayerTree::togglingChildSwitchEmitsWithoutChangingTheRow()
+{
+  ThreeLayers t;
+  t.model.setChildRows(t.id(1), { { 42, QIcon(), "Color Adjustment", false, EFFECT_SWITCH } });
+  const QModelIndex eye = t.model.index(0, MM::HideColumn, t.model.index(1, 0));
+  QSignalSpy toggled(&t.model, &LayerTreeModel::childSwitchToggled);
+  QSignalSpy changed(&t.model, &QAbstractItemModel::dataChanged);
+  QVERIFY(t.model.setData(eye, true, Qt::CheckStateRole));
+  QCOMPARE(toggled.count(), 1);
+  QCOMPARE(toggled.at(0).at(0).toInt(), t.id(1));
+  QCOMPARE(toggled.at(0).at(1).toInt(), 42);
+  QCOMPARE(toggled.at(0).at(2).toBool(), true);
+
+  // The row shows the setting, which setChildRows() gives back once it has changed.
+  QCOMPARE(changed.count(), 0);
+  QCOMPARE(eye.data(Qt::CheckStateRole).toInt(), int(Qt::Unchecked));
+}
+
+void TestLayerTree::delegateClicksOnChildButtons()
+{
+  ThreeLayers t;
+  t.model.setChildRows(t.id(2), { { 42, QIcon(), "Color Adjustment", true, EFFECT_SWITCH } });
+  LayerView v(t.model);
+  QVERIFY(QTest::qWaitForWindowExposed(&v.view));
+  QSignalSpy toggled(&t.model, &LayerTreeModel::childSwitchToggled);
+  QSignalSpy childRemoved(&v.delegate, &LayerItemDelegate::childRemoved);
+  QSignalSpy removed(&v.delegate, &LayerItemDelegate::itemRemoved);
+  QSignalSpy duplicated(&v.delegate, &LayerItemDelegate::itemDuplicated);
+  const QModelIndex child = t.model.index(0, 0, t.model.index(0, 0));
+
+  // The eye switches the effect; the cross removes it.
+  v.click(LayerRowButton::Hide, child);
+  QCOMPARE(toggled.count(), 1);
+  QCOMPARE(toggled.at(0).at(2).toBool(), false);
+  v.click(LayerRowButton::Delete, child);
+  QCOMPARE(childRemoved.count(), 1);
+  QCOMPARE(childRemoved.at(0).at(0).toInt(), t.id(2));
+  QCOMPARE(childRemoved.at(0).at(1).toInt(), 42);
+  QCOMPARE(removed.count(), 0);
+
+  // Solo, lock and duplicate are shown, greyed: they come with several effects.
+  v.click(LayerRowButton::Solo, child);
+  v.click(LayerRowButton::Lock, child);
+  v.click(LayerRowButton::Duplicate, child);
+  QCOMPARE(toggled.count(), 1);
+  QCOMPARE(duplicated.count(), 0);
+
+  // While learning, the eye chooses the setting of the effect, on its layer.
+  LearnMode learn;
+  learn.makeCurrent();
+  learn.start();
+  v.click(LayerRowButton::Hide, child);
+  QVERIFY(learn.target() == LinkTarget::of(LinkTarget::LayerElement, t.id(2), EFFECT_SWITCH));
+  QCOMPARE(toggled.count(), 1);
+  learn.stop();
 }
 
 void TestLayerTree::sourceItemsRefuseDropsOnThem()

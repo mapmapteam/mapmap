@@ -72,6 +72,38 @@ bool isLayerRow(const QModelIndex& index)
       && index.data(LayerTreeModel::RowKindRole).toInt() == int(LayerTreeModel::RowKind::Layer);
 }
 
+/// Returns whether the row of an index is a row under a layer with a switch, such as an
+/// effect: it has an eye, a cross, and the other buttons greyed.
+bool isSwitchRow(const QModelIndex& index)
+{
+  return index.isValid()
+      && index.data(LayerTreeModel::RowKindRole).toInt() == int(LayerTreeModel::RowKind::Child)
+      && !index.data(LayerTreeModel::SwitchSettingRole).toString().isEmpty();
+}
+
+/// Returns the setting a button of a row switches: that of its layer, or for the eye of a row
+/// under a layer, the setting the row gives; an invalid target when it switches none.
+LinkTarget buttonTarget(LayerRowButton button, const QModelIndex& index)
+{
+  QString setting;
+  if (isLayerRow(index))
+    setting = layerRowButtonSetting(button);
+  else if (isSwitchRow(index) && button == LayerRowButton::Hide)
+    setting = index.data(LayerTreeModel::SwitchSettingRole).toString();
+  if (setting.isEmpty())
+    return LinkTarget();
+  return LinkTarget::of(LinkTarget::LayerElement, index.data(LayerTreeModel::LayerIdRole).toInt(), setting);
+}
+
+/// Returns whether a button of a row acts: all of them on a layer, the eye and the cross on a
+/// row with a switch.
+bool buttonActs(LayerRowButton button, const QModelIndex& index)
+{
+  if (isLayerRow(index))
+    return true;
+  return isSwitchRow(index) && (button == LayerRowButton::Hide || button == LayerRowButton::Delete);
+}
+
 } // namespace
 
 int layerRowButtonColumn(LayerRowButton button)
@@ -115,12 +147,11 @@ QString layerRowButtonSetting(LayerRowButton button)
 }
 
 void LayerItemDelegate::_paintLearnOutline(QPainter* painter, LayerRowButton button,
-                                           const QRect& cell, uid layerId) const
+                                           const QRect& cell, const LinkTarget& target) const
 {
   LearnMode* learn = LearnMode::current();
-  if (!learn || !learn->isActive())
+  if (!learn || !learn->isActive() || !target.isValid())
     return;
-  const LinkTarget target = LinkTarget::of(LinkTarget::LayerElement, layerId, layerRowButtonSetting(button));
   const QRect frame = layerRowButtonRect(button, cell).adjusted(
         -LEARN_OUTLINE_MARGIN, -LEARN_OUTLINE_MARGIN, LEARN_OUTLINE_MARGIN, LEARN_OUTLINE_MARGIN);
 
@@ -171,7 +202,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       painter->fillRect(rect, MM::DARK_GRAY);
     }
 
-    if (index.column() == MM::HideColumn && isLayerRow(index))
+    if (index.column() == MM::HideColumn && (isLayerRow(index) || isSwitchRow(index)))
     {
       bool isVisible = index.model()->data(index, Qt::CheckStateRole).toBool();
       if (isVisible)
@@ -206,6 +237,25 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       QApplication::style()->drawItemText(painter, textRect,
               Qt::AlignLeft | Qt::AlignVCenter,
               textColor, true, mappingName, QPalette::Window);
+    }
+
+    if (index.column() == MM::GroupButtonColum && isSwitchRow(index))
+    {
+      // Solo, lock and duplicate come with several effects: shown greyed, so that the
+      // columns of the buttons stay those of the layers.
+      const struct { LayerRowButton button; const char* icon; } buttons[] = {
+        { LayerRowButton::Solo, ":/solo-mapping" }, { LayerRowButton::Lock, ":/lock-mapping" },
+        { LayerRowButton::Duplicate, ":/duplicate-mapping" }, { LayerRowButton::Delete, ":/delete-mapping" } };
+      for (const auto& entry : buttons)
+      {
+        QStyleOptionToolButton button;
+        if (buttonActs(entry.button, index))
+          button.state |= QStyle::State_Enabled;
+        button.rect = layerRowButtonRect(entry.button, rect);
+        button.icon = QIcon(entry.icon);
+        button.iconSize = QSize(MM::MAPPING_LIST_ICON_SIZE, MM::MAPPING_LIST_ICON_SIZE);
+        QApplication::style()->drawControl(QStyle::CE_ToolButtonLabel, &button, painter);
+      }
     }
 
     if (index.column() == MM::GroupButtonColum && isLayerRow(index))
@@ -285,14 +335,10 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
   }
 
   // While learning, outline the buttons one can link.
-  if (isLayerRow(index))
+  for (LayerRowButton button : LINKABLE_BUTTONS)
   {
-    const uid layerId = index.model()->data(index, Qt::UserRole).toInt();
-    for (LayerRowButton button : LINKABLE_BUTTONS)
-    {
-      if (layerRowButtonColumn(button) == index.column())
-        _paintLearnOutline(painter, button, option.rect, layerId);
-    }
+    if (layerRowButtonColumn(button) == index.column())
+      _paintLearnOutline(painter, button, option.rect, buttonTarget(button, index));
   }
 }
 
@@ -337,12 +383,21 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
         const QStyleOptionViewItem &option, const QModelIndex &index)
 {
   LayerRowButton button;
-  if (event->type() != QEvent::ToolTip || !isLayerRow(index)
+  if (event->type() != QEvent::ToolTip || !(isLayerRow(index) || isSwitchRow(index))
       || !layerRowButtonAt(index.column(), option.rect, event->pos(), &button))
     return QStyledItemDelegate::helpEvent(event, view, option, index);
 
   QStringList lines;
-  switch (button)
+  if (isSwitchRow(index))
+  {
+    switch (button)
+    {
+    case LayerRowButton::Hide:   lines << tr("Turn the effect on or off"); break;
+    case LayerRowButton::Delete: lines << tr("Remove the effect"); break;
+    default:                     lines << tr("Comes with several effects on one place"); break;
+    }
+  }
+  else switch (button)
   {
   case LayerRowButton::Hide:      lines << tr("Show or hide the layer"); break;
   case LayerRowButton::Solo:      lines << tr("Solo layer"); break;
@@ -350,9 +405,9 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
   case LayerRowButton::Duplicate: lines << tr("Duplicate layer"); break;
   case LayerRowButton::Delete:    lines << tr("Delete layer"); break;
   }
-  const QString setting = layerRowButtonSetting(button);
-  if (LearnMode* learn = LearnMode::current(); learn && !setting.isEmpty())
-    lines << learn->triggerLines(LinkTarget::of(LinkTarget::LayerElement, index.data(Qt::UserRole).toInt(), setting));
+  const LinkTarget target = buttonTarget(button, index);
+  if (LearnMode* learn = LearnMode::current(); learn && target.isValid())
+    lines << learn->triggerLines(target);
   QToolTip::showText(event->globalPos(), lines.join(QChar('\n')), view);
   return true;
 }
@@ -365,14 +420,24 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
     QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
     LayerRowButton button;
     LearnMode* learn = LearnMode::current();
-    if (mouseEvent->buttons() & Qt::LeftButton && isLayerRow(index)
+    if (mouseEvent->buttons() & Qt::LeftButton && (isLayerRow(index) || isSwitchRow(index))
         && layerRowButtonAt(index.column(), option.rect, mouseEvent->pos(), &button)
         && learn && learn->isActive())
     {
       // While learning, a click chooses the setting of the button instead of switching it.
-      const QString setting = layerRowButtonSetting(button);
-      if (!setting.isEmpty())
-        learn->choose(LinkTarget::of(LinkTarget::LayerElement, index.data(Qt::UserRole).toInt(), setting));
+      const LinkTarget target = buttonTarget(button, index);
+      if (target.isValid())
+        learn->choose(target);
+      return true;
+    }
+    else if (mouseEvent->buttons() & Qt::LeftButton && isSwitchRow(index)
+        && layerRowButtonAt(index.column(), option.rect, mouseEvent->pos(), &button))
+    {
+      // The other buttons of a row with a switch are greyed and do nothing.
+      if (button == LayerRowButton::Hide)
+        model->setData(index, !(index.data(Qt::CheckStateRole).toBool()), Qt::CheckStateRole);
+      else if (button == LayerRowButton::Delete)
+        emit childRemoved(index.data(LayerTreeModel::LayerIdRole).toInt(), index.data(Qt::UserRole).toInt());
       return true;
     }
     else if (mouseEvent->buttons() & Qt::LeftButton && isLayerRow(index)
