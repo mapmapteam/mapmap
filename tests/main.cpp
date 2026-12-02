@@ -40,6 +40,7 @@
 #include "TestLinks.h"
 #include "TestLinkKeys.h"
 #include "TestMidi.h"
+#include "TestGamepad.h"
 #include "TestMidiLinks.h"
 #include "TestSourceTypes.h"
 #include "TestIsfShader.h"
@@ -188,6 +189,10 @@ int main(int argc, char** argv)
   {
     TestMidi test;
     status |= QTest::qExec(&test, argc, argv);
+  }
+  {
+    TestGamepad test;
+    status |= runTests(&test, argc, argv);
   }
   {
     TestMidiLinks test;
