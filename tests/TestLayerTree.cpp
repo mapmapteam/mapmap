@@ -368,6 +368,28 @@ void TestLayerTree::delegateClicksOnChildButtons()
   learn.stop();
 }
 
+void TestLayerTree::sameChildRowsAreUpdatedInPlace()
+{
+  // Switching an effect gives the same rows with another value: the row stays, and so does
+  // its selection.
+  ThreeLayers t;
+  t.model.setChildRows(t.id(1), { { 42, QIcon(), "Color Adjustment", true, EFFECT_SWITCH } });
+  QSignalSpy removed(&t.model, &QAbstractItemModel::rowsRemoved);
+  QSignalSpy inserted(&t.model, &QAbstractItemModel::rowsInserted);
+  QSignalSpy changed(&t.model, &QAbstractItemModel::dataChanged);
+  t.model.setChildRows(t.id(1), { { 42, QIcon(), "Color Adjustment", false, EFFECT_SWITCH } });
+  QCOMPARE(removed.count(), 0);
+  QCOMPARE(inserted.count(), 0);
+  QCOMPARE(changed.count(), 1);
+  const QModelIndex eye = t.model.index(0, MM::HideColumn, t.model.index(1, 0));
+  QCOMPARE(eye.data(Qt::CheckStateRole).toInt(), int(Qt::Unchecked));
+
+  // Another effect makes the rows again.
+  t.model.setChildRows(t.id(1), { { 43, QIcon(), "Other", true, "effect/43/enabled" } });
+  QCOMPARE(removed.count(), 1);
+  QCOMPARE(inserted.count(), 1);
+}
+
 void TestLayerTree::sourceItemsRefuseDropsOnThem()
 {
   QTreeWidget list;

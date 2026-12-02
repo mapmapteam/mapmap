@@ -50,6 +50,8 @@
 #include "LayerItemDelegate.h"
 #include "LayerTreeModel.h"
 #include "SourceListItem.h"
+#include "SourceItemDelegate.h"
+#include "EffectInspector.h"
 
 #include "SourceGui.h"
 #include "HandleModeKeys.h"
@@ -140,6 +142,12 @@ private slots:
   void handleLayerIndexesMoved();
   /// Shows the triangle and the indentation of the list of layers only when a row is under a layer.
   void updateLayerTreeDecoration();
+  /// Shows the triangle and the indentation of the list of sources only when a source has an effect.
+  void updateSourceTreeDecoration();
+  /// Makes the rows of the effects of the source or layer that sent it again.
+  void handleElementEffectsChanged(uid elementId);
+  /// Makes the rows of the effects of the sender again when the switch of one changed.
+  void handleElementSettingChanged(uid elementId, const QString& path, const QVariant& value);
   void handleSourceItemSelected(QTreeWidgetItem* item);
   void handleSourceChanged(Source::ptr source);
 
@@ -311,6 +319,9 @@ public slots:
   /// Removes an effect from a source or a layer, with the links to its settings, as a
   /// command that can be undone. Returns false when there is no such effect.
   bool removeEffect(LinkTarget::ElementKind element, uid elementId, uid effectId);
+
+  /// Turns an effect of a source or a layer on or off, as its switch in the inspector does.
+  void setEffectEnabled(LinkTarget::ElementKind element, uid elementId, uid effectId, bool on);
 
   /// Updates all canvases.
   void updateCanvases();
@@ -563,7 +574,22 @@ private:
   void connectProjectWidgets();
   void disconnectProjectWidgets();
 
-  // Get/set id from list item.
+  /// Makes the rows of the effects of a source or a layer again, in its list, from its effects.
+  void updateEffectRows(LinkTarget::ElementKind element, uid elementId);
+
+  /// Makes the rows of the effects of a source or a layer follow its effects and their switches.
+  void followEffects(Element* element);
+
+  /**
+   * Shows, in the panel under the list of its kind, the page of an effect of a source or a
+   * layer; with effectId NULL_UID, the page of the source or the layer itself.
+   */
+  void showEffectPage(LinkTarget::ElementKind element, uid elementId, uid effectId);
+
+  /// Returns the source or the layer that an effect page or a row stands for, or null.
+  Element::ptr effectOwner(LinkTarget::ElementKind element, uid elementId) const;
+
+  // Get/set id from list item. The row of an effect stands for its source.
   static uid getItemId(const QTreeWidgetItem& item);
   static void setItemId(QTreeWidgetItem& item, uid id);
   static QTreeWidgetItem* getItemFromId(const QTreeWidget& list, uid id);
@@ -737,6 +763,11 @@ private:
   MappingManager* mappingManager;
   LayerTreeModel *layerListModel;
   LayerItemDelegate *layerItemDelegate;
+  SourceItemDelegate *sourceItemDelegate;
+
+  /// The pages of the effect of a layer and of a source, in the panels under their lists.
+  EffectInspector* _layerEffectInspector;
+  EffectInspector* _sourceEffectInspector;
 
   // OSC.
   OscInterface::ptr osc_interface;

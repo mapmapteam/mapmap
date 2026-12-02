@@ -39,6 +39,7 @@
 #include "ColorPicker.h"
 #include "Effect.h"
 #include "Generators.h"
+#include "EffectInspector.h"
 #include "Inspector.h"
 #include "Layer.h"
 #include "Mesh.h"
@@ -839,3 +840,55 @@ void TestInspector::effectPageControlsAreLearnable()
   QVERIFY(target == LinkTarget::of(LinkTarget::SourceElement, sourceId, path));
 }
 
+
+void TestInspector::effectInspectorShowsTheEffectOfItsOwner()
+{
+  ColorGenerator source{QColor(Qt::red)};
+  Effect::ptr effect = makeAmountEffect();
+  source.insertEffect(0, effect);
+  const QString amountPath = QString("effect/%1/amount").arg(effect->getId());
+
+  EffectInspector inspector;
+  QVERIFY(!inspector.hasEffect());
+  inspector.showEffect(&source, LinkTarget::SourceElement, effect->getId(), "Used by 2 layers");
+  QVERIFY(inspector.hasEffect());
+  QCOMPARE(inspector.elementKind(), LinkTarget::SourceElement);
+  QCOMPARE(inspector.elementId(), source.getId());
+  QCOMPARE(inspector.effectId(), effect->getId());
+  QCOMPARE(inspector.headerName(), effect->effectName());
+  InspectorPage* page = inspector.effectPage();
+  QVERIFY(page);
+  QCOMPARE(page->notice(), QString("Used by 2 layers"));
+  QTRY_VERIFY(page->control(amountPath));
+  QVERIFY(!page->control("color"));
+  QCOMPARE(page->control(amountPath)->setting(), effect->settings()->find("amount"));
+}
+
+void TestInspector::effectInspectorClearsWhenTheEffectGoes()
+{
+  ColorGenerator source{QColor(Qt::red)};
+  Effect::ptr effect = makeAmountEffect();
+  source.insertEffect(0, effect);
+  EffectInspector inspector;
+  inspector.showEffect(&source, LinkTarget::SourceElement, effect->getId(), QString());
+  QVERIFY(inspector.hasEffect());
+
+  // Taken from its source, as by Remove Effect or an undo: the page goes.
+  source.takeEffect(effect->getId());
+  QVERIFY(!inspector.hasEffect());
+  QVERIFY(!inspector.effectPage());
+
+  // An effect that is not there shows nothing.
+  inspector.showEffect(&source, LinkTarget::SourceElement, effect->getId(), QString());
+  QVERIFY(!inspector.hasEffect());
+
+  // Its owner gone, the inspector keeps no pointer to it.
+  {
+    ColorGenerator other{QColor(Qt::blue)};
+    Effect::ptr second = makeAmountEffect();
+    other.insertEffect(0, second);
+    inspector.showEffect(&other, LinkTarget::SourceElement, second->getId(), QString());
+    QVERIFY(inspector.hasEffect());
+  }
+  QVERIFY(!inspector.hasEffect());
+}

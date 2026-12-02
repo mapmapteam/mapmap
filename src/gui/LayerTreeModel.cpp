@@ -400,6 +400,18 @@ void LayerTreeModel::setChildRows(uid layerId, const QList<ChildRow> &children)
   const QModelIndex layer = index(row, 0);
 
   QList<ChildRow>& current = layerList[row].children;
+
+  // The same rows with other values, such as a switch: changed in place, so that a selected
+  // row stays selected.
+  bool sameRows = !children.isEmpty() && current.size() == children.size();
+  for (int i = 0; sameRows && i < children.size(); i++)
+    sameRows = current.at(i).id == children.at(i).id;
+  if (sameRows) {
+    current = children;
+    emit dataChanged(index(0, 0, layer), index(children.size() - 1, columnCount(layer) - 1, layer));
+    return;
+  }
+
   if (!current.isEmpty()) {
     beginRemoveRows(layer, 0, current.size() - 1);
     current.clear();

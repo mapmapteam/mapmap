@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- An effect: a wand whose tip sparkles, in the white of the other small icons. -->
+  <rect x="14" y="83" width="78" height="14" rx="7" fill="white" transform="rotate(-45 53 90)"/>
+  <path d="M88 14 L95 33 L114 40 L95 47 L88 66 L81 47 L62 40 L81 33 Z" fill="white"/>
+  <path d="M40 18 L43 27 L52 30 L43 33 L40 42 L37 33 L28 30 L37 27 Z" fill="white"/>
+  <path d="M108 78 L110 84 L116 86 L110 88 L108 94 L106 88 L100 86 L106 84 Z" fill="white"/>
+</svg>

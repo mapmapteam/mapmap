@@ -117,7 +117,8 @@ public:
   /// Returns the id of the layer of a row: the layer itself, or the layer a child row is under.
   uid layerIdOf(const QModelIndex &index) const;
 
-  /// Replaces the rows attached under a layer. Does nothing for an unknown layer.
+  /// Replaces the rows attached under a layer; rows with the same ids, in the same order, are
+  /// changed in place. Does nothing for an unknown layer.
   void setChildRows(uid layerId, const QList<ChildRow> &children);
   /// Returns the rows attached under a layer.
   QList<ChildRow> childRows(uid layerId) const;
