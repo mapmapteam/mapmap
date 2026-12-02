@@ -1286,6 +1286,11 @@ Ligne %2, colonne %3</translation>
         <source>Libraries</source>
         <translation>Librairies</translation>
     </message>
+    <message>
+        <location filename="../src/gui/AboutDialog.cpp" line="198"/>
+        <source>MapMap uses SDL, which receives the game controllers, under this license:</source>
+        <translation>MapMap utilise SDL, qui reçoit les manettes de jeu, sous cette licence :</translation>
+    </message>
 </context>
 <context>
     <name>mmp::ConsoleWindow</name>
@@ -2658,6 +2663,56 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
         <source>Playback</source>
         <translation>Lecture</translation>
     </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="639"/>
+        <source>MapMap listens to every game controller connected to this computer, by cable or wireless.</source>
+        <translation>MapMap écoute toutes les manettes de jeu branchées à cet ordinateur, par câble ou sans fil.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="655"/>
+        <source>A controller that is not recognized can be described, in the format of SDL, one line per controller, in this file:</source>
+        <translation>Une manette qui n&apos;est pas reconnue peut être décrite, au format de SDL, une ligne par manette, dans ce fichier :</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="661"/>
+        <source>Open Folder</source>
+        <translation>Ouvrir le dossier</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="668"/>
+        <source>Controllers:</source>
+        <translation>Manettes :</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="674"/>
+        <source>This version of MapMap was built without game controllers.</source>
+        <translation>Cette version de MapMap a été compilée sans les manettes de jeu.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="681"/>
+        <source>Game controllers</source>
+        <translation>Manettes de jeu</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="691"/>
+        <source>Game controllers are not available on this computer.</source>
+        <translation>Les manettes de jeu ne sont pas disponibles sur cet ordinateur.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="698"/>
+        <source>No game controller found. Connect one or turn it on: it appears here.</source>
+        <translation>Aucune manette de jeu trouvée. Branchez-en une ou allumez-la : elle apparaîtra ici.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="726"/>
+        <source>Last button received: none yet. Press a button or push a stick to see it here.</source>
+        <translation>Dernier bouton reçu : aucun pour l&apos;instant. Appuyez sur un bouton ou poussez un manche pour le voir ici.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="728"/>
+        <source>Last button received: %1, from %2</source>
+        <translation>Dernier bouton reçu : %1, de %2</translation>
+    </message>
 </context>
 <context>
     <name>mmp::ShortcutWindow</name>
@@ -2818,6 +2873,167 @@ Pour commencer, importez un fichier média pour créer une source, puis ajoutez 
         <location filename="../src/gui/WelcomeDialog.cpp" line="59"/>
         <source>Show this window at startup</source>
         <translation>Afficher cette fenêtre au démarrage</translation>
+    </message>
+</context>
+<context>
+    <name>mmp::GamepadInterface</name>
+    <message>
+        <location filename="../src/control/GamepadInterface.cpp" line="174"/>
+        <source>Game controller</source>
+        <translation>Manette de jeu</translation>
+    </message>
+</context>
+<context>
+    <name>GamepadEvent</name>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="52"/>
+        <source>A</source>
+        <translation>A</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="53"/>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="54"/>
+        <source>X</source>
+        <translation>X</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="55"/>
+        <source>Y</source>
+        <translation>Y</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="56"/>
+        <source>Back</source>
+        <translation>Retour</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="57"/>
+        <source>Guide</source>
+        <translation>Guide</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="58"/>
+        <source>Start</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="59"/>
+        <source>Left stick button</source>
+        <translation>Bouton du manche gauche</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="60"/>
+        <source>Right stick button</source>
+        <translation>Bouton du manche droit</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="61"/>
+        <source>Left shoulder</source>
+        <translation>Bouton d&apos;épaule gauche</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="62"/>
+        <source>Right shoulder</source>
+        <translation>Bouton d&apos;épaule droit</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="63"/>
+        <source>D-pad up</source>
+        <translation>Croix haut</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="64"/>
+        <source>D-pad down</source>
+        <translation>Croix bas</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="65"/>
+        <source>D-pad left</source>
+        <translation>Croix gauche</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="66"/>
+        <source>D-pad right</source>
+        <translation>Croix droite</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="67"/>
+        <source>Misc</source>
+        <translation>Divers</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="68"/>
+        <source>Paddle 1</source>
+        <translation>Palette 1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="69"/>
+        <source>Paddle 2</source>
+        <translation>Palette 2</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="70"/>
+        <source>Paddle 3</source>
+        <translation>Palette 3</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="71"/>
+        <source>Paddle 4</source>
+        <translation>Palette 4</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="72"/>
+        <source>Touchpad</source>
+        <translation>Pavé tactile</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="77"/>
+        <source>Left stick x</source>
+        <translation>Manche gauche x</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="78"/>
+        <source>Left stick y</source>
+        <translation>Manche gauche y</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="79"/>
+        <source>Right stick x</source>
+        <translation>Manche droit x</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="80"/>
+        <source>Right stick y</source>
+        <translation>Manche droit y</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="81"/>
+        <source>Left trigger</source>
+        <translation>Gâchette gauche</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="82"/>
+        <source>Right trigger</source>
+        <translation>Gâchette droite</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="112"/>
+        <source>%1 %2</source>
+        <translation>%1 %2</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="115"/>
+        <source>%1 pressed</source>
+        <translation>%1 appuyé</translation>
+    </message>
+    <message>
+        <location filename="../src/core/GamepadEvent.cpp" line="116"/>
+        <source>%1 released</source>
+        <translation>%1 relâché</translation>
     </message>
 </context>
 </TS>
