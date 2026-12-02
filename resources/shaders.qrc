@@ -9,5 +9,6 @@
     <file alias="invert.fs">shaders/invert.fs</file>
     <file alias="colorize.fs">shaders/colorize.fs</file>
     <file alias="threshold.fs">shaders/threshold.fs</file>
+    <file alias="posterize.fs">shaders/posterize.fs</file>
   </qresource>
 </RCC>

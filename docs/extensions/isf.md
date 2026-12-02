@@ -66,6 +66,7 @@ What is refused, with a message in the log:
 | Invert | The negative of the image; or only its light and dark, keeping the colours; or only above a threshold, as a solarized photograph | Channels: RGB Invert by VIDVOX (MIT License) |
 | Colorize | Two colours, one for the dark and one for the light, and the shades between; either may be transparent | False Color by zoidberg (MIT License) |
 | Threshold | Two colours, for what is darker and what is lighter than a threshold, either of which may be transparent; a soft edge; the luminance, one channel or the strongest compared | Written for MapMap |
+| Posterize | A few levels of each colour, in flat bands; soft edges between them; a dithering pattern that suggests the shades between; or only the brightness in levels | Posterize by VIDVOX, Luminance Posterize by zoidberg (MIT License) |
 
 The files of VIDVOX and of zoidberg come from the collection ISF-Files of VIDVOX (github.com/Vidvox/ISF-Files). `CREDITS.md`, in the folder `shaders`, gives the licences.
 
