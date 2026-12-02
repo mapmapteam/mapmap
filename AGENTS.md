@@ -75,6 +75,22 @@ The same commands run on macOS, Ubuntu and Windows for every pull request. A pul
 
 - No attribution line for an AI tool in commits or pull requests.
 
+## Opening a pull request
+
+Whoever opens a pull request, a person or an agent:
+
+- Assigns it to the person who opens it.
+
+- Asks the review of another person who changed the same files in the last year, never the author: usually `sofian` or `aalex`.
+
+- Sets the milestone `1.0`.
+
+- Puts it in the column "Under Review" of MapMap Task Board (https://github.com/orgs/mapmapteam/projects/1).
+
+- When it changes what a person sees (a window, a dialog, a menu, a text of the interface), adds screenshots of each window that changed, in a comment. MapMap writes its settings on quit, and they belong to the person: save them before launching it for a screenshot, and put them back after.
+
+The command `/mm:open-pr` of the `mm` plugin does all of this.
+
 ## Where things are
 
 | Folder | Contents |
