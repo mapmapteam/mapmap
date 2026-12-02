@@ -9,11 +9,14 @@
 
 #include "TestVideo.h"
 
+#include <memory>
+
 #include <QMediaDevices>
 #include <QCameraDevice>
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
 #include <QProcess>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QOpenGLFramebufferObject>
 
@@ -835,6 +838,21 @@ void TestVideo::videoSettingsSeekAndMute()
   QCOMPARE(video.getVolume(), TEST_VOLUME);
   QVERIFY(muted->setValue(false));
   QCOMPARE(video.getVolume(), TEST_VOLUME);
+}
+
+void TestVideo::deletedVideoChangesNoSetting()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  // Stopping the player while it is deleted brings it back to "loaded": announcing it
+  // reached the main window while it was being deleted, when MapMap was quit.
+  std::unique_ptr<Video> video(new Video(_longClip, VIDEO_URI, 1.0));
+  video->play();
+  QTRY_VERIFY_WITH_TIMEOUT(video->duration() > 0 && video->position() > 0, FRAME_TIMEOUT_MS);
+  QSignalSpy changes(video.get(), &Element::settingChanged);
+  video.reset();
+  QCOMPARE(changes.count(), 0);
 }
 
 void TestVideo::cameraHasNoPlaybackSettings()
