@@ -6,5 +6,6 @@
     <file alias="grid.fs">shaders/grid.fs</file>
     <file alias="color-wheel.fs">shaders/color-wheel.fs</file>
     <file alias="color-adjustment.fs">shaders/color-adjustment.fs</file>
+    <file alias="invert.fs">shaders/invert.fs</file>
   </qresource>
 </RCC>

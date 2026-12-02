@@ -28,7 +28,8 @@ private slots:
   void effectFoldsTheGroupsOfItsFile();
   void cloneHasNewIdAndSameSettings();
   void shaderLibraryRegistersEffects();
-  void colorAdjustmentIsShipped();
+  void shippedEffectsAreDescribed_data();
+  void shippedEffectsAreDescribed();
   void pendingEffectWritesBackWhatItRead();
   void effectSettingsHaveTheirPath();
   void mixDosesEveryEffect();
@@ -59,6 +60,9 @@ private slots:
   void sourceEffectOffShowsTheSource();
   void sourceEffectAtNoMixIsNotDrawn();
   void colorAdjustmentSetsLevelsAndChannels();
+  void shippedEffectsAtNoMixShowTheImage_data();
+  void shippedEffectsAtNoMixShowTheImage();
+  void invertInvertsTheColors();
   void sourceAndLayerEffectsCompose();
 };
 
