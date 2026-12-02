@@ -22,6 +22,7 @@ private slots:
   void readsInputsAsSettings();
   void readsMapMapKeys();
   void readsGroupsFromLabels();
+  void readsFoldedGroups();
   void namesOptionsAfterTheirLabels();
   void readsGenerators();
   void refusesIncompleteHeaders_data();

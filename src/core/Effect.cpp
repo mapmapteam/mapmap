@@ -148,7 +148,7 @@ IsfEffect::IsfEffect(const ShaderPtr& shader, uid id)
   SettingGroup* root = settings();
   int order = 0;
   for (const IsfShader::Group& group : _shader->groups())
-    root->describeDisplayGroup(group.id, group.label, order++, false);
+    root->describeDisplayGroup(group.id, group.label, order++, group.collapsed);
   for (const IsfShader::Input& input : _shader->inputs())
   {
     // Points have no text form: this class reads and writes them (see read()).
