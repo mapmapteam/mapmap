@@ -72,6 +72,11 @@ QListView, QTableView, QTreeView#layerList, QTreeView#sourceList {
   border: 1px solid #323541;
 }
 
+/*The triangle and the indentation of a selected row take the colour of the rest of the row*/
+QTreeView#layerList, QTreeView#sourceList {
+  selection-background-color: #272a36;
+}
+
 QListView::item, QTreeView#sourceList::item {
    color: #f6f5f5;
 }
