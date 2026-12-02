@@ -21,8 +21,14 @@
 
 #include "PreferenceDialog.h"
 
+#include <cmath>
+
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
 #include <QPushButton>
 #include <QTimer>
+#include <QUrl>
 
 namespace mmp {
 
@@ -147,6 +153,16 @@ bool PreferenceDialog::loadSettings()
   }
   _showMidiPorts();
   _showLastMidiMessage();
+#ifdef HAVE_GAMEPAD
+  // The game controllers connected, and what they send now.
+  if (GamepadInterface* gamepads = MainWindow::window()->gamepadInterface())
+  {
+    connect(gamepads, &GamepadInterface::controllersChanged, this, &PreferenceDialog::_showGamepads, Qt::UniqueConnection);
+    connect(gamepads, &GamepadInterface::eventReceived, this, &PreferenceDialog::_gamepadEventReceived, Qt::UniqueConnection);
+  }
+  _showGamepads();
+  _showLastGamepadEvent();
+#endif
 #ifdef HAVE_MCP
   // MCP port
   _mcpPortNumber->setValue(settings.value("mcpListeningPort", MM::DEFAULT_MCP_PORT).toInt());
@@ -499,6 +515,7 @@ void PreferenceDialog::createControlsPage()
   _controlsPage->addTab(_oscWidget, tr("OSC Setup"));
 
   createMidiTab();
+  createGamepadTab();
 
 #ifdef HAVE_MCP
   // MCP Tab
@@ -611,6 +628,118 @@ void PreferenceDialog::_showLastMidiMessage()
   else
     _midiLastMessageLabel->setText(tr("Last message received: %1, from %2")
                                    .arg(midi->lastMessage().text(), midi->lastPort()));
+}
+
+void PreferenceDialog::createGamepadTab()
+{
+  _gamepadWidget = new QWidget;
+  QVBoxLayout* gamepadLayout = new QVBoxLayout;
+
+#ifdef HAVE_GAMEPAD
+  QLabel* intro = new QLabel(tr("MapMap listens to every game controller connected to this computer, "
+                                "by cable or wireless."));
+  intro->setWordWrap(true);
+
+  _gamepadList = new QListWidget;
+
+  _gamepadLastEventLabel = new QLabel;
+  _gamepadLastEventLabel->setWordWrap(true);
+  _gamepadLastEventLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+
+  _gamepadEventTimer = new QTimer(this);
+  _gamepadEventTimer->setSingleShot(true);
+  _gamepadEventTimer->setInterval(GAMEPAD_EVENT_REFRESH_MS);
+  connect(_gamepadEventTimer, &QTimer::timeout, this, &PreferenceDialog::_showLastGamepadEvent);
+
+  // The file that describes the controllers MapMap does not know.
+  QLabel* mappingsLabel = new QLabel(tr("A controller that is not recognized can be described, in the format "
+                                        "of SDL, one line per controller, in this file:"));
+  mappingsLabel->setWordWrap(true);
+  QLabel* mappingsPathLabel = new QLabel(QDir::toNativeSeparators(GamepadInterface::mappingsFilePath()));
+  mappingsPathLabel->setWordWrap(true);
+  mappingsPathLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  QPushButton* openFolderButton = new QPushButton(tr("Open Folder"));
+  connect(openFolderButton, &QPushButton::clicked, this, &PreferenceDialog::_openGamepadMappingsFolder);
+  QHBoxLayout* mappingsPathLayout = new QHBoxLayout;
+  mappingsPathLayout->addWidget(mappingsPathLabel, 1);
+  mappingsPathLayout->addWidget(openFolderButton);
+
+  gamepadLayout->addWidget(intro);
+  gamepadLayout->addWidget(new QLabel(tr("Controllers:")));
+  gamepadLayout->addWidget(_gamepadList, 1);
+  gamepadLayout->addWidget(_gamepadLastEventLabel);
+  gamepadLayout->addWidget(mappingsLabel);
+  gamepadLayout->addLayout(mappingsPathLayout);
+#else
+  QLabel* unavailable = new QLabel(tr("This version of MapMap was built without game controllers."));
+  unavailable->setWordWrap(true);
+  gamepadLayout->addWidget(unavailable);
+  gamepadLayout->addStretch();
+#endif
+
+  _gamepadWidget->setLayout(gamepadLayout);
+  _controlsPage->addTab(_gamepadWidget, tr("Game controllers"));
+}
+
+void PreferenceDialog::_showGamepads()
+{
+#ifdef HAVE_GAMEPAD
+  GamepadInterface* gamepads = MainWindow::window() ? MainWindow::window()->gamepadInterface() : nullptr;
+  _gamepadList->clear();
+  if (!gamepads || !gamepads->isAvailable())
+  {
+    QListWidgetItem* item = new QListWidgetItem(tr("Game controllers are not available on this computer."), _gamepadList);
+    item->setFlags(Qt::NoItemFlags);
+    return;
+  }
+  const QStringList controllers = gamepads->controllers();
+  if (controllers.isEmpty())
+  {
+    QListWidgetItem* item = new QListWidgetItem(tr("No game controller found. Connect one or turn it on: it appears here."), _gamepadList);
+    item->setFlags(Qt::NoItemFlags);
+    return;
+  }
+  for (const QString& controller : controllers)
+  {
+    QListWidgetItem* item = new QListWidgetItem(controller, _gamepadList);
+    item->setFlags(Qt::ItemIsEnabled);
+  }
+#endif
+}
+
+void PreferenceDialog::_gamepadEventReceived(const QString& controller, const GamepadEvent& event)
+{
+  // A stick at rest still sends small moves: they are not worth showing.
+  if (event.kind == GamepadEvent::Axis && std::fabs(event.value) <= GAMEPAD_DEAD_ZONE)
+    return;
+  _gamepadLastController = controller;
+  _gamepadLastEvent = event;
+  if (_gamepadEventTimer && !_gamepadEventTimer->isActive())
+    _gamepadEventTimer->start();
+}
+
+void PreferenceDialog::_showLastGamepadEvent()
+{
+  if (!_gamepadLastEventLabel)
+    return;
+  if (_gamepadLastController.isEmpty())
+    _gamepadLastEventLabel->setText(tr("Last button received: none yet. Press a button or push a stick to see it here."));
+  else
+    _gamepadLastEventLabel->setText(tr("Last button received: %1, from %2")
+                                    .arg(_gamepadLastEvent.text(), _gamepadLastController));
+}
+
+void PreferenceDialog::_openGamepadMappingsFolder()
+{
+#ifdef HAVE_GAMEPAD
+  const QString folder = QFileInfo(GamepadInterface::mappingsFilePath()).absolutePath();
+  if (!QDir().mkpath(folder))
+  {
+    qWarning() << "Cannot create the folder" << folder;
+    return;
+  }
+  QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
+#endif
 }
 
 void PreferenceDialog::createAdvancedPage()
