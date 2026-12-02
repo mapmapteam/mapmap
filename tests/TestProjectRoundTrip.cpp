@@ -1087,12 +1087,17 @@ void TestProjectRoundTrip::keepsEffects()
   QVERIFY(source->activeEffect());
   QCOMPARE(source->settings()->find("effect/1/saturation")->value().toDouble(), 0.25);
   QCOMPARE(source->settings()->find("effect/1/mix")->value().toDouble(), 0.5);
+  // Saved before Color Adjustment had levels: they are neutral.
+  QCOMPARE(source->settings()->find("effect/1/gamma")->value().toDouble(), 1.0);
+  QCOMPARE(source->settings()->find("effect/1/white_point")->value().toDouble(), 1.0);
 
   const Layer::ptr layer = manager.getLayer(0);
   QCOMPARE(layer->effects().size(), 2);
   QVERIFY(!layer->effects().at(0)->isEnabled());
   QVERIFY(!layer->activeEffect());
   QCOMPARE(layer->settings()->find("effect/2/hue")->value().toDouble(), 90.0);
+  QCOMPARE(layer->settings()->find("effect/2/gamma")->value().toDouble(), 1.5);
+  QCOMPARE(layer->settings()->find("effect/2/red")->value().toDouble(), 0.5);
   QVERIFY(qobject_cast<PendingEffect*>(layer->effects().at(1).data()));
 
   // Written back as read, the hash of the shipped shader added.

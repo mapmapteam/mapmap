@@ -78,7 +78,7 @@ unix:macx {
     CONFIG += sdk_no_version_check
 
     # The shipped shaders, in the bundle, where the user can edit them (see ShaderLibrary).
-    SHIPPED_SHADERS.files = $$files($$PWD/resources/shaders/*.fs)
+    SHIPPED_SHADERS.files = $$files($$PWD/resources/shaders/*.fs) $$PWD/resources/shaders/CREDITS.md
     SHIPPED_SHADERS.path = Contents/Resources/shaders
     QMAKE_BUNDLE_DATA += SHIPPED_SHADERS
 }

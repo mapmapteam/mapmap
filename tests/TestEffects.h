@@ -58,6 +58,7 @@ private slots:
   void sourceEffectIsDrawnOncePerFrame();
   void sourceEffectOffShowsTheSource();
   void sourceEffectAtNoMixIsNotDrawn();
+  void colorAdjustmentSetsLevelsAndChannels();
   void sourceAndLayerEffectsCompose();
 };
 
