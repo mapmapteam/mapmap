@@ -175,6 +175,10 @@ public:
   /// Returns the translated DESCRIPTION of the file, or an empty text.
   QString description() const { return _description; }
 
+  /// Returns the CATEGORIES of the file, as it writes them, such as "Color": the first one is
+  /// the family of an effect in the menus.
+  QStringList categories() const { return _categories; }
+
   /// Returns a hash of the whole text, as hexadecimal digits of its SHA-256.
   QString hash() const { return _hash; }
 
@@ -237,6 +241,7 @@ private:
   QString _fileName;
   QString _name;
   QString _description;
+  QStringList _categories;
   QString _hash;
   QString _error;
   QStringList _warnings;

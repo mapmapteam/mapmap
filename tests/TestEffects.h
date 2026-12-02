@@ -30,6 +30,7 @@ private slots:
   void shaderLibraryRegistersEffects();
   void shippedEffectsAreDescribed_data();
   void shippedEffectsAreDescribed();
+  void effectsAreSortedByFamily();
   void pendingEffectWritesBackWhatItRead();
   void effectSettingsHaveTheirPath();
   void mixDosesEveryEffect();

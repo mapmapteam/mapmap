@@ -448,6 +448,9 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
       o["name"] = type->name ? type->name() : type->id;
       if (type->description)
         o["description"] = type->description();
+      // Its category, as the first of the CATEGORIES of its file names it: its family in the menus.
+      if (!type->family.isEmpty())
+        o["category"] = type->family;
       types.append(o);
     }
     QJsonObject result;
@@ -731,7 +734,8 @@ QJsonArray McpServer::toolDefinitions() const
                     QJsonArray{"kind", "id", "property", "value"}));
 
   tools.append(tool("list_effect_types",
-                    "List the kinds of effects that can be put on a source or a layer.",
+                    "List the kinds of effects that can be put on a source or a layer, with the category each is "
+                    "shown in: Color, Keying, Geometry, Stylize.",
                     QJsonObject(), QJsonArray()));
   tools.append(tool("add_effect",
                     "Put an effect on a source (all its shapes change) or on a layer (only its shape changes). "

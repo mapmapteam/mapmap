@@ -2,7 +2,7 @@
   "ISFVSN": "2",
   "DESCRIPTION": "Changes the brightness, the contrast, the saturation and the hue of the image, its levels and the gain of each colour.",
   "CREDIT": "Levels after Romain Dura (ISC License); Channels after RGB EQ by VIDVOX (ISF-Files, MIT License); MapMap contributors, GNU GPL version 3 or later. See CREDITS.md.",
-  "CATEGORIES": ["Color Adjustment"],
+  "CATEGORIES": ["Color"],
   "INPUTS": [
     {
       "NAME": "inputImage",

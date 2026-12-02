@@ -46,8 +46,28 @@ struct EffectTypeInfo
   /// Returns one translated sentence saying what the effect does; none when unset.
   std::function<QString()> description;
 
+  /// The family of the effect in the menus, as its file names it, such as "Color"; empty when
+  /// it has none.
+  QString family;
+
+  /// Returns the translated name of the family; the family itself when unset.
+  std::function<QString()> familyName;
+
   /// Makes an effect of this kind with the given id, or returns nullptr when it cannot.
   std::function<Effect*(uid)> create;
+};
+
+/// The kinds of effects of one family, as the menus show them.
+struct EffectFamily
+{
+  /// The family as the files name it, such as "Color"; empty for the effects that have none.
+  QString id;
+
+  /// The translated name of the family.
+  QString name;
+
+  /// The kinds of effects of the family, by name.
+  QList<const EffectTypeInfo*> types;
 };
 
 /**
@@ -71,6 +91,14 @@ public:
 
   /// Returns the kinds of effects, in the order they were registered.
   QList<const EffectTypeInfo*> types() const;
+
+  /// Returns the kinds of effects by family: the families of the shipped effects first, in the
+  /// order of SHIPPED_FAMILIES, then the others by name, then the effects that have no family.
+  /// The effects of a family are sorted by name.
+  QList<EffectFamily> families() const;
+
+  /// The families of the shipped effects, in the order of the menus.
+  static const QStringList SHIPPED_FAMILIES;
 
   /// Makes an effect of the given type, or returns nullptr when the type is unknown or the
   /// effect cannot be made.

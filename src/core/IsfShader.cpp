@@ -243,6 +243,10 @@ void IsfShader::_readHeader(const QJsonObject& header)
       _warn(tr("%1: the key %2 is ignored.").arg(_fileName, it.key()));
 
   _description = translated(header.value(QLatin1String("DESCRIPTION")).toString());
+  const QJsonArray categories = header.value(QLatin1String("CATEGORIES")).toArray();
+  for (const QJsonValue& category : categories)
+    if (!category.toString().trimmed().isEmpty())
+      _categories << category.toString().trimmed();
 
   // Only generators of one pass, without images.
   const QJsonArray passes = header.value(QLatin1String("PASSES")).toArray();
