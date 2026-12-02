@@ -323,6 +323,16 @@ public slots:
   /// Turns an effect of a source or a layer on or off, as its switch in the inspector does.
   void setEffectEnabled(LinkTarget::ElementKind element, uid elementId, uid effectId, bool on);
 
+  /**
+   * Puts an effect of a type on a source or a layer in place of the one it has, as one command
+   * that can be undone, or adds it when it has none. Returns the id of the new effect, or
+   * NULL_UID.
+   */
+  uid replaceEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId);
+
+  /// Removes the effect whose row is selected in the list shown.
+  void removeSelectedEffect();
+
   /// Updates all canvases.
   void updateCanvases();
 
@@ -586,6 +596,20 @@ private:
    */
   void showEffectPage(LinkTarget::ElementKind element, uid elementId, uid effectId);
 
+  /// Gives the effect whose row is selected in the list shown; false when none is.
+  bool selectedEffect(LinkTarget::ElementKind* element, uid* elementId, uid* effectId) const;
+
+  /// Gives the Delete key to Remove Effect while the row of an effect is selected, to Delete
+  /// Layer otherwise.
+  void updateEffectActions();
+
+  /// Selects the row of an effect, which shows its page.
+  void selectEffectRow(LinkTarget::ElementKind element, uid elementId, uid effectId);
+
+  /// Fills a menu with the types of effects, to add one to a source or a layer, or to replace
+  /// the one it has; its title says which.
+  void fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId);
+
   /// Returns the source or the layer that an effect page or a row stands for, or null.
   Element::ptr effectOwner(LinkTarget::ElementKind element, uid elementId) const;
 
@@ -623,6 +647,12 @@ private:
   QMenu *destinationMenu;
 
   QMenu *_changeLayerMediaMenu;
+  /// "Add Effect", or "Replace Effect" when the place has one: the types of effects.
+  QMenu *_layerEffectTypesMenu;
+  QMenu *_sourceEffectTypesMenu;
+  /// The menu of the row of an effect.
+  QMenu *_effectRowMenu;
+  QMenu *_effectRowTypesMenu;
   QAction *_importLayerMediaAction;
 
   // Toolbar.
@@ -644,6 +674,8 @@ private:
   // Mappings context menu actions
   QAction *duplicateLayerAction;
   QAction *deleteLayerAction;
+  /// Removes the effect whose row is selected; takes the Delete key from deleteLayerAction meanwhile.
+  QAction *removeEffectAction;
   QAction *renameLayerAction;
   QAction *layerSoloAction;
   QAction *layerLockedAction;

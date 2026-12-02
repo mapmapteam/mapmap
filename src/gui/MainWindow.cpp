@@ -318,6 +318,7 @@ void MainWindow::handleSourceItemSelectionChanged()
   }
   else
     removeCurrentSource();
+  updateEffectActions();
 
   // Enable/disable creation of mappings depending on whether a source is selected.
   addMeshAction->setEnabled(sourceItemSelected);
@@ -346,6 +347,7 @@ void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
   showEffectPage(LinkTarget::LayerElement, layerId,
                  layerListModel->rowKind(index) == LayerTreeModel::RowKind::Child
                  ? layerListModel->rowId(index) : NULL_UID);
+  updateEffectActions();
   // Enable destination zoom toolbar buttons and avoid loop
   if (!destinationCanvasToolbar->buttonsAreEnable()) {
     // Enable destination toolbar
@@ -525,6 +527,114 @@ void MainWindow::showEffectPage(LinkTarget::ElementKind element, uid elementId, 
     panel->addWidget(inspector);
   panel->setCurrentWidget(inspector);
   panel->setEnabled(true);
+}
+
+uid MainWindow::replaceEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId)
+{
+  const Element::ptr owner = effectOwner(element, elementId);
+  if (owner.isNull() || !EffectTypeRegistry::instance().find(typeId))
+    return NULL_UID;
+  if (owner->effects().isEmpty())
+    return addEffect(element, elementId, typeId);
+  // One step of the history: undoing it gives the former effect back.
+  undoStack->beginMacro(tr("Replace effect"));
+  removeEffect(element, elementId, owner->effects().first()->getId());
+  const uid effectId = addEffect(element, elementId, typeId);
+  undoStack->endMacro();
+  return effectId;
+}
+
+bool MainWindow::selectedEffect(LinkTarget::ElementKind* element, uid* elementId, uid* effectId) const
+{
+  if (contentTab->currentWidget() == layerSplitter) {
+    const QModelIndex index = layerList->currentIndex();
+    if (layerListModel->rowKind(index) != LayerTreeModel::RowKind::Child)
+      return false;
+    *element = LinkTarget::LayerElement;
+    *elementId = layerListModel->layerIdOf(index);
+    *effectId = layerListModel->rowId(index);
+    return true;
+  }
+  if (contentTab->currentWidget() == sourceSplitter) {
+    const QTreeWidgetItem* item = sourceList->currentItem();
+    if (!item || !isEffectListItem(*item))
+      return false;
+    *element = LinkTarget::SourceElement;
+    *elementId = getItemId(*item);
+    *effectId = effectListItemId(*item);
+    return true;
+  }
+  return false;
+}
+
+void MainWindow::updateEffectActions()
+{
+  LinkTarget::ElementKind element;
+  uid elementId, effectId;
+  const bool hasEffect = selectedEffect(&element, &elementId, &effectId);
+  // Two actions with the same key would both be refused: only one has it.
+  removeEffectAction->setEnabled(hasEffect);
+  removeEffectAction->setShortcut(hasEffect ? QKeySequence(QKeySequence::Delete) : QKeySequence());
+  deleteLayerAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(QKeySequence::Delete));
+}
+
+void MainWindow::removeSelectedEffect()
+{
+  LinkTarget::ElementKind element;
+  uid elementId, effectId;
+  if (selectedEffect(&element, &elementId, &effectId))
+    removeEffect(element, elementId, effectId);
+}
+
+void MainWindow::selectEffectRow(LinkTarget::ElementKind element, uid elementId, uid effectId)
+{
+  if (element == LinkTarget::LayerElement) {
+    const int row = layerListModel->getItemRowFromId(elementId);
+    if (row < 0)
+      return;
+    const QModelIndex layer = layerListModel->index(row, 0);
+    for (int i = 0; i < layerListModel->rowCount(layer); i++) {
+      const QModelIndex child = layerListModel->index(i, MM::IconAndNameColum, layer);
+      if (layerListModel->rowId(child) == effectId) {
+        contentTab->setCurrentWidget(layerSplitter);
+        layerList->setCurrentIndex(child);
+        return;
+      }
+    }
+    return;
+  }
+  QTreeWidgetItem* sourceItem = getItemFromId(*sourceList, elementId);
+  for (int i = 0; sourceItem && i < sourceItem->childCount(); i++) {
+    if (effectListItemId(*sourceItem->child(i)) == effectId) {
+      contentTab->setCurrentWidget(sourceSplitter);
+      sourceList->setCurrentItem(sourceItem->child(i));
+      return;
+    }
+  }
+}
+
+void MainWindow::fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId)
+{
+  menu->clear();
+  const Element::ptr owner = effectOwner(element, elementId);
+  const bool replace = owner && !owner->effects().isEmpty();
+  menu->setTitle(replace ? tr("Replace Effect") : tr("Add Effect"));
+  const QList<const EffectTypeInfo*> types = EffectTypeRegistry::instance().types();
+  menu->setEnabled(owner && !types.isEmpty());
+  for (const EffectTypeInfo* type : types) {
+    QAction* action = menu->addAction(type->name());
+    if (type->description)
+      action->setToolTip(type->description());
+    const QString typeId = type->id;
+    connect(action, &QAction::triggered, this, [this, element, elementId, typeId, replace]() {
+      const uid effectId = replace ? replaceEffect(element, elementId, typeId)
+                                   : addEffect(element, elementId, typeId);
+      // The new effect is selected, with its page.
+      if (effectId != NULL_UID)
+        selectEffectRow(element, elementId, effectId);
+    });
+  }
+  menu->setToolTipsVisible(true);
 }
 
 void MainWindow::setEffectEnabled(LinkTarget::ElementKind element, uid elementId, uid effectId, bool on)
@@ -2373,6 +2483,8 @@ void MainWindow::createLayout()
   contentTab = new QTabWidget;
   contentTab->addTab(sourceSplitter, QIcon(":/add-video"), tr("Library"));
   contentTab->addTab(layerSplitter, QIcon(":/add-mesh"), tr("Layers"));
+  // Delete acts on the selected row of the list shown.
+  connect(contentTab, &QTabWidget::currentChanged, this, &MainWindow::updateEffectActions);
 
   canvasSplitter = new QSplitter(Qt::Vertical);
   canvasSplitter->addWidget(sourcePanel);
@@ -2603,6 +2715,15 @@ void MainWindow::createActions()
   deleteLayerAction->setShortcutContext(Qt::ApplicationShortcut);
   addAction(deleteLayerAction);
   connect(deleteLayerAction, &QAction::triggered, this, &MainWindow::deleteLayerItem);
+
+  // Remove the effect whose row is selected; it has the Delete key only meanwhile.
+  removeEffectAction = new QAction(tr("Remove Effect"), this);
+  removeEffectAction->setToolTip(tr("Remove the selected effect"));
+  removeEffectAction->setIconVisibleInMenu(false);
+  removeEffectAction->setEnabled(false);
+  removeEffectAction->setShortcutContext(Qt::ApplicationShortcut);
+  addAction(removeEffectAction);
+  connect(removeEffectAction, &QAction::triggered, this, &MainWindow::removeSelectedEffect);
 
   // Rename mapping.
   renameLayerAction = new QAction(tr("Rename Layer"), this);
@@ -3162,6 +3283,7 @@ void MainWindow::createMenus()
   editMenu->addAction(duplicateLayerAction);
   editMenu->addAction(deleteLayerAction);
   editMenu->addAction(renameLayerAction);
+  editMenu->addAction(removeEffectAction);
   editMenu->addSeparator();
   editMenu->addAction(layerRaiseAction);
   editMenu->addAction(layerLowerAction);
@@ -3269,6 +3391,13 @@ void MainWindow::createLayerContextMenu()
   layerContextMenu->addAction(renameLayerAction);
   // Add a little separator
   layerContextMenu->addSeparator();
+  _layerEffectTypesMenu = layerContextMenu->addMenu(tr("Add Effect"));
+  layerContextMenu->addSeparator();
+
+  // The menu of the row of an effect, in both lists.
+  _effectRowMenu = new QMenu(this);
+  _effectRowTypesMenu = _effectRowMenu->addMenu(tr("Replace Effect"));
+  _effectRowMenu->addAction(removeEffectAction);
 
   // Create menu for source list
   _changeLayerMediaMenu = layerContextMenu->addMenu(tr("Change Layer Source"));
@@ -3314,6 +3443,8 @@ void MainWindow::createSourceContextMenu()
   // Add Actions
   sourceContextMenu->addAction(deleteSourceAction);
   sourceContextMenu->addAction(renameSourceAction);
+  sourceContextMenu->addSeparator();
+  _sourceEffectTypesMenu = sourceContextMenu->addMenu(tr("Add Effect"));
 
   // Define Context policy
   sourceList->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -4600,6 +4731,17 @@ void MainWindow::showLayerContextMenu(const QPoint &point)
   layerHideAction->setChecked(!layer->isVisible());
   layerSoloAction->setChecked(layer->isSolo());
 
+  // The row of an effect has its own menu; that of a layer adds or replaces its effect.
+  if (sender() == layerItemDelegate) {
+    const QModelIndex index = layerList->indexAt(point);
+    if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Child) {
+      fillEffectTypesMenu(_effectRowTypesMenu, LinkTarget::LayerElement, layerListModel->layerIdOf(index));
+      _effectRowMenu->exec(layerList->viewport()->mapToGlobal(point));
+      return;
+    }
+  }
+  fillEffectTypesMenu(_layerEffectTypesMenu, LinkTarget::LayerElement, layerId);
+
   if (objectSender != nullptr) {
     if (sender() == layerItemDelegate) // XXX: The item delegate is not a widget
       layerContextMenu->exec(layerList->mapToGlobal(point));
@@ -4611,9 +4753,22 @@ void MainWindow::showLayerContextMenu(const QPoint &point)
 void MainWindow::showSourceContextMenu(const QPoint &point)
 {
   QWidget *objectSender = dynamic_cast<QWidget*>(sender());
+  if (objectSender == nullptr || sourceList->topLevelItemCount() == 0)
+    return;
 
-  if (objectSender != nullptr && sourceList->topLevelItemCount() > 0)
-    sourceContextMenu->exec(objectSender->mapToGlobal(point));
+  // The row of an effect has its own menu; that of a source adds or replaces its effect.
+  QTreeWidgetItem* item = sourceList->itemAt(point);
+  if (item && isEffectListItem(*item)) {
+    fillEffectTypesMenu(_effectRowTypesMenu, LinkTarget::SourceElement, getItemId(*item));
+    _effectRowMenu->exec(sourceList->viewport()->mapToGlobal(point));
+    return;
+  }
+  if (!item)
+    item = sourceList->currentItem();
+  _sourceEffectTypesMenu->menuAction()->setVisible(item != nullptr);
+  if (item)
+    fillEffectTypesMenu(_sourceEffectTypesMenu, LinkTarget::SourceElement, getItemId(*item));
+  sourceContextMenu->exec(objectSender->mapToGlobal(point));
 }
 
 void MainWindow::play(bool updatePlayPauseActions)
