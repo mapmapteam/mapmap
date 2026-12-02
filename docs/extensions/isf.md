@@ -65,6 +65,7 @@ What is refused, with a message in the log:
 | Color Adjustment | Brightness, contrast, saturation and hue; levels; a gain per colour | Levels: Romain Dura (ISC License). Channels: RGB EQ by VIDVOX (MIT License) |
 | Invert | The negative of the image; or only its light and dark, keeping the colours; or only above a threshold, as a solarized photograph | Channels: RGB Invert by VIDVOX (MIT License) |
 | Colorize | Two colours, one for the dark and one for the light, and the shades between; either may be transparent | False Color by zoidberg (MIT License) |
+| Threshold | Two colours, for what is darker and what is lighter than a threshold, either of which may be transparent; a soft edge; the luminance, one channel or the strongest compared | Written for MapMap |
 
 The files of VIDVOX and of zoidberg come from the collection ISF-Files of VIDVOX (github.com/Vidvox/ISF-Files). `CREDITS.md`, in the folder `shaders`, gives the licences.
 

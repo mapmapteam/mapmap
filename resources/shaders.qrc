@@ -8,5 +8,6 @@
     <file alias="color-adjustment.fs">shaders/color-adjustment.fs</file>
     <file alias="invert.fs">shaders/invert.fs</file>
     <file alias="colorize.fs">shaders/colorize.fs</file>
+    <file alias="threshold.fs">shaders/threshold.fs</file>
   </qresource>
 </RCC>
