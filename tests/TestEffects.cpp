@@ -54,6 +54,7 @@ const char* const COLOR_ADJUSTMENT = "mapmap.shaders:color-adjustment.fs";
 const char* const INVERT = "mapmap.shaders:invert.fs";
 const char* const COLORIZE = "mapmap.shaders:colorize.fs";
 const char* const THRESHOLD = "mapmap.shaders:threshold.fs";
+const char* const POSTERIZE = "mapmap.shaders:posterize.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -304,6 +305,8 @@ void addShippedEffectRows()
   QTest::newRow("threshold")
       << QString(THRESHOLD) << QString("Threshold")
       << QStringList({ "threshold", "softness", "channel", "dark_color", "light_color", "transparent" });
+  QTest::newRow("posterize") << QString(POSTERIZE) << QString("Posterize")
+                             << QStringList({ "levels", "softness", "dithering", "brightness_only" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -1124,6 +1127,50 @@ void TestEffects::thresholdSplitsTheImage()
   const EffectColors kept = shippedEffectColors(THRESHOLD, QColor(Qt::white), QVariantMap({ { "transparent", "dark" } }));
   QCOMPARE(kept.onSource.alpha(), FULL);
   CHECK_COLOR(kept.onSource, QColor(Qt::white));
+}
+
+void TestEffects::posterizeMakesBands()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // 80 %, 40 % and 20 %, in four bands of the same width: the fourth, the second and the first,
+  // whose levels are 100 %, 33 % and 0 %.
+  const QColor color(204, 102, 51);
+  CHECK_SHIPPED_EFFECT(POSTERIZE, color, QVariantMap(), QColor(FULL, 85, 0));
+  CHECK_SHIPPED_EFFECT(POSTERIZE, color, QVariantMap({ { "levels", 2 } }), QColor(FULL, 0, 0));
+  CHECK_SHIPPED_EFFECT(POSTERIZE, QColor(Qt::white), QVariantMap(), QColor(Qt::white));
+  CHECK_SHIPPED_EFFECT(POSTERIZE, QColor(Qt::black), QVariantMap(), QColor(Qt::black));
+
+  // Only the brightness: 80 % goes up to 100 %, the colour stays.
+  CHECK_SHIPPED_EFFECT(POSTERIZE, color, QVariantMap({ { "levels", 2 }, { "brightness_only", true } }),
+                       QColor(FULL, 128, 64));
+
+  // Fully soft: no bands, middle grey stays near middle grey.
+  CHECK_SHIPPED_EFFECT(POSTERIZE, QColor(128, 128, 128), QVariantMap({ { "levels", 2 }, { "softness", 1.0 } }),
+                       QColor(128, 128, 128));
+
+  // Dithered: middle grey in two levels is a pattern of black and white, half of each.
+  ColorGenerator grey{QColor(128, 128, 128)};
+  grey.setResolution(SIZE);
+  Effect::ptr effect(EffectTypeRegistry::instance().create(POSTERIZE, NULL_UID));
+  QVERIFY(effect->settings()->find("levels")->setValue(2));
+  QVERIFY(effect->settings()->find("dithering")->setValue(1.0));
+  grey.insertEffect(0, effect);
+  FrameCounter::advance();
+  grey.updateShown();
+  const QImage image = shownImage(grey);
+  const int side = 4;
+  int whites = 0;
+  for (int y = 0; y < side; y++)
+    for (int x = 0; x < side; x++)
+    {
+      const int red = image.pixelColor(x, y).red();
+      QVERIFY2(red == 0 || red == FULL, qPrintable(QString::number(red)));
+      if (red == FULL)
+        whites++;
+    }
+  QCOMPARE(whites, side * side / 2);
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

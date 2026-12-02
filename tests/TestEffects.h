@@ -65,6 +65,7 @@ private slots:
   void invertInvertsTheColors();
   void colorizeMixesTwoColors();
   void thresholdSplitsTheImage();
+  void posterizeMakesBands();
   void sourceAndLayerEffectsCompose();
 };
 

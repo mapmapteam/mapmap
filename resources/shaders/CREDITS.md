@@ -7,6 +7,7 @@ The shaders of this folder are part of MapMap, under the GNU General Public Lice
 | `color-adjustment.fs` | Levels: the levels control of Romain Dura (ISC License), as GPUImage took it. Channels: RGB EQ by VIDVOX (ISF-Files, MIT License). |
 | `invert.fs` | Channels: RGB Invert by VIDVOX (ISF-Files, MIT License). |
 | `colorize.fs` | False Color by zoidberg (ISF-Files, MIT License). |
+| `posterize.fs` | Posterize by VIDVOX and Luminance Posterize by zoidberg (ISF-Files, MIT License), with the conversions between RGB and HSV of Sam Hocevar that the latter gives. |
 
 ## Romain Dura, ISC License
 
