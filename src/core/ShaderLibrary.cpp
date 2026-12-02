@@ -147,6 +147,12 @@ bool ShaderLibrary::load(const QString& path, const QString& id)
     info.id = id;
     info.name = [shader]() { return shader->name(); };
     info.description = [shader]() { return shader->description(); };
+    if (!shader->categories().isEmpty())
+    {
+      info.family = shader->categories().first();
+      const QString family = info.family;
+      info.familyName = [family]() { return IsfShader::translated(family); };
+    }
     info.create = [shader](uid effectId) -> Effect* { return new IsfEffect(shader, effectId); };
     EffectTypeRegistry::instance().add(info);
     return true;

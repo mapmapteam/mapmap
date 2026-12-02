@@ -69,6 +69,9 @@ def texts_of(path):
     texts = [name_from_file_name(path.name)]
     if header.get("DESCRIPTION"):
         texts.append(header["DESCRIPTION"])
+    # The first category is the family of an effect in the menus.
+    if any(shader_input.get("TYPE") == "image" for shader_input in header.get("INPUTS", [])):
+        texts.extend(str(category).strip() for category in header.get("CATEGORIES", [])[:1])
     for shader_input in header.get("INPUTS", []):
         # The image of an effect is given by MapMap: it is not shown.
         if shader_input.get("TYPE") == "image":

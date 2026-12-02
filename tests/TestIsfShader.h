@@ -35,6 +35,7 @@ private slots:
   void hashesTheWholeText();
   void shippedTextsCanBeTranslated();
   void readsEffects();
+  void readsCategories();
   void refusesWhatEffectsDoNotRead_data();
   void refusesWhatEffectsDoNotRead();
   void notesTheReadingOfTheScreenPosition();

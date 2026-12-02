@@ -643,25 +643,41 @@ void MainWindow::selectEffectRow(LinkTarget::ElementKind element, uid elementId,
 void MainWindow::fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId)
 {
   menu->clear();
+  // The menus of the families, made again each time.
+  qDeleteAll(menu->findChildren<QMenu*>(QString(), Qt::FindDirectChildrenOnly));
   const Element::ptr owner = effectOwner(element, elementId);
   const bool replace = owner && !owner->effects().isEmpty();
   menu->setTitle(replace ? tr("Replace Effect") : tr("Add Effect"));
-  const QList<const EffectTypeInfo*> types = EffectTypeRegistry::instance().types();
-  menu->setEnabled(owner && !types.isEmpty());
-  for (const EffectTypeInfo* type : types) {
-    QAction* action = menu->addAction(type->name());
-    if (type->description)
-      action->setToolTip(type->description());
-    const QString typeId = type->id;
-    connect(action, &QAction::triggered, this, [this, element, elementId, typeId, replace]() {
-      const uid effectId = replace ? replaceEffect(element, elementId, typeId)
-                                   : addEffect(element, elementId, typeId);
-      // The new effect is selected, with its page.
-      if (effectId != NULL_UID)
-        selectEffectRow(element, elementId, effectId);
-    });
+  const QList<EffectFamily> families = EffectTypeRegistry::instance().families();
+  menu->setEnabled(owner && !families.isEmpty());
+  for (const EffectFamily& family : families) {
+    // A menu per family, once there are several; the effects without family after them.
+    QMenu* target = menu;
+    if (families.size() > 1 && !family.id.isEmpty()) {
+      target = new QMenu(family.name, menu);
+      target->setToolTipsVisible(true);
+      menu->addMenu(target);
+    }
+    for (const EffectTypeInfo* type : family.types)
+      addEffectTypeAction(target, type, element, elementId, replace);
   }
   menu->setToolTipsVisible(true);
+}
+
+void MainWindow::addEffectTypeAction(QMenu* menu, const EffectTypeInfo* type, LinkTarget::ElementKind element,
+                                     uid elementId, bool replace)
+{
+  QAction* action = menu->addAction(type->name());
+  if (type->description)
+    action->setToolTip(type->description());
+  const QString typeId = type->id;
+  connect(action, &QAction::triggered, this, [this, element, elementId, typeId, replace]() {
+    const uid effectId = replace ? replaceEffect(element, elementId, typeId)
+                                 : addEffect(element, elementId, typeId);
+    // The new effect is selected, with its page.
+    if (effectId != NULL_UID)
+      selectEffectRow(element, elementId, effectId);
+  });
 }
 
 void MainWindow::setEffectEnabled(LinkTarget::ElementKind element, uid elementId, uid effectId, bool on)

@@ -366,6 +366,8 @@ void TestIsfShader::shippedTextsCanBeTranslated()
     QVERIFY2(shader.isValid(), qPrintable(shader.error()));
     QVERIFY2(shader.warnings().isEmpty(), qPrintable(shader.warnings().join("\n")));
     QStringList texts = { shader.name(), shader.description() };
+    if (shader.isEffect() && !shader.categories().isEmpty())
+      texts << shader.categories().first();
     for (const IsfShader::Group& group : shader.groups())
       texts << group.label;
     for (const IsfShader::Input& input : shader.inputs())
@@ -378,6 +380,17 @@ void TestIsfShader::shippedTextsCanBeTranslated()
       QVERIFY2(text.isEmpty() || known.contains(text),
                qPrintable(QString("%1: \"%2\" is not in ShaderStrings.cpp").arg(file, text)));
   }
+}
+
+void TestIsfShader::readsCategories()
+{
+  const IsfShader shader = shaderOf(R"({
+    "CATEGORIES": [ " Keying ", "", "Color" ],
+    "INPUTS": [ { "NAME": "inputImage", "TYPE": "image" } ]
+  })");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QCOMPARE(shader.categories(), QStringList({ "Keying", "Color" }));
+  QVERIFY(shaderOf(R"({ "INPUTS": [] })").categories().isEmpty());
 }
 
 void TestIsfShader::readsEffects()

@@ -69,6 +69,7 @@ namespace mmp {
 class BottomPanel;
 class CuePanel;
 class PreferenceDialog;
+struct EffectTypeInfo;
 class AboutDialog;
 class ShortcutWindow;
 
@@ -659,6 +660,10 @@ private:
   /// Fills a menu with the types of effects, to add one to a source or a layer, or to replace
   /// the one it has; its title says which.
   void fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId);
+
+  /// Adds to a menu the action that adds an effect of a type, or replaces the effect with it.
+  void addEffectTypeAction(QMenu* menu, const EffectTypeInfo* type, LinkTarget::ElementKind element, uid elementId,
+                           bool replace);
 
   /// Returns the source or the layer that an effect page or a row stands for, or null.
   Element::ptr effectOwner(LinkTarget::ElementKind element, uid elementId) const;

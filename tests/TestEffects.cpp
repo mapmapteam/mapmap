@@ -1024,6 +1024,46 @@ void TestEffects::colorAdjustmentSetsLevelsAndChannels()
                        QColor(102, 204, 0));
 }
 
+void TestEffects::effectsAreSortedByFamily()
+{
+  // Kinds of effects of a family of no shipped effect, of a shipped family and of none.
+  auto addType = [](const QString& id, const QString& name, const QString& family) {
+    EffectTypeInfo info;
+    info.id = id;
+    info.name = [name]() { return name; };
+    info.family = family;
+    EffectTypeRegistry::instance().add(info);
+  };
+  addType("test.family:zebra.fs", "Zebra", "Animals");
+  addType("test.family:aardvark.fs", "Aardvark", "Animals");
+  addType("test.family:spin.fs", "Spin", "Geometry");
+  addType("test.family:loose.fs", "Loose", QString());
+
+  QStringList families;
+  QStringList color;
+  QStringList animals;
+  for (const EffectFamily& family : EffectTypeRegistry::instance().families())
+  {
+    families << family.id;
+    for (const EffectTypeInfo* type : family.types)
+    {
+      if (family.id == "Color")
+        color << type->name();
+      if (family.id == "Animals")
+        animals << type->name();
+    }
+  }
+  EffectTypeRegistry::instance().remove("test.family:zebra.fs");
+  EffectTypeRegistry::instance().remove("test.family:aardvark.fs");
+  EffectTypeRegistry::instance().remove("test.family:spin.fs");
+  EffectTypeRegistry::instance().remove("test.family:loose.fs");
+
+  // The shipped families in their order, then the others, then the effects without family.
+  QCOMPARE(families, QStringList({ "Color", "Keying", "Geometry", "Animals", QString() }));
+  QCOMPARE(color, QStringList({ "Color Adjustment", "Colorize", "Invert", "Posterize", "Threshold" }));
+  QCOMPARE(animals, QStringList({ "Aardvark", "Zebra" }));
+}
+
 void TestEffects::shippedEffectsAtNoMixShowTheImage_data()
 {
   addShippedEffectRows();

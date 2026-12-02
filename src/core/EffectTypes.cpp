@@ -19,7 +19,21 @@
 
 #include "EffectTypes.h"
 
+#include <algorithm>
+
 namespace mmp {
+
+const QStringList EffectTypeRegistry::SHIPPED_FAMILIES = { "Color", "Keying", "Geometry", "Stylize" };
+
+namespace {
+
+/// Returns the translated name of a kind of effect, or its type when it has none.
+QString nameOf(const EffectTypeInfo* type)
+{
+  return type->name ? type->name() : type->id;
+}
+
+} // namespace
 
 EffectTypeRegistry& EffectTypeRegistry::instance()
 {
@@ -66,6 +80,43 @@ QList<const EffectTypeInfo*> EffectTypeRegistry::types() const
   for (const EffectTypeInfo& type : _types)
     found.append(&type);
   return found;
+}
+
+QList<EffectFamily> EffectTypeRegistry::families() const
+{
+  QList<EffectFamily> families;
+  for (const EffectTypeInfo& type : _types)
+  {
+    EffectFamily* family = nullptr;
+    for (EffectFamily& candidate : families)
+      if (candidate.id == type.family)
+        family = &candidate;
+    if (!family)
+    {
+      families.append({ type.family, type.familyName ? type.familyName() : type.family, {} });
+      family = &families.last();
+    }
+    family->types.append(&type);
+  }
+
+  for (EffectFamily& family : families)
+    std::sort(family.types.begin(), family.types.end(), [](const EffectTypeInfo* a, const EffectTypeInfo* b) {
+      return QString::localeAwareCompare(nameOf(a), nameOf(b)) < 0;
+    });
+
+  // The shipped families in their order, then the others by name, then no family.
+  auto rank = [](const EffectFamily& family) {
+    if (family.id.isEmpty())
+      return int(SHIPPED_FAMILIES.size()) + 1;
+    const qsizetype shipped = SHIPPED_FAMILIES.indexOf(family.id);
+    return shipped >= 0 ? int(shipped) : int(SHIPPED_FAMILIES.size());
+  };
+  std::stable_sort(families.begin(), families.end(), [&rank](const EffectFamily& a, const EffectFamily& b) {
+    if (rank(a) != rank(b))
+      return rank(a) < rank(b);
+    return QString::localeAwareCompare(a.name, b.name) < 0;
+  });
+  return families;
 }
 
 Effect* EffectTypeRegistry::create(const QString& id, uid effectId) const
