@@ -685,7 +685,6 @@ void MainWindow::newFile()
   {
     clearWindow();
     setCurrentFile("");
-    undoStack->clear();
   }
 
   // Restart video playback. XXX Hack
@@ -1683,6 +1682,10 @@ bool MainWindow::clearProject()
 {
   // The settings chosen for learning belong to the project.
   _learnMode->stop();
+
+  // So does the history: undoing after an opening would act on the new project
+  // with the commands of the former one.
+  undoStack->clear();
 
   // Disconnect signals to avoid problems when clearning layerList and sourceList.
   disconnectProjectWidgets();
