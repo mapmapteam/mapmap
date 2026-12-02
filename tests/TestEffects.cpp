@@ -53,6 +53,7 @@ const int FULL = 255;
 const char* const COLOR_ADJUSTMENT = "mapmap.shaders:color-adjustment.fs";
 const char* const INVERT = "mapmap.shaders:invert.fs";
 const char* const COLORIZE = "mapmap.shaders:colorize.fs";
+const char* const THRESHOLD = "mapmap.shaders:threshold.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -300,6 +301,9 @@ void addShippedEffectRows()
                           << QStringList({ "keep_colors", "threshold", "red", "green", "blue" });
   QTest::newRow("colorize") << QString(COLORIZE) << QString("Colorize")
                             << QStringList({ "dark_color", "light_color", "tone_from" });
+  QTest::newRow("threshold")
+      << QString(THRESHOLD) << QString("Threshold")
+      << QStringList({ "threshold", "softness", "channel", "dark_color", "light_color", "transparent" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -1085,6 +1089,41 @@ void TestEffects::colorizeMixesTwoColors()
   const EffectColors half = shippedEffectColors(COLORIZE, QColor(128, 128, 128), clearDark);
   QVERIFY(qAbs(half.onSource.alpha() - 128) <= TOLERANCE);
   CHECK_COLOR(half.onSource, QColor(Qt::white));
+}
+
+void TestEffects::thresholdSplitsTheImage()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // 80 %, 40 % and 20 %: its luminance, 47 %, is below the threshold of 50 %; its red above.
+  const QColor color(204, 102, 51);
+  CHECK_SHIPPED_EFFECT(THRESHOLD, color, QVariantMap(), QColor(Qt::black));
+  CHECK_SHIPPED_EFFECT(THRESHOLD, QColor(140, 140, 140), QVariantMap(), QColor(Qt::white));
+  CHECK_SHIPPED_EFFECT(THRESHOLD, color, QVariantMap({ { "channel", "red" } }), QColor(Qt::white));
+  CHECK_SHIPPED_EFFECT(THRESHOLD, color, QVariantMap({ { "channel", "maximum" } }), QColor(Qt::white));
+  CHECK_SHIPPED_EFFECT(THRESHOLD, color, QVariantMap({ { "channel", "green" } }), QColor(Qt::black));
+
+  // Its own colours.
+  CHECK_SHIPPED_EFFECT(THRESHOLD, color,
+                       QVariantMap({ { "dark_color", QColor(Qt::red) }, { "light_color", QColor(Qt::blue) } }),
+                       QColor(Qt::red));
+
+  // Soft: middle grey on the threshold is half way.
+  CHECK_SHIPPED_EFFECT(THRESHOLD, QColor(128, 128, 128), QVariantMap({ { "softness", 0.4 } }),
+                       QColor(128, 128, 128));
+
+  // A transparent side: on the source the image is see-through there, on a layer over black,
+  // black shows.
+  const EffectColors dark = shippedEffectColors(THRESHOLD, color, QVariantMap({ { "transparent", "dark" } }));
+  QCOMPARE(dark.onSource.alpha(), 0);
+  CHECK_COLOR(dark.onLayer, QColor(Qt::black));
+  const EffectColors light = shippedEffectColors(THRESHOLD, QColor(Qt::white),
+                                                 QVariantMap({ { "transparent", "light" } }));
+  QCOMPARE(light.onSource.alpha(), 0);
+  const EffectColors kept = shippedEffectColors(THRESHOLD, QColor(Qt::white), QVariantMap({ { "transparent", "dark" } }));
+  QCOMPARE(kept.onSource.alpha(), FULL);
+  CHECK_COLOR(kept.onSource, QColor(Qt::white));
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

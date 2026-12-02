@@ -127,7 +127,21 @@ QStringList ShaderLibrary::shippedTexts()
     QT_TRANSLATE_NOOP("Shaders", "Only what is at least this light is inverted, as a solarized photograph."),
     QT_TRANSLATE_NOOP("Shaders", "Inverts the red, unless the colours are kept."),
     QT_TRANSLATE_NOOP("Shaders", "Inverts the green, unless the colours are kept."),
-    QT_TRANSLATE_NOOP("Shaders", "Inverts the blue, unless the colours are kept.")
+    QT_TRANSLATE_NOOP("Shaders", "Inverts the blue, unless the colours are kept."),
+    QT_TRANSLATE_NOOP("Shaders", "Turns the image into two colours: what is darker than the threshold, and what is lighter."),
+    QT_TRANSLATE_NOOP("Shaders", "Below it a pixel takes the dark colour, above it the light colour."),
+    QT_TRANSLATE_NOOP("Shaders", "Softness"),
+    QT_TRANSLATE_NOOP("Shaders", "The width of the shades between the two colours, around the threshold: 0 % gives a sharp edge."),
+    QT_TRANSLATE_NOOP("Shaders", "Channel"),
+    QT_TRANSLATE_NOOP("Shaders", "What is compared with the threshold: the brightness seen by the eye, one channel, or the strongest of the three."),
+    QT_TRANSLATE_NOOP("Shaders", "Colors"),
+    QT_TRANSLATE_NOOP("Shaders", "The colour of what is below the threshold."),
+    QT_TRANSLATE_NOOP("Shaders", "The colour of what is above the threshold."),
+    QT_TRANSLATE_NOOP("Shaders", "Transparent"),
+    QT_TRANSLATE_NOOP("Shaders", "Which side lets what is behind show through instead of its colour."),
+    QT_TRANSLATE_NOOP("Shaders", "None"),
+    QT_TRANSLATE_NOOP("Shaders", "Dark"),
+    QT_TRANSLATE_NOOP("Shaders", "Light")
   };
 }
 
