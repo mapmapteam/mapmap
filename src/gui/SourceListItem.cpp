@@ -38,6 +38,30 @@ QTreeWidgetItem* makeSourceListItem(uid sourceId, const QIcon& icon, const QStri
   return item;
 }
 
+QTreeWidgetItem* makeEffectListItem(uid effectId, const QIcon& icon, const QString& name,
+                                    bool enabled, const QString& switchSetting)
+{
+  QTreeWidgetItem* item = new QTreeWidgetItem;
+  item->setIcon(SOURCE_COLUMN, icon);
+  item->setText(SOURCE_COLUMN, name);
+  item->setData(SOURCE_COLUMN, Qt::UserRole, effectId);
+  item->setData(SOURCE_COLUMN, SourceEffectRole, true);
+  item->setData(SOURCE_COLUMN, SourceEffectSwitchRole, switchSetting);
+  item->setData(SOURCE_COLUMN, SourceEffectEnabledRole, enabled);
+  item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+  return item;
+}
+
+bool isEffectListItem(const QTreeWidgetItem& item)
+{
+  return item.data(SOURCE_COLUMN, SourceEffectRole).toBool();
+}
+
+uid effectListItemId(const QTreeWidgetItem& item)
+{
+  return item.data(SOURCE_COLUMN, Qt::UserRole).toInt();
+}
+
 uid sourceListItemId(const QTreeWidgetItem& item)
 {
   return item.data(SOURCE_COLUMN, Qt::UserRole).toInt();

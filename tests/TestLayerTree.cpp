@@ -22,6 +22,7 @@
 #include "LayerTreeModel.h"
 #include "LearnMode.h"
 #include "Shapes.h"
+#include "SourceItemDelegate.h"
 #include "SourceListItem.h"
 
 using namespace mmp;
@@ -386,4 +387,72 @@ void TestLayerTree::sourceItemsRefuseDropsOnThem()
   QVERIFY(!(list.model()->flags(list.model()->index(0, 0)) & Qt::ItemIsDropEnabled));
   // Between two sources, the list itself takes the drop.
   QVERIFY(list.model()->flags(QModelIndex()) & Qt::ItemIsDropEnabled);
+}
+
+void TestLayerTree::effectItemKeepsItsIds()
+{
+  QTreeWidget list;
+  QTreeWidgetItem* source = makeSourceListItem(3, QIcon(), "Video");
+  list.addTopLevelItem(source);
+  QTreeWidgetItem* effect = makeEffectListItem(42, QIcon(), "Color Adjustment", false, EFFECT_SWITCH);
+  source->addChild(effect);
+
+  QVERIFY(isEffectListItem(*effect));
+  QVERIFY(!isEffectListItem(*source));
+  QCOMPARE(effectListItemId(*effect), 42);
+  QCOMPARE(effect->text(0), QString("Color Adjustment"));
+  QCOMPARE(effect->data(0, SourceEffectSwitchRole).toString(), QString(EFFECT_SWITCH));
+  QCOMPARE(effect->data(0, SourceEffectEnabledRole).toBool(), false);
+  // An effect stays under its source: it is not dragged, and nothing is dropped onto it.
+  QVERIFY(effect->flags() & Qt::ItemIsSelectable);
+  QVERIFY(!(effect->flags() & Qt::ItemIsDragEnabled));
+  QVERIFY(!(effect->flags() & Qt::ItemIsDropEnabled));
+  // Its switch is painted by the delegate, not as a check box.
+  QVERIFY(!effect->data(0, Qt::CheckStateRole).isValid());
+}
+
+void TestLayerTree::sourceDelegateClicksOnEffectButtons()
+{
+  QTreeWidget list;
+  list.header()->hide();
+  SourceItemDelegate delegate;
+  list.setItemDelegate(&delegate);
+  QTreeWidgetItem* source = makeSourceListItem(3, QIcon(), "Video");
+  list.addTopLevelItem(source);
+  QTreeWidgetItem* effect = makeEffectListItem(42, QIcon(), "Color Adjustment", true, EFFECT_SWITCH);
+  source->addChild(effect);
+  list.expandAll();
+  list.resize(MM::MAPPING_LIST_HIDE_COLUMN + MM::MAPPING_LIST_NAME_COLUMN
+              + MM::MAPPING_LIST_BUTTONS_COLUMN + VIEW_MARGIN, VIEW_HEIGHT);
+  list.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&list));
+  QSignalSpy toggled(&delegate, &SourceItemDelegate::effectSwitchToggled);
+  QSignalSpy removed(&delegate, &SourceItemDelegate::effectRemoved);
+  const QRect cell = list.visualItemRect(effect);
+  auto click = [&](SourceEffectButton button, const QRect& row) {
+    QTest::mouseClick(list.viewport(), Qt::LeftButton, Qt::NoModifier, sourceEffectButtonRect(button, row).center());
+  };
+
+  click(SourceEffectButton::Switch, cell);
+  QCOMPARE(toggled.count(), 1);
+  QCOMPARE(toggled.at(0).at(0).toInt(), 3);
+  QCOMPARE(toggled.at(0).at(1).toInt(), 42);
+  QCOMPARE(toggled.at(0).at(2).toBool(), false);
+  click(SourceEffectButton::Remove, cell);
+  QCOMPARE(removed.count(), 1);
+  QCOMPARE(removed.at(0).at(0).toInt(), 3);
+  QCOMPARE(removed.at(0).at(1).toInt(), 42);
+
+  // The row of the source has no buttons.
+  click(SourceEffectButton::Remove, list.visualItemRect(source));
+  QCOMPARE(removed.count(), 1);
+
+  // While learning, the eye chooses the setting of the effect, on its source.
+  LearnMode learn;
+  learn.makeCurrent();
+  learn.start();
+  click(SourceEffectButton::Switch, cell);
+  QVERIFY(learn.target() == LinkTarget::of(LinkTarget::SourceElement, 3, EFFECT_SWITCH));
+  QCOMPARE(toggled.count(), 1);
+  learn.stop();
 }

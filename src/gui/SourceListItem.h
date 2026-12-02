@@ -33,6 +33,30 @@ typedef int uid;
  */
 QTreeWidgetItem* makeSourceListItem(uid sourceId, const QIcon& icon, const QString& name);
 
+/// The role of a row of the list of sources that tells it is an effect, as a bool.
+const int SourceEffectRole = Qt::UserRole + 1;
+
+/// The role of the row of an effect that gives the path of its switch setting in the settings
+/// of its source, such as "effect/3/enabled".
+const int SourceEffectSwitchRole = Qt::UserRole + 2;
+
+/// The role of the row of an effect that tells whether it is on, as a bool.
+const int SourceEffectEnabledRole = Qt::UserRole + 3;
+
+/**
+ * Makes the row of an effect, to put under the row of its source: an icon, a name, and an eye
+ * and a cross painted by SourceItemDelegate. It stays under its source: it is neither dragged
+ * nor a place to drop.
+ */
+QTreeWidgetItem* makeEffectListItem(uid effectId, const QIcon& icon, const QString& name,
+                                    bool enabled, const QString& switchSetting);
+
+/// Returns whether a row of the list of sources is that of an effect.
+bool isEffectListItem(const QTreeWidgetItem& item);
+
+/// Returns the id of the effect of a row made by makeEffectListItem().
+uid effectListItemId(const QTreeWidgetItem& item);
+
 /// Returns the id of the source of a row of the list of sources.
 uid sourceListItemId(const QTreeWidgetItem& item);
 

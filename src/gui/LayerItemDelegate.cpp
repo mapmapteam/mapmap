@@ -146,13 +146,12 @@ QString layerRowButtonSetting(LayerRowButton button)
   }
 }
 
-void LayerItemDelegate::_paintLearnOutline(QPainter* painter, LayerRowButton button,
-                                           const QRect& cell, const LinkTarget& target) const
+void paintLearnOutline(QPainter* painter, const QRect& button, const LinkTarget& target)
 {
   LearnMode* learn = LearnMode::current();
   if (!learn || !learn->isActive() || !target.isValid())
     return;
-  const QRect frame = layerRowButtonRect(button, cell).adjusted(
+  const QRect frame = button.adjusted(
         -LEARN_OUTLINE_MARGIN, -LEARN_OUTLINE_MARGIN, LEARN_OUTLINE_MARGIN, LEARN_OUTLINE_MARGIN);
 
   painter->save();
@@ -338,7 +337,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
   for (LayerRowButton button : LINKABLE_BUTTONS)
   {
     if (layerRowButtonColumn(button) == index.column())
-      _paintLearnOutline(painter, button, option.rect, buttonTarget(button, index));
+      paintLearnOutline(painter, layerRowButtonRect(button, option.rect), buttonTarget(button, index));
   }
 }
 

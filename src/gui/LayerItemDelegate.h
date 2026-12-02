@@ -54,6 +54,10 @@ bool layerRowButtonAt(int column, const QRect& cell, const QPoint& position, Lay
 /// or an empty text for a button that switches none (Duplicate, Delete).
 QString layerRowButtonSetting(LayerRowButton button);
 
+/// While learning, outlines a button of a list one can link, with the key linked to its
+/// target, and fills it when it is the setting chosen. Does nothing otherwise.
+void paintLearnOutline(QPainter* painter, const QRect& button, const LinkTarget& target);
+
 class LayerItemDelegate : public QStyledItemDelegate
 {
   Q_OBJECT
@@ -77,11 +81,6 @@ signals:
   void itemRemoved(uid itemId);
   /// Tells that the cross of a row under a layer, such as an effect, was clicked.
   void childRemoved(uid layerId, uid childId);
-
-private:
-  /// While learning, outlines a button one can link, with the key linked to its target.
-  void _paintLearnOutline(QPainter* painter, LayerRowButton button, const QRect& cell,
-                          const LinkTarget& target) const;
 
 public:
   /// Shows the name of the button under the mouse, and the key linked to it.
