@@ -30,6 +30,8 @@ private slots:
   void colorAdjustmentIsShipped();
   void pendingEffectWritesBackWhatItRead();
   void effectSettingsHaveTheirPath();
+  void mixDosesEveryEffect();
+  void mixIsAReservedName();
   void takeAndInsertKeepTheId();
   void onlyTheFirstEnabledEffectActs();
   void cloneOfLayerCopiesItsEffect();
@@ -48,10 +50,13 @@ private slots:
   void layerEffectFollowsThePerspective();
   void layerEffectReadsTheSourceAndTransparentOutside();
   void layerEffectAlphaThenOpacity();
+  void layerEffectMixesWithTheImage();
+  void mixLeavesNoDarkFringe();
   void layerEffectWithScreenPositionIsLeftOut();
   void brokenLayerEffectIsLeftOut();
   void sourceEffectIsDrawnOncePerFrame();
   void sourceEffectOffShowsTheSource();
+  void sourceEffectAtNoMixIsNotDrawn();
   void sourceAndLayerEffectsCompose();
 };
 

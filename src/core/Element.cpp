@@ -188,7 +188,8 @@ Effect::ptr Element::effectById(uid effectId) const
 
 Effect* Element::activeEffect() const
 {
-  if (_effects.isEmpty() || !_effects.first()->isEnabled())
+  // At no mix, the image is the same without drawing the effect.
+  if (_effects.isEmpty() || !_effects.first()->isEnabled() || _effects.first()->mix() <= 0.0)
     return nullptr;
   return _effects.first().data();
 }

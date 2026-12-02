@@ -73,6 +73,7 @@ const char* const COMMON_HEADER =
   "uniform vec4 mm_rect;\n"
   "uniform bool mm_bottomUp;\n"
   "uniform float mm_opacity;\n"
+  "uniform float mm_mix;\n"
   "vec2 isf_FragNormCoord;\n";
 
 const char* const RGBA_SAMPLER =
@@ -112,6 +113,18 @@ const char* const READ_FUNCTIONS =
   "#define IMG_THIS_PIXEL(image) mm_read(isf_FragNormCoord)\n"
   "#define IMG_SIZE(image) RENDERSIZE\n";
 
+// Mixes the image at a point with what the effect gave, as colours multiplied by their
+// alpha, so that a transparent result leaves no dark fringe. At full mix the image is not
+// read again.
+const char* const MIX_FUNCTION =
+  "void mm_applyMix(vec2 normCoord) {\n"
+  "  if (mm_mix >= 1.0) return;\n"
+  "  vec4 image = mm_read(normCoord);\n"
+  "  vec4 mixed = mix(vec4(image.rgb * image.a, image.a),\n"
+  "                   vec4(gl_FragColor.rgb * gl_FragColor.a, gl_FragColor.a), mm_mix);\n"
+  "  gl_FragColor = mixed.a > 0.0 ? vec4(mixed.rgb / mixed.a, mixed.a) : vec4(0.0);\n"
+  "}\n";
+
 const char* const SOURCE_VARYINGS = "varying vec2 mm_normCoord;\n";
 const char* const LAYER_VARYINGS = "varying vec3 vTexCoord;\n";
 
@@ -119,6 +132,7 @@ const char* const SOURCE_MAIN =
   "void main() {\n"
   "  isf_FragNormCoord = mm_normCoord;\n"
   "  mm_effectMain();\n"
+  "  mm_applyMix(mm_normCoord);\n"
   "  gl_FragColor.a *= mm_opacity;\n"
   "}\n";
 
@@ -128,7 +142,9 @@ const char* const LAYER_MAIN =
   "  vec2 tc = vTexCoord.xy / vTexCoord.z;\n"
   "  vec2 local = (tc - mm_rect.xy) / mm_rect.zw;\n"
   "  isf_FragNormCoord = vec2(local.x, 1.0 - local.y);\n"
+  "  vec2 mm_here = isf_FragNormCoord;\n"
   "  mm_effectMain();\n"
+  "  mm_applyMix(mm_here);\n"
   "  gl_FragColor.a *= mm_opacity;\n"
   "}\n";
 
@@ -187,6 +203,7 @@ QString EffectRenderer::fragmentShader(const IsfShader& shader, Place place, boo
   text += QLatin1String(place == OnSource ? SOURCE_VARYINGS : LAYER_VARYINGS);
   text += QLatin1String(yuv ? YUV_SAMPLER : RGBA_SAMPLER);
   text += QLatin1String(READ_FUNCTIONS);
+  text += QLatin1String(MIX_FUNCTION);
   text += IsfUniforms::declarations(shader);
   text += code;
   text += QLatin1Char('\n');
@@ -237,6 +254,7 @@ void EffectRenderer::setUniforms(QOpenGLShaderProgram* program, const Effect& ef
   program->setUniformValue("mm_rect", GLfloat(part.x()), GLfloat(part.y()), GLfloat(part.width()), GLfloat(part.height()));
   program->setUniformValue("RENDERSIZE", renderSize);
   program->setUniformValue("mm_opacity", GLfloat(opacity));
+  program->setUniformValue("mm_mix", GLfloat(effect.mix()));
   if (effect.shader())
     IsfUniforms::set(program, *effect.shader(), effect.settings());
 }

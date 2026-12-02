@@ -242,7 +242,7 @@ void TestEffects::effectDeclaresItsInputs()
   IsfEffect effect(shader);
   QCOMPARE(effect.typeName(), QString(TEST_ID));
   QCOMPARE(effect.effectName(), QString("Effect"));
-  QCOMPARE(leafPaths(effect.settings()), QStringList({ "enabled", "amount", "spot" }));
+  QCOMPARE(leafPaths(effect.settings()), QStringList({ "enabled", "mix", "amount", "spot" }));
   QVERIFY(effect.isEnabled());
   QVERIFY(effect.canDrawOnSource());
   QVERIFY(effect.canDrawOnLayer());
@@ -264,6 +264,7 @@ void TestEffects::cloneHasNewIdAndSameSettings()
   QVERIFY(effect.settings()->find("amount")->setValue(0.75));
   QVERIFY(effect.settings()->find("spot")->setValue(QPointF(0.1, 0.9)));
   effect.setEnabled(false);
+  effect.setMix(0.5);
 
   QScopedPointer<Effect> copy(effect.clone());
   QVERIFY(copy->getId() != effect.getId());
@@ -271,6 +272,7 @@ void TestEffects::cloneHasNewIdAndSameSettings()
   QCOMPARE(copy->settings()->find("amount")->value().toDouble(), 0.75);
   QCOMPARE(copy->settings()->find("spot")->value().toPointF(), QPointF(0.1, 0.9));
   QVERIFY(!copy->isEnabled());
+  QCOMPARE(copy->mix(), 0.5);
 }
 
 void TestEffects::shaderLibraryRegistersEffects()
@@ -308,7 +310,7 @@ void TestEffects::colorAdjustmentIsShipped()
   QVERIFY(type);
   QCOMPARE(type->name(), QString("Color Adjustment"));
   QScopedPointer<Effect> effect(EffectTypeRegistry::instance().create(COLOR_ADJUSTMENT, NULL_UID));
-  QCOMPARE(leafPaths(effect->settings()), QStringList({ "enabled", "brightness", "contrast", "saturation", "hue" }));
+  QCOMPARE(leafPaths(effect->settings()), QStringList({ "enabled", "mix", "brightness", "contrast", "saturation", "hue" }));
   // Each setting says what it does.
   for (const QString& path : leafPaths(effect->settings()))
     QVERIFY2(!effect->settings()->find(path)->info().description().isEmpty(), qPrintable(path));
@@ -335,6 +337,11 @@ void TestEffects::pendingEffectWritesBackWhatItRead()
   effect->write(written);
   QCOMPARE(written.value("enabled").toBool(true), false);
   QCOMPARE(written.value("radius").toInt(), 3);
+  // The mix is written once changed.
+  QVERIFY(!written.contains("mix"));
+  effect->setMix(0.25);
+  effect->write(written);
+  QCOMPARE(written.value("mix").toDouble(), 0.25);
 }
 
 void TestEffects::effectSettingsHaveTheirPath()
@@ -362,6 +369,36 @@ void TestEffects::effectSettingsHaveTheirPath()
   QVERIFY(!source.settings()->findNode("effect"));
   QCOMPARE(int(source.settings()->children().size()), childrenBefore);
   QCOMPARE(effect->settings()->find("amount")->value().toDouble(), 0.5);
+}
+
+void TestEffects::mixDosesEveryEffect()
+{
+  ColorGenerator source{QColor(Qt::red)};
+  Effect::ptr effect(new IsfEffect(settingsShader()));
+  source.insertEffect(0, effect);
+
+  // All of the effect by default; a percentage at its path, kept from 0 to 1.
+  Setting* mix = source.settings()->find(QString("effect/%1/mix").arg(effect->getId()));
+  QVERIFY(mix);
+  QCOMPARE(mix->value().toDouble(), 1.0);
+  QCOMPARE(mix->info().unit(), SettingInfo::Percent);
+  QVERIFY(!mix->info().description().isEmpty());
+  QVERIFY(mix->setValue(0.3));
+  QCOMPARE(effect->mix(), 0.3);
+  effect->setMix(2.0);
+  QCOMPARE(effect->mix(), 1.0);
+
+  // At no mix the image is the same: the effect does not act.
+  QCOMPARE(source.activeEffect(), effect.data());
+  effect->setMix(0.0);
+  QVERIFY(!source.activeEffect());
+}
+
+void TestEffects::mixIsAReservedName()
+{
+  const IsfEffect::ShaderPtr shader = effectShader(IDENTITY_BODY, R"(, { "NAME": "mix", "TYPE": "float" })");
+  QVERIFY(!shader->isValid());
+  QVERIFY2(shader->error().contains("reserved"), qPrintable(shader->error()));
 }
 
 void TestEffects::takeAndInsertKeepTheId()
@@ -477,6 +514,7 @@ void TestEffects::effectsAreWrittenAndReadBack()
   Effect::ptr effect(EffectTypeRegistry::instance().create(COLOR_ADJUSTMENT, NULL_UID));
   QVERIFY(effect->settings()->find("hue")->setValue(90.0));
   effect->setEnabled(false);
+  effect->setMix(0.4);
   source.insertEffect(0, effect);
 
   QJsonObject obj;
@@ -490,6 +528,7 @@ void TestEffects::effectsAreWrittenAndReadBack()
   QCOMPARE(written.value("enabled").toBool(true), false);
   QCOMPARE(written.value("hue").toDouble(), 90.0);
   QVERIFY(!written.value("shader_hash").toString().isEmpty());
+  QCOMPARE(written.value("mix").toDouble(), 0.4);
 
   // Read by another source, once the first one is gone with its effect.
   const QJsonObject copy = obj;
@@ -504,6 +543,7 @@ void TestEffects::effectsAreWrittenAndReadBack()
   QCOMPARE(read->getId(), uid(written.value("id").toInt()));
   QCOMPARE(read->settings()->find("hue")->value().toDouble(), 90.0);
   QVERIFY(!read->isEnabled());
+  QCOMPARE(read->mix(), 0.4);
 
   QJsonObject again;
   other.write(again);
@@ -657,6 +697,39 @@ void TestEffects::layerEffectAlphaThenOpacity()
   CHECK_PIXEL(draw(quarterVertices(), &drawing, 0.5f), SIZE / 2, SIZE / 2, QColor(quarter, quarter, quarter));
 }
 
+void TestEffects::layerEffectMixesWithTheImage()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  IsfEffect invert(effectShader(INVERT_BODY));
+  const LayerEffectDrawing drawing = quarterEffect(&invert);
+
+  // The white texel: inverted at full mix, as it is at no mix, grey half way.
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+  invert.setMix(0.0);
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[3]);
+  invert.setMix(0.5);
+  const int half = qRound(FULL * 0.5);
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, QColor(half, half, half));
+}
+
+void TestEffects::mixLeavesNoDarkFringe()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // An effect that makes everything transparent, as a key would.
+  IsfEffect clear(effectShader("void main() { gl_FragColor = vec4(0.0); }\n"));
+  clear.setMix(0.5);
+  const LayerEffectDrawing drawing = quarterEffect(&clear);
+
+  // Half way: white, half transparent, over black. Mixing the colours without their alpha
+  // would also darken the white and give a quarter.
+  const int half = qRound(FULL * 0.5);
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, QColor(half, half, half));
+}
+
 void TestEffects::layerEffectWithScreenPositionIsLeftOut()
 {
   OffscreenContext gl;
@@ -759,6 +832,32 @@ void TestEffects::sourceEffectOffShowsTheSource()
   Effect::ptr pending(Effect::fromJson(QJsonObject { { "className", "test.missing:blur.fs" } }));
   red.insertEffect(0, pending);
   red.updateShown();
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
+}
+
+void TestEffects::sourceEffectAtNoMixIsNotDrawn()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  ColorGenerator red{QColor(Qt::red)};
+  red.setResolution(SIZE);
+  Effect::ptr effect(EffectTypeRegistry::instance().create(COLOR_ADJUSTMENT, NULL_UID));
+  QVERIFY(effect->settings()->find("saturation")->setValue(0.0));
+  red.insertEffect(0, effect);
+
+  // Half way: between red and its grey.
+  effect->setMix(0.5);
+  FrameCounter::advance();
+  red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 1);
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor((FULL + RED_LUMA) / 2, RED_LUMA / 2, RED_LUMA / 2));
+
+  // No mix: the image of the source, without drawing the effect.
+  effect->setMix(0.0);
+  red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 1);
   CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
 }
 
