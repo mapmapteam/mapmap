@@ -765,8 +765,77 @@ void TestInspector::effectsHaveNoRowsInTheirElementPage()
   QCOMPARE(int(page.groups().size()), groupsBefore);
   QVERIFY(!page.control(QString("effect/%1/amount").arg(effect->getId())));
 
-  // A page built on the effect shows them.
-  InspectorPage own(effect->settings(), "effect");
-  QCOMPARE(int(own.controls().size()), 2);
+}
+
+namespace {
+
+/// Returns an effect with one setting, amount, for the tests of effect pages.
+Effect::ptr makeAmountEffect()
+{
+  const QByteArray text = "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\" },"
+                          " { \"NAME\": \"amount\", \"TYPE\": \"float\" } ] }*/\n"
+                          "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage) * amount; }\n";
+  return Effect::ptr(new IsfEffect(IsfEffect::ShaderPtr(new IsfShader(IsfShader::fromText(text, "test.inspector:effect.fs", "effect.fs")))));
+}
+
+}
+
+void TestInspector::effectPageShowsOnlyItsGroup()
+{
+  ColorGenerator source{QColor(Qt::red)};
+  Effect::ptr effect = makeAmountEffect();
+  source.insertEffect(0, effect);
+  const QString group = QString("effect/%1").arg(effect->getId());
+
+  // Rooted at the settings of the source, so that paths are those of OSC, links and projects.
+  InspectorPage page(source.settings(), "effect");
+  int builds = page.buildCount();
+  page.setFocusGroup(group);
+  QTRY_COMPARE(page.buildCount(), builds + 1);
+  QCOMPARE(int(page.controls().size()), 2);
+  SettingControl* amount = page.control(group + "/amount");
+  QVERIFY(amount);
+  QVERIFY(page.control(group + "/enabled"));
+  QVERIFY(!page.control("color"));
+
+  // The control reaches the setting of the effect.
+  QCOMPARE(amount->setting(), effect->settings()->find("amount"));
+
+  // An empty group shows the whole tree again, without the hidden effects.
+  builds = page.buildCount();
+  page.setFocusGroup(QString());
+  QTRY_COMPARE(page.buildCount(), builds + 1);
+  QVERIFY(page.control("color"));
+  QVERIFY(!page.control(group + "/amount"));
+}
+
+void TestInspector::effectPageControlsAreLearnable()
+{
+  LinkTable links;
+  LearnMode learn;
+  learn.makeCurrent();
+  learn.setLinks(&links);
+  ColorGenerator source{QColor(Qt::red)};
+  Effect::ptr effect = makeAmountEffect();
+  source.insertEffect(0, effect);
+  const uid sourceId = source.getId();
+  learn.setElementFinder([&source, sourceId](const SettingGroup* tree, LinkTarget::ElementKind* element, uid* id) {
+    if (tree != source.settings())
+      return false;
+    *element = LinkTarget::SourceElement;
+    *id = sourceId;
+    return true;
+  });
+
+  const QString path = QString("effect/%1/amount").arg(effect->getId());
+  InspectorPage page(source.settings(), "effect");
+  const int builds = page.buildCount();
+  page.setFocusGroup(QString("effect/%1").arg(effect->getId()));
+  QTRY_COMPARE(page.buildCount(), builds + 1);
+  SettingControl* amount = page.control(path);
+  QVERIFY(amount);
+  LinkTarget target;
+  QVERIFY(learn.targetOf(amount->root(), amount->path(), &target));
+  QVERIFY(target == LinkTarget::of(LinkTarget::SourceElement, sourceId, path));
 }
 

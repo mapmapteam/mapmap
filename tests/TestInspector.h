@@ -63,6 +63,8 @@ private slots:
   void noHorizontalScrollAtReferenceWidth();
   void rowShowsItsKey();
   void effectsHaveNoRowsInTheirElementPage();
+  void effectPageShowsOnlyItsGroup();
+  void effectPageControlsAreLearnable();
 
 private:
   QLocale _previousLocale;
