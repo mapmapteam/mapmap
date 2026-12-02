@@ -248,6 +248,11 @@ MainWindow::MainWindow()
   _midiInterface->setIgnoredPorts(settings.value("midiIgnoredPorts").toStringList());
   connect(_midiInterface, &MidiInterface::messageReceived, this, &MainWindow::handleMidiMessage);
 
+#ifdef HAVE_GAMEPAD
+  // Listen to the game controllers.
+  _gamepadInterface = new GamepadInterface(this);
+#endif
+
 #ifdef HAVE_MCP
   // Start MCP server.
   startMcpServer();
