@@ -203,7 +203,7 @@ public slots:
 
   // CRUD.
 
-  /// Clears all mappings and sources.
+  /// Clears all mappings and sources, and the history of what can be undone.
   bool clearProject();
 
   /// Marks the project as modified (eg. by an undoable command).

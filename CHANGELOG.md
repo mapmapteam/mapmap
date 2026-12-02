@@ -62,6 +62,7 @@ Changes:
 
 Fix:
 
+- Fix Undo acting on a project just opened, or cleared through MCP, with the actions of the former project: it could remove a layer of the new project or bring back one of the former. Opening a project now empties the history.
 - Fix a crash when drawing a layer whose two meshes have different grids.
 - Fix the text of drop-down lists, such as the zoom of the editors, which was invisible with dark system themes.
 - Fix a crash on macOS when importing a media file or adding a color.
