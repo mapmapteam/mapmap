@@ -33,6 +33,8 @@ private slots:
   void togglingChildSwitchEmitsWithoutChangingTheRow();
   void delegateClicksOnChildButtons();
   void sourceItemsRefuseDropsOnThem();
+  void effectItemKeepsItsIds();
+  void sourceDelegateClicksOnEffectButtons();
 };
 
 #endif /* TEST_LAYER_TREE_H_ */
