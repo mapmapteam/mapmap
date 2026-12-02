@@ -52,6 +52,7 @@ const int FULL = 255;
 /// The shipped effects.
 const char* const COLOR_ADJUSTMENT = "mapmap.shaders:color-adjustment.fs";
 const char* const INVERT = "mapmap.shaders:invert.fs";
+const char* const COLORIZE = "mapmap.shaders:colorize.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -297,6 +298,8 @@ void addShippedEffectRows()
                        "output_black", "output_white", "red", "green", "blue" });
   QTest::newRow("invert") << QString(INVERT) << QString("Invert")
                           << QStringList({ "keep_colors", "threshold", "red", "green", "blue" });
+  QTest::newRow("colorize") << QString(COLORIZE) << QString("Colorize")
+                            << QStringList({ "dark_color", "light_color", "tone_from" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -1050,6 +1053,38 @@ void TestEffects::invertInvertsTheColors()
                        QColor(qRound(FULL * (0.8 + shift)), qRound(FULL * (0.4 + shift)), qRound(FULL * (0.2 + shift))));
   // Darker than the threshold: as it is.
   CHECK_SHIPPED_EFFECT(INVERT, color, QVariantMap({ { "keep_colors", true }, { "threshold", 0.5 } }), color);
+}
+
+void TestEffects::colorizeMixesTwoColors()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // Black and white take the two colours, by default a dark red and a warm white.
+  CHECK_SHIPPED_EFFECT(COLORIZE, QColor(Qt::black), QVariantMap(), QColor(77, 0, 0));
+  CHECK_SHIPPED_EFFECT(COLORIZE, QColor(Qt::white), QVariantMap(), QColor(FULL, 230, 204));
+
+  // 80 %, 40 % and 20 %: between the two by its luminance, its maximum or its mean.
+  const QColor color(204, 102, 51);
+  const QVariantMap blackToWhite { { "dark_color", QColor(Qt::black) }, { "light_color", QColor(Qt::white) } };
+  const int luma = qRound(FULL * (0.2126 * 0.8 + 0.7152 * 0.4 + 0.0722 * 0.2));
+  CHECK_SHIPPED_EFFECT(COLORIZE, color, blackToWhite, QColor(luma, luma, luma));
+  QVariantMap maximum = blackToWhite;
+  maximum.insert("tone_from", "maximum");
+  CHECK_SHIPPED_EFFECT(COLORIZE, color, maximum, QColor(204, 204, 204));
+  QVariantMap average = blackToWhite;
+  average.insert("tone_from", "average");
+  CHECK_SHIPPED_EFFECT(COLORIZE, color, average, QColor(119, 119, 119));
+
+  // A transparent dark colour: black disappears, on the source as on the layer over black.
+  const QVariantMap clearDark { { "dark_color", QColor(0, 0, 0, 0) }, { "light_color", QColor(Qt::white) } };
+  const EffectColors cleared = shippedEffectColors(COLORIZE, QColor(Qt::black), clearDark);
+  QCOMPARE(cleared.onSource.alpha(), 0);
+  CHECK_COLOR(cleared.onLayer, QColor(Qt::black));
+  // Half way, the white is half transparent but stays white: no grey fringe.
+  const EffectColors half = shippedEffectColors(COLORIZE, QColor(128, 128, 128), clearDark);
+  QVERIFY(qAbs(half.onSource.alpha() - 128) <= TOLERANCE);
+  CHECK_COLOR(half.onSource, QColor(Qt::white));
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

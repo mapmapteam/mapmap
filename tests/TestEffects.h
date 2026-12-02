@@ -63,6 +63,7 @@ private slots:
   void shippedEffectsAtNoMixShowTheImage_data();
   void shippedEffectsAtNoMixShowTheImage();
   void invertInvertsTheColors();
+  void colorizeMixesTwoColors();
   void sourceAndLayerEffectsCompose();
 };
 

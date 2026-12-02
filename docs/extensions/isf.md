@@ -64,8 +64,9 @@ What is refused, with a message in the log:
 |---|---|---|
 | Color Adjustment | Brightness, contrast, saturation and hue; levels; a gain per colour | Levels: Romain Dura (ISC License). Channels: RGB EQ by VIDVOX (MIT License) |
 | Invert | The negative of the image; or only its light and dark, keeping the colours; or only above a threshold, as a solarized photograph | Channels: RGB Invert by VIDVOX (MIT License) |
+| Colorize | Two colours, one for the dark and one for the light, and the shades between; either may be transparent | False Color by zoidberg (MIT License) |
 
-The files of VIDVOX come from its collection ISF-Files (github.com/Vidvox/ISF-Files). `CREDITS.md`, in the folder `shaders`, gives the licences.
+The files of VIDVOX and of zoidberg come from the collection ISF-Files of VIDVOX (github.com/Vidvox/ISF-Files). `CREDITS.md`, in the folder `shaders`, gives the licences.
 
 In this version, one effect acts on each source and each layer. An effect shows as a row under its source in the list of sources, and under its layer in the list of layers, with an eye that turns it on or off and a cross that removes it. A right-click on a source or a layer adds an effect, or replaces the one it has; Delete removes the effect whose row is selected. Selecting that row shows its settings in the inspector. Effects are also put and set through MCP (`list_effect_types`, `add_effect`, `remove_effect`, and `set_property` at the path `effect/<id>/<setting>`), by OSC at that path, by links, and in project files (see `docs/project-format.md`).
 
