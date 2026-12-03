@@ -59,6 +59,7 @@ private slots:
   void layerGroupsAndSharedRow();
   void liveValueShowsMark();
   void colorCodeIsWrittenAndRemembered();
+  void buttonPressesItsSetting();
   void pickerKeepsHueOfGrey();
   void noHorizontalScrollAtReferenceWidth();
   void rowShowsItsKey();

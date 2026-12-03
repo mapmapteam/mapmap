@@ -197,6 +197,24 @@ private:
   QLineEdit* _field;
 };
 
+/// A button, for a Boolean that is one (see SettingInfo::momentary()): a click does its action.
+class ButtonControl : public SettingControl {
+  Q_OBJECT
+
+public:
+  /// Creates the control, which shows the label of the setting.
+  ButtonControl(SettingGroup* root, const QString& path, QWidget* parent = nullptr);
+
+  /// A button has no value to show.
+  void refresh() override {}
+
+  /// Returns the button, for tests.
+  QToolButton* button() const { return _button; }
+
+private:
+  QToolButton* _button;
+};
+
 /// A switch for a boolean.
 class SwitchControl : public SettingControl {
   Q_OBJECT

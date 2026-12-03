@@ -137,7 +137,8 @@ SettingInfo::SettingInfo(Type type, const QString& id, const QString& label,
     _modulable(false),
     _stored(true),
     _readOnly(false),
-    _hidden(false)
+    _hidden(false),
+    _momentary(false)
 {
 }
 
@@ -280,6 +281,18 @@ SettingInfo& SettingInfo::hidden()
   return *this;
 }
 
+SettingInfo& SettingInfo::momentary()
+{
+  if (_type != Boolean) {
+    qWarning() << "Only a Boolean setting can be a button:" << _id;
+    return *this;
+  }
+  _momentary = true;
+  _stored = false;
+  _defaultValue = false;
+  return *this;
+}
+
 SettingInfo& SettingInfo::displayRow(const QString& rowId)
 {
   _displayRow = rowId;
@@ -379,6 +392,9 @@ Setting::Setting(const QString& id, const SettingInfo& info)
 
 QVariant Setting::value() const
 {
+  // A button is never "on": every press does its action.
+  if (_info.isMomentary())
+    return false;
   return _read ? _read() : _value;
 }
 
@@ -398,6 +414,10 @@ bool Setting::setValue(const QVariant& value)
     return false;
   if (clean == this->value())
     return true;
+  // A button does its action without keeping a value: it reads false again at once, and
+  // notifies nothing, since its value did not change.
+  if (_info.isMomentary())
+    return _write ? _write(clean) : true;
 
   _notified = false;
   if (_read) {

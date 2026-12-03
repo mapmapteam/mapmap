@@ -42,6 +42,7 @@ private slots:
   void writesAndReadsCoordinates();
   void namesCoordinates();
   void learnsPointStepByStep();
+  void buttonIsPressedOnlyByPress();
 };
 
 #endif /* TEST_MIDI_LINKS_H_ */

@@ -235,6 +235,8 @@ SettingControl* SettingControl::create(SettingGroup* root, Setting* setting, boo
       return new CounterControl(root, path, parent);
     return new NumberControl(root, path, parent);
   case SettingInfo::Boolean:
+    if (setting->info().isMomentary())
+      return new ButtonControl(root, path, parent);
     return new SwitchControl(root, path, parent);
   case SettingInfo::Choice:
   case SettingInfo::Reference:
@@ -249,6 +251,24 @@ SettingControl* SettingControl::create(SettingGroup* root, Setting* setting, boo
     break;
   }
   return new TextControl(root, path, parent);
+}
+
+// ---------------------------------------------------------------------------------------------
+// ButtonControl
+
+ButtonControl::ButtonControl(SettingGroup* root, const QString& path, QWidget* parent)
+  : SettingControl(root, path, parent),
+    _button(new QToolButton(this))
+{
+  QHBoxLayout* layout = new QHBoxLayout(this);
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->addWidget(_button);
+  setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+  if (Setting* current = setting()) {
+    _button->setText(current->info().label());
+    _button->setToolTip(current->info().description());
+  }
+  connect(_button, &QToolButton::clicked, this, [this]() { write(true); });
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -111,6 +111,9 @@ public:
   SettingInfo& readOnly();
   /// Hides the setting from the panel; it can still be reached by path.
   SettingInfo& hidden();
+  /// Makes a Boolean a button: it always reads false, writing true does its action once and
+  /// writing false does nothing. It is never stored. The panel shows it as a button.
+  SettingInfo& momentary();
   /// Settings sharing a row id may be shown on one line.
   SettingInfo& displayRow(const QString& rowId);
   /// Sets one translated sentence saying what the setting does; empty by default.
@@ -165,6 +168,8 @@ public:
   bool isReadOnly() const { return _readOnly; }
   /// Returns true when the panel does not show the setting.
   bool isHidden() const { return _hidden; }
+  /// Returns true for a button (see momentary()).
+  bool isMomentary() const { return _momentary; }
   /// Returns the options: the provider's result when there is one.
   QList<SettingOption> options() const;
 
@@ -197,6 +202,7 @@ private:
   bool _stored;
   bool _readOnly;
   bool _hidden;
+  bool _momentary;
 };
 
 /// Receives the notifications of a tree. Implemented by Element.

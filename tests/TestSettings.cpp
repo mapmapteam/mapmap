@@ -1621,3 +1621,34 @@ void TestSettings::resetKeepsFreshElements()
   QCOMPARE(describedAt(describeSettings(video.settings()), "rate").value("default").toDouble(), 1.0);
   QCOMPARE(describedAt(describeSettings(video.settings()), "volume").value("default").toDouble(), 1.0);
 }
+
+void TestSettings::buttonDoesItsActionOnTrue()
+{
+  SettingGroup root;
+  int presses = 0;
+  Setting* go = root.addSetting(SettingInfo::boolean("go", "Go").momentary());
+  go->bind([]() { return QVariant(true); },
+           [&presses](const QVariant& value) { presses += value.toBool() ? 1 : 0; return true; });
+  QVERIFY(go->info().isMomentary());
+  QVERIFY(!go->info().isStored());
+  // Whatever its owner reads, a button is never on.
+  QCOMPARE(go->value().toBool(), false);
+  QVERIFY(go->setValue(true));
+  QVERIFY(go->setValue(true));
+  QCOMPARE(presses, 2);
+  QCOMPARE(go->value().toBool(), false);
+  // Releasing does nothing.
+  QVERIFY(go->setValue(false));
+  QCOMPARE(presses, 2);
+  // Nor does going back to the default value.
+  go->reset();
+  QCOMPARE(presses, 2);
+}
+
+void TestSettings::onlyBooleanCanBeButton()
+{
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Only a Boolean setting can be a button"));
+  const SettingInfo info = SettingInfo::number("go", "Go").momentary();
+  QVERIFY(!info.isMomentary());
+  QVERIFY(info.isStored());
+}
