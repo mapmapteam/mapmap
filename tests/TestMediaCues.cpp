@@ -25,6 +25,8 @@
 #include "Inspector.h"
 #include "Link.h"
 #include "MediaCues.h"
+#include "OscAction.h"
+#include "RemoteSettingWrite.h"
 #include "Setting.h"
 #include "Source.h"
 
@@ -320,4 +322,38 @@ void TestMediaCues::barShowsCuesOfVideosOnly()
            qPrintable(QString::number(page.widget()->minimumSizeHint().width())));
   if (!qEnvironmentVariableIsEmpty("MAPMAP_CUE_SNAPSHOT"))
     page.widget()->grab().save(qEnvironmentVariable("MAPMAP_CUE_SNAPSHOT"));
+}
+
+void TestMediaCues::oscPlacesJumpsToAndClearsCues()
+{
+  // OSC reaches the cues at their paths, without commands of their own.
+  if (_clip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+  Video video(_clip, VIDEO_URI, 1.0, FIRST_ID);
+  QTRY_VERIFY_WITH_TIMEOUT(video.duration() > 0.0, LOAD_TIMEOUT_MS);
+  auto send = [&video](const QString& path, const QVariantList& values) {
+    const OscAction action = parseOscAction(QStringLiteral("/mapmap/source/%1/%2").arg(FIRST_ID).arg(path), values);
+    if (action.type != OscAction::SourceSetting || action.id != FIRST_ID)
+      return false;
+    Setting* setting = video.settings()->find(action.path);
+    return setting && writeRemoteSetting(video, setting, action.values, false);
+  };
+
+  QVERIFY(send("cues/3/time", { 2.5 }));
+  QCOMPARE(video.cueStore()->cue(_clip, 3).time, 2.5);
+  QVERIFY(send("cues/3/name", { QString("Explosion") }));
+  QCOMPARE(video.cueStore()->cue(_clip, 3).name, QString("Explosion"));
+
+  // A press: 1 jumps and plays; 0, a release, does nothing.
+  QSignalSpy jumped(video.cueStore(), &MediaCues::jumped);
+  video.setPlayRequested(false);
+  QVERIFY(send("cues/3/go", { 0 }));
+  QCOMPARE(jumped.count(), 0);
+  QVERIFY(!video.isPlayRequested());
+  QVERIFY(send("cues/3/go", { 1 }));
+  QCOMPARE(jumped.count(), 1);
+  QVERIFY(video.isPlayRequested());
+
+  QVERIFY(send("cues/3/clear", { 1 }));
+  QVERIFY(!video.cueStore()->hasCue(_clip, 3));
 }
