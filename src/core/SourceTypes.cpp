@@ -26,6 +26,19 @@
 
 namespace mmp {
 
+QString SourceTypeInfo::kindWord(Kind kind)
+{
+  switch (kind)
+  {
+    case Video:     return QStringLiteral("video");
+    case Image:     return QStringLiteral("image");
+    case Live:      return QStringLiteral("live");
+    case Generator: return QStringLiteral("generator");
+    case Unknown:   break;
+  }
+  return QStringLiteral("unknown");
+}
+
 SourceTypeRegistry& SourceTypeRegistry::instance()
 {
   static SourceTypeRegistry registry;

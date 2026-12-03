@@ -48,19 +48,23 @@ const int OTHER_GENERATORS_MENU_ORDER = 100;
  */
 struct SourceTypeInfo
 {
-  /// Where a kind of source is offered, and how MCP names it.
+  /// Where a kind of source is offered, and how MCP names it (see kindWord()).
   enum Kind {
     /// A video file, or a camera: MCP names it "video".
     Video,
     /// A still image file: MCP names it "image".
     Image,
-    /// An image received from another application, such as Syphon.
+    /// An image received from another application, such as Syphon: MCP names it "live".
     Live,
-    /// An image computed by MapMap: listed in the Add Generator menu.
+    /// An image computed by MapMap, listed in the Add Generator menu: MCP names it "generator".
     Generator,
-    /// A source that this version of MapMap cannot open (see PendingSource).
+    /// A source that this version of MapMap cannot open (see PendingSource): MCP names it
+    /// "unknown".
     Unknown
   };
+
+  /// Returns the word that names a family of sources over MCP, the same in every language.
+  static QString kindWord(Kind kind);
 
   /// The type of the source in project files, such as "mapmap:video" or
   /// "mapmap.shaders:checker.fs" (see ProjectTypes).
