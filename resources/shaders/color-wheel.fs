@@ -11,7 +11,7 @@
       "MIN": 1,
       "MAX": 64,
       "DEFAULT": 12,
-      "DESCRIPTION": "Number of parts around the circle; 1 keeps it whole."
+      "DESCRIPTION": "Number of parts around the circle; 1 keeps it whole. With a palette of two colours, an odd number gives the even number below, so that the colours alternate all around."
     },
     {
       "NAME": "rings",
@@ -210,11 +210,16 @@ float paletteSize()
   return 3.0;
 }
 
-// The position of shade i among count shades that go from dark to light and back, so that
-// the cycle of the palette closes without a jump: 0 for the darkest, 1 for the lightest.
+// The position of shade i among count shades, count even, from 0 for the darkest to 1 for
+// the lightest: up by every other shade, then down by the shades in between, so that the
+// cycle of the palette closes without a jump and no two shades are the same. For 6 shades:
+// 0, 0.4, 0.8, 1, 0.6, 0.2.
 float shade(float i, float count)
 {
-  return 1.0 - abs(2.0 * i / count - 1.0);
+  float last = count - 1.0;
+  if (i < count * 0.5)
+    return 2.0 * i / last;
+  return (2.0 * (last - i) + 1.0) / last;
 }
 
 // A colour of full saturation of the hue h, in turns.
@@ -241,6 +246,17 @@ vec4 presetColor(float i)
   return hue(i * TRIADIC_STEP);
 }
 
+// The number of segments drawn. Two colours cannot alternate around an odd number of
+// segments: two neighbours would have the same one. With a palette of two colours, an odd
+// number gives the even number below; a single segment stays whole.
+float segmentCount()
+{
+  float count = float(segments);
+  if (paletteSize() == 2.0 && count > 1.0 && mod(count, 2.0) == 1.0)
+    return count - 1.0;
+  return count;
+}
+
 // The palette entries to advance at each segment, so that the palette closes around the
 // circle: it goes round a whole number of times, at least one entry per segment, so that two
 // neighbours never have the same colour (but two colours on an odd number of segments). A
@@ -248,7 +264,7 @@ vec4 presetColor(float i)
 float paletteScale()
 {
   float size = paletteSize();
-  float count = float(segments);
+  float count = segmentCount();
   float cycles = max(1.0, ceil(count / size));
   return size * cycles / count;
 }
@@ -295,7 +311,7 @@ void main()
 
   // 4. Cell coordinates: u around the circle, wound by the twist, and v along the radius.
   // The angle wraps around at the seam; a palette that closes around the circle hides it.
-  float count = float(segments);
+  float count = segmentCount();
   float u = fract(a + twist * r) * count;
   float v = r * rings;
 
