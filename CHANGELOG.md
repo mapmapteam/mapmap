@@ -41,6 +41,7 @@ New:
 Improvements:
 
 - The settings panel shows values in pixels without their unit, and numbers without thousands separators: 1024, not 1,024 px.
+- The frames per second in the status bar keep the same width as they change: the other boxes of the status bar no longer move each second.
 - Turning the mouse wheel over a menu of the settings panel scrolls the panel instead of changing the value.
 - A new shape opens the settings panel on the Media tab, the settings of its source.
 - A menu of the settings panel takes the width of its row: a long option no longer makes the panel scroll sideways.
