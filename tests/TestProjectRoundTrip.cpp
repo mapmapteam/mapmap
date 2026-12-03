@@ -595,6 +595,41 @@ void TestProjectRoundTrip::keepsSourcesOfUnknownTypes()
   QCOMPARE(parse(writeProject(manager)).value("sources").toArray().at(0).toObject(), renamed);
 }
 
+void TestProjectRoundTrip::formatVersionsCompareInOrder()
+{
+  const QStringList inOrder { "0.6.2", "1.0.0-beta.1", "1.0.0-beta.2", "1.0.0-beta.2.1",
+                              "1.0.0-beta.3", "1.0.0-beta.10", "1.0.0-rc.1", "1.0.0", "1.0.1", "1.10.0" };
+  for (int i = 0; i < inOrder.size(); i++)
+  {
+    QCOMPARE(ProjectLabels::compareFormatVersions(inOrder.at(i), inOrder.at(i)), 0);
+    for (int j = i + 1; j < inOrder.size(); j++)
+    {
+      QVERIFY2(ProjectLabels::compareFormatVersions(inOrder.at(i), inOrder.at(j)) < 0,
+               qPrintable(inOrder.at(i) + " < " + inOrder.at(j)));
+      QVERIFY2(ProjectLabels::compareFormatVersions(inOrder.at(j), inOrder.at(i)) > 0,
+               qPrintable(inOrder.at(j) + " > " + inOrder.at(i)));
+    }
+  }
+}
+
+void TestProjectRoundTrip::tellsProjectsOfNewerFormats()
+{
+  // A project of a later format opens, and the reader says which format it was, so that
+  // MapMap can warn before saving over it.
+  const QStringList versions { "0.6.2", "1.0.0-beta.1", ProjectLabels::FORMAT_VERSION, "1.0.0-beta.3", "2.0.0" };
+  const QStringList newer { "", "", "", "1.0.0-beta.3", "2.0.0" };
+  for (int i = 0; i < versions.size(); i++)
+  {
+    MappingManager manager;
+    QBuffer buffer;
+    buffer.setData(QString(R"({ "version": "%1", "sources": [], "layers": [] })").arg(versions.at(i)).toUtf8());
+    buffer.open(QIODevice::ReadOnly);
+    ProjectReader reader(manager);
+    QVERIFY2(reader.readFile(&buffer), qPrintable(reader.errorString()));
+    QCOMPARE(reader.newerFormat(), newer.at(i));
+  }
+}
+
 void TestProjectRoundTrip::readsFormerKeys()
 {
   // A project of MapMap 1.0.0-beta.1: "sourceId", "nColumns" and "nRows" became

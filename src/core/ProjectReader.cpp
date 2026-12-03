@@ -60,6 +60,7 @@ bool ProjectReader::isValidVersion(const QString& versionString)
 bool ProjectReader::readFile(QIODevice* device, std::function<void()> beforeReplace)
 {
   _errorString.clear();
+  _newerFormat.clear();
   _skippedEntries.clear();
   _pendingTypes.clear();
   QByteArray data = device->readAll();
@@ -92,6 +93,12 @@ bool ProjectReader::readFile(QIODevice* device, std::function<void()> beforeRepl
     _errorString = QObject::tr("The version of MapMap %1 used to save this file is not readable by this MapMap version %2.")
         .arg(projectVersion, MM::VERSION);
     return false;
+  }
+  if (ProjectLabels::compareFormatVersions(projectVersion, ProjectLabels::FORMAT_VERSION) > 0)
+  {
+    _newerFormat = projectVersion;
+    qWarning().noquote() << "Opening a project of the later format" << projectVersion
+                         << "with a version of MapMap that writes" << ProjectLabels::FORMAT_VERSION;
   }
 
   for (const char* key : { ProjectLabels::SOURCES, ProjectLabels::LAYERS })
@@ -140,7 +147,9 @@ void ProjectReader::parseProject(const QJsonObject& project)
   QJsonArray sources = project[ProjectLabels::SOURCES].toArray();
   QJsonArray layers  = project[ProjectLabels::LAYERS].toArray();
 
-  const bool legacyPaths = project.value("version").toString() != ProjectLabels::FORMAT_VERSION;
+  // Before this format, a relative media path was relative to the current folder.
+  const bool legacyPaths = ProjectLabels::compareFormatVersions(project.value(ProjectLabels::VERSION).toString(),
+                                                                ProjectLabels::FIRST_PROJECT_RELATIVE_FORMAT) < 0;
   for (qsizetype i = 0; i < sources.size(); ++i)
   {
     Source::ptr source = parseSource(sources.at(i).toObject(), legacyPaths);

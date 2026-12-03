@@ -40,6 +40,8 @@ private slots:
   void skipsLayerWithoutSource();
   void opensBeta2GeneratorsAsShaders();
   void keepsSourcesOfUnknownTypes();
+  void formatVersionsCompareInOrder();
+  void tellsProjectsOfNewerFormats();
   void readsFormerKeys();
   void prefersNewKeysOverFormerKeys();
   void skipsUnusableLayers();

@@ -35,6 +35,7 @@
 #include "ShortcutWindow.h"
 #include "Commands.h"
 #include "ProjectWriter.h"
+#include "ProjectLabels.h"
 #include "ProjectReader.h"
 #include "FrameCounter.h"
 #ifdef Q_OS_MAC
@@ -1030,8 +1031,21 @@ bool MainWindow::save()
   }
   else
   {
-    return saveFile(curFile);
+    return confirmSaveOverNewerFormat(curFile) && saveFile(curFile);
   }
+}
+
+bool MainWindow::confirmSaveOverNewerFormat(const QString& fileName)
+{
+  if (_newerFormatFile.isEmpty() || QFileInfo(fileName) != QFileInfo(_newerFormatFile))
+    return true;
+  return QMessageBox::question(this, tr("Save over a project of a later version?"),
+                               tr("%1 was saved by a later version of MapMap, in the format %2. This "
+                                  "version keeps what it does not know, but the later version may not "
+                                  "open the project as it was.\nSave over it anyway?")
+                               .arg(strippedName(fileName), _newerFormat),
+                               QMessageBox::Save | QMessageBox::Cancel, QMessageBox::Cancel)
+      == QMessageBox::Save;
 }
 
 bool MainWindow::saveAs()
@@ -1066,7 +1080,7 @@ bool MainWindow::saveAs()
   }
 
   // Save to filename.
-  return saveFile(fileName);
+  return confirmSaveOverNewerFormat(fileName) && saveFile(fileName);
 }
 
 void MainWindow::importMedia()
@@ -3756,6 +3770,16 @@ bool MainWindow::loadFile(const QString &fileName)
   for (int i = mappingManager->nLayers() - 1; i >= 0; i--)
     addLayerItem(mappingManager->getLayer(i)->getId());
 
+  // A later version may have written what this one does not know: say so now, and ask again
+  // before saving over the file (see confirmSaveOverNewerFormat()).
+  _newerFormat = reader.newerFormat();
+  _newerFormatFile = _newerFormat.isEmpty() ? QString() : QFileInfo(fileName).absoluteFilePath();
+  if (!_newerFormat.isEmpty())
+    QMessageBox::information(this, tr("Project of a later version"),
+                             tr("This project was saved by a later version of MapMap, in the format %1; "
+                                "this version writes %2. What this version does not know is kept, but "
+                                "may not work as the later version intended.")
+                             .arg(_newerFormat, QString::fromLatin1(ProjectLabels::FORMAT_VERSION)));
   if (!reader.skippedEntries().isEmpty())
     QMessageBox::warning(this, tr("Project opened with missing entries"),
                          tr("MapMap skipped these project entries:\n%1")
@@ -3815,6 +3839,8 @@ bool MainWindow::saveFile(const QString &fileName)
       return false;
     }
     setCurrentFile(fileName);
+    if (!_newerFormatFile.isEmpty() && QFileInfo(fileName) == QFileInfo(_newerFormatFile))
+      _newerFormatFile.clear();
     statusBar()->showMessage(tr("File saved"), 2000);
     return true;
   }

@@ -61,6 +61,10 @@ public:
     /// Types of the sources of the last project read that this version cannot open: they
     /// are kept as pending sources (see PendingSource), in the order they were found.
     const QStringList& pendingTypes() const { return _pendingTypes; }
+    /// The format of the last project read when it is later than the one this version writes
+    /// (ProjectLabels::FORMAT_VERSION), such as "1.0.0-beta.3"; empty otherwise. Saving over
+    /// such a project may lose what a later version added.
+    const QString& newerFormat() const { return _newerFormat; }
     QString errorString() const;
 
 private:
@@ -94,6 +98,7 @@ private:
 
     QStringList _skippedEntries;
     QStringList _pendingTypes;
+    QString _newerFormat;
     QString _errorString;
     MappingManager& _manager;
     MediaLocator _mediaLocator;

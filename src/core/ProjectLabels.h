@@ -28,6 +28,16 @@ class ProjectLabels {
 public:
   /// File format identifier, independent of the application release.
   static const char* FORMAT_VERSION;
+  /// The first format whose media paths are relative to the project file.
+  static const char* FIRST_PROJECT_RELATIVE_FORMAT;
+
+  /**
+   * Compares two format identifiers, such as "1.0.0-beta.2" and "1.0.0": returns a negative
+   * number when a is older than b, 0 when they are the same, a positive number when a is
+   * newer. Three numbers, then a pre-release such as "-beta.2", older than the release
+   * itself; pre-releases compare part by part, numbers as numbers (as semantic versioning).
+   */
+  static int compareFormatVersions(const QString& a, const QString& b);
   /// The key of the format identifier in project files.
   static const char* VERSION;
 
