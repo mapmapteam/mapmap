@@ -76,15 +76,17 @@ The MIDI controls keep acting when Edit > Learned Keys Active is off: only the k
 
 ## Cues of a video: jump with a pad
 
-A video file has eight cues: moments to jump to, during a show, with a key or a pad. They are in the "Cues" group of the inspector of a video, one row per cue: its number on its colour, its name, its moment, and three buttons. A click on the colour changes it.
+A video file has eight cues: moments to jump to, during a show, with a key or a pad. They are in the "Cues" tab of the bottom section of the window, under the editor; choose a video in the Library, or a layer that shows one. The section is hidden at first: Window > Bottom Section (Cmd+Option+2 on macOS, Ctrl+Alt+2 elsewhere) shows it alone, and Window > Editor and Bottom Section (Cmd+Option+3, Ctrl+Alt+3) under the editor; Window > Editor (Cmd+Option+1, Ctrl+Alt+1) hides it. The two buttons at the right of its tabs hide or show the editor, and hide the section.
+
+The tab shows the cues as a list, as a grid of eight pads, or both: the buttons List and Grid choose. In the list, a row per cue: its number on its colour, its name, its moment, and three buttons; a click on the colour changes it. A cue has the same gray until it is coloured. When the section is narrow, the moment goes first, then Set and Clear; the number and the name stay. In the grid, a pad per cue, with its number and its name: a click does what Go does, and a right click renames it, colours it, sets it or clears it. The cue the video last reached is outlined in the grid and lit in the list.
 
 - **Go** jumps to the cue and plays the video from there, even when it was paused. On an empty cue, it places the cue where the video plays: during a rehearsal, press the pad at the right moment, and the cue is there.
 - **Set** places the cue where the video plays, or moves it there.
 - **Clear** removes it.
 
-Learn a key or a pad on Go, as on any control: while learning, click Go in the row of the cue. A pad then places the cue the first time and jumps to it after. One can also type the moment, in seconds, in the row.
+Learn a key or a pad on Go, as on any control: while learning, click Go in the row of the cue, in the list. A pad then places the cue the first time and jumps to it after. One can also type the moment, in seconds, in the row.
 
-A thin bar above the rows shows the length of the video, a mark of its colour for each cue, and a white line where the video plays. The status bar says which cue was reached, "Cue 3 — Explosion", or placed, "Cue 3 set at 00:12.48".
+A thin bar above the list and the grid shows the length of the video, a mark of its colour for each cue, and a white line where the video plays. The status bar says which cue was reached, "Cue 3 — Explosion", or placed, "Cue 3 set at 00:12.48".
 
 The cues belong to the file, not to the source: two sources reading the same file have the same cues, and a source that reads another file shows the cues of that one. They are saved in the project.
 
