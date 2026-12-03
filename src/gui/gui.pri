@@ -24,7 +24,10 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/OutputResolutionEditor.h \
     $$PWD/OutputScreen.h \
     $$PWD/SourceGui.h \
+    $$PWD/BottomPanel.h \
     $$PWD/CueBar.h \
+    $$PWD/CuePanel.h \
+    $$PWD/PanelsShown.h \
     $$PWD/PreferenceDialog.h \
     $$PWD/ShapeControlPainter.h \
     $$PWD/ShapeGraphicsItem.h \
@@ -58,7 +61,9 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/OutputResolutionEditor.cpp \
     $$PWD/OutputScreen.cpp \
     $$PWD/SourceGui.cpp \
+    $$PWD/BottomPanel.cpp \
     $$PWD/CueBar.cpp \
+    $$PWD/CuePanel.cpp \
     $$PWD/PreferenceDialog.cpp \
     $$PWD/ShapeControlPainter.cpp \
     $$PWD/ShapeGraphicsItem.cpp \

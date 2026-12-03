@@ -47,6 +47,7 @@
 
 #include "OutputGLWindow.h"
 #include "OutputScreen.h"
+#include "PanelsShown.h"
 #include "ConsoleWindow.h"
 
 #include "MappingManager.h"
@@ -65,6 +66,8 @@
 
 namespace mmp {
 
+class BottomPanel;
+class CuePanel;
 class PreferenceDialog;
 class AboutDialog;
 class ShortcutWindow;
@@ -777,6 +780,12 @@ private:
   QAction *sourceViewAction;
   QAction *destViewAction;
 
+  // What the left of the window shows: the editor, the bottom section, or both.
+  QActionGroup *panelsActionGroup;
+  QAction *panelsEditorAction;
+  QAction *panelsBottomAction;
+  QAction *panelsBothAction;
+
   enum { MaxRecentFiles = 10 };
   enum { MaxRecentVideo = 5 };
   QAction *recentFileActions[MaxRecentFiles];
@@ -827,6 +836,15 @@ private:
 
   QSplitter* mainSplitter;
   QSplitter* canvasSplitter;
+  // The editor (canvasSplitter) above, the bottom section under it.
+  QSplitter* editorSplitter;
+  BottomPanel* bottomPanel;
+  CuePanel* cuePanel;
+  PanelsShown _panelsShown = PanelsShown::Editor;
+  // The heights of the editor and of the bottom section, the last time both were shown.
+  QList<int> _bothPanelsSizes;
+  // Follows the source of the layer whose cues are shown.
+  QMetaObject::Connection _cueLayerConnection;
 
   // Internal variables. ///////////////////////////////////////////////////////////////////////////////////
 
@@ -1040,6 +1058,16 @@ public:
   /// Opens the window of the automatic mapping.
   void openAutoMapping();
 
+  /// Shows the editor (the input and output views), the bottom section, or both.
+  void setPanelsShown(PanelsShown shown);
+
+  /// Returns what the left of the window shows.
+  PanelsShown panelsShown() const { return _panelsShown; }
+
+  /// Shows in the bottom section the cues of the video chosen: the source of the layer chosen
+  /// when the Layers are shown, the source chosen when the Library is.
+  void updateCuePanel();
+
   /// Returns how the output is shown, or would be when its screen is disconnected.
   OutputMode outputMode() const { return _outputMode; }
 
@@ -1115,6 +1143,8 @@ public:
   /// Width of the side panel when MapMap is first opened.
   static const int SIDE_PANEL_DEFAULT_WIDTH = 400;
   static const int CANVAS_MINIMUM_HEIGHT = 270;
+  /// Height of the bottom section the first time it is shown with the editor, in pixels.
+  static const int BOTTOM_PANEL_DEFAULT_HEIGHT = 280;
   // How long the status bar says that the learned keys were turned on or off, in milliseconds.
   static const int LEARNED_KEYS_MESSAGE_MS = 3000;
   // Margin around the text of the banner shown while learning, in pixels.

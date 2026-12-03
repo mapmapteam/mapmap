@@ -297,6 +297,20 @@ OscAction parseOutput(const QStringList& sub, const QVariantList& args)
   return invalid("unknown output command: " + sub.join('/'));
 }
 
+// Parses /mapmap/view/panels: sub is what follows "view".
+OscAction parseView(const QStringList& sub, const QVariantList& args)
+{
+  if (sub.size() != 1 || sub.first() != QLatin1String("panels"))
+    return invalid("unknown view command: " + sub.join('/'));
+  OscAction a;
+  if (args.isEmpty())
+    return invalid("view panels needs editor, bottom or both");
+  if (!panelsShownFromName(args.at(0).toString(), &a.panelsShown))
+    return invalid("view panels needs editor, bottom or both, not: " + args.at(0).toString());
+  a.type = OscAction::ViewSetPanels;
+  return a;
+}
+
 } // namespace
 
 OscAction parseOscAction(const QString& address, const QVariantList& args)
@@ -342,6 +356,9 @@ OscAction parseOscAction(const QString& address, const QVariantList& args)
 
   if (head == QLatin1String("output"))
     return parseOutput(rest.mid(1), args);
+
+  if (head == QLatin1String("view"))
+    return parseView(rest.mid(1), args);
 
   return invalid("unknown command: " + address);
 }

@@ -22,9 +22,7 @@
 #include <QPainter>
 #include <QTimer>
 
-#include "Inspector.h"
 #include "MediaCues.h"
-#include "ProjectLabels.h"
 #include "Source.h"
 
 namespace mmp {
@@ -63,8 +61,16 @@ CueBar::CueBar(Video* video, QWidget* parent)
   setToolTip(tr("Where the cues are, and where the video plays"));
   _timer->setInterval(REFRESH_INTERVAL_MS);
   connect(_timer, &QTimer::timeout, this, QOverload<>::of(&QWidget::update));
-  if (video)
-    connect(video->cueStore(), &MediaCues::changed, this, QOverload<>::of(&QWidget::update));
+  setVideo(video);
+}
+
+void CueBar::setVideo(Video* video)
+{
+  disconnect(_cuesConnection);
+  _video = video;
+  if (video && video->cueStore())
+    _cuesConnection = connect(video->cueStore(), &MediaCues::changed, this, QOverload<>::of(&QWidget::update));
+  update();
 }
 
 int CueBar::xOf(double seconds) const
@@ -114,17 +120,6 @@ void CueBar::hideEvent(QHideEvent* event)
 {
   _timer->stop();
   QWidget::hideEvent(event);
-}
-
-void showCueBar(InspectorPage* page, Source* source)
-{
-  Video* video = qobject_cast<Video*>(source);
-  if (video && video->isCamera())
-    video = nullptr;
-  QPointer<Video> shown(video);
-  page->setGroupHeader(QLatin1String(ProjectLabels::CUES),
-                       video ? std::function<QWidget*()>([shown]() { return new CueBar(shown); })
-                             : std::function<QWidget*()>());
 }
 
 } // namespace mmp

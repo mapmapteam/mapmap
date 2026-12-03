@@ -71,7 +71,6 @@ private slots:
   void liveValueShowsMark();
   void colorCodeIsWrittenAndRemembered();
   void buttonPressesItsSetting();
-  void cuesAreRowsOfAnOpenGroup();
   void groupHeaderIsMadeWithTheRows();
   void pickerKeepsHueOfGrey();
   void noHorizontalScrollAtReferenceWidth();

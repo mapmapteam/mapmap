@@ -21,6 +21,8 @@
 
 #include "MainWindow.h"
 #include "AutoMappingDialog.h"
+#include "BottomPanel.h"
+#include "CuePanel.h"
 #include "EffectTypes.h"
 #include "MediaCues.h"
 #include "SettingFormat.h"
@@ -2498,8 +2500,26 @@ void MainWindow::createLayout()
   canvasSplitter->addWidget(sourcePanel);
   canvasSplitter->addWidget(destinationPanel);
 
+  // Under the editor, a section with tabs, hidden until asked for; the first tab shows the
+  // cues of the video chosen.
+  bottomPanel = new BottomPanel;
+  cuePanel = new CuePanel;
+  bottomPanel->addPage(tr("Cues"), cuePanel);
+  connect(bottomPanel, &BottomPanel::editorHiddenRequested, this, [this](bool hidden) {
+    setPanelsShown(hidden ? PanelsShown::Bottom : PanelsShown::Both);
+  });
+  connect(bottomPanel, &BottomPanel::hideRequested, this, [this]() { setPanelsShown(PanelsShown::Editor); });
+  connect(contentTab, &QTabWidget::currentChanged, this, &MainWindow::updateCuePanel);
+
+  editorSplitter = new QSplitter(Qt::Vertical);
+  editorSplitter->setChildrenCollapsible(false);
+  editorSplitter->addWidget(canvasSplitter);
+  editorSplitter->addWidget(bottomPanel);
+  editorSplitter->setStretchFactor(0, 1);
+  bottomPanel->hide();
+
   mainSplitter = new QSplitter(Qt::Horizontal);
-  mainSplitter->addWidget(canvasSplitter);
+  mainSplitter->addWidget(editorSplitter);
   mainSplitter->addWidget(contentTab);
 
   // The side panel starts at its default width and the canvases take the rest. The splitter
@@ -3205,6 +3225,26 @@ void MainWindow::createActions()
   perspectiveActionGroup->addAction(sourceViewAction);
   perspectiveActionGroup->addAction(destViewAction);
 
+  // The editor, the bottom section, or both.
+  panelsEditorAction = new QAction(tr("Editor"), this);
+  panelsEditorAction->setShortcut(Qt::CTRL | Qt::ALT | Qt::Key_1);
+  panelsEditorAction->setToolTip(tr("Show the editor and hide the bottom section"));
+  panelsBottomAction = new QAction(tr("Bottom Section"), this);
+  panelsBottomAction->setShortcut(Qt::CTRL | Qt::ALT | Qt::Key_2);
+  panelsBottomAction->setToolTip(tr("Show the bottom section, such as the cues, and hide the editor"));
+  panelsBothAction = new QAction(tr("Editor and Bottom Section"), this);
+  panelsBothAction->setShortcut(Qt::CTRL | Qt::ALT | Qt::Key_3);
+  panelsBothAction->setToolTip(tr("Show the editor, and the bottom section under it"));
+  panelsActionGroup = new QActionGroup(this);
+  for (QAction* action : { panelsEditorAction, panelsBottomAction, panelsBothAction }) {
+    action->setCheckable(true);
+    panelsActionGroup->addAction(action);
+  }
+  panelsEditorAction->setChecked(true);
+  connect(panelsEditorAction, &QAction::triggered, this, [this]() { setPanelsShown(PanelsShown::Editor); });
+  connect(panelsBottomAction, &QAction::triggered, this, [this]() { setPanelsShown(PanelsShown::Bottom); });
+  connect(panelsBothAction, &QAction::triggered, this, [this]() { setPanelsShown(PanelsShown::Both); });
+
   //Zoom toolbar
   // Zoom In
   zoomInAction = new QAction(tr("Zoom In"), this);
@@ -3410,6 +3450,10 @@ void MainWindow::createMenus()
   windowMenu->addAction(mainViewAction);
   windowMenu->addAction(sourceViewAction);
   windowMenu->addAction(destViewAction);
+  windowMenu->addSeparator();
+  windowMenu->addAction(panelsEditorAction);
+  windowMenu->addAction(panelsBottomAction);
+  windowMenu->addAction(panelsBothAction);
   windowMenu->addSeparator();
 
   // Tools.
@@ -3674,6 +3718,12 @@ void MainWindow::readSettings()
   sourceSplitter->restoreState(settings.value("sourceSplitter").toByteArray());
   layerSplitter->restoreState(settings.value("layerSplitter").toByteArray());
   canvasSplitter->restoreState(settings.value("canvasSplitter").toByteArray());
+  _bothPanelsSizes.clear();
+  for (const QVariant& size : settings.value("bothPanelsSizes").toList())
+    _bothPanelsSizes << size.toInt();
+  PanelsShown shown = PanelsShown::Editor;
+  panelsShownFromName(settings.value("panelsShown").toString(), &shown);
+  setPanelsShown(shown);
 
   // new in 1.0.0: the output window, and the screen it covers (see _restoreOutputMode()).
   outputWindow->setWindowGeometry(settings.value("outputWindowGeometry").toRect());
@@ -3715,6 +3765,13 @@ void MainWindow::writeSettings()
   settings.setValue("sourceSplitter", sourceSplitter->saveState());
   settings.setValue("layerSplitter", layerSplitter->saveState());
   settings.setValue("canvasSplitter", canvasSplitter->saveState());
+  if (_panelsShown == PanelsShown::Both)
+    _bothPanelsSizes = editorSplitter->sizes();
+  QVariantList bothPanelsSizes;
+  for (int size : _bothPanelsSizes)
+    bothPanelsSizes << size;
+  settings.setValue("bothPanelsSizes", bothPanelsSizes);
+  settings.setValue("panelsShown", panelsShownName(_panelsShown));
   if (outputWindow->windowGeometry().isValid())
     settings.setValue("outputWindowGeometry", outputWindow->windowGeometry());
   // Opened by the test signal, the output was hidden.
@@ -5372,6 +5429,7 @@ void MainWindow::setCurrentSource(int uid)
     _hasCurrentSource = true;
   }
   updateSourceCanvasContent();
+  updateCuePanel();
 }
 
 void MainWindow::setCurrentLayer(int uid)
@@ -5389,6 +5447,7 @@ void MainWindow::setCurrentLayer(int uid)
     }
     _hasCurrentLayer = true;
   }
+  updateCuePanel();
 }
 
 void MainWindow::removeCurrentSource() {
@@ -5396,12 +5455,60 @@ void MainWindow::removeCurrentSource() {
   currentSourceId = NULL_UID;
   sourceList->clearSelection();
   updateSourceCanvasContent();
+  updateCuePanel();
 }
 
 void MainWindow::removeCurrentLayer() {
   _hasCurrentLayer = false;
   currentLayerId = NULL_UID;
   layerList->clearSelection();
+  updateCuePanel();
+}
+
+void MainWindow::setPanelsShown(PanelsShown shown)
+{
+  // Keep the heights chosen while both were shown, to give them back.
+  if (_panelsShown == PanelsShown::Both && bottomPanel->isVisibleTo(this))
+    _bothPanelsSizes = editorSplitter->sizes();
+  _panelsShown = shown;
+
+  canvasSplitter->setVisible(shown != PanelsShown::Bottom);
+  bottomPanel->setVisible(shown != PanelsShown::Editor);
+  bottomPanel->setEditorShown(shown != PanelsShown::Bottom);
+  if (shown == PanelsShown::Both) {
+    QList<int> sizes = _bothPanelsSizes;
+    if (sizes.size() != 2 || sizes.at(0) <= 0 || sizes.at(1) <= 0) {
+      const int height = qMax(editorSplitter->height(), int(DEFAULT_HEIGHT));
+      sizes = { height - BOTTOM_PANEL_DEFAULT_HEIGHT, BOTTOM_PANEL_DEFAULT_HEIGHT };
+    }
+    editorSplitter->setSizes(sizes);
+  }
+
+  QAction* checked = shown == PanelsShown::Editor ? panelsEditorAction
+                   : shown == PanelsShown::Bottom ? panelsBottomAction
+                                                  : panelsBothAction;
+  checked->setChecked(true);
+}
+
+void MainWindow::updateCuePanel()
+{
+  disconnect(_cueLayerConnection);
+  Source::ptr source;
+  if (contentTab->currentWidget() == layerSplitter) {
+    if (Layer::ptr layer = getCurrentLayer()) {
+      source = layer->getSource();
+      // A layer can be given another source: show the cues of the new one.
+      _cueLayerConnection = connect(layer.data(), &Layer::settingChanged, this,
+                                    [this](uid, const QString& path, const QVariant&) {
+                                      if (path == QLatin1String(ProjectLabels::SOURCE_ID))
+                                        updateCuePanel();
+                                    });
+    }
+  }
+  else if (_hasCurrentSource) {
+    source = getCurrentSource();
+  }
+  cuePanel->setSource(source.data());
 }
 
 void MainWindow::startOscReceiver()

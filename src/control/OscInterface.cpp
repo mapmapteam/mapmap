@@ -249,6 +249,9 @@ bool OscInterface::applyAction(MainWindow &main_window, const OscAction& action)
   case OscAction::OutputSetMode:
     main_window.setOutputMode(action.outputMode);
     return true;
+  case OscAction::ViewSetPanels:
+    main_window.setPanelsShown(action.panelsShown);
+    return true;
   case OscAction::OutputSetScreen:
   {
     const bool found = action.selectByName ? main_window.setOutputScreenByName(action.name)

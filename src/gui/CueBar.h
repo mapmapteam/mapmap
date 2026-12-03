@@ -27,8 +27,6 @@ class QTimer;
 
 namespace mmp {
 
-class InspectorPage;
-class Source;
 class Video;
 
 /**
@@ -45,6 +43,9 @@ public:
   /// Creates the bar of a video.
   explicit CueBar(Video* video, QWidget* parent = nullptr);
 
+  /// Shows the cues of another video, or none.
+  void setVideo(Video* video);
+
   /// Returns the horizontal position of a moment of the video in the bar, or -1 when the
   /// length of the video is not known.
   int xOf(double seconds) const;
@@ -59,11 +60,8 @@ protected:
 private:
   QPointer<Video> _video;
   QTimer* _timer;
+  QMetaObject::Connection _cuesConnection;
 };
-
-/// Shows the bar of the cues of a video file at the top of its group "cues" in a page of its
-/// settings; puts none for another source.
-void showCueBar(InspectorPage* page, Source* source);
 
 } // namespace mmp
 
