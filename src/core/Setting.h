@@ -498,6 +498,35 @@ public:
   /// Returns true when the panel does not show the group in the pages of its tree.
   bool isHiddenFromPanel() const { return _hiddenFromPanel; }
 
+  /// Titles the group in the panel, instead of its id, and says whether it starts folded
+  /// there; a group of the tree starts folded by default.
+  void setPanelTitle(const QString& title, bool foldedByDefault)
+  {
+    _panelTitle = title;
+    _foldedByDefault = foldedByDefault;
+  }
+
+  /// Returns the title of the group in the panel, or an empty text when it has none.
+  QString panelTitle() const { return _panelTitle; }
+
+  /// Returns true when the group starts folded in the panel.
+  bool isFoldedByDefault() const { return _foldedByDefault; }
+
+  /// Shows the rows of the group in the group holding it, without a fold of its own, such as
+  /// each cue of a video, one row each. Not by default.
+  void setInlineInPanel(bool inlined) { _inlineInPanel = inlined; }
+
+  /// Returns true when the panel shows the rows of the group without a fold.
+  bool isInlineInPanel() const { return _inlineInPanel; }
+
+  /// Hides the labels of the rows of the group in the panel, such as "Cue 3": the controls
+  /// take their room, and a text field of a row shows its label while it is empty. The label
+  /// still names the row in links.
+  void setRowLabelsHiddenInPanel(bool hidden) { _rowLabelsHiddenInPanel = hidden; }
+
+  /// Returns true when the panel hides the labels of the rows of the group.
+  bool areRowLabelsHiddenInPanel() const { return _rowLabelsHiddenInPanel; }
+
   /// Sets the object notified of changes; only the listener of the topmost group is called.
   void setListener(SettingListener* listener) { _listener = listener; }
 
@@ -537,6 +566,10 @@ private:
   SettingListener* _listener;
   std::function<void(Setting*)> _settingAddedHandler;
   bool _hiddenFromPanel;
+  QString _panelTitle;
+  bool _foldedByDefault = true;
+  bool _inlineInPanel = false;
+  bool _rowLabelsHiddenInPanel = false;
 };
 
 } // namespace mmp

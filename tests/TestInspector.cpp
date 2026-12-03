@@ -27,6 +27,7 @@
 #include <QButtonGroup>
 #include <QComboBox>
 #include <QCoreApplication>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QToolButton>
@@ -907,4 +908,61 @@ void TestInspector::buttonPressesItsSetting()
   control->button()->click();
   control->button()->click();
   QCOMPARE(presses, 2);
+}
+
+void TestInspector::cuesAreRowsOfAnOpenGroup()
+{
+  Video video;
+  InspectorPage page(video.settings(), "cues-test");
+  InspectorGroup* cues = nullptr;
+  for (InspectorGroup* group : page.groups()) {
+    if (group->key().endsWith(QStringLiteral("group:cues")))
+      cues = group;
+  }
+  QVERIFY(cues);
+  QVERIFY(!cues->isFolded());
+
+  // One row per cue: its colour, its name, its moment and its three buttons.
+  for (int number = 1; number <= 8; ++number) {
+    const QString prefix = QStringLiteral("cues/%1/").arg(number);
+    InspectorRow* row = page.row(prefix + "go");
+    QVERIFY(row);
+    // The label gives its room to the controls; the empty name says it.
+    QCOMPARE(row->label()->text(), QStringLiteral("Cue %1").arg(number));
+    QVERIFY(!row->label()->isVisibleTo(row));
+    TextControl* name = qobject_cast<TextControl*>(page.control(prefix + "name"));
+    QVERIFY(name);
+    QCOMPARE(name->field()->placeholderText(), QStringLiteral("Cue %1").arg(number));
+    QCOMPARE(row->controls().size(), 6);
+    QVERIFY(row->isAncestorOf(page.control(prefix + "time")));
+  }
+  ColorControl* color = qobject_cast<ColorControl*>(page.control("cues/1/color"));
+  QVERIFY(color);
+  QVERIFY(color->isCompact());
+  QVERIFY(!color->field()->isVisibleTo(color));
+  // An empty cue: no moment, and only "Go" and "Set" can be used.
+  NumberControl* time = qobject_cast<NumberControl*>(page.control("cues/1/time"));
+  QVERIFY(time);
+  QVERIFY(time->field()->text().isEmpty());
+  QVERIFY(!page.control("cues/1/name")->isEnabled());
+  QVERIFY(!page.control("cues/1/clear")->isEnabled());
+  QVERIFY(page.control("cues/1/go")->isEnabled());
+  QVERIFY(page.control("cues/1/set")->isEnabled());
+}
+
+void TestInspector::groupHeaderIsMadeWithTheRows()
+{
+  SettingGroup root;
+  SettingGroup* group = root.addGroup("shape");
+  group->setPanelTitle("Shape", false);
+  group->addSetting(SettingInfo::number("size", "Size").bounds(0.0, 1.0));
+  InspectorPage page(&root, "header-test");
+  int made = 0;
+  page.setGroupHeader("shape", [&made]() { made++; return new QLabel("header"); });
+  QTRY_COMPARE(made, 1);
+  QCOMPARE(page.groups().size(), 1);
+  QVERIFY(page.groups().first()->findChild<QLabel*>());
+  // Made again with the rows.
+  page.rebuild();
+  QTRY_COMPARE(made, 2);
 }

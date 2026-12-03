@@ -550,9 +550,13 @@ void Video::_addPlaybackSettings()
 void Video::_addCueSettings()
 {
   SettingGroup* cues = settings()->addGroup(ProjectLabels::CUES);
+  cues->setPanelTitle(tr("Cues"), false);
   for (int number = 1; number <= MediaCues::CUE_COUNT; ++number)
   {
     SettingGroup* group = cues->addGroup(QString::number(number));
+    // One row per cue, among those of the group of the cues, named by its empty name field.
+    group->setInlineInPanel(true);
+    group->setRowLabelsHiddenInPanel(true);
     group->describeDisplayRow(QLatin1String(CUE_ROW), tr("Cue %1").arg(number));
 
     // Kept in the cues of the project, by file, not with the source.
@@ -602,7 +606,7 @@ void Video::_addCueSettings()
         ->bind([]() { return QVariant(false); },
                [this, number](const QVariant& value) { return value.toBool() && goToCue(number); });
 
-    group->addSetting(SettingInfo::boolean(CUE_SET, tr("Set Here"))
+    group->addSetting(SettingInfo::boolean(CUE_SET, tr("Set"))
                       .momentary()
                       .displayRow(QLatin1String(CUE_ROW))
                       .description(tr("Places or moves the cue where the video plays.")))
@@ -664,7 +668,7 @@ void Video::_showCues()
   {
     const bool placed = _cues->hasCue(_uri, number);
     const QString prefix = QString::number(number) + QLatin1Char('/');
-    // An empty cue can only be placed: "Go" and "Set Here" stay available.
+    // An empty cue can only be placed: "Go" and "Set" stay available.
     for (const char* id : { ProjectLabels::COLOR, ProjectLabels::NAME, ProjectLabels::TIME, CUE_CLEAR })
     {
       if (Setting* setting = cues->find(prefix + QLatin1String(id)))

@@ -20,6 +20,9 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 
+#include "CueBar.h"
+#include "Generators.h"
+#include "Inspector.h"
 #include "Link.h"
 #include "MediaCues.h"
 #include "Setting.h"
@@ -282,4 +285,39 @@ void TestMediaCues::anotherFileHasItsOwnCues()
   // The cues of the first file are still there.
   QVERIFY(video.setUri(_clip));
   QCOMPARE(cueSetting(video, 1, "time")->value().toDouble(), 1.0);
+}
+
+void TestMediaCues::barShowsCuesOfVideosOnly()
+{
+  // Not for a camera nor for another kind of source.
+  ColorGenerator color;
+  InspectorPage colorPage(color.settings(), "cue-bar-test");
+  showCueBar(&colorPage, &color);
+  QVERIFY(!colorPage.findChild<CueBar*>());
+
+  if (_clip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+  Video video(_clip, VIDEO_URI, 1.0, FIRST_ID);
+  QTRY_VERIFY_WITH_TIMEOUT(video.duration() > 0.0, LOAD_TIMEOUT_MS);
+  QVERIFY(cueSetting(video, 1, "time")->setValue(0.0));
+  QVERIFY(cueSetting(video, 2, "time")->setValue(1.0));
+  QVERIFY(cueSetting(video, 3, "time")->setValue(video.duration()));
+  QVERIFY(cueSetting(video, 2, "name")->setValue("Entrée du loup"));
+  InspectorPage page(video.settings(), "cue-bar-test");
+  page.resize(360, 900);
+  showCueBar(&page, &video);
+  CueBar* bar = nullptr;
+  QTRY_VERIFY((bar = page.findChild<CueBar*>()));
+  bar->resize(300, bar->height());
+  // From one end of the bar to the other, in order.
+  QVERIFY(bar->xOf(0.0) >= 0);
+  QVERIFY(bar->xOf(1.0) > bar->xOf(0.0));
+  QVERIFY(bar->xOf(video.duration()) > bar->xOf(1.0));
+  QVERIFY(bar->xOf(video.duration()) < bar->width());
+  QCOMPARE(bar->xOf(video.duration() * 2), bar->xOf(video.duration()));
+  // The rows of the cues fit the narrowest inspector, without scrolling sideways.
+  QVERIFY2(page.widget()->minimumSizeHint().width() <= 360,
+           qPrintable(QString::number(page.widget()->minimumSizeHint().width())));
+  if (!qEnvironmentVariableIsEmpty("MAPMAP_CUE_SNAPSHOT"))
+    page.widget()->grab().save(qEnvironmentVariable("MAPMAP_CUE_SNAPSHOT"));
 }

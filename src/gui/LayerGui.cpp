@@ -19,6 +19,7 @@
  */
 
 #include "LayerGui.h"
+#include "CueBar.h"
 
 #include "ProjectLabels.h"
 
@@ -89,6 +90,7 @@ void LayerGui::_showSource()
     disconnect(_sourceStructureConnection);
     _shownSource = source;
     _mediaPage->setRoot(source ? source->settings() : nullptr);
+    showCueBar(_mediaPage, source.data());
     if (source) {
       _sourceValueConnection = connect(source.data(), &Source::settingChanged, _mediaPage,
                                        [this](uid, const QString& path, const QVariant&) { _mediaPage->refresh(path); });

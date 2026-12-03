@@ -459,10 +459,21 @@ public:
   /// Unfolds or folds the picker.
   void setPickerShown(bool shown);
 
+  /// Makes the control a swatch alone, for a row shared with other settings: the code is
+  /// hidden and the picker opens in a popup under the swatch.
+  void setCompact(bool compact);
+
+  /// Returns true when the control is a swatch alone.
+  bool isCompact() const { return _compact; }
+
+protected:
+  bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
   QToolButton* _swatch;
   QLineEdit* _field;
   ColorPicker* _picker;
+  bool _compact;
 };
 
 } // namespace mmp

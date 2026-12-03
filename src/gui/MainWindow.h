@@ -1080,6 +1080,9 @@ public:
   /// How long a message of the status bar stays, in milliseconds.
   static constexpr int STATUS_MESSAGE_MS = 2000;
 
+  /// Decimals of the moment of a cue in the status bar: hundredths of a second.
+  static constexpr int CUE_TIME_DECIMALS = 2;
+
   static const int OUTPUT_WINDOW_MINIMUM_WIDTH = 480;
   static const int OUTPUT_WINDOW_MINIMUM_HEIGHT = 270;
 };
