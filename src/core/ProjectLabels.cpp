@@ -19,9 +19,12 @@
 
 #include "ProjectLabels.h"
 
+#include <QStringList>
+
 namespace mmp {
 
 const char* ProjectLabels::FORMAT_VERSION = "1.0.0-beta.2";
+const char* ProjectLabels::FIRST_PROJECT_RELATIVE_FORMAT = "1.0.0-beta.2";
 const char* ProjectLabels::VERSION     = "version";
 const char* ProjectLabels::URI = "uri";
 const char* ProjectLabels::PLAYING = "playing";
@@ -61,6 +64,56 @@ const char* ProjectLabels::APP_NAME             = "app_name";
 const char* ProjectLabels::FORMER_APP_NAME      = "appName";
 const char* ProjectLabels::RESPECT_ALPHA        = "respect_alpha";
 const char* ProjectLabels::FORMER_RESPECT_ALPHA = "respectAlpha";
+
+namespace {
+
+/// Compares two parts of a version: numbers as numbers, below any text; texts as texts.
+int compareVersionParts(const QString& a, const QString& b)
+{
+  bool aIsNumber = false;
+  bool bIsNumber = false;
+  const qulonglong aNumber = a.toULongLong(&aIsNumber);
+  const qulonglong bNumber = b.toULongLong(&bIsNumber);
+  if (aIsNumber && bIsNumber)
+    return aNumber < bNumber ? -1 : (aNumber > bNumber ? 1 : 0);
+  if (aIsNumber != bIsNumber)
+    return aIsNumber ? -1 : 1;
+  return QString::compare(a, b);
+}
+
+}
+
+int ProjectLabels::compareFormatVersions(const QString& a, const QString& b)
+{
+  // "1.0.0-beta.2": the release before the first "-", its pre-release after it.
+  const QString aRelease = a.section(QLatin1Char('-'), 0, 0);
+  const QString bRelease = b.section(QLatin1Char('-'), 0, 0);
+  const QStringList aNumbers = aRelease.split(QLatin1Char('.'));
+  const QStringList bNumbers = bRelease.split(QLatin1Char('.'));
+  for (int i = 0; i < qMax(aNumbers.size(), bNumbers.size()); i++)
+  {
+    const int order = compareVersionParts(aNumbers.value(i, QStringLiteral("0")),
+                                          bNumbers.value(i, QStringLiteral("0")));
+    if (order != 0)
+      return order;
+  }
+
+  // A pre-release comes before its release.
+  const QString aPre = a.section(QLatin1Char('-'), 1);
+  const QString bPre = b.section(QLatin1Char('-'), 1);
+  if (aPre.isEmpty() || bPre.isEmpty())
+    return aPre.isEmpty() == bPre.isEmpty() ? 0 : (aPre.isEmpty() ? 1 : -1);
+  const QStringList aParts = aPre.split(QLatin1Char('.'));
+  const QStringList bParts = bPre.split(QLatin1Char('.'));
+  for (int i = 0; i < qMin(aParts.size(), bParts.size()); i++)
+  {
+    const int order = compareVersionParts(aParts.at(i), bParts.at(i));
+    if (order != 0)
+      return order;
+  }
+  // More parts come after fewer: "beta.2.1" after "beta.2".
+  return aParts.size() < bParts.size() ? -1 : (aParts.size() > bParts.size() ? 1 : 0);
+}
 
 bool ProjectLabels::isProjectKey(const QString& key)
 {

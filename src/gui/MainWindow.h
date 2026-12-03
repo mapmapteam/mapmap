@@ -462,6 +462,9 @@ private:
 public:
   bool loadFile(const QString &fileName);
   bool saveFile(const QString &fileName);
+  /// Asks before saving over a project of a later format, which may lose what that version
+  /// added; returns true to save. Does not ask for any other file.
+  bool confirmSaveOverNewerFormat(const QString& fileName);
   void setCurrentFile(const QString &fileName);
   void setCurrentVideo(const QString &filename);
   bool importMediaFile(const QString &fileName, bool isImage = false, bool isCamera = false);
@@ -820,6 +823,12 @@ private:
 
   // Current filename.
   QString curFile;
+
+  /// The project file last opened when it was saved in a later format than this version
+  /// writes; empty otherwise, or once saved over.
+  QString _newerFormatFile;
+  /// The format of that file, such as "1.0.0-beta.3".
+  QString _newerFormat;
 
   // Current video name
   QString curVideo;

@@ -24,6 +24,8 @@ Within valid arrays, keep readable entries and report skipped entries with their
 
 Keep a source whose type this version cannot open, such as a Syphon source opened on GNU/Linux or Windows: it is not an error of the file. Its layers stay, it shows a "missing" image, and it is written back as it was read, with its type. Only the settings that every source has (name, opacity, locked) can be changed. Its layers are not counted among the skipped entries.
 
+Open a project of a later format, with a warning, and ask before saving over it: the later version may not open the project as it was. Saving to another file does not ask.
+
 Keep the keys a later version added, at the top of the file as inside a source or a layer: write them back as they are, so that opening and saving a newer project with this version does not lose them. A project saved by MapMap 1.0.0-beta.2 or earlier still loses the keys it does not know at the top of the file, such as `links`.
 
 ### Types

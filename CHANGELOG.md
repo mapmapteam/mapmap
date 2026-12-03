@@ -12,6 +12,7 @@ New:
 - The MCP tools that describe a source give its type, as in project files (`type`: `mapmap:video`, `mapmap.shaders:checker.fs`…), and its family (`kind`: `video`, `image`, `live` for Syphon, `generator`, or `unknown`). `type` named the family before.
 - The log of `--frame-stats` gives the time spent drawing the image of each generator, as the step `render`.
 - Project files give the type of each source, layer, shape and effect under the key `type`, written `<provider>:<name>` so that an extension can never take the name of another type: `mapmap:video`, `mapmap:texture-layer`, `mapmap:mesh`, `mapmap.shaders:checker.fs`. Projects of earlier versions, which wrote `className`, open as before; a project saved with this version opens empty in 1.0.0-beta.1. The output resolution is written `output_resolution`, in snake_case like the other keys. See `docs/project-format.md`.
+- Opening a project saved by a later version of MapMap says so, and saving over it asks first: this version keeps what it does not know, but the later version may not open the project as it was.
 - Save numeric and boolean settings using native JSON types. Saving upgrades a beta.1 project to beta.2. To migrate a separate copy using Python, run `python3 scripts/convert-beta1-project.py show.mmp`.
 - Resolve relative image and video paths from the project directory so a show can move with its media. Save As keeps the same media targets.
 - Check the structure of a project before replacing the open one and report entries skipped during loading.
