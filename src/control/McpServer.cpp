@@ -562,16 +562,10 @@ QJsonObject McpServer::sourceSummary(int sourceId) const
   o["name"] = source->getName();
   o["opacity"] = source->getOpacity();
   o["locked"] = source->isLocked();
-  // The family of its kind, and the kind itself: its type in project files.
+  // Its type, as in project files, and the family of its type, as a menu groups them.
   const SourceTypeInfo* type = SourceTypeRegistry::instance().typeOf(source.data());
-  switch (type ? type->kind : SourceTypeInfo::Unknown)
-  {
-    case SourceTypeInfo::Video:     o["type"] = "video"; break;
-    case SourceTypeInfo::Image:     o["type"] = "image"; break;
-    case SourceTypeInfo::Generator: o["type"] = "generator"; break;
-    default:                        o["type"] = "unknown"; break;
-  }
-  o["source_type"] = source->typeName();
+  o["type"] = source->typeName();
+  o["kind"] = SourceTypeInfo::kindWord(type ? type->kind : SourceTypeInfo::Unknown);
   return o;
 }
 
@@ -761,7 +755,9 @@ QJsonArray McpServer::toolDefinitions() const
   tools.append(tool("get_state",
                     "Get overall state: playing, fps, counts and current selection.",
                     QJsonObject(), QJsonArray()));
-  tools.append(tool("list_sources", "List all sources with their summary fields.",
+  tools.append(tool("list_sources", "List all sources with their summary fields: id, name, opacity, locked, "
+                    "type (as in project files, such as \"mapmap:video\" or \"mapmap.shaders:checker.fs\") and "
+                    "kind (\"video\", \"image\", \"live\", \"generator\" or \"unknown\").",
                     QJsonObject(), QJsonArray()));
   tools.append(tool("list_layers", "List all layers with their summary fields.",
                     QJsonObject(), QJsonArray()));
