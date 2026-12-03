@@ -31,16 +31,9 @@ namespace mmp {
 namespace {
 
 /// The colours of the cues that have none of their own, from cue 1 to cue 8.
-const QColor DEFAULT_COLORS[MediaCues::CUE_COUNT] = {
-  QColor(0xe5, 0x39, 0x35), // red
-  QColor(0xfb, 0x8c, 0x00), // orange
-  QColor(0xfd, 0xd8, 0x35), // yellow
-  QColor(0x43, 0xa0, 0x47), // green
-  QColor(0x00, 0xac, 0xc1), // cyan
-  QColor(0x1e, 0x88, 0xe5), // blue
-  QColor(0x8e, 0x24, 0xaa), // violet
-  QColor(0xd8, 0x1b, 0x60), // pink
-};
+/// The colour of a cue the user did not colour: a gray lighter than the buttons of MapMap,
+/// under a number in white.
+const QColor DEFAULT_COLOR(0x7a, 0x7d, 0x89);
 
 /// The keys of a cue that this version reads.
 const char* const CUE_KEYS[] = { ProjectLabels::NUMBER, ProjectLabels::TIME, ProjectLabels::NAME,
@@ -82,9 +75,9 @@ bool MediaCues::isValidNumber(int number)
   return number >= 1 && number <= CUE_COUNT;
 }
 
-QColor MediaCues::defaultColor(int number)
+QColor MediaCues::defaultColor()
 {
-  return isValidNumber(number) ? DEFAULT_COLORS[number - 1] : QColor(Qt::white);
+  return DEFAULT_COLOR;
 }
 
 QString MediaCues::displayName(const Cue& cue, int number)
