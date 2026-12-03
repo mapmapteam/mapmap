@@ -186,12 +186,14 @@ QJsonValue withCurrentTypes(const QJsonValue& value)
   return converted;
 }
 
-/// Returns a project file of 1.0.0-beta.2 as this version writes it: the current types and
-/// format identifier, keys in the same order and indentation as ProjectWriter.
+/// Returns a project file of 1.0.0-beta.2 as this version writes it: the current types, keys
+/// and format identifier, in the same order and indentation as ProjectWriter.
 QByteArray inThisFormat(const QByteArray& beta2)
 {
   QJsonObject project = withCurrentTypes(parse(beta2));
   project[ProjectLabels::VERSION] = QString::fromLatin1(ProjectLabels::FORMAT_VERSION);
+  if (project.contains(ProjectLabels::FORMER_OUTPUT_RESOLUTION))
+    project[ProjectLabels::OUTPUT_RESOLUTION] = project.take(ProjectLabels::FORMER_OUTPUT_RESOLUTION);
   return QJsonDocument(project).toJson(QJsonDocument::Indented);
 }
 
@@ -781,9 +783,19 @@ void TestProjectRoundTrip::keepsOutputResolution()
   QVERIFY2(readProject(manager, project, &error), qPrintable(error));
   QCOMPARE(manager.getOutputResolution(), QSize(1280, 800));
 
+  // Written under its key in snake_case, as every other key.
   const QJsonObject written = parse(writeProject(manager));
-  QCOMPARE(written["outputResolution"].toObject()["width"].toInt(), 1280);
-  QCOMPARE(written["outputResolution"].toObject()["height"].toInt(), 800);
+  QCOMPARE(written["output_resolution"].toObject()["width"].toInt(), 1280);
+  QCOMPARE(written["output_resolution"].toObject()["height"].toInt(), 800);
+  QVERIFY(!written.contains("outputResolution"));
+
+  // Read under that key; with both keys, the new one wins.
+  QVERIFY2(readProject(manager, R"({"version": "1.0.0-beta.2", "sources": [], "layers": [],
+                                    "output_resolution": { "width": 1024, "height": 768 },
+                                    "outputResolution": { "width": 640, "height": 480 }})", &error),
+           qPrintable(error));
+  QCOMPARE(manager.getOutputResolution(), QSize(1024, 768));
+  QVERIFY(!parse(writeProject(manager)).contains("outputResolution"));
 
   // Reading another project forgets the resolution of the previous one.
   QVERIFY2(readProject(manager, R"({"version": "1.0.0-alpha.1", "sources": [], "layers": []})", &error),
@@ -807,7 +819,7 @@ void TestProjectRoundTrip::skipsInvalidOutputResolution()
     QString error;
     QVERIFY2(readProject(manager, project, &error), qPrintable(value + ": " + error));
     QVERIFY2(!manager.hasOutputResolution(), value.constData());
-    QVERIFY2(!parse(writeProject(manager)).contains("outputResolution"), value.constData());
+    QVERIFY2(!parse(writeProject(manager)).contains("output_resolution"), value.constData());
   }
 }
 
