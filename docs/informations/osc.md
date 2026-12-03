@@ -121,6 +121,10 @@ Place the output window: `/mapmap/output/window ,iiii <x> <y> <width> <height>`
 
 The names and numbers of the screens are those that `mapmap --list-screens` writes. Covering the screen of MapMap does not ask first, so that an installation with a single screen starts on its own. The place of the window is in the coordinates of the desktop: it applies at once when the output is in a window, else the next time it is.
 
+## Main window
+
+Show the editor alone, the bottom section alone (such as the cues of a video), or both: `/mapmap/view/panels ,s <editor|bottom|both>`
+
 ## Security
 
 OSC has no authentication. By default MapMap listens on the loopback
