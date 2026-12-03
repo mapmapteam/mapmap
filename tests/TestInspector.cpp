@@ -927,12 +927,15 @@ void TestInspector::cuesAreRowsOfAnOpenGroup()
     const QString prefix = QStringLiteral("cues/%1/").arg(number);
     InspectorRow* row = page.row(prefix + "go");
     QVERIFY(row);
-    // The label gives its room to the controls; the empty name says it.
+    // The label gives its room to the controls; the number is on the colour.
     QCOMPARE(row->label()->text(), QStringLiteral("Cue %1").arg(number));
     QVERIFY(!row->label()->isVisibleTo(row));
+    ColorControl* swatch = qobject_cast<ColorControl*>(page.control(prefix + "color"));
+    QVERIFY(swatch);
+    QCOMPARE(swatch->swatchText(), QString::number(number));
     TextControl* name = qobject_cast<TextControl*>(page.control(prefix + "name"));
     QVERIFY(name);
-    QCOMPARE(name->field()->placeholderText(), QStringLiteral("Cue %1").arg(number));
+    QCOMPARE(name->field()->placeholderText(), QStringLiteral("Name"));
     QCOMPARE(row->controls().size(), 6);
     QVERIFY(row->isAncestorOf(page.control(prefix + "time")));
   }

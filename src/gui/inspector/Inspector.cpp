@@ -797,12 +797,16 @@ void InspectorPage::_build()
     _liveTimer->stop();
 }
 
-void InspectorRow::setLabelHidden(bool hidden)
+void InspectorRow::showBadge(const QString& badge)
 {
-  _label->setVisible(!hidden);
+  _label->setVisible(false);
   for (SettingControl* control : _controls) {
-    if (TextControl* text = qobject_cast<TextControl*>(control))
-      text->field()->setPlaceholderText(hidden ? _label->text() : QString());
+    if (ColorControl* color = qobject_cast<ColorControl*>(control))
+      color->setSwatchText(badge);
+    else if (TextControl* text = qobject_cast<TextControl*>(control)) {
+      if (Setting* setting = text->setting())
+        text->field()->setPlaceholderText(setting->info().label());
+    }
   }
 }
 
@@ -866,8 +870,8 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
       else {
         made << _buildRow(info.label(), { setting });
       }
-      if (group->areRowLabelsHiddenInPanel())
-        static_cast<InspectorRow*>(made.last())->setLabelHidden(true);
+      if (!group->rowBadgeInPanel().isEmpty())
+        static_cast<InspectorRow*>(made.last())->showBadge(group->rowBadgeInPanel());
       break;
     }
     case SettingNode::ListKind: {

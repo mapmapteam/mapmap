@@ -76,7 +76,7 @@ The MIDI controls keep acting when Edit > Learned Keys Active is off: only the k
 
 ## Cues of a video: jump with a pad
 
-A video file has eight cues: moments to jump to, during a show, with a key or a pad. They are in the "Cues" group of the inspector of a video, one row per cue: its colour, its name, its moment, and three buttons.
+A video file has eight cues: moments to jump to, during a show, with a key or a pad. They are in the "Cues" group of the inspector of a video, one row per cue: its number on its colour, its name, its moment, and three buttons. A click on the colour changes it.
 
 - **Go** jumps to the cue and plays the video from there, even when it was paused. On an empty cue, it places the cue where the video plays: during a rehearsal, press the pad at the right moment, and the cue is there.
 - **Set** places the cue where the video plays, or moves it there.

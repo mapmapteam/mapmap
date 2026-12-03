@@ -88,9 +88,10 @@ public:
   /// Returns the label, for tests.
   InspectorRowLabel* label() const { return _label; }
 
-  /// Hides the label, whose room goes to the controls; a text field shows the label while
-  /// it is empty, so that the row stays named.
-  void setLabelHidden(bool hidden);
+  /// Hides the label, whose room goes to the controls, and names the row with a short mark
+  /// on its colour swatch, such as the number of a cue; an empty text field shows the label
+  /// of its setting.
+  void showBadge(const QString& badge);
 
   /// Greys the row out when no setting of it can be changed.
   void updateEnabled();

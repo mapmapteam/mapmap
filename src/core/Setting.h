@@ -519,13 +519,14 @@ public:
   /// Returns true when the panel shows the rows of the group without a fold.
   bool isInlineInPanel() const { return _inlineInPanel; }
 
-  /// Hides the labels of the rows of the group in the panel, such as "Cue 3": the controls
-  /// take their room, and a text field of a row shows its label while it is empty. The label
-  /// still names the row in links.
-  void setRowLabelsHiddenInPanel(bool hidden) { _rowLabelsHiddenInPanel = hidden; }
+  /// Shows the rows of the group in the panel without their label, such as "Cue 3", and a
+  /// short mark on their colour swatch instead, such as "3": the controls take the room of
+  /// the label, and an empty text field shows the label of its setting. The label still
+  /// names the row in links. An empty mark shows the label.
+  void setRowBadgeInPanel(const QString& badge) { _rowBadgeInPanel = badge; }
 
-  /// Returns true when the panel hides the labels of the rows of the group.
-  bool areRowLabelsHiddenInPanel() const { return _rowLabelsHiddenInPanel; }
+  /// Returns the mark shown instead of the labels of the rows, or an empty text.
+  QString rowBadgeInPanel() const { return _rowBadgeInPanel; }
 
   /// Sets the object notified of changes; only the listener of the topmost group is called.
   void setListener(SettingListener* listener) { _listener = listener; }
@@ -569,7 +570,7 @@ private:
   QString _panelTitle;
   bool _foldedByDefault = true;
   bool _inlineInPanel = false;
-  bool _rowLabelsHiddenInPanel = false;
+  QString _rowBadgeInPanel;
 };
 
 } // namespace mmp
