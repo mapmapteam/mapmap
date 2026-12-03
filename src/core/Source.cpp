@@ -554,9 +554,10 @@ void Video::_addCueSettings()
   for (int number = 1; number <= MediaCues::CUE_COUNT; ++number)
   {
     SettingGroup* group = cues->addGroup(QString::number(number));
-    // One row per cue, among those of the group of the cues, named by its empty name field.
+    // One row per cue, among those of the group of the cues, its number on its colour, as on
+    // the pads of a controller.
     group->setInlineInPanel(true);
-    group->setRowLabelsHiddenInPanel(true);
+    group->setRowBadgeInPanel(QString::number(number));
     group->describeDisplayRow(QLatin1String(CUE_ROW), tr("Cue %1").arg(number));
 
     // Kept in the cues of the project, by file, not with the source.

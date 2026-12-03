@@ -59,6 +59,9 @@ const int BAR_WIDTH = 100;
 /// Width of the field of a number, in pixels.
 const int FIELD_WIDTH = 64;
 
+/// Lightness of a colour above which the text of its swatch is black rather than white.
+const double SWATCH_TEXT_LIGHTNESS = 0.6;
+
 /// Width of the fields of a two-handle slider, in pixels.
 const int SMALL_FIELD_WIDTH = 52;
 
@@ -1203,6 +1206,17 @@ ColorControl::ColorControl(SettingGroup* root, const QString& path, QWidget* par
   refresh();
 }
 
+void ColorControl::setSwatchText(const QString& text)
+{
+  _swatch->setText(text);
+  refresh();
+}
+
+QString ColorControl::swatchText() const
+{
+  return _swatch->text();
+}
+
 void ColorControl::setCompact(bool compact)
 {
   _compact = compact;
@@ -1263,8 +1277,11 @@ void ColorControl::refresh()
   if (!current)
     return;
   const QColor color = current->value().value<QColor>();
-  _swatch->setStyleSheet(QStringLiteral("QToolButton { background-color: %1; border: 1px solid palette(mid); }")
-                         .arg(color.name()));
+  // Its text in black on a light colour, such as yellow, in white on a dark one.
+  const QColor text = color.lightnessF() > SWATCH_TEXT_LIGHTNESS ? QColor(Qt::black) : QColor(Qt::white);
+  _swatch->setStyleSheet(QStringLiteral("QToolButton { background-color: %1; border: 1px solid palette(mid);"
+                                        " color: %2; font-weight: bold; }")
+                         .arg(color.name(), text.name()));
   showInField(_field, color.name().toUpper());
   if (_picker)
     _picker->setColor(color);

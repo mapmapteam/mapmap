@@ -466,6 +466,13 @@ public:
   /// Returns true when the control is a swatch alone.
   bool isCompact() const { return _compact; }
 
+  /// Writes a short text on the swatch, such as the number of a cue, in black or white,
+  /// whichever stands out on the colour.
+  void setSwatchText(const QString& text);
+
+  /// Returns the text written on the swatch.
+  QString swatchText() const;
+
 protected:
   bool eventFilter(QObject* watched, QEvent* event) override;
 
