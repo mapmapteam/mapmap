@@ -503,6 +503,12 @@ void TestProjectRoundTrip::opensBeta2GeneratorsAsShaders()
       expected.insert("twist", radial / expected.value("segments").toInt());
       expected.remove("grid_blend");
     }
+
+    // The settings added since beta.2 are written with their default values.
+    const QJsonObject addedSinceBeta2 { { "flow", 5.0 }, { "flow_inward", false } };
+    for (auto it = addedSinceBeta2.constBegin(); it != addedSinceBeta2.constEnd(); ++it)
+      if (!expected.contains(it.key()) && written.contains(it.key()))
+        QCOMPARE(written.take(it.key()), it.value());
     QCOMPARE(written, expected);
   }
 }

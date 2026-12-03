@@ -271,7 +271,9 @@
             "radial_falloff": 2,
             "radial_reverse": true,
             "speed": 12.5,
-            "reverse": true
+            "reverse": true,
+            "flow": 7.5,
+            "flow_inward": true
         },
         {
             "className": "ColorGenerator",

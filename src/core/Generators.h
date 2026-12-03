@@ -58,6 +58,11 @@ public:
   /// custom one when it matches no preset.
   void read(const QJsonObject& obj) override;
 
+protected:
+  /// The flow moves the rings at the same speed whatever their number: its cycles, of
+  /// FLOW_CYCLE_RINGS rings each, go by faster when there are more rings.
+  double _rateFactor(const QString& generatorName) const override;
+
 private:
   /// Declares the setting of the presets of self, before its first geometry setting.
   static void _declarePreset(ColorWheelGenerator* self, SettingGroup* root, const QString& inputName);

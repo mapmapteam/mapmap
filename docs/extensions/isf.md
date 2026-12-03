@@ -116,7 +116,7 @@ The value grows without end. The shader receives it as a 32-bit float, whose pre
 | `bpm` | MapMap's own, as the Plaquette library: cycles per minute, instead of `speed`. A speed in revolutions per minute is a number of cycles per minute. |
 | `reverse` | The wave goes through its cycle backwards. False by default. |
 
-MapMap keeps the position in the cycle as a 32-bit fraction of a cycle, as the oscillators of Plaquette do: it wraps around by itself and keeps the same precision however long MapMap runs. Color Wheel turns with an animator.
+MapMap keeps the position in the cycle as a 32-bit fraction of a cycle, as the oscillators of Plaquette do: it wraps around by itself and keeps the same precision however long MapMap runs. Color Wheel turns with an animator, and moves its rings with another.
 
 #### What MapMap ignores
 

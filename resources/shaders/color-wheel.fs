@@ -120,6 +120,23 @@
       "LABEL": "Animation/Reverse",
       "DEFAULT": false,
       "DESCRIPTION": "Turns the pattern the other way."
+    },
+    {
+      "NAME": "flow",
+      "TYPE": "float",
+      "LABEL": "Animation/Flow",
+      "MIN": 0.0,
+      "MAX": 120.0,
+      "DEFAULT": 5.0,
+      "STEP": 0.1,
+      "DESCRIPTION": "How fast the rings move away from the centre, in radii per minute, whatever their number: at 6, a ring goes from the centre to the edge in 10 seconds; 0 keeps them still."
+    },
+    {
+      "NAME": "flow_inward",
+      "TYPE": "bool",
+      "LABEL": "Animation/Flow Inward",
+      "DEFAULT": false,
+      "DESCRIPTION": "Moves the rings towards the centre."
     }
   ],
   "GENERATORS": [
@@ -127,6 +144,11 @@
       "NAME": "rotation",
       "TYPE": "animator",
       "PARAMS": { "shape": "In", "bpm": "speed", "reverse": "reverse" }
+    },
+    {
+      "NAME": "expansion",
+      "TYPE": "animator",
+      "PARAMS": { "shape": "In", "bpm": "flow", "reverse": "flow_inward" }
     }
   ]
 }*/
@@ -137,11 +159,21 @@
 // The animator "rotation" is the angle the pattern has turned, from 0 to 1 turn: one cycle
 // per revolution, at the speed in revolutions per minute ("bpm", cycles per minute). MapMap
 // advances it, so that changing the speed or the direction never makes the pattern jump.
+//
+// The animator "expansion" moves the rings outwards, from 0 to 1 cycle. A cycle moves them
+// by FLOW_CYCLE_RINGS: a whole number of turns of every palette, so that the last image of a
+// cycle is the first one and the rings never jump when the cycle starts again. Its speed is
+// the flow, in radii per minute, which MapMap turns into cycles from the number of rings,
+// so that the rings move at the same speed whatever their number.
 
 const float TAU = 6.28318530718;
 
 // Below this distance to the centre, the angle is undefined: it is taken as 0.
 const float CENTER_EPSILON = 0.000001;
+
+// The rings a cycle of the animator "expansion" moves: a multiple of the size of every
+// palette (12, 6, 3 and 2 colours).
+const float FLOW_CYCLE_RINGS = 12.0;
 
 // Added to palette positions, so that a position that should be a whole index is not
 // rounded down to the previous one.
@@ -309,11 +341,14 @@ void main()
   if (r > CENTER_EPSILON)
     a = fract(atan(p.y, p.x) / TAU - rotation);
 
-  // 4. Cell coordinates: u around the circle, wound by the twist, and v along the radius.
-  // The angle wraps around at the seam; a palette that closes around the circle hides it.
+  // 4. Cell coordinates: u around the circle, wound by the twist, and v along the radius,
+  // moved by the flow. The angle wraps around at the seam; a palette that closes around the
+  // circle hides it.
   float count = segmentCount();
   float u = fract(a + twist * r) * count;
   float v = r * rings;
+  if (rings > 0.0)
+    v -= expansion * FLOW_CYCLE_RINGS;
 
   // Antialiasing widths, in cells, from the size of a pixel. The angle jumps from 1 to 0
   // at the seam: its derivative is computed from the position instead.

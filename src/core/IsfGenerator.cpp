@@ -127,6 +127,7 @@ double IsfGenerator::_rateOf(const IsfShader::Generator& generator) const
   case IsfShader::SecondsPerCycle: rate = given > 0 ? 1.0 / given : 0.0; break;
   case IsfShader::CyclesPerMinute: rate = given / SECONDS_PER_MINUTE; break;
   }
+  rate *= _rateFactor(generator.name);
   return valueOf(generator.reverse).toBool() ? -rate : rate;
 }
 
@@ -141,6 +142,12 @@ void IsfGenerator::_advanceGenerator(int index)
     state.value += advance;
   state.time = now;
   state.rate = _rateOf(_shader->generators().at(index));
+}
+
+void IsfGenerator::_advanceGenerators()
+{
+  for (int i = 0; i < _generators.size(); i++)
+    _advanceGenerator(i);
 }
 
 double IsfGenerator::_valueOf(int index) const
