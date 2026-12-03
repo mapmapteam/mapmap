@@ -1144,7 +1144,7 @@ public:
   static const int SIDE_PANEL_DEFAULT_WIDTH = 400;
   static const int CANVAS_MINIMUM_HEIGHT = 270;
   /// Height of the bottom section the first time it is shown with the editor, in pixels.
-  static const int BOTTOM_PANEL_DEFAULT_HEIGHT = 280;
+  static const int BOTTOM_PANEL_DEFAULT_HEIGHT = 360;
   // How long the status bar says that the learned keys were turned on or off, in milliseconds.
   static const int LEARNED_KEYS_MESSAGE_MS = 3000;
   // Margin around the text of the banner shown while learning, in pixels.
