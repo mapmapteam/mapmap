@@ -36,23 +36,18 @@ public:
   MetaObjectRegistry() {}
   virtual ~MetaObjectRegistry() {}
 
-  template<class T> void add()
+  /// Registers class T under type, its type in project files (see ProjectTypes).
+  template<class T> void add(const QString& type)
   {
-    //  Q_UNUSED(obj);
     const QMetaObject* metaObj = &T::staticMetaObject;
     if (!metaObjectList.contains(metaObj))
-    {
       metaObjectList << metaObj;
-      metaObjectLookup[metaObj->className()] = metaObj;
-    }
+    metaObjectLookup[type] = metaObj;
   }
 
-  void addAlias(const QString& aliasClassName, const QMetaObject* metaObj)
-  {
-    metaObjectLookup[aliasClassName] = metaObj;
-  }
-
-  const QMetaObject* getMetaObject(QString className) const;
+  /// Returns the class of a type written in a project file, names of earlier versions
+  /// followed (see ProjectTypes::fromFormerName()), or nullptr.
+  const QMetaObject* getMetaObject(const QString& type) const;
 
   static MetaObjectRegistry& instance();
 

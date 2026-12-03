@@ -54,7 +54,7 @@ int sideOf(const QJsonObject& saved, const char* key, int fallback)
 
 PendingSource::PendingSource(const QJsonObject& saved, uid id)
   : Texture(id),
-    _typeName(saved.value(ProjectLabels::CLASS_NAME).toString()),
+    _typeName(ProjectTypes::typeOf(saved)),
     _saved(saved)
 {
   _drawMissingImage(sideOf(saved, WIDTH_KEY, DEFAULT_WIDTH), sideOf(saved, HEIGHT_KEY, DEFAULT_HEIGHT));
@@ -85,7 +85,8 @@ void PendingSource::write(QJsonObject& obj)
     if (_saved.contains(key) || setting->value() != setting->info().defaultValue())
       obj[key] = current.value(key);
   }
-  obj[ProjectLabels::CLASS_NAME] = _typeName;
+  obj.remove(ProjectLabels::CLASS_NAME);
+  obj[ProjectLabels::TYPE] = _typeName;
 
   // Its effects as they are now: they can be added and removed.
   if (current.contains(ProjectLabels::EFFECTS))

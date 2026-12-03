@@ -248,7 +248,7 @@ void ProjectReader::parseLinks(const QJsonObject& project)
 
 Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
 {
-  QString typeName = obj[ProjectLabels::CLASS_NAME].toString();
+  QString typeName = ProjectTypes::typeOf(obj);
   int id            = obj[ProjectLabels::ID].toInt(NULL_UID);
 
   if (id <= NULL_UID || Source::getUidAllocator().exists(id))
@@ -260,7 +260,7 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
   // opacity, and an image that its layers read through an input shape.
   if (typeName == QLatin1String(LEGACY_COLOR_CLASS))
   {
-    typeName = QStringLiteral("ColorGenerator");
+    typeName = ProjectTypes::COLOR_GENERATOR;
     // Those sources drew their colour opaque, at the opacity of the source and the layer:
     // the alpha of the colour was not used. It is dropped, so that the project looks the same.
     QColor color(obj.value(LEGACY_COLOR_KEY).toString());
@@ -273,10 +273,10 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
 
   // Projects saved before the Camera class existed recorded a camera as a
   // plain Video whose URI is a capture device ID: reopen those as cameras.
-  if (typeName == QLatin1String("Video")
+  if (typeName == ProjectTypes::VIDEO
       && Camera::isCaptureDeviceId(obj[ProjectLabels::URI].toString()))
   {
-    typeName = QStringLiteral("Camera");
+    typeName = ProjectTypes::CAMERA;
   }
 
   const SourceTypeRegistry& registry = SourceTypeRegistry::instance();
@@ -415,7 +415,7 @@ void ProjectReader::giveInputShapeToColorLayer(const Layer::ptr& layer)
 
 Layer::ptr ProjectReader::parseLayer(const QJsonObject& obj)
 {
-  QString className = Serializable::classNameCleanToReal(obj[ProjectLabels::CLASS_NAME].toString());
+  const QString className = ProjectTypes::typeOf(obj);
   int id            = obj[ProjectLabels::ID].toInt(NULL_UID);
 
   if (id <= NULL_UID || Layer::getUidAllocator().exists(id))
@@ -428,7 +428,7 @@ Layer::ptr ProjectReader::parseLayer(const QJsonObject& obj)
   bool legacyColorLayer = false;
   for (const char* legacyClass : LEGACY_COLOR_LAYER_CLASSES)
     legacyColorLayer = legacyColorLayer
-        || className == Serializable::classNameCleanToReal(QLatin1String(legacyClass));
+        || className == QLatin1String(legacyClass);
   if (legacyColorLayer)
     metaObject = &TextureLayer::staticMetaObject;
 

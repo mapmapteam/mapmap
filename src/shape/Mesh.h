@@ -39,6 +39,8 @@ public:
   static const int MAX_MESH_DIVISIONS = 32;
 
   Q_INVOKABLE Mesh();
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::MESH; }
 
   // This constructor creates a quad mesh (four corners) using the same order as for the quad
   // constructor (ie. clockwise).

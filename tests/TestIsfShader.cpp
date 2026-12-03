@@ -246,6 +246,8 @@ void TestIsfShader::refusesIncompleteHeaders_data()
   QTest::newRow("reserved name") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"TIME\", \"TYPE\": \"float\" } ] }*/\n");
   QTest::newRow("name of the group of effects") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"effect\", \"TYPE\": \"float\" } ] }*/\n");
   QTest::newRow("name of the setting enabled") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"enabled\", \"TYPE\": \"bool\" } ] }*/\n");
+  QTest::newRow("key of the type") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"type\", \"TYPE\": \"float\" } ] }*/\n");
+  QTest::newRow("former key of the type") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"className\", \"TYPE\": \"float\" } ] }*/\n");
   QTest::newRow("setting of every generator") << QByteArray("/*{ \"INPUTS\": [ { \"NAME\": \"opacity\", \"TYPE\": \"float\" } ] }*/\n");
   QTest::newRow("two inputs of one name") << QByteArray(
       "/*{ \"INPUTS\": [ { \"NAME\": \"a\", \"TYPE\": \"float\" }, { \"NAME\": \"a\", \"TYPE\": \"bool\" } ] }*/\n");

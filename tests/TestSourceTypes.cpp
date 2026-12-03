@@ -32,7 +32,7 @@ using namespace mmp;
 namespace {
 
 /// Type of the kind of source that the tests add, as written in project files.
-const char* const DUMMY_TYPE = "test.dummy";
+const char* const DUMMY_TYPE = "test:dummy";
 
 /// A kind of source that MainWindow does not know: a colour of its own type.
 class DummySource : public ColorGenerator
@@ -70,8 +70,9 @@ void TestSourceTypes::cleanup()
 void TestSourceTypes::builtinTypesAreRegistered()
 {
   const SourceTypeRegistry& registry = SourceTypeRegistry::instance();
-  for (const char* id : { "Video", "Camera", "Image" })
-    QVERIFY2(registry.find(QString::fromLatin1(id)), id);
+  for (const QString& id : { ProjectTypes::VIDEO, ProjectTypes::CAMERA, ProjectTypes::IMAGE })
+    QVERIFY2(registry.find(id), qPrintable(id));
+  // Under the names of earlier versions too.
   QCOMPARE(registry.find("Video")->kind, SourceTypeInfo::Video);
   QCOMPARE(registry.find("Camera")->kind, SourceTypeInfo::Video);
   QCOMPARE(registry.find("Image")->kind, SourceTypeInfo::Image);
@@ -81,7 +82,7 @@ void TestSourceTypes::builtinTypesAreRegistered()
   for (const SourceTypeInfo* type : registry.types(SourceTypeInfo::Generator))
     generators << type->id;
   QCOMPARE(generators, QStringList({ "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs",
-                                     "mapmap.shaders:color-wheel.fs", "ColorGenerator" }));
+                                     "mapmap.shaders:color-wheel.fs", ProjectTypes::COLOR_GENERATOR }));
 
   // The colour keeps its shortcut.
   QCOMPARE(registry.find("ColorGenerator")->shortcut, QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));
@@ -132,7 +133,7 @@ void TestSourceTypes::newTypeIsReadFromProjects()
 
   const QByteArray project = R"({
     "version": "1.0.0-beta.2",
-    "sources": [ { "className": "test.dummy", "id": 1, "name": "mine", "color": "#ff0000ff" } ],
+    "sources": [ { "className": "test:dummy", "id": 1, "name": "mine", "color": "#ff0000ff" } ],
     "layers": []
   })";
 
@@ -153,7 +154,7 @@ void TestSourceTypes::newTypeIsReadFromProjects()
   writer.writeFile(&output);
   const QJsonObject saved = QJsonDocument::fromJson(output.data()).object();
   const QJsonObject source = saved.value("sources").toArray().at(0).toObject();
-  QCOMPARE(source.value(ProjectLabels::CLASS_NAME).toString(), QString::fromLatin1(DUMMY_TYPE));
+  QCOMPARE(source.value(ProjectLabels::TYPE).toString(), QString::fromLatin1(DUMMY_TYPE));
 }
 
 void TestSourceTypes::formerTypesAreFollowed()

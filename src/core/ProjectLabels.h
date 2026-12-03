@@ -37,6 +37,11 @@ public:
   static const char* URI;
   /// Setting of a video that plays it or pauses it alone (not written in project files).
   static const char* PLAYING;
+  /// The key of the type of an element: "<provider>:<name>" (see ProjectTypes).
+  static const char* TYPE;
+  /// The key of the type in the project files of MapMap 1.0.0-beta.1, and of the
+  /// development versions of 1.0.0-beta.2 before "type": read when "type" is absent, never
+  /// written.
   static const char* CLASS_NAME;
   static const char* SOURCES;
   static const char* LAYERS;

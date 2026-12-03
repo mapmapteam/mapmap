@@ -58,6 +58,7 @@ HEADERS += \
     $$CORE/Setting.h \
     $$CORE/SettingJson.h \
     $$CORE/ProjectLabels.h \
+    $$CORE/ProjectTypes.h \
     $$CORE/UidAllocator.h \
     $$CORE/Element.h \
     $$CORE/MetaObjectRegistry.h \
@@ -110,6 +111,7 @@ HEADERS += \
     TestCameraSource.h \
     TestMappingManager.h \
     TestProjectRoundTrip.h \
+    TestProjectTypes.h \
     TestSettings.h \
     TestSettingFormat.h \
     TestInspector.h \
@@ -151,6 +153,7 @@ SOURCES += \
     $$CORE/Setting.cpp \
     $$CORE/SettingJson.cpp \
     $$CORE/ProjectLabels.cpp \
+    $$CORE/ProjectTypes.cpp \
     $$CORE/UidAllocator.cpp \
     $$CORE/Element.cpp \
     $$CORE/MetaObjectRegistry.cpp \
@@ -202,6 +205,7 @@ SOURCES += \
     TestCameraSource.cpp \
     TestMappingManager.cpp \
     TestProjectRoundTrip.cpp \
+    TestProjectTypes.cpp \
     TestSettings.cpp \
     TestSettingFormat.cpp \
     TestInspector.cpp \

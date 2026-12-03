@@ -62,7 +62,8 @@ struct SourceTypeInfo
     Unknown
   };
 
-  /// The type of the source in project files, such as "Video" or "mapmap.shaders:checker.fs".
+  /// The type of the source in project files, such as "mapmap:video" or
+  /// "mapmap.shaders:checker.fs" (see ProjectTypes).
   QString id;
 
   Kind kind = Unknown;
@@ -111,7 +112,8 @@ public:
   /// Returns the registry, with the kinds that every platform has.
   static SourceTypeRegistry& instance();
 
-  /// Adds a kind of source, or replaces the one that has the same id.
+  /// Adds a kind of source, or replaces the one that has the same id; refuses, with a
+  /// warning, an id that is not "<provider>:<name>" (see ProjectTypes::isValidId()).
   void add(const SourceTypeInfo& info);
 
   /// Removes the kind of source of the given id, aliases to it included.
@@ -120,7 +122,8 @@ public:
   /// Makes formerId, the type of a kind of source in earlier project files, read as id.
   void addAlias(const QString& formerId, const QString& id);
 
-  /// Returns the kind of source of the given type, aliases followed, or nullptr.
+  /// Returns the kind of source of the given type, names of earlier versions and aliases
+  /// followed, or nullptr.
   const SourceTypeInfo* find(const QString& id) const;
 
   /// Returns the kind of a source, or nullptr when it is not registered.

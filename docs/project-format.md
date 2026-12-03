@@ -26,6 +26,35 @@ Keep a source whose type this version cannot open, such as a Syphon source opene
 
 Keep the keys a later version added, at the top of the file as inside a source or a layer: write them back as they are, so that opening and saving a newer project with this version does not lose them. A project saved by MapMap 1.0.0-beta.2 or earlier still loses the keys it does not know at the top of the file, such as `links`.
 
+### Types
+
+Each source, layer, shape and effect gives its type under the key `type`. A type is written `<provider>:<name>`:
+
+- The provider says who gives the type: `mapmap` for the core of MapMap, `mapmap.shaders` for the shaders shipped with MapMap, a reversed domain name for an extension (`io.github.exemple.atelier`). It is never a folder nor a namespace of the code, which can change without the format having to follow.
+- The name is unique within its provider. The types of the core are in lower case with hyphens between words; the name of a shader is its file name, and may hold `/` when it gives a path (`io.github.exemple.atelier:shaders/vagues.fs`).
+- Only lower-case letters, digits, `.`, `_` and `-` are allowed, and `/` in the name. A type that does not follow this form is refused when it is registered, and a type never changes once released, nor is reused.
+- The provider `mapmap` and every provider that starts with `mapmap.` belong to MapMap.
+
+A type names what an element is, not how the code builds it: the Checker generator is the class `IsfGenerator` with the file `checker.fs`, and its type is `mapmap.shaders:checker.fs`.
+
+| Type | Name in earlier versions (`className`) |
+|---|---|
+| `mapmap:color-generator` | `ColorGenerator`, and `Color` for the colour sources |
+| `mapmap:image` | `Image` |
+| `mapmap:video` | `Video` |
+| `mapmap:camera` | `Camera`, and `Video` with the identifier of a camera as `uri` |
+| `mapmap:syphon` | `Syphon` |
+| `mapmap.shaders:checker.fs` | `CheckerGenerator` |
+| `mapmap.shaders:grid.fs` | `GridGenerator` |
+| `mapmap.shaders:color-wheel.fs` | `ColorWheelGenerator` |
+| `mapmap:texture-layer` | `TextureLayer`, `TextureMapping`, and `ColorLayer` or `ColorMapping` for the colour layers |
+| `mapmap:quad` | `Quad` |
+| `mapmap:mesh` | `Mesh` |
+| `mapmap:triangle` | `Triangle` |
+| `mapmap:ellipse` | `Ellipse` |
+
+Read `type`; when it is absent, read `className`, the key of earlier versions, and follow the names of the table. Write only `type`. A project saved with this version opens empty in MapMap 1.0.0-beta.1, which only reads `className`: its sources and layers are skipped with a warning. A type that MapMap does not know, such as `acme:ondes`, is kept and written back as it was read (see above). An input of a shader cannot be named `type` or `className`.
+
 ### Native scalar types
 
 Write a numeric setting such as `opacity` as a number and a boolean setting such as `visible` as a boolean. Use the setting declaration to choose the type. A text setting whose value is `"001"` or `"false"` is still text. Read both representations of legacy numeric and boolean settings. The XML converter writes the same scalar types when importing a MapMap 0.4 to 0.6 project.
@@ -40,24 +69,24 @@ A source or a layer may have an `effects` array: the effects put on it, in order
 "effects": [
     {
         "brightness": 0,
-        "className": "mapmap.shaders:color-adjustment.fs",
         "contrast": 1,
         "enabled": true,
         "hue": 0,
         "id": 1,
         "saturation": 0.25,
-        "shader_hash": "5f0c…"
+        "shader_hash": "5f0c…",
+        "type": "mapmap.shaders:color-adjustment.fs"
     }
 ]
 ```
 
-- `className` is the type of the effect: the identifier of its shader file, as for a generator.
+- `type` is the type of the effect: the identifier of its shader file, as for a generator.
 - `id` is unique among the effects of the project. The settings of the effect are at the path `effect/<id>/<setting>` of its source or layer, for OSC, MCP and links. An effect without an id, or with the id of another one, is given a new id, with a warning.
 - `enabled` says whether the effect acts; off, the image passes unchanged.
 - `shader_hash` is a hash of the shader file; opening a project saved with another version of the file writes a warning.
 - The other keys are the settings of the effect, named after the inputs of its shader.
 
-An effect of a type this version does not know is kept as it was read, written back, and not drawn: the image passes unchanged. An entry that is not an object or has no `className` is skipped, with a warning; `effects` that is not an array is skipped as a whole.
+An effect of a type this version does not know is kept as it was read, written back, and not drawn: the image passes unchanged. An entry that is not an object or has no type is skipped, with a warning; `effects` that is not an array is skipped as a whole.
 
 ### Links
 

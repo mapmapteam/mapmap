@@ -317,7 +317,7 @@ void TestEffects::colorAdjustmentIsShipped()
 void TestEffects::pendingEffectWritesBackWhatItRead()
 {
   const QJsonObject saved {
-    { "className", "test.missing:glow.fs" }, { "id", 9001 }, { "radius", 3 }, { "enabled", true }
+    { "type", "test.missing:glow.fs" }, { "id", 9001 }, { "radius", 3 }, { "enabled", true }
   };
   QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Keeping the effect of type test.missing:glow.fs"));
   QScopedPointer<Effect> effect(Effect::fromJson(saved));
@@ -484,7 +484,8 @@ void TestEffects::effectsAreWrittenAndReadBack()
   const QJsonArray effects = obj.value("effects").toArray();
   QCOMPARE(effects.size(), 1);
   const QJsonObject written = effects.first().toObject();
-  QCOMPARE(written.value("className").toString(), QString(COLOR_ADJUSTMENT));
+  QCOMPARE(written.value("type").toString(), QString(COLOR_ADJUSTMENT));
+  QVERIFY(!written.contains("className"));
   QCOMPARE(written.value("id").toInt(), int(effect->getId()));
   QCOMPARE(written.value("enabled").toBool(true), false);
   QCOMPARE(written.value("hue").toDouble(), 90.0);

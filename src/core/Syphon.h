@@ -83,6 +83,8 @@ public:
   static const int DEFAULT_HEIGHT = 480;
 
   Q_INVOKABLE Syphon(int id = NULL_UID);
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::SYPHON; }
   virtual ~Syphon();
 
   virtual void build();
