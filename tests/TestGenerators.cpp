@@ -666,9 +666,9 @@ void TestGenerators::colorWheelPaletteColors_data()
     spectrum << hue(30.0 * i);
   QTest::newRow("spectrum") << "spectrum" << spectrum;
   QTest::newRow("monochromatic") << "monochromatic"
-      << QList<QColor>({ light(0.2), light(0.4), light(0.6), light(0.8), light(0.6), light(0.4) });
+      << QList<QColor>({ light(0.2), light(0.44), light(0.68), light(0.8), light(0.56), light(0.32) });
   QTest::newRow("grayscale") << "grayscale"
-      << QList<QColor>({ grey(0.0), grey(1.0 / 3), grey(2.0 / 3), grey(1.0), grey(2.0 / 3), grey(1.0 / 3) });
+      << QList<QColor>({ grey(0.0), grey(0.4), grey(0.8), grey(1.0), grey(0.6), grey(0.2) });
   QTest::newRow("black and white") << "black_and_white" << QList<QColor>({ Qt::white, Qt::black });
   QTest::newRow("complementary") << "complementary" << QList<QColor>({ hue(0), hue(180) });
   QTest::newRow("analogous") << "analogous" << QList<QColor>({ hue(330), hue(0), hue(30) });
@@ -710,9 +710,16 @@ void TestGenerators::colorWheelPaletteClosesTheCircle()
   WheelPtr pattern = shippedWheel();
   pattern->setResolution(SIZE * 4);
   set(*pattern, "speed", 0.0);
-  set(*pattern, "palette", "triadic");
-  for (int divisions : { 4, 5, 7, 25 })
+  // The shades of the grayscale palette go up and down without repeating one: nine segments
+  // skip some, and still never give two neighbours the same.
+  const QList<QPair<QString, int>> cases = {
+    { "triadic", 4 }, { "triadic", 5 }, { "triadic", 7 }, { "triadic", 25 },
+    { "grayscale", 5 }, { "grayscale", 7 }, { "grayscale", 9 }, { "grayscale", 25 },
+  };
+  for (const auto& paletteCase : cases)
   {
+    const int divisions = paletteCase.second;
+    set(*pattern, "palette", paletteCase.first);
     set(*pattern, "segments", divisions);
     const QImage image = drawnImage(*pattern);
     const int centre = image.width() / 2;
@@ -723,9 +730,27 @@ void TestGenerators::colorWheelPaletteClosesTheCircle()
       const QColor color = image.pixelColor(centre + int(std::lround(0.8 * centre * std::cos(angle))),
                                             centre - int(std::lround(0.8 * centre * std::sin(angle))));
       if (k > 0)
-        QVERIFY2(!closeColors(color, previous), qPrintable(QString("%1 divisions, segment %2").arg(divisions).arg(k)));
+        QVERIFY2(!closeColors(color, previous),
+                 qPrintable(QString("%1 on %2 segments, segment %3").arg(paletteCase.first).arg(divisions).arg(k)));
       previous = color;
     }
+  }
+
+  // Two colours cannot alternate around an odd number of segments: they are drawn on the
+  // even number below.
+  for (const char* palette : { "black_and_white", "complementary" })
+  {
+    set(*pattern, "palette", palette);
+    set(*pattern, "segments", 10);
+    const QImage even = drawnImage(*pattern);
+    set(*pattern, "segments", 11);
+    QVERIFY2(drawnImage(*pattern) == even, palette);
+
+    // A single segment stays whole: one colour all around.
+    set(*pattern, "segments", 1);
+    const QImage whole = drawnImage(*pattern);
+    const int centre = whole.width() / 2;
+    CHECK_PIXEL(whole, centre / 2, centre / 2, whole.pixelColor(centre + centre / 2, centre + centre / 2));
   }
 
   // Six segments of the twelve hues of the spectrum take every other one.

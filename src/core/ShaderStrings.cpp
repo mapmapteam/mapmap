@@ -41,7 +41,7 @@ QStringList ShaderLibrary::shippedTexts()
     QT_TRANSLATE_NOOP("Shaders", "Colour wheels, spirals, concentric rings and polar checkerboards, straight or twisted, from one set of settings."),
     QT_TRANSLATE_NOOP("Shaders", "Geometry"),
     QT_TRANSLATE_NOOP("Shaders", "Segments"),
-    QT_TRANSLATE_NOOP("Shaders", "Number of parts around the circle; 1 keeps it whole."),
+    QT_TRANSLATE_NOOP("Shaders", "Number of parts around the circle; 1 keeps it whole. With a palette of two colours, an odd number gives the even number below, so that the colours alternate all around."),
     QT_TRANSLATE_NOOP("Shaders", "Rings"),
     QT_TRANSLATE_NOOP("Shaders", "Number of rings from the centre to the edge of the disk; 0 for none."),
     QT_TRANSLATE_NOOP("Shaders", "Twist"),
