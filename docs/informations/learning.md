@@ -74,6 +74,22 @@ When a knob is turned, the setting jumps to its position, even if it was elsewhe
 
 The MIDI controls keep acting when Edit > Learned Keys Active is off: only the keys are turned off, for typing. Window > Links lights the row of a MIDI control when it acts. The tooltips name it: "MIDI: Control 21, channel 1".
 
+## Cues of a video: jump with a pad
+
+A video file has eight cues: moments to jump to, during a show, with a key or a pad. They are in the "Cues" group of the inspector of a video, one row per cue: its colour, its name, its moment, and three buttons.
+
+- **Go** jumps to the cue and plays the video from there, even when it was paused. On an empty cue, it places the cue where the video plays: during a rehearsal, press the pad at the right moment, and the cue is there.
+- **Set** places the cue where the video plays, or moves it there.
+- **Clear** removes it.
+
+Learn a key or a pad on Go, as on any control: while learning, click Go in the row of the cue. A pad then places the cue the first time and jumps to it after. One can also type the moment, in seconds, in the row.
+
+A thin bar above the rows shows the length of the video, a mark of its colour for each cue, and a white line where the video plays. The status bar says which cue was reached, "Cue 3 — Explosion", or placed, "Cue 3 set at 00:12.48".
+
+The cues belong to the file, not to the source: two sources reading the same file have the same cues, and a source that reads another file shows the cues of that one. They are saved in the project.
+
+A jump lands on the exact image of the cue. In a video whose key images are far apart, like most videos from a phone or a camera, the video decoder starts from the key image before the cue, and a jump can take a moment. To jump at once, encode the video with a key image every half second, for instance at 30 images a second: `ffmpeg -i show.mp4 -c:v libx264 -g 15 -c:a copy show-cues.mp4`.
+
 ## Move a vertex with keys or MIDI controls
 
 To set a corner of a shape right from in front of the surface, far from the computer, link keys or MIDI controls to a vertex: they move it a pixel at a time.

@@ -40,6 +40,17 @@ Go to a moment, in seconds: `/mapmap/source/<id>/position ,f <seconds>`
 
 A seek is kept between the start and the end of the video; one received before the video is loaded is done once it is. A paused video shows the image at the new moment. A camera cannot be sought. The duration of a video is its read-only setting `duration`, in seconds, given by the MCP tool `get_source` with its `position`.
 
+A video file has eight cues, numbered from 1 to 8, kept with the file: every source reading it has the same ones.
+
+Jump to cue 3 and play this video, or place it where the video plays when it is empty: `/mapmap/source/<id>/cues/3/go ,i 1`  
+Place or move cue 3 where the video plays: `/mapmap/source/<id>/cues/3/set ,i 1`  
+Place or move cue 3 at a moment, in seconds: `/mapmap/source/<id>/cues/3/time ,f <seconds>`  
+Name cue 3: `/mapmap/source/<id>/cues/3/name ,s <name>`  
+Colour cue 3: `/mapmap/source/<id>/cues/3/color ,s "#e03030"`  
+Remove cue 3: `/mapmap/source/<id>/cues/3/clear ,i 1`
+
+`go`, `set` and `clear` are buttons: each message with a value other than 0 presses them once, and 0, the release of a pad, does nothing.
+
 ## Layers
 
 Rename: `/mapmap/layer/name ,is <id> <name>`  
