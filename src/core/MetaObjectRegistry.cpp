@@ -19,6 +19,8 @@
 
 #include "MetaObjectRegistry.h"
 
+#include "ProjectTypes.h"
+
 namespace mmp {
 
 MetaObjectRegistry& MetaObjectRegistry::instance()
@@ -27,10 +29,9 @@ MetaObjectRegistry& MetaObjectRegistry::instance()
   return inst;
 }
 
-const QMetaObject* MetaObjectRegistry::getMetaObject(QString className) const
+const QMetaObject* MetaObjectRegistry::getMetaObject(const QString& type) const
 {
-  QMap<QString, const QMetaObject*>::const_iterator it = metaObjectLookup.find(className);
-  return (it == metaObjectLookup.constEnd() ? 0 : *it);
+  return metaObjectLookup.value(ProjectTypes::fromFormerName(type), nullptr);
 }
 
 }

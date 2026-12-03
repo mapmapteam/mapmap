@@ -68,12 +68,6 @@ QString Serializable::classNameRealToClean(const QString& realClassName)
   return realClassName.right( realClassName.size() - MM::NAMESPACE_PREFIX.size() );
 }
 
-QString Serializable::classNameCleanToReal(const QString& cleanClassName)
-{
-  // A malformed class name from a project will simply fail registry lookup.
-  return MM::NAMESPACE_PREFIX + cleanClassName;
-}
-
 void Serializable::read(const QJsonObject& obj)
 {
   _pendingKeys = QJsonObject();
@@ -102,7 +96,8 @@ void Serializable::read(const QJsonObject& obj)
   for (auto it = obj.constBegin(); it != obj.constEnd(); ++it)
   {
     const QString key = it.key();
-    if (key == ProjectLabels::CLASS_NAME || reservedKeys.contains(key) || settingIds.contains(key))
+    if (key == ProjectLabels::TYPE || key == ProjectLabels::CLASS_NAME || reservedKeys.contains(key)
+        || settingIds.contains(key))
       continue;
     _pendingKeys.insert(key, it.value());
   }
@@ -114,7 +109,8 @@ void Serializable::write(QJsonObject& obj)
   for (auto it = _pendingKeys.constBegin(); it != _pendingKeys.constEnd(); ++it)
     obj[it.key()] = it.value();
 
-  obj[ProjectLabels::CLASS_NAME] = typeName();
+  obj.remove(ProjectLabels::CLASS_NAME);
+  obj[ProjectLabels::TYPE] = typeName();
 
   const QList<SettingNode*> children = settings()->children();
   for (SettingNode* node : children)

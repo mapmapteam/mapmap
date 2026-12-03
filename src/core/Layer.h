@@ -213,6 +213,9 @@ public:
   Q_INVOKABLE TextureLayer(int id=NULL_UID)
     : Layer(id) {}
 
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::TEXTURE_LAYER; }
+
   TextureLayer(Source::ptr source,
                  MShape::ptr shape,
                  MShape::ptr inputShape, uid id=NULL_UID)

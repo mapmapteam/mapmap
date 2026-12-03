@@ -331,9 +331,9 @@ void Layer::_readShape(const QJsonObject& obj, bool isOutput)
 
   QJsonObject shapeObj = obj[tag].toObject();
 
-  QString className = Serializable::classNameCleanToReal(shapeObj[ProjectLabels::CLASS_NAME].toString());
+  const QString type = ProjectTypes::typeOf(shapeObj);
 
-  const QMetaObject* metaObject = MetaObjectRegistry::instance().getMetaObject(className);
+  const QMetaObject* metaObject = MetaObjectRegistry::instance().getMetaObject(type);
   if (metaObject && metaObject->inherits(&MShape::staticMetaObject))
   {
     MShape::ptr shape(qobject_cast<MShape*>(metaObject->newInstance()));
@@ -354,7 +354,7 @@ void Layer::_readShape(const QJsonObject& obj, bool isOutput)
   }
   else
   {
-    qDebug() << QObject::tr("Unable to create shape of type '%1'.").arg(className) << Qt::endl;
+    qDebug() << QObject::tr("Unable to create shape of type '%1'.").arg(type) << Qt::endl;
   }
 }
 

@@ -30,12 +30,12 @@ void TestCameraSource::cameraIsSavedUnderItsOwnClassName()
   Camera camera;
   QJsonObject savedCamera;
   camera.write(savedCamera);
-  QCOMPARE(savedCamera[ProjectLabels::CLASS_NAME].toString(), QString("Camera"));
+  QCOMPARE(savedCamera[ProjectLabels::TYPE].toString(), ProjectTypes::CAMERA);
 
   Video video;
   QJsonObject savedVideo;
   video.write(savedVideo);
-  QCOMPARE(savedVideo[ProjectLabels::CLASS_NAME].toString(), QString("Video"));
+  QCOMPARE(savedVideo[ProjectLabels::TYPE].toString(), ProjectTypes::VIDEO);
 }
 
 void TestCameraSource::savedClassNameReloadsAsTheSameKindOfSource_data()

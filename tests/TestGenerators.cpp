@@ -846,7 +846,7 @@ void TestGenerators::colorWheelSavesItsPalette()
   set(*pattern, "palette", "complementary");
   QJsonObject obj;
   pattern->write(obj);
-  QCOMPARE(obj.value(ProjectLabels::CLASS_NAME).toString(), ColorWheelGenerator::SHADER_ID);
+  QCOMPARE(obj.value(ProjectLabels::TYPE).toString(), ColorWheelGenerator::SHADER_ID);
   QCOMPARE(obj.value("palette").toString(), QString("complementary"));
   QVERIFY(!obj.contains("colors"));
   QVERIFY(!obj.contains("geometry"));
@@ -1199,7 +1199,7 @@ void TestGenerators::isfGeneratorSavesItsSettings()
   set(generator, "mode", "most");
   QJsonObject saved;
   generator.write(saved);
-  QCOMPARE(saved.value(ProjectLabels::CLASS_NAME).toString(), QString("test.shaders:test.fs"));
+  QCOMPARE(saved.value(ProjectLabels::TYPE).toString(), QString("test.shaders:test.fs"));
   QCOMPARE(saved.value("shader_hash").toString(), shader->hash());
   QCOMPARE(saved.value("spot").toArray(), QJsonArray({ 0.75, 0.125 }));
   QCOMPARE(saved.value("mode").toString(), QString("most"));

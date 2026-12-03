@@ -35,6 +35,8 @@ public:
   typedef QSharedPointer<Quad> ptr;
 
   Q_INVOKABLE Quad() {}
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::QUAD; }
   Quad(QPointF p1, QPointF p2, QPointF p3, QPointF p4)
   {
     _addVertex(p1);

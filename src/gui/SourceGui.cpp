@@ -79,7 +79,7 @@ QHash<QString, std::function<SourceGui*(Source::ptr)>>& editorFactories()
 {
   static QHash<QString, std::function<SourceGui*(Source::ptr)>> factories = {
 #ifdef HAVE_SYPHON
-    { QStringLiteral("Syphon"), [](Source::ptr source) -> SourceGui* { return new SyphonGui(source); } },
+    { ProjectTypes::SYPHON, [](Source::ptr source) -> SourceGui* { return new SyphonGui(source); } },
 #endif
   };
   return factories;

@@ -56,6 +56,8 @@ public:
   static const int CENTER_VERTEX = N_DEFINING_VERTICES;
 
   Q_INVOKABLE Ellipse() : _perspective(true) {}
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::ELLIPSE; }
   Ellipse(QPointF p1, QPointF p2, QPointF p3, QPointF p4, QPointF p5)
     : _perspective(true)
   {

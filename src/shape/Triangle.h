@@ -33,6 +33,8 @@ class Triangle : public Polygon
   Q_OBJECT
 public:
   Q_INVOKABLE Triangle() {}
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::TRIANGLE; }
   Triangle(QPointF p1, QPointF p2, QPointF p3)
   {
     _addVertex(p1);

@@ -1151,7 +1151,7 @@ void TestSettings::writesNativeScalarSettings()
   source.write(written);
 
   const QJsonObject expected {
-    { "className", "ColorGenerator" },
+    { "type", ProjectTypes::COLOR_GENERATOR },
     { "color", "#ff0000" },
     { "id", source.getId() },
     { "locked", false },
@@ -1216,7 +1216,8 @@ void TestSettings::unknownKeysSurviveRoundTrip()
   QCOMPARE(written.value("futureKey"), QJsonValue("7"));
   QCOMPARE(written.value("nested"), QJsonValue(nested));
   QCOMPARE(written.value("opacity"), QJsonValue(0.5));
-  QCOMPARE(written.value("className"), QJsonValue("ColorGenerator"));
+  QCOMPARE(written.value("type"), QJsonValue(ProjectTypes::COLOR_GENERATOR));
+  QVERIFY(!written.contains("className"));
 }
 
 void TestSettings::runtimeSettingIsSavedAndRestored()

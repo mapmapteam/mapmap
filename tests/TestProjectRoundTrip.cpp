@@ -28,6 +28,7 @@
 #include "ProjectReader.h"
 #include "ProjectWriter.h"
 #include "ShaderLibrary.h"
+#include "SourceTypes.h"
 
 using namespace mmp;
 
@@ -156,6 +157,44 @@ QJsonObject parse(const QByteArray& data)
   return QJsonDocument::fromJson(data).object();
 }
 
+QJsonValue withCurrentTypes(const QJsonValue& value);
+
+/// Returns an element of a project of 1.0.0-beta.2 or earlier, and all it holds, with the type
+/// that this version writes: "type" for "className", with the current id.
+QJsonObject withCurrentTypes(QJsonObject object)
+{
+  if (object.contains(ProjectLabels::CLASS_NAME) && !object.contains(ProjectLabels::TYPE))
+  {
+    const QString written = object.take(ProjectLabels::CLASS_NAME).toString();
+    const SourceTypeInfo* sourceType = SourceTypeRegistry::instance().find(written);
+    object.insert(ProjectLabels::TYPE, sourceType ? sourceType->id : ProjectTypes::fromFormerName(written));
+  }
+  for (auto it = object.begin(); it != object.end(); ++it)
+    it.value() = withCurrentTypes(it.value());
+  return object;
+}
+
+QJsonValue withCurrentTypes(const QJsonValue& value)
+{
+  if (value.isObject())
+    return withCurrentTypes(value.toObject());
+  if (!value.isArray())
+    return value;
+  QJsonArray converted;
+  for (const QJsonValue& entry : value.toArray())
+    converted.append(withCurrentTypes(entry));
+  return converted;
+}
+
+/// Returns a project file of 1.0.0-beta.2 as this version writes it: the current types and
+/// format identifier, keys in the same order and indentation as ProjectWriter.
+QByteArray inThisFormat(const QByteArray& beta2)
+{
+  QJsonObject project = withCurrentTypes(parse(beta2));
+  project[ProjectLabels::VERSION] = QString::fromLatin1(ProjectLabels::FORMAT_VERSION);
+  return QJsonDocument(project).toJson(QJsonDocument::Indented);
+}
+
 } // namespace
 
 void TestProjectRoundTrip::initTestCase()
@@ -203,7 +242,7 @@ void TestProjectRoundTrip::roundTrip()
   // First write: everything in the fixture must still be there (except the
   // version number, which becomes the current one).
   const QByteArray firstWrite = writeProject(manager);
-  QJsonObject expected = expectedNativeSettings(originalObj);
+  QJsonObject expected = parse(inThisFormat(QJsonDocument(expectedNativeSettings(originalObj)).toJson()));
   expected.remove("version");
   QStringList diffs;
   collectLostValues(expected, parse(firstWrite), QString(), diffs);
@@ -226,7 +265,7 @@ void TestProjectRoundTrip::writesStableBeta2Project()
 {
   // A beta.1 project, a beta.2 project with the colour source of earlier versions, and the
   // beta.2 project they become.
-  const QByteArray original = readFixture(fixturesDir() + "/beta.2/triangle-color.mmp");
+  const QByteArray original = inThisFormat(readFixture(fixturesDir() + "/beta.2/triangle-color.mmp"));
   QVERIFY(!original.isEmpty());
   for (const QString& path : { QString("beta.1/triangle-color.mmp"),
                                QString("legacy-color/triangle-color-beta.2.mmp"),
@@ -312,7 +351,7 @@ void TestProjectRoundTrip::convertsColorSources()
     QCOMPARE(QPolygonF(read->getInputShape()->getVertices()).boundingRect(), texture->getRect());
   }
 
-  QCOMPARE(writeProject(manager), readFixture(convertedPath));
+  QCOMPARE(writeProject(manager), inThisFormat(readFixture(convertedPath)));
 }
 
 void TestProjectRoundTrip::rejectsLegacyXml()
@@ -488,10 +527,11 @@ void TestProjectRoundTrip::opensBeta2GeneratorsAsShaders()
     // Every setting read is written back, under the new type, with the hash of the file.
     QJsonObject expected = originalSources.at(i).toObject();
     QJsonObject written = writtenSources.at(i).toObject();
-    QCOMPARE(written.value(ProjectLabels::CLASS_NAME).toString(), expectedTypes.at(i));
+    QCOMPARE(written.value(ProjectLabels::TYPE).toString(), expectedTypes.at(i));
+    QVERIFY(!written.contains(ProjectLabels::CLASS_NAME));
     QVERIFY(!written.value("shader_hash").toString().isEmpty());
     expected.remove(ProjectLabels::CLASS_NAME);
-    written.remove(ProjectLabels::CLASS_NAME);
+    written.remove(ProjectLabels::TYPE);
     written.remove("shader_hash");
 
     // The geometry of the colour wheel, bands wound by the radial divisions, is a twist.
@@ -527,7 +567,7 @@ void TestProjectRoundTrip::keepsSourcesOfUnknownTypes()
   ProjectReader reader(manager);
   QVERIFY2(reader.readFile(&buffer), qPrintable(reader.errorString()));
   QVERIFY(reader.skippedEntries().isEmpty());
-  QCOMPARE(reader.pendingTypes(), QStringList({ "Syphon" }));
+  QCOMPARE(reader.pendingTypes(), QStringList({ ProjectTypes::SYPHON }));
   QCOMPARE(manager.nSources(), 1);
   QCOMPARE(manager.nLayers(), 1);
 
@@ -539,12 +579,12 @@ void TestProjectRoundTrip::keepsSourcesOfUnknownTypes()
   QVERIFY(pending->bitsHaveChanged());
   QVERIFY(pending->getBits() != nullptr);
 
-  // Written back identical, a later key included.
-  const QJsonObject originalSource = parse(original).value("sources").toArray().at(0).toObject();
+  // Written back identical but for its type, now with its provider, a later key included.
+  const QJsonObject originalSource = withCurrentTypes(parse(original).value("sources").toArray().at(0).toObject());
   const QJsonObject written = parse(writeProject(manager));
   QCOMPARE(written.value("sources").toArray().at(0).toObject(), originalSource);
   QCOMPARE(written.value("layers").toArray().at(0).toObject(),
-           parse(original).value("layers").toArray().at(0).toObject());
+           withCurrentTypes(parse(original).value("layers").toArray().at(0).toObject()));
 
   // The settings of every source can still be changed, and are written.
   QVERIFY(pending->settings()->find("name")->setValue("Arena"));
@@ -783,7 +823,7 @@ void TestProjectRoundTrip::keepsLinks()
   QCOMPARE(eye.target, LinkTarget::of(LinkTarget::LayerElement, 7, "visible"));
   QVERIFY(eye.action == LinkAction::Toggle);
   QVERIFY(manager.links().links().at(1).action == LinkAction::SwitchOff);
-  QCOMPARE(writeProject(manager), original);
+  QCOMPARE(writeProject(manager), inThisFormat(original));
 }
 
 void TestProjectRoundTrip::keepsLinksItCannotUse()
@@ -927,7 +967,7 @@ void TestProjectRoundTrip::keepsUnknownTopKeys()
 
   MappingManager manager;
   QVERIFY(readProject(manager, original));
-  QCOMPARE(writeProject(manager), original);
+  QCOMPARE(writeProject(manager), inThisFormat(original));
 
   // A new project, or another one read after it, does not inherit them.
   manager.clearAll();
@@ -1012,10 +1052,10 @@ void TestProjectRoundTrip::keepsEffects()
   const QJsonArray originalLayerEffects = parse(original)["layers"].toArray().at(0).toObject()["effects"].toArray();
   const QJsonArray layerEffects = written["layers"].toArray().at(0).toObject()["effects"].toArray();
   QCOMPARE(layerEffects.size(), 2);
-  QCOMPARE(layerEffects.at(1).toObject(), originalLayerEffects.at(1).toObject());
+  QCOMPARE(layerEffects.at(1).toObject(), withCurrentTypes(originalLayerEffects.at(1).toObject()));
   QJsonObject adjusted = layerEffects.at(0).toObject();
   QVERIFY(!adjusted.take("shader_hash").toString().isEmpty());
-  QCOMPARE(adjusted, originalLayerEffects.at(0).toObject());
+  QCOMPARE(adjusted, withCurrentTypes(originalLayerEffects.at(0).toObject()));
 }
 
 void TestProjectRoundTrip::projectWithoutEffectsWritesNone()

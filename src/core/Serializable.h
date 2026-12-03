@@ -29,6 +29,7 @@
 #include <QDebug>
 
 #include "ProjectLabels.h"
+#include "ProjectTypes.h"
 #include "Setting.h"
 
 namespace mmp {
@@ -61,18 +62,15 @@ public:
   QString cleanClassName() const;
 
   /**
-   * Returns the type written in project files: the cleaned class name by default. A class
+   * Returns the type written in project files, "<provider>:<name>" (see ProjectTypes): each
+   * class that project files hold returns its own; the cleaned class name otherwise. A class
    * whose objects are of several types, such as a generator read from a shader file,
    * returns the type of each object.
    */
   virtual QString typeName() const { return cleanClassName(); }
 
-  /*
-   * Used for file loading/saving. File save uses a "clean" version of the classname that
-   * removes the namespace prefix (mmp::) to avoid useless repetitions in the saved file.
-   */
+  /// Returns a class name without the namespace prefix (mmp::).
   static QString classNameRealToClean(const QString& realClassName);
-  static QString classNameCleanToReal(const QString& cleanClassName);
 
   /**
    * Reads the settings found in obj, among the stored and writable settings that are direct

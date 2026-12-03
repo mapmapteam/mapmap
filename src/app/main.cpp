@@ -60,7 +60,7 @@ void initRegistry()
   registry.addBuiltinTypes();
 #ifdef Q_OS_MAC
   SourceTypeRegistry::instance().add(SourceTypeInfo::ofClass<Syphon>(
-      QStringLiteral("Syphon"), SourceTypeInfo::Live, []() { return Source::tr("Syphon"); }));
+      ProjectTypes::SYPHON, SourceTypeInfo::Live, []() { return Source::tr("Syphon"); }));
 #endif
 }
 

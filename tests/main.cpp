@@ -35,6 +35,7 @@
 #include "TestCameraSource.h"
 #include "TestMappingManager.h"
 #include "TestProjectRoundTrip.h"
+#include "TestProjectTypes.h"
 #include "TestSettings.h"
 #include "TestSettingFormat.h"
 #include "TestInspector.h"
@@ -209,6 +210,10 @@ int main(int argc, char** argv)
   }
   {
     TestProjectRoundTrip test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestProjectTypes test;
     status |= runTests(&test, argc, argv);
   }
   {

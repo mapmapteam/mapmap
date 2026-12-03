@@ -340,6 +340,8 @@ protected:
 
 public:
   Q_INVOKABLE Image(int id=NULL_UID);
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::IMAGE; }
   Image(const QString uri_, uid id=NULL_UID);
 
   virtual ~Image() {}
@@ -420,6 +422,8 @@ public:
 
 public:
   Q_INVOKABLE Video(int id=NULL_UID);
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::VIDEO; }
   Video(const QString uri_, VideoType type, double rate, uid id=NULL_UID);
   virtual ~Video();
 
@@ -615,6 +619,8 @@ class Camera : public Video
 public:
   /// Creates a camera source with no device opened yet (used by ProjectReader).
   Q_INVOKABLE Camera(int id=NULL_UID);
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::CAMERA; }
 
   /**
    * Creates a camera source and opens its capture device.

@@ -97,6 +97,8 @@ public:
   static const int DEFAULT_COLOR_SIZE = 256;
 
   Q_INVOKABLE ColorGenerator(int id = NULL_UID);
+  /// Returns its type in project files.
+  QString typeName() const override { return ProjectTypes::COLOR_GENERATOR; }
 
   /// Creates a colour generator of the given colour.
   ColorGenerator(const QColor& color, uid id = NULL_UID);

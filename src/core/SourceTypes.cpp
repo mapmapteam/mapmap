@@ -39,11 +39,11 @@ SourceTypeRegistry::SourceTypeRegistry()
 
 void SourceTypeRegistry::_addBuiltinTypes()
 {
-  add(SourceTypeInfo::ofClass<mmp::Video>(QStringLiteral("Video"), SourceTypeInfo::Video,
+  add(SourceTypeInfo::ofClass<mmp::Video>(ProjectTypes::VIDEO, SourceTypeInfo::Video,
                                           []() { return Source::tr("Video"); }));
-  add(SourceTypeInfo::ofClass<Camera>(QStringLiteral("Camera"), SourceTypeInfo::Video,
+  add(SourceTypeInfo::ofClass<Camera>(ProjectTypes::CAMERA, SourceTypeInfo::Video,
                                       []() { return Source::tr("Camera"); }));
-  add(SourceTypeInfo::ofClass<mmp::Image>(QStringLiteral("Image"), SourceTypeInfo::Image,
+  add(SourceTypeInfo::ofClass<mmp::Image>(ProjectTypes::IMAGE, SourceTypeInfo::Image,
                                           []() { return Source::tr("Image"); }));
 
   // Generators.
@@ -54,7 +54,7 @@ void SourceTypeRegistry::_addBuiltinTypes()
   addAlias(QStringLiteral("ColorWheelGenerator"), ColorWheelGenerator::SHADER_ID);
 
   SourceTypeInfo color = SourceTypeInfo::ofClass<ColorGenerator>(
-      QStringLiteral("ColorGenerator"), SourceTypeInfo::Generator, []() { return ColorGenerator::tr("Color"); });
+      ProjectTypes::COLOR_GENERATOR, SourceTypeInfo::Generator, []() { return ColorGenerator::tr("Color"); });
   color.menuText = []() { return ColorGenerator::tr("C&olor"); };
   color.toolTip = []() { return ColorGenerator::tr("Add a plain color generator"); };
   color.shortcut = QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A);
@@ -64,6 +64,12 @@ void SourceTypeRegistry::_addBuiltinTypes()
 
 void SourceTypeRegistry::add(const SourceTypeInfo& info)
 {
+  // A type always names who gives it, so that two providers cannot clash.
+  if (!ProjectTypes::isValidId(info.id))
+  {
+    qWarning() << "Refusing the kind of source" << info.id << ": its type is not \"<provider>:<name>\"";
+    return;
+  }
   for (SourceTypeInfo& type : _types)
   {
     if (type.id == info.id)
@@ -96,7 +102,8 @@ void SourceTypeRegistry::addAlias(const QString& formerId, const QString& id)
 
 const SourceTypeInfo* SourceTypeRegistry::find(const QString& id) const
 {
-  const QString actual = _aliases.value(id, id);
+  const QString current = ProjectTypes::fromFormerName(id);
+  const QString actual = _aliases.value(current, current);
   for (const SourceTypeInfo& type : _types)
     if (type.id == actual)
       return &type;

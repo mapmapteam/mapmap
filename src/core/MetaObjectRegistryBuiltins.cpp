@@ -31,17 +31,15 @@ void MetaObjectRegistry::addBuiltinTypes()
   // Sources are registered by type in the SourceTypeRegistry.
 
   // Layers (formerly Mappings).
-  add<TextureLayer>();
-
-  // Backward compatibility for old project files.
-  addAlias("mmp::TextureMapping", &TextureLayer::staticMetaObject);
-  // Colour layers (formerly ColorMapping) are read as texture layers: see ProjectReader.
+  // Earlier names, such as TextureMapping, are followed by getMetaObject(). Colour layers
+  // (formerly ColorMapping) are read as texture layers: see ProjectReader.
+  add<TextureLayer>(ProjectTypes::TEXTURE_LAYER);
 
   // Shapes.
-  add<Quad>();
-  add<Mesh>();
-  add<MM_PREPEND_NAMESPACE(Ellipse)>();
-  add<Triangle>();
+  add<Quad>(ProjectTypes::QUAD);
+  add<Mesh>(ProjectTypes::MESH);
+  add<MM_PREPEND_NAMESPACE(Ellipse)>(ProjectTypes::ELLIPSE);
+  add<Triangle>(ProjectTypes::TRIANGLE);
 }
 
 }

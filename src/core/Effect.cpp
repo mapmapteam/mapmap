@@ -87,7 +87,7 @@ void Effect::write(QJsonObject& obj)
 
 Effect* Effect::fromJson(const QJsonObject& obj)
 {
-  const QString type = obj.value(ProjectLabels::CLASS_NAME).toString();
+  const QString type = ProjectTypes::typeOf(obj);
   if (type.isEmpty())
   {
     qWarning() << "Skipping an effect without a type";
@@ -189,7 +189,7 @@ void IsfEffect::write(QJsonObject& obj)
 
 PendingEffect::PendingEffect(const QJsonObject& saved, uid id)
   : Effect(id),
-    _typeName(saved.value(ProjectLabels::CLASS_NAME).toString()),
+    _typeName(ProjectTypes::typeOf(saved)),
     _saved(saved)
 {
 }
@@ -211,7 +211,8 @@ void PendingEffect::read(const QJsonObject& obj)
 void PendingEffect::write(QJsonObject& obj)
 {
   obj = _saved;
-  obj[ProjectLabels::CLASS_NAME] = _typeName;
+  obj.remove(ProjectLabels::CLASS_NAME);
+  obj[ProjectLabels::TYPE] = _typeName;
   obj[ProjectLabels::ID] = int(getId());
   // Written when the file had it or it was changed.
   if (_saved.contains(QLatin1String(ProjectLabels::EFFECT_ENABLED)) || !isEnabled())

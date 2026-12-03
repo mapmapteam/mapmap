@@ -30,6 +30,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/Source.h \
     $$PWD/SourceTypes.h \
     $$PWD/ProjectLabels.h \
+    $$PWD/ProjectTypes.h \
     $$PWD/ProjectReader.h \
     $$PWD/ProjectWriter.h \
     $$PWD/Serializable.h \
@@ -73,6 +74,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/Source.cpp \
     $$PWD/SourceTypes.cpp \
     $$PWD/ProjectLabels.cpp \
+    $$PWD/ProjectTypes.cpp \
     $$PWD/ProjectReader.cpp \
     $$PWD/ProjectWriter.cpp \
     $$PWD/Serializable.cpp \
