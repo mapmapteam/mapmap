@@ -90,6 +90,15 @@ public:
   double generatorValue(const QString& name) const;
 
 protected:
+  /// Returns the factor by which the speed of the generator of the given name is
+  /// multiplied: 1, unless a derived class makes the speed depend on other settings. It
+  /// then calls _advanceGenerators() when they change.
+  virtual double _rateFactor(const QString& generatorName) const { return 1.0; }
+
+  /// Advances every generator to now at the speed it had, then gives it the speed of now,
+  /// so that a change of speed never makes it jump.
+  void _advanceGenerators();
+
   QStringList _reservedKeys() const override;
   QString _programKey() const override;
   QString _fragmentShader() const override;

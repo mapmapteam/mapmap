@@ -34,6 +34,8 @@ private slots:
   void animatedGeneratorDrawsOncePerFrameAcrossContexts();
   void colorWheelTurnsWithTime();
   void colorWheelSpeedChangesDoNotJump();
+  void colorWheelRingsFlow();
+  void colorWheelFlowKeepsItsSpeed();
   void colorWheelGeometryPresets();
   void colorWheelReadsFormerGeometry();
   void colorWheelPalettes();

@@ -53,6 +53,14 @@ const QString ColorWheelGenerator::CUSTOM_GEOMETRY = QStringLiteral("custom");
 
 namespace {
 
+/// The animator that moves the rings, and the rings it moves in a cycle, as the shader
+/// file names them.
+const char* const FLOW_GENERATOR = "expansion";
+const double FLOW_CYCLE_RINGS = 12.0;
+
+/// The setting of the number of rings.
+const char* const RINGS = "rings";
+
 /// Two geometry settings closer than this are equal, for matching a preset.
 const double PRESET_TOLERANCE = 1e-6;
 
@@ -142,8 +150,13 @@ ColorWheelGenerator::ColorWheelGenerator(const ShaderPtr& shader, uid id)
     _applyingGeometry(false)
 {
   _followGeometry();
+  // The speed of the flow, which depends on the rings: the base class could not read it.
+  _advanceGenerators();
 
   connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
+    // The flow keeps the place it reached, and takes the speed of the new number of rings.
+    if (path == QLatin1String(RINGS))
+      _advanceGenerators();
 
     // The preset shown follows the geometry, however it was changed, except while a
     // preset or the custom geometry is applied.
@@ -155,6 +168,16 @@ ColorWheelGenerator::ColorWheelGenerator(const ShaderPtr& shader, uid id)
           preset->notifyChanged();
       }
   });
+}
+
+double ColorWheelGenerator::_rateFactor(const QString& generatorName) const
+{
+  if (generatorName != QLatin1String(FLOW_GENERATOR))
+    return 1.0;
+  // The flow is given in radii per minute; a cycle moves the rings by FLOW_CYCLE_RINGS
+  // rings, each 1 / rings of the radius wide.
+  const Setting* rings = settings()->find(QLatin1String(RINGS));
+  return rings ? rings->effectiveValue().toDouble() / FLOW_CYCLE_RINGS : 0.0;
 }
 
 void ColorWheelGenerator::_declarePreset(ColorWheelGenerator* self, SettingGroup* root, const QString& inputName)

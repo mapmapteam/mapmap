@@ -50,6 +50,15 @@ const double ONE_TURN_PER_SECOND_RPM = 60.0;
 /// Largest difference allowed on the angle turned, in turns, for the timers of the tests.
 const double PHASE_TOLERANCE = 0.05;
 
+/// Rings of the colour wheel whose flow is tested.
+const double RING_COUNT = 8.0;
+
+/// Flow of the colour wheel, in radii per minute: a radius a second.
+const double FLOW_RADII_PER_MINUTE = 60.0;
+
+/// Rings a cycle of the flow of the colour wheel moves, as its shader file says.
+const double FLOW_CYCLE_RINGS = 12.0;
+
 /// Largest difference allowed on a colour channel at the centre pixel, which is half a
 /// pixel from the centre of the disk.
 const int CENTRE_TOLERANCE = 10;
@@ -231,7 +240,7 @@ void TestGenerators::generatorsDeclareTheirSettings()
   const QStringList wheelPaths = generator
       + QStringList { "geometry", "segments", "rings", "twist", "smoothness",
                       "palette", "hue_shift", "radial_saturation", "radial_lightness",
-                      "radial_falloff", "radial_reverse", "speed", "reverse" };
+                      "radial_falloff", "radial_reverse", "speed", "reverse", "flow", "flow_inward" };
   QCOMPARE(leafPaths(wheel), wheelPaths);
   QCOMPARE(undescribedPaths(wheel), QStringList());
 
@@ -554,6 +563,73 @@ void TestGenerators::colorWheelSpeedChangesDoNotJump()
   const double turned = wheel.time() - restartTime;
   QVERIFY2(turnDistance(phaseOf(wheel), stopped - turned) < PHASE_TOLERANCE,
            qPrintable(QString("%1 after turning back for %2 s").arg(phaseOf(wheel)).arg(turned)));
+}
+
+void TestGenerators::colorWheelRingsFlow()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Concentric rings, which the rotation leaves as they are.
+  WheelPtr wheelOwner = shippedWheel();
+  ColorWheelGenerator& wheel = *wheelOwner;
+  wheel.setResolution(SIZE);
+  set(wheel, "segments", 1);
+  set(wheel, "rings", RING_COUNT);
+  set(wheel, "speed", 0.0);
+  set(wheel, "flow", 0.0);
+  QVERIFY(!wheel.isAnimated());
+  const QImage before = drawnImage(wheel);
+
+  // The flow alone animates the wheel and moves the rings.
+  set(wheel, "flow", FLOW_RADII_PER_MINUTE);
+  QVERIFY(wheel.isAnimated());
+  wheel.play();
+  QTest::qWait(PLAY_MS);
+  FrameCounter::advance();
+  const QImage after = drawnImage(wheel);
+  QVERIFY(wheel.generatorValue("expansion") > 0.0);
+  QVERIFY(after != before);
+
+  // Rewinding goes back to the first image.
+  wheel.pause();
+  wheel.rewind();
+  QVERIFY(drawnImage(wheel) == before);
+}
+
+void TestGenerators::colorWheelFlowKeepsItsSpeed()
+{
+  // The flow moves the rings by a radius a second, whatever their number: a cycle of
+  // FLOW_CYCLE_RINGS rings goes by faster when there are more of them. The cycles are
+  // compared with the time the generator played, not with the time waited.
+  WheelPtr wheelOwner = shippedWheel();
+  ColorWheelGenerator& wheel = *wheelOwner;
+  set(wheel, "speed", 0.0);
+  set(wheel, "flow", FLOW_RADII_PER_MINUTE);
+
+  // Without rings, nothing flows.
+  set(wheel, "rings", 0.0);
+  QVERIFY(!wheel.isAnimated());
+
+  // Twelve rings: a cycle a second.
+  set(wheel, "rings", FLOW_CYCLE_RINGS);
+  QVERIFY(wheel.isAnimated());
+  wheel.play();
+  QTest::qWait(PLAY_MS);
+  set(wheel, "rings", FLOW_CYCLE_RINGS / 2);
+  const double changeTime = wheel.time();
+  const double reached = wheel.generatorValue("expansion");
+  QVERIFY2(turnDistance(reached, changeTime) < PHASE_TOLERANCE,
+           qPrintable(QString("%1 after %2 s").arg(reached).arg(changeTime)));
+
+  // Half as many rings, each twice as wide: half a cycle a second, from where it was.
+  QTest::qWait(PLAY_MS);
+  set(wheel, "flow", 0.0);
+  const double played = wheel.time() - changeTime;
+  const double now = wheel.generatorValue("expansion");
+  QVERIFY2(turnDistance(now, reached + played / 2) < PHASE_TOLERANCE,
+           qPrintable(QString("%1 after %2 s more").arg(now).arg(played)));
 }
 
 void TestGenerators::colorWheelGeometryPresets()
