@@ -29,6 +29,7 @@
 #include "EffectRenderer.h"
 #include "FrameCounter.h"
 #include "FrameStats.h"
+#include "MediaCues.h"
 #include "Util.h"
 #include "YuvTexture.h"
 #include <iostream>
@@ -55,6 +56,16 @@ static const double MIN_SLIDER_RATE = 0.0;
 /// Speed at the end of the slider: twice the normal speed, so that the normal speed is in the
 /// middle. A higher or a negative speed can still be typed.
 static const double MAX_SLIDER_RATE = 2.0;
+/// The display row of the settings of a cue, shown on one line.
+static const char* const CUE_ROW = "cue";
+/// The button of a cue that jumps to it, or places it when it is empty.
+static const char* const CUE_GO = "go";
+/// The button of a cue that places it where the video plays.
+static const char* const CUE_SET = "set";
+/// The button of a cue that removes it.
+static const char* const CUE_CLEAR = "clear";
+/// The precision of the moment of a cue, in seconds: a hundredth.
+static const double CUE_TIME_STEP = 0.01;
 
 UidAllocator Source::allocator;
 
@@ -432,7 +443,8 @@ Video::Video(VideoType type, int id) : Texture(id),
     _impl(nullptr),
     _seekCount(0),
     _yuv(nullptr),
-    _yuvActive(false)
+    _yuvActive(false),
+    _cues(new MediaCues)
 {
   switch (type) {
     case VIDEO_WEBCAM:
@@ -529,6 +541,138 @@ void Video::_addPlaybackSettings()
       _emitPropertyChanged("duration");
       _emitPropertyChanged("position");
     });
+  }
+
+  _addCueSettings();
+  setCueStore(_cues);
+}
+
+void Video::_addCueSettings()
+{
+  SettingGroup* cues = settings()->addGroup(ProjectLabels::CUES);
+  for (int number = 1; number <= MediaCues::CUE_COUNT; ++number)
+  {
+    SettingGroup* group = cues->addGroup(QString::number(number));
+    group->describeDisplayRow(QLatin1String(CUE_ROW), tr("Cue %1").arg(number));
+
+    // Kept in the cues of the project, by file, not with the source.
+    group->addSetting(SettingInfo::color(ProjectLabels::COLOR, tr("Colour"))
+                      .defaultValue(MediaCues::defaultColor(number))
+                      .notStored()
+                      .displayRow(QLatin1String(CUE_ROW))
+                      .description(tr("The colour of the cue.")))
+        ->bind([this, number]() {
+                 const QColor color = _cues->cue(_uri, number).color;
+                 return QVariant(color.isValid() ? color : MediaCues::defaultColor(number));
+               },
+               [this, number](const QVariant& value) {
+                 return _cues->setColor(_uri, number, value.value<QColor>());
+               });
+
+    group->addSetting(SettingInfo::text(ProjectLabels::NAME, tr("Name"))
+                      .notStored()
+                      .displayRow(QLatin1String(CUE_ROW))
+                      .description(tr("The name of the cue, shown when it is reached.")))
+        ->bind([this, number]() { return QVariant(_cues->cue(_uri, number).name); },
+               [this, number](const QVariant& value) {
+                 return _cues->setName(_uri, number, value.toString());
+               });
+
+    // Empty (an invalid value) while the cue is not placed: writing any time places it.
+    group->addSetting(SettingInfo::number(ProjectLabels::TIME, tr("Time"))
+                      .bounds(0.0, QVariant())
+                      .step(CUE_TIME_STEP)
+                      .unit(SettingInfo::Seconds)
+                      .notStored()
+                      .displayRow(QLatin1String(CUE_ROW))
+                      .description(tr("The moment of the video where the cue is; empty while it is not placed.")))
+        ->bind([this, number]() {
+                 return _cues->hasCue(_uri, number) ? QVariant(_cues->cue(_uri, number).time) : QVariant();
+               },
+               [this, number](const QVariant& value) {
+                 Cue moved = _cues->cue(_uri, number);
+                 moved.time = value.toDouble();
+                 return _cues->setCue(_uri, number, moved);
+               });
+
+    group->addSetting(SettingInfo::boolean(CUE_GO, tr("Go"))
+                      .momentary()
+                      .displayRow(QLatin1String(CUE_ROW))
+                      .description(tr("Jumps to the cue and plays from there; places it where the video plays when it is empty.")))
+        ->bind([]() { return QVariant(false); },
+               [this, number](const QVariant& value) { return value.toBool() && goToCue(number); });
+
+    group->addSetting(SettingInfo::boolean(CUE_SET, tr("Set Here"))
+                      .momentary()
+                      .displayRow(QLatin1String(CUE_ROW))
+                      .description(tr("Places or moves the cue where the video plays.")))
+        ->bind([]() { return QVariant(false); },
+               [this, number](const QVariant& value) { return value.toBool() && placeCueHere(number); });
+
+    group->addSetting(SettingInfo::boolean(CUE_CLEAR, tr("Clear"))
+                      .momentary()
+                      .displayRow(QLatin1String(CUE_ROW))
+                      .description(tr("Removes the cue.")))
+        ->bind([]() { return QVariant(false); },
+               [this, number](const QVariant& value) {
+                 return value.toBool() && _cues->clearCue(_uri, number);
+               });
+  }
+}
+
+void Video::setCueStore(QSharedPointer<MediaCues> cues)
+{
+  if (!cues || isCamera())
+    return;
+  disconnect(_cuesConnection);
+  _cues = cues;
+  _cuesConnection = connect(_cues.data(), &MediaCues::changed, this, [this](const QString& file) {
+    if (file == MediaCues::fileKey(_uri))
+      _showCues();
+  });
+  _showCues();
+}
+
+bool Video::goToCue(int number)
+{
+  if (isCamera() || !MediaCues::isValidNumber(number))
+    return false;
+  if (!_cues->hasCue(_uri, number))
+    return placeCueHere(number);
+  if (!seek(_cues->cue(_uri, number).time))
+    return false;
+  setPlayRequested(true);
+  _cues->noteJump(_uri, number);
+  return true;
+}
+
+bool Video::placeCueHere(int number)
+{
+  // Where the video plays is not known before it is loaded.
+  if (isCamera() || _uri.isEmpty() || duration() <= 0.0)
+    return false;
+  return _cues->placeCue(_uri, number, position());
+}
+
+void Video::_showCues()
+{
+  SettingGroup* cues = settings()->findNode(ProjectLabels::CUES)
+      ? static_cast<SettingGroup*>(settings()->findNode(ProjectLabels::CUES)) : nullptr;
+  if (!cues)
+    return;
+  for (int number = 1; number <= MediaCues::CUE_COUNT; ++number)
+  {
+    const bool placed = _cues->hasCue(_uri, number);
+    const QString prefix = QString::number(number) + QLatin1Char('/');
+    // An empty cue can only be placed: "Go" and "Set Here" stay available.
+    for (const char* id : { ProjectLabels::COLOR, ProjectLabels::NAME, ProjectLabels::TIME, CUE_CLEAR })
+    {
+      if (Setting* setting = cues->find(prefix + QLatin1String(id)))
+      {
+        setting->setAvailable(placed);
+        setting->notifyChanged();
+      }
+    }
   }
 }
 
@@ -847,6 +991,8 @@ bool Video::setUri(const QString &uri)
     }
 
     _emitPropertyChanged("uri");
+    // The cues are those of the new file.
+    _showCues();
 
     // Return success.
     return true;

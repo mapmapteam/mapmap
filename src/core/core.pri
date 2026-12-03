@@ -9,6 +9,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/Element.h \
     $$PWD/FrameCounter.h \
     $$PWD/FrameStats.h \
+    $$PWD/MediaCues.h \
     $$PWD/Generator.h \
     $$PWD/IsfShader.h \
     $$PWD/Phase.h \
@@ -50,6 +51,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/Element.cpp \
     $$PWD/FrameCounter.cpp \
     $$PWD/FrameStats.cpp \
+    $$PWD/MediaCues.cpp \
     $$PWD/Generator.cpp \
     $$PWD/IsfShader.cpp \
     $$PWD/Phase.cpp \

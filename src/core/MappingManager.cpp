@@ -24,7 +24,8 @@
 namespace mmp {
 
 MappingManager::MappingManager()
-  : _links(new LinkTable)
+  : _links(new LinkTable),
+    _cues(new MediaCues)
 {
   // TODO Auto-generated constructor stub
 
@@ -101,6 +102,9 @@ QMap<uid, Layer::ptr> MappingManager::getSourceLayersById(uid sourceId) const
 
 uid MappingManager::addSource(Source::ptr source)
 {
+  // A video reads and writes the cues of its file in those of the project.
+  if (Video* video = qobject_cast<Video*>(source.data()))
+    video->setCueStore(_cues);
   sourceVector.push_back(source);
   sourceMap[source->getId()] = source;
   return source->getId();
@@ -340,6 +344,7 @@ void MappingManager::clearAll()
   layerMap.clear();
   _outputResolution = QSize();
   _links->clear();
+  _cues->clear();
   _unknownProjectKeys = QJsonObject();
   _unusableLinks = QJsonArray();
 }

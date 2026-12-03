@@ -47,6 +47,7 @@ private slots:
   void keepsOutputResolution();
   void skipsInvalidOutputResolution();
   void keepsLinks();
+  void keepsCuesWithRelativePaths();
   void keepsLinksItCannotUse();
   void keepsMidiLinks();
   void leavesOutLinksOfDeletedLayers();

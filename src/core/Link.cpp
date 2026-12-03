@@ -385,6 +385,11 @@ QString linkSettingLabel(const LinkTarget& target, const Setting* setting)
   if (!setting)
     return target.path;
   QString label = setting->info().label();
+  // A setting on a named row, such as the "Go" of a cue, is named with its row: "Cue 3: Go".
+  const QString row = setting->info().displayRow();
+  const QString rowLabel = (!row.isEmpty() && setting->parent()) ? setting->parent()->displayRowLabel(row) : QString();
+  if (!rowLabel.isEmpty())
+    label = QObject::tr("%1: %2").arg(rowLabel, label);
   // An item of a list, such as a vertex, is named by its rank.
   bool isItem = false;
   const int index = target.path.section(QLatin1Char('/'), -1).toInt(&isItem);

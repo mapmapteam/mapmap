@@ -40,6 +40,7 @@ HEADERS += \
     $$CORE/ShapeGeometry.h \
     $$CORE/ShapeRenderer.h \
     $$CORE/FrameStats.h \
+    $$CORE/MediaCues.h \
     $$CORE/FrameCounter.h \
     $$CORE/IntermediateImage.h \
     $$CORE/Generator.h \
@@ -95,6 +96,7 @@ HEADERS += \
     TestMaths.h \
     TestUtil.h \
     TestFrameStats.h \
+    TestMediaCues.h \
     TestUidAllocator.h \
     TestShape.h \
     TestShapeGeometry.h \
@@ -129,6 +131,7 @@ SOURCES += \
     $$CORE/ShapeGeometry.cpp \
     $$CORE/ShapeRenderer.cpp \
     $$CORE/FrameStats.cpp \
+    $$CORE/MediaCues.cpp \
     $$CORE/FrameCounter.cpp \
     $$CORE/IntermediateImage.cpp \
     $$CORE/Generator.cpp \
@@ -184,6 +187,7 @@ SOURCES += \
     TestMaths.cpp \
     TestUtil.cpp \
     TestFrameStats.cpp \
+    TestMediaCues.cpp \
     TestUidAllocator.cpp \
     TestShape.cpp \
     TestShapeGeometry.cpp \
