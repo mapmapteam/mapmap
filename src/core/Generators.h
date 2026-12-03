@@ -53,8 +53,9 @@ public:
   /// Custom was chosen.
   QString geometryPreset() const;
 
-  /// Reads the settings; the geometry read is remembered as the custom one when it
-  /// matches no preset.
+  /// Reads the settings; the angular and radial divisions and the grid blend of former
+  /// projects become segments, rings and a twist. The geometry read is remembered as the
+  /// custom one when it matches no preset.
   void read(const QJsonObject& obj) override;
 
 private:

@@ -35,6 +35,7 @@ private slots:
   void colorWheelTurnsWithTime();
   void colorWheelSpeedChangesDoNotJump();
   void colorWheelGeometryPresets();
+  void colorWheelReadsFormerGeometry();
   void colorWheelPalettes();
   void colorWheelPaletteColors_data();
   void colorWheelPaletteColors();

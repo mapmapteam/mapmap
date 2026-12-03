@@ -57,29 +57,66 @@ namespace {
 const double PRESET_TOLERANCE = 1e-6;
 
 /// The settings that make the geometry, in the order of the presets.
-const char* const GEOMETRY_SETTINGS[] = { "angular_divisions", "radial_divisions", "grid_blend", "smoothness" };
+const char* const GEOMETRY_SETTINGS[] = { "segments", "rings", "twist", "smoothness" };
 
 /// The setting before which the presets are shown.
-const char* const FIRST_GEOMETRY_SETTING = "angular_divisions";
+const char* const FIRST_GEOMETRY_SETTING = "segments";
 
 /// A shortcut that sets the four geometry settings.
 struct GeometryPreset
 {
   const char* id;
-  int angularDivisions;
-  double radialDivisions;
-  double gridBlend;
+  int segments;
+  double rings;
+  double twist;
   double smoothness;
 };
 
 const GeometryPreset GEOMETRY_PRESETS[] = {
-  { "segments",         12,  0.0, 0.0, 0.0 },
-  { "continuous_wheel", 12,  0.0, 0.0, 1.0 },
-  { "spiral",            6,  4.0, 0.0, 0.0 },
-  { "reverse_spiral",    6, -4.0, 0.0, 0.0 },
-  { "concentric_rings",  0,  8.0, 0.0, 0.0 },
-  { "checkerboard",     12,  6.0, 1.0, 0.0 },
+  { "segments",              12, 0.0,  0.0, 0.0 },
+  { "continuous_wheel",      12, 0.0,  0.0, 1.0 },
+  { "spiral",                 6, 0.0,  0.5, 0.0 },
+  { "reverse_spiral",         6, 0.0, -0.5, 0.0 },
+  { "concentric_rings",       1, 8.0,  0.0, 0.0 },
+  { "checkerboard",          12, 6.0,  0.0, 0.0 },
+  { "twisted_checkerboard",  12, 6.0,  0.5, 0.0 },
 };
+
+/// The geometry settings of the projects saved before segments, rings and twist, which
+/// read the radial divisions as rings or as a twist, and blended bands with cells.
+const char* const FORMER_ANGULAR_DIVISIONS = "angular_divisions";
+const char* const FORMER_RADIAL_DIVISIONS = "radial_divisions";
+const char* const FORMER_GRID_BLEND = "grid_blend";
+
+/// The former default number of angular divisions.
+const int FORMER_DEFAULT_ANGULAR_DIVISIONS = 12;
+
+/// From this grid blend, a former geometry showed mostly cells rather than bands.
+const double FORMER_CELLS_BLEND = 0.5;
+
+/// Returns obj with its former geometry settings, if any, turned into segments, rings and a
+/// twist that draw the same pattern, or the nearest one: bands of several segments were
+/// spirals, wound by the radial divisions; without segments, or as cells, the radial
+/// divisions were rings. A setting given under its new name is kept.
+QJsonObject withCurrentGeometry(QJsonObject obj)
+{
+  const QString angularKey = QLatin1String(FORMER_ANGULAR_DIVISIONS);
+  const QString radialKey = QLatin1String(FORMER_RADIAL_DIVISIONS);
+  const QString blendKey = QLatin1String(FORMER_GRID_BLEND);
+  if (!obj.contains(angularKey) && !obj.contains(radialKey) && !obj.contains(blendKey))
+    return obj;
+  const int angular = qMax(0, obj.take(angularKey).toInt(FORMER_DEFAULT_ANGULAR_DIVISIONS));
+  const double radial = obj.take(radialKey).toDouble(0.0);
+  const double blend = obj.take(blendKey).toDouble(0.0);
+  const bool asRings = angular == 0 || blend >= FORMER_CELLS_BLEND;
+  if (!obj.contains(QLatin1String("segments")))
+    obj.insert(QLatin1String("segments"), qMax(1, angular));
+  if (!obj.contains(QLatin1String("rings")))
+    obj.insert(QLatin1String("rings"), asRings ? std::fabs(radial) : 0.0);
+  if (!obj.contains(QLatin1String("twist")))
+    obj.insert(QLatin1String("twist"), asRings ? 0.0 : radial / angular);
+  return obj;
+}
 
 /// Returns the geometry presets, custom included, as the options of a Choice setting.
 QList<SettingOption> geometryOptions()
@@ -91,6 +128,7 @@ QList<SettingOption> geometryOptions()
     { QStringLiteral("reverse_spiral"),   ColorWheelGenerator::tr("Reverse Spiral") },
     { QStringLiteral("concentric_rings"), ColorWheelGenerator::tr("Concentric Rings") },
     { QStringLiteral("checkerboard"),     ColorWheelGenerator::tr("Checkerboard") },
+    { QStringLiteral("twisted_checkerboard"), ColorWheelGenerator::tr("Twisted Checkerboard") },
     { ColorWheelGenerator::CUSTOM_GEOMETRY, ColorWheelGenerator::tr("Custom") },
   };
 }
@@ -106,6 +144,7 @@ ColorWheelGenerator::ColorWheelGenerator(const ShaderPtr& shader, uid id)
   _followGeometry();
 
   connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
+
     // The preset shown follows the geometry, however it was changed, except while a
     // preset or the custom geometry is applied.
     for (const char* id : GEOMETRY_SETTINGS)
@@ -142,9 +181,9 @@ QString ColorWheelGenerator::geometryPreset() const
   if (values.size() != int(std::size(GEOMETRY_SETTINGS)))
     return CUSTOM_GEOMETRY;
   for (const GeometryPreset& preset : GEOMETRY_PRESETS)
-    if (preset.angularDivisions == int(values.at(0)) &&
-        std::fabs(preset.radialDivisions - values.at(1)) < PRESET_TOLERANCE &&
-        std::fabs(preset.gridBlend - values.at(2)) < PRESET_TOLERANCE &&
+    if (preset.segments == int(values.at(0)) &&
+        std::fabs(preset.rings - values.at(1)) < PRESET_TOLERANCE &&
+        std::fabs(preset.twist - values.at(2)) < PRESET_TOLERANCE &&
         std::fabs(preset.smoothness - values.at(3)) < PRESET_TOLERANCE)
       return QString::fromLatin1(preset.id);
   return CUSTOM_GEOMETRY;
@@ -187,8 +226,7 @@ void ColorWheelGenerator::_selectGeometry(const QString& id)
   {
     if (id != QLatin1String(preset.id))
       continue;
-    _setGeometryValues({ double(preset.angularDivisions), preset.radialDivisions,
-                         preset.gridBlend, preset.smoothness });
+    _setGeometryValues({ double(preset.segments), preset.rings, preset.twist, preset.smoothness });
     _geometryId = id;
     return;
   }
@@ -203,7 +241,7 @@ void ColorWheelGenerator::_followGeometry()
 
 void ColorWheelGenerator::read(const QJsonObject& obj)
 {
-  IsfGenerator::read(obj);
+  IsfGenerator::read(withCurrentGeometry(obj));
   // The geometry read is the user's own only when it matches no preset.
   _customGeometry.clear();
   _followGeometry();
