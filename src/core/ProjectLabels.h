@@ -31,7 +31,7 @@ public:
   /// The key of the format identifier in project files.
   static const char* VERSION;
 
-  /// Returns true for a key this version writes at the top of a project file.
+  /// Returns true for a key this version writes or reads at the top of a project file.
   static bool isProjectKey(const QString& key);
   /// Image or video path, or a camera device identifier.
   static const char* URI;
@@ -45,7 +45,11 @@ public:
   static const char* CLASS_NAME;
   static const char* SOURCES;
   static const char* LAYERS;
+  /// The resolution of the output of the project.
   static const char* OUTPUT_RESOLUTION;
+  /// Its key in the project files of 1.0.0-beta.1 and of the development versions of
+  /// 1.0.0-beta.2 before it: read when OUTPUT_RESOLUTION is absent, never written.
+  static const char* FORMER_OUTPUT_RESOLUTION;
   /// The links of the project: what its triggers, such as keys, do to its settings.
   static const char* LINKS;
   /// The media files of the project that have something of their own, such as cues.

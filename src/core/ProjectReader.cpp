@@ -111,16 +111,18 @@ bool ProjectReader::readFile(QIODevice* device, std::function<void()> beforeRepl
 void ProjectReader::parseOutputResolution(const QJsonObject& project)
 {
   // Older projects have none: MapMap then picks one (see MainWindow).
-  if (!project.contains(ProjectLabels::OUTPUT_RESOLUTION))
+  const char* key = project.contains(ProjectLabels::OUTPUT_RESOLUTION) ? ProjectLabels::OUTPUT_RESOLUTION
+                                                                       : ProjectLabels::FORMER_OUTPUT_RESOLUTION;
+  if (!project.contains(key))
     return;
 
-  const QJsonObject resolution = project[ProjectLabels::OUTPUT_RESOLUTION].toObject();
+  const QJsonObject resolution = project[key].toObject();
   const QSize size(resolution[ProjectLabels::WIDTH].toInt(), resolution[ProjectLabels::HEIGHT].toInt());
   if (MappingManager::isValidOutputResolution(size))
     _manager.setOutputResolution(size);
   else
     qWarning() << "Ignoring unreadable output resolution in project:"
-               << project[ProjectLabels::OUTPUT_RESOLUTION];
+               << project[key];
 }
 
 QString ProjectReader::errorString() const

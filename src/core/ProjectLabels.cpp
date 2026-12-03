@@ -29,7 +29,8 @@ const char* ProjectLabels::TYPE        = "type";
 const char* ProjectLabels::CLASS_NAME  = "className";
 const char* ProjectLabels::SOURCES     = "sources";
 const char* ProjectLabels::LAYERS      = "layers";
-const char* ProjectLabels::OUTPUT_RESOLUTION = "outputResolution";
+const char* ProjectLabels::OUTPUT_RESOLUTION = "output_resolution";
+const char* ProjectLabels::FORMER_OUTPUT_RESOLUTION = "outputResolution";
 const char* ProjectLabels::LINKS       = "links";
 const char* ProjectLabels::MEDIA       = "media";
 const char* ProjectLabels::CUES        = "cues";
@@ -63,7 +64,8 @@ const char* ProjectLabels::FORMER_RESPECT_ALPHA = "respectAlpha";
 
 bool ProjectLabels::isProjectKey(const QString& key)
 {
-  for (const char* known : { VERSION, OUTPUT_RESOLUTION, SOURCES, LAYERS, LINKS, MEDIA })
+  for (const char* known : { VERSION, OUTPUT_RESOLUTION, FORMER_OUTPUT_RESOLUTION, SOURCES, LAYERS, LINKS,
+                             MEDIA })
   {
     if (key == QLatin1String(known))
       return true;
