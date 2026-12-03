@@ -1017,15 +1017,21 @@ QTabBar* Inspector::tabBar() const
   return _tabs->tabBar();
 }
 
-void Inspector::setHeader(const QString& name, const QString& kind)
+void Inspector::setHeader(const QString& name, const QString& kind, const QString& type)
 {
   _name->setText(name);
   _kind->setText(kind);
+  _kind->setToolTip(type.isEmpty() ? QString() : tr("Type in project files: %1").arg(type));
 }
 
 QString Inspector::headerName() const
 {
   return _name->text();
+}
+
+QString Inspector::headerKindToolTip() const
+{
+  return _kind->toolTip();
 }
 
 InspectorPage* Inspector::addPage(const QString& title, SettingGroup* root, const QString& key)
