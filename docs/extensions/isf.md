@@ -22,7 +22,7 @@ A file that MapMap cannot read is refused with a message in the log (Window > Co
 
 - Generators of one pass. A file with several `PASSES`, a pass with a `TARGET`, `PERSISTENT_BUFFERS` or `IMPORTED` images is refused.
 - Inputs of type `float`, `long`, `bool`, `color`, `point2D` and `event`, each with `NAME`, `TYPE`, `LABEL`, `DEFAULT`, `MIN` and `MAX`, and `VALUES` and `LABELS` for a `long`. One input of type `image` named `inputImage` makes the file an effect (see below). An input of another type (`audio`, `audioFFT`…), or another `image`, makes the file refused.
-- Each input becomes a setting of the generator, of the same name, which the panel, OSC, MCP, the links and the project file reach like any other setting. A `long` with `LABELS` becomes a menu whose options are named after their labels, in lowercase with underscores: "Black and White" is `black_and_white`. An `event` is true for one frame, and is not saved.
+- Each input becomes a setting of the generator, of the same name, which the panel, OSC, MCP, the links and the project file reach like any other setting. A `long` with `LABELS` becomes a choice, shown as chips or as a menu, whose options are named after their labels, in lowercase with underscores: "Black and White" is `black_and_white`. An `event` is true for one frame, and is not saved.
 - The shader receives `TIME`, `TIMEDELTA`, `RENDERSIZE`, `FRAMEINDEX`, `DATE` and `isf_FragNormCoord`. A shader that reads the time is drawn at each frame while MapMap plays; the others are drawn only when a setting changes.
 - `DESCRIPTION`, `CREDIT`, `CATEGORIES`, `ISFVSN` and `VSN` are read or knowingly ignored. Another key of the header or of an input is ignored, with a warning in the log.
 

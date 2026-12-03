@@ -21,7 +21,6 @@
 
 #include <cmath>
 
-#include <QButtonGroup>
 #include <QColor>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -32,7 +31,8 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
-#include <QPushButton>
+#include <QResizeEvent>
+#include <QStyle>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QWheelEvent>
@@ -90,12 +90,6 @@ const int PAD_SIZE = 88;
 
 /// Diameter of the point drawn on a pad, in pixels.
 const int PAD_POINT_SIZE = 10;
-
-/// Most options shown as buttons side by side.
-const int MAX_BUTTON_OPTIONS = 4;
-
-/// Most characters of all the labels shown as buttons side by side.
-const int MAX_BUTTON_LABEL_CHARACTERS = 24;
 
 /// Side of a colour swatch, in pixels.
 const int SWATCH_SIZE = 22;
@@ -657,67 +651,93 @@ void RefreshingComboBox::wheelEvent(QWheelEvent* event)
 // ---------------------------------------------------------------------------------------------
 // ChoiceControl
 
-bool ChoiceControl::fitsButtons(const QList<SettingOption>& options)
-{
-  if (options.isEmpty() || options.size() > MAX_BUTTON_OPTIONS)
-    return false;
-  int characters = 0;
-  for (const SettingOption& option : options)
-    characters += option.label.size();
-  return characters <= MAX_BUTTON_LABEL_CHARACTERS;
-}
-
 ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* parent)
   : SettingControl(root, path, parent),
-    _buttons(nullptr),
-    _menu(nullptr),
+    _chips(nullptr),
+    _menu(new RefreshingComboBox(this)),
+    _showsChips(false),
+    _formPending(false),
     _filling(false)
 {
   QHBoxLayout* layout = new QHBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
 
+  // Options that may change while MapMap runs, such as the elements a reference names, are
+  // only in the menu: chips that come and go would move the rows below.
   Setting* current = setting();
-  const QList<SettingOption> options = current ? current->info().options() : QList<SettingOption>();
-  bool valueIsAnOption = false;
-  for (const SettingOption& option : options)
-    valueIsAnOption |= current && option.id == current->value().toString();
-
-  // A reference names elements that come and go: always a menu.
-  const bool buttons = current && current->info().type() == SettingInfo::Choice
-      && valueIsAnOption && fitsButtons(options);
-  if (buttons) {
-    _buttons = new QButtonGroup(this);
-    _buttons->setExclusive(true);
-    for (int index = 0; index < options.size(); index++) {
-      QPushButton* button = new QPushButton(options.at(index).label, this);
-      button->setCheckable(true);
-      button->setFocusPolicy(Qt::TabFocus);
-      _buttons->addButton(button, index);
-      _optionIds << options.at(index).id;
-      layout->addWidget(button);
+  if (current && current->info().type() == SettingInfo::Choice && !current->info().hasOptionsProvider()) {
+    QStringList labels;
+    for (const SettingOption& option : current->info().options()) {
+      labels << option.label;
+      _chipIds << option.id;
     }
-    connect(_buttons, &QButtonGroup::idClicked, this, [this](int index) {
-      if (index >= 0 && index < _optionIds.size())
-        write(_optionIds.at(index));
+    _chips = new ChoiceChips(this);
+    _chips->setLabels(labels);
+    connect(_chips, &ChoiceChips::chosen, this, [this](int index) {
+      if (index >= 0 && index < _chipIds.size())
+        write(_chipIds.at(index));
     });
+    layout->addWidget(_chips);
   }
-  else {
-    _menu = new RefreshingComboBox(this);
-    _menu->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    // The menu takes the width of its row, not of its longest option: next to another
-    // control, it must not make the panel scroll sideways.
-    _menu->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    _menu->setMinimumContentsLength(MENU_MIN_CHARACTERS);
-    // Options that come from a provider may change: ask for them each time the menu opens.
-    _menu->setAboutToShow([this]() { _fillMenu(); });
-    connect(_menu, QOverload<int>::of(&QComboBox::activated), this, [this](int index) {
-      if (!_filling && index >= 0 && index < _optionIds.size())
-        write(_optionIds.at(index));
-    });
-    layout->addWidget(_menu);
-  }
+
+  _menu->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+  // The menu takes the width of its row, not of its longest option: next to another
+  // control, it must not make the panel scroll sideways.
+  _menu->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+  _menu->setMinimumContentsLength(MENU_MIN_CHARACTERS);
+  // Options that come from a provider may change: ask for them each time the menu opens.
+  _menu->setAboutToShow([this]() { _fillMenu(); });
+  connect(_menu, QOverload<int>::of(&QComboBox::activated), this, [this](int index) {
+    if (!_filling && index >= 0 && index < _optionIds.size())
+      write(_optionIds.at(index));
+  });
+  layout->addWidget(_menu);
+
+  // Until the control gets its width, the chips are shown when they may be.
+  _showsChips = _chips != nullptr;
   refresh();
+}
+
+void ChoiceControl::resizeEvent(QResizeEvent* event)
+{
+  SettingControl::resizeEvent(event);
+  // Chosen once the layouts are done: switching while the row places its controls leaves the
+  // others of the row where the former height put them.
+  if (_formPending)
+    return;
+  _formPending = true;
+  QMetaObject::invokeMethod(this, [this]() {
+    _formPending = false;
+    _chooseForm(width());
+  }, Qt::QueuedConnection);
+}
+
+void ChoiceControl::_chooseForm(int width)
+{
+  Setting* current = setting();
+  bool chips = _chips && current && _chipIds.contains(current->value().toString());
+  if (chips && width > 0) {
+    // Coming back from the menu asks for the width of a scroll bar more: the chips may be
+    // taller than the menu, bring in the scroll bar of the panel and lose that width again.
+    const int margin = _showsChips ? 0 : style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, this);
+    chips = _chips->lineCount(width - margin) <= MAX_CHIP_LINES;
+  }
+  // The focus goes with the form: left to the chain, it would go to the control of another
+  // row, where an arrow key would change another setting.
+  const bool focusOnChips = _chips && _chips->hasFocus();
+  const bool focusOnMenu = _menu->hasFocus();
+  _showsChips = chips;
+  // Shown or hidden only when it changes: showing a widget gives it its style, and a widget
+  // given its style before the inspector gives it its colours gets those of Qt back later.
+  if (_chips && _chips->isHidden() == chips)
+    _chips->setHidden(!chips);
+  if (_menu->isHidden() != chips)
+    _menu->setHidden(chips);
+  if (focusOnChips && !chips)
+    _menu->setFocus();
+  else if (focusOnMenu && chips)
+    _chips->setFocus();
 }
 
 void ChoiceControl::_fillMenu()
@@ -757,21 +777,11 @@ void ChoiceControl::refresh()
   Setting* current = setting();
   if (!current)
     return;
-  if (_buttons) {
-    const int index = _optionIds.indexOf(current->value().toString());
-    if (index >= 0) {
-      _buttons->button(index)->setChecked(true);
-    }
-    else if (QAbstractButton* checked = _buttons->checkedButton()) {
-      // A value that is not among the buttons: none is checked.
-      _buttons->setExclusive(false);
-      checked->setChecked(false);
-      _buttons->setExclusive(true);
-    }
-  }
-  else {
-    _fillMenu();
-  }
+  _fillMenu();
+  if (_chips)
+    _chips->setCurrentIndex(_chipIds.indexOf(current->value().toString()));
+  // Hidden, the control gets its width when it is shown.
+  _chooseForm(isVisible() ? width() : 0);
 }
 
 // ---------------------------------------------------------------------------------------------

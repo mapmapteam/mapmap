@@ -24,14 +24,12 @@
 
 #include <QAbstractButton>
 #include <QApplication>
-#include <QButtonGroup>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QToolButton>
-#include <QPushButton>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QWheelEvent>
@@ -371,27 +369,204 @@ void TestInspector::switchToggles()
   QVERIFY(!on->value().toBool());
 }
 
-void TestInspector::shortChoiceShowsButtons()
+namespace {
+
+/// Width of a panel where short choices fit on one line, in pixels.
+const int WIDE_CONTROL = 330;
+
+/// Height given to a control shown on its own, in pixels.
+const int CONTROL_HEIGHT = 80;
+
+/// Shows a control on its own at that width, so that it chooses between chips and a menu.
+void showAtWidth(QWidget* control, int width)
+{
+  control->resize(width, CONTROL_HEIGHT);
+  control->show();
+  QVERIFY(QTest::qWaitForWindowExposed(control));
+}
+
+/// Resizes a widget shown on its own, and lets the switch between chips and menu happen.
+void resizeAndSettle(QWidget* widget, int width)
+{
+  widget->resize(width, widget->height());
+  QCoreApplication::processEvents();
+}
+
+}
+
+void TestInspector::shortChoiceShowsChips()
 {
   SettingGroup root;
   Setting* blend = root.addSetting(SettingInfo::choice("blend", "Blend", { { "normal", "Normal" }, { "add", "Add" } })
                                    .defaultValue("normal"));
-  root.addSetting(SettingInfo::choice("shape", "Shape",
-                                      { { "a", "Circle" }, { "b", "Square" }, { "c", "Diamond" },
-                                        { "d", "Triangle" }, { "e", "Star" } }).defaultValue("a"));
-  InspectorPage page(&root, "test");
-  ChoiceControl* short_ = qobject_cast<ChoiceControl*>(page.control("blend"));
-  ChoiceControl* long_ = qobject_cast<ChoiceControl*>(page.control("shape"));
-  QVERIFY(short_->showsButtons());
-  QVERIFY(!long_->showsButtons());
-  QVERIFY(long_->menu());
-
-  QList<QPushButton*> buttons = short_->findChildren<QPushButton*>();
-  QCOMPARE(buttons.size(), 2);
-  QVERIFY(buttons.at(0)->isChecked());
-  buttons.at(1)->click();
+  ChoiceControl control(&root, "blend");
+  showAtWidth(&control, WIDE_CONTROL);
+  QVERIFY(control.showsChips());
+  ChoiceChips* chips = control.chips();
+  QCOMPARE(chips->currentIndex(), 0);
+  QTest::mouseClick(chips, Qt::LeftButton, Qt::NoModifier, chips->chipRect(1).center());
   QCOMPARE(blend->value().toString(), QString("add"));
-  QVERIFY(buttons.at(1)->isChecked());
+  QCOMPARE(chips->currentIndex(), 1);
+
+  // Changed from elsewhere (OSC, MIDI, undo): the current chip follows once the page
+  // refreshes its controls.
+  QVERIFY(blend->setValue("normal"));
+  control.refresh();
+  QCOMPARE(chips->currentIndex(), 0);
+}
+
+void TestInspector::choiceTurnsToMenuPastThreeLines()
+{
+  const int optionCount = 12;
+  QList<SettingOption> options;
+  for (int index = 1; index <= optionCount; index++)
+    options << SettingOption{ QString::number(index), QString("Option %1").arg(index) };
+  SettingGroup root;
+  root.addSetting(SettingInfo::choice("many", "Many", options).defaultValue("1"));
+  ChoiceControl control(&root, "many");
+  ChoiceChips* chips = control.chips();
+  QVERIFY(chips);
+
+  // The widest control where the chips would need a fourth line.
+  const int oneLine = chips->sizeHint().width();
+  int narrow = oneLine;
+  while (narrow > 0 && chips->lineCount(narrow) <= ChoiceControl::MAX_CHIP_LINES)
+    narrow--;
+  QVERIFY(narrow > 0);
+  const int scrollBar = control.style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+
+  showAtWidth(&control, oneLine);
+  QVERIFY(control.showsChips());
+  resizeAndSettle(&control, narrow + 1);
+  QVERIFY(control.showsChips());
+  resizeAndSettle(&control, narrow);
+  QVERIFY(!control.showsChips());
+  QVERIFY(control.menu()->isVisible());
+
+  // Back to chips only with room for a scroll bar more: when the chips are taller than the
+  // menu, a scroll bar may appear and take that width back.
+  resizeAndSettle(&control, narrow + scrollBar);
+  QVERIFY(!control.showsChips());
+  resizeAndSettle(&control, narrow + 1 + scrollBar);
+  QVERIFY(control.showsChips());
+  QVERIFY(!control.menu()->isVisible());
+}
+
+void TestInspector::changingOptionsStayAMenu()
+{
+  // Options given by a function may change while MapMap runs: always a menu.
+  SettingGroup root;
+  root.addSetting(SettingInfo::choice("live", "Live", { { "a", "A" } })
+                  .optionsProvider([]() { return QList<SettingOption>{ { "a", "A" }, { "b", "B" } }; })
+                  .defaultValue("a"));
+  ChoiceControl control(&root, "live");
+  showAtWidth(&control, WIDE_CONTROL);
+  QVERIFY(!control.chips());
+  QVERIFY(!control.showsChips());
+  QCOMPARE(control.menu()->count(), 2);
+}
+
+void TestInspector::missingValueShowsTheMenu()
+{
+  SettingGroup root;
+  Setting* blend = root.addSetting(SettingInfo::choice("blend", "Blend", { { "normal", "Normal" }, { "add", "Add" } })
+                                   .defaultValue("normal"));
+  ChoiceControl control(&root, "blend");
+  showAtWidth(&control, WIDE_CONTROL);
+  QVERIFY(control.showsChips());
+
+  // A value that is not an option: the menu shows it.
+  QVERIFY(blend->setValue("gone"));
+  control.refresh();
+  QVERIFY(!control.showsChips());
+  QVERIFY(control.menu()->currentText().contains("gone"));
+
+  emit control.menu()->activated(1);
+  QCOMPARE(blend->value().toString(), QString("add"));
+  QVERIFY(control.showsChips());
+  QCOMPARE(control.chips()->currentIndex(), 1);
+}
+
+void TestInspector::chipsKeepTheInspectorColors()
+{
+  // With the style sheet of the application, a widget given its style before its colours
+  // gets the colours of Qt back when its page goes into a tab.
+  const QString styleSheet = qApp->styleSheet();
+  qApp->setStyleSheet("QLabel { color: #f6f5f5; }");
+  SettingGroup root;
+  root.addSetting(SettingInfo::choice("blend", "Blend", { { "normal", "Normal" }, { "add", "Add" } })
+                  .defaultValue("normal"));
+  Inspector inspector;
+  inspector.addPage("Media", &root, "test");
+  ChoiceControl* control = inspector.findChild<ChoiceControl*>();
+  QVERIFY(control && control->chips());
+  QCOMPARE(control->chips()->palette().color(QPalette::Base), control->palette().color(QPalette::Base));
+  QCOMPARE(control->chips()->palette().color(QPalette::Highlight), control->palette().color(QPalette::Highlight));
+  qApp->setStyleSheet(styleSheet);
+}
+
+void TestInspector::sharedRowFollowsTheSwitchToMenu()
+{
+  // Presets next to a counter, as the resolution of a generator, with a row below: when the
+  // chips give way to the menu in one resize, the counter stays inside its shorter row.
+  const int maxSide = 4096;
+  const int pageHeight = 300;
+  const int settle = 300;
+  SettingGroup root;
+  root.describeDisplayRow("size", "Resolution");
+  root.addSetting(SettingInfo::choice("preset", "Preset",
+                                      { { "256", "256 × 256" }, { "512", "512 × 512" }, { "1024", "1024 × 1024" },
+                                        { "2048", "2048 × 2048" }, { "4096", "4096 × 4096" }, { "c", "Custom" } })
+                  .defaultValue("512").displayRow("size"));
+  root.addSetting(SettingInfo::integer("side", "Side").bounds(1, maxSide).defaultValue(512).displayRow("size"));
+  root.addSetting(SettingInfo::number("after", "After").bounds(0.0, 1.0));
+  InspectorPage page(&root, "test");
+  ChoiceControl* control = qobject_cast<ChoiceControl*>(page.control("preset"));
+  QWidget* counter = page.control("side");
+
+  // The narrowest page that still shows chips, found from a wide page step by step.
+  int width = 900;
+  page.resize(width, pageHeight);
+  page.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&page));
+  QVERIFY(control->showsChips());
+  while (width > 0 && control->showsChips()) {
+    page.resize(--width, pageHeight);
+    QCoreApplication::processEvents();
+  }
+  QVERIFY(width > 0);
+
+  // Back to chips, a little wider; then one jump past the threshold.
+  const int room = 30;
+  const int jump = 40;
+  page.resize(width + 1 + control->style()->pixelMetric(QStyle::PM_ScrollBarExtent) + room, pageHeight);
+  QTest::qWait(settle);
+  QVERIFY(control->showsChips());
+  page.resize(width - jump, pageHeight);
+  QTest::qWait(settle);
+  QVERIFY(!control->showsChips());
+  QVERIFY(page.row("side")->rect().contains(counter->geometry()));
+}
+
+void TestInspector::focusFollowsTheSwitchToMenu()
+{
+  // The focus does not go to the control of another row when the chips give way to the menu:
+  // an arrow key would then change another setting.
+  SettingGroup root;
+  Setting* blend = root.addSetting(SettingInfo::choice("blend", "Blend", { { "normal", "Normal" }, { "add", "Add" } })
+                                   .defaultValue("normal"));
+  ChoiceControl control(&root, "blend");
+  showAtWidth(&control, WIDE_CONTROL);
+  control.activateWindow();
+  QVERIFY(QTest::qWaitForWindowActive(&control));
+  control.chips()->setFocus();
+  QVERIFY(control.chips()->hasFocus());
+  QVERIFY(blend->setValue("gone"));
+  control.refresh();
+  QVERIFY(control.menu()->hasFocus());
+  QVERIFY(blend->setValue("add"));
+  control.refresh();
+  QVERIFY(control.chips()->hasFocus());
 }
 
 void TestInspector::chipsGrowWithTheirFont()
@@ -493,7 +668,6 @@ void TestInspector::menuIsNoWiderThanItsRow()
 {
   // The longest option of a menu does not set the least width of the panel: fonts differ
   // between systems, and a menu next to a counter would make the panel scroll sideways.
-  // Five options each, so that both are menus and not rows of buttons.
   SettingGroup root;
   root.addSetting(SettingInfo::choice("short", "Short",
                                       { { "a", "A" }, { "b", "B" }, { "c", "C" }, { "d", "D" }, { "e", "E" } })
@@ -549,7 +723,7 @@ void TestInspector::choiceKeepsMissingId()
   QVERIFY(blend->setValue("gone"));
   InspectorPage page(&root, "test");
   ChoiceControl* control = qobject_cast<ChoiceControl*>(page.control("blend"));
-  QVERIFY(!control->showsButtons());
+  QVERIFY(!control->showsChips());
   QCOMPARE(control->menu()->count(), 3);
   QCOMPARE(control->menu()->currentIndex(), 2);
   QVERIFY(control->menu()->currentText().contains("gone"));

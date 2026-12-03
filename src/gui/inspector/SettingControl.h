@@ -27,10 +27,10 @@
 #include <QStringList>
 #include <QWidget>
 
+#include "ChoiceChips.h"
 #include "Setting.h"
 
 class QAbstractButton;
-class QButtonGroup;
 class QLineEdit;
 class QToolButton;
 
@@ -263,36 +263,51 @@ private:
   std::function<void()> _aboutToShow;
 };
 
-/// A choice or a reference: buttons side by side when the labels are short, a menu otherwise.
-/// An entry that disappeared is still shown in the menu.
+/// A choice or a reference: chips that go onto a few lines when they fit, a menu otherwise.
+/// Options that may change while MapMap runs (a reference, or options given by a function)
+/// always make a menu. An entry that disappeared is still shown in the menu.
 class ChoiceControl : public SettingControl {
   Q_OBJECT
 
 public:
+  /// Most lines of chips; past them, the menu takes their place.
+  static constexpr int MAX_CHIP_LINES = 3;
+
   /// Creates the control.
   ChoiceControl(SettingGroup* root, const QString& path, QWidget* parent = nullptr);
 
   void refresh() override;
 
-  /// Returns true when the control shows buttons side by side.
-  bool showsButtons() const { return _buttons != nullptr; }
+  /// Returns true when the control shows chips rather than the menu.
+  bool showsChips() const { return _showsChips; }
 
-  /// Returns the menu, or nullptr when the control shows buttons.
+  /// Returns the chips, or nullptr when the setting can only be a menu.
+  ChoiceChips* chips() const { return _chips; }
+
+  /// Returns the menu; hidden while the chips are shown.
   QComboBox* menu() const { return _menu; }
 
-  /// Returns the ids of the entries, in the order shown.
+  /// Returns the ids of the entries of the menu, in the order shown.
   QStringList optionIds() const { return _optionIds; }
 
-  /// Returns true when the options fit on buttons side by side.
-  static bool fitsButtons(const QList<SettingOption>& options);
+protected:
+  void resizeEvent(QResizeEvent* event) override;
 
 private:
   /// Fills the menu with the current options, and the value when it is not one of them.
   void _fillMenu();
 
-  QButtonGroup* _buttons;
+  /// Shows the chips or the menu, for that width.
+  void _chooseForm(int width);
+
+  ChoiceChips* _chips;
   RefreshingComboBox* _menu;
   QStringList _optionIds;
+  /// The ids of the chips, in the order shown.
+  QStringList _chipIds;
+  bool _showsChips;
+  /// Set while a choice of form waits for the layouts to be done.
+  bool _formPending;
   /// Set while the menu is filled, so that its changes are not written.
   bool _filling;
 };

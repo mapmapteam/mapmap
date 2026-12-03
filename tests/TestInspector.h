@@ -44,7 +44,13 @@ private slots:
   void doubleClickResets();
   void readOnlyRowIsDisabled();
   void switchToggles();
-  void shortChoiceShowsButtons();
+  void shortChoiceShowsChips();
+  void choiceTurnsToMenuPastThreeLines();
+  void changingOptionsStayAMenu();
+  void missingValueShowsTheMenu();
+  void chipsKeepTheInspectorColors();
+  void sharedRowFollowsTheSwitchToMenu();
+  void focusFollowsTheSwitchToMenu();
   void chipsGrowWithTheirFont();
   void chipTextFitsWithoutEllipsis();
   void chipsWrapOntoLines();

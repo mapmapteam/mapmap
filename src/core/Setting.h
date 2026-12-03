@@ -172,6 +172,8 @@ public:
   bool isMomentary() const { return _momentary; }
   /// Returns the options: the provider's result when there is one.
   QList<SettingOption> options() const;
+  /// Returns true when a function gives the options: they may change while MapMap runs.
+  bool hasOptionsProvider() const { return bool(_optionsProvider); }
 
 private:
   SettingInfo(Type type, const QString& id, const QString& label,
