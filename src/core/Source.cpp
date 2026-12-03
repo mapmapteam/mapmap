@@ -550,7 +550,8 @@ void Video::_addPlaybackSettings()
 void Video::_addCueSettings()
 {
   SettingGroup* cues = settings()->addGroup(ProjectLabels::CUES);
-  cues->setPanelTitle(tr("Cues"), false);
+  // Shown in the bottom section of the window, not with the other settings of the video.
+  cues->setHiddenFromPanel(true);
   for (int number = 1; number <= MediaCues::CUE_COUNT; ++number)
   {
     SettingGroup* group = cues->addGroup(QString::number(number));

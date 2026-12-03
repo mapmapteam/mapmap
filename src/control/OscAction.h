@@ -25,6 +25,7 @@
 #include <QVariantList>
 
 #include "OutputScreen.h"
+#include "PanelsShown.h"
 
 namespace mmp {
 
@@ -68,6 +69,9 @@ struct OscAction {
     OutputSetMode,   ///< Hide the output, show it in a window, or cover a screen.
     OutputSetScreen, ///< Choose the output screen, by name or by number from 1 (selector).
     OutputSetWindow, ///< Place the ordinary output window.
+
+    // The main window.
+    ViewSetPanels,   ///< Show the editor, the bottom section, or both.
   };
 
   /// Direction of a LayerFlip.
@@ -112,6 +116,9 @@ struct OscAction {
   // --- Payload for OutputSetMode / OutputSetWindow. ---
   OutputMode outputMode = OutputMode::Hidden;
   QRect      windowGeometry; ///< In the coordinates of the desktop.
+
+  // --- Payload for ViewSetPanels. ---
+  PanelsShown panelsShown = PanelsShown::Editor;
 
   // Human-readable reason, set when type == Invalid (for verbose logging / tests).
   QString error;

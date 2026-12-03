@@ -347,6 +347,18 @@ void TestOsc::parsesOutputMode()
   QCOMPARE(parseOscAction("/mapmap/output/mode", { QString("screen") }).outputMode, OutputMode::Screen);
 }
 
+void TestOsc::parsesViewPanels()
+{
+  const OscAction editor = parseOscAction("/mapmap/view/panels", { QString("editor") });
+  QCOMPARE(typeOf(editor), int(OscAction::ViewSetPanels));
+  QCOMPARE(int(editor.panelsShown), int(PanelsShown::Editor));
+  QCOMPARE(int(parseOscAction("/mapmap/view/panels", { QString("bottom") }).panelsShown), int(PanelsShown::Bottom));
+  QCOMPARE(int(parseOscAction("/mapmap/view/panels", { QString("both") }).panelsShown), int(PanelsShown::Both));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/view/panels", {})), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/view/panels", { QString("top") })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/view/other", { QString("both") })), int(OscAction::Invalid));
+}
+
 void TestOsc::parsesOutputScreen()
 {
   const OscAction byName = parseOscAction("/mapmap/output/screen", { QString("HDMI-1") });

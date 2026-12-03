@@ -18,7 +18,6 @@
  */
 
 #include <SourceGui.h>
-#include "CueBar.h"
 #include "ProjectLabels.h"
 #include "SourceTypes.h"
 
@@ -51,7 +50,6 @@ SourceGui::SourceGui(Source::ptr source)
   _inspector->setHeader(_source->getName(), kindOf(_source), _source->typeName());
   // The inspector is made from the settings and follows them.
   _page = _inspector->addPage(tr("Media"), _source->settings(), SOURCE_PAGE_KEY);
-  showCueBar(_page, _source.data());
   connect(_inspector, &Inspector::edited, this, [this]() { emit valueChanged(_source); });
   connect(_source.data(), &Source::settingChanged, _page,
           [this](uid, const QString& path, const QVariant&) {

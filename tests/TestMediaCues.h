@@ -35,6 +35,15 @@ private slots:
   void goJumpsAndPlays();
   void anotherFileHasItsOwnCues();
   void barShowsCuesOfVideosOnly();
+  void cuesAreNotInTheInspector();
+  void panelShowsTheCuesOfTheVideoChosen();
+  void reachedCueIsTheLatestBeforeThePosition();
+  void padJumpsAndMarksTheCueReached();
+  void padMenuPlacesAndClears();
+  void narrowPanelKeepsNumberAndName();
+  void narrowPanelFitsWithWideStyle();
+  void listOrGridStaysShown();
+  void panelsShownHaveNames();
   void oscPlacesJumpsToAndClearsCues();
 
 private:

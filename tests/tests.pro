@@ -81,7 +81,10 @@ HEADERS += \
     $$GUI/LayerItemDelegate.h \
     $$GUI/LayerTreeModel.h \
     $$GUI/EffectInspector.h \
+    $$GUI/BottomPanel.h \
     $$GUI/CueBar.h \
+    $$GUI/CuePanel.h \
+    $$GUI/PanelsShown.h \
     $$GUI/SourceItemDelegate.h \
     $$GUI/SourceListItem.h \
     $$GUI/OutputScreen.h \
@@ -175,7 +178,9 @@ SOURCES += \
     $$GUI/LayerItemDelegate.cpp \
     $$GUI/LayerTreeModel.cpp \
     $$GUI/EffectInspector.cpp \
+    $$GUI/BottomPanel.cpp \
     $$GUI/CueBar.cpp \
+    $$GUI/CuePanel.cpp \
     $$GUI/SourceItemDelegate.cpp \
     $$GUI/SourceListItem.cpp \
     $$GUI/OutputScreen.cpp \

@@ -20,7 +20,16 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 
+#include <QLineEdit>
+#include <QMenu>
+#include <QProxyStyle>
+#include <QToolButton>
+
+#include "BottomPanel.h"
 #include "CueBar.h"
+#include "CuePanel.h"
+#include "PanelsShown.h"
+#include "SettingControl.h"
 #include "Generators.h"
 #include "Inspector.h"
 #include "Link.h"
@@ -33,6 +42,25 @@
 using namespace mmp;
 
 namespace {
+
+/// Width that WideStyle gives a text field or a button with text, in pixels.
+const int WIDE_STYLE_WIDTH = 150;
+
+/**
+ * A style that makes text fields and buttons with text very wide, as the fonts and the styles
+ * of Windows can.
+ */
+class WideStyle : public QProxyStyle {
+public:
+  QSize sizeFromContents(ContentsType type, const QStyleOption* option, const QSize& size,
+                         const QWidget* widget) const override
+  {
+    QSize result = QProxyStyle::sizeFromContents(type, option, size, widget);
+    if (type == CT_LineEdit || type == CT_ToolButton)
+      result.setWidth(qMax(result.width(), WIDE_STYLE_WIDTH));
+    return result;
+  }
+};
 
 /// How long a clip of the tests lasts, in seconds.
 const int CLIP_SECONDS = 4;
@@ -293,9 +321,10 @@ void TestMediaCues::barShowsCuesOfVideosOnly()
 {
   // Not for a camera nor for another kind of source.
   ColorGenerator color;
-  InspectorPage colorPage(color.settings(), "cue-bar-test");
-  showCueBar(&colorPage, &color);
-  QVERIFY(!colorPage.findChild<CueBar*>());
+  CuePanel panel;
+  panel.setSource(&color);
+  QVERIFY(!panel.bar()->isVisibleTo(&panel));
+  QVERIFY(panel.notice().contains(color.getName()));
 
   if (_clip.isEmpty())
     QSKIP("ffmpeg (with libx264) not available to generate test clips");
@@ -305,11 +334,9 @@ void TestMediaCues::barShowsCuesOfVideosOnly()
   QVERIFY(cueSetting(video, 2, "time")->setValue(1.0));
   QVERIFY(cueSetting(video, 3, "time")->setValue(video.duration()));
   QVERIFY(cueSetting(video, 2, "name")->setValue("Entrée du loup"));
-  InspectorPage page(video.settings(), "cue-bar-test");
-  page.resize(360, 900);
-  showCueBar(&page, &video);
-  CueBar* bar = nullptr;
-  QTRY_VERIFY((bar = page.findChild<CueBar*>()));
+  panel.setSource(&video);
+  QVERIFY(panel.bar()->isVisibleTo(&panel));
+  CueBar* bar = panel.bar();
   bar->resize(300, bar->height());
   // From one end of the bar to the other, in order.
   QVERIFY(bar->xOf(0.0) >= 0);
@@ -317,11 +344,254 @@ void TestMediaCues::barShowsCuesOfVideosOnly()
   QVERIFY(bar->xOf(video.duration()) > bar->xOf(1.0));
   QVERIFY(bar->xOf(video.duration()) < bar->width());
   QCOMPARE(bar->xOf(video.duration() * 2), bar->xOf(video.duration()));
-  // The rows of the cues fit the narrowest inspector, without scrolling sideways.
-  QVERIFY2(page.widget()->minimumSizeHint().width() <= 360,
-           qPrintable(QString::number(page.widget()->minimumSizeHint().width())));
-  if (!qEnvironmentVariableIsEmpty("MAPMAP_CUE_SNAPSHOT"))
-    page.widget()->grab().save(qEnvironmentVariable("MAPMAP_CUE_SNAPSHOT"));
+  if (!qEnvironmentVariableIsEmpty("MAPMAP_CUE_SNAPSHOT")) {
+    panel.resize(900, 300);
+    panel.show();
+    QTest::qWait(300);
+    panel.grab().save(qEnvironmentVariable("MAPMAP_CUE_SNAPSHOT"));
+  }
+}
+
+void TestMediaCues::cuesAreNotInTheInspector()
+{
+  // The settings of a video no longer show its cues: the bottom section does.
+  Video video;
+  InspectorPage page(video.settings(), "cues-test");
+  QVERIFY(!page.control("cues/1/go"));
+  for (InspectorGroup* group : page.groups())
+    QVERIFY(!group->key().endsWith(QStringLiteral("group:cues")));
+  // The paths of the cues are the same: OSC, MCP and links reach them.
+  QVERIFY(cueSetting(video, 1, "go"));
+}
+
+void TestMediaCues::panelShowsTheCuesOfTheVideoChosen()
+{
+  CuePanel panel;
+  QVERIFY(!panel.video());
+  QVERIFY(!panel.notice().isEmpty());
+  QCOMPARE(panel.pads().size(), MediaCues::CUE_COUNT);
+
+  Video video;
+  panel.setSource(&video);
+  QCOMPARE(panel.video(), &video);
+  // A row per cue, as the settings show them: its number on its colour, then its name.
+  for (int number = 1; number <= MediaCues::CUE_COUNT; ++number) {
+    const QString prefix = QStringLiteral("cues/%1/").arg(number);
+    QTRY_VERIFY(panel.list()->row(prefix + "go"));
+    InspectorRow* row = panel.list()->row(prefix + "go");
+    QCOMPARE(row->controls().size(), 6);
+    ColorControl* swatch = qobject_cast<ColorControl*>(panel.list()->control(prefix + "color"));
+    QVERIFY(swatch);
+    QCOMPARE(swatch->swatchText(), QString::number(number));
+    TextControl* name = qobject_cast<TextControl*>(panel.list()->control(prefix + "name"));
+    QVERIFY(name);
+    QCOMPARE(name->field()->placeholderText(), QStringLiteral("Name"));
+    QVERIFY(!panel.pads().at(number - 1)->isPlaced());
+  }
+  // An empty cue: only "Go" and "Set" can be used.
+  QVERIFY(!panel.list()->control("cues/1/clear")->isEnabled());
+  QVERIFY(panel.list()->control("cues/1/go")->isEnabled());
+
+  // Another source: a sentence, and no cues.
+  panel.setSource(nullptr);
+  QVERIFY(!panel.video());
+  QTRY_VERIFY(!panel.list()->control("cues/1/go"));
+}
+
+void TestMediaCues::reachedCueIsTheLatestBeforeThePosition()
+{
+  MediaCues cues;
+  QCOMPARE(CuePanel::reachedCue(cues, WOLF, 10.0), 0);
+  QVERIFY(cues.placeCue(WOLF, 3, 5.0));
+  QVERIFY(cues.placeCue(WOLF, 1, 12.0));
+  QVERIFY(cues.placeCue(WOLF, 6, 2.0));
+  QCOMPARE(CuePanel::reachedCue(cues, WOLF, 1.0), 0);
+  QCOMPARE(CuePanel::reachedCue(cues, WOLF, 2.0), 6);
+  QCOMPARE(CuePanel::reachedCue(cues, WOLF, 7.5), 3);
+  QCOMPARE(CuePanel::reachedCue(cues, WOLF, 30.0), 1);
+  // A jump that lands a frame early marks its cue.
+  QCOMPARE(CuePanel::reachedCue(cues, WOLF, 11.99), 1);
+  // Two cues at one moment: the lowest number.
+  QVERIFY(cues.placeCue(WOLF, 8, 5.0));
+  QCOMPARE(CuePanel::reachedCue(cues, WOLF, 6.0), 3);
+}
+
+void TestMediaCues::padJumpsAndMarksTheCueReached()
+{
+  if (_clip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+  Video video(_clip, VIDEO_URI, 1.0, FIRST_ID);
+  QTRY_VERIFY_WITH_TIMEOUT(video.duration() > 0.0, LOAD_TIMEOUT_MS);
+  QVERIFY(cueSetting(video, 2, "time")->setValue(2.0));
+  QVERIFY(cueSetting(video, 2, "name")->setValue("Loup"));
+  CuePanel panel;
+  panel.setSource(&video);
+  CuePad* pad = panel.pads().at(1);
+  QVERIFY(pad->isPlaced());
+  QCOMPARE(pad->name(), QStringLiteral("Loup"));
+
+  // A click on the pad does what Go does.
+  video.setPlayRequested(false);
+  QSignalSpy jumped(video.cueStore(), &MediaCues::jumped);
+  pad->click();
+  QCOMPARE(jumped.count(), 1);
+  QVERIFY(video.isPlayRequested());
+  QTRY_VERIFY_WITH_TIMEOUT(video.position() > 2.0 - JUMP_TOLERANCE, LOAD_TIMEOUT_MS);
+  video.setPlayRequested(false);
+  // The rows are made once the current event is over.
+  QTRY_VERIFY(panel.list()->row("cues/2/name"));
+  panel.refresh();
+  QCOMPARE(panel.currentCue(), 2);
+  QVERIFY(pad->isCurrent());
+  QVERIFY(!panel.pads().at(0)->isCurrent());
+  QVERIFY(panel.list()->row("cues/2/name")->autoFillBackground());
+  QVERIFY(!panel.list()->row("cues/1/name")->autoFillBackground());
+}
+
+void TestMediaCues::padMenuPlacesAndClears()
+{
+  if (_clip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+  Video video(_clip, VIDEO_URI, 1.0, FIRST_ID);
+  QTRY_VERIFY_WITH_TIMEOUT(video.duration() > 0.0, LOAD_TIMEOUT_MS);
+  CuePanel panel;
+  panel.setSource(&video);
+  CuePad* pad = panel.pads().at(4);
+
+  QScopedPointer<QMenu> menu(panel.createPadMenu(pad));
+  QStringList texts;
+  for (QAction* action : menu->actions())
+    if (!action->isSeparator())
+      texts << action->text();
+  QCOMPARE(texts, QStringList({ "Rename…", "Colour…", "Set Here", "Clear" }));
+  // Nothing to clear on an empty cue.
+  QVERIFY(!menu->actions().last()->isEnabled());
+
+  menu->actions().at(3)->trigger(); // Set Here
+  QVERIFY(video.cueStore()->hasCue(video.getUri(), 5));
+  QVERIFY(pad->isPlaced());
+
+  menu.reset(panel.createPadMenu(pad));
+  QVERIFY(menu->actions().last()->isEnabled());
+  menu->actions().last()->trigger(); // Clear
+  QVERIFY(!video.cueStore()->hasCue(video.getUri(), 5));
+  QVERIFY(!pad->isPlaced());
+}
+
+void TestMediaCues::narrowPanelKeepsNumberAndName()
+{
+  Video video;
+  CuePanel panel;
+  panel.setViewsShown(true, false);
+  panel.setSource(&video);
+  QTRY_VERIFY(panel.list()->row("cues/1/name"));
+
+  // Wide: every part of every row.
+  panel.resize(900, 400);
+  panel.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&panel));
+  panel.refresh();
+  QTRY_VERIFY(panel.list()->control("cues/1/time")->isVisibleTo(&panel));
+  QVERIFY(panel.list()->control("cues/1/clear")->isVisibleTo(&panel));
+
+  // Narrow: the time goes first, then Set and Clear; the number and the name stay.
+  panel.resize(260, 400);
+  QTRY_VERIFY(!panel.list()->control("cues/1/time")->isVisibleTo(&panel));
+  for (int number = 1; number <= MediaCues::CUE_COUNT; ++number) {
+    const QString prefix = QStringLiteral("cues/%1/").arg(number);
+    QVERIFY(panel.list()->control(prefix + "color")->isVisibleTo(&panel));
+    QVERIFY(panel.list()->control(prefix + "name")->isVisibleTo(&panel));
+    QVERIFY(panel.list()->control(prefix + "go")->isVisibleTo(&panel));
+  }
+  InspectorRow* row = panel.list()->row("cues/1/name");
+  // What each part of the row needs, to tell which one is too wide when it does not fit.
+  QStringList parts;
+  for (QWidget* part : row->findChildren<QWidget*>(Qt::FindDirectChildrenOnly)) {
+    if (part->isVisibleTo(row))
+      parts << QStringLiteral("%1 %2").arg(QString::fromLatin1(part->metaObject()->className()))
+                                       .arg(part->minimumSizeHint().width());
+  }
+  QVERIFY2(row->minimumSizeHint().width() <= panel.list()->viewport()->width(),
+           qPrintable(QStringLiteral("%1 > %2: %3").arg(row->minimumSizeHint().width())
+                      .arg(panel.list()->viewport()->width()).arg(parts.join(QStringLiteral(", ")))));
+
+  // Wide again: all of it comes back.
+  panel.resize(900, 400);
+  QTRY_VERIFY(panel.list()->control("cues/1/time")->isVisibleTo(&panel));
+  QVERIFY(panel.list()->control("cues/1/set")->isVisibleTo(&panel));
+}
+
+void TestMediaCues::narrowPanelFitsWithWideStyle()
+{
+  // Declared before the panel, so that it outlives its widgets.
+  WideStyle style;
+  Video video;
+  CuePanel panel;
+  panel.setViewsShown(true, false);
+  panel.setSource(&video);
+  QTRY_VERIFY(panel.list()->row("cues/8/name"));
+  for (QWidget* widget : panel.findChildren<QWidget*>())
+    widget->setStyle(&style);
+
+  panel.resize(260, 400);
+  panel.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&panel));
+  panel.refresh();
+  // Set and Clear, as wide as the style makes them, go too; then every row fits at once, with
+  // the number, the name and Go, without waiting for its layouts.
+  QTRY_VERIFY(!panel.list()->control("cues/1/set")->isVisibleTo(&panel));
+  for (int number = 1; number <= MediaCues::CUE_COUNT; ++number) {
+    const QString prefix = QStringLiteral("cues/%1/").arg(number);
+    QVERIFY(panel.list()->control(prefix + "color")->isVisibleTo(&panel));
+    QVERIFY(panel.list()->control(prefix + "name")->isVisibleTo(&panel));
+    QVERIFY(panel.list()->control(prefix + "go")->isVisibleTo(&panel));
+    InspectorRow* row = panel.list()->row(prefix + "name");
+    QVERIFY2(row->minimumSizeHint().width() <= panel.list()->viewport()->width(),
+                 qPrintable(QStringLiteral("cue %1: %2 > %3").arg(number)
+                            .arg(row->minimumSizeHint().width())
+                            .arg(panel.list()->viewport()->width())));
+  }
+  panel.hide();
+}
+
+void TestMediaCues::listOrGridStaysShown()
+{
+  CuePanel panel;
+  panel.setViewsShown(false, true);
+  QVERIFY(!panel.isListShown());
+  QVERIFY(panel.isGridShown());
+  // Never neither: the list comes back.
+  panel.setViewsShown(false, false);
+  QVERIFY(panel.isListShown());
+  panel.setViewsShown(true, true);
+  QVERIFY(panel.isListShown());
+  QVERIFY(panel.isGridShown());
+}
+
+void TestMediaCues::panelsShownHaveNames()
+{
+  for (PanelsShown shown : { PanelsShown::Editor, PanelsShown::Bottom, PanelsShown::Both }) {
+    PanelsShown read = PanelsShown::Editor;
+    QVERIFY(panelsShownFromName(panelsShownName(shown), &read));
+    QCOMPARE(int(read), int(shown));
+  }
+  PanelsShown kept = PanelsShown::Both;
+  QVERIFY(!panelsShownFromName("top", &kept));
+  QCOMPARE(int(kept), int(PanelsShown::Both));
+
+  // The buttons of the section ask the window; they show whether the editor is shown.
+  BottomPanel panel;
+  QSignalSpy hideEditor(&panel, &BottomPanel::editorHiddenRequested);
+  QSignalSpy hide(&panel, &BottomPanel::hideRequested);
+  panel.editorButton()->click();
+  QCOMPARE(hideEditor.count(), 1);
+  QCOMPARE(hideEditor.at(0).at(0).toBool(), true);
+  QVERIFY(panel.editorButton()->isChecked());
+  panel.setEditorShown(true);
+  QVERIFY(!panel.editorButton()->isChecked());
+  QCOMPARE(hideEditor.count(), 1);
+  panel.hideButton()->click();
+  QCOMPARE(hide.count(), 1);
 }
 
 void TestMediaCues::oscPlacesJumpsToAndClearsCues()

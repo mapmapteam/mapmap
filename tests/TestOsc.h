@@ -45,6 +45,7 @@ private slots:
   void unchangedVideoFileIsAccepted();
   void writesEffectSetting();
   void parsesOutputMode();
+  void parsesViewPanels();
   void parsesOutputScreen();
   void parsesOutputWindow();
   void rejectsMalformedOutput();
