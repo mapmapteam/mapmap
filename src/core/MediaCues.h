@@ -131,7 +131,7 @@ signals:
   /// The cues of a file changed: one was placed, moved, renamed, coloured or removed.
   void changed(const QString& uri);
 
-  /// A cue was placed at the moment that played, by a press or by "Set Here".
+  /// A cue was placed at the moment that played, by a press or by "Set".
   void placed(const QString& uri, int number);
 
   /// A source jumped to a cue.

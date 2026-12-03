@@ -21,6 +21,8 @@
 
 #include "MainWindow.h"
 #include "EffectTypes.h"
+#include "MediaCues.h"
+#include "SettingFormat.h"
 #include "AddSourceActions.h"
 #include "SourceTypes.h"
 
@@ -147,6 +149,21 @@ MainWindow::MainWindow()
 #endif
 
   mappingManager = new MappingManager;
+
+  // A cue reached or placed, by a key, a pad, OSC or the inspector, is said in the status bar:
+  // during a show, one sees which cue went.
+  connect(&mappingManager->cues(), &MediaCues::jumped, this, [this](const QString& file, int number) {
+    const Cue cue = mappingManager->cues().cue(file, number);
+    statusBar()->showMessage(cue.name.isEmpty() ? tr("Cue %1").arg(number)
+                                                : tr("Cue %1 — %2").arg(number).arg(cue.name),
+                             STATUS_MESSAGE_MS);
+  });
+  connect(&mappingManager->cues(), &MediaCues::placed, this, [this](const QString& file, int number) {
+    const Cue cue = mappingManager->cues().cue(file, number);
+    statusBar()->showMessage(tr("%1 set at %2").arg(MediaCues::displayName(cue, number),
+                                                   SettingFormat::formatTime(cue.time, CUE_TIME_DECIMALS)),
+                             STATUS_MESSAGE_MS);
+  });
 
   // Lets layers find their source when "source_id" is set (OSC, MCP).
   Layer::setSourceResolver([this](uid sourceId) {

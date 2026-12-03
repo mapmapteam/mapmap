@@ -25,6 +25,7 @@
 #include <QHBoxLayout>
 #include <QContextMenuEvent>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
@@ -618,6 +619,15 @@ void InspectorPage::setGroupLabel(const QString& path, const QString& label)
   rebuild();
 }
 
+void InspectorPage::setGroupHeader(const QString& path, std::function<QWidget*()> make)
+{
+  if (make)
+    _groupHeaders.insert(path, make);
+  else
+    _groupHeaders.remove(path);
+  rebuild();
+}
+
 void InspectorPage::setRoot(SettingGroup* root)
 {
   if (root == _root)
@@ -787,6 +797,15 @@ void InspectorPage::_build()
     _liveTimer->stop();
 }
 
+void InspectorRow::setLabelHidden(bool hidden)
+{
+  _label->setVisible(!hidden);
+  for (SettingControl* control : _controls) {
+    if (TextControl* text = qobject_cast<TextControl*>(control))
+      text->field()->setPlaceholderText(hidden ? _label->text() : QString());
+  }
+}
+
 InspectorRow* InspectorPage::_buildRow(const QString& label, const QList<Setting*>& settings)
 {
   QList<SettingControl*> made;
@@ -847,6 +866,8 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
       else {
         made << _buildRow(info.label(), { setting });
       }
+      if (group->areRowLabelsHiddenInPanel())
+        static_cast<InspectorRow*>(made.last())->setLabelHidden(true);
       break;
     }
     case SettingNode::ListKind: {
@@ -866,10 +887,17 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
       // Such as the effects of an element, which have pages of their own.
       if (subgroup->isHiddenFromPanel())
         continue;
+      // Such as a cue of a video: its rows among those of the group holding it.
+      if (subgroup->isInlineInPanel()) {
+        _buildGroup(subgroup, layout);
+        continue;
+      }
       const QString path = subgroup->path();
-      // A group of the tree, such as a shape of a layer, starts folded.
+      // A group of the tree, such as a shape of a layer, starts folded unless it says otherwise.
+      const QString title = subgroup->panelTitle().isEmpty() ? subgroup->id() : subgroup->panelTitle();
       InspectorGroup* fold = new InspectorGroup(_key + QChar('/') + TREE_GROUP_KEY + path,
-                                                _groupLabels.value(path, subgroup->id()), true);
+                                                _groupLabels.value(path, title),
+                                                subgroup->isFoldedByDefault());
       QVBoxLayout* inner = new QVBoxLayout;
       inner->setContentsMargins(0, 0, 0, 0);
       QWidget* holder = new QWidget;
@@ -881,6 +909,8 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
         delete fold;
         continue;
       }
+      if (const auto make = _groupHeaders.value(path))
+        inner->insertWidget(0, make());
       fold->addWidget(holder);
       _groups << fold;
       made << fold;

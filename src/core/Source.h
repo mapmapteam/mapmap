@@ -522,7 +522,7 @@ public:
    */
   bool goToCue(int number);
 
-  /// Places a cue at the moment that plays, as "Set Here" does; false when it cannot.
+  /// Places a cue at the moment that plays, as "Set" does; false when it cannot.
   bool placeCueHere(int number);
 
   /**

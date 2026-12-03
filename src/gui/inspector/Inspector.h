@@ -88,6 +88,10 @@ public:
   /// Returns the label, for tests.
   InspectorRowLabel* label() const { return _label; }
 
+  /// Hides the label, whose room goes to the controls; a text field shows the label while
+  /// it is empty, so that the row stays named.
+  void setLabelHidden(bool hidden);
+
   /// Greys the row out when no setting of it can be changed.
   void updateEnabled();
 
@@ -166,6 +170,11 @@ public:
 
   /// Titles the group of the tree at path, instead of its id.
   void setGroupLabel(const QString& path, const QString& label);
+
+  /// Puts a widget at the top of the group of the tree at path, made again with the rows:
+  /// for what the settings do not show, such as where the cues of a video are. A null
+  /// function puts none.
+  void setGroupHeader(const QString& path, std::function<QWidget*()> make);
 
   /// Shows another tree, such as the source a layer now uses; makes the rows again.
   void setRoot(SettingGroup* root);
@@ -251,6 +260,7 @@ private:
   QList<InspectorRow*> _rowList;
   QHash<QString, SettingControl*> _controls;
   QHash<QString, QString> _groupLabels;
+  QHash<QString, std::function<QWidget*()>> _groupHeaders;
   SettingControl::LiveValueReader _liveValueReader;
   QTimer* _refreshTimer;
   QTimer* _liveTimer;

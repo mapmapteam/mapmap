@@ -245,8 +245,11 @@ SettingControl* SettingControl::create(SettingGroup* root, Setting* setting, boo
     return new PointControl(root, path, parent);
   case SettingInfo::Range:
     return new RangeControl(root, path, parent);
-  case SettingInfo::Color:
-    return new ColorControl(root, path, parent);
+  case SettingInfo::Color: {
+    ColorControl* control = new ColorControl(root, path, parent);
+    control->setCompact(compact);
+    return control;
+  }
   case SettingInfo::Text:
     break;
   }
@@ -420,6 +423,11 @@ void NumberControl::refresh()
   Setting* current = setting();
   if (!current)
     return;
+  // No value, such as the time of a cue not placed yet: an empty field.
+  if (!current->value().isValid()) {
+    showInField(_field, QString());
+    return;
+  }
   showInField(_field, SettingFormat::formatNumber(current->displayValue().toDouble(), current->info()));
   double minimum = 0.0;
   double maximum = 0.0;
@@ -808,9 +816,9 @@ void TextControl::refresh()
   if (!current)
     return;
   showInField(_field, current->value().toString());
-  // A path is long: show its end, where the file name is.
-  if (current->info().isFilePath() && !_field->hasFocus())
-    _field->setCursorPosition(_field->text().size());
+  // A path is long: show its end, where the file name is. Other text: show its start.
+  if (!_field->hasFocus())
+    _field->setCursorPosition(current->info().isFilePath() ? _field->text().size() : 0);
   _field->setReadOnly(current->info().isReadOnly());
 }
 
@@ -1158,7 +1166,8 @@ ColorControl::ColorControl(SettingGroup* root, const QString& path, QWidget* par
   : SettingControl(root, path, parent),
     _swatch(new QToolButton(this)),
     _field(new QLineEdit(this)),
-    _picker(nullptr)
+    _picker(nullptr),
+    _compact(false)
 {
   QVBoxLayout* layout = new QVBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
@@ -1194,8 +1203,42 @@ ColorControl::ColorControl(SettingGroup* root, const QString& path, QWidget* par
   refresh();
 }
 
+void ColorControl::setCompact(bool compact)
+{
+  _compact = compact;
+  _field->setVisible(!compact);
+  if (compact)
+    setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+}
+
+bool ColorControl::eventFilter(QObject* watched, QEvent* event)
+{
+  // The popup closed by a click elsewhere: the swatch shows it.
+  if (watched == _picker && event->type() == QEvent::Hide && _swatch->isChecked())
+    _swatch->setChecked(false);
+  return SettingControl::eventFilter(watched, event);
+}
+
 void ColorControl::setPickerShown(bool shown)
 {
+  if (shown && _compact) {
+    if (!_picker) {
+      _picker = new ColorPicker(this);
+      _picker->setWindowFlags(Qt::Popup);
+      _picker->installEventFilter(this);
+      connect(_picker, &ColorPicker::colorChanged, this, [this](const QColor& color) { write(color); });
+      connect(_picker, &ColorPicker::gestureFinished, this, [this]() {
+        if (Setting* current = setting())
+          ColorPicker::addRecentColor(current->value().value<QColor>());
+      });
+    }
+    refresh();
+    _picker->move(_swatch->mapToGlobal(QPoint(0, _swatch->height())));
+    _picker->show();
+    if (!_swatch->isChecked())
+      _swatch->setChecked(true);
+    return;
+  }
   if (shown && !_picker) {
     _picker = new ColorPicker(this);
     // The code is already on the line of the swatch.

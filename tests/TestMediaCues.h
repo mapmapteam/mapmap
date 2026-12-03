@@ -34,6 +34,7 @@ private slots:
   void sourcesOfOneFileShareItsCues();
   void goJumpsAndPlays();
   void anotherFileHasItsOwnCues();
+  void barShowsCuesOfVideosOnly();
 
 private:
   /// Makes a clip of a solid colour with ffmpeg; returns an empty path when it cannot.
