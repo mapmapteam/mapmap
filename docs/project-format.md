@@ -1,5 +1,31 @@
 # JSON project files
 
+## Principles
+
+These rules hold for every change of the format. A change that breaks one of them is discussed first.
+
+- A project file can be written by hand or damaged: reading it never crashes. What cannot be read is skipped, with a warning that names it.
+- What this version does not understand is kept and written back as it was read: the keys a later version added, the sources of types it cannot open, the effects and links it cannot use. Opening and saving a project never loses what another version wrote.
+- A name never changes once released, and is never reused. A renamed key keeps its former name: read when the new name is absent, never written; when a project gives both, the new name wins. Former names are read for good, without a conversion script.
+- A type names what an element is, never the class or the folder of the code that builds it (see Types below).
+- Values have their native JSON type: a number is a number, a switch is a boolean, not text.
+- What only some projects have, such as effects and links, is written only when there is some, so that the other projects keep the same bytes.
+- `version` gives the format of the file. Opening a project of a later format warns that it was saved by a later version, and saving over it asks first.
+- This document changes with the format, in the same commit.
+
+### Naming styles
+
+Each kind of name has one style, chosen for where else the name is written:
+
+| What | Style | Examples | Why |
+|---|---|---|---|
+| Keys, and the ids of settings | lower case, `_` between words (snake_case) | `source_id`, `n_columns`, `output_resolution` | A setting id is also its name in OSC addresses and in MCP, and the name of the input of a shader: it must be an identifier in GLSL, Python and JavaScript, where `-` is not allowed. |
+| Types of the core | `mapmap:`, then lower case, `-` between words (kebab-case) | `mapmap:color-generator`, `mapmap:texture-layer` | A type is a value, never an identifier in code. It reads like the names of the shipped shader files, which are also the names of their types (`mapmap.shaders:color-wheel.fs`), and like the providers, which are domain names. |
+| Providers | reversed domain name, lower case | `mapmap.shaders`, `io.github.exemple.atelier` | The domain of the author keeps two extensions from taking the same name. |
+| Keys of the ISF header of a shader | upper case | `INPUTS`, `NAME`, `DEFAULT` | They belong to the ISF format, not to MapMap: MapMap does not choose them. |
+
+The keys of earlier versions in camelCase or PascalCase (`className`, `sourceId`, `nColumns`, `outputResolution`) and their type names (`Video`, `TextureLayer`) are former names: read, never written.
+
 ## Existing files
 
 A MapMap project is a JSON object. The writer emits `sources` and `layers` arrays, including when they are empty. A layer refers to its source by a numeric ID. Array order matters: the first layer is at the top of the stack. Mesh vertices are in row-major order. An older project may omit `output_resolution`, which earlier versions wrote `outputResolution`: read it when `output_resolution` is absent, and write only `output_resolution`.

@@ -114,6 +114,8 @@ The command `/mm:open-pr` of the `mm` plugin does all of this.
 
 - A project file can be written by hand or damaged: reading it must never crash. Skip what cannot be read, with a warning.
 
+- A change of the project format updates `docs/project-format.md` in the same commit, and follows its principles and naming styles: keys in snake_case, types `<provider>:<name>` with names in kebab-case.
+
 - Follow the existing style: Qt coding style, two-space indentation, code and comments in English.
 
 - Document every public class and function. Give every number used in a calculation a named constant.
