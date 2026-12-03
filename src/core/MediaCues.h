@@ -38,7 +38,7 @@ struct Cue {
   double time = 0.0;
   /// The name given by the user; empty when none was given.
   QString name;
-  /// The colour; invalid for the colour of its number (see MediaCues::defaultColor()).
+  /// The colour; invalid for the gray of a cue not coloured (see MediaCues::defaultColor()).
   QColor color;
   /// The keys of the project file this version does not know, written back as they were.
   QJsonObject unknownKeys;
@@ -64,9 +64,8 @@ public:
   /// Returns true for a number from 1 to CUE_COUNT.
   static bool isValidNumber(int number);
 
-  /// Returns the colour of a cue that has none of its own: red, orange, yellow, green, cyan,
-  /// blue, violet and pink, in the order of DJ controllers.
-  static QColor defaultColor(int number);
+  /// Returns the colour of a cue that has none of its own: one gray for every cue.
+  static QColor defaultColor();
 
   /// Returns the text naming a cue: its name, or "Cue <number>" when it has none.
   static QString displayName(const Cue& cue, int number);

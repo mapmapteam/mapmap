@@ -129,7 +129,7 @@ CuePad::CuePad(int number, QWidget* parent)
   : QAbstractButton(parent),
     _number(number),
     _placed(false),
-    _color(MediaCues::defaultColor(number)),
+    _color(MediaCues::defaultColor()),
     _current(false)
 {
   setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -142,7 +142,7 @@ CuePad::CuePad(int number, QWidget* parent)
 void CuePad::showCue(bool placed, const QColor& color, const QString& name)
 {
   _placed = placed;
-  _color = color.isValid() ? color : MediaCues::defaultColor(_number);
+  _color = color.isValid() ? color : MediaCues::defaultColor();
   _name = name;
   setText(name.isEmpty() ? QString::number(_number) : tr("%1 %2").arg(_number).arg(name));
   const QString title = name.isEmpty() ? tr("Cue %1").arg(_number) : tr("Cue %1 — %2").arg(_number).arg(name);
@@ -406,7 +406,7 @@ QMenu* CuePanel::createPadMenu(CuePad* pad)
   });
   menu->addAction(tr("Colour…"), this, [this, number]() {
     const QColor current = _video ? _video->cueStore()->cue(_video->getUri(), number).color : QColor();
-    const QColor color = QColorDialog::getColor(current.isValid() ? current : MediaCues::defaultColor(number),
+    const QColor color = QColorDialog::getColor(current.isValid() ? current : MediaCues::defaultColor(),
                                                 this, tr("Colour of Cue %1").arg(number));
     if (color.isValid())
       _write(number, QLatin1String(ProjectLabels::COLOR), color);

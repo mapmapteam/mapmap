@@ -105,7 +105,7 @@ void CueBar::paintEvent(QPaintEvent*)
     const Cue cue = cues->cue(uri, number);
     const int x = xOf(cue.time);
     painter.fillRect(QRect(x - MARK_WIDTH / 2, 0, MARK_WIDTH, height()),
-                     cue.color.isValid() ? cue.color : MediaCues::defaultColor(number));
+                     cue.color.isValid() ? cue.color : MediaCues::defaultColor());
   }
   painter.fillRect(QRect(xOf(_video->position()), 0, PLAYHEAD_WIDTH, height()), PLAYHEAD_COLOR);
 }

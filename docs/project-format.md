@@ -168,7 +168,7 @@ A project may have a `media` array: what belongs to a media file rather than to 
 ```
 
 - `uri` is the path of the file, written as the `uri` of a source (see "Media paths"): relative to the project when the file is in its directory. Two sources reading the same file share its cues, and a source that reads another file shows the cues of that one.
-- `number` is from 1 to 8, `time` the moment in seconds from the start of the file. `name` and `color` are written only when the user gave them; a cue without a colour has the one of its number: red, orange, yellow, green, cyan, blue, violet and pink.
+- `number` is from 1 to 8, `time` the moment in seconds from the start of the file. `name` and `color` are written only when the user gave them; a cue without a colour is gray.
 - The reader skips an entry without `uri`, a cue whose number is out of range or given twice, and a cue without a time or with a negative one, with a warning naming it. It keeps the keys it does not know, in an entry and in a cue, and writes them back. A cue beyond the end of its video is kept: a jump to it stops at the end.
 
 The settings of a cue are in its video source, at `cues/<number>/<setting>`, as in OSC and MCP: `time` (empty while the cue is not placed; writing it places the cue), `name`, `color`, and the buttons `go` (jumps to the cue and plays this video; places the cue where the video plays when it is empty), `set` (places or moves it there) and `clear`. They are not written with the source.

@@ -563,13 +563,13 @@ void Video::_addCueSettings()
 
     // Kept in the cues of the project, by file, not with the source.
     group->addSetting(SettingInfo::color(ProjectLabels::COLOR, tr("Colour"))
-                      .defaultValue(MediaCues::defaultColor(number))
+                      .defaultValue(MediaCues::defaultColor())
                       .notStored()
                       .displayRow(QLatin1String(CUE_ROW))
                       .description(tr("The colour of the cue.")))
         ->bind([this, number]() {
                  const QColor color = _cues->cue(_uri, number).color;
-                 return QVariant(color.isValid() ? color : MediaCues::defaultColor(number));
+                 return QVariant(color.isValid() ? color : MediaCues::defaultColor());
                },
                [this, number](const QVariant& value) {
                  return _cues->setColor(_uri, number, value.value<QColor>());

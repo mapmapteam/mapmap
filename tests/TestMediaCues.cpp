@@ -158,13 +158,11 @@ void TestMediaCues::refusesInvalidCues()
 
 void TestMediaCues::namesAndColoursByNumber()
 {
-  // Red, orange, yellow, green, cyan, blue, violet and pink, as on DJ controllers.
-  const int hues[MediaCues::CUE_COUNT] = { 0, 30, 50, 120, 185, 210, 285, 335 };
-  for (int number = 1; number <= MediaCues::CUE_COUNT; ++number) {
-    const int hue = MediaCues::defaultColor(number).hue();
-    QVERIFY2(std::abs(hue - hues[number - 1]) <= 15,
-             qPrintable(QStringLiteral("cue %1 has the hue %2").arg(number).arg(hue)));
-  }
+  // A cue not coloured is gray, under a number in white.
+  const QColor gray = MediaCues::defaultColor();
+  QVERIFY(gray.isValid());
+  QCOMPARE(gray.hsvSaturationF() < 0.2, true);
+  QVERIFY(gray.lightnessF() < 0.6);
   Cue cue;
   QCOMPARE(MediaCues::displayName(cue, 3), QString("Cue 3"));
   cue.name = "Explosion";
@@ -229,7 +227,7 @@ void TestMediaCues::videoHasEightCues()
     QVERIFY(!cueSetting(video, number, "clear")->isAvailable());
     QVERIFY(cueSetting(video, number, "go")->isAvailable());
     QVERIFY(cueSetting(video, number, "set")->isAvailable());
-    QCOMPARE(cueSetting(video, number, "color")->value().value<QColor>(), MediaCues::defaultColor(number));
+    QCOMPARE(cueSetting(video, number, "color")->value().value<QColor>(), MediaCues::defaultColor());
   }
   QVERIFY(!cueSetting(video, MediaCues::CUE_COUNT + 1, "go"));
 }
