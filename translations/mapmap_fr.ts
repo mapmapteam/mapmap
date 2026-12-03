@@ -777,6 +777,11 @@ Ligne %2, colonne %3</translation>
         <source>Unable to create layer of type &apos;%1&apos;.</source>
         <translation>Impossible de créer une couche de type « %1 ».</translation>
     </message>
+    <message>
+        <location filename="../src/core/Link.cpp" line="392"/>
+        <source>%1: %2</source>
+        <translation>%1 : %2</translation>
+    </message>
 </context>
 <context>
     <name>QtBoolEdit</name>
@@ -1318,6 +1323,14 @@ Ligne %2, colonne %3</translation>
         <location filename="../src/gui/ConsoleWindow.cpp" line="104"/>
         <source>MMM dd yy HH:mm</source>
         <translation>dd MMM yy HH:mm</translation>
+    </message>
+</context>
+<context>
+    <name>mmp::CueBar</name>
+    <message>
+        <location filename="../src/gui/CueBar.cpp" line="61"/>
+        <source>Where the cues are, and where the video plays</source>
+        <translation>Où sont les repères, et où en est la lecture</translation>
     </message>
 </context>
 <context>
@@ -2435,6 +2448,21 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
         <source>&amp;Output</source>
         <translation>&amp;Sortie</translation>
     </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="157"/>
+        <source>Cue %1</source>
+        <translation>Repère %1</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="158"/>
+        <source>Cue %1 — %2</source>
+        <translation>Repère %1 — %2</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="163"/>
+        <source>%1 set at %2</source>
+        <translation>%1 posé à %2</translation>
+    </message>
 </context>
 <context>
     <name>mmp::MapperGLCanvasToolbar</name>
@@ -2476,6 +2504,14 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
     <message>
         <source>Delete layer</source>
         <translation type="vanished">Supprimer</translation>
+    </message>
+</context>
+<context>
+    <name>mmp::MediaCues</name>
+    <message>
+        <location filename="../src/core/MediaCues.cpp" line="92"/>
+        <source>Cue %1</source>
+        <translation>Repère %1</translation>
     </message>
 </context>
 <context>
@@ -2887,6 +2923,79 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
             <numerusform>%n serveur Syphon disponible. La liste se met à jour automatiquement.</numerusform>
             <numerusform>%n serveurs Syphon disponibles. La liste se met à jour automatiquement.</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>mmp::Video</name>
+    <message>
+        <location filename="../src/core/Source.cpp" line="553"/>
+        <source>Cues</source>
+        <translation>Repères</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="561"/>
+        <source>Cue %1</source>
+        <translation>Repère %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="564"/>
+        <source>Colour</source>
+        <translation>Couleur</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="568"/>
+        <source>The colour of the cue.</source>
+        <translation>La couleur du repère.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="577"/>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="580"/>
+        <source>The name of the cue, shown when it is reached.</source>
+        <translation>Le nom du repère, affiché quand on y saute.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="587"/>
+        <source>Time</source>
+        <translation>Moment</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="593"/>
+        <source>The moment of the video where the cue is; empty while it is not placed.</source>
+        <translation>Le moment de la vidéo où se trouve le repère ; vide tant qu'il n'est pas posé.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="603"/>
+        <source>Go</source>
+        <translation>Aller</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="606"/>
+        <source>Jumps to the cue and plays from there; places it where the video plays when it is empty.</source>
+        <translation>Saute au repère et lance la lecture depuis là ; s'il est vide, le pose à l'endroit en cours de lecture.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="610"/>
+        <source>Set</source>
+        <translation>Poser</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="613"/>
+        <source>Places or moves the cue where the video plays.</source>
+        <translation>Pose ou déplace le repère à l'endroit en cours de lecture.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="617"/>
+        <source>Clear</source>
+        <translation>Effacer</translation>
+    </message>
+    <message>
+        <location filename="../src/core/Source.cpp" line="620"/>
+        <source>Removes the cue.</source>
+        <translation>Efface le repère.</translation>
     </message>
 </context>
 <context>
