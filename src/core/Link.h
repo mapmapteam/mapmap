@@ -198,9 +198,9 @@ bool linkActionFromName(const QString& name, LinkAction* action);
 QString linkActionText(LinkAction action, const Setting* setting,
                        LinkTarget::Component component = LinkTarget::WholeValue);
 
-/// Returns the name of the setting of a target, as shown to the user: its label, followed by
-/// its number when it is an item of a list, from 1 ("Point 3"), and by its coordinate
-/// ("Point 3, x").
+/// Returns the name of the setting of a target, as shown to the user: its label, after the
+/// label of its display row when it has one ("Cue 3: Go"), followed by its number when it is
+/// an item of a list, from 1 ("Point 3"), and by its coordinate ("Point 3, x").
 QString linkSettingLabel(const LinkTarget& target, const Setting* setting);
 
 /// Returns true for the actions that move a value by steps: StepUp, StepDown and Relative.

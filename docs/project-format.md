@@ -92,6 +92,30 @@ Each link has a `trigger`, a `target` and an `action`:
 
 A link this version cannot use does nothing, but it is kept as it was read and written back after the links in use, with a warning naming it: a trigger, an action or a target it does not know (a later version may add other devices, new actions or commands as targets), an action its trigger or its setting cannot have (`follow` for a key, `toggle` for a coordinate), an element or a setting the project does not have, or a setting that cannot be linked (one without a position between 0 and 1, such as a point or a text). Opening and saving a project with an older version then keeps its links. The writer leaves out a link whose element was deleted during the session.
 
+A button, such as the `go` of a cue (see below), is pressed by `toggle` or `on`: each press does its action once. `off` and `follow` cannot target it, and a MIDI control learned on it gets `toggle`.
+
+### Media
+
+A project may have a `media` array: what belongs to a media file rather than to a source. For now, the cues of a video file: up to eight moments, numbered from 1 to 8, that a key or a pad jumps to. It is written only when a file has at least one cue, so a project without cues keeps the same bytes.
+
+```json
+"media": [
+    {
+        "cues": [
+            { "color": "#e03030", "name": "Entrée du loup", "number": 1, "time": 12.48 },
+            { "number": 3, "time": 60 }
+        ],
+        "uri": "videos/loup.mp4"
+    }
+]
+```
+
+- `uri` is the path of the file, written as the `uri` of a source (see "Media paths"): relative to the project when the file is in its directory. Two sources reading the same file share its cues, and a source that reads another file shows the cues of that one.
+- `number` is from 1 to 8, `time` the moment in seconds from the start of the file. `name` and `color` are written only when the user gave them; a cue without a colour has the one of its number: red, orange, yellow, green, cyan, blue, violet and pink.
+- The reader skips an entry without `uri`, a cue whose number is out of range or given twice, and a cue without a time or with a negative one, with a warning naming it. It keeps the keys it does not know, in an entry and in a cue, and writes them back. A cue beyond the end of its video is kept: a jump to it stops at the end.
+
+The settings of a cue are in its video source, at `cues/<number>/<setting>`, as in OSC and MCP: `time` (empty while the cue is not placed; writing it places the cue), `name`, `color`, and the buttons `go` (jumps to the cue and plays this video; places the cue where the video plays when it is empty), `set` (places or moves it there) and `clear`. They are not written with the source.
+
 ### Convert a beta.1 project with Python
 
 Run `python3 scripts/convert-beta1-project.py show.mmp` to create `show-beta.2.mmp` in the same directory. The script accepts several project files in one invocation. It preserves the original, the order of sources, layers and vertices, and unknown properties. It leaves media references in place and needs no access to the media, cameras or Qt. Commit the converted file separately from creative edits so the type changes are easy to review.

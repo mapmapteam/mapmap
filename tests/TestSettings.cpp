@@ -746,7 +746,12 @@ void TestSettings::elementsDeclareTheirSettings()
   QCOMPARE(undescribedPaths(image), QStringList());
 
   Video video;
-  const QStringList videoPaths = texture + QStringList { "uri", "rate", "volume", "muted", "playing", "position", "duration" };
+  QStringList videoPaths = texture + QStringList { "uri", "rate", "volume", "muted", "playing", "position", "duration" };
+  // The cues of its file, from 1 to 8.
+  for (int number = 1; number <= 8; ++number) {
+    for (const char* id : { "color", "name", "time", "go", "set", "clear" })
+      videoPaths << QStringLiteral("cues/%1/%2").arg(number).arg(QLatin1String(id));
+  }
   QCOMPARE(leafPaths(video), videoPaths);
   QCOMPARE(undescribedPaths(video), QStringList());
 

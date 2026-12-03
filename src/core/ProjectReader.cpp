@@ -181,6 +181,7 @@ void ProjectReader::parseProject(const QJsonObject& project)
     manager.addLayer(*it);
   }
 
+  parseMedia(project);
   parseLinks(project);
 
   // What a later version added at the top of the file is written back as it is.
@@ -191,6 +192,23 @@ void ProjectReader::parseProject(const QJsonObject& project)
       unknown.insert(it.key(), it.value());
   }
   manager.setUnknownProjectKeys(unknown);
+}
+
+void ProjectReader::parseMedia(const QJsonObject& project)
+{
+  QStringList skipped;
+  _manager.cues().fromJson(project.value(ProjectLabels::MEDIA).toArray(), [this](const QString& path) {
+    QString file = path;
+    if (QDir::isRelativePath(file) && !_projectDirectory.isEmpty())
+      file = QDir(_projectDirectory).absoluteFilePath(file);
+    file = MediaCues::fileKey(file);
+    return _locatedMedia.value(file, file);
+  }, &skipped);
+  for (const QString& entry : skipped)
+  {
+    _skippedEntries << entry;
+    qWarning() << "Skipping" << entry;
+  }
 }
 
 void ProjectReader::parseLinks(const QJsonObject& project)
@@ -291,7 +309,10 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
       {
         const QString replacement = _mediaLocator(path, isImage);
         if (!replacement.isEmpty())
+        {
+          _locatedMedia.insert(MediaCues::fileKey(path), MediaCues::fileKey(replacement));
           path = replacement;
+        }
       }
       static_cast<Texture*>(source.data())->setPrefersRelativeMediaPath(relative);
       obj.insert(ProjectLabels::URI, path);

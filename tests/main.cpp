@@ -22,6 +22,7 @@
 #include "TestMaths.h"
 #include "TestUtil.h"
 #include "TestFrameStats.h"
+#include "TestMediaCues.h"
 #include "TestUidAllocator.h"
 #include "TestShape.h"
 #include "TestShapeGeometry.h"
@@ -132,6 +133,10 @@ int main(int argc, char** argv)
   }
   {
     TestFrameStats test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestMediaCues test;
     status |= runTests(&test, argc, argv);
   }
   {

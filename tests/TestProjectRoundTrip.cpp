@@ -1029,3 +1029,43 @@ void TestProjectRoundTrip::projectWithoutEffectsWritesNone()
   QVERIFY(manager.getSource(0)->settings()->findNode("effect") == nullptr);
 }
 
+void TestProjectRoundTrip::keepsCuesWithRelativePaths()
+{
+  // The cues of a file are written under "media", with a path relative to the project, like
+  // its sources, and a link reaches the button of a cue.
+  QTemporaryDir directory;
+  QVERIFY(directory.isValid());
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "sources": [],
+    "layers": [],
+    "media": [
+      { "uri": "videos/loup.mp4", "cues": [
+          { "number": 1, "time": 12.48, "name": "Entrée du loup", "color": "#e03030" },
+          { "number": 3, "time": 60 } ] },
+      { "uri": "videos/vide.mp4", "cues": [ { "number": 9, "time": 1 } ] }
+    ]
+  })";
+  MappingManager manager;
+  QBuffer input;
+  input.setData(project);
+  input.open(QIODevice::ReadOnly);
+  ProjectReader reader(manager, {}, directory.path());
+  QVERIFY(reader.readFile(&input));
+  QCOMPARE(reader.skippedEntries(), QStringList({ "media[1].cues[0]" }));
+  const QString wolf = QDir(directory.path()).filePath("videos/loup.mp4");
+  QVERIFY(manager.cues().hasCue(wolf, 1));
+  QCOMPARE(manager.cues().cue(wolf, 3).time, 60.0);
+
+  QBuffer output;
+  output.open(QIODevice::WriteOnly);
+  ProjectWriter writer(manager);
+  QVERIFY(writer.writeFile(&output, directory.path()));
+  const QJsonArray media = parse(output.data()).value("media").toArray();
+  QCOMPARE(media.size(), 1);
+  QCOMPARE(media.at(0).toObject(), parse(project).value("media").toArray().at(0).toObject());
+
+  // A project without cues has no "media".
+  manager.cues().clear();
+  QVERIFY(!parse(writeProject(manager)).contains("media"));
+}

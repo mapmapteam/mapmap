@@ -30,6 +30,7 @@
 #include <QColor>
 #include <QElapsedTimer>
 #include <QMutex>
+#include <QSharedPointer>
 #include <QVector>
 
 #include <QtGui/qopengl.h>
@@ -386,6 +387,7 @@ protected:
 };
 
 class VideoImpl;  // forward declaration
+class MediaCues; // forward declaration
 class FrameStats; // forward declaration
 
 /**
@@ -505,6 +507,25 @@ public:
   bool skip(double seconds);
 
   /**
+   * Reads and writes the cues of its file in a set shared with the other videos of the
+   * project (see MappingManager::cues()). Until then, a video has a set of its own.
+   */
+  void setCueStore(QSharedPointer<MediaCues> cues);
+
+  /// Returns the set of cues the video reads and writes.
+  MediaCues* cueStore() const { return _cues.data(); }
+
+  /**
+   * Presses a cue, as "Go" does: jumps to it and plays this video when it is placed;
+   * otherwise places it at the moment that plays, once the video is loaded. Returns false
+   * for a camera, a number out of range, or an empty cue of a video not loaded yet.
+   */
+  bool goToCue(int number);
+
+  /// Places a cue at the moment that plays, as "Set Here" does; false when it cannot.
+  bool placeCueHere(int number);
+
+  /**
    * Checks whether or not video is supported on this platform.
    */
   static bool hasVideoSupport();
@@ -538,6 +559,12 @@ protected:
   // Declares the settings of a video file: position, duration, muted and playing.
   void _addPlaybackSettings();
 
+  // Declares the settings of the cues of a video file: "cues/<number>/<setting>".
+  void _addCueSettings();
+
+  // Shows the cues of the current file: which can be edited, and their values.
+  void _showCues();
+
   // Builds a thumbnail icon from the frame currently held by _impl. Assumes
   // the caller has already confirmed a fresh frame is available (see
   // _pollForBits()).
@@ -568,6 +595,10 @@ protected:
   YuvTexture *_yuv;
   // True if the content to draw is in _yuv (rather than textureId).
   bool _yuvActive;
+
+  // The cues of the video files, shared with the project once the video is in one.
+  QSharedPointer<MediaCues> _cues;
+  QMetaObject::Connection _cuesConnection;
 };
 
 /**

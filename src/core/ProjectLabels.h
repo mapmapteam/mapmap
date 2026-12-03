@@ -43,6 +43,17 @@ public:
   static const char* OUTPUT_RESOLUTION;
   /// The links of the project: what its triggers, such as keys, do to its settings.
   static const char* LINKS;
+  /// The media files of the project that have something of their own, such as cues.
+  static const char* MEDIA;
+  /// The cues of a video file in project files, and the group of their settings in a video
+  /// source: "cues/<number>/<setting>".
+  static const char* CUES;
+  /// The number of a cue, from 1.
+  static const char* NUMBER;
+  /// The moment of a cue, in seconds.
+  static const char* TIME;
+  /// The colour of a cue.
+  static const char* COLOR;
   /// Key of the array of the effects of a source or of a layer, in project files and MCP.
   static const char* EFFECTS;
   /// Id of the group of the settings of the effects of a source or of a layer: their path

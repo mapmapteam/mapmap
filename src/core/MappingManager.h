@@ -31,6 +31,7 @@
 #include "Source.h"
 #include "Layer.h"
 #include "Link.h"
+#include "MediaCues.h"
 
 namespace mmp {
 
@@ -64,6 +65,7 @@ private:
   /// What the triggers of the project (keys of the computer keyboard) do to its settings.
   /// Shared by the copies of the manager, which the canvases make to draw.
   QSharedPointer<LinkTable> _links;
+  QSharedPointer<MediaCues> _cues;
 
   /// The keys at the top of the project file that this version does not know, written back
   /// as they are, so that a project saved by a later version keeps what it added.
@@ -104,6 +106,10 @@ public:
 
   /// Returns the links of the project.
   LinkTable& links() { return *_links; }
+
+  /// The cues of the video files of the project, shared by the video sources it holds.
+  MediaCues& cues() { return *_cues; }
+  const MediaCues& cues() const { return *_cues; }
   const LinkTable& links() const { return *_links; }
 
   /// Returns the keys at the top of the project file that this version does not know.

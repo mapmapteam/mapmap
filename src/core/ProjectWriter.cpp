@@ -96,6 +96,17 @@ bool ProjectWriter::writeFile(QIODevice* device, const QString& projectDirectory
   if (!links.isEmpty())
     project[ProjectLabels::LINKS] = links;
 
+  // The cues of the video files, only when there are some, with their paths written as
+  // those of the sources.
+  const QJsonArray media = manager.cues().toJson([&projectDirectory](const QString& file, bool preferRelative) {
+    if (projectDirectory.isEmpty())
+      return file;
+    const QString relative = QDir(projectDirectory).relativeFilePath(file);
+    return preferRelative || !relative.startsWith("../") ? relative : file;
+  });
+  if (!media.isEmpty())
+    project[ProjectLabels::MEDIA] = media;
+
   QJsonDocument doc(project);
   device->write(doc.toJson(QJsonDocument::Indented));
 

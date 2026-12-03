@@ -22,6 +22,7 @@
 #define PROJECT_READER_H_
 
 #include <functional>
+#include <QHash>
 #include <QIODevice>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -72,6 +73,9 @@ private:
     /// use (unknown trigger, action or target, or a setting the project does not have) is
     /// kept as it was read, to be written back, with a warning naming it.
     void parseLinks(const QJsonObject& project);
+    /// Reads the cues of the video files, once the sources are read. A cue whose file was
+    /// located elsewhere while reading the sources follows it.
+    void parseMedia(const QJsonObject& project);
 
     /// Gives a colour layer of an earlier version, read as a texture layer, the input shape
     /// that covers the image of its colour generator. A quad becomes a mesh of four corners.
@@ -93,6 +97,9 @@ private:
     QString _errorString;
     MappingManager& _manager;
     MediaLocator _mediaLocator;
+    /// The media files that were located elsewhere while reading the sources: the path
+    /// read, made absolute, and the one used instead.
+    QHash<QString, QString> _locatedMedia;
 };
 
 }
