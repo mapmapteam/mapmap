@@ -221,9 +221,9 @@ SOURCES += \
     TestOutputScreen.cpp
 
 # The inspector.
-HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h \
+HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h $$GUI/inspector/ChoiceChips.h \
     $$GUI/inspector/ColorPicker.h $$GUI/inspector/Inspector.h
-SOURCES += $$GUI/inspector/SettingFormat.cpp $$GUI/inspector/SettingControl.cpp \
+SOURCES += $$GUI/inspector/SettingFormat.cpp $$GUI/inspector/SettingControl.cpp $$GUI/inspector/ChoiceChips.cpp \
     $$GUI/inspector/ColorPicker.cpp $$GUI/inspector/Inspector.cpp
 
 # Projects read by TestProjectRoundTrip.

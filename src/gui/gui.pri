@@ -32,6 +32,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/inspector/ColorPicker.h \
     $$PWD/inspector/Inspector.h \
     $$PWD/inspector/SettingControl.h \
+    $$PWD/inspector/ChoiceChips.h \
     $$PWD/inspector/SettingFormat.h
 
 SOURCES += $$PWD/AboutDialog.cpp \
@@ -64,6 +65,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/inspector/ColorPicker.cpp \
     $$PWD/inspector/Inspector.cpp \
     $$PWD/inspector/SettingControl.cpp \
+    $$PWD/inspector/ChoiceChips.cpp \
     $$PWD/inspector/SettingFormat.cpp
 
 # Syphon source picker, hiding the mouse cursor, and covering the menu bar (macOS-only).

@@ -37,6 +37,7 @@
 #include <QWheelEvent>
 #include <QtTest>
 
+#include "ChoiceChips.h"
 #include "ColorPicker.h"
 #include "Effect.h"
 #include "Generators.h"
@@ -391,6 +392,81 @@ void TestInspector::shortChoiceShowsButtons()
   buttons.at(1)->click();
   QCOMPARE(blend->value().toString(), QString("add"));
   QVERIFY(buttons.at(1)->isChecked());
+}
+
+void TestInspector::chipsGrowWithTheirFont()
+{
+  const int largeFont = 30;
+  ChoiceChips chips;
+  chips.setLabels({ "Luminance" });
+  QFont font = chips.font();
+  font.setPixelSize(largeFont);
+  chips.setFont(font);
+  QVERIFY(chips.chipRect(0).height() > chips.fontMetrics().height());
+  QCOMPARE(chips.heightForWidth(chips.sizeHint().width()), chips.chipRect(0).height());
+}
+
+void TestInspector::chipTextFitsWithoutEllipsis()
+{
+  // A chip is as wide as its text: the text is never cut short when the row has room.
+  ChoiceChips chips;
+  chips.setLabels({ "Luminance", "Maximum", "Average" });
+  chips.resize(chips.sizeHint());
+  for (int index = 0; index < chips.labels().size(); index++)
+    QVERIFY(!chips.isCutShort(index));
+}
+
+void TestInspector::chipsWrapOntoLines()
+{
+  ChoiceChips chips;
+  chips.setLabels({ "Luminance", "Maximum", "Average" });
+  const int oneLine = chips.sizeHint().width();
+  QCOMPARE(chips.lineCount(oneLine), 1);
+  const int narrower = oneLine - 1;
+  const int lines = chips.lineCount(narrower);
+  QVERIFY(lines >= 2);
+  const int chipHeight = chips.chipRect(0).height();
+  QCOMPARE(chips.heightForWidth(narrower), lines * (chipHeight + ChoiceChips::CHIP_GAP) - ChoiceChips::CHIP_GAP);
+  // The chips never make the panel wider: past three lines, a menu takes their place.
+  QVERIFY(chips.minimumSizeHint().width() <= chipHeight);
+}
+
+void TestInspector::chipTooLongIsCutShort()
+{
+  const int width = 100;
+  ChoiceChips chips;
+  chips.setLabels({ "An option with a very long name, longer than any panel" });
+  chips.resize(width, chips.heightForWidth(width));
+  QVERIFY(chips.chipRect(0).width() <= width);
+  QCOMPARE(chips.lineCount(width), 1);
+}
+
+void TestInspector::chipsChooseByClickAndKeys()
+{
+  ChoiceChips chips;
+  chips.setLabels({ "A", "B", "C" });
+  chips.setCurrentIndex(0);
+  chips.resize(chips.sizeHint());
+  QSignalSpy spy(&chips, &ChoiceChips::chosen);
+  QTest::mouseClick(&chips, Qt::LeftButton, Qt::NoModifier, chips.chipRect(2).center());
+  QCOMPARE(spy.count(), 1);
+  QCOMPARE(spy.takeFirst().at(0).toInt(), 2);
+
+  // The arrows move to the option next to the current one, without going round.
+  chips.setCurrentIndex(2);
+  QTest::keyClick(&chips, Qt::Key_Right);
+  QCOMPARE(spy.count(), 0);
+  QTest::keyClick(&chips, Qt::Key_Left);
+  QCOMPARE(spy.count(), 1);
+  QCOMPARE(spy.takeFirst().at(0).toInt(), 1);
+  QTest::keyClick(&chips, Qt::Key_Home);
+  QCOMPARE(spy.count(), 1);
+  QCOMPARE(spy.takeFirst().at(0).toInt(), 0);
+
+  // Clicking the current chip writes nothing.
+  chips.setCurrentIndex(0);
+  QTest::mouseClick(&chips, Qt::LeftButton, Qt::NoModifier, chips.chipRect(0).center());
+  QCOMPARE(spy.count(), 0);
 }
 
 void TestInspector::menuIgnoresWheel()

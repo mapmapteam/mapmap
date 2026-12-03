@@ -45,6 +45,11 @@ private slots:
   void readOnlyRowIsDisabled();
   void switchToggles();
   void shortChoiceShowsButtons();
+  void chipsGrowWithTheirFont();
+  void chipTextFitsWithoutEllipsis();
+  void chipsWrapOntoLines();
+  void chipTooLongIsCutShort();
+  void chipsChooseByClickAndKeys();
   void menuIgnoresWheel();
   void menuIsNoWiderThanItsRow();
   void sharedRowTakesItsDescribedLabel();
