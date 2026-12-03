@@ -77,6 +77,8 @@ private slots:
   void valuesKeepLegacyKeys();
   void describesFlagsAndForms();
   void resetKeepsFreshElements();
+  void buttonDoesItsActionOnTrue();
+  void onlyBooleanCanBeButton();
 };
 
 #endif /* TEST_SETTINGS_H_ */

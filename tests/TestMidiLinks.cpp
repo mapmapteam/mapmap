@@ -474,3 +474,20 @@ void TestMidiLinks::learnsPointStepByStep()
   learn.learned();
   QVERIFY(!learn.hasTarget());
 }
+
+void TestMidiLinks::buttonIsPressedOnlyByPress()
+{
+  SettingGroup root;
+  int presses = 0;
+  Setting* go = root.addSetting(SettingInfo::boolean("go", "Go").momentary());
+  go->bind([]() { return QVariant(false); },
+           [&presses](const QVariant& value) { presses += value.toBool() ? 1 : 0; return true; });
+  // A pad: pressed, then released (a note with no velocity).
+  QVERIFY(applyMidiLink(go, LinkAction::Toggle, note(36, 100)));
+  QVERIFY(!applyMidiLink(go, LinkAction::Toggle, note(36, 0)));
+  QCOMPARE(presses, 1);
+  // A button sending a control: 127 when pressed, 0 when released.
+  QVERIFY(applyMidiLink(go, LinkAction::Toggle, control(64, 127)));
+  QVERIFY(!applyMidiLink(go, LinkAction::Toggle, control(64, 0)));
+  QCOMPARE(presses, 2);
+}

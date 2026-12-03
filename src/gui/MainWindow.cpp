@@ -1523,7 +1523,8 @@ void MainWindow::learnKey(const QString& key)
   Link link;
   link.trigger = trigger;
   link.target = _learnMode->target();
-  link.action = _learnMode->hasAction() ? _learnMode->action() : defaultLinkAction(trigger);
+  link.action = _learnMode->hasAction() ? _learnMode->action()
+                                        : defaultLinkAction(trigger, mappingManager->linkTargetSetting(link.target));
   mappingManager->links().add(link);
   const QString label = linkTargetLabel(link.target);
   const QString step = learnStepText();
@@ -1579,7 +1580,7 @@ void MainWindow::handleMidiMessage(const QString& port, const MidiMessage& messa
     Link link;
     link.trigger = trigger;
     link.target = _learnMode->target();
-    link.action = defaultLinkAction(trigger);
+    link.action = defaultLinkAction(trigger, mappingManager->linkTargetSetting(link.target));
     // The steps of a point: a pad moves one way, a knob both ways, by its turns.
     bool axisTaken = false;
     if (_learnMode->hasAction())

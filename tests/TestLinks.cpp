@@ -366,3 +366,27 @@ void TestLinks::clickOnEyeChoosesItWhileLearning()
   // While learning, the click does not hide the layer.
   QCOMPARE(model.data(eye, Qt::CheckStateRole).toInt(), int(Qt::Checked));
 }
+
+void TestLinks::buttonIsPressedByToggleAndOn()
+{
+  SettingGroup root;
+  int presses = 0;
+  Setting* go = root.addSetting(SettingInfo::boolean("go", "Go").momentary());
+  go->bind([]() { return QVariant(false); },
+           [&presses](const QVariant& value) { presses += value.toBool() ? 1 : 0; return true; });
+  QVERIFY(canBeLinked(go));
+  // Each press of a key that toggles presses the button again.
+  QVERIFY(applyLinkAction(go, LinkAction::Toggle));
+  QVERIFY(applyLinkAction(go, LinkAction::Toggle));
+  QVERIFY(applyLinkAction(go, LinkAction::SwitchOn));
+  QCOMPARE(presses, 3);
+  // Releasing and following a knob do not press it.
+  QVERIFY(!canTargetAction(go, LinkTarget::WholeValue, LinkAction::SwitchOff));
+  QVERIFY(!canTargetAction(go, LinkTarget::WholeValue, LinkAction::Follow));
+  QVERIFY(!applyLinkAction(go, LinkAction::SwitchOff));
+  QCOMPARE(presses, 3);
+  // A MIDI control learned on a button presses it.
+  const LinkTrigger knob = LinkTrigger::forMidi(MidiMessage::ControlChange, MidiMessage::FIRST_CHANNEL, 21);
+  QCOMPARE(defaultLinkAction(knob), LinkAction::Follow);
+  QCOMPARE(defaultLinkAction(knob, go), LinkAction::Toggle);
+}

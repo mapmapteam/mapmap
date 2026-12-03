@@ -892,3 +892,19 @@ void TestInspector::effectInspectorClearsWhenTheEffectGoes()
   }
   QVERIFY(!inspector.hasEffect());
 }
+
+void TestInspector::buttonPressesItsSetting()
+{
+  SettingGroup root;
+  int presses = 0;
+  Setting* go = root.addSetting(SettingInfo::boolean("go", "Go").momentary());
+  go->bind([]() { return QVariant(false); },
+           [&presses](const QVariant& value) { presses += value.toBool() ? 1 : 0; return true; });
+  InspectorPage page(&root, "test");
+  ButtonControl* control = qobject_cast<ButtonControl*>(page.control("go"));
+  QVERIFY(control);
+  QCOMPARE(control->button()->text(), QString("Go"));
+  control->button()->click();
+  control->button()->click();
+  QCOMPARE(presses, 2);
+}

@@ -427,6 +427,10 @@ bool canTargetAction(const Setting* setting, LinkTarget::Component component, Li
     const SettingInfo::Type type = setting->info().type();
     return type == SettingInfo::Number || type == SettingInfo::Integer;
   }
+  // A button is pressed: a knob that follows would press it at every move, and releasing
+  // it does nothing.
+  if (setting->info().isMomentary())
+    return action == LinkAction::Toggle || action == LinkAction::SwitchOn;
   return true;
 }
 
@@ -457,6 +461,13 @@ bool stepLinkedValue(Setting* setting, LinkTarget::Component component, int step
 LinkAction defaultLinkAction(const LinkTrigger& trigger)
 {
   return trigger.isMidiControl() ? LinkAction::Follow : LinkAction::Toggle;
+}
+
+LinkAction defaultLinkAction(const LinkTrigger& trigger, const Setting* setting)
+{
+  if (setting && setting->info().isMomentary())
+    return LinkAction::Toggle;
+  return defaultLinkAction(trigger);
 }
 
 bool applyLinkAction(Setting* setting, LinkAction action, LinkTarget::Component component)

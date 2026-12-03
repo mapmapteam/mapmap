@@ -31,6 +31,7 @@ private slots:
   void toggleGoesToNextOption();
   void toggleSendsNumberToOtherEnd();
   void switchOnAndOff();
+  void buttonIsPressedByToggleAndOn();
   void onlyNormalizedSettingsCanBeLinked();
   void findsTargetsInProject();
   void windowListsLinks();

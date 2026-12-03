@@ -218,7 +218,8 @@ bool canLinkComponent(const Setting* setting, LinkTarget::Component component);
 bool canTriggerAction(const LinkTrigger& trigger, LinkAction action);
 
 /// Returns true when a setting, or a coordinate of it, can have an action: a coordinate only
-/// moves by steps; steps need a number (Number or Integer with bounds).
+/// moves by steps; steps need a number (Number or Integer with bounds); a button (see
+/// SettingInfo::momentary()) is only pressed, by Toggle or Switch On.
 bool canTargetAction(const Setting* setting, LinkTarget::Component component, LinkAction action);
 
 /// Moves a number, or a coordinate of a point, by steps (negative to go down); returns false,
@@ -228,6 +229,10 @@ bool stepLinkedValue(Setting* setting, LinkTarget::Component component, int step
 /// Returns the action a trigger gets when it is learned: Follow for a MIDI control, which
 /// gives a position, Toggle for the others.
 LinkAction defaultLinkAction(const LinkTrigger& trigger);
+
+/// Returns the action a trigger gets when it is learned for a setting: Toggle for a button
+/// (see SettingInfo::momentary()), which a MIDI control presses, as defaultLinkAction() otherwise.
+LinkAction defaultLinkAction(const LinkTrigger& trigger, const Setting* setting);
 
 /// Applies an action to a setting, or to a coordinate of it, for a press. Returns false,
 /// writing nothing, when it cannot have the action. Follow and Relative, which need a MIDI
