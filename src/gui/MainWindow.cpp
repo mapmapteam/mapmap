@@ -3527,6 +3527,11 @@ void MainWindow::createToolBars()
   mainToolBar->setStyleSheet("border-bottom: solid 5px #272a36;");
 }
 
+QString MainWindow::framesPerSecondText(qreal measured, qreal wanted)
+{
+  return QStringLiteral("FPS: %1 / %2").arg(measured, 0, 'f', 2).arg(wanted, 0, 'f', 2);
+}
+
 void MainWindow::createStatusBar()
 {
   // Create canvases zoom level statut
@@ -3548,10 +3553,24 @@ void MainWindow::createStatusBar()
   mousePosLabel = new QLabel(statusBar());
   mousePosLabel->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   mousePosLabel->setContentsMargins(2, 0, 0, 0);
-  // FPS.
+  // FPS. Its text changes each second: its figures all have the same width, and so does the
+  // label, the one of its widest text, so that the status bar does not move.
   trueFramesPerSecondsLabel = new QLabel(statusBar());
   trueFramesPerSecondsLabel->setFrameStyle(QFrame::Panel | QFrame::Sunken);
-  trueFramesPerSecondsLabel->setContentsMargins(2, 0, 0, 0);
+  trueFramesPerSecondsLabel->setContentsMargins(2, 0, 2, 0);
+  trueFramesPerSecondsLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+  trueFramesPerSecondsLabel->ensurePolished();
+  QFont framesPerSecondFont = trueFramesPerSecondsLabel->font();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+  framesPerSecondFont.setFeature(QFont::Tag("tnum"), 1);
+#endif
+  trueFramesPerSecondsLabel->setFont(framesPerSecondFont);
+  {
+    const QMargins margins = trueFramesPerSecondsLabel->contentsMargins();
+    trueFramesPerSecondsLabel->setFixedWidth(
+        QFontMetrics(framesPerSecondFont).horizontalAdvance(framesPerSecondText(888.88, 888.88))
+        + margins.left() + margins.right() + 2 * trueFramesPerSecondsLabel->frameWidth());
+  }
 
   // Whether the learned keys act, shown when the project has some.
   learnedKeysLabel = new QLabel(statusBar());
@@ -4832,9 +4851,7 @@ void MainWindow::processFrame()
     const qreal trueFramesPerSecond = (elapsedNs > 0)
         ? nFrames * qreal(MM::NANOSECONDS_PER_SECOND) / elapsedNs
         : 0;
-    trueFramesPerSecondsLabel->setText(
-        "FPS: " + QString::number(trueFramesPerSecond, 'f', 2) + " / " +
-        QString::number(framesPerSecond()  , 'f', 2));
+    trueFramesPerSecondsLabel->setText(framesPerSecondText(trueFramesPerSecond, framesPerSecond()));
     nFrames = 0;
   }
 

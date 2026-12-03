@@ -1080,6 +1080,10 @@ public:
   /// How long a message of the status bar stays, in milliseconds.
   static constexpr int STATUS_MESSAGE_MS = 2000;
 
+  /// Returns the text of the frames per second in the status bar: those measured, then those
+  /// wanted, with two decimals.
+  static QString framesPerSecondText(qreal measured, qreal wanted);
+
   /// Decimals of the moment of a cue in the status bar: hundredths of a second.
   static constexpr int CUE_TIME_DECIMALS = 2;
 
