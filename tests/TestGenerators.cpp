@@ -79,7 +79,7 @@ GeneratorPtr shipped(const char* fileName)
 }
 
 /// Default number of segments of a colour wheel.
-const int DEFAULT_ANGULAR_DIVISIONS = 12;
+const int DEFAULT_SEGMENTS = 12;
 
 /// A colour wheel owned by a test.
 typedef std::unique_ptr<ColorWheelGenerator> WheelPtr;
@@ -229,7 +229,7 @@ void TestGenerators::generatorsDeclareTheirSettings()
   WheelPtr wheelOwner = shippedWheel();
   ColorWheelGenerator& wheel = *wheelOwner;
   const QStringList wheelPaths = generator
-      + QStringList { "geometry", "angular_divisions", "radial_divisions", "grid_blend", "smoothness",
+      + QStringList { "geometry", "segments", "rings", "twist", "smoothness",
                       "palette", "hue_shift", "radial_saturation", "radial_lightness",
                       "radial_falloff", "radial_reverse", "speed", "reverse" };
   QCOMPARE(leafPaths(wheel), wheelPaths);
@@ -566,39 +566,39 @@ void TestGenerators::colorWheelGeometryPresets()
   // A preset sets the four geometry settings, and nothing else.
   set(pattern, "hue_shift", 30.0);
   set(pattern, "geometry", "spiral");
-  QCOMPARE(pattern.settings()->find("angular_divisions")->value().toInt(), 6);
-  QCOMPARE(pattern.settings()->find("radial_divisions")->value().toDouble(), 4.0);
+  QCOMPARE(pattern.settings()->find("segments")->value().toInt(), 6);
+  QCOMPARE(pattern.settings()->find("twist")->value().toDouble(), 0.5);
   QCOMPARE(pattern.settings()->find("hue_shift")->value().toDouble(), 30.0);
 
   // The preset shown follows the settings.
   QSignalSpy spy(&pattern, &Element::settingChanged);
-  set(pattern, "radial_divisions", 3.5);
+  set(pattern, "twist", 0.25);
   QCOMPARE(pattern.geometryPreset(), ColorWheelGenerator::CUSTOM_GEOMETRY);
   bool geometryNotified = false;
   for (const QList<QVariant>& arguments : spy)
     geometryNotified = geometryNotified || arguments.at(1).toString() == "geometry";
   QVERIFY(geometryNotified);
-  set(pattern, "radial_divisions", -4.0);
+  set(pattern, "twist", -0.5);
   QCOMPARE(pattern.geometryPreset(), QString("reverse_spiral"));
 
   set(pattern, "geometry", "checkerboard");
-  QCOMPARE(pattern.settings()->find("grid_blend")->value().toDouble(), 1.0);
-  QCOMPARE(pattern.settings()->find("angular_divisions")->value().toInt(), 12);
-  QCOMPARE(pattern.settings()->find("radial_divisions")->value().toDouble(), 6.0);
+  QCOMPARE(pattern.settings()->find("segments")->value().toInt(), 12);
+  QCOMPARE(pattern.settings()->find("rings")->value().toDouble(), 6.0);
+  QCOMPARE(pattern.settings()->find("twist")->value().toDouble(), 0.0);
 
   // Custom brings back the last geometry of the user's own.
   set(pattern, "geometry", ColorWheelGenerator::CUSTOM_GEOMETRY);
   QCOMPARE(pattern.settings()->find("geometry")->value().toString(), ColorWheelGenerator::CUSTOM_GEOMETRY);
-  QCOMPARE(pattern.settings()->find("angular_divisions")->value().toInt(), 6);
-  QCOMPARE(pattern.settings()->find("radial_divisions")->value().toDouble(), 3.5);
-  QCOMPARE(pattern.settings()->find("grid_blend")->value().toDouble(), 0.0);
+  QCOMPARE(pattern.settings()->find("segments")->value().toInt(), 6);
+  QCOMPARE(pattern.settings()->find("rings")->value().toDouble(), 0.0);
+  QCOMPARE(pattern.settings()->find("twist")->value().toDouble(), 0.25);
 
   // Without one, Custom keeps the geometry, to change.
   WheelPtr freshOwner = shippedWheel();
   ColorWheelGenerator& fresh = *freshOwner;
   set(fresh, "geometry", ColorWheelGenerator::CUSTOM_GEOMETRY);
   QCOMPARE(fresh.settings()->find("geometry")->value().toString(), ColorWheelGenerator::CUSTOM_GEOMETRY);
-  QCOMPARE(fresh.settings()->find("angular_divisions")->value().toInt(), DEFAULT_ANGULAR_DIVISIONS);
+  QCOMPARE(fresh.settings()->find("segments")->value().toInt(), DEFAULT_SEGMENTS);
 
   // A custom geometry read from a project is the one Custom brings back.
   QJsonObject obj;
@@ -608,7 +608,37 @@ void TestGenerators::colorWheelGeometryPresets()
   reread.read(obj);
   set(reread, "geometry", "segments");
   set(reread, "geometry", ColorWheelGenerator::CUSTOM_GEOMETRY);
-  QCOMPARE(reread.settings()->find("radial_divisions")->value().toDouble(), 3.5);
+  QCOMPARE(reread.settings()->find("twist")->value().toDouble(), 0.25);
+}
+
+void TestGenerators::colorWheelReadsFormerGeometry()
+{
+  // Bands of several segments were spirals, wound by the radial divisions.
+  WheelPtr spiral = shippedWheel();
+  spiral->read(QJsonObject { { "angular_divisions", 6 }, { "radial_divisions", -2.5 }, { "grid_blend", 0.25 } });
+  QCOMPARE(spiral->settings()->find("segments")->value().toInt(), 6);
+  QCOMPARE(spiral->settings()->find("rings")->value().toDouble(), 0.0);
+  QCOMPARE(spiral->settings()->find("twist")->value().toDouble(), -2.5 / 6);
+
+  // Without segments, the radial divisions were rings.
+  WheelPtr rings = shippedWheel();
+  rings->read(QJsonObject { { "angular_divisions", 0 }, { "radial_divisions", 8.0 } });
+  QCOMPARE(rings->geometryPreset(), QString("concentric_rings"));
+
+  // As cells, they were rings too.
+  WheelPtr cells = shippedWheel();
+  cells->read(QJsonObject { { "angular_divisions", 12 }, { "radial_divisions", 6.0 }, { "grid_blend", 1.0 } });
+  QCOMPARE(cells->geometryPreset(), QString("checkerboard"));
+
+  // A setting given under its new name is kept, and only the new names are written.
+  WheelPtr both = shippedWheel();
+  both->read(QJsonObject { { "angular_divisions", 6 }, { "segments", 3 } });
+  QCOMPARE(both->settings()->find("segments")->value().toInt(), 3);
+  QJsonObject written;
+  both->write(written);
+  QVERIFY(!written.contains("angular_divisions"));
+  QVERIFY(!written.contains("radial_divisions"));
+  QVERIFY(!written.contains("grid_blend"));
 }
 
 void TestGenerators::colorWheelPalettes()
@@ -657,7 +687,7 @@ void TestGenerators::colorWheelPaletteColors()
   pattern->setResolution(SIZE);
   set(*pattern, "speed", 0.0);
   set(*pattern, "palette", palette);
-  set(*pattern, "angular_divisions", int(colors.size()));
+  set(*pattern, "segments", int(colors.size()));
   const QImage image = drawnImage(*pattern);
   for (int k = 0; k < colors.size(); k++)
   {
@@ -683,7 +713,7 @@ void TestGenerators::colorWheelPaletteClosesTheCircle()
   set(*pattern, "palette", "triadic");
   for (int divisions : { 4, 5, 7, 25 })
   {
-    set(*pattern, "angular_divisions", divisions);
+    set(*pattern, "segments", divisions);
     const QImage image = drawnImage(*pattern);
     const int centre = image.width() / 2;
     QColor previous;
@@ -700,7 +730,7 @@ void TestGenerators::colorWheelPaletteClosesTheCircle()
 
   // Six segments of the twelve hues of the spectrum take every other one.
   set(*pattern, "palette", "spectrum");
-  set(*pattern, "angular_divisions", 6);
+  set(*pattern, "segments", 6);
   const QImage image = drawnImage(*pattern);
   const int centre = image.width() / 2;
   const double angle = 2 * M_PI * 1.5 / 6;
@@ -736,7 +766,7 @@ void TestGenerators::colorWheelGeometries()
   WheelPtr patternOwner = shippedWheel();
   ColorWheelGenerator& pattern = *patternOwner;
   makeBlackAndWhite(pattern);
-  set(pattern, "angular_divisions", 2);
+  set(pattern, "segments", 2);
   QImage image = drawnImage(pattern);
   CHECK_PIXEL(image, THREE_QUARTERS, QUARTER, white);
   CHECK_PIXEL(image, THREE_QUARTERS, THREE_QUARTERS, black);
@@ -749,16 +779,24 @@ void TestGenerators::colorWheelGeometries()
   CHECK_PIXEL(image, CENTRE, QUARTER, grey);
   set(pattern, "smoothness", 0.0);
 
+  // A twist of half a turn winds the segments: half way to the corner, the upper left
+  // quarter is in the black segment.
+  image = drawnImage(pattern);
+  CHECK_PIXEL(image, QUARTER, QUARTER, white);
+  set(pattern, "twist", 0.5);
+  image = drawnImage(pattern);
+  CHECK_PIXEL(image, QUARTER, QUARTER, black);
+  set(pattern, "twist", 0.0);
+
   // Concentric rings: white at the centre, black from the second ring.
-  set(pattern, "angular_divisions", 0);
-  set(pattern, "radial_divisions", 4.0);
+  set(pattern, "segments", 1);
+  set(pattern, "rings", 4.0);
   image = drawnImage(pattern);
   CHECK_PIXEL(image, CENTRE, CENTRE, white);
   CHECK_PIXEL(image, THREE_TENTHS_RADIUS, CENTRE, black);
 
   // A polar checkerboard: the colours alternate along both the angle and the radius.
-  set(pattern, "angular_divisions", 2);
-  set(pattern, "grid_blend", 1.0);
+  set(pattern, "segments", 2);
   image = drawnImage(pattern);
   const int upper = CENTRE - 2;
   const int lower = CENTRE + 2;
@@ -778,7 +816,7 @@ void TestGenerators::colorWheelColors()
   WheelPtr patternOwner = shippedWheel();
   ColorWheelGenerator& pattern = *patternOwner;
   pattern.setResolution(SIZE);
-  set(pattern, "angular_divisions", 0);
+  set(pattern, "segments", 1);
   set(pattern, "palette", "monochromatic");
   set(pattern, "hue_shift", 120.0);
   QImage image = drawnImage(pattern);

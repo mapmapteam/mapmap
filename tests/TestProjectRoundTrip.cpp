@@ -493,6 +493,16 @@ void TestProjectRoundTrip::opensBeta2GeneratorsAsShaders()
     expected.remove(ProjectLabels::CLASS_NAME);
     written.remove(ProjectLabels::CLASS_NAME);
     written.remove("shader_hash");
+
+    // The geometry of the colour wheel, bands wound by the radial divisions, is a twist.
+    if (expected.contains("angular_divisions"))
+    {
+      const double radial = expected.take("radial_divisions").toDouble();
+      expected.insert("segments", expected.take("angular_divisions"));
+      expected.insert("rings", 0.0);
+      expected.insert("twist", radial / expected.value("segments").toInt());
+      expected.remove("grid_blend");
+    }
     QCOMPARE(written, expected);
   }
 }

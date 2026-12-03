@@ -1,38 +1,37 @@
 /*{
   "ISFVSN": "2",
-  "DESCRIPTION": "Colour wheels, spirals, concentric rings and polar checkerboards, from one set of settings.",
+  "DESCRIPTION": "Colour wheels, spirals, concentric rings and polar checkerboards, straight or twisted, from one set of settings.",
   "CREDIT": "MapMap contributors, GNU GPL version 3 or later",
   "CATEGORIES": ["Generator"],
   "INPUTS": [
     {
-      "NAME": "angular_divisions",
+      "NAME": "segments",
       "TYPE": "long",
-      "LABEL": "Geometry/Angular Divisions",
-      "MIN": 0,
+      "LABEL": "Geometry/Segments",
+      "MIN": 1,
       "MAX": 64,
       "DEFAULT": 12,
-      "DESCRIPTION": "Number of subdivisions around the circumference."
+      "DESCRIPTION": "Number of parts around the circle; 1 keeps it whole."
     },
     {
-      "NAME": "radial_divisions",
+      "NAME": "rings",
       "TYPE": "float",
-      "LABEL": "Geometry/Radial Divisions",
-      "MIN": -32.0,
+      "LABEL": "Geometry/Rings",
+      "MIN": 0.0,
       "MAX": 32.0,
       "DEFAULT": 0.0,
       "STEP": 0.1,
-      "DESCRIPTION": "Controls concentric subdivisions and spiral curvature. Negative values reverse the spiral orientation."
+      "DESCRIPTION": "Number of rings from the centre to the edge of the disk; 0 for none."
     },
     {
-      "NAME": "grid_blend",
+      "NAME": "twist",
       "TYPE": "float",
-      "LABEL": "Geometry/Grid Blend",
-      "MIN": 0.0,
-      "MAX": 1.0,
+      "LABEL": "Geometry/Twist",
+      "MIN": -8.0,
+      "MAX": 8.0,
       "DEFAULT": 0.0,
       "STEP": 0.01,
-      "UNIT": "percent",
-      "DESCRIPTION": "Blends continuous bands with independently subdivided angular and radial cells."
+      "DESCRIPTION": "Winds the segments into spirals: the turns they make from the centre to the edge of the disk. Negative values wind the other way."
     },
     {
       "NAME": "smoothness",
@@ -242,18 +241,16 @@ vec4 presetColor(float i)
   return hue(i * TRIADIC_STEP);
 }
 
-// The palette entries to advance at each angular division, so that the palette closes
-// around the circle: it goes round a whole number of times, at least one entry per
-// division, so that two neighbours never have the same colour (but two colours on an odd
-// number of divisions). Without angular divisions, one entry per band.
+// The palette entries to advance at each segment, so that the palette closes around the
+// circle: it goes round a whole number of times, at least one entry per segment, so that two
+// neighbours never have the same colour (but two colours on an odd number of segments). A
+// single segment goes round the palette once: the rings alone change colour.
 float paletteScale()
 {
   float size = paletteSize();
-  float divisions = float(angular_divisions);
-  if (divisions <= 0.0)
-    return 1.0;
-  float cycles = max(1.0, ceil(divisions / size));
-  return size * cycles / divisions;
+  float count = float(segments);
+  float cycles = max(1.0, ceil(count / size));
+  return size * cycles / count;
 }
 
 // The colour at a whole palette index, cycling through the palette, negative indices included.
@@ -296,38 +293,31 @@ void main()
   if (r > CENTER_EPSILON)
     a = fract(atan(p.y, p.x) / TAU - rotation);
 
-  float angularDivisions = float(angular_divisions);
-  float u = a * angularDivisions;
-  float v = r * radial_divisions;
+  // 4. Cell coordinates: u around the circle, wound by the twist, and v along the radius.
+  // The angle wraps around at the seam; a palette that closes around the circle hides it.
+  float count = float(segments);
+  float u = fract(a + twist * r) * count;
+  float v = r * rings;
 
-  // Antialiasing widths, in bands, from the size of a pixel. The angle jumps from 1 to 0
+  // Antialiasing widths, in cells, from the size of a pixel. The angle jumps from 1 to 0
   // at the seam: its derivative is computed from the position instead.
   float pixel = length(fwidth(p));
-  float du = min(angularDivisions * pixel / (TAU * max(r, CENTER_EPSILON)), 1.0);
-  float dv = min(abs(radial_divisions) * fwidth(r), 1.0);
+  float du = min(count * (pixel / (TAU * max(r, CENTER_EPSILON)) + abs(twist) * fwidth(r)), 1.0);
+  float dv = min(rings * fwidth(r), 1.0);
 
-  // 4. Bands: segments, spirals or rings, from the sum of both coordinates.
-  float band = u + v;
-  float k = floor(band);
-  vec4 bands = mix(samplePalette(k * scale + INDEX_EPSILON), samplePalette((k + 1.0) * scale + INDEX_EPSILON),
-                   transition(band - k, max(smoothness, min(du + dv, 1.0))));
-
-  // 5. Cells: both coordinates divided on their own, interpolated along each axis.
+  // 5. Cells: a colour per segment and per ring, interpolated along each axis.
   float i = floor(u);
   float j = floor(v);
   float tu = transition(u - i, max(smoothness, du));
   float tv = transition(v - j, max(smoothness, dv));
-  vec4 cells = mix(mix(samplePalette(i * scale + j + INDEX_EPSILON), samplePalette((i + 1.0) * scale + j + INDEX_EPSILON), tu),
+  vec4 mixed = mix(mix(samplePalette(i * scale + j + INDEX_EPSILON), samplePalette((i + 1.0) * scale + j + INDEX_EPSILON), tu),
                    mix(samplePalette(i * scale + j + 1.0 + INDEX_EPSILON), samplePalette((i + 1.0) * scale + j + 1.0 + INDEX_EPSILON), tu), tv);
 
-  // 7. Blend of the two organisations.
-  vec4 mixed = mix(bands, cells, grid_blend);
-
-  // 8. Hue rotation; greys have no hue and stay as they are.
+  // 6. Hue rotation; greys have no hue and stay as they are.
   vec3 hsl = rgbToHsl(mixed.rgb);
   hsl.x = fract(hsl.x + hue_shift / 360.0);
 
-  // 9. Radial saturation and lightness, by the distance to the centre.
+  // 7. Radial saturation and lightness, by the distance to the centre.
   float radius = clamp(r, 0.0, 1.0);
   float w = radial_reverse ? radius : 1.0 - radius;
   float lightnessWeight = pow(w, radial_falloff);
@@ -336,7 +326,7 @@ void main()
   hsl.z = mix(hsl.z, step(0.0, radial_lightness), abs(radial_lightness) * lightnessWeight);
   vec3 color = hslToRgb(hsl);
 
-  // 10. The pattern covers the whole image, corners included; the radial gradients stop at
+  // 8. The pattern covers the whole image, corners included; the radial gradients stop at
   // the edge of the disk.
   gl_FragColor = vec4(color, mixed.a);
 }
