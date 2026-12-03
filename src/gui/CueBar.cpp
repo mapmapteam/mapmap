@@ -43,8 +43,10 @@ const int PLAYHEAD_WIDTH = 1;
 /// Radius of the corners of the bar, in pixels.
 const int CORNER_RADIUS = 2;
 
-/// Colour of the bar: the darker grey of MapMap.
-const QColor BAR_COLOR(0x27, 0x2a, 0x36);
+/// Colour of the bar and of its border: those of the buttons of MapMap, so that the length of
+/// the video stands out from the panel.
+const QColor BAR_COLOR(0x32, 0x35, 0x41);
+const QColor BAR_BORDER_COLOR(0x4c, 0x4f, 0x5b);
 
 /// Colour of the line of the moment that plays: the white of MapMap.
 const QColor PLAYHEAD_COLOR(0xf6, 0xf5, 0xf5);
@@ -82,9 +84,10 @@ void CueBar::paintEvent(QPaintEvent*)
 {
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing);
-  painter.setPen(Qt::NoPen);
+  painter.setPen(BAR_BORDER_COLOR);
   painter.setBrush(BAR_COLOR);
-  painter.drawRoundedRect(rect(), CORNER_RADIUS, CORNER_RADIUS);
+  painter.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), CORNER_RADIUS, CORNER_RADIUS);
+  painter.setPen(Qt::NoPen);
   if (!_video || xOf(0.0) < 0)
     return;
 
