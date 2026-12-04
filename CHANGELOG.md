@@ -39,6 +39,7 @@ New:
 - The test signal shows in the current mode of the output; when the output is hidden, it opens it over the chosen screen, and hides it again.
 - Choose the output screen at launch with `--output-screen <name>`, by its name or its number in the list that `--list-screens` writes, then quits.
 - Control the output window by OSC: `/mapmap/output/mode` (`hidden`, `window` or `screen`), `/mapmap/output/screen` (a name, or a number from 1) and `/mapmap/output/window` (`x y width height`).
+- Translate MapMap into Arabic, laid out from right to left with numbers written with the digits 0 to 9, into Hindi and into Russian: choose them in Preferences > Interface > Language, or with `--lang ar`, `hi` or `ru`. No speaker of these languages has read them yet.
 
 Improvements:
 
@@ -60,6 +61,7 @@ Improvements:
 - Only show the scroll bars of the editors when the image, the output frame or a shape does not fit in the view.
 - Projects converted with the option `--output-size` of `scripts/convert-xml-project.py` take that size as their output resolution.
 - Only show the mapping in the fullscreen output when the mouse has not moved over it for three seconds: the mouse cursor, the crosshair, and the outlines and vertices of the shapes are hidden. They come back when the mouse moves.
+- Translate every text of the interface into German, Spanish, French, Portuguese and Chinese, and fix older translations: Spanish message boxes that showed another text, Simplified characters and mainland words in Traditional Chinese, the sentence about the website in the About box, which ended in English.
 
 Changes:
 
