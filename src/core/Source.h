@@ -258,7 +258,7 @@ public:
   int effectRenderCount() const;
 
 protected:
-  /// uploadBits() with the mutex already locked.
+  /// Uploads the current RGB pixels. The caller holds the mutex and detected a new frame.
   void _uploadBitsLocked();
 
 public:

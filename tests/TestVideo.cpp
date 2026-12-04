@@ -195,6 +195,27 @@ protected:
   bool _doSeek(qint64) override { return false; }
 };
 
+// Keep the real decoded frame for RGB conversion, but make the attempted YUV upload fail.
+class FailedYuvFrame : public FrameFeeder
+{
+public:
+  QVideoFrame takeVideoFrame() override
+  {
+    FrameFeeder::takeVideoFrame();
+    return {};
+  }
+};
+
+class TestFrameVideo : public Video
+{
+public:
+  explicit TestFrameVideo(VideoImpl* frames)
+  {
+    delete _impl;
+    _impl = frames;
+  }
+};
+
 /// Turns FrameStats on for the life of the object.
 struct FrameStatsOn
 {
@@ -468,6 +489,35 @@ void TestVideo::yuvShaderDraw()
   for (GLuint id : yuv.textureIds())
     glDeleteTextures(1, &id);
   context.doneCurrent();
+}
+
+void TestVideo::failedYuvUploadUsesCurrentFrame()
+{
+  QOffscreenSurface surface;
+  surface.create();
+  QOpenGLContext context;
+  if (!context.create() || !context.makeCurrent(&surface) || context.isOpenGLES() || !YuvTexture::isAvailable())
+    QSKIP("Needs the desktop OpenGL YUV path");
+
+  auto* frames = new FailedYuvFrame;
+  TestFrameVideo video(frames);
+  QVideoFrame black(QVideoFrameFormat(QSize(CLIP_SIZE, CLIP_SIZE), QVideoFrameFormat::Format_RGBX8888));
+  QVERIFY(black.map(QVideoFrame::WriteOnly));
+  memset(black.bits(0), 0, black.mappedBytes(0));
+  black.unmap();
+  frames->feed(black);
+  video.update();
+  video.bind();
+
+  frames->feed(_makeYuvFrame(QVideoFrameFormat::Format_NV12, QVideoFrameFormat::ColorRange_Video));
+  QVERIFY(frames->hasVideoFrame());
+  video.bind();
+  QVERIFY(!frames->bitsHaveChanged());
+  QVERIFY(!video.boundYuv());
+  QImage pixels(CLIP_SIZE, CLIP_SIZE, QImage::Format_RGBA8888);
+  glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.bits());
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+  _checkQuadrants([&](int x, int y) { return pixels.pixelColor(x, y); }, "RGB fallback");
 }
 
 void TestVideo::decodedYuvShaderDraw()

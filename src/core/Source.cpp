@@ -182,20 +182,18 @@ void Texture::bind()
 void Texture::uploadBits()
 {
   lockMutex();
-  _uploadBitsLocked();
+  if (bitsHaveChanged())
+    _uploadBitsLocked();
   unlockMutex();
 }
 
 void Texture::_uploadBitsLocked()
 {
-  if (bitsHaveChanged())
-  {
-    int width  = getWidth();
-    int height = getHeight();
-    const uchar* bits = getBits(); // Resets bitsHaveChanged().
-    Util::uploadTextureBits(width, height, getBitsFormat(), getBitsType(), bits,
-                            _uploadedWidth, _uploadedHeight);
-  }
+  const int width = getWidth();
+  const int height = getHeight();
+  const uchar* bits = getBits(); // Resets bitsHaveChanged() and may convert a YUV frame.
+  Util::uploadTextureBits(width, height, getBitsFormat(), getBitsType(), bits,
+                          _uploadedWidth, _uploadedHeight);
 }
 
 Texture::Texture(uid id) :
@@ -719,7 +717,9 @@ void Video::bind()
   else
   {
     glBindTexture(GL_TEXTURE_2D, textureId);
-    _uploadBitsLocked();
+    // Taking the YUV frame cleared its change flag, even if the upload failed.
+    if (uploading)
+      _uploadBitsLocked();
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

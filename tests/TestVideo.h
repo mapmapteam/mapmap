@@ -34,6 +34,7 @@ private slots:
 
   void glUpload_data();
   void glUpload();
+  void failedYuvUploadUsesCurrentFrame();
 
   void yuvShaderDraw_data();
   void yuvShaderDraw();
