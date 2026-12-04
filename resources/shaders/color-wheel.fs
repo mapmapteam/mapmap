@@ -151,6 +151,10 @@
       "TYPE": "animator",
       "PARAMS": { "shape": "In", "bpm": "flow", "reverse": "flow_inward" }
     }
+  ],
+  "GROUPS": [
+    { "LABEL": "Radial Color", "COLLAPSED": true },
+    { "LABEL": "Animation", "COLLAPSED": true }
   ]
 }*/
 
