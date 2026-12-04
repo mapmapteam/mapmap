@@ -362,7 +362,7 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="65"/>
         <source>Add layer</source>
-        <translation>Ajouter une couche</translation>
+        <translation>Ajouter un calque</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="266"/>
@@ -372,22 +372,22 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="334"/>
         <source>Raise layer</source>
-        <translation>Monter la couche</translation>
+        <translation>Monter le calque</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="335"/>
         <source>Lower layer</source>
-        <translation>Descendre la couche</translation>
+        <translation>Descendre le calque</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="336"/>
         <source>Raise layer to top</source>
-        <translation>Monter la couche tout en haut</translation>
+        <translation>Monter le calque tout en haut</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="337"/>
         <source>Lower layer to bottom</source>
-        <translation>Descendre la couche tout en bas</translation>
+        <translation>Descendre le calque tout en bas</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="379"/>
@@ -2345,7 +2345,7 @@ L&apos;écraser quand même?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2766"/>
         <source>Solo layer item</source>
-        <translation>Élément de couche en solo</translation>
+        <translation>Calque en solo</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2776"/>
@@ -2484,7 +2484,7 @@ L&apos;écraser quand même?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2304"/>
         <source>Remove this source and all its associated layers?</source>
-        <translation>Supprimer cette source et toutes les couches associées ?</translation>
+        <translation>Supprimer cette source et tous les calques associés ?</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1208"/>
@@ -2599,37 +2599,37 @@ L&apos;écraser quand même?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2891"/>
         <source>Add &amp;Mesh Layer</source>
-        <translation>Ajouter Couche &amp;Maillage</translation>
+        <translation>Ajouter un calque &amp;maillage</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2894"/>
         <source>Add mesh layer</source>
-        <translation>Ajouter une couche de maillage</translation>
+        <translation>Ajouter un calque de maillage</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2902"/>
         <source>Add &amp;Triangle Layer</source>
-        <translation>Ajouter Couche &amp;Triangle</translation>
+        <translation>Ajouter un calque &amp;triangle</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2905"/>
         <source>Add triangle layer</source>
-        <translation>Ajouter une couche triangulaire</translation>
+        <translation>Ajouter un calque triangulaire</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2913"/>
         <source>Add &amp;Ellipse Layer</source>
-        <translation>Ajouter Couche &amp;Ellipse</translation>
+        <translation>Ajouter un calque &amp;ellipse</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2916"/>
         <source>Add ellipse layer</source>
-        <translation>Ajouter une couche elliptique</translation>
+        <translation>Ajouter un calque elliptique</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3025"/>
         <source>&amp;Display Controls of Layers of a Source</source>
-        <translation>Commandes d&apos;&amp;affichage des couches d&apos;une source</translation>
+        <translation>Commandes d&apos;&amp;affichage des calques d&apos;une source</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3028"/>
@@ -2639,22 +2639,22 @@ L&apos;écraser quand même?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3165"/>
         <source>Input editor Layout</source>
-        <translation>Couche d&apos;entrée de l&apos;éditeur</translation>
+        <translation>Vue de l&apos;éditeur d&apos;entrée</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3168"/>
         <source>Switch to the Input editor Layout.</source>
-        <translation>Changer la couche d&apos;entrée de l&apos;éditeur.</translation>
+        <translation>Passer à la vue de l&apos;éditeur d&apos;entrée.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3172"/>
         <source>Output Editor Layout</source>
-        <translation>Couche de sortie de l&apos;éditeur</translation>
+        <translation>Vue de l&apos;éditeur de sortie</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3175"/>
         <source>Switch to the Output Editors Layout.</source>
-        <translation>Changer la couche de sortie de l&apos;éditeur.</translation>
+        <translation>Passer à la vue de l&apos;éditeur de sortie.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2872"/>
@@ -2735,7 +2735,7 @@ L&apos;écraser quand même?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3439"/>
         <source>Change Layer Source</source>
-        <translation>Changer la source de la couche</translation>
+        <translation>Changer la source du calque</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2802"/>
@@ -3169,7 +3169,7 @@ Elles sont conservées avec leurs calques, qui affichent une image «&#xa0;manqu
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="352"/>
         <source>Output Layers</source>
-        <translation>Couches de sortie</translation>
+        <translation>Calques de sortie</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="357"/>
