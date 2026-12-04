@@ -81,6 +81,22 @@ void TestMappingManager::newLayersGoOnTop()
   QCOMPARE(manager.getLayer(1), first);
 }
 
+void TestMappingManager::moveWithinStack()
+{
+  MappingManager manager;
+  const Source::ptr source = makeColor("red");
+  manager.addSource(source);
+  const uid first = manager.addLayer(makeColorLayer(source, "first"));
+  const uid second = manager.addLayer(makeColorLayer(source, "second"));
+  QVERIFY(manager.moveLayer(first, 0));
+  QVERIFY(!manager.moveLayer(first, -1));
+  QVERIFY(!manager.moveLayer(first, manager.nLayers()));
+  QCOMPARE(manager.getLayerIndex(first), 0);
+  QCOMPARE(manager.getLayerIndex(second), 1);
+  QVERIFY(manager.moveLayer(first, 1));
+  QCOMPARE(manager.getLayerIndex(first), 1);
+}
+
 void TestMappingManager::findByNamePattern()
 {
   MappingManager manager;

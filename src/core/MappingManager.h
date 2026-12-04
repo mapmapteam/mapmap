@@ -193,7 +193,7 @@ public:
   /// Removes a mapping of given uid.
   bool removeLayer(uid mappingId);
 
-  /// Moves a mapping of given uid by a certain number of steps up or down.
+  /// Moves a layer to a zero-based row. Returns false for an unknown id or invalid row.
   bool moveLayer(uid mappingId, int toIndex);
 
   /// Returns the number of mappings.
