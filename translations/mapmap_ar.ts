@@ -1133,17 +1133,17 @@
         <location filename="../src/gui/BottomPanel.cpp" line="72"/>
         <location filename="../src/gui/BottomPanel.cpp" line="73"/>
         <source>Hide this section</source>
-        <translation type="unfinished"></translation>
+        <translation>إخفاء هذا القسم</translation>
     </message>
     <message>
         <location filename="../src/gui/BottomPanel.cpp" line="108"/>
         <source>Hide the editor above</source>
-        <translation type="unfinished"></translation>
+        <translation>إخفاء المحرر في الأعلى</translation>
     </message>
     <message>
         <location filename="../src/gui/BottomPanel.cpp" line="108"/>
         <source>Show the editor above</source>
-        <translation type="unfinished"></translation>
+        <translation>إظهار المحرر في الأعلى</translation>
     </message>
 </context>
 <context>
@@ -1304,27 +1304,27 @@
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="147"/>
         <source>%1 %2</source>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="148"/>
         <source>Cue %1</source>
-        <translation type="unfinished">العلامة %1</translation>
+        <translation>العلامة %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="148"/>
         <source>Cue %1 — %2</source>
-        <translation type="unfinished">العلامة %1 — %2</translation>
+        <translation>العلامة %1 — %2</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="149"/>
         <source>%1: click to jump there and play</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: انقر للانتقال إليها وبدء التشغيل</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="150"/>
         <source>%1: empty; click to set it where the video plays</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: فارغة؛ انقر لوضعها حيث يُعرض الفيديو الآن</translation>
     </message>
 </context>
 <context>
@@ -1332,72 +1332,72 @@
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="227"/>
         <source>List</source>
-        <translation type="unfinished"></translation>
+        <translation>قائمة</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="228"/>
         <source>Show the cues as rows</source>
-        <translation type="unfinished"></translation>
+        <translation>إظهار العلامات في صفوف</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="230"/>
         <source>Grid</source>
-        <translation type="unfinished">شبكة خطوط</translation>
+        <translation>شبكة</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="231"/>
         <source>Show the cues as pads, as on a controller</source>
-        <translation type="unfinished"></translation>
+        <translation>إظهار العلامات كلوحات، كما في وحدة تحكم</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="317"/>
         <source>Choose a video in the Library or in the Layers to see its cues.</source>
-        <translation type="unfinished"></translation>
+        <translation>اختر فيديو في المكتبة أو في الطبقات لرؤية علاماته.</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="319"/>
         <source>Only video files have cues: %1 has none.</source>
-        <translation type="unfinished"></translation>
+        <translation>ملفات الفيديو وحدها لها علامات: %1 ليس له أي علامة.</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="321"/>
         <source>Cues of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>علامات %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="400"/>
         <source>Rename…</source>
-        <translation type="unfinished"></translation>
+        <translation>إعادة تسمية…</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="402"/>
         <source>Rename Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>إعادة تسمية العلامة %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="402"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>الاسم:</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="407"/>
         <source>Colour…</source>
-        <translation type="unfinished"></translation>
+        <translation>اللون…</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="410"/>
         <source>Colour of Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>لون العلامة %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="415"/>
         <source>Set Here</source>
-        <translation type="unfinished"></translation>
+        <translation>وضع هنا</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="416"/>
         <source>Clear</source>
-        <translation type="unfinished">مسح</translation>
+        <translation>مسح</translation>
     </message>
 </context>
 <context>
@@ -2113,7 +2113,7 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2503"/>
         <source>Cues</source>
-        <translation type="unfinished">العلامات</translation>
+        <translation>العلامات</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2553"/>
@@ -2649,32 +2649,32 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3205"/>
         <source>Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>المحرر</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3207"/>
         <source>Show the editor and hide the bottom section</source>
-        <translation type="unfinished"></translation>
+        <translation>إظهار المحرر وإخفاء القسم السفلي</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Bottom Section</source>
-        <translation type="unfinished"></translation>
+        <translation>القسم السفلي</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3210"/>
         <source>Show the bottom section, such as the cues, and hide the editor</source>
-        <translation type="unfinished"></translation>
+        <translation>إظهار القسم السفلي، مثل العلامات، وإخفاء المحرر</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3211"/>
         <source>Editor and Bottom Section</source>
-        <translation type="unfinished"></translation>
+        <translation>المحرر والقسم السفلي</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Show the editor, and the bottom section under it</source>
-        <translation type="unfinished"></translation>
+        <translation>إظهار المحرر، والقسم السفلي تحته</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3226"/>
