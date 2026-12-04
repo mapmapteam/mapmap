@@ -65,6 +65,13 @@ public:
     _displayTestSignal = displayTestSignal;
   }
 
+  /**
+   * Shows @a image over the whole output frame, in place of the shapes and of
+   * the test signal, pixel for pixel: the images of the automatic mapping.
+   * A null image shows the output again.
+   */
+  void setPatternImage(const QImage& image);
+
   // Syphon output (macOS): publish the rendered output as a Syphon server.
   // No-ops on platforms without Syphon support.
   void setSyphonOutputEnabled(bool on);
@@ -101,8 +108,13 @@ private:
   // How long the mouse must be idle before editing is hidden (in milliseconds).
   static const int EDITING_HIDE_DELAY = 3000;
 
+  // Draws the image of the automatic mapping over the output frame.
+  void _drawPatternImage(QPainter* painter);
+
   bool _displayCrosshair;
   bool _displayTestSignal;
+  // Shown in place of everything else while not null (see setPatternImage()).
+  QImage _patternImage;
   QImage _classicTestCard;
   QBrush _brush_test_signal;
   QImage _palTestCard;

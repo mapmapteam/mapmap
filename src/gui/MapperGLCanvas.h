@@ -117,6 +117,16 @@ public:
   /// Sets the name shown above the outline of the content rectangle.
   void setContentLabel(const QString& label);
 
+  /**
+   * Sets an image drawn under the shapes, stretched over the content
+   * rectangle: in the output editor, the scene seen from the projector after
+   * an automatic mapping. A null image removes it.
+   */
+  void setBackgroundImage(const QImage& image);
+
+  /// Returns the image drawn under the shapes, or a null image.
+  QImage backgroundImage() const { return _backgroundImage; }
+
   // Apply zoom to view
   void applyZoomToView();
 
@@ -206,6 +216,9 @@ private:
 
   // Name shown above the outline of the content rectangle.
   QString _contentLabel;
+
+  // Drawn under the shapes, over the content rectangle (see setBackgroundImage()).
+  QImage _backgroundImage;
 
   // Drag in progress on a scale or rotation handle of the current shape.
   std::optional<HandleDrag> _handleDrag;

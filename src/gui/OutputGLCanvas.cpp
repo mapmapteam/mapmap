@@ -126,6 +126,24 @@ void OutputGLCanvas::setSyphonServerName(const QString& name)
 #endif
 }
 
+void OutputGLCanvas::setPatternImage(const QImage& image)
+{
+  _patternImage = image;
+  viewport()->update();
+}
+
+void OutputGLCanvas::_drawPatternImage(QPainter* painter)
+{
+  // In window pixels, over black, without smoothing: the edges of the finest
+  // stripes must stay sharp.
+  painter->save();
+  painter->resetTransform();
+  painter->fillRect(viewport()->rect(), Qt::black);
+  painter->setRenderHint(QPainter::SmoothPixmapTransform, false);
+  painter->drawImage(viewportTransform().mapRect(_outputFrame), _patternImage);
+  painter->restore();
+}
+
 void OutputGLCanvas::drawForeground(QPainter *painter , const QRectF &rect)
 {
 #if defined(HAVE_SYPHON) && defined(SYPHON_OUTPUT_EXPERIMENTAL)
@@ -147,7 +165,11 @@ void OutputGLCanvas::drawForeground(QPainter *painter , const QRectF &rect)
   // Shapes reaching outside the output frame must not show around it.
   _maskOutsideOutputFrame(painter, rect);
 
-  if (_displayTestSignal)
+  if (!_patternImage.isNull())
+  {
+    _drawPatternImage(painter);
+  }
+  else if (_displayTestSignal)
   {
     // Draw the preferred signal test card, in window pixels.
     int testCard = settings.value("signalTestCard", MM::DEFAULT_TEST_CARD).toInt();
