@@ -171,6 +171,10 @@ bool SyntheticScene::outputPointAt(const QPointF& cameraPoint, QPointF* outputPo
   const QPointF point = _cameraToOutput.at(face).map(cameraPoint);
   if (point.x() < 0 || point.y() < 0 || point.x() >= _outputSize.width() || point.y() >= _outputSize.height())
     return false;
+  // The light of that point of the output stops on a face in front.
+  for (int i = face + 1; i < _faces.size(); i++)
+    if (_faces.at(i).outputQuad.containsPoint(point, Qt::OddEvenFill))
+      return false;
   if (outputPoint)
     *outputPoint = point;
   return true;

@@ -100,7 +100,11 @@ public:
    * Gives the point of the output that lights point @a cameraPoint of the
    * camera, in pixels of the output.
    *
-   * @return false when no face is there, or when it is outside the output.
+   * The camera, beside the projector, sees a little around the faces in
+   * front: there, the faces behind are in the shadow of those in front, and
+   * no point of the output lights them.
+   *
+   * @return false when no face is there, when it is outside the output, or in the shadow of a face in front.
    */
   bool outputPointAt(const QPointF& cameraPoint, QPointF* outputPoint) const;
 
