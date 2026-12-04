@@ -49,6 +49,7 @@
 #include "TestLayerTree.h"
 #include "TestEffects.h"
 #include "TestOutputScreen.h"
+#include "TestTranslations.h"
 
 namespace {
 
@@ -206,6 +207,10 @@ int main(int argc, char** argv)
   }
   {
     TestOutputScreen test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestTranslations test;
     status |= runTests(&test, argc, argv);
   }
   {

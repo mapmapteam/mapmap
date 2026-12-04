@@ -124,7 +124,8 @@ HEADERS += \
     TestIsfShader.h \
     TestLayerTree.h \
     TestEffects.h \
-    TestOutputScreen.h
+    TestOutputScreen.h \
+    TestTranslations.h
 
 SOURCES += \
     $$CORE/MM.cpp \
@@ -218,7 +219,8 @@ SOURCES += \
     TestIsfShader.cpp \
     TestLayerTree.cpp \
     TestEffects.cpp \
-    TestOutputScreen.cpp
+    TestOutputScreen.cpp \
+    TestTranslations.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h $$GUI/inspector/ChoiceChips.h \
@@ -228,6 +230,8 @@ SOURCES += $$GUI/inspector/SettingFormat.cpp $$GUI/inspector/SettingControl.cpp 
 
 # Projects read by TestProjectRoundTrip.
 DEFINES += MAPMAP_TEST_FIXTURES_DIR=\\\"$$PWD/fixtures\\\"
+# The lists of languages, read from the sources by TestTranslations.
+DEFINES += MAPMAP_SOURCE_DIR=\\\"$$PWD/..\\\"
 # The shipped shaders, read from the sources.
 DEFINES += MAPMAP_SHADERS_SOURCE_DIR=\\\"$$PWD/../resources/shaders\\\"
 
