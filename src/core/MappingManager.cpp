@@ -19,6 +19,8 @@
  */
 
 #include "MappingManager.h"
+
+#include <QSet>
 #include <iostream>
 
 namespace mmp {
@@ -299,26 +301,24 @@ QVector<Source::ptr> MappingManager::getVisibleSources() const
   return visibleSources;
 }
 
-void MappingManager::reorderLayers(QVector<uid> mappingIds)
+bool MappingManager::reorderLayers(const QVector<uid>& layerIds)
 {
-  // Both vector needs to have the same size.
-  Q_ASSERT( mappingIds.size() == layerVector.size() );
-  layerVector.clear();
-  int depth = 0;
-  for (QVector<uid>::iterator it = mappingIds.begin();
-          it != mappingIds.end(); ++it)
-  {
-    // Uid should be a key of the layerMap.
-    Q_ASSERT( layerMap.contains(*it) );
-    // Makes sure the uids are not repeated.
-    Q_ASSERT( ! layerVector.contains(layerMap[*it]) );
-    // Adds the mapping at the right place in the vector.
-    Layer::ptr layer = layerMap[*it];
-    layer->setDepth(depth);
-    layerVector.push_back( layer );
+  if (layerIds.size() != layerVector.size())
+    return false;
 
-    depth++;
+  QVector<Layer::ptr> ordered;
+  ordered.reserve(layerIds.size());
+  QSet<uid> seen;
+  for (uid id : layerIds) {
+    const Layer::ptr layer = layerMap.value(id);
+    if (!layer || seen.contains(id))
+      return false;
+    seen.insert(id);
+    ordered.append(layer);
   }
+  layerVector.swap(ordered);
+  updateLayerDepths();
+  return true;
 }
 
 void MappingManager::updateLayerDepths()

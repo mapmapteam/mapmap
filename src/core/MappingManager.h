@@ -220,8 +220,8 @@ public:
 
   int getLayerDepth(Layer::ptr mapping) const { return -getLayerIndex(mapping); }
 
-  /// Reorders the mappings according to given list of uids. QVector needs to
-  void reorderLayers(QVector<uid> mappingIds);
+  /// Applies a complete permutation of layer ids. An invalid order leaves the project intact.
+  bool reorderLayers(const QVector<uid>& layerIds);
 
   /// Update mapping depths after a move.
   void updateLayerDepths();
