@@ -365,8 +365,9 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
   {
     const int id = static_cast<int>(args.value("id").toInteger(0));
     if (mm.getLayerById(id).isNull()) return textResult(QString("No layer with id %1.").arg(id), true);
-    const int index = static_cast<int>(args.value("index").toInteger(0));
-    _mainWindow->moveLayer(id, index);
+    const qint64 index = args.value("index").toInteger(-1);
+    if (index < 0 || index >= mm.nLayers() || !_mainWindow->moveLayer(id, int(index)))
+      return textResult(QString("Expected a layer index between 0 and %1.").arg(mm.nLayers() - 1), true);
     return textResult(QString("Moved layer %1 to index %2.").arg(id).arg(index));
   }
   if (name == "set_layer_visible" || name == "set_layer_solo" || name == "set_layer_locked")
@@ -694,7 +695,7 @@ QJsonArray McpServer::toolDefinitions() const
   tools.append(tool("move_layer", "Move a layer to a new stacking index.",
                     QJsonObject{
                       {"id", prop("integer", "Layer id.")},
-                      {"index", prop("integer", "Target index (0 = bottom).")}
+                      {"index", prop("integer", "Target index (0 = top).")}
                     },
                     QJsonArray{"id", "index"}));
   tools.append(tool("set_layer_visible", "Show or hide a layer. Returns the layer.",

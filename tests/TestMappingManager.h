@@ -23,6 +23,7 @@ private slots:
   void addAndFindSources();
   void addAndFindLayers();
   void newLayersGoOnTop();
+  void moveWithinStack();
   void findByNamePattern();
   void removeLayer();
   void removeSourceRemovesItsLayers();

@@ -2270,15 +2270,6 @@ void MainWindow::deleteLayer(uid layerId)
   }
 }
 
-void MainWindow::moveLayer(uid layerId, int idx)
-{
-  // Cannot delete unexisting mapping.
-  if (Layer::getUidAllocator().exists(layerId))
-  {
-    moveLayerItem(layerId, idx);
-  }
-}
-
 void MainWindow::duplicateLayer(uid layerId)
 {
   // Clone current Mapping.
@@ -4425,13 +4416,10 @@ void MainWindow::removeLayerItem(uid layerId)
   refreshLinksWindow();
 }
 
-void MainWindow::moveLayerItem(uid layerId, int idx)
+bool MainWindow::moveLayer(uid layerId, int idx)
 {
-  Layer::ptr layer = mappingManager->getLayerById(layerId);
-  Q_CHECK_PTR(layer);
-
-  // Remove mapping from model.
-  mappingManager->moveLayer(layerId, idx);
+  if (!mappingManager->moveLayer(layerId, idx))
+    return false;
 
   // Remove widget from layerList.
   int row = layerListModel->getItemRowFromId(layerId);
@@ -4453,6 +4441,7 @@ void MainWindow::moveLayerItem(uid layerId, int idx)
 
   // Update playing state.
   updatePlayingState();
+  return true;
 }
 
 void MainWindow::removeSourceItem(uid sourceId)

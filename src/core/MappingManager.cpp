@@ -203,12 +203,12 @@ bool MappingManager::removeLayer(uid mappingId)
   }
 }
 
-/// Moves a mapping of given uid by a certain number of steps up or down.
+/// Moves a layer to a zero-based row. Returns false for an unknown id or invalid row.
 bool MappingManager::moveLayer(uid mappingId, int toIndex)
 {
   // Make sure the source to which this mapping refers to exists in the manager.
   int idx = getLayerIndex(mappingId);
-  if (idx >= 0)
+  if (idx >= 0 && toIndex >= 0 && toIndex < layerVector.size())
   {
     layerVector.move(idx, toIndex);
     updateLayerDepths();

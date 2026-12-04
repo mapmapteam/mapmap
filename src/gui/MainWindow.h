@@ -314,8 +314,8 @@ public slots:
   /// Deletes/removes a mapping.
   void deleteLayer(uid mappingId);
 
-  /// Moves a mapping to given index.
-  void moveLayer(uid mappingId, int idx);
+  /// Moves an existing layer to a valid row and reports success.
+  bool moveLayer(uid mappingId, int idx);
 
   /// Clone/duplicate a mapping
   void duplicateLayer(uid mappingId);
@@ -480,7 +480,6 @@ public:
   uid addNewSource(Source* source);
   void addLayerItem(uid mappingId);
   void removeLayerItem(uid mappingId);
-  void moveLayerItem(uid mappingId, int steps);
   void addSourceItem(uid sourceId, const QIcon& icon, const QString& name);
   void updateSourceItem(uid sourceId, const QIcon& icon, const QString& name);
   void removeSourceItem(uid sourceId);
