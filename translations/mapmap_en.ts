@@ -1133,17 +1133,17 @@
         <location filename="../src/gui/BottomPanel.cpp" line="72"/>
         <location filename="../src/gui/BottomPanel.cpp" line="73"/>
         <source>Hide this section</source>
-        <translation type="unfinished"></translation>
+        <translation>Hide this section</translation>
     </message>
     <message>
         <location filename="../src/gui/BottomPanel.cpp" line="108"/>
         <source>Hide the editor above</source>
-        <translation type="unfinished"></translation>
+        <translation>Hide the editor above</translation>
     </message>
     <message>
         <location filename="../src/gui/BottomPanel.cpp" line="108"/>
         <source>Show the editor above</source>
-        <translation type="unfinished"></translation>
+        <translation>Show the editor above</translation>
     </message>
 </context>
 <context>
@@ -1304,27 +1304,27 @@
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="147"/>
         <source>%1 %2</source>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="148"/>
         <source>Cue %1</source>
-        <translation type="unfinished">Cue %1</translation>
+        <translation>Cue %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="148"/>
         <source>Cue %1 — %2</source>
-        <translation type="unfinished">Cue %1 — %2</translation>
+        <translation>Cue %1 — %2</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="149"/>
         <source>%1: click to jump there and play</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: click to jump there and play</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="150"/>
         <source>%1: empty; click to set it where the video plays</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: empty; click to set it where the video plays</translation>
     </message>
 </context>
 <context>
@@ -1332,72 +1332,72 @@
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="227"/>
         <source>List</source>
-        <translation type="unfinished"></translation>
+        <translation>List</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="228"/>
         <source>Show the cues as rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Show the cues as rows</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="230"/>
         <source>Grid</source>
-        <translation type="unfinished">Grid</translation>
+        <translation>Grid</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="231"/>
         <source>Show the cues as pads, as on a controller</source>
-        <translation type="unfinished"></translation>
+        <translation>Show the cues as pads, as on a controller</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="317"/>
         <source>Choose a video in the Library or in the Layers to see its cues.</source>
-        <translation type="unfinished"></translation>
+        <translation>Choose a video in the Library or in the Layers to see its cues.</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="319"/>
         <source>Only video files have cues: %1 has none.</source>
-        <translation type="unfinished"></translation>
+        <translation>Only video files have cues: %1 has none.</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="321"/>
         <source>Cues of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Cues of %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="400"/>
         <source>Rename…</source>
-        <translation type="unfinished"></translation>
+        <translation>Rename…</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="402"/>
         <source>Rename Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Rename Cue %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="402"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Name:</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="407"/>
         <source>Colour…</source>
-        <translation type="unfinished"></translation>
+        <translation>Colour…</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="410"/>
         <source>Colour of Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Colour of Cue %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="415"/>
         <source>Set Here</source>
-        <translation type="unfinished"></translation>
+        <translation>Set Here</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="416"/>
         <source>Clear</source>
-        <translation type="unfinished">Clear</translation>
+        <translation>Clear</translation>
     </message>
 </context>
 <context>
@@ -2366,7 +2366,7 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2503"/>
         <source>Cues</source>
-        <translation type="unfinished">Cues</translation>
+        <translation>Cues</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2553"/>
@@ -2725,32 +2725,32 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3205"/>
         <source>Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Editor</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3207"/>
         <source>Show the editor and hide the bottom section</source>
-        <translation type="unfinished"></translation>
+        <translation>Show the editor and hide the bottom section</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Bottom Section</source>
-        <translation type="unfinished"></translation>
+        <translation>Bottom Section</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3210"/>
         <source>Show the bottom section, such as the cues, and hide the editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Show the bottom section, such as the cues, and hide the editor</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3211"/>
         <source>Editor and Bottom Section</source>
-        <translation type="unfinished"></translation>
+        <translation>Editor and Bottom Section</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Show the editor, and the bottom section under it</source>
-        <translation type="unfinished"></translation>
+        <translation>Show the editor, and the bottom section under it</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3241"/>

@@ -1133,17 +1133,17 @@
         <location filename="../src/gui/BottomPanel.cpp" line="72"/>
         <location filename="../src/gui/BottomPanel.cpp" line="73"/>
         <source>Hide this section</source>
-        <translation type="unfinished"></translation>
+        <translation>Скрыть эту панель</translation>
     </message>
     <message>
         <location filename="../src/gui/BottomPanel.cpp" line="108"/>
         <source>Hide the editor above</source>
-        <translation type="unfinished"></translation>
+        <translation>Скрыть редактор сверху</translation>
     </message>
     <message>
         <location filename="../src/gui/BottomPanel.cpp" line="108"/>
         <source>Show the editor above</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать редактор сверху</translation>
     </message>
 </context>
 <context>
@@ -1304,27 +1304,27 @@
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="147"/>
         <source>%1 %2</source>
-        <translation type="unfinished">%1 %2</translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="148"/>
         <source>Cue %1</source>
-        <translation type="unfinished">Метка %1</translation>
+        <translation>Метка %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="148"/>
         <source>Cue %1 — %2</source>
-        <translation type="unfinished">Метка %1 — %2</translation>
+        <translation>Метка %1 — %2</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="149"/>
         <source>%1: click to jump there and play</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: щёлкните, чтобы перейти к ней и запустить воспроизведение</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="150"/>
         <source>%1: empty; click to set it where the video plays</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: пусто; щёлкните, чтобы поставить её там, где сейчас видео</translation>
     </message>
 </context>
 <context>
@@ -1332,72 +1332,72 @@
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="227"/>
         <source>List</source>
-        <translation type="unfinished"></translation>
+        <translation>Список</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="228"/>
         <source>Show the cues as rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать метки строками</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="230"/>
         <source>Grid</source>
-        <translation type="unfinished">Решётка</translation>
+        <translation>Сетка</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="231"/>
         <source>Show the cues as pads, as on a controller</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать метки пэдами, как на контроллере</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="317"/>
         <source>Choose a video in the Library or in the Layers to see its cues.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите видео в Библиотеке или в Слоях, чтобы увидеть его метки.</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="319"/>
         <source>Only video files have cues: %1 has none.</source>
-        <translation type="unfinished"></translation>
+        <translation>Метки есть только у видеофайлов: у %1 их нет.</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="321"/>
         <source>Cues of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Метки %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="400"/>
         <source>Rename…</source>
-        <translation type="unfinished"></translation>
+        <translation>Переименовать…</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="402"/>
         <source>Rename Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Переименовать метку %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="402"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Имя:</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="407"/>
         <source>Colour…</source>
-        <translation type="unfinished"></translation>
+        <translation>Цвет…</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="410"/>
         <source>Colour of Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Цвет метки %1</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="415"/>
         <source>Set Here</source>
-        <translation type="unfinished"></translation>
+        <translation>Поставить здесь</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="416"/>
         <source>Clear</source>
-        <translation type="unfinished">Очистить</translation>
+        <translation>Очистить</translation>
     </message>
 </context>
 <context>
@@ -2110,7 +2110,7 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2503"/>
         <source>Cues</source>
-        <translation type="unfinished">Метки</translation>
+        <translation>Метки</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2553"/>
@@ -2646,32 +2646,32 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3205"/>
         <source>Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактор</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3207"/>
         <source>Show the editor and hide the bottom section</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать редактор и скрыть нижнюю панель</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Bottom Section</source>
-        <translation type="unfinished"></translation>
+        <translation>Нижняя панель</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3210"/>
         <source>Show the bottom section, such as the cues, and hide the editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать нижнюю панель, например метки, и скрыть редактор</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3211"/>
         <source>Editor and Bottom Section</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактор и нижняя панель</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Show the editor, and the bottom section under it</source>
-        <translation type="unfinished"></translation>
+        <translation>Показать редактор и под ним нижнюю панель</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3226"/>
