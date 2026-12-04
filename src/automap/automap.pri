@@ -8,6 +8,7 @@ HEADERS += $$PWD/AutoMapFrameSource.h \
     $$PWD/ContourSimplifier.h \
     $$PWD/Correspondence.h \
     $$PWD/FaceFinder.h \
+    $$PWD/FaceMatcher.h \
     $$PWD/GrayCodeDecoder.h \
     $$PWD/GrayCodePattern.h \
     $$PWD/PlaneSegmenter.h \
@@ -18,6 +19,7 @@ SOURCES += $$PWD/AutoMapFrameSource.cpp \
     $$PWD/ContourSimplifier.cpp \
     $$PWD/Correspondence.cpp \
     $$PWD/FaceFinder.cpp \
+    $$PWD/FaceMatcher.cpp \
     $$PWD/GrayCodeDecoder.cpp \
     $$PWD/GrayCodePattern.cpp \
     $$PWD/PlaneSegmenter.cpp \
