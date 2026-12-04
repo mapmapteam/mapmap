@@ -26,11 +26,14 @@ include(src/control/control.pri)
 include(src/app/app.pri)
 
 TRANSLATIONS += \
+    translations/mapmap_ar.ts \
     translations/mapmap_de.ts \
     translations/mapmap_en.ts \
     translations/mapmap_es.ts \
     translations/mapmap_fr.ts \
+    translations/mapmap_hi.ts \
     translations/mapmap_pt.ts \
+    translations/mapmap_ru.ts \
     translations/mapmap_zh_CN.ts \
     translations/mapmap_zh_TW.ts
 

@@ -296,7 +296,12 @@ int main(int argc, char *argv[])
     (void)LAYOUT_DIRECTION_TEXT;
 
     // Numbers are written in the language of the interface, as in "2,4 Hz" in French.
-    QLocale::setDefault(QLocale(lang));
+    // In Arabic, with the digits 0 to 9, as in Morocco, rather than the Arabic-Indic
+    // digits of the default Arabic of Qt: they are safer for times, ports and OSC values.
+    QLocale locale(lang);
+    if (locale.language() == QLocale::Arabic)
+      locale = QLocale(QLocale::Arabic, QLocale::Morocco);
+    QLocale::setDefault(locale);
   }
   else {
     qWarning() << "Unrecognized/unsupported language: " << lang;

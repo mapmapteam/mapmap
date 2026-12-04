@@ -1,10 +1,13 @@
 <RCC>
     <qresource prefix="/">
+        <file alias="translations_mapmap_ar">mapmap_ar.qm</file>
         <file alias="translations_mapmap_de">mapmap_de.qm</file>
         <file alias="translations_mapmap_en">mapmap_en.qm</file>
         <file alias="translations_mapmap_es">mapmap_es.qm</file>
         <file alias="translations_mapmap_fr">mapmap_fr.qm</file>
+        <file alias="translations_mapmap_hi">mapmap_hi.qm</file>
         <file alias="translations_mapmap_pt">mapmap_pt.qm</file>
+        <file alias="translations_mapmap_ru">mapmap_ru.qm</file>
         <file alias="translations_mapmap_zh_CN">mapmap_zh_CN.qm</file>
         <file alias="translations_mapmap_zh_TW">mapmap_zh_TW.qm</file>
     </qresource>
