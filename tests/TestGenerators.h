@@ -63,6 +63,7 @@ private slots:
   void gradientHardnessGivesPlainBands();
   void stripesCrossTheImage();
   void stripesSpeedChangesDoNotJump();
+  void wavesDrawLinesAndRings();
 };
 
 #endif /* TEST_GENERATORS_H_ */

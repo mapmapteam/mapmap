@@ -89,7 +89,7 @@ const int ODD_QUARTER = ODD_SIZE / 4;
 const int GRADIENT_TOLERANCE = 8;
 
 /// The patterns shipped with MapMap, after the tools to fit shapes.
-const char* const PATTERN_FILES[] = { "gradient.fs", "stripes.fs" };
+const char* const PATTERN_FILES[] = { "gradient.fs", "stripes.fs", "waves.fs" };
 
 /// Default speed of the patterns: one repeat every 10 seconds.
 const double DEFAULT_PATTERN_SPEED = 6.0;
@@ -1690,4 +1690,37 @@ void TestGenerators::stripesSpeedChangesDoNotJump()
 
   set(*stripes, "speed", pairsPerSecond * SECONDS_PER_MINUTE);
   QVERIFY(turnDistance(stripes->generatorValue("phase"), stopped) < PHASE_TOLERANCE);
+}
+
+void TestGenerators::wavesDrawLinesAndRings()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Four straight waves at 0°: a crest of Color B on the left edge, a trough of Color A an
+  // eighth of the image further, the same colour down each column.
+  GeneratorPtr waves = shipped("waves.fs");
+  waves->setResolution(ODD_SIZE);
+  set(*waves, "speed", 0.0);
+  set(*waves, "color_a", ORANGE);
+  set(*waves, "color_b", TEAL);
+  QImage image = drawnImage(*waves);
+  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), TEAL, GRADIENT_TOLERANCE));
+  QVERIFY2(closeColors(image.pixelColor(ODD_SIZE / 8, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE),
+           qPrintable(colorText(image.pixelColor(ODD_SIZE / 8, ODD_MIDDLE))));
+  CHECK_PIXEL(image, ODD_QUARTER, 0, image.pixelColor(ODD_QUARTER, ODD_SIZE - 1));
+  QVERIFY(colorCount(image) > 2);
+
+  // Rings: a crest at the centre, the same colour at the same distance from it.
+  set(*waves, "shape", "rings");
+  image = drawnImage(*waves);
+  QVERIFY(closeColors(image.pixelColor(ODD_MIDDLE, ODD_MIDDLE), TEAL, GRADIENT_TOLERANCE));
+  const int distance = ODD_SIZE / 6;
+  CHECK_PIXEL(image, ODD_MIDDLE + distance, ODD_MIDDLE, image.pixelColor(ODD_MIDDLE, ODD_MIDDLE - distance));
+  CHECK_PIXEL(image, ODD_MIDDLE - distance, ODD_MIDDLE, image.pixelColor(ODD_MIDDLE, ODD_MIDDLE + distance));
+
+  // Fully sharp: nothing but the two colours.
+  set(*waves, "sharpness", 1.0);
+  QCOMPARE(colorCount(drawnImage(*waves)), 2);
 }

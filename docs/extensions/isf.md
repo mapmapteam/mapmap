@@ -1,6 +1,6 @@
 # ISF shaders in MapMap
 
-MapMap draws generators and effects from fragment shaders written in the [ISF format](https://isf.video) (Interactive Shader Format): a JSON header in the first comment of the file, which describes the inputs of the shader, then GLSL code. Checker, Grid, Color Wheel, Gradient and Stripes are such generators, shipped with MapMap, and so are the effects listed below. A shipped shader that takes code from other free software names it in its `CREDIT`, and `CREDITS.md`, in the folder `shaders`, gives the licences.
+MapMap draws generators and effects from fragment shaders written in the [ISF format](https://isf.video) (Interactive Shader Format): a JSON header in the first comment of the file, which describes the inputs of the shader, then GLSL code. Checker, Grid, Color Wheel, Gradient, Stripes and Waves are such generators, shipped with MapMap, and so are the effects listed below. A shipped shader that takes code from other free software names it in its `CREDIT`, and `CREDITS.md`, in the folder `shaders`, gives the licences.
 
 ## Where the shipped shaders are
 

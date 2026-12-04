@@ -199,7 +199,20 @@ QStringList ShaderLibrary::shippedTexts()
     QT_TRANSLATE_NOOP("Shaders", "Which side lets what is behind show through instead of its colour."),
     QT_TRANSLATE_NOOP("Shaders", "None"),
     QT_TRANSLATE_NOOP("Shaders", "Dark"),
-    QT_TRANSLATE_NOOP("Shaders", "Light")
+    QT_TRANSLATE_NOOP("Shaders", "Light"),
+    QT_TRANSLATE_NOOP("Shaders", "Waves"),
+    QT_TRANSLATE_NOOP("Shaders", "Waves of two colours, in straight lines or in rings around a centre, from soft to sharp, going forward."),
+    QT_TRANSLATE_NOOP("Shaders", "Lines are straight waves across the image; rings go out from the centre."),
+    QT_TRANSLATE_NOOP("Shaders", "Lines"),
+    QT_TRANSLATE_NOOP("Shaders", "The direction in which straight waves go, clockwise from left to right. Rings do not use it."),
+    QT_TRANSLATE_NOOP("Shaders", "The centre of the rings, from the top left corner (0, 0) to the bottom right corner (1, 1). Straight waves do not use it."),
+    QT_TRANSLATE_NOOP("Shaders", "How many waves cross the image, or go from the centre to the edge."),
+    QT_TRANSLATE_NOOP("Shaders", "Sharpness"),
+    QT_TRANSLATE_NOOP("Shaders", "0 gives soft waves, a sine; 100 % gives bands of plain colour with sharp edges."),
+    QT_TRANSLATE_NOOP("Shaders", "The colour of the troughs."),
+    QT_TRANSLATE_NOOP("Shaders", "The colour of the crests."),
+    QT_TRANSLATE_NOOP("Shaders", "How many waves go by in a minute: at 6, the waves move by one wave every 10 seconds; 0 keeps them still."),
+    QT_TRANSLATE_NOOP("Shaders", "The waves go the other way: rings come towards the centre.")
   };
 }
 
