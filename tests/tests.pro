@@ -192,6 +192,7 @@ SOURCES += \
     $$CORE/CameraImpl.cpp \
     $$CORE/Layer.cpp \
     $$CORE/Link.cpp \
+    $$CORE/MoveLayerCommand.cpp \
     $$CORE/MappingManager.cpp \
     $$CORE/ProjectReader.cpp \
     $$CORE/ProjectWriter.cpp \

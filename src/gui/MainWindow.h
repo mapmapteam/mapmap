@@ -145,7 +145,8 @@ private slots:
 //  void handleItemDoubleClicked(QListWidgetItem* item);
   void handleLayerItemSelectionChanged(const QModelIndex &index);
   void handleLayerItemChanged(const QModelIndex &index);
-  void handleLayerIndexesMoved();
+  /// Mirrors a project move in the tree, selection and canvases.
+  void showLayerMove(uid layerId, int from, int to);
   /// Shows the triangle and the indentation of the list of layers only when a row is under a layer.
   void updateLayerTreeDecoration();
   /// Shows the triangle and the indentation of the list of sources only when a source has an effect.
@@ -486,8 +487,6 @@ public:
   void renameLayer(uid mappingId, const QString& name);
   void renameSource(uid sourceId, const QString& name);
   void clearWindow();
-  // Resync mapping manager order the same as the GUI.
-  void syncLayerManager();
   // Check if the file exists
   bool fileExists(const QString& file);
   // Check if the file is supported

@@ -216,35 +216,29 @@ bool LayerTreeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
   if (action == Qt::IgnoreAction)
     return true;
 
-  int endRow;
+  QByteArray encoded = data->data(MIMETYPE);
+  QDataStream stream(&encoded, QIODevice::ReadOnly);
+  int id;
+  stream >> id;
+  if (stream.status() != QDataStream::Ok)
+    return false;
+  const int from = getItemRowFromId(id);
+  if (from < 0)
+    return false;
 
-  if (!parent.isValid()) {
-    if (row < 0)
-      endRow = layerList.size();
-    else
-      endRow = qMin(row, layerList.size());
-  } else {
-    // Dropped onto a layer, or onto a row under it: the layer takes the row of that layer.
-    endRow = getItemRowFromId(layerIdOf(parent));
-    if (endRow < 0)
+  // A drop between rows names the insertion gap before removal of the dragged row.
+  // A drop onto a layer names its final row directly.
+  int to;
+  if (parent.isValid()) {
+    to = getItemRowFromId(layerIdOf(parent));
+    if (to < 0)
       return false;
+  } else {
+    const int gap = row < 0 ? int(layerList.size()) : qMin(row, int(layerList.size()));
+    to = gap > from ? gap - 1 : gap;
   }
-
-  QByteArray encodeData = data->data(MIMETYPE);
-  QDataStream stream(&encodeData, QIODevice::ReadOnly);
-
-  while (!stream.atEnd()) {
-    int id;
-    stream >> id;
-
-    int row = getItemRowFromId(id);
-    if (row < 0)
-      continue;
-    moveItem(row, endRow);
-
-    ++endRow;
-  }
-
+  if (to != from)
+    emit layerMoveRequested(id, to);
   return true;
 }
 

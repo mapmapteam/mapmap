@@ -44,6 +44,7 @@ enum CommandId {
 };
 
 class MainWindow;
+class MappingManager;
 class MapperGLCanvas;
 
 class AddSourceCommand : public QUndoCommand
@@ -243,21 +244,23 @@ private:
   uid _layerId;
 };
 
+/// Moves a layer within its project and remembers the row to restore on undo.
 class MoveLayerCommand : public QUndoCommand
 {
 public:
-  explicit MoveLayerCommand(MainWindow *mainWindow, uid layerId, MM::MoveElement moveType, QUndoCommand *parent = 0);
+  /// Creates a command for the given layer and direction.
+  MoveLayerCommand(MappingManager& manager, uid layerId, MM::MoveElement moveType);
 
-  void undo() Q_DECL_OVERRIDE;
-  void redo() Q_DECL_OVERRIDE;
+  /// Restores the row the layer occupied before the move.
+  void undo() override;
+  /// Moves the layer in the requested direction.
+  void redo() override;
 
 private:
-  MainWindow *_mainWindow;
+  MappingManager& _manager;
   Layer::ptr _layer;
-  uid _layerId;
   MM::MoveElement _moveType;
-  int _fromIdx;
-  int _toIdx;
+  int _fromIdx = -1;
 };
 
 /**

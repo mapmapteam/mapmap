@@ -39,11 +39,16 @@ namespace mmp {
  * This is a container class for all the sources and mappings ie. the main model object that allows
  * CRUD over sources and mappings.
  */
-class MappingManager
+class MappingManager : public QObject
 {
+  Q_OBJECT
 public:
-  /// Constructor.
+  /// Constructs an empty project.
   MappingManager();
+
+signals:
+  /// Reports the old and new rows after a layer changes position in the project.
+  void layerMoved(uid id, int from, int to);
 
 private:
   // Model elements.
@@ -63,7 +68,6 @@ private:
   QSize _outputResolution;
 
   /// What the triggers of the project (keys of the computer keyboard) do to its settings.
-  /// Shared by the copies of the manager, which the canvases make to draw.
   QSharedPointer<LinkTable> _links;
   QSharedPointer<MediaCues> _cues;
 
@@ -203,7 +207,7 @@ public:
    * Returns the i-th mapping in the vector. Good for iterating over all mappings. Vector is
    * ordered from bottom (deepest) to top (shallowest) layer.
    */
-  Layer::ptr getLayer(int i) { return layerVector[i]; }
+  Layer::ptr getLayer(int i) const { return layerVector[i]; }
 
   /// Returns mapping with given uid.
   Layer::ptr getLayerById(uid id) const { return layerMap[id]; }

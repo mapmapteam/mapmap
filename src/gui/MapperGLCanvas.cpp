@@ -578,7 +578,7 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
     }
 
     // Possibility of changing shape in output by clicking on it.
-    MappingManager manager = getMainWindow()->getMappingManager();
+    const MappingManager& manager = getMainWindow()->getMappingManager();
     QVector<Layer::ptr> mappings = manager.getVisibleLayers();
     for (QVector<Layer::ptr>::const_iterator it = mappings.begin();
          it != mappings.end(); ++it)
@@ -1198,7 +1198,7 @@ void MapperGLCanvas::_snapVertex(QPointF* p)
 {
   QSettings settings;
   int vertexStickRadius = settings.value("vertexStickRadius", MM::VERTEX_STICK_RADIUS).toInt();
-  MappingManager manager = MainWindow::window()->getMappingManager();
+  const MappingManager& manager = MainWindow::window()->getMappingManager();
   MShape::ptr currentShape = getCurrentShape();
   for (int i = 0; i < manager.nLayers(); i++)
   {
