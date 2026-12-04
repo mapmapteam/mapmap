@@ -118,6 +118,38 @@ A source or a layer may have an `effects` array: the effects put on it, in order
 
 An effect of a type this version does not know is kept as it was read, written back, and not drawn: the image passes unchanged. An entry that is not an object or has no type is skipped, with a warning; `effects` that is not an array is skipped as a whole.
 
+### Groups
+
+A project may have a `groups` array at the top of the file: the groups of layers, from the top of the stack. It is written only when there is at least one group, and a layer has a `group_id` only when it is in a group, so a project without groups keeps the same bytes. The `layers` array does not change: the layers of a group follow one another in it.
+
+```json
+"groups": [
+    {
+        "depth": 0,
+        "id": 2,
+        "locked": false,
+        "name": "Camion",
+        "opacity": 1,
+        "solo": false,
+        "type": "mapmap:group",
+        "visible": false
+    }
+],
+"layers": [
+    { "id": 1, "group_id": 2, "name": "Camion cabine", … },
+    { "id": 4, "group_id": 2, "name": "Camion roue", … },
+    { "id": 6, "name": "Maison", … }
+]
+```
+
+- `id` is unique among the groups; groups have ids of their own, as sources and layers. Their settings are reached at `/mapmap/group/<id>/<setting>` by OSC, with the kind `group` by MCP, and with the element `group` by links.
+- `visible`, `solo`, `locked` and `opacity` add to those of each of its layers: a layer is shown when its eye and that of its group are open; it is in solo when it or its group is; it is locked when it or its group is, and so are its shapes, whose own `locked` is written so; its opacity is multiplied by that of its group.
+- `depth` is the number of layers above the group. A group takes the place of its topmost layer: `depth` only places a group without layers.
+- A group without layers is kept and written.
+- Groups do not contain groups.
+
+A layer whose `group_id` names no group of the project stays in no group, with a warning. A group without an id, or with the id of another one, is skipped, with a warning. A version of MapMap without groups opens the layers in the same order, in no group, and keeps `groups` and the `group_id` of each layer when it saves the project (1.0.0-beta.2 and earlier lose `groups`).
+
 ### Links
 
 A project may have a `links` array: what its triggers, such as the keys of the computer keyboard, do to its settings. It is written only when the project has at least one link, so a project without links keeps the same bytes.

@@ -49,6 +49,8 @@ public:
   static const QString SYPHON;
   /// A layer that shows a source on a shape.
   static const QString TEXTURE_LAYER;
+  /// A group of layers.
+  static const QString GROUP;
   /// A shape of four vertices.
   static const QString QUAD;
   /// A shape of a grid of vertices.

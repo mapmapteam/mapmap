@@ -114,7 +114,7 @@ struct LinkTrigger {
 /// The setting a link drives, or one coordinate of a point.
 struct LinkTarget {
   /// The kinds of elements whose settings can be linked.
-  enum ElementKind { SourceElement, LayerElement };
+  enum ElementKind { SourceElement, LayerElement, GroupElement };
 
   /// What part of the value a link drives: all of it, or one coordinate of a point, such as
   /// a vertex of a shape, which has no position between 0 and 1.
@@ -142,6 +142,9 @@ struct LinkTarget {
 
   /// Returns true when the target names an element and a setting.
   bool isValid() const;
+
+  /// Returns the word of a kind of element in project files: "source", "layer" or "group".
+  static QString elementWord(ElementKind element);
 
   /// Returns the target as written in project files.
   QJsonObject toJson() const;

@@ -19,6 +19,7 @@ HEADERS += $$PWD/Commands.h \
     $$PWD/Generators.h \
     $$PWD/GamepadEvent.h \
     $$PWD/IntermediateImage.h \
+    $$PWD/Group.h \
     $$PWD/Layer.h \
     $$PWD/Link.h \
     $$PWD/MappingManager.h \
@@ -63,6 +64,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/Generators.cpp \
     $$PWD/GamepadEvent.cpp \
     $$PWD/IntermediateImage.cpp \
+    $$PWD/Group.cpp \
     $$PWD/Layer.cpp \
     $$PWD/Link.cpp \
     $$PWD/MoveLayerCommand.cpp \

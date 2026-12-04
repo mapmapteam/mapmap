@@ -161,6 +161,7 @@ MainWindow::MainWindow()
 
   mappingManager = new MappingManager;
   connect(mappingManager, &MappingManager::layerMoved, this, &MainWindow::showLayerMove);
+  connect(mappingManager, &MappingManager::stackChanged, this, &MainWindow::showStackChange);
 
   // A cue reached or placed, by a key, a pad, OSC or the inspector, is said in the status bar:
   // during a show, one sees which cue went.
@@ -2246,10 +2247,8 @@ void MainWindow::setLayerLocked(uid layerId, bool locked)
   Layer::ptr layer = mappingManager->getLayerById(layerId);
 
   if (!layer.isNull()) {
-    // Lock position of mapping
+    // Locks the shapes too, unless the group keeps them locked.
     layer->setLocked(locked);
-    // Lock shape too.
-    layer->getShape()->setLocked(locked);
     // Change list item check state
     QModelIndex index = layerListModel->getIndexFromId(layerId);
     layerListModel->setData(index, locked, LayerTreeModel::LockedRole);
@@ -4434,6 +4433,40 @@ void MainWindow::showLayerMove(uid layerId, int from, int idx)
 
   // Update playing state.
   updatePlayingState();
+}
+
+void MainWindow::showStackChange()
+{
+  // The rows follow the stack: a layer put in a group joins the other layers of the group.
+  for (int i = 0; i < mappingManager->nLayers(); i++)
+  {
+    const int row = layerListModel->getItemRowFromId(mappingManager->getLayer(i)->getId());
+    if (row >= 0 && row != i)
+      layerListModel->moveItem(row, i);
+  }
+
+  for (const Group::ptr& group : mappingManager->getGroups())
+    connect(group.data(), &Group::settingChanged, this, &MainWindow::groupPropertyChanged, Qt::UniqueConnection);
+
+  updateCanvases();
+  updatePlayingState();
+  windowModified();
+
+  // A link to a group added or removed comes back to life or stops acting.
+  refreshLinksWindow();
+}
+
+void MainWindow::groupPropertyChanged(uid id, QString propertyName, QVariant value)
+{
+  Q_UNUSED(id);
+  Q_UNUSED(value);
+  // The layers of the group may have to start or stop playing.
+  if (propertyName == ProjectLabels::VISIBLE || propertyName == ProjectLabels::SOLO)
+    updatePlayingState();
+  if (propertyName == ProjectLabels::NAME)
+    refreshLinksWindow();
+  updateCanvases();
+  windowModified();
 }
 
 void MainWindow::removeSourceItem(uid sourceId)

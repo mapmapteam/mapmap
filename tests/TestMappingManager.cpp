@@ -15,6 +15,7 @@
 #include "Generators.h"
 #include "MappingManager.h"
 #include "Commands.h"
+#include <QSignalSpy>
 #include <QUndoStack>
 #include "Shapes.h"
 
@@ -272,4 +273,204 @@ void TestMappingManager::outputResolutionPresets()
   QVERIFY(!MappingManager::isValidOutputResolution(QSize()));
   QVERIFY(!MappingManager::isValidOutputResolution(QSize(0, 1080)));
   QVERIFY(!MappingManager::isValidOutputResolution(QSize(MM::OUTPUT_RESOLUTION_MAX + 1, 1080)));
+}
+
+namespace {
+
+/// Returns the names of the layers of a project, from the top.
+QStringList layerNames(const MappingManager& manager)
+{
+  QStringList names;
+  for (int i = 0; i < manager.nLayers(); i++)
+    names << manager.getLayer(i)->getName();
+  return names;
+}
+
+/// A project of four layers, from the top: a, b, c, d.
+struct FourLayers
+{
+  MappingManager manager;
+  Source::ptr red = makeColor("red");
+  Layer::ptr a, b, c, d;
+
+  FourLayers()
+  {
+    manager.addSource(red);
+    d = makeColorLayer(red, "d");
+    c = makeColorLayer(red, "c");
+    b = makeColorLayer(red, "b");
+    a = makeColorLayer(red, "a");
+    for (const Layer::ptr& layer : { d, c, b, a })
+      manager.addLayer(layer);
+  }
+};
+
+} // namespace
+
+void TestMappingManager::groupKeepsItsLayersTogether()
+{
+  FourLayers p;
+  Group::ptr group(new Group);
+  group->setName("Camion");
+  QSignalSpy stackChanged(&p.manager, &MappingManager::stackChanged);
+
+  // A new group goes on top, without layers.
+  QCOMPARE(p.manager.addGroup(group), group->getId());
+  QCOMPARE(p.manager.nGroups(), 1);
+  QCOMPARE(p.manager.nStackEntries(), 5);
+  QCOMPARE(p.manager.getGroupDepth(group->getId()), 0);
+  QCOMPARE(p.manager.getGroupByName("Camion"), group);
+
+  // Putting b, then d, in it brings them together, at the place of the group; d goes on top.
+  QVERIFY(p.manager.setLayerGroup(p.b->getId(), group->getId()));
+  QVERIFY(p.manager.setLayerGroup(p.d->getId(), group->getId()));
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "b", "a", "c" }));
+  QCOMPARE(p.manager.getGroupLayers(group->getId()), QVector<Layer::ptr>({ p.d, p.b }));
+  QCOMPARE(p.d->getGroup(), group);
+  QCOMPARE(p.a->getGroupId(), NULL_UID);
+  QCOMPARE(stackChanged.count(), 3);
+  // The depths follow the rows.
+  QCOMPARE(p.a->getDepth(), 2);
+
+  // The setting "group_id" goes through the manager, and refuses an unknown group.
+  QVERIFY(p.a->settings()->find("group_id")->setFromArguments({ int(group->getId()) }));
+  QCOMPARE(layerNames(p.manager), QStringList({ "a", "d", "b", "c" }));
+  QVERIFY(!p.c->settings()->find("group_id")->setFromArguments({ 999 }));
+  QCOMPARE(p.c->getGroupId(), NULL_UID);
+
+  // Taken out of its group, a layer goes just above it.
+  QVERIFY(p.manager.setLayerGroup(p.b->getId(), NULL_UID));
+  QCOMPARE(layerNames(p.manager), QStringList({ "b", "a", "d", "c" }));
+  QCOMPARE(p.b->getGroupId(), NULL_UID);
+
+  // Removing the group leaves its layers where they are.
+  QVERIFY(p.manager.removeGroup(group->getId()));
+  QCOMPARE(layerNames(p.manager), QStringList({ "b", "a", "d", "c" }));
+  QCOMPARE(p.a->getGroup(), Group::ptr());
+  QCOMPARE(p.manager.nGroups(), 0);
+  QVERIFY(!p.manager.removeGroup(group->getId()));
+}
+
+void TestMappingManager::moveKeepsGroupsTogether()
+{
+  FourLayers p;
+  Group::ptr group(new Group);
+  p.manager.addGroup(group, 2);
+  p.manager.setLayerGroup(p.b->getId(), group->getId(), -1);
+  p.manager.setLayerGroup(p.c->getId(), group->getId(), -1);
+  QCOMPARE(layerNames(p.manager), QStringList({ "a", "b", "c", "d" }));
+
+  // A layer of a group moves among its layers only.
+  QVERIFY(p.manager.moveLayer(p.b->getId(), 3));
+  QCOMPARE(layerNames(p.manager), QStringList({ "a", "c", "b", "d" }));
+  QVERIFY(p.manager.moveLayer(p.b->getId(), 0));
+  QCOMPARE(layerNames(p.manager), QStringList({ "a", "b", "c", "d" }));
+  QCOMPARE(p.b->getGroup(), group);
+
+  // A layer in no group goes over the whole group, never into it.
+  QSignalSpy moved(&p.manager, &MappingManager::layerMoved);
+  QVERIFY(p.manager.moveLayer(p.a->getId(), 1));
+  QCOMPARE(layerNames(p.manager), QStringList({ "b", "c", "a", "d" }));
+  QCOMPARE(moved.count(), 1);
+  QCOMPARE(moved.at(0).at(2).toInt(), 2);
+  QVERIFY(p.manager.moveLayer(p.d->getId(), 2));
+  QCOMPARE(layerNames(p.manager), QStringList({ "b", "c", "d", "a" }));
+  QVERIFY(p.manager.moveLayer(p.d->getId(), 1));
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "b", "c", "a" }));
+  QCOMPARE(p.a->getGroupId(), NULL_UID);
+
+  // A new order gathers the layers of a group at the place of the first one.
+  QVERIFY(p.manager.reorderLayers({ p.b->getId(), p.a->getId(), p.c->getId(), p.d->getId() }));
+  QCOMPARE(layerNames(p.manager), QStringList({ "b", "c", "a", "d" }));
+
+  // Deleted, a layer keeps its group; added back, it goes on top of it.
+  QVERIFY(p.manager.removeLayer(p.c->getId()));
+  QCOMPARE(p.manager.getGroupLayers(group->getId()), QVector<Layer::ptr>({ p.b }));
+  p.manager.addLayer(p.c);
+  QCOMPARE(layerNames(p.manager), QStringList({ "c", "b", "a", "d" }));
+  QCOMPARE(p.c->getGroup(), group);
+}
+
+void TestMappingManager::groupStateAddsToItsLayers()
+{
+  FourLayers p;
+  Group::ptr group(new Group);
+  p.manager.addGroup(group);
+  p.manager.setLayerGroup(p.a->getId(), group->getId());
+  p.manager.setLayerGroup(p.b->getId(), group->getId());
+  p.b->setVisible(false);
+
+  // The eye of the group hides its layers; opened again, each layer has its own state back.
+  group->setVisible(false);
+  QVERIFY(!p.manager.layerIsVisible(p.a));
+  QVERIFY(!p.manager.layerIsVisible(p.b));
+  QVERIFY(p.manager.layerIsVisible(p.c));
+  QCOMPARE(p.manager.getVisibleLayers(), QVector<Layer::ptr>({ p.c, p.d }));
+  group->setVisible(true);
+  QVERIFY(p.manager.layerIsVisible(p.a));
+  QVERIFY(!p.manager.layerIsVisible(p.b));
+
+  // A group in solo: only its layers are shown, as if each were in solo. b, put in the group
+  // after a, went on top of it.
+  group->setSolo(true);
+  QVERIFY(p.manager.layerIsVisible(p.a));
+  QVERIFY(p.manager.layerIsVisible(p.b));
+  QVERIFY(!p.manager.layerIsVisible(p.c));
+  QCOMPARE(p.manager.getVisibleLayers(), QVector<Layer::ptr>({ p.b, p.a }));
+  group->setSolo(false);
+
+  // An empty group in solo isolates nothing.
+  Group::ptr empty(new Group);
+  p.manager.addGroup(empty);
+  empty->setSolo(true);
+  QVERIFY(p.manager.layerIsVisible(p.c));
+
+  // The opacities multiply: 50 % times 50 % is 25 %.
+  group->setOpacity(0.5f);
+  p.a->setOpacity(0.5f);
+  QCOMPARE(p.a->getComputedOpacity(), 0.25f);
+  QCOMPARE(p.c->getComputedOpacity(), 1.0f);
+
+  // The lock of the group locks the shapes of its layers, whatever their own lock.
+  group->setLocked(true);
+  QVERIFY(p.a->isLockedByGroup());
+  QVERIFY(!p.a->isLocked());
+  QVERIFY(p.a->getShape()->isLocked());
+  QVERIFY(p.a->getInputShape()->isLocked());
+  p.a->setLocked(false);
+  QVERIFY(p.a->getShape()->isLocked());
+  group->setLocked(false);
+  QVERIFY(!p.a->getShape()->isLocked());
+  p.b->setLocked(true);
+  QVERIFY(p.b->getShape()->isLocked());
+
+  // Out of a locked group, a layer has its own lock back.
+  group->setLocked(true);
+  p.manager.setLayerGroup(p.a->getId(), NULL_UID);
+  QVERIFY(!p.a->getShape()->isLocked());
+  QVERIFY(!p.a->isLockedByGroup());
+}
+
+void TestMappingManager::arrangesGroupsReadFromFile()
+{
+  FourLayers p;
+  Group::ptr top(new Group), empty(new Group), bottom(new Group);
+  // The layers name their groups; a group without layers says how many layers are above it.
+  p.manager.arrangeGroups({ { top, 0 }, { empty, 2 }, { bottom, 2 } },
+                          { { p.a->getId(), top->getId() }, { p.d->getId(), bottom->getId() },
+                            { p.b->getId(), 999 } });
+  QCOMPARE(layerNames(p.manager), QStringList({ "a", "b", "c", "d" }));
+  QCOMPARE(p.manager.getGroups(), QVector<Group::ptr>({ top, empty, bottom }));
+  QCOMPARE(p.manager.nStackEntries(), 5);
+  // Two layers above the empty group: a, then b; c is below it.
+  QCOMPARE(p.manager.stackEntry(2).group, empty);
+  QCOMPARE(p.manager.getGroupDepth(empty->getId()), 2);
+  QCOMPARE(p.manager.getGroupDepth(bottom->getId()), 3);
+  QCOMPARE(p.b->getGroup(), Group::ptr());
+  QCOMPARE(p.d->getGroup(), bottom);
+
+  // Cleared, the project has no group any more.
+  p.manager.clearAll();
+  QCOMPARE(p.manager.nGroups(), 0);
+  QCOMPARE(p.manager.nStackEntries(), 0);
 }

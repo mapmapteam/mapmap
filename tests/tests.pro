@@ -94,6 +94,7 @@ HEADERS += \
     $$CORE/VideoPlayerImpl.h \
     $$CORE/YuvTexture.h \
     $$CORE/CameraImpl.h \
+    $$CORE/Group.h \
     $$CORE/Layer.h \
     $$CORE/Link.h \
     $$CORE/MappingManager.h \
@@ -190,6 +191,7 @@ SOURCES += \
     $$CORE/VideoPlayerImpl.cpp \
     $$CORE/YuvTexture.cpp \
     $$CORE/CameraImpl.cpp \
+    $$CORE/Group.cpp \
     $$CORE/Layer.cpp \
     $$CORE/Link.cpp \
     $$CORE/MoveLayerCommand.cpp \
