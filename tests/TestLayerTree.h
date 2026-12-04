@@ -40,6 +40,13 @@ private slots:
   void sourceItemsRefuseDropsOnThem();
   void effectItemKeepsItsIds();
   void sourceDelegateClicksOnEffectButtons();
+  void groupHoldsItsLayers();
+  void foldedGroupCountsItsLayers();
+  void groupRowSwitches();
+  void effectRowUnderLayerOfGroup();
+  void removingLayerOfGroupKeepsTheGroup();
+  void dragCountsTheLayersOfGroups();
+  void delegateClicksOnGroupButtons();
 };
 
 #endif /* TEST_LAYER_TREE_H_ */

@@ -69,6 +69,11 @@ public:
   void setSolo(bool solo);
   void toggleSolo() { setSolo(!isSolo()); }
 
+  /// Returns true when the group is folded in the list of layers.
+  bool isCollapsed() const { return _isCollapsed; }
+  /// Folds the group in the list of layers, or unfolds it. Saved with the project.
+  void setCollapsed(bool collapsed);
+
 protected:
   /// Its place in the stack is written by ProjectWriter, from the stack.
   QStringList _reservedKeys() const override;
@@ -78,6 +83,7 @@ private:
 
   bool _isVisible;
   bool _isSolo;
+  bool _isCollapsed;
 };
 
 }

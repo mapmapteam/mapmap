@@ -154,8 +154,15 @@ private slots:
   void showStackChange();
   /// Redraws when a group is shown, hidden, isolated, locked or faded.
   void groupPropertyChanged(uid id, QString propertyName, QVariant value);
-  /// Shows the triangle and the indentation of the list of layers only when a row is under a layer.
+  /// Shows the triangle and the indentation of the list of layers only when a row is under a
+  /// layer or a group, and folds each group as it was left.
   void updateLayerTreeDecoration();
+  /// Puts the rows of the list of layers in the order of the stack, under their groups, and
+  /// selects again the row of the current layer or group.
+  void syncLayerList();
+  /// Follows the folding of a row of the list of layers: a group keeps it in the project.
+  void followLayerRowFold(const QModelIndex& index, bool collapsed);
+  void selectLayerRow(const QModelIndex& index);
   /// Shows the triangle and the indentation of the list of sources only when a source has an effect.
   void updateSourceTreeDecoration();
   /// Makes the rows of the effects of the source or layer that sent it again.
@@ -909,6 +916,27 @@ private:
 
   /// The pages of the effect of a layer and of a source, in the panels under their lists.
   EffectInspector* _layerEffectInspector;
+
+  /// The pages of the settings of the groups, in the panel of the layers, by id of the group.
+  QHash<uid, Inspector*> _groupInspectors;
+
+  /// The group whose row is selected in the list of layers, or NULL_UID.
+  uid _currentGroupId = NULL_UID;
+
+  /// Returns what the row of a group shows in the list of layers.
+  LayerTreeModel::GroupRow groupRowOf(const Group::ptr& group) const;
+
+  /// Returns the page of the settings of a group, made the first time it is asked for.
+  Inspector* groupInspector(uid groupId);
+
+  /// Shows the page of a group, whose row is selected; no layer is current then.
+  void setCurrentGroup(uid groupId);
+
+  /// Removes the pages of the groups the project no longer has, or of all of them.
+  void removeGroupInspectors(bool all);
+
+  /// Enables or disables the actions on the current layer, which a group does not have.
+  void setLayerActionsEnabled(bool enabled);
   EffectInspector* _sourceEffectInspector;
 
   // OSC.

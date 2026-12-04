@@ -1170,6 +1170,8 @@ void TestProjectRoundTrip::keepsGroups()
 
   // Their states, and what they do to their layers.
   QVERIFY(!camion->isVisible());
+  QVERIFY(camion->isCollapsed());
+  QVERIFY(!manager.getGroupByName("Arbre")->isCollapsed());
   QVERIFY(!manager.layerIsVisible(manager.getLayerByName("Camion cabine")));
   QVERIFY(arbre->isLocked());
   QCOMPARE(arbre->getOpacity(), 0.5f);

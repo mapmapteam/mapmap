@@ -58,6 +58,7 @@ const char* ProjectLabels::VISIBLE              = "visible";
 const char* ProjectLabels::SOLO                 = "solo";
 const char* ProjectLabels::LOCKED               = "locked";
 const char* ProjectLabels::DEPTH                = "depth";
+const char* ProjectLabels::COLLAPSED            = "collapsed";
 const char* ProjectLabels::SOURCE_ID            = "source_id";
 const char* ProjectLabels::FORMER_SOURCE_ID     = "sourceId";
 const char* ProjectLabels::N_COLUMNS            = "n_columns";

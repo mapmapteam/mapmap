@@ -125,6 +125,7 @@ A project may have a `groups` array at the top of the file: the groups of layers
 ```json
 "groups": [
     {
+        "collapsed": false,
         "depth": 0,
         "id": 2,
         "locked": false,
@@ -145,6 +146,7 @@ A project may have a `groups` array at the top of the file: the groups of layers
 - `id` is unique among the groups; groups have ids of their own, as sources and layers. Their settings are reached at `/mapmap/group/<id>/<setting>` by OSC, with the kind `group` by MCP, and with the element `group` by links.
 - `visible`, `solo`, `locked` and `opacity` add to those of each of its layers: a layer is shown when its eye and that of its group are open; it is in solo when it or its group is; it is locked when it or its group is, and so are its shapes, whose own `locked` is written so; its opacity is multiplied by that of its group.
 - `depth` is the number of layers above the group. A group takes the place of its topmost layer: `depth` only places a group without layers.
+- `collapsed` says whether the group is folded in the list of layers, its layers out of sight. Without it, the group is unfolded.
 - A group without layers is kept and written.
 - Groups do not contain groups.
 
