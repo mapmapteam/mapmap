@@ -6,152 +6,152 @@
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="52"/>
         <source>A</source>
-        <translation type="unfinished"></translation>
+        <translation>A</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="53"/>
         <source>B</source>
-        <translation type="unfinished"></translation>
+        <translation>B</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="54"/>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="55"/>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="56"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Zurück</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="57"/>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="58"/>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Start</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="59"/>
         <source>Left stick button</source>
-        <translation type="unfinished"></translation>
+        <translation>Linke Stick-Taste</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="60"/>
         <source>Right stick button</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechte Stick-Taste</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="61"/>
         <source>Left shoulder</source>
-        <translation type="unfinished"></translation>
+        <translation>Linke Schultertaste</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="62"/>
         <source>Right shoulder</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechte Schultertaste</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="63"/>
         <source>D-pad up</source>
-        <translation type="unfinished"></translation>
+        <translation>Steuerkreuz oben</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="64"/>
         <source>D-pad down</source>
-        <translation type="unfinished"></translation>
+        <translation>Steuerkreuz unten</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="65"/>
         <source>D-pad left</source>
-        <translation type="unfinished"></translation>
+        <translation>Steuerkreuz links</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="66"/>
         <source>D-pad right</source>
-        <translation type="unfinished"></translation>
+        <translation>Steuerkreuz rechts</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="67"/>
         <source>Misc</source>
-        <translation type="unfinished"></translation>
+        <translation>Sonstige</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="68"/>
         <source>Paddle 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Paddle 1</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="69"/>
         <source>Paddle 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Paddle 2</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="70"/>
         <source>Paddle 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Paddle 3</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="71"/>
         <source>Paddle 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Paddle 4</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="72"/>
         <source>Touchpad</source>
-        <translation type="unfinished"></translation>
+        <translation>Touchpad</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="77"/>
         <source>Left stick x</source>
-        <translation type="unfinished"></translation>
+        <translation>Linker Stick x</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="78"/>
         <source>Left stick y</source>
-        <translation type="unfinished"></translation>
+        <translation>Linker Stick y</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="79"/>
         <source>Right stick x</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechter Stick x</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="80"/>
         <source>Right stick y</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechter Stick y</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="81"/>
         <source>Left trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>Linker Trigger</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="82"/>
         <source>Right trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechter Trigger</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="114"/>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="117"/>
         <source>%1 pressed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 gedrückt</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="118"/>
         <source>%1 released</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 losgelassen</translation>
     </message>
 </context>
 <context>
@@ -159,148 +159,148 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="193"/>
         <source>The file %1 cannot be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Datei %1 kann nicht gelesen werden.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="212"/>
         <source>%1 does not start with an ISF header.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 beginnt nicht mit einem ISF-Header.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="218"/>
         <source>The ISF header of %1 is not closed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der ISF-Header von %1 ist nicht abgeschlossen.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="225"/>
         <source>The ISF header of %1 is not a JSON object: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der ISF-Header von %1 ist kein JSON-Objekt: %2.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="240"/>
         <source>%1: the key %2 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Schlüssel %2 wird ignoriert.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="247"/>
         <source>%1 has %2 passes: MapMap reads shaders of one pass only.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 hat %2 Durchläufe: MapMap liest nur Shader mit einem Durchlauf.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="249"/>
         <source>%1 draws its pass into an image: MapMap does not read such passes yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 zeichnet seinen Durchlauf in ein Bild: MapMap liest solche Durchläufe noch nicht.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="252"/>
         <source>%1 keeps images from one frame to the next: MapMap does not read such shaders yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 behält Bilder von einem Frame zum nächsten: MapMap liest solche Shader noch nicht.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="255"/>
         <source>%1 imports images: MapMap does not read such shaders yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 importiert Bilder: MapMap liest solche Shader noch nicht.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="292"/>
         <source>%1: input %2 has no valid NAME.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Eingang %2 hat keinen gültigen NAME.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="299"/>
         <source>%1: the image input %2 is refused: MapMap gives an effect one image, named %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Bildeingang %2 wird abgelehnt: MapMap gibt einem Effekt ein einziges Bild namens %3.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="302"/>
         <location filename="../src/core/IsfShader.cpp" line="314"/>
         <source>%1: two inputs are named %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Zwei Eingänge heißen %2.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="308"/>
         <source>%1: the name %2 is reserved.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Name %2 ist reserviert.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="319"/>
         <source>%1: the key %2 of the input %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Schlüssel %2 des Eingangs %3 wird ignoriert.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="403"/>
         <source>%1: inputs of type %2 are not read by MapMap.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Eingänge vom Typ %2 werden von MapMap nicht gelesen.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="403"/>
         <source>(none)</source>
-        <translation type="unfinished">(keiner)</translation>
+        <translation>(keiner)</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="434"/>
         <source>%1: the unit %2 of the input %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Die Einheit %2 des Eingangs %3 wird ignoriert.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="456"/>
         <source>%1: generator %2 has no valid NAME.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Generator %2 hat keinen gültigen NAME.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="462"/>
         <source>%1: the generator %2 has the name of an input.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Generator %2 trägt den Namen eines Eingangs.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="471"/>
         <source>%1: generators of type %2 are not read: %3 stays at 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Generatoren vom Typ %2 werden nicht gelesen: %3 bleibt bei 0.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="490"/>
         <source>%1: the generator %2 names an input that does not exist: %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Generator %2 nennt einen Eingang, der nicht existiert: %3.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="516"/>
         <source>%1: the generator %2 gives its speed twice: %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Generator %2 gibt seine Geschwindigkeit zweimal an: %3 wird ignoriert.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="537"/>
         <source>%1: the animator %2 has a shape MapMap does not draw, %3: it stays at 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Animator %2 hat eine Form, die MapMap nicht zeichnet, %3: Er bleibt bei 0.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="545"/>
         <source>%1: the parameter %2 of the generator %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Parameter %2 des Generators %3 wird ignoriert.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="557"/>
         <source>%1: its #version line is ignored: MapMap compiles shaders in GLSL 1.20.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Die #version-Zeile wird ignoriert: MapMap kompiliert Shader in GLSL 1.20.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="572"/>
         <source>%1 is an effect that reads the time: MapMap does not animate effects yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ist ein Effekt, der die Zeit liest: MapMap animiert Effekte noch nicht.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="574"/>
         <source>%1 is an effect with GENERATORS: MapMap does not animate effects yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ist ein Effekt mit GENERATORS: MapMap animiert Effekte noch nicht.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="578"/>
         <source>%1 is an effect with the event input %2: MapMap does not animate effects yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ist ein Effekt mit dem Ereigniseingang %2: MapMap animiert Effekte noch nicht.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="581"/>
         <source>%1: the name %2 is reserved: names starting with %3 are MapMap&apos;s.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: Der Name %2 ist reserviert: Namen, die mit %3 beginnen, gehören MapMap.</translation>
     </message>
 </context>
 <context>
@@ -315,12 +315,12 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/app/main.cpp" line="312"/>
+        <location filename="../src/app/main.cpp" line="317"/>
         <source>Initiating program...</source>
         <translation>Programm wird gestartet...</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="381"/>
+        <location filename="../src/app/main.cpp" line="386"/>
         <source>Done.</source>
         <translation>Fertig.</translation>
     </message>
@@ -357,7 +357,7 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="204"/>
         <source>Rotate and scale shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Form drehen und skalieren</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="236"/>
@@ -447,17 +447,17 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="435"/>
         <source>Change output resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabeauflösung ändern</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="516"/>
         <source>Add effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt %1 hinzufügen</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="523"/>
         <source>Remove effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt %1 entfernen</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="344"/>
@@ -482,7 +482,7 @@
     <message>
         <location filename="../src/core/ProjectReader.cpp" line="81"/>
         <source>Parse error at offset %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Syntaxfehler an Position %1: %2</translation>
     </message>
     <message>
         <location filename="../src/core/ProjectReader.cpp" line="90"/>
@@ -497,182 +497,182 @@
     <message>
         <location filename="../src/core/ProjectReader.cpp" line="108"/>
         <source>The project field &apos;%1&apos; must be an array.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Projektfeld „%1“ muss ein Array sein.</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="138"/>
         <source>CC %1</source>
-        <translation type="unfinished"></translation>
+        <translation>CC %1</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="141"/>
         <source>%1 ch %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Kan. %2</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="148"/>
         <source>Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Tastatur</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="150"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="330"/>
         <source>Follow the control</source>
-        <translation type="unfinished"></translation>
+        <translation>Dem Regler folgen</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="332"/>
         <source>Follow the turns</source>
-        <translation type="unfinished"></translation>
+        <translation>Den Drehungen folgen</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="335"/>
         <source>Move right</source>
-        <translation type="unfinished"></translation>
+        <translation>Nach rechts</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="337"/>
         <source>Move down</source>
-        <translation type="unfinished"></translation>
+        <translation>Nach unten</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="338"/>
         <source>Increase</source>
-        <translation type="unfinished"></translation>
+        <translation>Erhöhen</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="341"/>
         <source>Move left</source>
-        <translation type="unfinished"></translation>
+        <translation>Nach links</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="343"/>
         <source>Move up</source>
-        <translation type="unfinished"></translation>
+        <translation>Nach oben</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="344"/>
         <source>Decrease</source>
-        <translation type="unfinished"></translation>
+        <translation>Verringern</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="352"/>
         <source>Toggle</source>
-        <translation type="unfinished"></translation>
+        <translation>Umschalten</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="353"/>
         <source>Turn on</source>
-        <translation type="unfinished"></translation>
+        <translation>Einschalten</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="354"/>
         <source>Turn off</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausschalten</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="360"/>
         <source>Next option</source>
-        <translation type="unfinished"></translation>
+        <translation>Nächste Option</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="361"/>
         <source>Last option</source>
-        <translation type="unfinished"></translation>
+        <translation>Letzte Option</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="362"/>
         <source>First option</source>
-        <translation type="unfinished"></translation>
+        <translation>Erste Option</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="368"/>
         <source>Minimum or maximum</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimum oder Maximum</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="369"/>
         <source>Set to maximum</source>
-        <translation type="unfinished"></translation>
+        <translation>Auf Maximum setzen</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="370"/>
         <source>Set to minimum</source>
-        <translation type="unfinished"></translation>
+        <translation>Auf Minimum setzen</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="392"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="397"/>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="399"/>
         <source>%1, x</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, x</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="401"/>
         <source>%1, y</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, y</translation>
     </message>
     <message>
         <location filename="../src/core/MidiMessage.cpp" line="95"/>
         <source>Note %1 (%2), channel %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Note %1 (%2), Kanal %3</translation>
     </message>
     <message>
         <location filename="../src/core/MidiMessage.cpp" line="96"/>
         <source>Control %1, channel %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Controller %1, Kanal %2</translation>
     </message>
     <message>
         <location filename="../src/core/MidiMessage.cpp" line="102"/>
         <source>%1, velocity %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, Anschlagstärke %2</translation>
     </message>
     <message>
         <location filename="../src/core/MidiMessage.cpp" line="103"/>
         <source>%1, value %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, Wert %2</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="66"/>
         <source>the rotation mode of the handle</source>
-        <translation type="unfinished"></translation>
+        <translation>den Drehmodus des Anfassers</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="67"/>
         <source>the scaling mode of the handle</source>
-        <translation type="unfinished"></translation>
+        <translation>den Skalierungsmodus des Anfassers</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="68"/>
         <source>the free mode of the handle</source>
-        <translation type="unfinished"></translation>
+        <translation>den freien Modus des Anfassers</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="73"/>
         <source>moving the selected vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>das Verschieben des ausgewählten Eckpunkts</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="75"/>
         <source>choosing the next vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>die Auswahl des nächsten Eckpunkts</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="77"/>
         <source>the keys of the interface</source>
-        <translation type="unfinished"></translation>
+        <translation>die Tasten der Oberfläche</translation>
     </message>
 </context>
 <context>
@@ -680,7 +680,7 @@
     <message>
         <location filename="../src/core/ShaderLibrary.cpp" line="139"/>
         <source>Shader refused: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Shader abgelehnt: %1</translation>
     </message>
 </context>
 <context>
@@ -688,352 +688,352 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="22"/>
         <source>Checker</source>
-        <translation type="unfinished"></translation>
+        <translation>Schachbrett</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="23"/>
         <source>A checkerboard of two colours; the square at the top left has the front colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Schachbrett aus zwei Farben; das Feld oben links hat die Vordergrundfarbe.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="24"/>
         <source>Count</source>
-        <translation type="unfinished"></translation>
+        <translation>Anzahl</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="25"/>
         <source>The number of squares on each side.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Anzahl der Felder pro Seite.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="26"/>
         <source>Back Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Hintergrundfarbe</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="27"/>
         <source>The colour of every other square.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Farbe jedes zweiten Feldes.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="28"/>
         <source>Front Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Vordergrundfarbe</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="29"/>
         <source>The colour of the square at the top left, and of every other square.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Farbe des Feldes oben links und jedes zweiten Feldes.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="30"/>
         <source>Color Adjustment</source>
-        <translation type="unfinished"></translation>
+        <translation>Farbkorrektur</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="31"/>
         <source>Changes the brightness, the contrast, the saturation and the hue of the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ändert Helligkeit, Kontrast, Sättigung und Farbton des Bildes.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="32"/>
         <source>Brightness</source>
-        <translation type="unfinished"></translation>
+        <translation>Helligkeit</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="33"/>
         <source>Added to each colour: below 0 darker, above 0 lighter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wird zu jeder Farbe addiert: unter 0 dunkler, über 0 heller.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="34"/>
         <source>Contrast</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontrast</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="35"/>
         <source>How far the colours are from middle grey: 0 % is all grey, 100 % unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wie weit die Farben von mittlerem Grau entfernt sind: 0 % ist ganz grau, 100 % unverändert.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="36"/>
         <source>Saturation</source>
-        <translation type="unfinished"></translation>
+        <translation>Sättigung</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="37"/>
         <source>How vivid the colours are: 0 % is shades of grey, 100 % unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wie kräftig die Farben sind: 0 % ergibt Grautöne, 100 % unverändert.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="38"/>
         <source>Hue</source>
-        <translation type="unfinished"></translation>
+        <translation>Farbton</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="39"/>
         <source>Turns the colours around the colour wheel, by this angle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dreht die Farben um diesen Winkel auf dem Farbkreis.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="40"/>
         <source>Color Wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>Farbkreis</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="41"/>
         <source>Colour wheels, spirals, concentric rings and polar checkerboards, straight or twisted, from one set of settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Farbkreise, Spiralen, konzentrische Ringe und polare Schachbretter, gerade oder verdreht, aus einem einzigen Satz von Einstellungen.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="42"/>
         <source>Geometry</source>
-        <translation type="unfinished"></translation>
+        <translation>Geometrie</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="43"/>
         <source>Segments</source>
-        <translation type="unfinished"></translation>
+        <translation>Segmente</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="44"/>
         <source>Number of parts around the circle; 1 keeps it whole. With a palette of two colours, an odd number gives the even number below, so that the colours alternate all around.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anzahl der Teile rund um den Kreis; 1 lässt ihn ganz. Bei einer Palette aus zwei Farben ergibt eine ungerade Zahl die gerade Zahl darunter, damit sich die Farben ringsum abwechseln.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="45"/>
         <source>Rings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ringe</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="46"/>
         <source>Number of rings from the centre to the edge of the disk; 0 for none.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anzahl der Ringe von der Mitte bis zum Rand der Scheibe; 0 für keine.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="47"/>
         <source>Twist</source>
-        <translation type="unfinished"></translation>
+        <translation>Verdrehung</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="48"/>
         <source>Winds the segments into spirals: the turns they make from the centre to the edge of the disk. Negative values wind the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>Windet die Segmente zu Spiralen: die Umdrehungen, die sie von der Mitte bis zum Rand der Scheibe machen. Negative Werte winden in die andere Richtung.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="49"/>
         <source>Smoothness</source>
-        <translation type="unfinished"></translation>
+        <translation>Weichheit</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="50"/>
         <source>Interpolation between neighbouring colours: sharp at 0, continuous at 100%.</source>
-        <translation type="unfinished"></translation>
+        <translation>Übergang zwischen benachbarten Farben: scharf bei 0, fließend bei 100%.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="51"/>
         <source>Color</source>
-        <translation type="unfinished">Farbe</translation>
+        <translation>Farbe</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="52"/>
         <source>Palette</source>
-        <translation type="unfinished"></translation>
+        <translation>Palette</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="53"/>
         <source>The colours of the pattern, in the order of their cycle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Farben des Musters, in der Reihenfolge ihres Zyklus.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="54"/>
         <source>Spectrum</source>
-        <translation type="unfinished"></translation>
+        <translation>Spektrum</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="55"/>
         <source>Monochromatic</source>
-        <translation type="unfinished"></translation>
+        <translation>Monochrom</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="56"/>
         <source>Grayscale</source>
-        <translation type="unfinished"></translation>
+        <translation>Graustufen</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="57"/>
         <source>Black and White</source>
-        <translation type="unfinished"></translation>
+        <translation>Schwarz-Weiß</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="58"/>
         <source>Complementary</source>
-        <translation type="unfinished"></translation>
+        <translation>Komplementär</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="59"/>
         <source>Analogous</source>
-        <translation type="unfinished"></translation>
+        <translation>Analog</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="60"/>
         <source>Triadic</source>
-        <translation type="unfinished"></translation>
+        <translation>Triadisch</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="61"/>
         <source>Hue Shift</source>
-        <translation type="unfinished"></translation>
+        <translation>Farbtonverschiebung</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="62"/>
         <source>Turns the hue of every colour; greys stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dreht den Farbton jeder Farbe; Grautöne bleiben, wie sie sind.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="63"/>
         <source>Radial Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Radiale Farbe</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="64"/>
         <source>Radial Saturation</source>
-        <translation type="unfinished"></translation>
+        <translation>Radiale Sättigung</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="65"/>
         <source>Positive: grey centre; negative: grey circumference. The lightness is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Positiv: graue Mitte; negativ: grauer Rand. Die Helligkeit bleibt erhalten.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="66"/>
         <source>Radial Lightness</source>
-        <translation type="unfinished"></translation>
+        <translation>Radiale Helligkeit</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="67"/>
         <source>Positive: white centre; negative: black centre.</source>
-        <translation type="unfinished"></translation>
+        <translation>Positiv: weiße Mitte; negativ: schwarze Mitte.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="68"/>
         <source>Radial Falloff</source>
-        <translation type="unfinished"></translation>
+        <translation>Radialer Abfall</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="69"/>
         <source>The curve of both radial gradients: broad below 1, linear at 1, concentrated above 1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Kurve beider radialer Verläufe: breit unter 1, linear bei 1, konzentriert über 1.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="70"/>
         <source>Reverse Radial Gradient</source>
-        <translation type="unfinished"></translation>
+        <translation>Radialen Verlauf umkehren</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="71"/>
         <source>Swaps the centre and the circumference in both radial gradients.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vertauscht Mitte und Rand in beiden radialen Verläufen.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="72"/>
         <source>Animation</source>
-        <translation type="unfinished"></translation>
+        <translation>Animation</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="73"/>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Geschwindigkeit</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="74"/>
         <source>How fast the pattern turns; 0 keeps it still.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wie schnell sich das Muster dreht; 0 lässt es stillstehen.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="75"/>
         <source>Reverse</source>
-        <translation type="unfinished"></translation>
+        <translation>Umkehren</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="76"/>
         <source>Turns the pattern the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dreht das Muster in die andere Richtung.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="77"/>
         <source>Flow</source>
-        <translation type="unfinished"></translation>
+        <translation>Fluss</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="78"/>
         <source>How fast the rings move away from the centre, in radii per minute, whatever their number: at 6, a ring goes from the centre to the edge in 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wie schnell sich die Ringe von der Mitte entfernen, in Radien pro Minute, unabhängig von ihrer Anzahl: bei 6 läuft ein Ring in 10 Sekunden von der Mitte zum Rand; 0 lässt sie stillstehen.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="79"/>
         <source>Flow Inward</source>
-        <translation type="unfinished"></translation>
+        <translation>Nach innen fließen</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="80"/>
         <source>Moves the rings towards the centre.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bewegt die Ringe zur Mitte hin.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="81"/>
         <source>Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Raster</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="82"/>
         <source>Lines of a colour on a background, along the borders and between columns and rows.</source>
-        <translation type="unfinished"></translation>
+        <translation>Linien einer Farbe auf einem Hintergrund, entlang der Ränder und zwischen Spalten und Zeilen.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="83"/>
         <source>Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Spalten</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="84"/>
         <source>The number of columns between the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Anzahl der Spalten zwischen den Linien.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="85"/>
         <source>Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Zeilen</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="86"/>
         <source>The number of rows between the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Anzahl der Zeilen zwischen den Linien.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="87"/>
         <source>Thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>Stärke</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="88"/>
         <source>The thickness of the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Stärke der Linien.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="89"/>
         <source>The colour between the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Farbe zwischen den Linien.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="90"/>
         <source>Line Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Linienfarbe</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="91"/>
         <source>The colour of the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Farbe der Linien.</translation>
     </message>
 </context>
 <context>
@@ -1041,7 +1041,7 @@
     <message>
         <location filename="../src/app/main.cpp" line="63"/>
         <source>Syphon</source>
-        <translation type="unfinished"></translation>
+        <translation>Syphon</translation>
     </message>
 </context>
 <context>
@@ -1114,12 +1114,12 @@
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="188"/>
         <source>MapMap includes RtMidi, which receives the MIDI devices, under this license:</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap enthält RtMidi, das die MIDI-Geräte empfängt, unter dieser Lizenz:</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="198"/>
         <source>MapMap uses SDL, which receives the game controllers, under this license:</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap verwendet SDL, das die Gamecontroller empfängt, unter dieser Lizenz:</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="205"/>
@@ -1137,12 +1137,12 @@
     <message>
         <location filename="../src/gui/inspector/SettingControl.cpp" line="763"/>
         <source>%1 (missing)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (fehlt)</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingControl.cpp" line="767"/>
         <source>(none)</source>
-        <translation type="unfinished">(keiner)</translation>
+        <translation>(keine)</translation>
     </message>
 </context>
 <context>
@@ -1150,7 +1150,7 @@
     <message>
         <location filename="../src/gui/inspector/SettingControl.cpp" line="1193"/>
         <source>Show the colour picker</source>
-        <translation type="unfinished"></translation>
+        <translation>Farbwähler anzeigen</translation>
     </message>
 </context>
 <context>
@@ -1160,22 +1160,22 @@
         <location filename="../src/core/Generators.h" line="106"/>
         <location filename="../src/core/SourceTypes.cpp" line="70"/>
         <source>Color</source>
-        <translation type="unfinished">Farbe</translation>
+        <translation>Farbe</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="278"/>
         <source>The colour of the whole image, transparency included.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Farbe des ganzen Bildes, Transparenz eingeschlossen.</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="71"/>
         <source>C&amp;olor</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Farbe</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="72"/>
         <source>Add a plain color generator</source>
-        <translation type="unfinished"></translation>
+        <translation>Farbgenerator hinzufügen</translation>
     </message>
 </context>
 <context>
@@ -1183,17 +1183,17 @@
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="204"/>
         <source>Code of the colour, such as #FF8800</source>
-        <translation type="unfinished"></translation>
+        <translation>Farbcode, z. B. #FF8800</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="205"/>
         <source>Pick</source>
-        <translation type="unfinished"></translation>
+        <translation>Pipette</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="207"/>
         <source>Take a colour in a window of MapMap, such as the output</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine Farbe aus einem Fenster von MapMap aufnehmen, z. B. aus der Ausgabe</translation>
     </message>
 </context>
 <context>
@@ -1201,52 +1201,52 @@
     <message>
         <location filename="../src/core/Generators.cpp" line="133"/>
         <source>Segments</source>
-        <translation type="unfinished"></translation>
+        <translation>Segmente</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="134"/>
         <source>Continuous Wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>Stufenloser Kreis</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="135"/>
         <source>Spiral</source>
-        <translation type="unfinished"></translation>
+        <translation>Spirale</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="136"/>
         <source>Reverse Spiral</source>
-        <translation type="unfinished"></translation>
+        <translation>Umgekehrte Spirale</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="137"/>
         <source>Concentric Rings</source>
-        <translation type="unfinished"></translation>
+        <translation>Konzentrische Ringe</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="138"/>
         <source>Checkerboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Schachbrett</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="139"/>
         <source>Twisted Checkerboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Verdrehtes Schachbrett</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="140"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Benutzerdefiniert</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="193"/>
         <source>Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Vorgabe</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="196"/>
         <source>Sets the four geometry settings to a usual pattern; Custom brings back the last ones of your own.</source>
-        <translation type="unfinished"></translation>
+        <translation>Setzt die vier Geometrie-Einstellungen auf ein übliches Muster; „Benutzerdefiniert“ stellt Ihre letzten eigenen Werte wieder her.</translation>
     </message>
 </context>
 <context>
@@ -1282,7 +1282,7 @@
     <message>
         <location filename="../src/gui/CueBar.cpp" line="63"/>
         <source>Where the cues are, and where the video plays</source>
-        <translation type="unfinished"></translation>
+        <translation>Wo die Cues liegen und wo das Video gerade spielt</translation>
     </message>
 </context>
 <context>
@@ -1290,12 +1290,12 @@
     <message>
         <location filename="../src/core/Effect.cpp" line="56"/>
         <source>Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktiviert</translation>
     </message>
     <message>
         <location filename="../src/core/Effect.cpp" line="58"/>
         <source>Whether this effect changes the image; off, the image passes unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ob dieser Effekt das Bild verändert; ausgeschaltet bleibt das Bild unverändert.</translation>
     </message>
 </context>
 <context>
@@ -1304,7 +1304,7 @@
         <location filename="../src/gui/EffectInspector.cpp" line="51"/>
         <location filename="../src/gui/EffectInspector.cpp" line="52"/>
         <source>Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt</translation>
     </message>
 </context>
 <context>
@@ -1312,42 +1312,42 @@
     <message>
         <location filename="../src/core/Element.cpp" line="50"/>
         <source>ID</source>
-        <translation type="unfinished">ID</translation>
+        <translation>ID</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="52"/>
         <source>The number that identifies this element in the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Nummer, die dieses Element im Projekt kennzeichnet.</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="56"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Name</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="58"/>
         <source>The name shown in the lists and used to find this element by OSC.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Name, der in den Listen angezeigt und über OSC zum Finden dieses Elements verwendet wird.</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="62"/>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Gesperrt</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="64"/>
         <source>Whether this element is protected from changes made with the mouse.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ob dieses Element vor Änderungen mit der Maus geschützt ist.</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="68"/>
         <source>Opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>Deckkraft</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="75"/>
         <source>How opaque this element is, from fully transparent to fully opaque.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wie deckend dieses Element ist, von völlig transparent bis völlig deckend.</translation>
     </message>
 </context>
 <context>
@@ -1355,7 +1355,7 @@
     <message>
         <location filename="../src/control/GamepadInterface.cpp" line="174"/>
         <source>Game controller</source>
-        <translation type="unfinished"></translation>
+        <translation>Gamecontroller</translation>
     </message>
 </context>
 <context>
@@ -1363,38 +1363,38 @@
     <message>
         <location filename="../src/core/Generator.cpp" line="135"/>
         <source>%1 × %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %1</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="136"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Benutzerdefiniert</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="153"/>
         <location filename="../src/core/Generator.cpp" line="160"/>
         <source>Resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Auflösung</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="154"/>
         <source>Resolution Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>Auflösungsvorgabe</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="157"/>
         <source>Sets the side of the square image to a usual size; Custom brings back the last one typed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Setzt die Seitenlänge des quadratischen Bildes auf eine übliche Größe; „Benutzerdefiniert“ stellt den zuletzt eingegebenen Wert wieder her.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="166"/>
         <source>The width and height of the square generated image, in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Breite und Höhe des erzeugten quadratischen Bildes, in Pixeln.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="277"/>
         <source>%1 generator, drawn on the GPU</source>
-        <translation type="unfinished"></translation>
+        <translation>Generator %1, auf der GPU gezeichnet</translation>
     </message>
 </context>
 <context>
@@ -1402,27 +1402,27 @@
     <message>
         <location filename="../src/core/Source.cpp" line="313"/>
         <source>Image file</source>
-        <translation type="unfinished">Bilddatei</translation>
+        <translation>Bilddatei</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="314"/>
         <source>Image files (%1);;All files (*)</source>
-        <translation type="unfinished">Bilddateien (%1);;Alle Dateien (*)</translation>
+        <translation>Bilddateien (%1);;Alle Dateien (*)</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="315"/>
         <source>The image file shown by this source.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Bilddatei, die diese Quelle zeigt.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="323"/>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Geschwindigkeit</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="328"/>
         <source>How fast an animated image plays; a negative speed plays it backwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wie schnell ein animiertes Bild abläuft; eine negative Geschwindigkeit spielt es rückwärts ab.</translation>
     </message>
 </context>
 <context>
@@ -1430,7 +1430,7 @@
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="1024"/>
         <source>Type in project files: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Typ in Projektdateien: %1</translation>
     </message>
 </context>
 <context>
@@ -1438,7 +1438,7 @@
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="884"/>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
 </context>
 <context>
@@ -1446,47 +1446,47 @@
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="381"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="386"/>
         <source>%1, %2</source>
-        <translation type="unfinished">%1, %2</translation>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="416"/>
         <source>Learn Keys to Move It</source>
-        <translation type="unfinished"></translation>
+        <translation>Tasten zum Bewegen zuweisen</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="419"/>
         <source>Learn MIDI Controls to Move It</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-Regler zum Bewegen zuweisen</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="424"/>
         <source>Remove the Links That Move It</source>
-        <translation type="unfinished"></translation>
+        <translation>Verknüpfungen zum Bewegen entfernen</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="442"/>
         <source>Learn a Key</source>
-        <translation type="unfinished"></translation>
+        <translation>Taste zuweisen</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="443"/>
         <source>Remove the Key</source>
-        <translation type="unfinished"></translation>
+        <translation>Taste entfernen</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="449"/>
         <source>Learn a MIDI Control</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-Regler zuweisen</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="450"/>
         <source>Remove the MIDI Control</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-Regler entfernen</translation>
     </message>
 </context>
 <context>
@@ -1494,52 +1494,52 @@
     <message>
         <location filename="../src/core/Layer.cpp" line="61"/>
         <source>Solo</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="63"/>
         <source>Whether this layer is in solo: while a layer is in solo, only the layers in solo are shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ob diese Ebene solo geschaltet ist: Solange eine Ebene solo ist, werden nur die Solo-Ebenen angezeigt.</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="67"/>
         <source>Visible</source>
-        <translation type="unfinished"></translation>
+        <translation>Sichtbar</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="70"/>
         <source>Whether this layer is shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ob diese Ebene angezeigt wird.</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="75"/>
         <source>Depth</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiefe</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="78"/>
         <source>The position of this layer in the stack of layers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Position dieser Ebene im Ebenenstapel.</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="82"/>
         <source>Has input shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Hat Eingabeform</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="84"/>
         <source>Whether this layer picks the region of its source it shows with an input shape.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ob diese Ebene den gezeigten Bereich ihrer Quelle mit einer Eingabeform auswählt.</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="88"/>
         <source>Source</source>
-        <translation type="unfinished">Quelle</translation>
+        <translation>Quelle</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="94"/>
         <source>The source shown in this layer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Quelle, die diese Ebene zeigt.</translation>
     </message>
 </context>
 <context>
@@ -1547,47 +1547,47 @@
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="49"/>
         <source>Surface</source>
-        <translation type="unfinished"></translation>
+        <translation>Fläche</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="50"/>
         <source>Output shape</source>
-        <translation type="unfinished">Ausgabeform</translation>
+        <translation>Ausgabeform</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="51"/>
         <source>Input shape</source>
-        <translation type="unfinished">Eingabeform</translation>
+        <translation>Eingabeform</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="52"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Medium</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="75"/>
         <source>Mesh</source>
-        <translation type="unfinished"></translation>
+        <translation>Gitter</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="76"/>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Dreieck</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="77"/>
         <source>Ellipse</source>
-        <translation type="unfinished"></translation>
+        <translation>Ellipse</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="78"/>
         <source>Quad</source>
-        <translation type="unfinished"></translation>
+        <translation>Viereck</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="107"/>
         <source>Used by %1 layers: changing it changes them all.</source>
-        <translation type="unfinished"></translation>
+        <translation>Von %1 Ebenen verwendet: Eine Änderung wirkt sich auf alle aus.</translation>
     </message>
 </context>
 <context>
@@ -1619,22 +1619,22 @@
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="402"/>
         <source>Turn the effect on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt ein- oder ausschalten</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="403"/>
         <source>Remove the effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt entfernen</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="404"/>
         <source>Comes with several effects on one place</source>
-        <translation type="unfinished"></translation>
+        <translation>Kommt, sobald mehrere Effekte an einer Stelle möglich sind</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="409"/>
         <source>Show or hide the layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Ebene ein- oder ausblenden</translation>
     </message>
 </context>
 <context>
@@ -1642,7 +1642,7 @@
     <message>
         <location filename="../src/gui/LearnMode.cpp" line="96"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -1650,60 +1650,60 @@
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="59"/>
         <source>Links</source>
-        <translation type="unfinished"></translation>
+        <translation>Verknüpfungen</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="65"/>
         <source>No link yet. Choose Edit &gt; Keyboard Learn, click a control, then press a key; or Edit &gt; MIDI Learn, click a control, then move a control of a MIDI device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Noch keine Verknüpfung. Wählen Sie Bearbeiten &gt; Tasten zuweisen, klicken Sie auf ein Bedienelement und drücken Sie dann eine Taste; oder Bearbeiten &gt; MIDI zuweisen, klicken Sie auf ein Bedienelement und bewegen Sie dann einen Regler eines MIDI-Geräts.</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>Auslöser</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Device</source>
-        <translation type="unfinished"></translation>
+        <translation>Gerät</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Element</source>
-        <translation type="unfinished"></translation>
+        <translation>Element</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>Einstellung</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktion</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/LinksWindow.cpp" line="97"/>
         <source>%n link(s) of the project file cannot be used by this version of MapMap: an element or a setting is missing, or the link comes from a later version. They do nothing, and they are kept in the file.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Verknüpfung der Projektdatei kann von dieser Version von MapMap nicht verwendet werden: Ein Element oder eine Einstellung fehlt, oder die Verknüpfung stammt aus einer neueren Version. Sie bewirkt nichts und bleibt in der Datei erhalten.</numerusform>
+            <numerusform>%n Verknüpfungen der Projektdatei können von dieser Version von MapMap nicht verwendet werden: Ein Element oder eine Einstellung fehlt, oder die Verknüpfung stammt aus einer neueren Version. Sie bewirken nichts und bleiben in der Datei erhalten.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="111"/>
         <source>(deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>(gelöscht)</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="139"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Entfernen</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="140"/>
         <source>Remove this link</source>
-        <translation type="unfinished"></translation>
+        <translation>Verknüpfung entfernen</translation>
     </message>
 </context>
 <context>
@@ -1711,27 +1711,27 @@
     <message>
         <location filename="../src/shape/Shape.cpp" line="43"/>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Gesperrt</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="45"/>
         <source>Whether the vertices of this shape are protected from changes made with the mouse.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ob die Eckpunkte dieser Form vor Änderungen mit der Maus geschützt sind.</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="50"/>
         <source>Points</source>
-        <translation type="unfinished"></translation>
+        <translation>Punkte</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="52"/>
         <source>Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Punkt</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="56"/>
         <source>The position of a control point of the shape, in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Position eines Kontrollpunkts der Form, in Pixeln.</translation>
     </message>
 </context>
 <context>
@@ -1897,184 +1897,185 @@ In Ihrem System ist keine Kamera verfügbar</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="158"/>
         <source>Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Cue %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="159"/>
         <source>Cue %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Cue %1 — %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="164"/>
         <source>%1 set at %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 gesetzt bei %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="547"/>
         <source>Used by %1 layers: changing it changes them all.</source>
-        <translation type="unfinished"></translation>
+        <translation>Von %1 Ebenen verwendet: Eine Änderung wirkt sich auf alle aus.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="564"/>
         <source>Replace effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt ersetzen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="645"/>
         <location filename="../src/gui/MainWindow.cpp" line="3435"/>
         <source>Replace Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt ersetzen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="645"/>
         <location filename="../src/gui/MainWindow.cpp" line="3430"/>
         <location filename="../src/gui/MainWindow.cpp" line="3483"/>
         <source>Add Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt hinzufügen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1042"/>
         <source>Save over a project of a later version?</source>
-        <translation type="unfinished"></translation>
+        <translation>Projekt einer neueren Version überschreiben?</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1043"/>
         <source>%1 was saved by a later version of MapMap, in the format %2. This version keeps what it does not know, but the later version may not open the project as it was.
 Save over it anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 wurde mit einer neueren Version von MapMap im Format %2 gespeichert. Diese Version behält, was sie nicht kennt, aber die neuere Version öffnet das Projekt möglicherweise nicht mehr so, wie es war.
+Trotzdem überschreiben?</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1446"/>
         <source>Learning MIDI for %1: press a pad for &quot;%2&quot;, or turn a knob to move it both ways. Escape stops, Delete removes the MIDI controls of the point.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-Zuweisung für %1: Drücken Sie ein Pad für „%2“ oder drehen Sie einen Regler, um in beide Richtungen zu bewegen. Esc beendet, Entf entfernt die MIDI-Regler des Punkts.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1449"/>
         <source>Learning keys for %1: press a key for &quot;%2&quot;. Escape stops, Delete removes the keys of the point.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tastenzuweisung für %1: Drücken Sie eine Taste für „%2“. Esc beendet, Entf entfernt die Tasten des Punkts.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1452"/>
         <source>Learning MIDI: move a control or press a pad for %1. Delete removes its MIDI control.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-Zuweisung: Bewegen Sie einen Regler oder drücken Sie ein Pad für %1. Entf entfernt den zugewiesenen MIDI-Regler.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1455"/>
         <source>Learning MIDI: click a control outlined in blue, then move a control of the MIDI device. The MIDI controls already learned act.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-Zuweisung: Klicken Sie auf ein blau umrandetes Bedienelement und bewegen Sie dann einen Regler des MIDI-Geräts. Bereits zugewiesene MIDI-Regler bleiben wirksam.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1458"/>
         <source>Learning keys: press a key for %1. Delete removes its key.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tastenzuweisung: Drücken Sie eine Taste für %1. Entf entfernt die zugewiesene Taste.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1460"/>
         <source>Learning keys: click a control outlined in blue, then press a key. Learned keys do not act until learning stops (Escape).</source>
-        <translation type="unfinished"></translation>
+        <translation>Tastenzuweisung: Klicken Sie auf ein blau umrandetes Bedienelement und drücken Sie dann eine Taste. Zugewiesene Tasten wirken erst, wenn die Zuweisung beendet ist (Esc).</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1466"/>
         <location filename="../src/gui/MainWindow.cpp" line="1676"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1468"/>
         <source>Move a MIDI control for %1. Delete removes its MIDI control, Escape stops learning.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bewegen Sie einen MIDI-Regler für %1. Entf entfernt den zugewiesenen MIDI-Regler, Esc beendet die Zuweisung.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1471"/>
         <source>MIDI learn: click a control outlined in blue, then move a control of the MIDI device. Escape stops learning.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI zuweisen: Klicken Sie auf ein blau umrandetes Bedienelement und bewegen Sie dann einen Regler des MIDI-Geräts. Esc beendet die Zuweisung.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1474"/>
         <source>Press a key for %1. Delete removes its key, Escape stops learning.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drücken Sie eine Taste für %1. Entf entfernt die zugewiesene Taste, Esc beendet die Zuweisung.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1476"/>
         <source>Keyboard learn: click a control outlined in blue, then press a key. Escape stops learning.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tasten zuweisen: Klicken Sie auf ein blau umrandetes Bedienelement und drücken Sie dann eine Taste. Esc beendet die Zuweisung.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1529"/>
         <source>Learning MIDI: move a control of the MIDI device, not a key. Edit &gt; Keyboard Learn learns keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-Zuweisung: Bewegen Sie einen Regler des MIDI-Geräts, keine Taste. Tasten weisen Sie mit Bearbeiten &gt; Tasten zuweisen zu.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1538"/>
         <source>%1 drives %2. Press Escape to stop learning: %1 then acts.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 steuert %2. Drücken Sie Esc, um die Zuweisung zu beenden: Dann wirkt %1.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1541"/>
         <source>Click a control outlined in blue first, then press %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Klicken Sie zuerst auf ein blau umrandetes Bedienelement und drücken Sie dann %1.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1549"/>
         <source>%1 is already the shortcut of %2: choose another key.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ist bereits das Tastenkürzel für %2: Wählen Sie eine andere Taste.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1564"/>
         <location filename="../src/gui/MainWindow.cpp" line="1625"/>
         <source>%1 → %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 → %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1565"/>
         <source>%1 → %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 → %2: %3</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1586"/>
         <source>MIDI control removed from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI-Regler von %1 entfernt</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1587"/>
         <source>Key removed from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Taste von %1 entfernt</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1640"/>
         <source>Click a control outlined in blue first, then move %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Klicken Sie zuerst auf ein blau umrandetes Bedienelement und bewegen Sie dann %1.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1683"/>
         <source>Input Editor: %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Eingabe-Editor: %1%</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1684"/>
         <source>Output Editor: %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabe-Editor: %1%</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2533"/>
         <source>Stop Learning</source>
-        <translation type="unfinished"></translation>
+        <translation>Zuweisung beenden</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2534"/>
         <source>Stop learning (Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Zuweisung beenden (Esc)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2655"/>
         <location filename="../src/gui/MainWindow.cpp" line="3275"/>
         <source>Add &amp;Generator</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Generator hinzufügen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2657"/>
         <source>Add a generator</source>
-        <translation type="unfinished"></translation>
+        <translation>Generator hinzufügen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2662"/>
@@ -2139,12 +2140,12 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2724"/>
         <source>Remove Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt entfernen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2725"/>
         <source>Remove the selected effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Den ausgewählten Effekt entfernen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2733"/>
@@ -2359,125 +2360,128 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2958"/>
         <source>&amp;Hide Output</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabe &amp;ausblenden</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2962"/>
         <source>Output in a &amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabe im &amp;Fenster</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2969"/>
         <source>Output &amp;Fills a Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabe als &amp;Vollbild</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2983"/>
         <source>Output</source>
-        <translation type="unfinished">Ausgabe</translation>
+        <translation>Ausgabe</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2985"/>
         <source>Output Fills a Screen (%1). The arrow chooses how and where the output is shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabe als Vollbild (%1). Der Pfeil wählt, wie und wo die Ausgabe angezeigt wird.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3201"/>
         <source>Actual Pixels (1:1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Originalgröße (1:1)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3203"/>
         <source>Show one image pixel per screen pixel</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Bildpixel pro Bildschirmpixel anzeigen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Fit To View (100%)</source>
-        <translation type="unfinished"></translation>
+        <translation>In Ansicht einpassen (100%)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3209"/>
         <source>Show the whole image or output frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Das ganze Bild oder den ganzen Ausgaberahmen anzeigen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3214"/>
         <source>Output &amp;Resolution...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabeauf&amp;lösung...</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3215"/>
         <source>Choose the size of the output frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Größe des Ausgaberahmens wählen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3356"/>
         <source>&amp;Output</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ausgabe</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3751"/>
         <source>Cannot read %1:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 kann nicht gelesen werden:
+%2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3778"/>
         <source>Project of a later version</source>
-        <translation type="unfinished"></translation>
+        <translation>Projekt einer neueren Version</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3779"/>
         <source>This project was saved by a later version of MapMap, in the format %1; this version writes %2. What this version does not know is kept, but may not work as the later version intended.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieses Projekt wurde mit einer neueren Version von MapMap im Format %1 gespeichert; diese Version schreibt %2. Was diese Version nicht kennt, bleibt erhalten, funktioniert aber möglicherweise nicht so, wie es die neuere Version vorsieht.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3784"/>
         <source>Project opened with missing entries</source>
-        <translation type="unfinished"></translation>
+        <translation>Projekt mit fehlenden Einträgen geöffnet</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3785"/>
         <source>MapMap skipped these project entries:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap hat diese Projekteinträge übersprungen:
+%1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3789"/>
         <source>Sources this version cannot open</source>
-        <translation type="unfinished"></translation>
+        <translation>Quellen, die diese Version nicht öffnen kann</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3790"/>
         <source>This project has sources of types this version of MapMap cannot open: %1.
 They are kept with their layers, which show a &quot;missing&quot; image, and saved as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieses Projekt enthält Quellen von Typen, die diese Version von MapMap nicht öffnen kann: %1.
+Sie bleiben mit ihren Ebenen erhalten, die ein „fehlt“-Bild zeigen, und werden unverändert gespeichert.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4585"/>
         <source>%1 - disconnected</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 - getrennt</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4654"/>
         <source>Output Fills a Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabe als Vollbild</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4655"/>
         <source>The output will cover this screen. Press Esc to bring MapMap back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Ausgabe wird diesen Bildschirm bedecken. Drücken Sie Esc, um MapMap zurückzuholen.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4657"/>
         <source>Cover the Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Bildschirm bedecken</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4659"/>
         <source>Don&apos;t ask again</source>
-        <translation type="unfinished"></translation>
+        <translation>Nicht mehr fragen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3011"/>
@@ -2512,32 +2516,32 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3052"/>
         <source>&amp;Keyboard Learn</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Tasten zuweisen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3054"/>
         <source>Link keys of the keyboard to settings: click a control, then press a key</source>
-        <translation type="unfinished"></translation>
+        <translation>Tasten der Tastatur mit Einstellungen verknüpfen: auf ein Bedienelement klicken, dann eine Taste drücken</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3060"/>
         <source>&amp;MIDI Learn</source>
-        <translation type="unfinished"></translation>
+        <translation>M&amp;IDI zuweisen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3062"/>
         <source>Link controls and notes of a MIDI device to settings: click a control, then move a MIDI control</source>
-        <translation type="unfinished"></translation>
+        <translation>Regler und Noten eines MIDI-Geräts mit Einstellungen verknüpfen: auf ein Bedienelement klicken, dann einen MIDI-Regler bewegen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3068"/>
         <source>Learned K&amp;eys Active</source>
-        <translation type="unfinished"></translation>
+        <translation>Zugewiesene Tasten &amp;aktiv</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3070"/>
         <source>Turn the learned keys off while typing for something else, and on again</source>
-        <translation type="unfinished"></translation>
+        <translation>Die zugewiesenen Tasten beim Tippen für etwas anderes aus- und danach wieder einschalten</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3077"/>
@@ -2572,12 +2576,12 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3130"/>
         <source>&amp;Links</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Verknüpfungen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3131"/>
         <source>List the keys linked to settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Die mit Einstellungen verknüpften Tasten auflisten</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3140"/>
@@ -2724,27 +2728,27 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3613"/>
         <source>The learned keys act again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die zugewiesenen Tasten wirken wieder.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3614"/>
         <source>The learned keys are off: they do nothing until turned on again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die zugewiesenen Tasten sind aus: Sie bewirken nichts, bis sie wieder eingeschaltet werden.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3626"/>
         <source>Learned keys: on</source>
-        <translation type="unfinished"></translation>
+        <translation>Zugewiesene Tasten: an</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3626"/>
         <source>Learned keys: off</source>
-        <translation type="unfinished"></translation>
+        <translation>Zugewiesene Tasten: aus</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3627"/>
         <source>Edit &gt; Learned Keys Active (%1) turns them on and off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bearbeiten &gt; Zugewiesene Tasten aktiv (%1) schaltet sie ein und aus.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
@@ -2776,17 +2780,17 @@ Möchten Sie Ihre Änderungen speichern?</translation>
         <location filename="../src/gui/MainWindow.cpp" line="3804"/>
         <location filename="../src/gui/MainWindow.cpp" line="3806"/>
         <source>File loaded: %n link(s) active</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Datei geladen: %n Verknüpfung aktiv</numerusform>
+            <numerusform>Datei geladen: %n Verknüpfungen aktiv</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/MainWindow.cpp" line="3807"/>
         <source>, %n kept but not usable here</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>, %n behalten, aber hier nicht verwendbar</numerusform>
+            <numerusform>, %n behalten, aber hier nicht verwendbar</numerusform>
         </translation>
     </message>
     <message>
@@ -2848,47 +2852,47 @@ Möchten Sie Ihre Änderungen speichern?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4085"/>
         <source>%1 added</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 hinzugefügt</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4410"/>
         <source>Output %1 × %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabe %1 × %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4411"/>
         <source>Output Editor (%1 × %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabe-Editor (%1 × %2)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4420"/>
         <source>Output Resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabeauflösung</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4422"/>
         <source>Size of the output frame, usually the resolution of the projector. The output window scales it to fill the output screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Größe des Ausgaberahmens, meist die Auflösung des Projektors. Das Ausgabefenster skaliert ihn, um den Ausgabebildschirm zu füllen.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4427"/>
         <source>Scale the shapes to keep them in place in the frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Formen skalieren, damit sie im Rahmen an ihrem Platz bleiben</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4451"/>
         <source>%1 %2 × %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2 × %3</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4519"/>
         <source>The output screen %1 is disconnected: the output is hidden until it comes back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Ausgabebildschirm %1 ist getrennt: Die Ausgabe ist ausgeblendet, bis er wieder verbunden ist.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4522"/>
         <source>The output screen %1 is back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Ausgabebildschirm %1 ist wieder da.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4563"/>
@@ -2950,22 +2954,22 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/MapperGLCanvasToolbar.cpp" line="58"/>
         <source>Zoom in</source>
-        <translation type="unfinished"></translation>
+        <translation>Vergrößern</translation>
     </message>
     <message>
         <location filename="../src/gui/MapperGLCanvasToolbar.cpp" line="68"/>
         <source>Zoom out</source>
-        <translation type="unfinished"></translation>
+        <translation>Verkleinern</translation>
     </message>
     <message>
         <location filename="../src/gui/MapperGLCanvasToolbar.cpp" line="76"/>
         <source>Actual pixels (1:1): one image pixel per screen pixel</source>
-        <translation type="unfinished"></translation>
+        <translation>Originalgröße (1:1): ein Bildpixel pro Bildschirmpixel</translation>
     </message>
     <message>
         <location filename="../src/gui/MapperGLCanvasToolbar.cpp" line="84"/>
         <source>Fit to view (100%): show the whole image or output frame</source>
-        <translation type="unfinished"></translation>
+        <translation>In Ansicht einpassen (100%): das ganze Bild oder den ganzen Ausgaberahmen anzeigen</translation>
     </message>
 </context>
 <context>
@@ -2973,7 +2977,7 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/core/MediaCues.cpp" line="92"/>
         <source>Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Cue %1</translation>
     </message>
 </context>
 <context>
@@ -2981,22 +2985,22 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/shape/Mesh.cpp" line="90"/>
         <source>Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Spalten</translation>
     </message>
     <message>
         <location filename="../src/shape/Mesh.cpp" line="95"/>
         <source>The number of columns of vertices of the mesh, its two edges included.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Anzahl der Spalten von Eckpunkten des Gitters, seine beiden Ränder eingeschlossen.</translation>
     </message>
     <message>
         <location filename="../src/shape/Mesh.cpp" line="99"/>
         <source>Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>Zeilen</translation>
     </message>
     <message>
         <location filename="../src/shape/Mesh.cpp" line="104"/>
         <source>The number of rows of vertices of the mesh, its two edges included.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Anzahl der Zeilen von Eckpunkten des Gitters, seine beiden Ränder eingeschlossen.</translation>
     </message>
 </context>
 <context>
@@ -3004,7 +3008,7 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/OutputGLWindow.cpp" line="39"/>
         <source>MapMap - Output</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap - Ausgabe</translation>
     </message>
 </context>
 <context>
@@ -3012,27 +3016,27 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="53"/>
         <source>%1 × %2 (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %2 (%3)</translation>
     </message>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="58"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Benutzerdefiniert</translation>
     </message>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="66"/>
         <source> px</source>
-        <translation type="unfinished"></translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="73"/>
         <source>×</source>
-        <translation type="unfinished"></translation>
+        <translation>×</translation>
     </message>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="123"/>
         <source>Output screen (%1 × %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgabebildschirm (%1 × %2)</translation>
     </message>
 </context>
 <context>
@@ -3040,7 +3044,7 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/core/PendingSource.cpp" line="128"/>
         <source>Missing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Fehlt: %1</translation>
     </message>
 </context>
 <context>
@@ -3053,7 +3057,7 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="181"/>
         <source>Current project: %1 × %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Aktuelles Projekt: %1 × %2</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="278"/>
@@ -3113,17 +3117,17 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="357"/>
         <source>Size of the output frame, usually the resolution of the projector. &quot;Output screen&quot; follows the screen chosen for the output.</source>
-        <translation type="unfinished"></translation>
+        <translation>Größe des Ausgaberahmens, meist die Auflösung des Projektors. „Ausgabebildschirm“ folgt dem für die Ausgabe gewählten Bildschirm.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="363"/>
         <source>Change...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ändern...</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="376"/>
         <source>Default Output Resolution for New Projects</source>
-        <translation type="unfinished"></translation>
+        <translation>Standard-Ausgabeauflösung für neue Projekte</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="380"/>
@@ -3223,92 +3227,92 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="549"/>
         <source>MapMap listens to every MIDI device connected to this computer. Untick a device to ignore it.</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap empfängt alle MIDI-Geräte, die an diesen Computer angeschlossen sind. Entfernen Sie das Häkchen bei einem Gerät, um es zu ignorieren.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="572"/>
         <source>Devices:</source>
-        <translation type="unfinished"></translation>
+        <translation>Geräte:</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="577"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="587"/>
         <source>MIDI is not available on this computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI ist auf diesem Computer nicht verfügbar.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="601"/>
         <source>No MIDI device found. Connect one: it appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kein MIDI-Gerät gefunden. Schließen Sie eines an: Es erscheint hier.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="608"/>
         <source>%1 (not connected)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (nicht verbunden)</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="627"/>
         <source>Last message received: none yet. Turn a knob or press a pad to see it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Letzte empfangene Nachricht: noch keine. Drehen Sie einen Regler oder drücken Sie ein Pad, um sie hier zu sehen.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="629"/>
         <source>Last message received: %1, from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Letzte empfangene Nachricht: %1, von %2</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="639"/>
         <source>MapMap listens to every game controller connected to this computer, by cable or wireless.</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap empfängt alle Gamecontroller, die per Kabel oder drahtlos mit diesem Computer verbunden sind.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="655"/>
         <source>A controller that is not recognized can be described, in the format of SDL, one line per controller, in this file:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein nicht erkannter Controller kann im SDL-Format, eine Zeile pro Controller, in dieser Datei beschrieben werden:</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="661"/>
         <source>Open Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Ordner öffnen</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="668"/>
         <source>Controllers:</source>
-        <translation type="unfinished"></translation>
+        <translation>Controller:</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="674"/>
         <source>This version of MapMap was built without game controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese Version von MapMap wurde ohne Gamecontroller-Unterstützung erstellt.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="681"/>
         <source>Game controllers</source>
-        <translation type="unfinished"></translation>
+        <translation>Gamecontroller</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="691"/>
         <source>Game controllers are not available on this computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gamecontroller sind auf diesem Computer nicht verfügbar.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="698"/>
         <source>No game controller found. Connect one or turn it on: it appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kein Gamecontroller gefunden. Schließen Sie einen an oder schalten Sie ihn ein: Er erscheint hier.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="726"/>
         <source>Last button received: none yet. Press a button or push a stick to see it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Letzte empfangene Taste: noch keine. Drücken Sie eine Taste oder bewegen Sie einen Stick, um sie hier zu sehen.</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="728"/>
         <source>Last button received: %1, from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Letzte empfangene Taste: %1, von %2</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="753"/>
@@ -3369,17 +3373,17 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="56"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Video</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="58"/>
         <source>Camera</source>
-        <translation type="unfinished"></translation>
+        <translation>Kamera</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="60"/>
         <source>Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Bild</translation>
     </message>
 </context>
 <context>
@@ -3387,12 +3391,12 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/SourceGui.cpp" line="53"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Medium</translation>
     </message>
     <message>
         <location filename="../src/gui/SourceGui.cpp" line="109"/>
         <source>Missing (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Fehlt (%1)</translation>
     </message>
 </context>
 <context>
@@ -3400,12 +3404,12 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/SourceItemDelegate.cpp" line="117"/>
         <source>Turn the effect on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt ein- oder ausschalten</translation>
     </message>
     <message>
         <location filename="../src/gui/SourceItemDelegate.cpp" line="122"/>
         <source>Remove the effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Effekt entfernen</translation>
     </message>
 </context>
 <context>
@@ -3413,42 +3417,42 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="362"/>
         <source>Server UUID</source>
-        <translation type="unfinished"></translation>
+        <translation>Server-UUID</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="365"/>
         <source>The system-wide identifier of the Syphon server this source receives.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die systemweite Kennung des Syphon-Servers, den diese Quelle empfängt.</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="369"/>
         <source>Server name</source>
-        <translation type="unfinished"></translation>
+        <translation>Servername</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="372"/>
         <source>The name of the Syphon server this source receives.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Name des Syphon-Servers, den diese Quelle empfängt.</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="376"/>
         <source>Application name</source>
-        <translation type="unfinished"></translation>
+        <translation>Anwendungsname</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="379"/>
         <source>The name of the application publishing the Syphon server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Name der Anwendung, die den Syphon-Server veröffentlicht.</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="383"/>
         <source>Respect source alpha</source>
-        <translation type="unfinished">Alpha der Quelle berücksichtigen</translation>
+        <translation>Alpha der Quelle berücksichtigen</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="385"/>
         <source>Whether the transparency sent by the server is kept; otherwise the frames are made opaque.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ob die vom Server gesendete Transparenz erhalten bleibt; andernfalls werden die Bilder deckend gemacht.</translation>
     </message>
 </context>
 <context>
@@ -3545,7 +3549,7 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/inspector/SettingControl.cpp" line="810"/>
         <source>Choose a file</source>
-        <translation type="unfinished">Datei auswählen</translation>
+        <translation>Datei auswählen</translation>
     </message>
 </context>
 <context>
@@ -3553,22 +3557,22 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/core/Source.cpp" line="223"/>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="226"/>
         <source>The horizontal position of the top-left corner of the texture.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die horizontale Position der oberen linken Ecke der Textur.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="230"/>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="233"/>
         <source>The vertical position of the top-left corner of the texture.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die vertikale Position der oberen linken Ecke der Textur.</translation>
     </message>
 </context>
 <context>
@@ -3576,147 +3580,147 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/core/Source.cpp" line="462"/>
         <source>Source</source>
-        <translation type="unfinished">Quelle</translation>
+        <translation>Quelle</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="463"/>
         <source>Video files (%1);;All files (*)</source>
-        <translation type="unfinished">Videodateien (%1);;Alle Dateien (*)</translation>
+        <translation>Videodateien (%1);;Alle Dateien (*)</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="464"/>
         <source>The video file, or the camera, shown by this source.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Videodatei oder die Kamera, die diese Quelle zeigt.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="468"/>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Geschwindigkeit</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="473"/>
         <source>How fast the video plays; at zero the image stops. A negative speed stops it too for now: the video cannot play backwards yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wie schnell das Video abläuft; bei null bleibt das Bild stehen. Eine negative Geschwindigkeit hält es vorerst ebenfalls an: Das Video kann noch nicht rückwärts abgespielt werden.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="477"/>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>Lautstärke</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="482"/>
         <source>How loud the sound of the video plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wie laut der Ton des Videos abgespielt wird.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="505"/>
         <source>Mute</source>
-        <translation type="unfinished"></translation>
+        <translation>Stumm</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="507"/>
         <source>Silences the sound of the video; its volume comes back when the sound does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Schaltet den Ton des Videos stumm; seine Lautstärke kehrt zurück, wenn der Ton wieder an ist.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="511"/>
         <source>Play</source>
-        <translation type="unfinished">Wiedergabe</translation>
+        <translation>Wiedergabe</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="514"/>
         <source>Plays this video, or pauses it alone while the others play.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spielt dieses Video ab oder pausiert nur dieses, während die anderen weiterlaufen.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="520"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Position</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="525"/>
         <source>The moment of the video being played; writing it moves there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zeitpunkt des Videos, der gerade abgespielt wird; ein eingegebener Wert springt dorthin.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="529"/>
         <source>Duration</source>
-        <translation type="unfinished"></translation>
+        <translation>Dauer</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="533"/>
         <source>How long the video lasts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wie lange das Video dauert.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="553"/>
         <source>Cues</source>
-        <translation type="unfinished"></translation>
+        <translation>Cues</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="561"/>
         <source>Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Cue %1</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="564"/>
         <source>Colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Farbe</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="568"/>
         <source>The colour of the cue.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Farbe des Cues.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="577"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Name</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="580"/>
         <source>The name of the cue, shown when it is reached.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Name des Cues, angezeigt, wenn er erreicht wird.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="587"/>
         <source>Time</source>
-        <translation type="unfinished"></translation>
+        <translation>Zeit</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="593"/>
         <source>The moment of the video where the cue is; empty while it is not placed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Zeitpunkt des Videos, an dem der Cue liegt; leer, solange er nicht gesetzt ist.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="603"/>
         <source>Go</source>
-        <translation type="unfinished"></translation>
+        <translation>Los</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="606"/>
         <source>Jumps to the cue and plays from there; places it where the video plays when it is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>Springt zum Cue und spielt von dort ab; setzt ihn an die aktuelle Wiedergabeposition, wenn er leer ist.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="610"/>
         <source>Set</source>
-        <translation type="unfinished"></translation>
+        <translation>Setzen</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="613"/>
         <source>Places or moves the cue where the video plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>Setzt oder verschiebt den Cue an die aktuelle Wiedergabeposition.</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="617"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Löschen</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="620"/>
         <source>Removes the cue.</source>
-        <translation type="unfinished"></translation>
+        <translation>Entfernt den Cue.</translation>
     </message>
 </context>
 <context>

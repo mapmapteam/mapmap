@@ -6,152 +6,152 @@
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="52"/>
         <source>A</source>
-        <translation type="unfinished"></translation>
+        <translation>A</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="53"/>
         <source>B</source>
-        <translation type="unfinished"></translation>
+        <translation>B</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="54"/>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="55"/>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="56"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>返回键</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="57"/>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>主页键</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="58"/>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>开始键</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="59"/>
         <source>Left stick button</source>
-        <translation type="unfinished"></translation>
+        <translation>左摇杆按键</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="60"/>
         <source>Right stick button</source>
-        <translation type="unfinished"></translation>
+        <translation>右摇杆按键</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="61"/>
         <source>Left shoulder</source>
-        <translation type="unfinished"></translation>
+        <translation>左肩键</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="62"/>
         <source>Right shoulder</source>
-        <translation type="unfinished"></translation>
+        <translation>右肩键</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="63"/>
         <source>D-pad up</source>
-        <translation type="unfinished"></translation>
+        <translation>方向键上</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="64"/>
         <source>D-pad down</source>
-        <translation type="unfinished"></translation>
+        <translation>方向键下</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="65"/>
         <source>D-pad left</source>
-        <translation type="unfinished"></translation>
+        <translation>方向键左</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="66"/>
         <source>D-pad right</source>
-        <translation type="unfinished"></translation>
+        <translation>方向键右</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="67"/>
         <source>Misc</source>
-        <translation type="unfinished"></translation>
+        <translation>杂项键</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="68"/>
         <source>Paddle 1</source>
-        <translation type="unfinished"></translation>
+        <translation>背键 1</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="69"/>
         <source>Paddle 2</source>
-        <translation type="unfinished"></translation>
+        <translation>背键 2</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="70"/>
         <source>Paddle 3</source>
-        <translation type="unfinished"></translation>
+        <translation>背键 3</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="71"/>
         <source>Paddle 4</source>
-        <translation type="unfinished"></translation>
+        <translation>背键 4</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="72"/>
         <source>Touchpad</source>
-        <translation type="unfinished"></translation>
+        <translation>触控板</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="77"/>
         <source>Left stick x</source>
-        <translation type="unfinished"></translation>
+        <translation>左摇杆 X</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="78"/>
         <source>Left stick y</source>
-        <translation type="unfinished"></translation>
+        <translation>左摇杆 Y</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="79"/>
         <source>Right stick x</source>
-        <translation type="unfinished"></translation>
+        <translation>右摇杆 X</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="80"/>
         <source>Right stick y</source>
-        <translation type="unfinished"></translation>
+        <translation>右摇杆 Y</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="81"/>
         <source>Left trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>左扳机</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="82"/>
         <source>Right trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>右扳机</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="114"/>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="117"/>
         <source>%1 pressed</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 按下</translation>
     </message>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="118"/>
         <source>%1 released</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 松开</translation>
     </message>
 </context>
 <context>
@@ -159,148 +159,148 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="193"/>
         <source>The file %1 cannot be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法读取文件 %1。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="212"/>
         <source>%1 does not start with an ISF header.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 不是以 ISF 文件头开始的。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="218"/>
         <source>The ISF header of %1 is not closed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 的 ISF 文件头没有闭合。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="225"/>
         <source>The ISF header of %1 is not a JSON object: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 的 ISF 文件头不是 JSON 对象：%2。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="240"/>
         <source>%1: the key %2 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：已忽略键 %2。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="247"/>
         <source>%1 has %2 passes: MapMap reads shaders of one pass only.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 有 %2 个渲染通道：MapMap 只读取单通道的着色器。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="249"/>
         <source>%1 draws its pass into an image: MapMap does not read such passes yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 将其渲染通道绘制到图像中：MapMap 尚不能读取此类通道。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="252"/>
         <source>%1 keeps images from one frame to the next: MapMap does not read such shaders yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 会在帧与帧之间保留图像：MapMap 尚不能读取此类着色器。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="255"/>
         <source>%1 imports images: MapMap does not read such shaders yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 会导入图像：MapMap 尚不能读取此类着色器。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="292"/>
         <source>%1: input %2 has no valid NAME.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：输入 %2 没有有效的 NAME。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="299"/>
         <source>%1: the image input %2 is refused: MapMap gives an effect one image, named %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：已拒绝图像输入 %2：MapMap 只给效果提供一张图像，名为 %3。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="302"/>
         <location filename="../src/core/IsfShader.cpp" line="314"/>
         <source>%1: two inputs are named %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：有两个输入都名为 %2。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="308"/>
         <source>%1: the name %2 is reserved.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：名称 %2 是保留名称。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="319"/>
         <source>%1: the key %2 of the input %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：已忽略输入 %3 的键 %2。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="403"/>
         <source>%1: inputs of type %2 are not read by MapMap.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：MapMap 不读取 %2 类型的输入。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="403"/>
         <source>(none)</source>
-        <translation type="unfinished">（无）</translation>
+        <translation>（无）</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="434"/>
         <source>%1: the unit %2 of the input %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：已忽略输入 %3 的单位 %2。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="456"/>
         <source>%1: generator %2 has no valid NAME.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：生成器 %2 没有有效的 NAME。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="462"/>
         <source>%1: the generator %2 has the name of an input.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：生成器 %2 与某个输入同名。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="471"/>
         <source>%1: generators of type %2 are not read: %3 stays at 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：不读取 %2 类型的生成器：%3 保持为 0。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="490"/>
         <source>%1: the generator %2 names an input that does not exist: %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：生成器 %2 引用了不存在的输入：%3。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="516"/>
         <source>%1: the generator %2 gives its speed twice: %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：生成器 %2 两次给出速度：已忽略 %3。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="537"/>
         <source>%1: the animator %2 has a shape MapMap does not draw, %3: it stays at 0.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：动画器 %2 使用了 MapMap 不绘制的波形 %3：它保持为 0。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="545"/>
         <source>%1: the parameter %2 of the generator %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：已忽略生成器 %3 的参数 %2。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="557"/>
         <source>%1: its #version line is ignored: MapMap compiles shaders in GLSL 1.20.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：已忽略其 #version 行：MapMap 以 GLSL 1.20 编译着色器。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="572"/>
         <source>%1 is an effect that reads the time: MapMap does not animate effects yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 是读取时间的效果：MapMap 尚不支持效果动画。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="574"/>
         <source>%1 is an effect with GENERATORS: MapMap does not animate effects yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 是带有 GENERATORS 的效果：MapMap 尚不支持效果动画。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="578"/>
         <source>%1 is an effect with the event input %2: MapMap does not animate effects yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 是带有事件输入 %2 的效果：MapMap 尚不支持效果动画。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="581"/>
         <source>%1: the name %2 is reserved: names starting with %3 are MapMap&apos;s.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：名称 %2 是保留名称：以 %3 开头的名称归 MapMap 使用。</translation>
     </message>
 </context>
 <context>
@@ -315,12 +315,12 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/app/main.cpp" line="312"/>
+        <location filename="../src/app/main.cpp" line="317"/>
         <source>Initiating program...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="381"/>
+        <location filename="../src/app/main.cpp" line="386"/>
         <source>Done.</source>
         <translation>完成.</translation>
     </message>
@@ -357,7 +357,7 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="204"/>
         <source>Rotate and scale shape</source>
-        <translation type="unfinished"></translation>
+        <translation>旋转并缩放形状</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="334"/>
@@ -432,17 +432,17 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="435"/>
         <source>Change output resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>更改输出分辨率</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="516"/>
         <source>Add effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>添加效果 %1</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="523"/>
         <source>Remove effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>移除效果 %1</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="236"/>
@@ -482,7 +482,7 @@
     <message>
         <location filename="../src/core/ProjectReader.cpp" line="81"/>
         <source>Parse error at offset %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>在偏移量 %1 处解析出错：%2</translation>
     </message>
     <message>
         <location filename="../src/core/ProjectReader.cpp" line="90"/>
@@ -497,182 +497,182 @@
     <message>
         <location filename="../src/core/ProjectReader.cpp" line="108"/>
         <source>The project field &apos;%1&apos; must be an array.</source>
-        <translation type="unfinished"></translation>
+        <translation>项目字段“%1”必须是数组。</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="138"/>
         <source>CC %1</source>
-        <translation type="unfinished"></translation>
+        <translation>CC %1</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="141"/>
         <source>%1 ch %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 通道 %2</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="148"/>
         <source>Keyboard</source>
-        <translation type="unfinished"></translation>
+        <translation>键盘</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="150"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="330"/>
         <source>Follow the control</source>
-        <translation type="unfinished"></translation>
+        <translation>跟随控件</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="332"/>
         <source>Follow the turns</source>
-        <translation type="unfinished"></translation>
+        <translation>跟随旋转</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="335"/>
         <source>Move right</source>
-        <translation type="unfinished"></translation>
+        <translation>右移</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="337"/>
         <source>Move down</source>
-        <translation type="unfinished"></translation>
+        <translation>下移</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="338"/>
         <source>Increase</source>
-        <translation type="unfinished"></translation>
+        <translation>增加</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="341"/>
         <source>Move left</source>
-        <translation type="unfinished"></translation>
+        <translation>左移</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="343"/>
         <source>Move up</source>
-        <translation type="unfinished"></translation>
+        <translation>上移</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="344"/>
         <source>Decrease</source>
-        <translation type="unfinished"></translation>
+        <translation>减少</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="352"/>
         <source>Toggle</source>
-        <translation type="unfinished"></translation>
+        <translation>切换</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="353"/>
         <source>Turn on</source>
-        <translation type="unfinished"></translation>
+        <translation>开启</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="354"/>
         <source>Turn off</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="360"/>
         <source>Next option</source>
-        <translation type="unfinished"></translation>
+        <translation>下一个选项</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="361"/>
         <source>Last option</source>
-        <translation type="unfinished"></translation>
+        <translation>最后一个选项</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="362"/>
         <source>First option</source>
-        <translation type="unfinished"></translation>
+        <translation>第一个选项</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="368"/>
         <source>Minimum or maximum</source>
-        <translation type="unfinished"></translation>
+        <translation>最小值或最大值</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="369"/>
         <source>Set to maximum</source>
-        <translation type="unfinished"></translation>
+        <translation>设为最大值</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="370"/>
         <source>Set to minimum</source>
-        <translation type="unfinished"></translation>
+        <translation>设为最小值</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="392"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="397"/>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="399"/>
         <source>%1, x</source>
-        <translation type="unfinished"></translation>
+        <translation>%1，x</translation>
     </message>
     <message>
         <location filename="../src/core/Link.cpp" line="401"/>
         <source>%1, y</source>
-        <translation type="unfinished"></translation>
+        <translation>%1，y</translation>
     </message>
     <message>
         <location filename="../src/core/MidiMessage.cpp" line="95"/>
         <source>Note %1 (%2), channel %3</source>
-        <translation type="unfinished"></translation>
+        <translation>音符 %1（%2），通道 %3</translation>
     </message>
     <message>
         <location filename="../src/core/MidiMessage.cpp" line="96"/>
         <source>Control %1, channel %2</source>
-        <translation type="unfinished"></translation>
+        <translation>控制器 %1，通道 %2</translation>
     </message>
     <message>
         <location filename="../src/core/MidiMessage.cpp" line="102"/>
         <source>%1, velocity %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1，力度 %2</translation>
     </message>
     <message>
         <location filename="../src/core/MidiMessage.cpp" line="103"/>
         <source>%1, value %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1，值 %2</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="66"/>
         <source>the rotation mode of the handle</source>
-        <translation type="unfinished"></translation>
+        <translation>控制柄的旋转模式</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="67"/>
         <source>the scaling mode of the handle</source>
-        <translation type="unfinished"></translation>
+        <translation>控制柄的缩放模式</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="68"/>
         <source>the free mode of the handle</source>
-        <translation type="unfinished"></translation>
+        <translation>控制柄的自由模式</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="73"/>
         <source>moving the selected vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>移动所选顶点</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="75"/>
         <source>choosing the next vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>选择下一个顶点</translation>
     </message>
     <message>
         <location filename="../src/gui/LinkKeys.cpp" line="77"/>
         <source>the keys of the interface</source>
-        <translation type="unfinished"></translation>
+        <translation>界面按键</translation>
     </message>
 </context>
 <context>
@@ -680,7 +680,7 @@
     <message>
         <location filename="../src/core/ShaderLibrary.cpp" line="139"/>
         <source>Shader refused: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已拒绝着色器：%1</translation>
     </message>
 </context>
 <context>
@@ -688,352 +688,352 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="22"/>
         <source>Checker</source>
-        <translation type="unfinished"></translation>
+        <translation>棋盘格</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="23"/>
         <source>A checkerboard of two colours; the square at the top left has the front colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>双色棋盘格；左上角的方格为前景色。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="24"/>
         <source>Count</source>
-        <translation type="unfinished"></translation>
+        <translation>数量</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="25"/>
         <source>The number of squares on each side.</source>
-        <translation type="unfinished"></translation>
+        <translation>每条边上的方格数。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="26"/>
         <source>Back Color</source>
-        <translation type="unfinished"></translation>
+        <translation>背景色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="27"/>
         <source>The colour of every other square.</source>
-        <translation type="unfinished"></translation>
+        <translation>相间方格的颜色。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="28"/>
         <source>Front Color</source>
-        <translation type="unfinished"></translation>
+        <translation>前景色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="29"/>
         <source>The colour of the square at the top left, and of every other square.</source>
-        <translation type="unfinished"></translation>
+        <translation>左上角方格及与其相间的方格的颜色。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="30"/>
         <source>Color Adjustment</source>
-        <translation type="unfinished"></translation>
+        <translation>颜色调整</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="31"/>
         <source>Changes the brightness, the contrast, the saturation and the hue of the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>调整图像的亮度、对比度、饱和度和色相。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="32"/>
         <source>Brightness</source>
-        <translation type="unfinished"></translation>
+        <translation>亮度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="33"/>
         <source>Added to each colour: below 0 darker, above 0 lighter.</source>
-        <translation type="unfinished"></translation>
+        <translation>加到每种颜色上：小于 0 变暗，大于 0 变亮。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="34"/>
         <source>Contrast</source>
-        <translation type="unfinished"></translation>
+        <translation>对比度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="35"/>
         <source>How far the colours are from middle grey: 0 % is all grey, 100 % unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>颜色与中灰的距离：0 % 为全灰，100 % 不变。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="36"/>
         <source>Saturation</source>
-        <translation type="unfinished"></translation>
+        <translation>饱和度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="37"/>
         <source>How vivid the colours are: 0 % is shades of grey, 100 % unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>颜色的鲜艳程度：0 % 为灰度，100 % 不变。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="38"/>
         <source>Hue</source>
-        <translation type="unfinished"></translation>
+        <translation>色相</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="39"/>
         <source>Turns the colours around the colour wheel, by this angle.</source>
-        <translation type="unfinished"></translation>
+        <translation>将颜色沿色轮旋转此角度。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="40"/>
         <source>Color Wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>色轮</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="41"/>
         <source>Colour wheels, spirals, concentric rings and polar checkerboards, straight or twisted, from one set of settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>用同一组设置生成色轮、螺旋、同心圆环和极坐标棋盘格，可直可扭。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="42"/>
         <source>Geometry</source>
-        <translation type="unfinished"></translation>
+        <translation>几何</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="43"/>
         <source>Segments</source>
-        <translation type="unfinished"></translation>
+        <translation>分段</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="44"/>
         <source>Number of parts around the circle; 1 keeps it whole. With a palette of two colours, an odd number gives the even number below, so that the colours alternate all around.</source>
-        <translation type="unfinished"></translation>
+        <translation>圆周上的分段数；1 表示不分段。调色板只有两种颜色时，奇数会取下一个较小的偶数，使颜色在整圈交替。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="45"/>
         <source>Rings</source>
-        <translation type="unfinished"></translation>
+        <translation>圆环</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="46"/>
         <source>Number of rings from the centre to the edge of the disk; 0 for none.</source>
-        <translation type="unfinished"></translation>
+        <translation>从圆心到圆盘边缘的圆环数；0 表示没有。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="47"/>
         <source>Twist</source>
-        <translation type="unfinished"></translation>
+        <translation>扭曲</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="48"/>
         <source>Winds the segments into spirals: the turns they make from the centre to the edge of the disk. Negative values wind the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>将分段卷成螺旋：即从圆心到圆盘边缘所绕的圈数。负值反向卷绕。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="49"/>
         <source>Smoothness</source>
-        <translation type="unfinished"></translation>
+        <translation>平滑度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="50"/>
         <source>Interpolation between neighbouring colours: sharp at 0, continuous at 100%.</source>
-        <translation type="unfinished"></translation>
+        <translation>相邻颜色之间的插值：0 时边界清晰，100% 时连续过渡。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="51"/>
         <source>Color</source>
-        <translation type="unfinished">色</translation>
+        <translation>颜色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="52"/>
         <source>Palette</source>
-        <translation type="unfinished"></translation>
+        <translation>调色板</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="53"/>
         <source>The colours of the pattern, in the order of their cycle.</source>
-        <translation type="unfinished"></translation>
+        <translation>图案的颜色，按循环顺序排列。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="54"/>
         <source>Spectrum</source>
-        <translation type="unfinished"></translation>
+        <translation>光谱</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="55"/>
         <source>Monochromatic</source>
-        <translation type="unfinished"></translation>
+        <translation>单色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="56"/>
         <source>Grayscale</source>
-        <translation type="unfinished"></translation>
+        <translation>灰度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="57"/>
         <source>Black and White</source>
-        <translation type="unfinished"></translation>
+        <translation>黑白</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="58"/>
         <source>Complementary</source>
-        <translation type="unfinished"></translation>
+        <translation>互补色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="59"/>
         <source>Analogous</source>
-        <translation type="unfinished"></translation>
+        <translation>类似色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="60"/>
         <source>Triadic</source>
-        <translation type="unfinished"></translation>
+        <translation>三色组</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="61"/>
         <source>Hue Shift</source>
-        <translation type="unfinished"></translation>
+        <translation>色相偏移</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="62"/>
         <source>Turns the hue of every colour; greys stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>旋转每种颜色的色相；灰色保持不变。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="63"/>
         <source>Radial Color</source>
-        <translation type="unfinished"></translation>
+        <translation>径向颜色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="64"/>
         <source>Radial Saturation</source>
-        <translation type="unfinished"></translation>
+        <translation>径向饱和度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="65"/>
         <source>Positive: grey centre; negative: grey circumference. The lightness is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>正值：中心为灰色；负值：圆周为灰色。明度保持不变。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="66"/>
         <source>Radial Lightness</source>
-        <translation type="unfinished"></translation>
+        <translation>径向明度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="67"/>
         <source>Positive: white centre; negative: black centre.</source>
-        <translation type="unfinished"></translation>
+        <translation>正值：中心为白色；负值：中心为黑色。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="68"/>
         <source>Radial Falloff</source>
-        <translation type="unfinished"></translation>
+        <translation>径向衰减</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="69"/>
         <source>The curve of both radial gradients: broad below 1, linear at 1, concentrated above 1.</source>
-        <translation type="unfinished"></translation>
+        <translation>两种径向渐变的曲线：小于 1 时较宽，等于 1 时线性，大于 1 时集中。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="70"/>
         <source>Reverse Radial Gradient</source>
-        <translation type="unfinished"></translation>
+        <translation>反转径向渐变</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="71"/>
         <source>Swaps the centre and the circumference in both radial gradients.</source>
-        <translation type="unfinished"></translation>
+        <translation>在两种径向渐变中交换中心与圆周。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="72"/>
         <source>Animation</source>
-        <translation type="unfinished"></translation>
+        <translation>动画</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="73"/>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>速度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="74"/>
         <source>How fast the pattern turns; 0 keeps it still.</source>
-        <translation type="unfinished"></translation>
+        <translation>图案旋转的速度；0 表示静止。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="75"/>
         <source>Reverse</source>
-        <translation type="unfinished"></translation>
+        <translation>反向</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="76"/>
         <source>Turns the pattern the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>使图案反向旋转。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="77"/>
         <source>Flow</source>
-        <translation type="unfinished"></translation>
+        <translation>流动</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="78"/>
         <source>How fast the rings move away from the centre, in radii per minute, whatever their number: at 6, a ring goes from the centre to the edge in 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation>圆环离开圆心的速度，单位为每分钟半径数，与圆环数量无关：为 6 时，一个圆环用 10 秒从圆心移到边缘；0 表示静止。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="79"/>
         <source>Flow Inward</source>
-        <translation type="unfinished"></translation>
+        <translation>向内流动</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="80"/>
         <source>Moves the rings towards the centre.</source>
-        <translation type="unfinished"></translation>
+        <translation>使圆环向圆心移动。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="81"/>
         <source>Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>网格线</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="82"/>
         <source>Lines of a colour on a background, along the borders and between columns and rows.</source>
-        <translation type="unfinished"></translation>
+        <translation>背景上的单色线条，沿边框并位于各列与各行之间。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="83"/>
         <source>Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>列数</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="84"/>
         <source>The number of columns between the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>线条之间的列数。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="85"/>
         <source>Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>行数</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="86"/>
         <source>The number of rows between the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>线条之间的行数。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="87"/>
         <source>Thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>粗细</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="88"/>
         <source>The thickness of the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>线条的粗细。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="89"/>
         <source>The colour between the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>线条之间的颜色。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="90"/>
         <source>Line Color</source>
-        <translation type="unfinished"></translation>
+        <translation>线条颜色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="91"/>
         <source>The colour of the lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>线条的颜色。</translation>
     </message>
 </context>
 <context>
@@ -1041,7 +1041,7 @@
     <message>
         <location filename="../src/app/main.cpp" line="63"/>
         <source>Syphon</source>
-        <translation type="unfinished"></translation>
+        <translation>Syphon</translation>
     </message>
 </context>
 <context>
@@ -1114,12 +1114,12 @@
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="188"/>
         <source>MapMap includes RtMidi, which receives the MIDI devices, under this license:</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap 包含用于接收 MIDI 设备的 RtMidi，其许可证如下：</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="198"/>
         <source>MapMap uses SDL, which receives the game controllers, under this license:</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap 使用用于接收游戏控制器的 SDL，其许可证如下：</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="205"/>
@@ -1137,12 +1137,12 @@
     <message>
         <location filename="../src/gui/inspector/SettingControl.cpp" line="763"/>
         <source>%1 (missing)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（缺失）</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingControl.cpp" line="767"/>
         <source>(none)</source>
-        <translation type="unfinished">（无）</translation>
+        <translation>（无）</translation>
     </message>
 </context>
 <context>
@@ -1150,7 +1150,7 @@
     <message>
         <location filename="../src/gui/inspector/SettingControl.cpp" line="1193"/>
         <source>Show the colour picker</source>
-        <translation type="unfinished"></translation>
+        <translation>显示取色器</translation>
     </message>
 </context>
 <context>
@@ -1160,22 +1160,22 @@
         <location filename="../src/core/Generators.h" line="106"/>
         <location filename="../src/core/SourceTypes.cpp" line="70"/>
         <source>Color</source>
-        <translation type="unfinished">色</translation>
+        <translation>颜色</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="278"/>
         <source>The colour of the whole image, transparency included.</source>
-        <translation type="unfinished"></translation>
+        <translation>整幅图像的颜色，包括透明度。</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="71"/>
         <source>C&amp;olor</source>
-        <translation type="unfinished"></translation>
+        <translation>颜色(&amp;O)</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="72"/>
         <source>Add a plain color generator</source>
-        <translation type="unfinished"></translation>
+        <translation>添加纯色生成器</translation>
     </message>
 </context>
 <context>
@@ -1183,17 +1183,17 @@
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="204"/>
         <source>Code of the colour, such as #FF8800</source>
-        <translation type="unfinished"></translation>
+        <translation>颜色代码，例如 #FF8800</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="205"/>
         <source>Pick</source>
-        <translation type="unfinished"></translation>
+        <translation>取色</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="207"/>
         <source>Take a colour in a window of MapMap, such as the output</source>
-        <translation type="unfinished"></translation>
+        <translation>从 MapMap 的窗口（例如输出）中吸取颜色</translation>
     </message>
 </context>
 <context>
@@ -1201,52 +1201,52 @@
     <message>
         <location filename="../src/core/Generators.cpp" line="133"/>
         <source>Segments</source>
-        <translation type="unfinished"></translation>
+        <translation>分段</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="134"/>
         <source>Continuous Wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>连续色轮</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="135"/>
         <source>Spiral</source>
-        <translation type="unfinished"></translation>
+        <translation>螺旋</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="136"/>
         <source>Reverse Spiral</source>
-        <translation type="unfinished"></translation>
+        <translation>反向螺旋</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="137"/>
         <source>Concentric Rings</source>
-        <translation type="unfinished"></translation>
+        <translation>同心圆环</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="138"/>
         <source>Checkerboard</source>
-        <translation type="unfinished"></translation>
+        <translation>棋盘格</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="139"/>
         <source>Twisted Checkerboard</source>
-        <translation type="unfinished"></translation>
+        <translation>扭曲棋盘格</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="140"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>自定义</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="193"/>
         <source>Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>预设</translation>
     </message>
     <message>
         <location filename="../src/core/Generators.cpp" line="196"/>
         <source>Sets the four geometry settings to a usual pattern; Custom brings back the last ones of your own.</source>
-        <translation type="unfinished"></translation>
+        <translation>将四项几何设置设为常用图案；“自定义”恢复您上次自己设定的值。</translation>
     </message>
 </context>
 <context>
@@ -1282,7 +1282,7 @@
     <message>
         <location filename="../src/gui/CueBar.cpp" line="63"/>
         <source>Where the cues are, and where the video plays</source>
-        <translation type="unfinished"></translation>
+        <translation>提示点所在位置以及视频的播放位置</translation>
     </message>
 </context>
 <context>
@@ -1290,12 +1290,12 @@
     <message>
         <location filename="../src/core/Effect.cpp" line="56"/>
         <source>Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>启用</translation>
     </message>
     <message>
         <location filename="../src/core/Effect.cpp" line="58"/>
         <source>Whether this effect changes the image; off, the image passes unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>此效果是否改变图像；关闭时，图像原样通过。</translation>
     </message>
 </context>
 <context>
@@ -1304,7 +1304,7 @@
         <location filename="../src/gui/EffectInspector.cpp" line="51"/>
         <location filename="../src/gui/EffectInspector.cpp" line="52"/>
         <source>Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>效果</translation>
     </message>
 </context>
 <context>
@@ -1312,42 +1312,42 @@
     <message>
         <location filename="../src/core/Element.cpp" line="50"/>
         <source>ID</source>
-        <translation type="unfinished">ID</translation>
+        <translation>ID</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="52"/>
         <source>The number that identifies this element in the project.</source>
-        <translation type="unfinished"></translation>
+        <translation>在项目中标识此元素的编号。</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="56"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名称</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="58"/>
         <source>The name shown in the lists and used to find this element by OSC.</source>
-        <translation type="unfinished"></translation>
+        <translation>显示在列表中、并供 OSC 查找此元素的名称。</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="62"/>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation>锁定</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="64"/>
         <source>Whether this element is protected from changes made with the mouse.</source>
-        <translation type="unfinished"></translation>
+        <translation>此元素是否受保护，不会被鼠标操作更改。</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="68"/>
         <source>Opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>不透明度</translation>
     </message>
     <message>
         <location filename="../src/core/Element.cpp" line="75"/>
         <source>How opaque this element is, from fully transparent to fully opaque.</source>
-        <translation type="unfinished"></translation>
+        <translation>此元素的不透明程度，从完全透明到完全不透明。</translation>
     </message>
 </context>
 <context>
@@ -1355,7 +1355,7 @@
     <message>
         <location filename="../src/control/GamepadInterface.cpp" line="174"/>
         <source>Game controller</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏控制器</translation>
     </message>
 </context>
 <context>
@@ -1363,38 +1363,38 @@
     <message>
         <location filename="../src/core/Generator.cpp" line="135"/>
         <source>%1 × %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %1</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="136"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>自定义</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="153"/>
         <location filename="../src/core/Generator.cpp" line="160"/>
         <source>Resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>分辨率</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="154"/>
         <source>Resolution Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>分辨率预设</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="157"/>
         <source>Sets the side of the square image to a usual size; Custom brings back the last one typed.</source>
-        <translation type="unfinished"></translation>
+        <translation>将正方形图像的边长设为常用尺寸；“自定义”恢复上次输入的值。</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="166"/>
         <source>The width and height of the square generated image, in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation>生成的正方形图像的宽度和高度，以像素为单位。</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="277"/>
         <source>%1 generator, drawn on the GPU</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 生成器，由 GPU 绘制</translation>
     </message>
 </context>
 <context>
@@ -1402,27 +1402,27 @@
     <message>
         <location filename="../src/core/Source.cpp" line="313"/>
         <source>Image file</source>
-        <translation type="unfinished">图像档案</translation>
+        <translation>图像文件</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="314"/>
         <source>Image files (%1);;All files (*)</source>
-        <translation type="unfinished">图像档案 (%1);; 全部的档案 (*)</translation>
+        <translation>图像文件 (%1);;所有文件 (*)</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="315"/>
         <source>The image file shown by this source.</source>
-        <translation type="unfinished"></translation>
+        <translation>此来源显示的图像文件。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="323"/>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>速度</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="328"/>
         <source>How fast an animated image plays; a negative speed plays it backwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>动态图像的播放速度；负值表示倒放。</translation>
     </message>
 </context>
 <context>
@@ -1430,7 +1430,7 @@
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="1024"/>
         <source>Type in project files: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>项目文件中的类型：%1</translation>
     </message>
 </context>
 <context>
@@ -1438,7 +1438,7 @@
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="884"/>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
 </context>
 <context>
@@ -1446,47 +1446,47 @@
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="381"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="386"/>
         <source>%1, %2</source>
-        <translation type="unfinished">%1, %2</translation>
+        <translation>%1，%2</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="416"/>
         <source>Learn Keys to Move It</source>
-        <translation type="unfinished"></translation>
+        <translation>学习移动它的按键</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="419"/>
         <source>Learn MIDI Controls to Move It</source>
-        <translation type="unfinished"></translation>
+        <translation>学习移动它的 MIDI 控件</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="424"/>
         <source>Remove the Links That Move It</source>
-        <translation type="unfinished"></translation>
+        <translation>移除移动它的关联</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="442"/>
         <source>Learn a Key</source>
-        <translation type="unfinished"></translation>
+        <translation>学习按键</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="443"/>
         <source>Remove the Key</source>
-        <translation type="unfinished"></translation>
+        <translation>移除按键</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="449"/>
         <source>Learn a MIDI Control</source>
-        <translation type="unfinished"></translation>
+        <translation>学习 MIDI 控件</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/Inspector.cpp" line="450"/>
         <source>Remove the MIDI Control</source>
-        <translation type="unfinished"></translation>
+        <translation>移除 MIDI 控件</translation>
     </message>
 </context>
 <context>
@@ -1494,52 +1494,52 @@
     <message>
         <location filename="../src/core/Layer.cpp" line="61"/>
         <source>Solo</source>
-        <translation type="unfinished"></translation>
+        <translation>独显</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="63"/>
         <source>Whether this layer is in solo: while a layer is in solo, only the layers in solo are shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>此图层是否独显：只要有图层处于独显状态，就只显示独显的图层。</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="67"/>
         <source>Visible</source>
-        <translation type="unfinished"></translation>
+        <translation>可见</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="70"/>
         <source>Whether this layer is shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>是否显示此图层。</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="75"/>
         <source>Depth</source>
-        <translation type="unfinished"></translation>
+        <translation>深度</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="78"/>
         <source>The position of this layer in the stack of layers.</source>
-        <translation type="unfinished"></translation>
+        <translation>此图层在图层堆叠中的位置。</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="82"/>
         <source>Has input shape</source>
-        <translation type="unfinished"></translation>
+        <translation>使用输入形状</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="84"/>
         <source>Whether this layer picks the region of its source it shows with an input shape.</source>
-        <translation type="unfinished"></translation>
+        <translation>此图层是否用输入形状选取其来源中要显示的区域。</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="88"/>
         <source>Source</source>
-        <translation type="unfinished">来源</translation>
+        <translation>来源</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="94"/>
         <source>The source shown in this layer.</source>
-        <translation type="unfinished"></translation>
+        <translation>此图层显示的来源。</translation>
     </message>
 </context>
 <context>
@@ -1547,47 +1547,47 @@
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="49"/>
         <source>Surface</source>
-        <translation type="unfinished"></translation>
+        <translation>表面</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="50"/>
         <source>Output shape</source>
-        <translation type="unfinished">输出形状</translation>
+        <translation>输出形状</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="51"/>
         <source>Input shape</source>
-        <translation type="unfinished">输入形状</translation>
+        <translation>输入形状</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="52"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>媒体</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="75"/>
         <source>Mesh</source>
-        <translation type="unfinished"></translation>
+        <translation>网格</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="76"/>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>三角形</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="77"/>
         <source>Ellipse</source>
-        <translation type="unfinished"></translation>
+        <translation>椭圆</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="78"/>
         <source>Quad</source>
-        <translation type="unfinished"></translation>
+        <translation>四边形</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="107"/>
         <source>Used by %1 layers: changing it changes them all.</source>
-        <translation type="unfinished"></translation>
+        <translation>被 %1 个图层使用：更改它会同时更改所有这些图层。</translation>
     </message>
 </context>
 <context>
@@ -1619,22 +1619,22 @@
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="402"/>
         <source>Turn the effect on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>开启或关闭效果</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="403"/>
         <source>Remove the effect</source>
-        <translation type="unfinished"></translation>
+        <translation>移除效果</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="404"/>
         <source>Comes with several effects on one place</source>
-        <translation type="unfinished"></translation>
+        <translation>同一处带有多个效果</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="409"/>
         <source>Show or hide the layer</source>
-        <translation type="unfinished"></translation>
+        <translation>显示或隐藏图层</translation>
     </message>
 </context>
 <context>
@@ -1642,7 +1642,7 @@
     <message>
         <location filename="../src/gui/LearnMode.cpp" line="96"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2</translation>
     </message>
 </context>
 <context>
@@ -1650,59 +1650,59 @@
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="59"/>
         <source>Links</source>
-        <translation type="unfinished"></translation>
+        <translation>关联</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="65"/>
         <source>No link yet. Choose Edit &gt; Keyboard Learn, click a control, then press a key; or Edit &gt; MIDI Learn, click a control, then move a control of a MIDI device.</source>
-        <translation type="unfinished"></translation>
+        <translation>尚无关联。选择“编辑 &gt; 键盘学习”，点击一个控件，然后按一个键；或选择“编辑 &gt; MIDI 学习”，点击一个控件，然后拨动 MIDI 设备上的一个控件。</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>触发</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Device</source>
-        <translation type="unfinished"></translation>
+        <translation>设备</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Element</source>
-        <translation type="unfinished"></translation>
+        <translation>元素</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>设置项</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="74"/>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>动作</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/LinksWindow.cpp" line="97"/>
         <source>%n link(s) of the project file cannot be used by this version of MapMap: an element or a setting is missing, or the link comes from a later version. They do nothing, and they are kept in the file.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>项目文件中有 %n 个关联无法被此版本的 MapMap 使用：缺少某个元素或设置项，或者关联来自更新的版本。它们不起作用，但会保留在文件中。</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="111"/>
         <source>(deleted)</source>
-        <translation type="unfinished"></translation>
+        <translation>（已删除）</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="139"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>移除</translation>
     </message>
     <message>
         <location filename="../src/gui/LinksWindow.cpp" line="140"/>
         <source>Remove this link</source>
-        <translation type="unfinished"></translation>
+        <translation>移除此关联</translation>
     </message>
 </context>
 <context>
@@ -1710,27 +1710,27 @@
     <message>
         <location filename="../src/shape/Shape.cpp" line="43"/>
         <source>Locked</source>
-        <translation type="unfinished"></translation>
+        <translation>锁定</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="45"/>
         <source>Whether the vertices of this shape are protected from changes made with the mouse.</source>
-        <translation type="unfinished"></translation>
+        <translation>此形状的顶点是否受保护，不会被鼠标操作更改。</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="50"/>
         <source>Points</source>
-        <translation type="unfinished"></translation>
+        <translation>点</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="52"/>
         <source>Point</source>
-        <translation type="unfinished"></translation>
+        <translation>点</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="56"/>
         <source>The position of a control point of the shape, in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation>形状控制点的位置，以像素为单位。</translation>
     </message>
 </context>
 <context>
@@ -2007,184 +2007,185 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="158"/>
         <source>Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>提示点 %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="159"/>
         <source>Cue %1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>提示点 %1 — %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="164"/>
         <source>%1 set at %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 设于 %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="547"/>
         <source>Used by %1 layers: changing it changes them all.</source>
-        <translation type="unfinished"></translation>
+        <translation>被 %1 个图层使用：更改它会同时更改所有这些图层。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="564"/>
         <source>Replace effect</source>
-        <translation type="unfinished"></translation>
+        <translation>替换效果</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="645"/>
         <location filename="../src/gui/MainWindow.cpp" line="3435"/>
         <source>Replace Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>替换效果</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="645"/>
         <location filename="../src/gui/MainWindow.cpp" line="3430"/>
         <location filename="../src/gui/MainWindow.cpp" line="3483"/>
         <source>Add Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>添加效果</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1042"/>
         <source>Save over a project of a later version?</source>
-        <translation type="unfinished"></translation>
+        <translation>要覆盖更新版本的项目吗？</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1043"/>
         <source>%1 was saved by a later version of MapMap, in the format %2. This version keeps what it does not know, but the later version may not open the project as it was.
 Save over it anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 由更新版本的 MapMap 以格式 %2 保存。此版本会保留它不认识的内容，但更新的版本可能无法按原样打开该项目。
+仍要覆盖保存吗？</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1446"/>
         <source>Learning MIDI for %1: press a pad for &quot;%2&quot;, or turn a knob to move it both ways. Escape stops, Delete removes the MIDI controls of the point.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在为 %1 学习 MIDI：按一个打击垫用于“%2”，或转动旋钮以双向移动。Escape 键停止，Delete 键移除该点的 MIDI 控件。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1449"/>
         <source>Learning keys for %1: press a key for &quot;%2&quot;. Escape stops, Delete removes the keys of the point.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在为 %1 学习按键：按一个键用于“%2”。Escape 键停止，Delete 键移除该点的按键。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1452"/>
         <source>Learning MIDI: move a control or press a pad for %1. Delete removes its MIDI control.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在学习 MIDI：为 %1 拨动一个控件或按一个打击垫。Delete 键移除其 MIDI 控件。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1455"/>
         <source>Learning MIDI: click a control outlined in blue, then move a control of the MIDI device. The MIDI controls already learned act.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在学习 MIDI：点击一个蓝框标出的控件，然后拨动 MIDI 设备上的一个控件。已学习的 MIDI 控件仍然有效。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1458"/>
         <source>Learning keys: press a key for %1. Delete removes its key.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在学习按键：为 %1 按一个键。Delete 键移除其按键。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1460"/>
         <source>Learning keys: click a control outlined in blue, then press a key. Learned keys do not act until learning stops (Escape).</source>
-        <translation type="unfinished"></translation>
+        <translation>正在学习按键：点击一个蓝框标出的控件，然后按一个键。已学习的按键在停止学习（Escape）之前不起作用。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1466"/>
         <location filename="../src/gui/MainWindow.cpp" line="1676"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1468"/>
         <source>Move a MIDI control for %1. Delete removes its MIDI control, Escape stops learning.</source>
-        <translation type="unfinished"></translation>
+        <translation>为 %1 拨动一个 MIDI 控件。Delete 键移除其 MIDI 控件，Escape 键停止学习。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1471"/>
         <source>MIDI learn: click a control outlined in blue, then move a control of the MIDI device. Escape stops learning.</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI 学习：点击一个蓝框标出的控件，然后拨动 MIDI 设备上的一个控件。Escape 键停止学习。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1474"/>
         <source>Press a key for %1. Delete removes its key, Escape stops learning.</source>
-        <translation type="unfinished"></translation>
+        <translation>为 %1 按一个键。Delete 键移除其按键，Escape 键停止学习。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1476"/>
         <source>Keyboard learn: click a control outlined in blue, then press a key. Escape stops learning.</source>
-        <translation type="unfinished"></translation>
+        <translation>键盘学习：点击一个蓝框标出的控件，然后按一个键。Escape 键停止学习。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1529"/>
         <source>Learning MIDI: move a control of the MIDI device, not a key. Edit &gt; Keyboard Learn learns keys.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在学习 MIDI：请拨动 MIDI 设备上的控件，而不是按键。学习按键请用“编辑 &gt; 键盘学习”。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1538"/>
         <source>%1 drives %2. Press Escape to stop learning: %1 then acts.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 控制 %2。按 Escape 键停止学习后，%1 即生效。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1541"/>
         <source>Click a control outlined in blue first, then press %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先点击一个蓝框标出的控件，再按 %1。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1549"/>
         <source>%1 is already the shortcut of %2: choose another key.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 已是“%2”的快捷键：请选择其他按键。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1564"/>
         <location filename="../src/gui/MainWindow.cpp" line="1625"/>
         <source>%1 → %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 → %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1565"/>
         <source>%1 → %2: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 → %2：%3</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1586"/>
         <source>MIDI control removed from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已从 %1 移除 MIDI 控件</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1587"/>
         <source>Key removed from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已从 %1 移除按键</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1640"/>
         <source>Click a control outlined in blue first, then move %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先点击一个蓝框标出的控件，再拨动 %1。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1683"/>
         <source>Input Editor: %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>输入编辑器：%1%</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1684"/>
         <source>Output Editor: %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>输出编辑器：%1%</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2533"/>
         <source>Stop Learning</source>
-        <translation type="unfinished"></translation>
+        <translation>停止学习</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2534"/>
         <source>Stop learning (Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>停止学习（Escape）</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2655"/>
         <location filename="../src/gui/MainWindow.cpp" line="3275"/>
         <source>Add &amp;Generator</source>
-        <translation type="unfinished"></translation>
+        <translation>添加生成器(&amp;G)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2657"/>
         <source>Add a generator</source>
-        <translation type="unfinished"></translation>
+        <translation>添加生成器</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2662"/>
@@ -2219,12 +2220,12 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2724"/>
         <source>Remove Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>移除效果</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2725"/>
         <source>Remove the selected effect</source>
-        <translation type="unfinished"></translation>
+        <translation>移除所选效果</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2733"/>
@@ -2370,27 +2371,27 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2958"/>
         <source>&amp;Hide Output</source>
-        <translation type="unfinished"></translation>
+        <translation>隐藏输出(&amp;H)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2962"/>
         <source>Output in a &amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>在窗口中输出(&amp;W)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2969"/>
         <source>Output &amp;Fills a Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>输出占满屏幕(&amp;F)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2983"/>
         <source>Output</source>
-        <translation type="unfinished">产出</translation>
+        <translation>输出</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2985"/>
         <source>Output Fills a Screen (%1). The arrow chooses how and where the output is shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>输出占满屏幕（%1）。箭头用于选择输出的显示方式和位置。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3025"/>
@@ -2405,42 +2406,42 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3052"/>
         <source>&amp;Keyboard Learn</source>
-        <translation type="unfinished"></translation>
+        <translation>键盘学习(&amp;K)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3054"/>
         <source>Link keys of the keyboard to settings: click a control, then press a key</source>
-        <translation type="unfinished"></translation>
+        <translation>将键盘按键关联到设置项：点击一个控件，然后按一个键</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3060"/>
         <source>&amp;MIDI Learn</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI 学习(&amp;M)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3062"/>
         <source>Link controls and notes of a MIDI device to settings: click a control, then move a MIDI control</source>
-        <translation type="unfinished"></translation>
+        <translation>将 MIDI 设备的控件和音符关联到设置项：点击一个控件，然后拨动一个 MIDI 控件</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3068"/>
         <source>Learned K&amp;eys Active</source>
-        <translation type="unfinished"></translation>
+        <translation>已学按键生效(&amp;E)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3070"/>
         <source>Turn the learned keys off while typing for something else, and on again</source>
-        <translation type="unfinished"></translation>
+        <translation>在为其他用途打字时关闭已学习的按键，之后再重新开启</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3130"/>
         <source>&amp;Links</source>
-        <translation type="unfinished"></translation>
+        <translation>关联(&amp;L)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3131"/>
         <source>List the keys linked to settings</source>
-        <translation type="unfinished"></translation>
+        <translation>列出关联到设置项的按键</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3165"/>
@@ -2478,70 +2479,73 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3356"/>
         <source>&amp;Output</source>
-        <translation type="unfinished"></translation>
+        <translation>输出(&amp;O)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3751"/>
         <source>Cannot read %1:
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>无法读取 %1：
+%2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3778"/>
         <source>Project of a later version</source>
-        <translation type="unfinished"></translation>
+        <translation>更新版本的项目</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3779"/>
         <source>This project was saved by a later version of MapMap, in the format %1; this version writes %2. What this version does not know is kept, but may not work as the later version intended.</source>
-        <translation type="unfinished"></translation>
+        <translation>此项目由更新版本的 MapMap 以格式 %1 保存；此版本写入的格式为 %2。此版本不认识的内容会被保留，但可能无法按更新版本的预期工作。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3784"/>
         <source>Project opened with missing entries</source>
-        <translation type="unfinished"></translation>
+        <translation>项目已打开，但缺少部分条目</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3785"/>
         <source>MapMap skipped these project entries:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap 跳过了以下项目条目：
+%1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3789"/>
         <source>Sources this version cannot open</source>
-        <translation type="unfinished"></translation>
+        <translation>此版本无法打开的来源</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3790"/>
         <source>This project has sources of types this version of MapMap cannot open: %1.
 They are kept with their layers, which show a &quot;missing&quot; image, and saved as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>此项目包含此版本的 MapMap 无法打开的来源类型：%1。
+它们会连同其图层一起保留（图层显示“缺失”图像），并按原样保存。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4585"/>
         <source>%1 - disconnected</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 - 已断开</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4654"/>
         <source>Output Fills a Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>输出占满屏幕</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4655"/>
         <source>The output will cover this screen. Press Esc to bring MapMap back.</source>
-        <translation type="unfinished"></translation>
+        <translation>输出将覆盖此屏幕。按 Esc 键返回 MapMap。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4657"/>
         <source>Cover the Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>覆盖屏幕</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4659"/>
         <source>Don&apos;t ask again</source>
-        <translation type="unfinished"></translation>
+        <translation>不再询问</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3220"/>
@@ -2608,32 +2612,32 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3201"/>
         <source>Actual Pixels (1:1)</source>
-        <translation type="unfinished"></translation>
+        <translation>实际像素（1:1）</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3203"/>
         <source>Show one image pixel per screen pixel</source>
-        <translation type="unfinished"></translation>
+        <translation>每个屏幕像素显示一个图像像素</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Fit To View (100%)</source>
-        <translation type="unfinished"></translation>
+        <translation>适合视图（100%）</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3209"/>
         <source>Show the whole image or output frame</source>
-        <translation type="unfinished"></translation>
+        <translation>显示整幅图像或整个输出画面</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3214"/>
         <source>Output &amp;Resolution...</source>
-        <translation type="unfinished"></translation>
+        <translation>输出分辨率(&amp;R)...</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3215"/>
         <source>Choose the size of the output frame</source>
-        <translation type="unfinished"></translation>
+        <translation>选择输出画面的尺寸</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3223"/>
@@ -2723,27 +2727,27 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3613"/>
         <source>The learned keys act again.</source>
-        <translation type="unfinished"></translation>
+        <translation>已学习的按键重新生效。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3614"/>
         <source>The learned keys are off: they do nothing until turned on again.</source>
-        <translation type="unfinished"></translation>
+        <translation>已学习的按键已关闭：重新开启前它们不起作用。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3626"/>
         <source>Learned keys: on</source>
-        <translation type="unfinished"></translation>
+        <translation>已学按键：开</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3626"/>
         <source>Learned keys: off</source>
-        <translation type="unfinished"></translation>
+        <translation>已学按键：关</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3627"/>
         <source>Edit &gt; Learned Keys Active (%1) turns them on and off.</source>
-        <translation type="unfinished"></translation>
+        <translation>用“编辑 &gt; 已学按键生效”（%1）开启或关闭它们。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
@@ -2773,15 +2777,15 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="3804"/>
         <location filename="../src/gui/MainWindow.cpp" line="3806"/>
         <source>File loaded: %n link(s) active</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>文件已加载：%n 个关联生效</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/MainWindow.cpp" line="3807"/>
         <source>, %n kept but not usable here</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>，%n 个已保留但在此无法使用</numerusform>
         </translation>
     </message>
     <message>
@@ -2842,47 +2846,47 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4085"/>
         <source>%1 added</source>
-        <translation type="unfinished"></translation>
+        <translation>已添加 %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4410"/>
         <source>Output %1 × %2</source>
-        <translation type="unfinished"></translation>
+        <translation>输出 %1 × %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4411"/>
         <source>Output Editor (%1 × %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>输出编辑器（%1 × %2）</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4420"/>
         <source>Output Resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>输出分辨率</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4422"/>
         <source>Size of the output frame, usually the resolution of the projector. The output window scales it to fill the output screen.</source>
-        <translation type="unfinished"></translation>
+        <translation>输出画面的尺寸，通常为投影机的分辨率。输出窗口会缩放画面以填满输出屏幕。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4427"/>
         <source>Scale the shapes to keep them in place in the frame</source>
-        <translation type="unfinished"></translation>
+        <translation>缩放形状，使其在画面中保持原位</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4451"/>
         <source>%1 %2 × %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2 × %3</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4519"/>
         <source>The output screen %1 is disconnected: the output is hidden until it comes back.</source>
-        <translation type="unfinished"></translation>
+        <translation>输出屏幕 %1 已断开：在其重新连接之前隐藏输出。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4522"/>
         <source>The output screen %1 is back.</source>
-        <translation type="unfinished"></translation>
+        <translation>输出屏幕 %1 已重新连接。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4563"/>
@@ -2943,22 +2947,22 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/MapperGLCanvasToolbar.cpp" line="58"/>
         <source>Zoom in</source>
-        <translation type="unfinished"></translation>
+        <translation>放大</translation>
     </message>
     <message>
         <location filename="../src/gui/MapperGLCanvasToolbar.cpp" line="68"/>
         <source>Zoom out</source>
-        <translation type="unfinished"></translation>
+        <translation>缩小</translation>
     </message>
     <message>
         <location filename="../src/gui/MapperGLCanvasToolbar.cpp" line="76"/>
         <source>Actual pixels (1:1): one image pixel per screen pixel</source>
-        <translation type="unfinished"></translation>
+        <translation>实际像素（1:1）：每个屏幕像素显示一个图像像素</translation>
     </message>
     <message>
         <location filename="../src/gui/MapperGLCanvasToolbar.cpp" line="84"/>
         <source>Fit to view (100%): show the whole image or output frame</source>
-        <translation type="unfinished"></translation>
+        <translation>适合视图（100%）：显示整幅图像或整个输出画面</translation>
     </message>
 </context>
 <context>
@@ -2966,7 +2970,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/core/MediaCues.cpp" line="92"/>
         <source>Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>提示点 %1</translation>
     </message>
 </context>
 <context>
@@ -2974,22 +2978,22 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/shape/Mesh.cpp" line="90"/>
         <source>Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>列数</translation>
     </message>
     <message>
         <location filename="../src/shape/Mesh.cpp" line="95"/>
         <source>The number of columns of vertices of the mesh, its two edges included.</source>
-        <translation type="unfinished"></translation>
+        <translation>网格顶点的列数，包括两侧边缘。</translation>
     </message>
     <message>
         <location filename="../src/shape/Mesh.cpp" line="99"/>
         <source>Rows</source>
-        <translation type="unfinished"></translation>
+        <translation>行数</translation>
     </message>
     <message>
         <location filename="../src/shape/Mesh.cpp" line="104"/>
         <source>The number of rows of vertices of the mesh, its two edges included.</source>
-        <translation type="unfinished"></translation>
+        <translation>网格顶点的行数，包括上下边缘。</translation>
     </message>
 </context>
 <context>
@@ -2997,7 +3001,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/OutputGLWindow.cpp" line="39"/>
         <source>MapMap - Output</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap - 输出</translation>
     </message>
 </context>
 <context>
@@ -3005,27 +3009,27 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="53"/>
         <source>%1 × %2 (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %2（%3）</translation>
     </message>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="58"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>自定义</translation>
     </message>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="66"/>
         <source> px</source>
-        <translation type="unfinished"></translation>
+        <translation> px</translation>
     </message>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="73"/>
         <source>×</source>
-        <translation type="unfinished"></translation>
+        <translation>×</translation>
     </message>
     <message>
         <location filename="../src/gui/OutputResolutionEditor.cpp" line="123"/>
         <source>Output screen (%1 × %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>输出屏幕（%1 × %2）</translation>
     </message>
 </context>
 <context>
@@ -3033,7 +3037,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/core/PendingSource.cpp" line="128"/>
         <source>Missing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>缺失：%1</translation>
     </message>
 </context>
 <context>
@@ -3046,7 +3050,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="181"/>
         <source>Current project: %1 × %2</source>
-        <translation type="unfinished"></translation>
+        <translation>当前项目：%1 × %2</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="278"/>
@@ -3106,17 +3110,17 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="357"/>
         <source>Size of the output frame, usually the resolution of the projector. &quot;Output screen&quot; follows the screen chosen for the output.</source>
-        <translation type="unfinished"></translation>
+        <translation>输出画面的尺寸，通常为投影机的分辨率。“输出屏幕”会跟随为输出选择的屏幕。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="363"/>
         <source>Change...</source>
-        <translation type="unfinished"></translation>
+        <translation>更改...</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="376"/>
         <source>Default Output Resolution for New Projects</source>
-        <translation type="unfinished"></translation>
+        <translation>新项目的默认输出分辨率</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="380"/>
@@ -3216,92 +3220,92 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="549"/>
         <source>MapMap listens to every MIDI device connected to this computer. Untick a device to ignore it.</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap 会监听连接到此计算机的所有 MIDI 设备。取消勾选某个设备即可忽略它。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="572"/>
         <source>Devices:</source>
-        <translation type="unfinished"></translation>
+        <translation>设备：</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="577"/>
         <source>MIDI</source>
-        <translation type="unfinished"></translation>
+        <translation>MIDI</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="587"/>
         <source>MIDI is not available on this computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>此计算机上无法使用 MIDI。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="601"/>
         <source>No MIDI device found. Connect one: it appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到 MIDI 设备。连接设备后，它会显示在这里。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="608"/>
         <source>%1 (not connected)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（未连接）</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="627"/>
         <source>Last message received: none yet. Turn a knob or press a pad to see it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>最近收到的消息：暂无。转动旋钮或按下打击垫即可在此查看。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="629"/>
         <source>Last message received: %1, from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>最近收到的消息：%1，来自 %2</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="639"/>
         <source>MapMap listens to every game controller connected to this computer, by cable or wireless.</source>
-        <translation type="unfinished"></translation>
+        <translation>MapMap 会监听通过有线或无线连接到此计算机的所有游戏控制器。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="655"/>
         <source>A controller that is not recognized can be described, in the format of SDL, one line per controller, in this file:</source>
-        <translation type="unfinished"></translation>
+        <translation>无法识别的控制器可以按 SDL 格式在以下文件中描述，每个控制器一行：</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="661"/>
         <source>Open Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>打开文件夹</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="668"/>
         <source>Controllers:</source>
-        <translation type="unfinished"></translation>
+        <translation>控制器：</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="674"/>
         <source>This version of MapMap was built without game controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation>此版本的 MapMap 在构建时未包含游戏控制器支持。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="681"/>
         <source>Game controllers</source>
-        <translation type="unfinished"></translation>
+        <translation>游戏控制器</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="691"/>
         <source>Game controllers are not available on this computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>此计算机上无法使用游戏控制器。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="698"/>
         <source>No game controller found. Connect one or turn it on: it appears here.</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到游戏控制器。连接或打开控制器后，它会显示在这里。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="726"/>
         <source>Last button received: none yet. Press a button or push a stick to see it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>最近收到的按键：暂无。按下按钮或推动摇杆即可在此查看。</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="728"/>
         <source>Last button received: %1, from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>最近收到的按键：%1，来自 %2</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="753"/>
@@ -3362,17 +3366,17 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="56"/>
         <source>Video</source>
-        <translation type="unfinished"></translation>
+        <translation>视频</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="58"/>
         <source>Camera</source>
-        <translation type="unfinished"></translation>
+        <translation>相机</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="60"/>
         <source>Image</source>
-        <translation type="unfinished"></translation>
+        <translation>图像</translation>
     </message>
 </context>
 <context>
@@ -3380,12 +3384,12 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/SourceGui.cpp" line="53"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>媒体</translation>
     </message>
     <message>
         <location filename="../src/gui/SourceGui.cpp" line="109"/>
         <source>Missing (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>缺失（%1）</translation>
     </message>
 </context>
 <context>
@@ -3393,12 +3397,12 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/SourceItemDelegate.cpp" line="117"/>
         <source>Turn the effect on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>开启或关闭效果</translation>
     </message>
     <message>
         <location filename="../src/gui/SourceItemDelegate.cpp" line="122"/>
         <source>Remove the effect</source>
-        <translation type="unfinished"></translation>
+        <translation>移除效果</translation>
     </message>
 </context>
 <context>
@@ -3406,42 +3410,42 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="362"/>
         <source>Server UUID</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器 UUID</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="365"/>
         <source>The system-wide identifier of the Syphon server this source receives.</source>
-        <translation type="unfinished"></translation>
+        <translation>此来源所接收的 Syphon 服务器的系统级标识符。</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="369"/>
         <source>Server name</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器名称</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="372"/>
         <source>The name of the Syphon server this source receives.</source>
-        <translation type="unfinished"></translation>
+        <translation>此来源所接收的 Syphon 服务器的名称。</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="376"/>
         <source>Application name</source>
-        <translation type="unfinished"></translation>
+        <translation>应用程序名称</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="379"/>
         <source>The name of the application publishing the Syphon server.</source>
-        <translation type="unfinished"></translation>
+        <translation>发布该 Syphon 服务器的应用程序名称。</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="383"/>
         <source>Respect source alpha</source>
-        <translation type="unfinished">使用来源的透明通道</translation>
+        <translation>保留来源透明度</translation>
     </message>
     <message>
         <location filename="../src/core/SyphonImpl.mm" line="385"/>
         <source>Whether the transparency sent by the server is kept; otherwise the frames are made opaque.</source>
-        <translation type="unfinished"></translation>
+        <translation>是否保留服务器发送的透明度；否则画面将变为不透明。</translation>
     </message>
 </context>
 <context>
@@ -3537,7 +3541,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/inspector/SettingControl.cpp" line="810"/>
         <source>Choose a file</source>
-        <translation type="unfinished">选择档案</translation>
+        <translation>选择文件</translation>
     </message>
 </context>
 <context>
@@ -3545,22 +3549,22 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/core/Source.cpp" line="223"/>
         <source>X</source>
-        <translation type="unfinished">X</translation>
+        <translation>X</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="226"/>
         <source>The horizontal position of the top-left corner of the texture.</source>
-        <translation type="unfinished"></translation>
+        <translation>纹理左上角的水平位置。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="230"/>
         <source>Y</source>
-        <translation type="unfinished">Y</translation>
+        <translation>Y</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="233"/>
         <source>The vertical position of the top-left corner of the texture.</source>
-        <translation type="unfinished"></translation>
+        <translation>纹理左上角的垂直位置。</translation>
     </message>
 </context>
 <context>
@@ -3568,147 +3572,147 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/core/Source.cpp" line="462"/>
         <source>Source</source>
-        <translation type="unfinished">来源</translation>
+        <translation>来源</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="463"/>
         <source>Video files (%1);;All files (*)</source>
-        <translation type="unfinished">影片档案 (%1);; 全部的档案 (*)</translation>
+        <translation>视频文件 (%1);;所有文件 (*)</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="464"/>
         <source>The video file, or the camera, shown by this source.</source>
-        <translation type="unfinished"></translation>
+        <translation>此来源显示的视频文件或相机。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="468"/>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>速度</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="473"/>
         <source>How fast the video plays; at zero the image stops. A negative speed stops it too for now: the video cannot play backwards yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>视频的播放速度；为零时画面停止。目前负值也会使其停止：视频暂时还不能倒放。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="477"/>
         <source>Volume</source>
-        <translation type="unfinished"></translation>
+        <translation>音量</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="482"/>
         <source>How loud the sound of the video plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>视频声音的音量大小。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="505"/>
         <source>Mute</source>
-        <translation type="unfinished"></translation>
+        <translation>静音</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="507"/>
         <source>Silences the sound of the video; its volume comes back when the sound does.</source>
-        <translation type="unfinished"></translation>
+        <translation>使视频静音；取消静音后恢复原来的音量。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="511"/>
         <source>Play</source>
-        <translation type="unfinished">播放</translation>
+        <translation>播放</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="514"/>
         <source>Plays this video, or pauses it alone while the others play.</source>
-        <translation type="unfinished"></translation>
+        <translation>播放此视频，或在其他视频继续播放时单独暂停它。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="520"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>位置</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="525"/>
         <source>The moment of the video being played; writing it moves there.</source>
-        <translation type="unfinished"></translation>
+        <translation>视频当前的播放时刻；输入时间即可跳转到该处。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="529"/>
         <source>Duration</source>
-        <translation type="unfinished"></translation>
+        <translation>时长</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="533"/>
         <source>How long the video lasts.</source>
-        <translation type="unfinished"></translation>
+        <translation>视频的时长。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="553"/>
         <source>Cues</source>
-        <translation type="unfinished"></translation>
+        <translation>提示点</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="561"/>
         <source>Cue %1</source>
-        <translation type="unfinished"></translation>
+        <translation>提示点 %1</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="564"/>
         <source>Colour</source>
-        <translation type="unfinished"></translation>
+        <translation>颜色</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="568"/>
         <source>The colour of the cue.</source>
-        <translation type="unfinished"></translation>
+        <translation>提示点的颜色。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="577"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名称</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="580"/>
         <source>The name of the cue, shown when it is reached.</source>
-        <translation type="unfinished"></translation>
+        <translation>提示点的名称，到达时显示。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="587"/>
         <source>Time</source>
-        <translation type="unfinished"></translation>
+        <translation>时间</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="593"/>
         <source>The moment of the video where the cue is; empty while it is not placed.</source>
-        <translation type="unfinished"></translation>
+        <translation>提示点在视频中的时刻；尚未放置时为空。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="603"/>
         <source>Go</source>
-        <translation type="unfinished"></translation>
+        <translation>跳转</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="606"/>
         <source>Jumps to the cue and plays from there; places it where the video plays when it is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>跳到提示点并从该处播放；提示点为空时，将其放在视频当前的播放位置。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="610"/>
         <source>Set</source>
-        <translation type="unfinished"></translation>
+        <translation>设定</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="613"/>
         <source>Places or moves the cue where the video plays.</source>
-        <translation type="unfinished"></translation>
+        <translation>将提示点放置或移动到视频当前的播放位置。</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="617"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>清除</translation>
     </message>
     <message>
         <location filename="../src/core/Source.cpp" line="620"/>
         <source>Removes the cue.</source>
-        <translation type="unfinished"></translation>
+        <translation>移除提示点。</translation>
     </message>
 </context>
 <context>
