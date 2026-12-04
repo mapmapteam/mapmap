@@ -56,6 +56,11 @@ private slots:
   void isfAnimatorTurnsWithoutJumps();
   void shaderLibraryRefusesOnlyTheBadFiles();
   void shippedCheckerAndGridDrawAsBefore();
+  void patternsDeclareDescribedSettings();
+  void patternsMoveByDefault();
+  void gradientDrawsItsShapes();
+  void gradientBlendsTwoOrThreeColors();
+  void gradientHardnessGivesPlainBands();
 };
 
 #endif /* TEST_GENERATORS_H_ */

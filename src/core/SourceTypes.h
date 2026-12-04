@@ -40,6 +40,7 @@ const int CHECKER_MENU_ORDER = 10;
 const int GRID_MENU_ORDER = 20;
 const int COLOR_MENU_ORDER = 30;
 const int COLOR_WHEEL_MENU_ORDER = 40;
+const int GRADIENT_MENU_ORDER = 50;
 const int OTHER_GENERATORS_MENU_ORDER = 100;
 
 /**
