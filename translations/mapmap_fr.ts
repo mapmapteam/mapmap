@@ -1133,172 +1133,172 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="111"/>
         <source>Gradient</source>
-        <translation type="unfinished"></translation>
+        <translation>Dégradé</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="112"/>
         <source>A gradient of two or three colours, linear, radial, conic or in a diamond, repeated, mirrored and moving along its shape.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un dégradé de deux ou trois couleurs, linéaire, radial, conique ou en losange, répété, en miroir, qui défile le long de sa forme.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="113"/>
         <source>Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Forme</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="114"/>
         <source>Linear goes across the image; radial goes out from the centre in circles; conic goes around the centre; diamond goes out from the centre in squares on their corners.</source>
-        <translation type="unfinished"></translation>
+        <translation>Linéaire traverse l&apos;image; radial part du centre en cercles; conique tourne autour du centre; losange part du centre en carrés posés sur la pointe.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="115"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Linéaire</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="116"/>
         <source>Radial</source>
-        <translation type="unfinished"></translation>
+        <translation>Radial</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="117"/>
         <source>Conic</source>
-        <translation type="unfinished"></translation>
+        <translation>Conique</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="118"/>
         <source>Diamond</source>
-        <translation type="unfinished"></translation>
+        <translation>Losange</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="119"/>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Angle</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="120"/>
         <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned. A radial gradient does not use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>La direction d&apos;un dégradé linéaire, dans le sens des aiguilles d&apos;une montre depuis la gauche vers la droite; le départ d&apos;un dégradé conique; la rotation d&apos;un losange. Un dégradé radial ne s&apos;en sert pas.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="121"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation>Centre</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="122"/>
         <source>The centre of a radial, conic or diamond gradient, from the top left corner (0, 0) to the bottom right corner (1, 1). A linear gradient does not use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le centre d&apos;un dégradé radial, conique ou en losange, du coin en haut à gauche (0, 0) au coin en bas à droite (1, 1). Un dégradé linéaire ne s&apos;en sert pas.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="123"/>
         <source>Repeats</source>
-        <translation type="unfinished"></translation>
+        <translation>Répétitions</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="124"/>
         <source>How many times the gradient repeats across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nombre de fois que le dégradé se répète d&apos;un bord à l&apos;autre de l&apos;image, du centre au bord, ou autour du centre, où il est arrondi à un nombre entier.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="125"/>
         <source>Mirror</source>
-        <translation type="unfinished"></translation>
+        <translation>Miroir</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="126"/>
         <source>Each repeat goes from the first colour to the last and back, with no edge between repeats.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaque répétition va de la première couleur à la dernière et revient, sans cassure entre les répétitions.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="127"/>
         <source>Hardness</source>
-        <translation type="unfinished"></translation>
+        <translation>Dureté</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="128"/>
         <source>0 blends the colours smoothly; 100 % gives bands of plain colour with sharp edges.</source>
-        <translation type="unfinished"></translation>
+        <translation>0 fond les couleurs en douceur; 100 % donne des bandes de couleur unie aux bords nets.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="129"/>
         <source>Color A</source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur A</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="130"/>
         <source>The first colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>La première couleur.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="131"/>
         <source>Color B</source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur B</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="132"/>
         <source>The second colour, the last one with two colours.</source>
-        <translation type="unfinished"></translation>
+        <translation>La deuxième couleur, la dernière avec deux couleurs.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="133"/>
         <source>Color C</source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur C</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="134"/>
         <source>The third colour, used with Three Colors.</source>
-        <translation type="unfinished"></translation>
+        <translation>La troisième couleur, utilisée avec Trois couleurs.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="135"/>
         <source>Three Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Trois couleurs</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="136"/>
         <source>Goes from Color A to Color B, then to Color C.</source>
-        <translation type="unfinished"></translation>
+        <translation>Va de la couleur A à la couleur B, puis à la couleur C.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="137"/>
         <source>Swap Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Échanger les couleurs</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="138"/>
         <source>Swaps the first and the last colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Échange la première et la dernière couleur.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="139"/>
         <source>Blend</source>
-        <translation type="unfinished"></translation>
+        <translation>Mélange</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="140"/>
         <source>How one colour turns into the next: RGB in a straight line; Hue through the hues, the shorter way round the colour wheel; Rainbow the longer way round, all the hues when both colours have the same. A grey takes the hue of the other colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Comment une couleur devient la suivante : RVB en ligne droite; Teinte en passant par les teintes, par le plus court chemin sur la roue chromatique; Arc-en-ciel par le plus long, toutes les teintes quand les deux couleurs ont la même. Un gris prend la teinte de l&apos;autre couleur.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="141"/>
         <source>RGB</source>
-        <translation type="unfinished"></translation>
+        <translation>RVB</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="142"/>
         <source>Rainbow</source>
-        <translation type="unfinished"></translation>
+        <translation>Arc-en-ciel</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="143"/>
         <source>How many repeats go by in a minute: at 6, the gradient moves by one repeat every 10 seconds; 0 keeps it still.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nombre de répétitions qui défilent en une minute : à 6, le dégradé avance d&apos;une répétition toutes les 10 secondes; 0 le garde immobile.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="144"/>
         <source>The gradient moves the other way: towards the centre, or anticlockwise.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le dégradé défile dans l&apos;autre sens : vers le centre, ou dans le sens inverse des aiguilles d&apos;une montre.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="145"/>
@@ -1453,87 +1453,87 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="175"/>
         <source>Noise</source>
-        <translation type="unfinished"></translation>
+        <translation>Bruit</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="176"/>
         <source>Noise that moves slowly: smooth clouds, cells or a plasma, between two colours.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un bruit qui bouge lentement : des nuages doux, des cellules ou un plasma, entre deux couleurs.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="177"/>
         <source>Kind</source>
-        <translation type="unfinished"></translation>
+        <translation>Type</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="178"/>
         <source>Smooth gives soft clouds; Cells, cells around points that wander; Plasma, waves that cross each other.</source>
-        <translation type="unfinished"></translation>
+        <translation>Doux donne des nuages; Cellules, des cellules autour de points qui se promènent; Plasma, des ondes qui se croisent.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="179"/>
         <source>Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>Doux</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="180"/>
         <source>Cells</source>
-        <translation type="unfinished"></translation>
+        <translation>Cellules</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="181"/>
         <source>Plasma</source>
-        <translation type="unfinished"></translation>
+        <translation>Plasma</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="182"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Échelle</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="183"/>
         <source>How many clouds, cells or waves cross the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nombre de nuages, de cellules ou d&apos;ondes d&apos;un bord à l&apos;autre de l&apos;image.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="184"/>
         <source>Detail</source>
-        <translation type="unfinished"></translation>
+        <translation>Détail</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="185"/>
         <source>How many layers of finer and finer noise, or of waves for the plasma, are added together. Each layer costs time to draw; cells have a single layer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nombre de couches de bruit de plus en plus fin, ou d&apos;ondes pour le plasma, additionnées. Chaque couche prend du temps à dessiner; les cellules n&apos;ont qu&apos;une couche.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="186"/>
         <source>Seed</source>
-        <translation type="unfinished"></translation>
+        <translation>Graine</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="187"/>
         <source>Changes the pattern: each number gives another one, always the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>Change le motif : chaque nombre en donne un autre, toujours le même.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="188"/>
         <source>The colour of the low values.</source>
-        <translation type="unfinished"></translation>
+        <translation>La couleur des valeurs basses.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="189"/>
         <source>The colour of the high values.</source>
-        <translation type="unfinished"></translation>
+        <translation>La couleur des valeurs hautes.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="190"/>
         <source>How many times a minute the noise goes through its motion and comes back to where it started: at 6, every 10 seconds; 0 keeps it still.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nombre de fois par minute que le bruit fait son mouvement et revient à son point de départ : à 6, toutes les 10 secondes; 0 le garde immobile.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="191"/>
         <source>The noise goes through its motion the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le bruit fait son mouvement dans l&apos;autre sens.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="192"/>
@@ -1553,7 +1553,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="195"/>
         <source>Softness</source>
-        <translation type="unfinished"></translation>
+        <translation>Douceur</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="196"/>
@@ -1583,57 +1583,57 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="201"/>
         <source>Stripes</source>
-        <translation type="unfinished"></translation>
+        <translation>Rayures</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="202"/>
         <source>Stripes of two colours, at any angle and width, going by.</source>
-        <translation type="unfinished"></translation>
+        <translation>Des rayures de deux couleurs, de tout angle et de toute largeur, qui défilent.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="203"/>
         <source>How many pairs of stripes, one of each colour, cross the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nombre de paires de rayures, une de chaque couleur, d&apos;un bord à l&apos;autre de l&apos;image.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="204"/>
         <source>The direction across the stripes, clockwise from left to right: at 0°, the stripes stand upright.</source>
-        <translation type="unfinished"></translation>
+        <translation>La direction en travers des rayures, dans le sens des aiguilles d&apos;une montre depuis la gauche vers la droite : à 0°, les rayures sont verticales.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="205"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Largeur</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="206"/>
         <source>The share of each pair taken by the stripe of Color A.</source>
-        <translation type="unfinished"></translation>
+        <translation>La part de chaque paire prise par la rayure de la couleur A.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="207"/>
         <source>How wide the blend between two stripes is, in pixels of the image: 0 gives sharp edges.</source>
-        <translation type="unfinished"></translation>
+        <translation>La largeur du fondu entre deux rayures, en pixels de l&apos;image : 0 donne des bords nets.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="208"/>
         <source>The colour of every other stripe.</source>
-        <translation type="unfinished"></translation>
+        <translation>La couleur d&apos;une rayure sur deux.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="209"/>
         <source>The colour of the stripes between.</source>
-        <translation type="unfinished"></translation>
+        <translation>La couleur des rayures entre les deux.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="210"/>
         <source>How many pairs of stripes go by in a minute: at 6, the stripes move by one pair every 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nombre de paires de rayures qui défilent en une minute : à 6, les rayures avancent d&apos;une paire toutes les 10 secondes; 0 les garde immobiles.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="211"/>
         <source>The stripes go by the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les rayures défilent dans l&apos;autre sens.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="212"/>
@@ -1698,67 +1698,67 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="224"/>
         <source>Waves</source>
-        <translation type="unfinished"></translation>
+        <translation>Ondes</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="225"/>
         <source>Waves of two colours, in straight lines or in rings around a centre, from soft to sharp, going forward.</source>
-        <translation type="unfinished"></translation>
+        <translation>Des ondes de deux couleurs, en lignes droites ou en anneaux autour d&apos;un centre, douces ou nettes, qui avancent.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="226"/>
         <source>Lines are straight waves across the image; rings go out from the centre.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lignes donne des ondes droites qui traversent l&apos;image; anneaux, des ondes qui partent du centre.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="227"/>
         <source>Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Lignes</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="228"/>
         <source>The direction in which straight waves go, clockwise from left to right. Rings do not use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>La direction des ondes droites, dans le sens des aiguilles d&apos;une montre depuis la gauche vers la droite. Les anneaux ne s&apos;en servent pas.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="229"/>
         <source>The centre of the rings, from the top left corner (0, 0) to the bottom right corner (1, 1). Straight waves do not use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le centre des anneaux, du coin en haut à gauche (0, 0) au coin en bas à droite (1, 1). Les ondes droites ne s&apos;en servent pas.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="230"/>
         <source>How many waves cross the image, or go from the centre to the edge.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nombre d&apos;ondes d&apos;un bord à l&apos;autre de l&apos;image, ou du centre au bord.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="231"/>
         <source>Sharpness</source>
-        <translation type="unfinished"></translation>
+        <translation>Netteté</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="232"/>
         <source>0 gives soft waves, a sine; 100 % gives bands of plain colour with sharp edges.</source>
-        <translation type="unfinished"></translation>
+        <translation>0 donne des ondes douces, une sinusoïde; 100 % donne des bandes de couleur unie aux bords nets.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="233"/>
         <source>The colour of the troughs.</source>
-        <translation type="unfinished"></translation>
+        <translation>La couleur des creux.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="234"/>
         <source>The colour of the crests.</source>
-        <translation type="unfinished"></translation>
+        <translation>La couleur des crêtes.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="235"/>
         <source>How many waves go by in a minute: at 6, the waves move by one wave every 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le nombre d&apos;ondes qui passent en une minute : à 6, les ondes avancent d&apos;une onde toutes les 10 secondes; 0 les garde immobiles.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="236"/>
         <source>The waves go the other way: rings come towards the centre.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les ondes vont dans l&apos;autre sens : les anneaux viennent vers le centre.</translation>
     </message>
 </context>
 <context>
