@@ -1768,3 +1768,79 @@ void TestGenerators::colorWheelFoldsItsSeldomChangedGroups()
   QCOMPARE(unfolded, QStringList({ "geometry", "color" }));
   QCOMPARE(folded, QStringList({ "radial_color", "animation" }));
 }
+
+namespace {
+
+/// Pure red and pure green, whose blends are told apart by the path they take.
+const QColor PURE_RED(255, 0, 0);
+const QColor PURE_GREEN(0, 255, 0);
+
+/// Bounds of an orange, between red and green on the shorter way round the hues, which a
+/// straight blend never makes: it darkens the red as it adds green.
+const int ORANGE_MIN_RED = 200;
+const int ORANGE_MIN_GREEN = 100;
+const int ORANGE_MAX_BLUE = 60;
+
+/// Bounds of a blue, on the longer way round: much more blue than red or green.
+const int BLUE_MIN_BLUE = 200;
+const int BLUE_LEAD = 50;
+
+/// Softness of the stripes in the blend test, in pixels: wide, so that every blend shows.
+const double WIDE_SOFTNESS = 16.0;
+
+/// Whether a pixel of the image is orange, and whether one is blue.
+struct HuesFound
+{
+  bool orange = false;
+  bool blue = false;
+};
+
+HuesFound huesIn(const QImage& image)
+{
+  HuesFound found;
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 0; x < image.width(); x++)
+    {
+      const QColor c = image.pixelColor(x, y);
+      if (c.red() > ORANGE_MIN_RED && c.green() > ORANGE_MIN_GREEN && c.blue() < ORANGE_MAX_BLUE)
+        found.orange = true;
+      if (c.blue() > BLUE_MIN_BLUE && c.blue() > c.red() + BLUE_LEAD && c.blue() > c.green() + BLUE_LEAD)
+        found.blue = true;
+    }
+  return found;
+}
+
+} // namespace
+
+void TestGenerators::patternsBlendThroughTheHues()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  for (const char* fileName : PATTERN_FILES)
+  {
+    GeneratorPtr pattern = shipped(fileName);
+    pattern->setResolution(ODD_SIZE);
+    set(*pattern, "speed", 0.0);
+    set(*pattern, "color_a", PURE_RED);
+    set(*pattern, "color_b", PURE_GREEN);
+    if (pattern->settings()->find("softness"))
+      set(*pattern, "softness", WIDE_SOFTNESS);
+    QVERIFY2(pattern->settings()->find("blend"), fileName);
+
+    // In a straight line by default: from red to green through dark yellows.
+    HuesFound found = huesIn(drawnImage(*pattern));
+    QVERIFY2(!found.orange && !found.blue, fileName);
+
+    // The shorter way round the hues: through orange and yellow.
+    set(*pattern, "blend", "hue");
+    found = huesIn(drawnImage(*pattern));
+    QVERIFY2(found.orange && !found.blue, fileName);
+
+    // The longer way round: through magenta, blue and cyan.
+    set(*pattern, "blend", "rainbow");
+    found = huesIn(drawnImage(*pattern));
+    QVERIFY2(found.blue, fileName);
+  }
+}

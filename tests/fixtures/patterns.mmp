@@ -24,6 +24,7 @@
       "color_c": "#771155",
       "three_colors": true,
       "swap_colors": true,
+      "blend": "hue",
       "speed": 12.5,
       "reverse": true
     },
@@ -42,6 +43,7 @@
       "softness": 3.5,
       "color_a": "#112233",
       "color_b": "#ddeeff",
+      "blend": "rainbow",
       "speed": 0,
       "reverse": true
     },
@@ -64,6 +66,7 @@
       "sharpness": 0.8,
       "color_a": "#000044",
       "color_b": "#ffcc00",
+      "blend": "hue",
       "speed": 30,
       "reverse": false
     },
@@ -82,6 +85,7 @@
       "seed": 42,
       "color_a": "#102030",
       "color_b": "#f0e0d0",
+      "blend": "rainbow",
       "speed": 2.5,
       "reverse": true
     }
