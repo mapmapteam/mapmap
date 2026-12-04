@@ -4469,6 +4469,23 @@ void MainWindow::groupPropertyChanged(uid id, QString propertyName, QVariant val
   windowModified();
 }
 
+uid MainWindow::createGroup(const QString& name)
+{
+  Group::ptr group(new Group);
+  group->setName(name.isEmpty() ? tr("Group %1").arg(group->getId()) : name);
+  return mappingManager->addGroup(group);
+}
+
+bool MainWindow::deleteGroup(uid groupId, bool withLayers)
+{
+  if (mappingManager->getGroupById(groupId).isNull())
+    return false;
+  if (withLayers)
+    for (const Layer::ptr& layer : mappingManager->getGroupLayers(groupId))
+      deleteLayer(layer->getId());
+  return mappingManager->removeGroup(groupId);
+}
+
 void MainWindow::removeSourceItem(uid sourceId)
 {
   Source::ptr source = mappingManager->getSourceById(sourceId);

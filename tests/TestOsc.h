@@ -52,6 +52,8 @@ private slots:
   void parsesOutputScreen();
   void parsesOutputWindow();
   void rejectsMalformedOutput();
+  void parsesGroupCommands();
+  void writesGroupOfLayer();
 };
 
 #endif /* TEST_OSC_H_ */

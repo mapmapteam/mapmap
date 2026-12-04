@@ -90,6 +90,8 @@ private:
   // --- Read-back helpers ---
   QJsonObject sourceSummary(int sourceId) const;
   QJsonObject layerSummary(int layerId) const;
+  /// Returns the fields of a group, with the ids of its layers, from the top.
+  QJsonObject groupSummary(int groupId) const;
   // Current values of the settings directly under the root of an Element (Source or Layer),
   // and its effects.
   QJsonObject elementProperties(class Element* element) const;

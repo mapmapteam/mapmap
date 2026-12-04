@@ -17,6 +17,8 @@
 #include "Source.h"
 #include "Effect.h"
 #include "Generators.h"
+#include "MappingManager.h"
+#include "Shapes.h"
 
 using namespace mmp;
 
@@ -395,4 +397,68 @@ void TestOsc::rejectsMalformedOutput()
   QCOMPARE(typeOf(parseOscAction("/mapmap/output/size", { 1 })), int(OscAction::Invalid));
   QCOMPARE(typeOf(parseOscAction("/mapmap/output", {})), int(OscAction::Invalid));
   QCOMPARE(typeOf(parseOscAction("/mapmap/output/mode/screen", { QString("screen") })), int(OscAction::Invalid));
+}
+
+void TestOsc::parsesGroupCommands()
+{
+  // The settings of a group, by its id or by a name pattern, as those of a layer.
+  const OscAction visible = parseOscAction("/mapmap/group/visible", { 4, false });
+  QCOMPARE(typeOf(visible), int(OscAction::GroupProperty));
+  QCOMPARE(visible.id, 4);
+  QCOMPARE(visible.property, QString("visible"));
+  QCOMPARE(visible.value.toBool(), false);
+
+  const OscAction byName = parseOscAction("/mapmap/group/opacity", { QString("Jouet*"), 0.5 });
+  QCOMPARE(typeOf(byName), int(OscAction::GroupProperty));
+  QVERIFY(byName.selectByName);
+  QCOMPARE(byName.name, QString("Jouet*"));
+
+  // The path form.
+  const OscAction path = parseOscAction("/mapmap/group/4/solo", { 1 });
+  QCOMPARE(typeOf(path), int(OscAction::GroupSetting));
+  QCOMPARE(path.id, 4);
+  QCOMPARE(path.path, QString("solo"));
+
+  QCOMPARE(typeOf(parseOscAction("/mapmap/group/visible", { 4 })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/group/visible", {})), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/group/eye/open", { 4, 1 })), int(OscAction::Invalid));
+
+  // "group" puts a layer in a group: the setting "group_id".
+  const OscAction layerGroup = parseOscAction("/mapmap/layer/group", { 3, 4 });
+  QCOMPARE(typeOf(layerGroup), int(OscAction::LayerProperty));
+  QCOMPARE(layerGroup.property, QString("group_id"));
+  QCOMPARE(layerGroup.value.toInt(), 4);
+}
+
+void TestOsc::writesGroupOfLayer()
+{
+  // Written by OSC, the group of a layer moves it next to the other layers of the group.
+  MappingManager manager;
+  Source::ptr color(new ColorGenerator(QColor(Qt::red)));
+  manager.addSource(color);
+  QVector<Layer::ptr> layers;
+  for (int i = 0; i < 3; i++)
+  {
+    MShape::ptr shape(new Triangle(QPointF(0, 0), QPointF(10, 0), QPointF(5, 8)));
+    layers.append(Layer::ptr(new TextureLayer(color, shape, MShape::ptr(shape->clone()))));
+    manager.addLayer(layers.last());
+  }
+  Group::ptr group(new Group);
+  manager.addGroup(group);
+  manager.setLayerGroup(layers.at(2)->getId(), group->getId());
+
+  const OscAction a = parseOscAction("/mapmap/layer/group", { int(layers.at(0)->getId()), int(group->getId()) });
+  QVERIFY(writeRemoteSetting(*layers.at(0), layers.at(0)->settings()->find(a.property), { a.value }, false));
+  QCOMPARE(manager.getGroupLayers(group->getId()), QVector<Layer::ptr>({ layers.at(0), layers.at(2) }));
+
+  // A group the project does not have is refused; 0 takes the layer out of its group.
+  QVERIFY(!writeRemoteSetting(*layers.at(1), layers.at(1)->settings()->find("group_id"), { 42 }, false));
+  QCOMPARE(layers.at(1)->getGroupId(), NULL_UID);
+  QVERIFY(writeRemoteSetting(*layers.at(0), layers.at(0)->settings()->find("group_id"), { 0 }, false));
+  QCOMPARE(layers.at(0)->getGroupId(), NULL_UID);
+
+  // The path form reaches the settings of the group.
+  const OscAction hide = parseOscAction(QString("/mapmap/group/%1/visible").arg(group->getId()), { 0 });
+  QVERIFY(writeRemoteSetting(*group, group->settings()->find(hide.path), hide.values, false));
+  QVERIFY(!manager.layerIsVisible(layers.at(2)));
 }

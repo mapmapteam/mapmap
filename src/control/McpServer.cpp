@@ -384,6 +384,32 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     return jsonResult(layerSummary(id));
   }
 
+  // ---- Groups ----
+  if (name == "list_groups")
+  {
+    QJsonArray groups;
+    for (const Group::ptr& group : mm.getGroups())
+      groups.append(groupSummary(group->getId()));
+    QJsonObject result;
+    result["groups"] = groups;
+    return jsonResult(result);
+  }
+  if (name == "create_group")
+  {
+    const uid groupId = _mainWindow->createGroup(args.value("name").toString());
+    if (groupId == NULL_UID) return textResult("Failed to create the group.", true);
+    return jsonResult(groupSummary(groupId));
+  }
+  if (name == "delete_group")
+  {
+    const int id = static_cast<int>(args.value("id").toInteger(0));
+    if (mm.getGroupById(id).isNull()) return textResult(QString("No group with id %1.").arg(id), true);
+    const bool keepLayers = args.value("keep_layers").toBool(false);
+    _mainWindow->deleteGroup(id, !keepLayers);
+    return textResult(keepLayers ? QString("Deleted group %1; its layers stay.").arg(id)
+                                 : QString("Deleted group %1 and its layers.").arg(id));
+  }
+
   if (name == "set_vertices")
   {
     const int id = static_cast<int>(args.value("id").toInteger(0));
@@ -418,7 +444,8 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     QSharedPointer<Element> element;
     if (kind == "source")     element = mm.getSourceById(id);
     else if (kind == "layer") element = mm.getLayerById(id);
-    else return textResult("'kind' must be \"source\" or \"layer\".", true);
+    else if (kind == "group") element = mm.getGroupById(id);
+    else return textResult("'kind' must be \"source\", \"layer\" or \"group\".", true);
 
     if (element.isNull()) return textResult(QString("No %1 with id %2.").arg(kind).arg(id), true);
     if (property.isEmpty()) return textResult("Missing required argument 'property'.", true);
@@ -499,6 +526,7 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     state["fps"] = _mainWindow->framesPerSecond();
     state["nSources"] = mm.nSources();
     state["nLayers"] = mm.nLayers();
+    state["nGroups"] = mm.nGroups();
     state["currentSourceId"] = static_cast<qint64>(_mainWindow->getCurrentSourceId());
     state["currentLayerId"] = static_cast<qint64>(_mainWindow->getCurrentLayerId());
     return jsonResult(state);
@@ -541,7 +569,8 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     QSharedPointer<Element> element;
     if (kind == "source")     element = mm.getSourceById(id);
     else if (kind == "layer") element = mm.getLayerById(id);
-    else return textResult("'kind' must be \"source\" or \"layer\".", true);
+    else if (kind == "group") element = mm.getGroupById(id);
+    else return textResult("'kind' must be \"source\", \"layer\" or \"group\".", true);
     if (element.isNull()) return textResult(QString("No %1 with id %2.").arg(kind).arg(id), true);
     QJsonObject result;
     result["settings"] = describeSettings(element->settings());
@@ -588,7 +617,29 @@ QJsonObject McpServer::layerSummary(int layerId) const
   o["locked"] = layer->isLocked();
   o["depth"] = layer->getDepth();
   o["opacity"] = layer->getOpacity();
+  // 0 when the layer is in no group.
+  o[ProjectLabels::GROUP_ID] = static_cast<qint64>(layer->getGroupId());
   o[ProjectLabels::SOURCE_ID] = layer->getSource().isNull() ? -1 : static_cast<qint64>(layer->getSourceId());
+  return o;
+}
+
+QJsonObject McpServer::groupSummary(int groupId) const
+{
+  QJsonObject o;
+  const MappingManager& mm = _mainWindow->getMappingManager();
+  Group::ptr group = mm.getGroupById(groupId);
+  if (group.isNull()) return o;
+  o["id"] = static_cast<qint64>(group->getId());
+  o["name"] = group->getName();
+  o["visible"] = group->isVisible();
+  o["solo"] = group->isSolo();
+  o["locked"] = group->isLocked();
+  o["opacity"] = group->getOpacity();
+  o["depth"] = mm.getGroupDepth(group->getId());
+  QJsonArray layers;
+  for (const Layer::ptr& layer : mm.getGroupLayers(group->getId()))
+    layers.append(static_cast<qint64>(layer->getId()));
+  o["layer_ids"] = layers;
   return o;
 }
 
@@ -720,6 +771,26 @@ QJsonArray McpServer::toolDefinitions() const
                     },
                     QJsonArray{"id", "value"}));
 
+  tools.append(tool("list_groups",
+                    "List the groups of layers, from the top of the stack: id, name, visible, solo, locked, "
+                    "opacity, depth (the number of layers above the group) and layer_ids (its layers, from the top). "
+                    "A layer is shown when its eye and that of its group are open; it is locked when it or its group "
+                    "is; its opacity is multiplied by that of its group; a group in solo puts its layers in solo.",
+                    QJsonObject(), QJsonArray()));
+  tools.append(tool("create_group",
+                    "Create a group without layers, on top of the stack. Put a layer in it with set_property: kind "
+                    "\"layer\", property \"group_id\", value the id of the group (0 takes it out of its group). "
+                    "Its other settings are set with set_property, kind \"group\". Returns the group.",
+                    QJsonObject{{"name", prop("string", "Name of the group; \"Group <id>\" when absent.")}},
+                    QJsonArray()));
+  tools.append(tool("delete_group",
+                    "Delete a group and its layers, or only the group, its layers staying where they are.",
+                    QJsonObject{
+                      {"id", prop("integer", "Group id.")},
+                      {"keep_layers", prop("boolean", "Keep the layers of the group, out of any group, if true.")}
+                    },
+                    QJsonArray{"id"}));
+
   tools.append(tool("set_vertices",
                     "Set the output vertices of a layer's shape.",
                     QJsonObject{
@@ -728,9 +799,9 @@ QJsonArray McpServer::toolDefinitions() const
                     },
                     QJsonArray{"id", "vertices"}));
   tools.append(tool("set_property",
-                    "Set a setting of a source or layer (e.g. name, opacity, color, uri, or a path such as output/vertices/0; see list_settings). A point or a range takes an array of two numbers.",
+                    "Set a setting of a source, a layer or a group (e.g. name, opacity, color, uri, group_id, or a path such as output/vertices/0; see list_settings). A point or a range takes an array of two numbers.",
                     QJsonObject{
-                      {"kind", prop("string", "\"source\" or \"layer\".")},
+                      {"kind", prop("string", "\"source\", \"layer\" or \"group\".")},
                       {"id", prop("integer", "Element id.")},
                       {"property", prop("string", "Setting name or path.")},
                       {"value", QJsonObject{{"description", "Property value (type depends on the property)."}}}
@@ -767,14 +838,15 @@ QJsonArray McpServer::toolDefinitions() const
                     "type (as in project files, such as \"mapmap:video\" or \"mapmap.shaders:checker.fs\") and "
                     "category (\"video\", \"image\", \"live\", \"generator\" or \"unknown\").",
                     QJsonObject(), QJsonArray()));
-  tools.append(tool("list_layers", "List all layers with their summary fields.",
+  tools.append(tool("list_layers", "List all layers, from the top, with their summary fields, among which "
+                    "group_id: the id of its group, or 0.",
                     QJsonObject(), QJsonArray()));
   tools.append(tool("list_settings",
-                    "List every setting of a source or layer with its path, type, value, bounds, unit and options. "
+                    "List every setting of a source, a layer or a group with its path, type, value, bounds, unit and options. "
                     "Values and bounds are in the stored range, which set_property takes: an opacity goes from 0 to 1. "
                     "displayScale, when given, is the factor to the number shown to the user (100 for a percentage).",
                     QJsonObject{
-                      {"kind", prop("string", "\"source\" or \"layer\".")},
+                      {"kind", prop("string", "\"source\", \"layer\" or \"group\".")},
                       {"id", prop("integer", "Element id.")}
                     },
                     QJsonArray{"kind", "id"}));

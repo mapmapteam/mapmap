@@ -325,6 +325,18 @@ public slots:
   /// Moves an existing layer to a valid row and reports success.
   bool moveLayer(uid mappingId, int idx);
 
+  /**
+   * Adds a group without layers on top of the stack, named name, or "Group <id>" when name
+   * is empty. Returns its id.
+   */
+  uid createGroup(const QString& name = QString());
+
+  /**
+   * Deletes a group. With its layers, they are deleted too; otherwise they stay where they
+   * are, out of any group. Returns false for an unknown group.
+   */
+  bool deleteGroup(uid groupId, bool withLayers);
+
   /// Clone/duplicate a mapping
   void duplicateLayer(uid mappingId);
 
