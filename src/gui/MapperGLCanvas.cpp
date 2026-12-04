@@ -324,8 +324,21 @@ void MapperGLCanvas::resizeEvent(QResizeEvent* event)
 void MapperGLCanvas::drawBackground(QPainter* painter, const QRectF& rect)
 {
   QGraphicsView::drawBackground(painter, rect);
+  if (!_backgroundImage.isNull() && !_contentRect.isEmpty())
+  {
+    painter->save();
+    painter->setRenderHint(QPainter::SmoothPixmapTransform);
+    painter->drawImage(_contentRect, _backgroundImage);
+    painter->restore();
+  }
   // Under the shapes and their controls, so that it never hides them.
   _drawContentOutline(painter);
+}
+
+void MapperGLCanvas::setBackgroundImage(const QImage& image)
+{
+  _backgroundImage = image;
+  viewport()->update();
 }
 
 void MapperGLCanvas::setContentLabel(const QString& label)
