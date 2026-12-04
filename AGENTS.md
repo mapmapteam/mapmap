@@ -116,6 +116,8 @@ The command `/mm:open-pr` of the `mm` plugin does all of this.
 
 - A change of the project format updates `docs/project-format.md` in the same commit, and follows its principles and naming styles: keys in snake_case, types `<provider>:<name>` with names in kebab-case.
 
+- A new source file starts with the licence header of the others, with one line per author and no email address: ` * (c) 2026 Firstname Lastname`. `scripts/update-copyright.py` writes these lines from the history of git: every person who changed the file, with the years of their commits, by first contribution. It takes the names from `.mailmap` and leaves out the mass edits listed in `.git-blame-ignore-revs` (moves, namespaces, renamings across the code); add a mass edit there once it is in `dev`, since its hash changes when it is integrated. Run the script before a release; `--check` lists the files that are not up to date.
+
 - Follow the existing style: Qt coding style, two-space indentation, code and comments in English.
 
 - Document every public class and function. Give every number used in a calculation a named constant.
