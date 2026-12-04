@@ -1788,7 +1788,8 @@
         <location filename="../src/gui/MainWindow.cpp" line="1173"/>
         <source>You can not use this feature!
 No camera available in your system</source>
-        <translation>系统中没有相机可用</translation>
+        <translation>无法使用此功能！
+系统中没有可用的相机</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1208"/>
@@ -2473,8 +2474,7 @@ Save over it anyway?</source>
         <location filename="../src/gui/MainWindow.cpp" line="3194"/>
         <location filename="../src/gui/MainWindow.cpp" line="3196"/>
         <source>Zoom Out</source>
-        <translation>缩小
-</translation>
+        <translation>缩小</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3356"/>
@@ -2753,7 +2753,8 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
-        <translation>你想保存你的更改吗?</translation>
+        <translation>文档已被修改。
+是否保存更改？</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3737"/>
@@ -2766,7 +2767,8 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="4027"/>
         <source>Cannot read file %1:
 %2.</source>
-        <translation>无法读取文件 %1: %2.</translation>
+        <translation>无法读取文件 %1：
+%2。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3802"/>
@@ -2798,7 +2800,8 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="3822"/>
         <source>Cannot write file %1:
 %2.</source>
-        <translation>不能写入文件 %1: %2.</translation>
+        <translation>无法写入文件 %1：
+%2。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3837"/>
@@ -2922,7 +2925,8 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="4801"/>
         <source>Unable to use file %1.
 The original file is not found. Please locate.</source>
-        <translation>无法使用文件 %1，请找到文件.</translation>
+        <translation>无法使用文件 %1。
+找不到原始文件，请指定其位置。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4808"/>

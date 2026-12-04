@@ -317,17 +317,17 @@
     <message>
         <location filename="../src/app/main.cpp" line="317"/>
         <source>Initiating program...</source>
-        <translation>启动程序...</translation>
+        <translation>正在啟動程式...</translation>
     </message>
     <message>
         <location filename="../src/app/main.cpp" line="386"/>
         <source>Done.</source>
-        <translation>完成.</translation>
+        <translation>完成。</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="90"/>
         <source>Duplicate layer</source>
-        <translation>複製映射</translation>
+        <translation>複製圖層</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="39"/>
@@ -447,7 +447,7 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="236"/>
         <source>Move shape</source>
-        <translation>移動形状</translation>
+        <translation>移動形狀</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="266"/>
@@ -462,7 +462,7 @@
     <message>
         <location filename="../src/core/Layer.cpp" line="344"/>
         <source>Problem at creation of shape.</source>
-        <translation>形狀問題.</translation>
+        <translation>建立形狀時發生問題。</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="357"/>
@@ -1049,12 +1049,12 @@
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="33"/>
         <source>About %1</source>
-        <translation>關於 MapMap %1</translation>
+        <translation>關於 %1</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="93"/>
         <source>MapMap is a free/open source video mapping software.</source>
-        <translation>MapMap 是一個免費軟體.</translation>
+        <translation>MapMap 是自由開放原始碼的光雕投影軟體。</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="95"/>
@@ -1064,12 +1064,12 @@
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="107"/>
         <source>See the </source>
-        <translation>請看</translation>
+        <translation>請參閱 </translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="108"/>
         <source>%1 website</source>
-        <translation>%1 website</translation>
+        <translation>%1 網站</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="111"/>
@@ -1104,12 +1104,12 @@
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="159"/>
         <source>Libraries</source>
-        <translation>文庫</translation>
+        <translation>函式庫</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="170"/>
         <source>Contributors</source>
-        <translation>合作者</translation>
+        <translation>貢獻者</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="188"/>
@@ -1124,7 +1124,7 @@
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="205"/>
         <source>License</source>
-        <translation>許可</translation>
+        <translation>授權</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="218"/>
@@ -1254,22 +1254,22 @@
     <message>
         <location filename="../src/gui/ConsoleWindow.cpp" line="53"/>
         <source>Message Log Output - Mapmap</source>
-        <translation>消息日志 - MapMap</translation>
+        <translation>訊息記錄 - MapMap</translation>
     </message>
     <message>
         <location filename="../src/gui/ConsoleWindow.cpp" line="71"/>
         <source>&amp;Close</source>
-        <translation>&amp;關閉</translation>
+        <translation>關閉(&amp;C)</translation>
     </message>
     <message>
         <location filename="../src/gui/ConsoleWindow.cpp" line="73"/>
         <source>Close the console</source>
-        <translation>關閉控制台</translation>
+        <translation>關閉主控台</translation>
     </message>
     <message>
         <location filename="../src/gui/ConsoleWindow.cpp" line="80"/>
         <source>&amp;File</source>
-        <translation>&amp;檔案</translation>
+        <translation>檔案(&amp;F)</translation>
     </message>
     <message>
         <location filename="../src/gui/ConsoleWindow.cpp" line="104"/>
@@ -1739,7 +1739,7 @@
         <location filename="../src/gui/MainWindow.cpp" line="1006"/>
         <location filename="../src/gui/MainWindow.cpp" line="1012"/>
         <source>Open project</source>
-        <translation>開放</translation>
+        <translation>開啟專案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1008"/>
@@ -1747,30 +1747,30 @@
         <location filename="../src/gui/MainWindow.cpp" line="1059"/>
         <location filename="../src/gui/MainWindow.cpp" line="1065"/>
         <source>MapMap files (*.%1)</source>
-        <translation>MapMap 檔案 (* %1)</translation>
+        <translation>MapMap 檔案 (*.%1)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1058"/>
         <location filename="../src/gui/MainWindow.cpp" line="1064"/>
         <source>Save project</source>
-        <translation>儲存檔案</translation>
+        <translation>儲存專案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1095"/>
         <location filename="../src/gui/MainWindow.cpp" line="1103"/>
         <source>Import media source file</source>
-        <translation>匯入檔案</translation>
+        <translation>匯入媒體來源檔案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1097"/>
         <location filename="../src/gui/MainWindow.cpp" line="1105"/>
         <source>Media files (%1 %2);;All files (*)</source>
-        <translation>媒體文件 (%1 %2);;All files (*)</translation>
+        <translation>媒體檔案 (%1 %2);;所有檔案 (*)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1143"/>
         <source>Camera device</source>
-        <translation>相機設備</translation>
+        <translation>相機裝置</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1144"/>
@@ -1788,7 +1788,8 @@
         <location filename="../src/gui/MainWindow.cpp" line="1173"/>
         <source>You can not use this feature!
 No camera available in your system</source>
-        <translation>系統中沒有相機可用</translation>
+        <translation>無法使用此功能！
+系統中沒有可用的相機</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1208"/>
@@ -1805,42 +1806,42 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2568"/>
         <source>&amp;New</source>
-        <translation>&amp;新檔案</translation>
+        <translation>新增(&amp;N)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2571"/>
         <source>Create a new project</source>
-        <translation>開新檔案</translation>
+        <translation>建立新專案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2578"/>
         <source>&amp;Open…</source>
-        <translation>&amp;開放…</translation>
+        <translation>開啟(&amp;O)…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2581"/>
         <source>Open an existing project</source>
-        <translation>開現有的方案</translation>
+        <translation>開啟現有專案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2588"/>
         <source>&amp;Save</source>
-        <translation>&amp;儲存檔案</translation>
+        <translation>儲存(&amp;S)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2591"/>
         <source>Save the project</source>
-        <translation>儲存檔案</translation>
+        <translation>儲存專案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2598"/>
         <source>Save &amp;As…</source>
-        <translation>&amp;儲存至…</translation>
+        <translation>另存新檔(&amp;A)…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2601"/>
         <source>Save the project as…</source>
-        <translation>儲存至…</translation>
+        <translation>將專案另存為…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2629"/>
@@ -1850,62 +1851,62 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2634"/>
         <source>&amp;Import Media File…</source>
-        <translation>&amp;匯入媒體文件…</translation>
+        <translation>匯入媒體檔案(&amp;I)…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2637"/>
         <source>Import a video or image file…</source>
-        <translation>導入影片或圖像…</translation>
+        <translation>匯入影片或影像檔案…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2644"/>
         <source>Open &amp;Camera Device…</source>
-        <translation>打開 &amp;相機設備…</translation>
+        <translation>開啟相機裝置(&amp;C)…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2648"/>
         <source>Choose your camera device…</source>
-        <translation>選擇相機設備…</translation>
+        <translation>選擇相機裝置…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2673"/>
         <source>E&amp;xit</source>
-        <translation>退&amp;出</translation>
+        <translation>結束(&amp;X)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2675"/>
         <source>Exit the application</source>
-        <translation>退出應用程序</translation>
+        <translation>結束應用程式</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2682"/>
         <source>&amp;Undo</source>
-        <translation>复原</translation>
+        <translation>復原(&amp;U)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2689"/>
         <source>&amp;Redo</source>
-        <translation>重做</translation>
+        <translation>重做(&amp;R)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2696"/>
         <source>&amp;About MapMap</source>
-        <translation>&amp;關於 MapMap</translation>
+        <translation>關於 MapMap(&amp;A)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2697"/>
         <source>Show the application&apos;s About box</source>
-        <translation>顯示 &apos;關於&apos; 框</translation>
+        <translation>顯示應用程式的「關於」對話框</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2879"/>
         <source>&amp;Preferences…</source>
-        <translation>&amp;偏好…</translation>
+        <translation>偏好設定(&amp;P)…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2882"/>
         <source>Configure preferences…</source>
-        <translation>配置偏好…</translation>
+        <translation>調整偏好設定…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2925"/>
@@ -1922,62 +1923,62 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3011"/>
         <source>&amp;Display Controls</source>
-        <translation>&amp;顯示控制</translation>
+        <translation>顯示控制項(&amp;D)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3014"/>
         <source>Display canvas controls</source>
-        <translation>顯示畫布控制</translation>
+        <translation>顯示畫布控制項</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3040"/>
         <source>&amp;Sticky Vertices</source>
-        <translation>&amp;磁性的頂點</translation>
+        <translation>磁吸頂點(&amp;S)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3043"/>
         <source>Enable sticky vertices</source>
-        <translation>啟用磁性的頂點</translation>
+        <translation>啟用磁吸頂點</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3077"/>
         <source>Show &amp;Test Signal</source>
-        <translation>顯示&amp;測試信號</translation>
+        <translation>顯示測試訊號(&amp;T)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3080"/>
         <source>Show Test signal</source>
-        <translation>顯示測試信號</translation>
+        <translation>顯示測試訊號</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3109"/>
         <source>Display &amp;Undo History</source>
-        <translation>顯示&amp;撤消歷史</translation>
+        <translation>顯示復原記錄(&amp;U)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3119"/>
         <source>Open Conso&amp;le</source>
-        <translation>打開&amp;控制台</translation>
+        <translation>開啟主控台(&amp;L)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3140"/>
         <source>Display &amp;Zoom Toolbar</source>
-        <translation>顯示&amp;縮放工具欄</translation>
+        <translation>顯示縮放工具列(&amp;Z)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3150"/>
         <source>&amp;Menu Bar</source>
-        <translation>&amp;選單列</translation>
+        <translation>選單列(&amp;M)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3157"/>
         <source>Main Layout</source>
-        <translation>基本設計</translation>
+        <translation>主要版面</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3161"/>
         <source>Switch to the Main layout.</source>
-        <translation>切換到基本設計.</translation>
+        <translation>切換到主要版面。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2304"/>
@@ -2190,7 +2191,7 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2662"/>
         <source>Add &amp;Syphon Source…</source>
-        <translation>新增 &amp;Syphon 來源…</translation>
+        <translation>新增 Syphon 來源(&amp;S)…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2665"/>
@@ -2666,7 +2667,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3234"/>
         <source>Submit feedback via email</source>
-        <translation>電子郵件反饋</translation>
+        <translation>透過電子郵件提供意見回饋</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3237"/>
@@ -2681,37 +2682,37 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3266"/>
         <source>&amp;File</source>
-        <translation>&amp;檔案</translation>
+        <translation>檔案(&amp;F)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3287"/>
         <source>Open Recents Projects</source>
-        <translation>開最近的方案</translation>
+        <translation>開啟最近的專案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3294"/>
         <source>Open Recents Videos</source>
-        <translation>開最近的影片</translation>
+        <translation>開啟最近的影片</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3305"/>
         <source>&amp;Edit</source>
-        <translation>&amp;編輯</translation>
+        <translation>編輯(&amp;E)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3349"/>
         <source>&amp;View</source>
-        <translation>&amp;視圖</translation>
+        <translation>檢視(&amp;V)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3377"/>
         <source>&amp;Window</source>
-        <translation>&amp;視窗</translation>
+        <translation>視窗(&amp;W)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3402"/>
         <source>&amp;Help</source>
-        <translation>&amp;協助</translation>
+        <translation>說明(&amp;H)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3439"/>
@@ -2721,7 +2722,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3496"/>
         <source>&amp;Toolbar</source>
-        <translation>&amp;工具列</translation>
+        <translation>工具列(&amp;T)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3613"/>
@@ -2752,25 +2753,27 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
-        <translation>你想保存你的更改嗎?</translation>
+        <translation>文件已被修改。
+是否儲存變更？</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3737"/>
         <location filename="../src/gui/MainWindow.cpp" line="3750"/>
         <source>Error reading mapping project file</source>
-        <translation>讀取文件錯誤</translation>
+        <translation>讀取專案檔案時發生錯誤</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3738"/>
         <location filename="../src/gui/MainWindow.cpp" line="4027"/>
         <source>Cannot read file %1:
 %2.</source>
-        <translation>無法讀取文件 %1: %2.</translation>
+        <translation>無法讀取檔案 %1：
+%2。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3802"/>
         <source>File loaded</source>
-        <translation>文件加載</translation>
+        <translation>已載入檔案</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/MainWindow.cpp" line="3804"/>
@@ -2791,13 +2794,14 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="3821"/>
         <location filename="../src/gui/MainWindow.cpp" line="3836"/>
         <source>Error saving mapping project</source>
-        <translation>無法保存</translation>
+        <translation>儲存專案時發生錯誤</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3822"/>
         <source>Cannot write file %1:
 %2.</source>
-        <translation>不能寫入文件 %1: %2.</translation>
+        <translation>無法寫入檔案 %1：
+%2。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3837"/>
@@ -2807,12 +2811,12 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3844"/>
         <source>File saved</source>
-        <translation>文件已保存</translation>
+        <translation>已儲存檔案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3860"/>
         <source>Untitled</source>
-        <translation>無名</translation>
+        <translation>未命名</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3875"/>
@@ -2823,7 +2827,7 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="3875"/>
         <location filename="../src/gui/MainWindow.cpp" line="4026"/>
         <source>MapMap Project</source>
-        <translation>MapMap 方案</translation>
+        <translation>MapMap 專案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3898"/>
@@ -2835,12 +2839,12 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3915"/>
         <source>Clear List</source>
-        <translation>清除的列表</translation>
+        <translation>清除清單</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3918"/>
         <source>No Recents Projects</source>
-        <translation>沒有最近的方案</translation>
+        <translation>沒有最近的專案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4085"/>
@@ -2895,12 +2899,12 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4568"/>
         <source> - Primary</source>
-        <translation> - Primary</translation>
+        <translation> - 主要</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4059"/>
         <source>File imported</source>
-        <translation>文件匯入</translation>
+        <translation>已匯入檔案</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4772"/>
@@ -2910,24 +2914,25 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4773"/>
         <source>The following file is not supported: %1</source>
-        <translation>無法打開文件: %1</translation>
+        <translation>不支援下列檔案：%1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4800"/>
         <source>Cannot load movie</source>
-        <translation>無法加載視頻</translation>
+        <translation>無法載入影片</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4801"/>
         <source>Unable to use file %1.
 The original file is not found. Please locate.</source>
-        <translation>無法使用文件 %1，請找到文件.</translation>
+        <translation>無法使用檔案 %1。
+找不到原始檔案，請指定其位置。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4808"/>
         <location filename="../src/gui/MainWindow.cpp" line="4816"/>
         <source>Locate file %1</source>
-        <translation>定位文件 %1</translation>
+        <translation>尋找檔案 %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4810"/>
@@ -2938,7 +2943,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4999"/>
         <source>Undo history</source>
-        <translation>撤消歷史</translation>
+        <translation>復原記錄</translation>
     </message>
 </context>
 <context>
@@ -3044,7 +3049,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="68"/>
         <source>Preferences</source>
-        <translation>偏好</translation>
+        <translation>偏好設定</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="181"/>
@@ -3069,12 +3074,12 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="284"/>
         <source>Language (requires restart)</source>
-        <translation>語言 (必须重新啟動)</translation>
+        <translation>語言（需要重新啟動）</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="288"/>
         <source>Toolbar icon size (requires restart)</source>
-        <translation>工具欄尺寸 (必须重新啟動)</translation>
+        <translation>工具列圖示大小（需要重新啟動）</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="290"/>
@@ -3084,12 +3089,12 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="306"/>
         <source>Enable Sticky vertices</source>
-        <translation>啟用磁性的頂點</translation>
+        <translation>啟用磁吸頂點</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="319"/>
         <source>Sensitivity</source>
-        <translation>灵敏度</translation>
+        <translation>靈敏度</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="321"/>
@@ -3129,17 +3134,17 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="382"/>
         <source>Classic test card</source>
-        <translation>Classic test card</translation>
+        <translation>經典測試圖</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="383"/>
         <source>PAL test card</source>
-        <translation>PAL test card</translation>
+        <translation>PAL 測試圖</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="384"/>
         <source>NTSC test card</source>
-        <translation>NTSC test card</translation>
+        <translation>NTSC 測試圖</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="413"/>
@@ -3149,7 +3154,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="461"/>
         <source>Listen to OSC messages</source>
-        <translation>聽OSC的消息</translation>
+        <translation>接收 OSC 訊息</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="468"/>
@@ -3184,22 +3189,22 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="488"/>
         <source>on port</source>
-        <translation>on port</translation>
+        <translation>連接埠</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="491"/>
         <source>Refresh</source>
-        <translation>刷新</translation>
+        <translation>重新整理</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="501"/>
         <source>Local IP</source>
-        <translation>本地IP</translation>
+        <translation>本機 IP</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="515"/>
         <source>OSC Setup</source>
-        <translation>OSC 體系</translation>
+        <translation>OSC 設定</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="527"/>
@@ -3339,7 +3344,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="803"/>
         <source>Output</source>
-        <translation>產出</translation>
+        <translation>輸出</translation>
     </message>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="806"/>
@@ -3349,7 +3354,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/PreferenceDialog.cpp" line="809"/>
         <source>Advanced</source>
-        <translation>高級設置</translation>
+        <translation>進階</translation>
     </message>
 </context>
 <context>

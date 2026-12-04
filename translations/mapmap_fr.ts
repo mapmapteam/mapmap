@@ -1059,7 +1059,7 @@
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="95"/>
         <source>Copyright &amp;copy; 2013 %1.</source>
-        <translation></translation>
+        <translation>Copyright &amp;copy; 2013 %1.</translation>
     </message>
     <message>
         <location filename="../src/gui/AboutDialog.cpp" line="107"/>
@@ -1784,7 +1784,8 @@
         <location filename="../src/gui/MainWindow.cpp" line="1173"/>
         <source>You can not use this feature!
 No camera available in your system</source>
-        <translation>Vous ne pouvez pas utiliser cette fonctionnalité. Aucune caméra disponible sur ce système</translation>
+        <translation>Vous ne pouvez pas utiliser cette fonctionnalité.
+Aucune caméra n&apos;est disponible sur ce système.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2303"/>
@@ -2014,7 +2015,8 @@ No camera available in your system</source>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
-        <translation>Ce document a été modifié. Voulez-vous sauvegarder vos changements?</translation>
+        <translation>Ce document a été modifié.
+Voulez-vous sauvegarder vos changements?</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3737"/>
@@ -2045,7 +2047,8 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="3822"/>
         <source>Cannot write file %1:
 %2.</source>
-        <translation>Impossible d&apos;écrire le fichier %1:%2.</translation>
+        <translation>Impossible d&apos;écrire le fichier %1&#xa0;:
+%2.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3837"/>
@@ -2078,7 +2081,7 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="3930"/>
         <location filename="../src/gui/MainWindow.cpp" line="3955"/>
         <source>&amp;%1 %2</source>
-        <translation></translation>
+        <translation>&amp;%1 %2</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3915"/>
@@ -2093,7 +2096,7 @@ Do you want to save your changes?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4563"/>
         <source>%1 - %2x%3</source>
-        <translation></translation>
+        <translation>%1 - %2x%3</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4059"/>
