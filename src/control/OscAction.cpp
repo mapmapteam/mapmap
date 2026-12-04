@@ -243,18 +243,38 @@ OscAction parseLayer(const QStringList& sub, const QVariantList& args)
     return a;
   }
 
-  // Otherwise a single token is treated as a property name to set.
+  // Otherwise a single token is treated as a property name to set. "group" is the setting
+  // "group_id": /mapmap/layer/group <layer> <group id, or 0 for none>.
   if (sub.size() == 1)
   {
     if (args.size() < 2)
       return invalid("layer property '" + sub.at(0) + "' is missing its value");
     a.type = OscAction::LayerProperty;
-    a.property = sub.at(0);
+    a.property = (sub.at(0) == QLatin1String("group")) ? QStringLiteral("group_id") : sub.at(0);
     a.value = args.at(1);
     return a;
   }
 
   return invalid("unknown layer subcommand: " + sub.join('/'));
+}
+
+OscAction parseGroup(const QStringList& sub, const QVariantList& args)
+{
+  if (args.isEmpty())
+    return invalid("group command is missing its target (id or name)");
+
+  if (sub.size() != 1)
+    return invalid("unknown group subcommand: " + sub.join('/'));
+
+  if (args.size() < 2)
+    return invalid("group property '" + sub.at(0) + "' is missing its value");
+
+  OscAction a;
+  parseSelector(a, args.at(0));
+  a.type = OscAction::GroupProperty;
+  a.property = sub.at(0);
+  a.value = args.at(1);
+  return a;
 }
 
 // Parses /mapmap/output/<mode|screen|window>: sub is what follows "output".
@@ -337,7 +357,7 @@ OscAction parseOscAction(const QString& address, const QVariantList& args)
     if (head == QLatin1String("quit"))   { OscAction a; a.type = OscAction::Quit;      return a; }
   }
 
-  // A segment of digits after "source" or "layer" is an id: the path form.
+  // A segment of digits after "source", "layer" or "group" is an id: the path form.
   const bool isPathForm = (rest.size() >= 2 && isDigitsOnly(rest.at(1)));
 
   if (head == QLatin1String("source"))
@@ -353,6 +373,13 @@ OscAction parseOscAction(const QString& address, const QVariantList& args)
     if (isPathForm)
       return parseSettingPath(OscAction::LayerSetting, head, rest.mid(1), args);
     return parseLayer(rest.mid(1), args);
+  }
+
+  if (head == QLatin1String("group"))
+  {
+    if (isPathForm)
+      return parseSettingPath(OscAction::GroupSetting, head, rest.mid(1), args);
+    return parseGroup(rest.mid(1), args);
   }
 
   if (head == QLatin1String("output"))

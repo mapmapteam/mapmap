@@ -66,6 +66,10 @@ struct OscAction {
     LayerFlip,       ///< Flip the output shape, or the image inside it (input shape).
     LayerRotate,     ///< Turn the output shape, or the image inside it (input shape).
 
+    // Per-group commands. Target resolved via the selector below.
+    GroupProperty,   ///< Set a property of a group, named after the selector.
+    GroupSetting,    ///< Write a setting of a group, addressed by its path.
+
     // The output window.
     OutputSetMode,   ///< Hide the output, show it in a window, or cover a screen.
     OutputSetScreen, ///< Choose the output screen, by name or by number from 1 (selector).
@@ -89,7 +93,7 @@ struct OscAction {
 
   Type type = Invalid;
 
-  // --- Target selection (for Source*/Layer* commands). ---
+  // --- Target selection (for Source*/Layer*/Group* commands). ---
   // The target is selected either by integer id, or by a name pattern
   // (wildcard) matching one or several elements.
   bool    selectByName = false;
@@ -134,7 +138,7 @@ struct OscAction {
  * "/mapmap/layer/opacity" <id or name> <value>. The path form names the element
  * by id in the address and follows the path of one of its settings:
  * "/mapmap/layer/3/output/vertices/5" <x> <y>; it is recognized when the
- * segment after "layer" or "source" is made of digits only, and every argument
+ * segment after "layer", "source" or "group" is made of digits only, and every argument
  * is part of the value.
  *
  * @param address the full OSC path, e.g. "/mapmap/layer/vertex/source/xy".

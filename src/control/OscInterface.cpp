@@ -71,6 +71,19 @@ QVector<Layer::ptr> resolveLayers(MappingManager& manager, const OscAction& acti
   return layers;
 }
 
+/// Resolves the group(s) targeted by an action (by id or by name pattern).
+QVector<Group::ptr> resolveGroups(MappingManager& manager, const OscAction& action)
+{
+  if (action.selectByName)
+    return manager.getGroupsByNameRegExp(action.name);
+
+  QVector<Group::ptr> groups;
+  Group::ptr group = manager.getGroupById(action.id);
+  if (!group.isNull())
+    groups.push_back(group);
+  return groups;
+}
+
 /// Writes OSC arguments to the setting of an element at path. Returns false, with a
 /// warning, when the path names no setting (a group, a list or nothing) or when the
 /// setting refuses the arguments.
@@ -392,6 +405,24 @@ bool OscInterface::applyAction(MainWindow &main_window, const OscAction& action)
       default:
         break;
       }
+    }
+    return handled;
+  }
+
+  // Per-group commands: the settings of the group, as those of a layer.
+  case OscAction::GroupProperty:
+  case OscAction::GroupSetting:
+  {
+    bool handled = false;
+    const QVector<Group::ptr> groups = resolveGroups(manager, action);
+    if (groups.isEmpty())
+      qWarning() << "OSC: no group" << (action.selectByName ? action.name : QString::number(action.id));
+    for (const Group::ptr& group : groups)
+    {
+      if (action.type == OscAction::GroupProperty)
+        handled |= writeSetting(*group, action.property, { action.value });
+      else
+        handled |= writeSetting(*group, action.path, action.values);
     }
     return handled;
   }

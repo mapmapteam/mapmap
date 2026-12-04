@@ -3,7 +3,7 @@
 General rules:
 
  - Every address starts with `/mapmap`.
- - The first argument selects the source or the layer: its id (an integer), or a pattern matched against names (a string).
+ - The first argument selects the source, the layer or the group: its id (an integer), or a pattern matched against names (a string).
  - On/off properties such as *solo*, *visible* and *locked* are set using 1 (on) or 0 (off).
  - *opacity* and *volume* are real values in the [0, 1] range.
  - "mapping" is still accepted in place of "layer". The former "paint" addresses are now "source" addresses.
@@ -66,11 +66,26 @@ Move a vertex of the input shape: `/mapmap/layer/vertex/source/xy ,iiff <id> <in
 Flip the shape: `/mapmap/layer/flip/horizontal ,i <id>` (or `/vertical`)  
 Rotate the shape by a quarter or half turn: `/mapmap/layer/rotate/cw ,i <id>` (or `/ccw`, `/180`)  
 Flip the image inside the shape, without moving it: `/mapmap/layer/flip/source/horizontal ,i <id>` (or `/vertical`)  
-Rotate the image inside the shape, without moving it: `/mapmap/layer/rotate/source/cw ,i <id>` (or `/ccw`, `/180`)
+Rotate the image inside the shape, without moving it: `/mapmap/layer/rotate/source/cw ,i <id>` (or `/ccw`, `/180`)  
+Put a layer in a group, or take it out of its group with 0: `/mapmap/layer/group ,ii <id> <group id>`
+
+A layer put in a group moves next to the other layers of the group, on top of them. Taken out of its group, it goes just above the group. Moving a layer of a group with the MCP tool `move_layer` keeps it in its group; a layer in no group moves over a whole group, never into it.
+
+## Groups
+
+A group gathers layers that follow one another in the stack. Its state adds to that of each of its layers: a layer is shown when its eye and that of its group are open; a group in solo puts its layers in solo; a locked group locks its layers; the opacity of a layer is multiplied by that of its group.
+
+Rename: `/mapmap/group/name ,is <id> <name>`  
+Adjust opacity: `/mapmap/group/opacity ,if <id> <opacity>`  
+Set visibility status: `/mapmap/group/visible ,ii <id> <visible>`  
+Set solo status: `/mapmap/group/solo ,ii <id> <solo>`  
+Set lock status: `/mapmap/group/locked ,ii <id> <locked>`
+
+Groups are created and deleted with the MCP tools `create_group` and `delete_group`; `list_groups` gives their ids and the ids of their layers.
 
 ## Settings by path
 
-Every setting of a source or a layer can also be written at an address that follows its path: `/mapmap/source/<id>/<path>` or `/mapmap/layer/<id>/<path>`. The source or the layer is given by its id, in the address; every argument is part of the value. A value outside the range of the setting is clamped to it: an opacity of 1.5 becomes 1. A value of the wrong type, such as an invalid color, or a text other than true, false, 1 or 0 for a boolean, is refused with a warning. A boolean takes any finite number: 0 is false, any other number true, like the 127 that controllers send for "on"; a number that is not finite is refused.
+Every setting of a source, a layer or a group can also be written at an address that follows its path: `/mapmap/source/<id>/<path>`, `/mapmap/layer/<id>/<path>` or `/mapmap/group/<id>/<path>`. The element is given by its id, in the address; every argument is part of the value. A value outside the range of the setting is clamped to it: an opacity of 1.5 becomes 1. A value of the wrong type, such as an invalid color, or a text other than true, false, 1 or 0 for a boolean, is refused with a warning. A boolean takes any finite number: 0 is false, any other number true, like the 127 that controllers send for "on"; a number that is not finite is refused.
 
 Adjust the opacity of layer 3: `/mapmap/layer/3/opacity ,f 0.5`  
 Adjust the color of source 2: `/mapmap/source/2/color ,s "#ff0000"`  
