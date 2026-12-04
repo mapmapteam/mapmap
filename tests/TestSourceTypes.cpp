@@ -77,12 +77,12 @@ void TestSourceTypes::builtinTypesAreRegistered()
   QCOMPARE(registry.find("Camera")->kind, SourceTypeInfo::Video);
   QCOMPARE(registry.find("Image")->kind, SourceTypeInfo::Image);
 
-  // The generators, in the order of their menu.
+  // The generators, in the order of their menu: the tools to fit shapes, then the patterns.
   QStringList generators;
   for (const SourceTypeInfo* type : registry.types(SourceTypeInfo::Generator))
     generators << type->id;
   QCOMPARE(generators, QStringList({ "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs",
-                                     "mapmap.shaders:color-wheel.fs", ProjectTypes::COLOR_GENERATOR }));
+                                     ProjectTypes::COLOR_GENERATOR, "mapmap.shaders:color-wheel.fs" }));
 
   // The colour keeps its shortcut.
   QCOMPARE(registry.find("ColorGenerator")->shortcut, QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));
