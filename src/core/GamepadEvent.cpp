@@ -108,12 +108,14 @@ double distanceResponse(double distance)
 QString GamepadEvent::text() const
 {
   const QString name = gamepadElementText(element);
+  // The context is written out, not taken from TRANSLATION_CONTEXT:
+  // lupdate only finds texts whose context is a literal.
   if (kind == Axis)
-    return QCoreApplication::translate(TRANSLATION_CONTEXT, "%1 %2")
+    return QCoreApplication::translate("GamepadEvent", "%1 %2")
         .arg(name, QLocale().toString(value, 'f', AXIS_TEXT_DECIMALS));
   if (isPressed())
-    return QCoreApplication::translate(TRANSLATION_CONTEXT, "%1 pressed").arg(name);
-  return QCoreApplication::translate(TRANSLATION_CONTEXT, "%1 released").arg(name);
+    return QCoreApplication::translate("GamepadEvent", "%1 pressed").arg(name);
+  return QCoreApplication::translate("GamepadEvent", "%1 released").arg(name);
 }
 
 bool GamepadEvent::operator==(const GamepadEvent& other) const
