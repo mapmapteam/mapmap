@@ -402,7 +402,7 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="315"/>
         <source>Delete group</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete group</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="361"/>
@@ -2511,7 +2511,7 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
     <message>
         <location filename="../src/core/Group.cpp" line="38"/>
         <source>Whether this group is in solo: its layers are then in solo too.</source>
-        <translation type="unfinished"></translation>
+        <translation>Whether this group is in solo: its layers are then in solo too.</translation>
     </message>
     <message>
         <location filename="../src/core/Group.cpp" line="42"/>
@@ -2521,22 +2521,22 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
     <message>
         <location filename="../src/core/Group.cpp" line="45"/>
         <source>Whether the layers of this group are shown: a layer is shown when its eye and that of its group are open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Whether the layers of this group are shown: a layer is shown when its eye and that of its group are open.</translation>
     </message>
     <message>
         <location filename="../src/core/Group.cpp" line="51"/>
         <source>Collapsed</source>
-        <translation type="unfinished"></translation>
+        <translation>Collapsed</translation>
     </message>
     <message>
         <location filename="../src/core/Group.cpp" line="53"/>
         <source>Whether this group is folded in the list of layers, its layers out of sight.</source>
-        <translation type="unfinished"></translation>
+        <translation>Whether this group is folded in the list of layers, its layers out of sight.</translation>
     </message>
     <message>
         <location filename="../src/core/Group.cpp" line="134"/>
         <source>Group %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Group %1</translation>
     </message>
 </context>
 <context>
@@ -2660,17 +2660,17 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
     <message>
         <location filename="../src/core/Layer.cpp" line="80"/>
         <source>The position of this layer in the stack of layers, from 0 at the top. A layer of a group stays in its group.</source>
-        <translation type="unfinished"></translation>
+        <translation>The position of this layer in the stack of layers, from 0 at the top. A layer of a group stays in its group.</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="108"/>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Group</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="113"/>
         <source>The group of this layer, or 0 when it is in none. Putting a layer in a group moves it next to the other layers of the group.</source>
-        <translation type="unfinished"></translation>
+        <translation>The group of this layer, or 0 when it is in none. Putting a layer in a group moves it next to the other layers of the group.</translation>
     </message>
     <message>
         <source>The position of this layer in the stack of layers.</source>
@@ -2789,27 +2789,27 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="448"/>
         <source>Show or hide the layers of the group</source>
-        <translation type="unfinished"></translation>
+        <translation>Show or hide the layers of the group</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="449"/>
         <source>Solo group: show only its layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo group: show only its layers</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="450"/>
         <source>Lock the layers of the group</source>
-        <translation type="unfinished"></translation>
+        <translation>Lock the layers of the group</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="451"/>
         <source>Delete the group and its layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete the group and its layers</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="452"/>
         <source>Not available for a group yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Not available for a group yet</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="457"/>
@@ -3082,7 +3082,7 @@ No camera available in your system</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3215"/>
         <source>Take the layers out of the group, and remove the group</source>
-        <translation type="unfinished"></translation>
+        <translation>Take the layers out of the group, and remove the group</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3253"/>
@@ -3291,34 +3291,34 @@ The original file is not found. Please locate.</translation>
         <location filename="../src/gui/MainWindow.cpp" line="574"/>
         <location filename="../src/gui/MainWindow.cpp" line="578"/>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Group</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="709"/>
         <source>Group layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Group layers</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="728"/>
         <source>Ungroup layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungroup layers</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="739"/>
         <source>New group</source>
-        <translation type="unfinished"></translation>
+        <translation>New group</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="750"/>
         <source>Delete group</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete group</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/MainWindow.cpp" line="751"/>
         <source>Delete the group &quot;%1&quot; and its %n layer(s)?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Delete the group &quot;%1&quot; and its layer?</numerusform>
+            <numerusform>Delete the group &quot;%1&quot; and its %n layers?</numerusform>
         </translation>
     </message>
     <message>
@@ -3329,12 +3329,12 @@ The original file is not found. Please locate.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="759"/>
         <source>Move layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Move layers</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="766"/>
         <source>Move group</source>
-        <translation type="unfinished"></translation>
+        <translation>Move group</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="880"/>
@@ -3675,27 +3675,27 @@ Save over it anyway?</translation>
         <location filename="../src/gui/MainWindow.cpp" line="3206"/>
         <source>Group</source>
         <comment>The command: put the selected layers in a group</comment>
-        <translation type="unfinished"></translation>
+        <translation>Group</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Put the selected layers in a new group</source>
-        <translation type="unfinished"></translation>
+        <translation>Put the selected layers in a new group</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
+        <translation>Ungroup</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3220"/>
         <source>New Group</source>
-        <translation type="unfinished"></translation>
+        <translation>New Group</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3221"/>
         <source>Add a group without layers, to drag layers into</source>
-        <translation type="unfinished"></translation>
+        <translation>Add a group without layers, to drag layers into</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3226"/>
@@ -4098,7 +4098,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4836"/>
         <source>Group %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Group %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="5147"/>
