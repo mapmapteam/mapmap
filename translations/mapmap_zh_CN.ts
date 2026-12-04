@@ -731,309 +731,1034 @@
         <translation>颜色调整</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="31"/>
-        <source>Changes the brightness, the contrast, the saturation and the hue of the image.</source>
-        <translation>调整图像的亮度、对比度、饱和度和色相。</translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="32"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="33"/>
         <source>Brightness</source>
         <translation>亮度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="33"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="34"/>
         <source>Added to each colour: below 0 darker, above 0 lighter.</source>
         <translation>加到每种颜色上：小于 0 变暗，大于 0 变亮。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="34"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="35"/>
         <source>Contrast</source>
         <translation>对比度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="35"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="36"/>
         <source>How far the colours are from middle grey: 0 % is all grey, 100 % unchanged.</source>
         <translation>颜色与中灰的距离：0 % 为全灰，100 % 不变。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="36"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="37"/>
         <source>Saturation</source>
         <translation>饱和度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="37"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="38"/>
         <source>How vivid the colours are: 0 % is shades of grey, 100 % unchanged.</source>
         <translation>颜色的鲜艳程度：0 % 为灰度，100 % 不变。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="38"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="39"/>
         <source>Hue</source>
         <translation>色相</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="39"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="40"/>
         <source>Turns the colours around the colour wheel, by this angle.</source>
         <translation>将颜色沿色轮旋转此角度。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="40"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="59"/>
         <source>Color Wheel</source>
         <translation>色轮</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="41"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="60"/>
         <source>Colour wheels, spirals, concentric rings and polar checkerboards, straight or twisted, from one set of settings.</source>
         <translation>用同一组设置生成色轮、螺旋、同心圆环和极坐标棋盘格，可直可扭。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="42"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="61"/>
         <source>Geometry</source>
         <translation>几何</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="43"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="62"/>
         <source>Segments</source>
         <translation>分段</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="44"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="63"/>
         <source>Number of parts around the circle; 1 keeps it whole. With a palette of two colours, an odd number gives the even number below, so that the colours alternate all around.</source>
         <translation>圆周上的分段数；1 表示不分段。调色板只有两种颜色时，奇数会取下一个较小的偶数，使颜色在整圈交替。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="45"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="64"/>
         <source>Rings</source>
         <translation>圆环</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="46"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="65"/>
         <source>Number of rings from the centre to the edge of the disk; 0 for none.</source>
         <translation>从圆心到圆盘边缘的圆环数；0 表示没有。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="47"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="66"/>
         <source>Twist</source>
         <translation>扭曲</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="48"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="67"/>
         <source>Winds the segments into spirals: the turns they make from the centre to the edge of the disk. Negative values wind the other way.</source>
         <translation>将分段卷成螺旋：即从圆心到圆盘边缘所绕的圈数。负值反向卷绕。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="49"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="68"/>
         <source>Smoothness</source>
         <translation>平滑度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="50"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="69"/>
         <source>Interpolation between neighbouring colours: sharp at 0, continuous at 100%.</source>
         <translation>相邻颜色之间的插值：0 时边界清晰，100% 时连续过渡。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="51"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="32"/>
         <source>Color</source>
         <translation>颜色</translation>
     </message>
     <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="31"/>
+        <source>Changes the brightness, the contrast, the saturation and the hue of the image, its levels and the gain of each colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="41"/>
+        <source>Levels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="42"/>
+        <source>Black Point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="43"/>
+        <source>Colours this dark or darker become black.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="44"/>
+        <source>White Point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="45"/>
+        <source>Colours this light or lighter become white.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="46"/>
+        <source>Gamma</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="47"/>
+        <source>Above 1 the middle tones are lighter, below 1 darker; black and white stay.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="48"/>
+        <source>Output Black</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="49"/>
+        <source>What black becomes: above 0 % it is lifted to a grey.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="50"/>
+        <source>Output White</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="51"/>
+        <source>What white becomes: below 100 % it is dimmed to a grey.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/core/ShaderStrings.cpp" line="52"/>
+        <source>Channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="53"/>
+        <source>Red</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="54"/>
+        <source>Multiplies the red of each pixel: 0 % removes it, 100 % keeps it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="55"/>
+        <source>Green</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="56"/>
+        <source>Multiplies the green of each pixel: 0 % removes it, 100 % keeps it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="57"/>
+        <source>Blue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="58"/>
+        <source>Multiplies the blue of each pixel: 0 % removes it, 100 % keeps it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="70"/>
         <source>Palette</source>
         <translation>调色板</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="53"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="71"/>
         <source>The colours of the pattern, in the order of their cycle.</source>
         <translation>图案的颜色，按循环顺序排列。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="54"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="72"/>
         <source>Spectrum</source>
         <translation>光谱</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="55"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="73"/>
         <source>Monochromatic</source>
         <translation>单色</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="56"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="74"/>
         <source>Grayscale</source>
         <translation>灰度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="57"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="75"/>
         <source>Black and White</source>
         <translation>黑白</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="58"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="76"/>
         <source>Complementary</source>
         <translation>互补色</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="59"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="77"/>
         <source>Analogous</source>
         <translation>类似色</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="60"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="78"/>
         <source>Triadic</source>
         <translation>三色组</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="61"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="79"/>
         <source>Hue Shift</source>
         <translation>色相偏移</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="62"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="80"/>
         <source>Turns the hue of every colour; greys stay as they are.</source>
         <translation>旋转每种颜色的色相；灰色保持不变。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="63"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="81"/>
         <source>Radial Color</source>
         <translation>径向颜色</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="64"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="82"/>
         <source>Radial Saturation</source>
         <translation>径向饱和度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="65"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="83"/>
         <source>Positive: grey centre; negative: grey circumference. The lightness is kept.</source>
         <translation>正值：中心为灰色；负值：圆周为灰色。明度保持不变。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="66"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="84"/>
         <source>Radial Lightness</source>
         <translation>径向明度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="67"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="85"/>
         <source>Positive: white centre; negative: black centre.</source>
         <translation>正值：中心为白色；负值：中心为黑色。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="68"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="86"/>
         <source>Radial Falloff</source>
         <translation>径向衰减</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="69"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="87"/>
         <source>The curve of both radial gradients: broad below 1, linear at 1, concentrated above 1.</source>
         <translation>两种径向渐变的曲线：小于 1 时较宽，等于 1 时线性，大于 1 时集中。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="70"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="88"/>
         <source>Reverse Radial Gradient</source>
         <translation>反转径向渐变</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="71"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="89"/>
         <source>Swaps the centre and the circumference in both radial gradients.</source>
         <translation>在两种径向渐变中交换中心与圆周。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="72"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="90"/>
         <source>Animation</source>
         <translation>动画</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="73"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="91"/>
         <source>Speed</source>
         <translation>速度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="74"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="92"/>
         <source>How fast the pattern turns; 0 keeps it still.</source>
         <translation>图案旋转的速度；0 表示静止。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="75"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="93"/>
         <source>Reverse</source>
         <translation>反向</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="76"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="94"/>
         <source>Turns the pattern the other way.</source>
         <translation>使图案反向旋转。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="77"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="95"/>
         <source>Flow</source>
         <translation>流动</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="78"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="96"/>
         <source>How fast the rings move away from the centre, in radii per minute, whatever their number: at 6, a ring goes from the centre to the edge in 10 seconds; 0 keeps them still.</source>
         <translation>圆环离开圆心的速度，单位为每分钟半径数，与圆环数量无关：为 6 时，一个圆环用 10 秒从圆心移到边缘；0 表示静止。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="79"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="97"/>
         <source>Flow Inward</source>
         <translation>向内流动</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="80"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="98"/>
         <source>Moves the rings towards the centre.</source>
         <translation>使圆环向圆心移动。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="81"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="99"/>
+        <source>Colorize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="100"/>
+        <source>Colours the image with two colours: one for the dark, one for the light, and the shades between.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="101"/>
+        <source>Dark Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="102"/>
+        <source>The colour that black becomes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="103"/>
+        <source>Light Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="104"/>
+        <source>The colour that white becomes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="105"/>
+        <source>Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="106"/>
+        <source>Tone From</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="107"/>
+        <source>How light a pixel is: as the eye sees it, by its strongest channel, or by the mean of its channels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="108"/>
+        <source>Luminance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="109"/>
+        <source>Maximum</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="110"/>
+        <source>Average</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="111"/>
+        <source>Gradient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="112"/>
+        <source>A gradient of two or three colours, linear, radial, conic or in a diamond, repeated, mirrored and moving along its shape.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="113"/>
+        <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="114"/>
+        <source>Linear goes across the image; radial goes out from the centre in circles; conic goes around the centre; diamond goes out from the centre in squares on their corners.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="115"/>
+        <source>Linear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="116"/>
+        <source>Radial</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="117"/>
+        <source>Conic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="118"/>
+        <source>Diamond</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="119"/>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="120"/>
+        <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned. A radial gradient does not use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="121"/>
+        <source>Center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="122"/>
+        <source>The centre of a radial, conic or diamond gradient, from the top left corner (0, 0) to the bottom right corner (1, 1). A linear gradient does not use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="123"/>
+        <source>Repeats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="124"/>
+        <source>How many times the gradient repeats across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="125"/>
+        <source>Mirror</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="126"/>
+        <source>Each repeat goes from the first colour to the last and back, with no edge between repeats.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="127"/>
+        <source>Hardness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="128"/>
+        <source>0 blends the colours smoothly; 100 % gives bands of plain colour with sharp edges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="129"/>
+        <source>Color A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="130"/>
+        <source>The first colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="131"/>
+        <source>Color B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="132"/>
+        <source>The second colour, the last one with two colours.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="133"/>
+        <source>Color C</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="134"/>
+        <source>The third colour, used with Three Colors.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="135"/>
+        <source>Three Colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="136"/>
+        <source>Goes from Color A to Color B, then to Color C.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="137"/>
+        <source>Swap Colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="138"/>
+        <source>Swaps the first and the last colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="139"/>
+        <source>Blend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="140"/>
+        <source>How one colour turns into the next: RGB in a straight line; Hue through the hues, the shorter way round the colour wheel; Rainbow the longer way round, all the hues when both colours have the same. A grey takes the hue of the other colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="141"/>
+        <source>RGB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="142"/>
+        <source>Rainbow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="143"/>
+        <source>How many repeats go by in a minute: at 6, the gradient moves by one repeat every 10 seconds; 0 keeps it still.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="144"/>
+        <source>The gradient moves the other way: towards the centre, or anticlockwise.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="145"/>
         <source>Grid</source>
         <translation>网格线</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="82"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="146"/>
         <source>Lines of a colour on a background, along the borders and between columns and rows.</source>
         <translation>背景上的单色线条，沿边框并位于各列与各行之间。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="83"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="147"/>
         <source>Columns</source>
         <translation>列数</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="84"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="148"/>
         <source>The number of columns between the lines.</source>
         <translation>线条之间的列数。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="85"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="149"/>
         <source>Rows</source>
         <translation>行数</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="86"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="150"/>
         <source>The number of rows between the lines.</source>
         <translation>线条之间的行数。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="87"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="151"/>
         <source>Thickness</source>
         <translation>粗细</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="88"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="152"/>
         <source>The thickness of the lines.</source>
         <translation>线条的粗细。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="89"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="153"/>
         <source>The colour between the lines.</source>
         <translation>线条之间的颜色。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="90"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="154"/>
         <source>Line Color</source>
         <translation>线条颜色</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="91"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="155"/>
         <source>The colour of the lines.</source>
         <translation>线条的颜色。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="156"/>
+        <source>Invert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="157"/>
+        <source>Inverts the colours of the image, as a photographic negative.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="158"/>
+        <source>Keep Colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="159"/>
+        <source>Inverts the light and the dark but keeps the colours: red stays red, lighter or darker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="160"/>
+        <source>Threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="161"/>
+        <source>Only what is at least this light is inverted, as a solarized photograph.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="162"/>
+        <source>Inverts the red, unless the colours are kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="163"/>
+        <source>Inverts the green, unless the colours are kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="164"/>
+        <source>Inverts the blue, unless the colours are kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="165"/>
+        <source>Luma Key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="166"/>
+        <source>Makes the dark parts of the image transparent, or the light ones, to show what is behind.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="167"/>
+        <source>Keying</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="168"/>
+        <source>Low Threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="169"/>
+        <source>Darker than this, a pixel is transparent; lighter when inverted, it is opaque.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="170"/>
+        <source>High Threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="171"/>
+        <source>Lighter than this, a pixel is opaque; transparent when inverted. Between the two, it fades.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="172"/>
+        <source>Removes the light parts instead of the dark ones.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="173"/>
+        <source>Channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="174"/>
+        <source>What is compared with the thresholds: the brightness seen by the eye, one channel, or the strongest of the three.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="175"/>
+        <source>Noise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="176"/>
+        <source>Noise that moves slowly: smooth clouds, cells or a plasma, between two colours.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="177"/>
+        <source>Kind</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="178"/>
+        <source>Smooth gives soft clouds; Cells, cells around points that wander; Plasma, waves that cross each other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="179"/>
+        <source>Smooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="180"/>
+        <source>Cells</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="181"/>
+        <source>Plasma</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="182"/>
+        <source>Scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="183"/>
+        <source>How many clouds, cells or waves cross the image.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="184"/>
+        <source>Detail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="185"/>
+        <source>How many layers of finer and finer noise, or of waves for the plasma, are added together. Each layer costs time to draw; cells have a single layer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="186"/>
+        <source>Seed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="187"/>
+        <source>Changes the pattern: each number gives another one, always the same.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="188"/>
+        <source>The colour of the low values.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="189"/>
+        <source>The colour of the high values.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="190"/>
+        <source>How many times a minute the noise goes through its motion and comes back to where it started: at 6, every 10 seconds; 0 keeps it still.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="191"/>
+        <source>The noise goes through its motion the other way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="192"/>
+        <source>Posterize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="193"/>
+        <source>Reduces the image to a few levels of each colour, in flat bands, as a poster.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="194"/>
+        <source>The number of levels of each colour, black and full included.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="195"/>
+        <source>Softness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="196"/>
+        <source>Shades between the bands: 0 % gives sharp edges, 100 % no bands.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="197"/>
+        <source>Dithering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="198"/>
+        <source>Mixes the pixels of two neighbouring levels in a fine pattern, to suggest the shades between.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="199"/>
+        <source>Brightness Only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="200"/>
+        <source>Keeps the colours and reduces only their brightness to levels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="201"/>
+        <source>Stripes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="202"/>
+        <source>Stripes of two colours, at any angle and width, going by.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="203"/>
+        <source>How many pairs of stripes, one of each colour, cross the image.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="204"/>
+        <source>The direction across the stripes, clockwise from left to right: at 0°, the stripes stand upright.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="205"/>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="206"/>
+        <source>The share of each pair taken by the stripe of Color A.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="207"/>
+        <source>How wide the blend between two stripes is, in pixels of the image: 0 gives sharp edges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="208"/>
+        <source>The colour of every other stripe.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="209"/>
+        <source>The colour of the stripes between.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="210"/>
+        <source>How many pairs of stripes go by in a minute: at 6, the stripes move by one pair every 10 seconds; 0 keeps them still.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="211"/>
+        <source>The stripes go by the other way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="212"/>
+        <source>Turns the image into two colours: what is darker than the threshold, and what is lighter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="213"/>
+        <source>Below it a pixel takes the dark colour, above it the light colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="214"/>
+        <source>The width of the shades between the two colours, around the threshold: 0 % gives a sharp edge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="215"/>
+        <source>What is compared with the threshold: the brightness seen by the eye, one channel, or the strongest of the three.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="216"/>
+        <source>Colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="217"/>
+        <source>The colour of what is below the threshold.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="218"/>
+        <source>The colour of what is above the threshold.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="219"/>
+        <source>Transparent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="220"/>
+        <source>Which side lets what is behind show through instead of its colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="221"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="222"/>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="223"/>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="224"/>
+        <source>Waves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="225"/>
+        <source>Waves of two colours, in straight lines or in rings around a centre, from soft to sharp, going forward.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="226"/>
+        <source>Lines are straight waves across the image; rings go out from the centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="227"/>
+        <source>Lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="228"/>
+        <source>The direction in which straight waves go, clockwise from left to right. Rings do not use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="229"/>
+        <source>The centre of the rings, from the top left corner (0, 0) to the bottom right corner (1, 1). Straight waves do not use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="230"/>
+        <source>How many waves cross the image, or go from the centre to the edge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="231"/>
+        <source>Sharpness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="232"/>
+        <source>0 gives soft waves, a sine; 100 % gives bands of plain colour with sharp edges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="233"/>
+        <source>The colour of the troughs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="234"/>
+        <source>The colour of the crests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="235"/>
+        <source>How many waves go by in a minute: at 6, the waves move by one wave every 10 seconds; 0 keeps them still.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="236"/>
+        <source>The waves go the other way: rings come towards the centre.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
