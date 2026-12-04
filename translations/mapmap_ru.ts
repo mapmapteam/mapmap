@@ -2943,7 +2943,6 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
         <location filename="../src/gui/MainWindow.cpp" line="573"/>
         <location filename="../src/gui/MainWindow.cpp" line="574"/>
         <location filename="../src/gui/MainWindow.cpp" line="578"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3515,6 +3514,12 @@ No camera available in your system</source>
         <translation>Опустить вниз</translation>
     </message>
     <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
+        <source>Group</source>
+        <comment>The command: put the selected layers in a group</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Put the selected layers in a new group</source>
         <translation type="unfinished"></translation>
@@ -3526,7 +3531,7 @@ No camera available in your system</source>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3215"/>
-        <source>Take the layers out of the group, which goes</source>
+        <source>Take the layers out of the group, and remove the group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

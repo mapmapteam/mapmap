@@ -3089,11 +3089,6 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3215"/>
-        <source>Take the layers out of the group, which goes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3220"/>
         <source>New Group</source>
         <translation type="unfinished"></translation>
@@ -3466,7 +3461,6 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
         <location filename="../src/gui/MainWindow.cpp" line="573"/>
         <location filename="../src/gui/MainWindow.cpp" line="574"/>
         <location filename="../src/gui/MainWindow.cpp" line="578"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3767,6 +3761,17 @@ L&apos;écraser quand même?</translation>
         <location filename="../src/gui/MainWindow.cpp" line="3199"/>
         <source>Lower to bottom</source>
         <translation>Descendre tout en bas</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
+        <source>Group</source>
+        <comment>The command: put the selected layers in a group</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3215"/>
+        <source>Take the layers out of the group, and remove the group</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3426"/>

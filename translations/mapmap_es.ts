@@ -3257,6 +3257,17 @@ No hay ninguna cámara disponible en el sistema.</translation>
         <translation>Rotar 180°. En la vista de entrada, rota la imagen dentro de la capa.</translation>
     </message>
     <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
+        <source>Group</source>
+        <comment>The command: put the selected layers in a group</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3215"/>
+        <source>Take the layers out of the group, and remove the group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3253"/>
         <source>&amp;Preferences…</source>
         <translation>&amp;Preferencias…</translation>
@@ -3362,7 +3373,6 @@ No hay ninguna cámara disponible en el sistema.</translation>
         <location filename="../src/gui/MainWindow.cpp" line="573"/>
         <location filename="../src/gui/MainWindow.cpp" line="574"/>
         <location filename="../src/gui/MainWindow.cpp" line="578"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3594,11 +3604,6 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3215"/>
-        <source>Take the layers out of the group, which goes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
