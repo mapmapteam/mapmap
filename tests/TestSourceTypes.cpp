@@ -83,7 +83,8 @@ void TestSourceTypes::builtinTypesAreRegistered()
     generators << type->id;
   QCOMPARE(generators, QStringList({ "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs",
                                      ProjectTypes::COLOR_GENERATOR, "mapmap.shaders:color-wheel.fs",
-                                     "mapmap.shaders:gradient.fs", "mapmap.shaders:stripes.fs" }));
+                                     "mapmap.shaders:gradient.fs", "mapmap.shaders:stripes.fs",
+                                     "mapmap.shaders:waves.fs" }));
 
   // The colour keeps its shortcut.
   QCOMPARE(registry.find("ColorGenerator")->shortcut, QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));
