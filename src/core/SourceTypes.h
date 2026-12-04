@@ -35,10 +35,11 @@ namespace mmp {
 class Source;
 
 /// Ranks of the shipped generators in the Add Generator menu; the others come after them.
+/// The tools to fit shapes to surfaces come first, then the patterns to show.
 const int CHECKER_MENU_ORDER = 10;
 const int GRID_MENU_ORDER = 20;
-const int COLOR_WHEEL_MENU_ORDER = 30;
-const int COLOR_MENU_ORDER = 40;
+const int COLOR_MENU_ORDER = 30;
+const int COLOR_WHEEL_MENU_ORDER = 40;
 const int OTHER_GENERATORS_MENU_ORDER = 100;
 
 /**
