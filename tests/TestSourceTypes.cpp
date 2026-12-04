@@ -88,13 +88,13 @@ void TestSourceTypes::builtinTypesAreRegistered()
   QCOMPARE(registry.find("ColorGenerator")->shortcut, QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));
 }
 
-void TestSourceTypes::kindsHaveAWordForMcp()
+void TestSourceTypes::categoriesHaveAWordForMcp()
 {
-  QCOMPARE(SourceTypeInfo::kindWord(SourceTypeInfo::Video), QString("video"));
-  QCOMPARE(SourceTypeInfo::kindWord(SourceTypeInfo::Image), QString("image"));
-  QCOMPARE(SourceTypeInfo::kindWord(SourceTypeInfo::Live), QString("live"));
-  QCOMPARE(SourceTypeInfo::kindWord(SourceTypeInfo::Generator), QString("generator"));
-  QCOMPARE(SourceTypeInfo::kindWord(SourceTypeInfo::Unknown), QString("unknown"));
+  QCOMPARE(SourceTypeInfo::categoryWord(SourceTypeInfo::Video), QString("video"));
+  QCOMPARE(SourceTypeInfo::categoryWord(SourceTypeInfo::Image), QString("image"));
+  QCOMPARE(SourceTypeInfo::categoryWord(SourceTypeInfo::Live), QString("live"));
+  QCOMPARE(SourceTypeInfo::categoryWord(SourceTypeInfo::Generator), QString("generator"));
+  QCOMPARE(SourceTypeInfo::categoryWord(SourceTypeInfo::Unknown), QString("unknown"));
 }
 
 void TestSourceTypes::sourcesNameTheirKind()

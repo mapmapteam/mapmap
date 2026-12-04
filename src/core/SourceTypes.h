@@ -48,7 +48,7 @@ const int OTHER_GENERATORS_MENU_ORDER = 100;
  */
 struct SourceTypeInfo
 {
-  /// Where a kind of source is offered, and how MCP names it (see kindWord()).
+  /// Where a kind of source is offered, and the category MCP gives it (see categoryWord()).
   enum Kind {
     /// A video file, or a camera: MCP names it "video".
     Video,
@@ -63,8 +63,8 @@ struct SourceTypeInfo
     Unknown
   };
 
-  /// Returns the word that names a family of sources over MCP, the same in every language.
-  static QString kindWord(Kind kind);
+  /// Returns the category of sources of this kind over MCP, the same in every language.
+  static QString categoryWord(Kind kind);
 
   /// The type of the source in project files, such as "mapmap:video" or
   /// "mapmap.shaders:checker.fs" (see ProjectTypes).
