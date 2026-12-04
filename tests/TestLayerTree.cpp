@@ -96,6 +96,21 @@ void TestLayerTree::rowsFollowStackOrder()
   QVERIFY(!t.model.hasChildRows());
 }
 
+void TestLayerTree::layerSwitchRolesAreIndependent()
+{
+  ThreeLayers t;
+  const QModelIndex layer = t.model.index(0, MM::HideColumn);
+  QVERIFY(t.model.setData(layer, true, LayerTreeModel::SoloRole));
+  QVERIFY(layer.data(LayerTreeModel::SoloRole).toBool());
+  QVERIFY(!layer.data(LayerTreeModel::LockedRole).toBool());
+  QVERIFY(t.model.setData(layer, true, LayerTreeModel::LockedRole));
+  QVERIFY(t.model.setData(layer, false, LayerTreeModel::SoloRole));
+  QVERIFY(layer.data(LayerTreeModel::LockedRole).toBool());
+  QVERIFY(layer.data(Qt::CheckStateRole).toBool());
+  QVERIFY(!layer.data(Qt::AccessibleTextRole).isValid());
+  QVERIFY(!layer.data(Qt::AccessibleDescriptionRole).isValid());
+}
+
 void TestLayerTree::dragChangesOrder()
 {
   ThreeLayers t;
@@ -212,7 +227,7 @@ void TestLayerTree::layerIdOfChildIsItsLayer()
   QCOMPARE(t.model.getItemId(layer), t.id(1));
   // A child row is not a layer: it has no eye, no solo and no lock.
   QVERIFY(!child.data(Qt::CheckStateRole).isValid());
-  QVERIFY(!child.data(Qt::CheckStateRole + 1).isValid());
+  QVERIFY(!child.data(LayerTreeModel::SoloRole).isValid());
 }
 
 void TestLayerTree::childRowsAreNotEditable()

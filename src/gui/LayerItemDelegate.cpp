@@ -267,8 +267,8 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
 
     if (index.column() == MM::GroupButtonColum && isLayerRow(index))
     {
-      bool isSolo = index.model()->data(index, Qt::CheckStateRole + 1).toBool();
-      bool isLocked = index.model()->data(index, Qt::CheckStateRole + 2).toBool();
+      bool isSolo = index.model()->data(index, LayerTreeModel::SoloRole).toBool();
+      bool isLocked = index.model()->data(index, LayerTreeModel::LockedRole).toBool();
       // Create all mappings buttons:
       // solo button
       QStyleOptionToolButton mappingSoloButton;
@@ -456,10 +456,10 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
         model->setData(index, !(index.data(Qt::CheckStateRole).toBool()), Qt::CheckStateRole);
         break;
       case LayerRowButton::Solo:
-        model->setData(index, !(index.data(Qt::CheckStateRole + 1).toBool()), Qt::CheckStateRole + 1);
+        model->setData(index, !(index.data(LayerTreeModel::SoloRole).toBool()), LayerTreeModel::SoloRole);
         break;
       case LayerRowButton::Lock:
-        model->setData(index, !(index.data(Qt::CheckStateRole + 2).toBool()), Qt::CheckStateRole + 2);
+        model->setData(index, !(index.data(LayerTreeModel::LockedRole).toBool()), LayerTreeModel::LockedRole);
         break;
       case LayerRowButton::Duplicate:
         emit itemDuplicated(index.data(Qt::UserRole).toInt());

@@ -20,6 +20,7 @@ class TestLayerTree: public QObject
 
 private slots:
   void rowsFollowStackOrder();
+  void layerSwitchRolesAreIndependent();
   void dragChangesOrder();
   void dropOnLayerMovesToItsRow();
   void childRowIsUnderItsLayer();

@@ -61,6 +61,12 @@ public:
   /// row is under.
   static const int LayerIdRole = Qt::UserRole + 3;
 
+  /// The check state of the solo button on a layer row.
+  static const int SoloRole = Qt::UserRole + 4;
+
+  /// The check state of the lock button on a layer row.
+  static const int LockedRole = Qt::UserRole + 5;
+
   /// A row attached under a layer.
   struct ChildRow {
     uid id;        ///< Id of what the row stands for.

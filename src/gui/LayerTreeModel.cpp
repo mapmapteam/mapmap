@@ -127,10 +127,10 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
   case Qt::SizeHintRole:
     return rowSizeHint(index.column());
 
-  case Qt::CheckStateRole + 1:
+  case SoloRole:
     return layerList.at(index.row()).isSolo ? Qt::Checked : Qt::Unchecked;
 
-  case Qt::CheckStateRole + 2:
+  case LockedRole:
     return layerList.at(index.row()).isLocked ? Qt::Checked : Qt::Unchecked;
 
   case Qt::UserRole:
@@ -265,7 +265,7 @@ bool LayerTreeModel::setData(const QModelIndex &index, const QVariant &value, in
     }
   }
 
-  if (role == Qt::CheckStateRole + 1 && value.typeId() == QMetaType::Bool) {
+  if (role == SoloRole && value.typeId() == QMetaType::Bool) {
     if (layerList[index.row()].isSolo != value.toBool()) {
       layerList[index.row()].isSolo = value.toBool();
       emit dataChanged(index, index);
@@ -273,7 +273,7 @@ bool LayerTreeModel::setData(const QModelIndex &index, const QVariant &value, in
     }
   }
 
-  if (role == Qt::CheckStateRole + 2 && value.typeId() == QMetaType::Bool) {
+  if (role == LockedRole && value.typeId() == QMetaType::Bool) {
     if (layerList[index.row()].isLocked != value.toBool()) {
       layerList[index.row()].isLocked = value.toBool();
       emit dataChanged(index, index);
