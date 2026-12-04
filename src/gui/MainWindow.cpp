@@ -761,6 +761,12 @@ void MainWindow::placeDroppedLayers(const QVector<uid>& layerIds, uid groupId, i
   });
 }
 
+void MainWindow::moveDroppedLayer(uid layerId, int row)
+{
+  // As Raise and Lower, a layer dragged to another row is one step to undo.
+  changeStack(tr("Move layer"), [this, layerId, row]() { return mappingManager->moveLayer(layerId, row); });
+}
+
 void MainWindow::moveDroppedGroup(uid groupId, int index)
 {
   changeStack(tr("Move group"), [this, groupId, index]() { return mappingManager->moveGroup(groupId, index); });
@@ -5861,7 +5867,7 @@ void MainWindow::connectProjectWidgets()
 
   connect(layerListModel, &LayerTreeModel::dataChanged, this, &MainWindow::handleLayerItemChanged);
 
-  connect(layerListModel, &LayerTreeModel::layerMoveRequested, mappingManager, &MappingManager::moveLayer);
+  connect(layerListModel, &LayerTreeModel::layerMoveRequested, this, &MainWindow::moveDroppedLayer);
 
   connect(layerListModel, &LayerTreeModel::modelReset, this, &MainWindow::updateLayerTreeDecoration);
   connect(layerListModel, &LayerTreeModel::rowsInserted, this, &MainWindow::updateLayerTreeDecoration);
@@ -5890,7 +5896,7 @@ void MainWindow::disconnectProjectWidgets()
 
   disconnect(layerListModel, &LayerTreeModel::dataChanged, this, &MainWindow::handleLayerItemChanged);
 
-  disconnect(layerListModel, &LayerTreeModel::layerMoveRequested, mappingManager, &MappingManager::moveLayer);
+  disconnect(layerListModel, &LayerTreeModel::layerMoveRequested, this, &MainWindow::moveDroppedLayer);
 
   disconnect(layerListModel, &LayerTreeModel::modelReset, this, &MainWindow::updateLayerTreeDecoration);
   disconnect(layerListModel, &LayerTreeModel::rowsInserted, this, &MainWindow::updateLayerTreeDecoration);

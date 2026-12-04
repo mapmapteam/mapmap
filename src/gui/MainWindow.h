@@ -949,6 +949,7 @@ private:
   /// Does what a drop in the list asks, as one step to undo.
   void placeDroppedLayers(const QVector<uid>& layerIds, uid groupId, int index);
   void moveDroppedGroup(uid groupId, int index);
+  void moveDroppedLayer(uid layerId, int row);
   /// Changes the stack as one step to undo, named text. Returns false when nothing changed.
   bool changeStack(const QString& text, const std::function<bool()>& change);
   /// Returns the layers selected in the list, from the top, or else the current layer.

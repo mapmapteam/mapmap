@@ -624,6 +624,17 @@ void TestMappingManager::undoesStackChanges()
   undo.redo();
   QCOMPARE(p.manager.getGroupLayers(group->getId()), QVector<Layer::ptr>({ p.b, p.c }));
   QCOMPARE(p.c->getGroup(), group);
+
+  // A layer in no group, dragged to another row, as the main window keeps it.
+  const QVector<MappingManager::StackEntry> beforeMove = p.manager.stack();
+  QVERIFY(p.manager.moveLayer(p.d->getId(), 0));
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "a", "b", "c" }));
+  undo.push(new StackChangeCommand(p.manager, beforeMove, p.manager.stack(), "Move layer"));
+  undo.undo();
+  QCOMPARE(layerNames(p.manager), QStringList({ "a", "b", "c", "d" }));
+  QCOMPARE(p.d->getDepth(), 3);
+  undo.redo();
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "a", "b", "c" }));
 }
 
 void TestMappingManager::namesGroupsAfterTheirLayers()
