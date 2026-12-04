@@ -425,8 +425,8 @@ void MainWindow::handleLayerItemChanged(const QModelIndex &index)
   // Change properties.
   layer->setName(index.data(Qt::EditRole).toString());
   layer->setVisible(index.data(Qt::CheckStateRole).toBool());
-  layer->setSolo(index.data(Qt::CheckStateRole + 1).toBool());
-  layer->setLocked(index.data(Qt::CheckStateRole + 2).toBool());
+  layer->setSolo(index.data(LayerTreeModel::SoloRole).toBool());
+  layer->setLocked(index.data(LayerTreeModel::LockedRole).toBool());
 
   // Update model (important to make sure icons get updated in the interface).
   layerListModel->updateModel();
@@ -794,11 +794,11 @@ void MainWindow::layerPropertyChanged(uid id, QString propertyName, QVariant val
   }
   else if (propertyName == "solo")
   {
-    layerListModel->setData(index, layer->isSolo(), Qt::CheckStateRole + 1);
+    layerListModel->setData(index, layer->isSolo(), LayerTreeModel::SoloRole);
   }
   else if (propertyName == "locked")
   {
-    layerListModel->setData(index, layer->isLocked(), Qt::CheckStateRole + 2);
+    layerListModel->setData(index, layer->isLocked(), LayerTreeModel::LockedRole);
   }
 }
 
@@ -2227,7 +2227,7 @@ void MainWindow::setLayerSolo(uid layerId, bool solo)
     layer->setSolo(solo);
     // Change list item check state
     QModelIndex index = layerListModel->getIndexFromId(layerId);
-    layerListModel->setData(index, solo, Qt::CheckStateRole + 1);
+    layerListModel->setData(index, solo, LayerTreeModel::SoloRole);
     // Update canvases
     updateCanvases();
   }
@@ -2244,7 +2244,7 @@ void MainWindow::setLayerLocked(uid layerId, bool locked)
     layer->getShape()->setLocked(locked);
     // Change list item check state
     QModelIndex index = layerListModel->getIndexFromId(layerId);
-    layerListModel->setData(index, locked, Qt::CheckStateRole + 2);
+    layerListModel->setData(index, locked, LayerTreeModel::LockedRole);
     // Update canvases
     updateCanvases();
   }
