@@ -21,6 +21,7 @@
 
 #include "LayerTreeModel.h"
 #include <QIODevice>
+#include <algorithm>
 
 namespace mmp {
 
@@ -230,26 +231,29 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
 
 Qt::ItemFlags LayerTreeModel::flags(const QModelIndex &index) const
 {
+  // Rows are dropped between the rows of the top level.
   if (!index.isValid())
-    return Qt::NoItemFlags;
+    return Qt::ItemIsDropEnabled;
 
   // A child row can be selected; what else it allows comes with what it stands for.
   if (rowKind(index) == RowKind::Child)
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 
-  // A group is renamed and switched as a layer; it is not dragged yet, and takes no drop.
+  // A group is renamed, switched and dragged as a layer. It takes layers dropped onto it,
+  // which the view shows with a frame, or between its rows.
   if (rowKind(index) == RowKind::Group) {
+    const Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled;
     if (index.column() == MM::IconAndNameColum)
-      return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable;
-    return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable;
+      return flags | Qt::ItemIsEditable;
+    return flags | Qt::ItemIsUserCheckable;
   }
 
+  // A layer takes no drop onto it: the view shows a line, above or below it, rather than a
+  // frame, which means "into a group".
   if (index.column() == MM::IconAndNameColum)
-    return Qt::ItemIsEnabled | Qt::ItemIsSelectable |
-        Qt::ItemIsEditable | Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled;
+    return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable | Qt::ItemIsDragEnabled;
 
-  return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable |
-      Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled;
+  return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable | Qt::ItemIsDragEnabled;
 }
 
 Qt::DropActions LayerTreeModel::supportedDropActions() const
@@ -258,6 +262,12 @@ Qt::DropActions LayerTreeModel::supportedDropActions() const
 }
 
 #define MIMETYPE QLatin1String("mapping/model.item.list")
+
+namespace {
+/// The kinds of rows in dragged data, each followed by its id.
+const qint32 DRAGGED_LAYER = 0;
+const qint32 DRAGGED_GROUP = 1;
+}
 
 QStringList LayerTreeModel::mimeTypes() const
 {
@@ -272,15 +282,30 @@ QMimeData *LayerTreeModel::mimeData(const QModelIndexList &indexes) const
   QByteArray encodeData;
   QDataStream stream(&encodeData, QIODevice::WriteOnly);
 
-  for (QModelIndex index: indexes) {
-    if (index.isValid() && rowKind(index) == RowKind::Layer) {
-      if (index.column() == MM::HideColumn) {
-        int id = data(index, Qt::UserRole).toInt();
-        stream << id;
-        break; // Just take a first index and go
-      }
+  // Each row dragged, once, from the top: its kind, then its id.
+  QVector<QPair<int, int>> rows;
+  for (const QModelIndex& index : indexes) {
+    if (!index.isValid())
+      continue;
+    const RowKind kind = rowKind(index);
+    if (kind == RowKind::Group) {
+      const int row = _topRowOfGroup(groupIdOf(index));
+      if (!rows.contains({ -1 - row, int(groupIdOf(index)) }))
+        rows.append({ -1 - row, int(groupIdOf(index)) });
+    } else if (kind == RowKind::Layer) {
+      const int row = _flatRow(layerIdOf(index));
+      if (!rows.contains({ row, int(layerIdOf(index)) }))
+        rows.append({ row, int(layerIdOf(index)) });
     }
   }
+  // Layers by their row in the stack; groups, before them, by their row.
+  std::sort(rows.begin(), rows.end(), [](const QPair<int, int>& a, const QPair<int, int>& b) {
+    if ((a.first < 0) != (b.first < 0))
+      return a.first < 0;
+    return a.first < 0 ? a.first > b.first : a.first < b.first;
+  });
+  for (const QPair<int, int>& row : std::as_const(rows))
+    stream << qint32(row.first < 0 ? DRAGGED_GROUP : DRAGGED_LAYER) << qint32(row.second);
 
   mimeData->setData(MIMETYPE, encodeData);
 
@@ -289,8 +314,8 @@ QMimeData *LayerTreeModel::mimeData(const QModelIndexList &indexes) const
 
 bool LayerTreeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent)
 {
-  if (!data->hasFormat(MIMETYPE)
-      || column > 0)
+  Q_UNUSED(column);
+  if (!data->hasFormat(MIMETYPE))
     return false;
 
   if (action == Qt::IgnoreAction)
@@ -298,33 +323,78 @@ bool LayerTreeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
 
   QByteArray encoded = data->data(MIMETYPE);
   QDataStream stream(&encoded, QIODevice::ReadOnly);
-  int id;
-  stream >> id;
-  if (stream.status() != QDataStream::Ok)
-    return false;
-  // Rows are counted among all the layers, as the stack counts them.
-  const int from = _flatRow(id);
-  if (from < 0)
+  QVector<uid> layers;
+  QVector<uid> groups;
+  while (!stream.atEnd()) {
+    qint32 kind, id;
+    stream >> kind >> id;
+    if (stream.status() != QDataStream::Ok)
+      return false;
+    if (kind == DRAGGED_GROUP && _topRowOfGroup(id) >= 0)
+      groups << id;
+    else if (kind == DRAGGED_LAYER && _flatRow(id) >= 0)
+      layers << id;
+    else
+      return false;
+  }
+
+  // A group goes between the rows of the top level, alone: a group holds no group.
+  if (!groups.isEmpty()) {
+    if (groups.size() > 1 || !layers.isEmpty() || parent.isValid())
+      return false;
+    const int gap = row < 0 ? int(_rows.size()) : qMin(row, int(_rows.size()));
+    const int from = _topRowOfGroup(groups.first());
+    if (gap != from && gap != from + 1)
+      emit groupMoveRequested(groups.first(), gap);
+    return true;
+  }
+  if (layers.isEmpty())
     return false;
 
-  // A drop between rows names the insertion gap before removal of the dragged row.
-  // A drop onto a layer names its final row directly. A group takes no drop yet.
-  int to;
-  if (parent.isValid()) {
-    if (rowKind(parent) == RowKind::Group)
+  // Where the layers go: in a group, at a row among its layers, or out of any, at a row of
+  // the top level. Both are counted before the dragged rows leave theirs.
+  uid groupId = NULL_UID;
+  int index = 0;
+  if (!parent.isValid()) {
+    index = row < 0 ? int(_rows.size()) : qMin(row, int(_rows.size()));
+  } else if (rowKind(parent) == RowKind::Group) {
+    // Onto the group, at the top of its layers; or between them.
+    groupId = groupIdOf(parent);
+    index = row < 0 ? 0 : row;
+  } else if (rowKind(parent) == RowKind::Layer && row < 0) {
+    // Onto a layer: at its row, in its group if it is in one.
+    int topRow, groupRow;
+    if (!_locate(layerIdOf(parent), &topRow, &groupRow))
       return false;
-    to = _flatRow(layerIdOf(parent));
-    if (to < 0)
-      return false;
+    groupId = _rows.at(topRow).groupId;
+    index = groupId == NULL_UID ? topRow : groupRow;
   } else {
-    const int gap = row < 0 ? int(_rows.size()) : qMin(row, int(_rows.size()));
-    int layersAbove = 0;
-    for (int i = 0; i < gap; i++)
-      layersAbove += _rows.at(i).layers.size();
-    to = layersAbove > from ? layersAbove - 1 : layersAbove;
+    // Among the rows under a layer, its effects.
+    return false;
   }
-  if (to != from)
-    emit layerMoveRequested(id, to);
+
+  // One layer in no group, moved at the top level: its row among all the layers, as the stack
+  // counts them, as Raise and Lower do.
+  int topRow, groupRow;
+  if (layers.size() == 1 && groupId == NULL_UID
+      && _locate(layers.first(), &topRow, &groupRow) && groupRow < 0) {
+    const int from = _flatRow(layers.first());
+    int to;
+    if (parent.isValid()) {
+      // Onto a layer: it takes its row.
+      to = _flatRow(layerIdOf(parent));
+    } else {
+      int layersAbove = 0;
+      for (int i = 0; i < index; i++)
+        layersAbove += _rows.at(i).layers.size();
+      to = layersAbove > from ? layersAbove - 1 : layersAbove;
+    }
+    if (to != from)
+      emit layerMoveRequested(layers.first(), to);
+    return true;
+  }
+
+  emit layersPlaceRequested(layers, groupId, index);
   return true;
 }
 

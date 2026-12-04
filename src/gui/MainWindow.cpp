@@ -593,6 +593,8 @@ void MainWindow::setCurrentGroup(uid groupId)
   currentLayerId = NULL_UID;
   currentSelectedIndex = QModelIndex();
   setLayerActionsEnabled(false);
+  // Delete deletes the group, after asking.
+  deleteLayerAction->setEnabled(true);
   layerPropertyPanel->setCurrentWidget(inspector);
   layerPropertyPanel->setEnabled(true);
   updateEffectActions();
@@ -615,6 +617,153 @@ void MainWindow::removeGroupInspectors(bool all)
   }
   if (all || mappingManager->getGroupById(_currentGroupId).isNull())
     _currentGroupId = NULL_UID;
+}
+
+bool MainWindow::changeStack(const QString& text, const std::function<bool()>& change)
+{
+  const QVector<MappingManager::StackEntry> before = mappingManager->stack();
+  if (!change())
+    return false;
+  const QVector<MappingManager::StackEntry> after = mappingManager->stack();
+  if (after == before)
+    return false;
+  undoStack->push(new StackChangeCommand(*mappingManager, before, after, text));
+  return true;
+}
+
+QVector<uid> MainWindow::selectedLayerIds() const
+{
+  QVector<uid> ids;
+  for (const QModelIndex& index : layerList->selectionModel()->selectedRows(0))
+    if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Layer)
+      ids << layerListModel->layerIdOf(index);
+  if (ids.isEmpty() && hasCurrentLayer())
+    ids << currentLayerId;
+  std::sort(ids.begin(), ids.end(), [this](uid a, uid b) {
+    return mappingManager->getLayerIndex(a) < mappingManager->getLayerIndex(b);
+  });
+  return ids;
+}
+
+uid MainWindow::groupToUngroup() const
+{
+  if (_currentGroupId != NULL_UID)
+    return _currentGroupId;
+  if (hasCurrentLayer())
+  {
+    const Layer::ptr layer = mappingManager->getLayerById(currentLayerId);
+    if (!layer.isNull() && !layer->getGroup().isNull())
+      return layer->getGroup()->getId();
+  }
+  return NULL_UID;
+}
+
+int MainWindow::currentStackIndex() const
+{
+  const QVector<MappingManager::StackEntry> stack = mappingManager->stack();
+  for (int i = 0; i < stack.size(); i++)
+  {
+    const MappingManager::StackEntry& entry = stack.at(i);
+    if (_currentGroupId != NULL_UID && !entry.group.isNull() && entry.group->getId() == _currentGroupId)
+      return i;
+    if (hasCurrentLayer())
+      for (const Layer::ptr& layer : entry.layers)
+        if (layer->getId() == currentLayerId)
+          return i;
+  }
+  return 0;
+}
+
+void MainWindow::updateGroupActions()
+{
+  if (!groupLayersAction)
+    return;
+  // Grouping a group would put a group in a group.
+  bool hasGroup = false;
+  for (const QModelIndex& index : layerList->selectionModel()->selectedRows(0))
+    if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Group)
+      hasGroup = true;
+  groupLayersAction->setEnabled(!hasGroup && !selectedLayerIds().isEmpty());
+  ungroupLayersAction->setEnabled(groupToUngroup() != NULL_UID);
+}
+
+void MainWindow::selectGroupRow(uid groupId)
+{
+  const QModelIndex index = layerListModel->groupIndex(groupId, MM::IconAndNameColum);
+  if (index.isValid())
+    layerList->setCurrentIndex(index);
+}
+
+void MainWindow::groupSelectedLayers()
+{
+  if (!groupLayersAction->isEnabled())
+    return;
+  const QVector<uid> ids = selectedLayerIds();
+  QStringList names;
+  for (uid id : ids)
+    names << mappingManager->getLayerById(id)->getName();
+
+  // The group takes the place of the topmost layer, named after its layers.
+  Group::ptr group(new Group);
+  group->setName(Group::nameFor(names));
+  const bool grouped = changeStack(tr("Group layers"), [this, &ids, &group]() {
+    int at = 0;
+    const QVector<MappingManager::StackEntry> stack = mappingManager->stack();
+    for (int i = 0; i < stack.size(); i++)
+      for (const Layer::ptr& layer : stack.at(i).layers)
+        if (layer->getId() == ids.first() && at == 0)
+          at = i;
+    return mappingManager->addGroup(group, at) != NULL_UID
+        && mappingManager->placeLayers(ids, group->getId(), 0);
+  });
+  if (grouped)
+    selectGroupRow(group->getId());
+}
+
+void MainWindow::ungroupLayers()
+{
+  const uid groupId = groupToUngroup();
+  if (groupId == NULL_UID)
+    return;
+  changeStack(tr("Ungroup layers"), [this, groupId]() { return mappingManager->removeGroup(groupId); });
+}
+
+void MainWindow::addEmptyGroup()
+{
+  QStringList taken;
+  for (const Group::ptr& group : mappingManager->getGroups())
+    taken << group->getName();
+  Group::ptr group(new Group);
+  group->setName(Group::numberedName(taken));
+  const int at = currentStackIndex();
+  if (changeStack(tr("New group"), [this, &group, at]() { return mappingManager->addGroup(group, at) != NULL_UID; }))
+    selectGroupRow(group->getId());
+}
+
+void MainWindow::askToDeleteGroup(uid groupId)
+{
+  const Group::ptr group = mappingManager->getGroupById(groupId);
+  if (group.isNull())
+    return;
+  // Its layers go with it: ask first. Undo puts them back.
+  const int count = int(mappingManager->getGroupLayers(groupId).size());
+  if (count > 0 && QMessageBox::question(this, tr("Delete group"),
+        tr("Delete the group \"%1\" and its %n layer(s)?", nullptr, count).arg(group->getName()),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+    return;
+  undoStack->push(new DeleteGroupCommand(this, groupId));
+}
+
+void MainWindow::placeDroppedLayers(const QVector<uid>& layerIds, uid groupId, int index)
+{
+  changeStack(layerIds.size() == 1 ? tr("Move layer") : tr("Move layers"), [this, &layerIds, groupId, index]() {
+    return mappingManager->placeLayers(layerIds, groupId, index);
+  });
+}
+
+void MainWindow::moveDroppedGroup(uid groupId, int index)
+{
+  changeStack(tr("Move group"), [this, groupId, index]() { return mappingManager->moveGroup(groupId, index); });
 }
 
 void MainWindow::setLayerActionsEnabled(bool enabled)
@@ -1952,7 +2101,9 @@ void MainWindow::duplicateLayerItem()
 
 void MainWindow::deleteLayerItem()
 {
-  if (hasCurrentLayer())
+  if (_currentGroupId != NULL_UID)
+    askToDeleteGroup(_currentGroupId);
+  else if (hasCurrentLayer())
   {
     undoStack->push(new DeleteLayerCommand(this, getCurrentLayerId()));
   }
@@ -2539,7 +2690,8 @@ void MainWindow::createLayout()
   layerList = new QTreeView;
   // Named for the stylesheet, which gives it the look of the other lists.
   layerList->setObjectName(QStringLiteral("layerList"));
-  layerList->setSelectionMode(QAbstractItemView::SingleSelection);
+  // Several layers are selected, with Shift or Ctrl, to be grouped.
+  layerList->setSelectionMode(QAbstractItemView::ExtendedSelection);
   layerList->setSelectionBehavior(QAbstractItemView::SelectRows);
   layerList->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
   layerList->setDragEnabled(true);
@@ -3049,6 +3201,26 @@ void MainWindow::createActions()
   layerLowerToBottomAction->setEnabled(false);
   addAction(layerLowerToBottomAction);
   connect(layerLowerToBottomAction, &QAction::triggered, this, &MainWindow::reorderLayerItem);
+
+  // Groups.
+  groupLayersAction = new QAction(tr("Group"), this);
+  groupLayersAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_G));
+  groupLayersAction->setToolTip(tr("Put the selected layers in a new group"));
+  groupLayersAction->setEnabled(false);
+  addAction(groupLayersAction);
+  connect(groupLayersAction, &QAction::triggered, this, &MainWindow::groupSelectedLayers);
+
+  ungroupLayersAction = new QAction(tr("Ungroup"), this);
+  ungroupLayersAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_G));
+  ungroupLayersAction->setToolTip(tr("Take the layers out of the group, which goes"));
+  ungroupLayersAction->setEnabled(false);
+  addAction(ungroupLayersAction);
+  connect(ungroupLayersAction, &QAction::triggered, this, &MainWindow::ungroupLayers);
+
+  newGroupAction = new QAction(tr("New Group"), this);
+  newGroupAction->setToolTip(tr("Add a group without layers, to drag layers into"));
+  addAction(newGroupAction);
+  connect(newGroupAction, &QAction::triggered, this, &MainWindow::addEmptyGroup);
 
   // Delete source.
   deleteSourceAction = new QAction(tr("Delete Source"), this);
@@ -3564,6 +3736,10 @@ void MainWindow::createMenus()
   editMenu->addAction(layerRaiseToTopAction);
   editMenu->addAction(layerLowerToBottomAction);
   editMenu->addSeparator();
+  editMenu->addAction(groupLayersAction);
+  editMenu->addAction(ungroupLayersAction);
+  editMenu->addAction(newGroupAction);
+  editMenu->addSeparator();
   editMenu->addAction(layerRotate90CWAction);
   editMenu->addAction(layerRotate90CCWAction);
   editMenu->addAction(layerRotate180Action);
@@ -3696,6 +3872,10 @@ void MainWindow::createLayerContextMenu()
   layerContextMenu->addAction(layerLowerAction);
   layerContextMenu->addAction(layerRaiseToTopAction);
   layerContextMenu->addAction(layerLowerToBottomAction);
+  layerContextMenu->addSeparator();
+  layerContextMenu->addAction(groupLayersAction);
+  layerContextMenu->addAction(ungroupLayersAction);
+  layerContextMenu->addAction(newGroupAction);
   layerContextMenu->addSeparator();
   layerContextMenu->addAction(layerRotate90CWAction);
   layerContextMenu->addAction(layerRotate90CCWAction);
@@ -4622,6 +4802,7 @@ void MainWindow::showStackChange()
 
   // The rows follow the stack: a layer put in a group joins the other layers of the group.
   syncLayerList();
+  updateGroupActions();
 
   for (const Group::ptr& group : mappingManager->getGroups())
     connect(group.data(), &Group::settingChanged, this, &MainWindow::groupPropertyChanged, Qt::UniqueConnection);
@@ -5689,6 +5870,10 @@ void MainWindow::connectProjectWidgets()
   connect(layerItemDelegate, &LayerItemDelegate::itemDuplicated, this, &MainWindow::duplicateLayer);
 
   connect(layerItemDelegate, &LayerItemDelegate::itemRemoved, this, &MainWindow::deleteLayer);
+  connect(layerItemDelegate, &LayerItemDelegate::groupRemoved, this, &MainWindow::askToDeleteGroup);
+  connect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
+  connect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
+  connect(layerList->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateGroupActions);
 
   connect(_preferenceDialog, &PreferenceDialog::settingSaved, this, &MainWindow::updateSettings);
 }
@@ -5714,6 +5899,10 @@ void MainWindow::disconnectProjectWidgets()
   disconnect(layerItemDelegate, &LayerItemDelegate::itemDuplicated, this, &MainWindow::duplicateLayer);
 
   disconnect(layerItemDelegate, &LayerItemDelegate::itemRemoved, this, &MainWindow::deleteLayer);
+  disconnect(layerItemDelegate, &LayerItemDelegate::groupRemoved, this, &MainWindow::askToDeleteGroup);
+  disconnect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
+  disconnect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
+  disconnect(layerList->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateGroupActions);
 
   disconnect(_preferenceDialog, &PreferenceDialog::settingSaved, this, &MainWindow::updateSettings);
 }

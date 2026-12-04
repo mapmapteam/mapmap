@@ -74,6 +74,17 @@ public:
   /// Folds the group in the list of layers, or unfolds it. Saved with the project.
   void setCollapsed(bool collapsed);
 
+  /**
+   * Returns a name for a group of layers with these names: the start they share, ending
+   * between two words, without the numbers and spaces at its end ("Truck 1", "Truck 2":
+   * "Truck"). Without such a start, the names, separated by commas, cut near 30 characters.
+   * Empty for no names.
+   */
+  static QString nameFor(const QStringList& layerNames);
+
+  /// Returns "Group 1", or the first such name, with a greater number, that is not taken.
+  static QString numberedName(const QStringList& takenNames);
+
 protected:
   /// Its place in the stack is written by ProjectWriter, from the stack.
   QStringList _reservedKeys() const override;

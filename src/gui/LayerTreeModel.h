@@ -186,8 +186,20 @@ public:
   bool hasChildRows() const;
 
 signals:
-  /// Requests a new project row for the single layer dragged by the view.
+  /// Requests a new project row for the single layer, in no group, dragged by the view
+  /// between two rows of the top level.
   void layerMoveRequested(uid layerId, int to);
+
+  /**
+   * Requests to put the layers dragged by the view, in this order, in a group from index among
+   * its layers, or, when groupId is NULL_UID, out of any group from index among the rows of
+   * the top level: see MappingManager::placeLayers().
+   */
+  void layersPlaceRequested(const QVector<uid>& layerIds, uid groupId, int index);
+
+  /// Requests to move the group dragged by the view to a row of the top level, counted before
+  /// it leaves its own: see MappingManager::moveGroup().
+  void groupMoveRequested(uid groupId, int index);
 
   /**
    * Tells that the switch of a child row was clicked: on is the value asked for. The row does

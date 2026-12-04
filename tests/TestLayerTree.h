@@ -46,6 +46,7 @@ private slots:
   void effectRowUnderLayerOfGroup();
   void removingLayerOfGroupKeepsTheGroup();
   void dragCountsTheLayersOfGroups();
+  void dragMovesGroups();
   void delegateClicksOnGroupButtons();
 };
 

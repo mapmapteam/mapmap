@@ -41,6 +41,11 @@ private slots:
   void depthMovesTheLayer();
   void groupStateAddsToItsLayers();
   void arrangesGroupsReadFromFile();
+  void placesLayersInAndOutOfGroups();
+  void movesGroupWithItsLayers();
+  void restoresTheStack();
+  void undoesStackChanges();
+  void namesGroupsAfterTheirLayers();
 };
 
 #endif /* TEST_MAPPING_MANAGER_H_ */

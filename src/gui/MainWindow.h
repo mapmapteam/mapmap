@@ -937,6 +937,34 @@ private:
 
   /// Enables or disables the actions on the current layer, which a group does not have.
   void setLayerActionsEnabled(bool enabled);
+
+  /// Puts the layers selected in the list in a new group, named after them (Group).
+  void groupSelectedLayers();
+  /// Takes the layers of the current group, or of the group of the current layer, out of it.
+  void ungroupLayers();
+  /// Adds a group without layers, above the current row (New Group).
+  void addEmptyGroup();
+  /// Deletes a group and its layers, after asking, when it has layers.
+  void askToDeleteGroup(uid groupId);
+  /// Does what a drop in the list asks, as one step to undo.
+  void placeDroppedLayers(const QVector<uid>& layerIds, uid groupId, int index);
+  void moveDroppedGroup(uid groupId, int index);
+  /// Changes the stack as one step to undo, named text. Returns false when nothing changed.
+  bool changeStack(const QString& text, const std::function<bool()>& change);
+  /// Returns the layers selected in the list, from the top, or else the current layer.
+  QVector<uid> selectedLayerIds() const;
+  /// Returns the group to ungroup: the current one, or that of the current layer.
+  uid groupToUngroup() const;
+  /// Returns the place, at the top level of the stack, of the current row.
+  int currentStackIndex() const;
+  /// Enables Group and Ungroup for what is selected.
+  void updateGroupActions();
+  /// Selects the row of a group, which shows its page.
+  void selectGroupRow(uid groupId);
+
+  QAction* groupLayersAction = nullptr;
+  QAction* ungroupLayersAction = nullptr;
+  QAction* newGroupAction = nullptr;
   EffectInspector* _sourceEffectInspector;
 
   // OSC.
