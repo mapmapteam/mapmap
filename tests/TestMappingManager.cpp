@@ -180,6 +180,26 @@ void TestMappingManager::removeLayer()
   QVERIFY(!manager.removeLayer(layer->getId()));
 }
 
+void TestMappingManager::layerPutBackHasItsDepth()
+{
+  MappingManager manager;
+  Source::ptr red = makeColor("red");
+  manager.addSource(red);
+  Layer::ptr wall = makeColorLayer(red, "wall");
+  Layer::ptr floor = makeColorLayer(red, "floor");
+  Layer::ptr ceiling = makeColorLayer(red, "ceiling");
+  manager.addLayer(wall);
+  manager.addLayer(floor);
+  manager.addLayer(ceiling);
+
+  // As Undo then Redo of "Add layer" do.
+  manager.removeLayer(floor->getId());
+  manager.putLayerBack(floor);
+
+  for (int i = 0; i < manager.nLayers(); i++)
+    QCOMPARE(manager.getLayer(i)->getDepth(), i);
+}
+
 void TestMappingManager::removeSourceRemovesItsLayers()
 {
   MappingManager manager;

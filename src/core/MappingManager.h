@@ -196,6 +196,9 @@ public:
   /// Adds a mapping and returns its uid.
   uid addLayer(Layer::ptr mapping);
 
+  /// Adds again a layer taken away (by Undo or Redo), with the depths of all layers updated, and returns its uid.
+  uid putLayerBack(Layer::ptr layer);
+
   /// Removes a mapping of given uid.
   bool removeLayer(uid mappingId);
 

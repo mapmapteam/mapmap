@@ -75,7 +75,7 @@ void AddLayerCommand::redo()
 {
   if (!_layer.isNull())
   {
-    uid storedId = _mainWindow->getMappingManager().addLayer(_layer);
+    uid storedId = _mainWindow->getMappingManager().putLayerBack(_layer);
     _mainWindow->addLayerItem(storedId);
   }
   else
@@ -282,7 +282,7 @@ void RemoveSourceCommand::undo()
     QMap<uid, Layer::ptr> sourceLayers = manager.getSourceLayers(_source);
     for (QMap<uid, Layer::ptr>::const_iterator it = _sourceLayers.constBegin();
          it != _sourceLayers.constEnd(); ++it) {
-      uid mid = manager.addLayer( it.value() );
+      uid mid = manager.putLayerBack( it.value() );
       Q_ASSERT( mid == it.key() );
       _mainWindow->addLayerItem(mid);
     }
@@ -312,7 +312,7 @@ void DeleteLayerCommand::undo()
 {
   if (!_layer.isNull())
   {
-    uid storedId = _mainWindow->getMappingManager().addLayer(_layer);
+    uid storedId = _mainWindow->getMappingManager().putLayerBack(_layer);
     _mainWindow->addLayerItem(storedId);
   }
 }
