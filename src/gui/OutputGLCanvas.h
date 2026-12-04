@@ -111,6 +111,9 @@ private:
   // Draws the image of the automatic mapping over the output frame.
   void _drawPatternImage(QPainter* painter);
 
+  // Hides the mouse pointer while it is over the images of the automatic mapping.
+  void _hidePointerOverPattern();
+
   bool _displayCrosshair;
   bool _displayTestSignal;
   // Shown in place of everything else while not null (see setPatternImage()).
