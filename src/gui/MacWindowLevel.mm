@@ -43,6 +43,9 @@ void setMacWindowAboveMenuBar(QWidget* window, bool above)
   else
     behavior &= ~NSWindowCollectionBehaviorFullScreenAuxiliary;
   [nsWindow setCollectionBehavior:behavior];
+  // The shadow of a window draws a thin light outline around it: around the
+  // whole screen, on a projector.
+  [nsWindow setHasShadow:(above ? NO : YES)];
 }
 
 }

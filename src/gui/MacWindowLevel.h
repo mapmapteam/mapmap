@@ -27,7 +27,9 @@ namespace mmp {
 /**
  * Puts a window above the menu bar and the Dock of macOS, or back among the
  * other windows. Qt has no way to do it: a window without a frame that
- * covers a screen would stay below the menu bar of that screen.
+ * covers a screen would stay below the menu bar of that screen. Above the
+ * menu bar, the window has no shadow, which would draw a light outline
+ * around the screen.
  *
  * @param window a window that is shown.
  * @param above  true to put it above the menu bar and the Dock.
