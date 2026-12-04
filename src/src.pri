@@ -17,6 +17,7 @@ qtHaveModule(httpserver) {
 #Includes common configuration for all subdirectory .pro files.
 INCLUDEPATH += $$PWD/core \
     $$PWD/shape \
+    $$PWD/automap \
     $$PWD/gui \
     $$PWD/gui/inspector \
     $$PWD/control \

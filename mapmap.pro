@@ -21,6 +21,7 @@ DEFINES += MAPMAP_VERSION_STRING=\\\"$$MAPMAP_VERSION\\\"
 
 include(src/core/core.pri)
 include(src/shape/shape.pri)
+include(src/automap/automap.pri)
 include(src/gui/gui.pri)
 include(src/control/control.pri)
 include(src/app/app.pri)
