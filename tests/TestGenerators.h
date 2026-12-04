@@ -22,6 +22,7 @@ class TestGenerators: public QObject
 private slots:
   void initTestCase();
   void generatorsDeclareTheirSettings();
+  void colorWheelFoldsItsSeldomChangedGroups();
   void frameCounterGrows();
   void sizeStaysWithinBounds();
   void resolutionPresets();

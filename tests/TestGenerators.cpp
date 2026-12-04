@@ -1755,3 +1755,16 @@ void TestGenerators::noiseIsTheSameAtTheSameMoment()
   // Black and white by default.
   QCOMPARE(QColor(kinds.at(2).pixel(ODD_MIDDLE, ODD_MIDDLE)).saturation(), 0);
 }
+
+void TestGenerators::colorWheelFoldsItsSeldomChangedGroups()
+{
+  // The geometry and the colours are what one changes; the radial colour and the animation
+  // are folded at first, out of the way.
+  GeneratorPtr wheel = shipped("color-wheel.fs");
+  QStringList folded;
+  QStringList unfolded;
+  for (const SettingDisplayGroup& group : wheel->settings()->displayGroups())
+    (group.collapsedByDefault ? folded : unfolded).append(group.id);
+  QCOMPARE(unfolded, QStringList({ "geometry", "color" }));
+  QCOMPARE(folded, QStringList({ "radial_color", "animation" }));
+}
