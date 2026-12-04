@@ -1440,12 +1440,12 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="149"/>
         <source>%1: click to jump there and play</source>
-        <translation>%1 : cliquez pour y sauter et lancer la lecture</translation>
+        <translation>%1&#xa0;: cliquez pour y sauter et lancer la lecture</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="150"/>
         <source>%1: empty; click to set it where the video plays</source>
-        <translation>%1 : vide ; cliquez pour le poser là où en est la vidéo</translation>
+        <translation>%1&#xa0;: vide&#xa0;; cliquez pour le poser là où en est la vidéo</translation>
     </message>
 </context>
 <context>
@@ -1478,7 +1478,7 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="319"/>
         <source>Only video files have cues: %1 has none.</source>
-        <translation>Seuls les fichiers vidéo ont des repères : %1 n&apos;en a pas.</translation>
+        <translation>Seuls les fichiers vidéo ont des repères&#xa0;: %1 n&apos;en a pas.</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="321"/>
@@ -1498,7 +1498,7 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="402"/>
         <source>Name:</source>
-        <translation>Nom :</translation>
+        <translation>Nom&#xa0;:</translation>
     </message>
     <message>
         <location filename="../src/gui/CuePanel.cpp" line="407"/>
