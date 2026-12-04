@@ -555,6 +555,30 @@ void TestProjectRoundTrip::opensBeta2GeneratorsAsShaders()
   }
 }
 
+void TestProjectRoundTrip::keepsTheSettingsOfThePatterns()
+{
+  // Gradient, Stripes, Waves and Noise, each with settings other than their defaults, centres
+  // included: saved, they are written back as they were read.
+  const QByteArray original = readFixture(fixturesDir() + "/patterns.mmp");
+  QVERIFY(!original.isEmpty());
+  MappingManager manager;
+  QString error;
+  QVERIFY2(readProject(manager, original, &error), qPrintable(error));
+  QCOMPARE(manager.nSources(), 4);
+  QCOMPARE(manager.nLayers(), 4);
+
+  const QJsonArray originalSources = parse(original).value("sources").toArray();
+  const QJsonArray writtenSources = parse(writeProject(manager)).value("sources").toArray();
+  QCOMPARE(writtenSources.size(), originalSources.size());
+  for (int i = 0; i < originalSources.size(); i++)
+  {
+    QVERIFY(qobject_cast<IsfGenerator*>(manager.getSource(i).data()));
+    QJsonObject written = writtenSources.at(i).toObject();
+    QVERIFY(!written.take("shader_hash").toString().isEmpty());
+    QCOMPARE(written, originalSources.at(i).toObject());
+  }
+}
+
 void TestProjectRoundTrip::keepsSourcesOfUnknownTypes()
 {
   // A Syphon source opened where there is no Syphon: kept with its layer, which is not

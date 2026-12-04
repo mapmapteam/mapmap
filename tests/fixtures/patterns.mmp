@@ -1,0 +1,303 @@
+{
+  "version": "1.0.0-beta.2",
+  "sources": [
+    {
+      "type": "mapmap.shaders:gradient.fs",
+      "id": 1,
+      "name": "Gradient",
+      "locked": false,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "resolution": 512,
+      "shape": "conic",
+      "angle": 30,
+      "center": [
+        0.25,
+        0.75
+      ],
+      "repeats": 3,
+      "mirror": false,
+      "hardness": 0.5,
+      "color_a": "#ff8800",
+      "color_b": "#0088aa",
+      "color_c": "#771155",
+      "three_colors": true,
+      "swap_colors": true,
+      "speed": 12.5,
+      "reverse": true
+    },
+    {
+      "type": "mapmap.shaders:stripes.fs",
+      "id": 2,
+      "name": "Stripes",
+      "locked": false,
+      "opacity": 0.75,
+      "x": 0,
+      "y": 0,
+      "resolution": 1024,
+      "count": 9,
+      "angle": -45,
+      "stripe_width": 0.3,
+      "softness": 3.5,
+      "color_a": "#112233",
+      "color_b": "#ddeeff",
+      "speed": 0,
+      "reverse": true
+    },
+    {
+      "type": "mapmap.shaders:waves.fs",
+      "id": 3,
+      "name": "Waves",
+      "locked": false,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "resolution": 256,
+      "shape": "rings",
+      "angle": 90,
+      "center": [
+        0.6,
+        0.4
+      ],
+      "count": 7.5,
+      "sharpness": 0.8,
+      "color_a": "#000044",
+      "color_b": "#ffcc00",
+      "speed": 30,
+      "reverse": false
+    },
+    {
+      "type": "mapmap.shaders:noise.fs",
+      "id": 4,
+      "name": "Noise",
+      "locked": false,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "resolution": 2048,
+      "kind": "plasma",
+      "scale": 8.5,
+      "detail": 5,
+      "seed": 42,
+      "color_a": "#102030",
+      "color_b": "#f0e0d0",
+      "speed": 2.5,
+      "reverse": true
+    }
+  ],
+  "layers": [
+    {
+      "type": "mapmap:texture-layer",
+      "id": 1,
+      "depth": 1,
+      "name": "Gradient on a quad",
+      "locked": false,
+      "opacity": 1,
+      "solo": false,
+      "visible": true,
+      "source_id": 1,
+      "destination": {
+        "type": "mapmap:mesh",
+        "locked": false,
+        "n_columns": 2,
+        "n_rows": 2,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            400,
+            20
+          ],
+          [
+            10,
+            300
+          ],
+          [
+            380,
+            320
+          ]
+        ]
+      },
+      "source": {
+        "type": "mapmap:mesh",
+        "locked": false,
+        "n_columns": 2,
+        "n_rows": 2,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            512,
+            0
+          ],
+          [
+            0,
+            512
+          ],
+          [
+            512,
+            512
+          ]
+        ]
+      }
+    },
+    {
+      "type": "mapmap:texture-layer",
+      "id": 2,
+      "depth": 2,
+      "name": "Stripes on a triangle",
+      "locked": false,
+      "opacity": 1,
+      "solo": false,
+      "visible": true,
+      "source_id": 2,
+      "destination": {
+        "type": "mapmap:triangle",
+        "locked": false,
+        "vertices": [
+          [
+            500,
+            0
+          ],
+          [
+            900,
+            50
+          ],
+          [
+            700,
+            400
+          ]
+        ]
+      },
+      "source": {
+        "type": "mapmap:triangle",
+        "locked": false,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            1024,
+            0
+          ],
+          [
+            512,
+            1024
+          ]
+        ]
+      }
+    },
+    {
+      "type": "mapmap:texture-layer",
+      "id": 3,
+      "depth": 3,
+      "name": "Waves on a quad",
+      "locked": false,
+      "opacity": 1,
+      "solo": false,
+      "visible": true,
+      "source_id": 3,
+      "destination": {
+        "type": "mapmap:mesh",
+        "locked": false,
+        "n_columns": 2,
+        "n_rows": 2,
+        "vertices": [
+          [
+            0,
+            500
+          ],
+          [
+            400,
+            520
+          ],
+          [
+            10,
+            800
+          ],
+          [
+            380,
+            820
+          ]
+        ]
+      },
+      "source": {
+        "type": "mapmap:mesh",
+        "locked": false,
+        "n_columns": 2,
+        "n_rows": 2,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            256,
+            0
+          ],
+          [
+            0,
+            256
+          ],
+          [
+            256,
+            256
+          ]
+        ]
+      }
+    },
+    {
+      "type": "mapmap:texture-layer",
+      "id": 4,
+      "depth": 4,
+      "name": "Noise on a triangle",
+      "locked": false,
+      "opacity": 1,
+      "solo": false,
+      "visible": true,
+      "source_id": 4,
+      "destination": {
+        "type": "mapmap:triangle",
+        "locked": false,
+        "vertices": [
+          [
+            500,
+            500
+          ],
+          [
+            900,
+            550
+          ],
+          [
+            700,
+            900
+          ]
+        ]
+      },
+      "source": {
+        "type": "mapmap:triangle",
+        "locked": false,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            2048,
+            0
+          ],
+          [
+            1024,
+            2048
+          ]
+        ]
+      }
+    }
+  ]
+}
