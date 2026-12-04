@@ -440,6 +440,7 @@ void MainWindow::handleLayerItemChanged(const QModelIndex &index)
   layerListModel->updateModel();
 
   updatePlayingState();
+  windowModified();
  }
 
 void MainWindow::updateLayerTreeDecoration()
@@ -4260,10 +4261,15 @@ void MainWindow::addSourceItem(uid sourceId, const QIcon& icon, const QString& n
 }
 
 void MainWindow::updateSourceItem(uid sourceId, const QIcon& icon, const QString& name) {
+  if (showSourceItem(sourceId, icon, name))
+    windowModified();
+}
+
+bool MainWindow::showSourceItem(uid sourceId, const QIcon& icon, const QString& name) {
   QTreeWidgetItem* item = getItemFromId(*sourceList, sourceId);
   if (item == nullptr) {
     // FIXME there was an assert that seemed to make MapMap crash, here.
-    return;
+    return false;
   }
 
   // Update item info.
@@ -4272,9 +4278,7 @@ void MainWindow::updateSourceItem(uid sourceId, const QIcon& icon, const QString
 
   // Update mapping guis.
   updateMappers();
-
-  // Window was modified.
-  windowModified();
+  return true;
 }
 
 void MainWindow::addLayerItem(uid layerId)
@@ -5328,11 +5332,12 @@ void MainWindow::updatePlayingState()
     }
   }
 
-  // Update all source items with correct icon according to playing state.
+  // Update all source items with correct icon according to playing state. Playing or
+  // pausing does not change the project: quitting, which pauses, must not ask to save it.
   for (int i=0; i<mappingManager->nSources(); i++)
   {
     Source::ptr source = mappingManager->getSource(i);
-    updateSourceItem(source->getId(), getSourceIcon(source), source->getName());
+    showSourceItem(source->getId(), getSourceIcon(source), source->getName());
   }
 
 }

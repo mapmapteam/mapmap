@@ -502,6 +502,13 @@ public:
   void removeLayerItem(uid mappingId);
   void addSourceItem(uid sourceId, const QIcon& icon, const QString& name);
   void updateSourceItem(uid sourceId, const QIcon& icon, const QString& name);
+
+  /**
+   * Shows the icon and name of a source in the list, as updateSourceItem() does, without
+   * marking the project modified: for a change that is not saved, such as playing or pausing.
+   * Returns false when the list has no item for the source.
+   */
+  bool showSourceItem(uid sourceId, const QIcon& icon, const QString& name);
   void removeSourceItem(uid sourceId);
   void renameLayer(uid mappingId, const QString& name);
   void renameSource(uid sourceId, const QString& name);
