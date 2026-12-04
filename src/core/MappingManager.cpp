@@ -185,6 +185,14 @@ uid MappingManager::addLayer(Layer::ptr layer)
   return layer->getId();
 }
 
+uid MappingManager::putLayerBack(Layer::ptr layer)
+{
+  const uid id = addLayer(layer);
+  // The depths changed when it was taken away: its own is out of date.
+  updateLayerDepths();
+  return id;
+}
+
 bool MappingManager::removeLayer(uid mappingId)
 {
   // Make sure the source to which this mapping refers to exists in the manager.

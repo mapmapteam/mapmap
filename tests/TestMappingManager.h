@@ -28,6 +28,7 @@ private slots:
   void reorderIsAtomic();
   void findByNamePattern();
   void removeLayer();
+  void layerPutBackHasItsDepth();
   void removeSourceRemovesItsLayers();
   void unknownIdsReturnNull();
   void clearAll();
