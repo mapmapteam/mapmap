@@ -178,6 +178,9 @@ void MapperGLCanvas::paintEvent(QPaintEvent* event)
 void MapperGLCanvas::drawForeground(QPainter *painter , const QRectF &rect)
 {
   Q_UNUSED(rect);
+  // Under the controls of the shapes, so that they can still be grabbed.
+  _drawOutlines(painter);
+
   if (MainWindow::window()->displayControls())
   {
     uid mid = MainWindow::window()->getCurrentLayerId();
@@ -341,6 +344,60 @@ void MapperGLCanvas::setBackgroundImage(const QImage& image)
 {
   _backgroundImage = image;
   viewport()->update();
+}
+
+void MapperGLCanvas::setOutlines(const QVector<Outline>& outlines)
+{
+  _outlines = outlines;
+  viewport()->update();
+}
+
+void MapperGLCanvas::_drawOutlines(QPainter* painter)
+{
+  if (_outlines.isEmpty())
+    return;
+
+  // Drawn in screen pixels, so that they look the same at any zoom.
+  const QTransform toScreen = viewportTransform();
+  painter->save();
+  painter->resetTransform();
+  painter->setRenderHint(QPainter::Antialiasing);
+  painter->setBrush(Qt::NoBrush);
+
+  for (const Outline& outline : _outlines)
+  {
+    const QPolygonF polygon = toScreen.map(outline.polygon);
+    QPen shadow(MM::OUTLINE_SHADOW_COLOR, OUTLINE_SHADOW_WIDTH);
+    shadow.setJoinStyle(Qt::RoundJoin);
+    painter->setPen(shadow);
+    painter->drawPolygon(polygon);
+
+    QPen line(outline.dashed ? MM::GUIDE_OUTLINE_COLOR : MM::FOUND_OUTLINE_COLOR, OUTLINE_WIDTH);
+    line.setJoinStyle(Qt::RoundJoin);
+    if (outline.dashed)
+      line.setDashPattern({ OUTLINE_DASH, OUTLINE_DASH / 2 });
+    painter->setPen(line);
+    painter->drawPolygon(polygon);
+  }
+
+  // The numbers over all the outlines.
+  QFont font = painter->font();
+  font.setPixelSize(OUTLINE_LABEL_FONT_SIZE);
+  painter->setFont(font);
+  for (const Outline& outline : _outlines)
+  {
+    if (outline.label.isEmpty())
+      continue;
+    const QPointF middle = toScreen.map(outline.polygon.boundingRect().center());
+    const QRectF disc(middle - QPointF(OUTLINE_LABEL_RADIUS, OUTLINE_LABEL_RADIUS),
+                      QSizeF(2 * OUTLINE_LABEL_RADIUS, 2 * OUTLINE_LABEL_RADIUS));
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(MM::OUTLINE_SHADOW_COLOR);
+    painter->drawEllipse(disc);
+    painter->setPen(MM::FOUND_OUTLINE_COLOR);
+    painter->drawText(disc, Qt::AlignCenter, outline.label);
+  }
+  painter->restore();
 }
 
 void MapperGLCanvas::setContentLabel(const QString& label)

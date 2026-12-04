@@ -129,6 +129,19 @@ public:
   /// Returns the image drawn under the shapes, or a null image.
   QImage backgroundImage() const { return _backgroundImage; }
 
+  /// An outline drawn over the shapes, to guide: a face found by the automatic mapping.
+  struct Outline {
+    QPolygonF polygon; ///< In the coordinates of the scene: pixels of the output, in the output editor.
+    QString label;     ///< Written in its middle, in a small disc; none when empty.
+    bool dashed = false; ///< Dashed and yellow, for a face to place by hand; else plain and white.
+  };
+
+  /// Sets the outlines drawn over the shapes; none removes them.
+  void setOutlines(const QVector<Outline>& outlines);
+
+  /// Returns the outlines drawn over the shapes.
+  QVector<Outline> outlines() const { return _outlines; }
+
   // Apply zoom to view
   void applyZoomToView();
 
@@ -222,6 +235,10 @@ private:
   // Drawn under the shapes, over the content rectangle (see setBackgroundImage()).
   QImage _backgroundImage;
 
+  // Drawn over the shapes (see setOutlines()).
+  QVector<Outline> _outlines;
+  void _drawOutlines(QPainter* painter);
+
   // Drag in progress on a scale or rotation handle of the current shape.
   std::optional<HandleDrag> _handleDrag;
   // The mode when the handle drag started, which names the undo step.
@@ -296,6 +313,14 @@ protected:
   static constexpr qreal CONTENT_OUTLINE_RADIUS = 8;
   static constexpr int   CONTENT_LABEL_FONT_SIZE = 11;
   static constexpr qreal CONTENT_LABEL_SPACING  = 3;
+
+  // Outlines over the shapes (see setOutlines()), in screen pixels: a dark line under a light one,
+  // so that they show on any image.
+  static constexpr qreal OUTLINE_WIDTH = 1.5;
+  static constexpr qreal OUTLINE_SHADOW_WIDTH = 3.5;
+  static constexpr qreal OUTLINE_DASH = 4;
+  static constexpr qreal OUTLINE_LABEL_RADIUS = 9;
+  static constexpr int   OUTLINE_LABEL_FONT_SIZE = 11;
 
   // Space left at 100% zoom between the view and the handle of a shape that
   // covers all the content, in screen pixels.
