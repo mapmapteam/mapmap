@@ -401,7 +401,7 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
     {
     case LayerRowButton::Hide:   lines << tr("Turn the effect on or off"); break;
     case LayerRowButton::Delete: lines << tr("Remove the effect"); break;
-    default:                     lines << tr("Comes with several effects on one place"); break;
+    default:                     lines << tr("Available once a layer can have several effects"); break;
     }
   }
   else switch (button)
