@@ -46,6 +46,8 @@ private slots:
   void ordersFacesFromLeftToRight();
   void findsTheSameFacesTwice();
   void keepsOutlineOfLShape();
+  void matchesFacesThatMoved();
+  void givesFacesDistinctColors();
 };
 
 #endif /* TEST_AUTO_MAP_H_ */

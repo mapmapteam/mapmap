@@ -233,10 +233,10 @@ SOURCES += \
 
 # The scan with structured light and the faces found from it: everything but the dialog.
 HEADERS += $$AUTOMAP/AutoMapFrameSource.h $$AUTOMAP/AutoMapScan.h $$AUTOMAP/ContourSimplifier.h \
-    $$AUTOMAP/Correspondence.h $$AUTOMAP/FaceFinder.h $$AUTOMAP/GrayCodeDecoder.h \
+    $$AUTOMAP/Correspondence.h $$AUTOMAP/FaceFinder.h $$AUTOMAP/FaceMatcher.h $$AUTOMAP/GrayCodeDecoder.h \
     $$AUTOMAP/GrayCodePattern.h $$AUTOMAP/PlaneSegmenter.h $$AUTOMAP/SyntheticScene.h
 SOURCES += $$AUTOMAP/AutoMapFrameSource.cpp $$AUTOMAP/AutoMapScan.cpp $$AUTOMAP/ContourSimplifier.cpp \
-    $$AUTOMAP/Correspondence.cpp $$AUTOMAP/FaceFinder.cpp $$AUTOMAP/GrayCodeDecoder.cpp \
+    $$AUTOMAP/Correspondence.cpp $$AUTOMAP/FaceFinder.cpp $$AUTOMAP/FaceMatcher.cpp $$AUTOMAP/GrayCodeDecoder.cpp \
     $$AUTOMAP/GrayCodePattern.cpp $$AUTOMAP/PlaneSegmenter.cpp $$AUTOMAP/SyntheticScene.cpp
 
 # The inspector.

@@ -16,6 +16,7 @@
 #include "ContourSimplifier.h"
 #include "Correspondence.h"
 #include "FaceFinder.h"
+#include "FaceMatcher.h"
 #include "GrayCodeDecoder.h"
 #include "GrayCodePattern.h"
 #include "PlaneSegmenter.h"
@@ -575,4 +576,37 @@ void TestAutoMap::keepsOutlineOfLShape()
   QVERIFY(faces.at(1).fitsQuad);
   const qreal error = cornerError(faces.at(1).quad, squareOutput);
   QVERIFY2(error < MAXIMUM_CORNER_ERROR, qPrintable(QString::number(error)));
+}
+
+void TestAutoMap::matchesFacesThatMoved()
+{
+  const auto square = [](qreal x, qreal y, qreal side) {
+    return QPolygonF() << QPointF(x, y) << QPointF(x + side, y) << QPointF(x + side, y + side) << QPointF(x, y + side);
+  };
+  QCOMPARE(FaceMatcher::overlap(square(0, 0, 10), square(0, 0, 10)), 1.0);
+  QCOMPARE(FaceMatcher::overlap(square(0, 0, 10), square(20, 0, 10)), 0.0);
+  QVERIFY(qAbs(FaceMatcher::overlap(square(0, 0, 10), square(5, 0, 10)) - 1.0 / 3) < 1e-9);
+
+  // The projector was knocked: every face moved by a few pixels. A block was taken away, another added.
+  const QVector<QPolygonF> previous = { square(0, 0, 100), square(200, 0, 50), square(400, 0, 50) };
+  const QVector<QPolygonF> found = { square(300, 300, 50), square(214, 8, 50), square(14, 8, 100) };
+  const FaceMatcher::Match match = FaceMatcher::match(previous, found);
+  QCOMPARE(match.previousOfFound, QVector<int>({-1, 1, 0}));
+  QCOMPARE(match.lost, QVector<int>({2}));
+}
+
+void TestAutoMap::givesFacesDistinctColors()
+{
+  // However many faces there are, two faces close in number have hues far apart.
+  const int faces = 12;
+  for (int i = 1; i <= faces; i++)
+  {
+    const QColor color = FaceMatcher::colorOf(i);
+    QVERIFY(color.isValid());
+    for (int j = i + 1; j <= qMin(faces, i + 3); j++)
+    {
+      const int distance = qAbs(color.hslHue() - FaceMatcher::colorOf(j).hslHue());
+      QVERIFY2(qMin(distance, 360 - distance) > 40, qPrintable(QStringLiteral("%1 and %2").arg(i).arg(j)));
+    }
+  }
 }
