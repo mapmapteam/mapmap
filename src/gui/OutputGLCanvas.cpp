@@ -128,8 +128,37 @@ void OutputGLCanvas::setSyphonServerName(const QString& name)
 
 void OutputGLCanvas::setPatternImage(const QImage& image)
 {
+  const bool wasShown = !_patternImage.isNull();
   _patternImage = image;
+  if (!image.isNull())
+    _hidePointerOverPattern();
+  else if (wasShown)
+  {
+    // As before the images: the cursor of the window, unless the mouse is idle.
+    if (_editingIsVisible)
+    {
+      viewport()->unsetCursor();
+#ifdef Q_OS_MACOS
+      setMacCursorHiddenUntilMouseMoves(false);
+#endif
+    }
+    else
+      viewport()->setCursor(Qt::BlankCursor);
+  }
   viewport()->update();
+}
+
+void OutputGLCanvas::_hidePointerOverPattern()
+{
+  // The camera would film the pointer over the images.
+  viewport()->setCursor(Qt::BlankCursor);
+#ifdef Q_OS_MACOS
+  // A blank cursor is not enough when the window came under a still mouse:
+  // hide it again at each image, as long as it is over the output.
+  const QPoint pointer = QCursor::pos();
+  if (window()->frameGeometry().contains(pointer))
+    setMacCursorHiddenUntilMouseMoves(true);
+#endif
 }
 
 void OutputGLCanvas::_drawPatternImage(QPainter* painter)
