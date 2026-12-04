@@ -25,7 +25,7 @@ private slots:
 
   void builtinTypesAreRegistered();
   void sourcesNameTheirKind();
-  void kindsHaveAWordForMcp();
+  void categoriesHaveAWordForMcp();
   void newTypeIsOfferedInTheAddMenu();
   void newTypeIsReadFromProjects();
   void formerTypesAreFollowed();

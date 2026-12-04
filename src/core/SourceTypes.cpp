@@ -26,7 +26,7 @@
 
 namespace mmp {
 
-QString SourceTypeInfo::kindWord(Kind kind)
+QString SourceTypeInfo::categoryWord(Kind kind)
 {
   switch (kind)
   {

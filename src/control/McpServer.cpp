@@ -565,10 +565,10 @@ QJsonObject McpServer::sourceSummary(int sourceId) const
   o["name"] = source->getName();
   o["opacity"] = source->getOpacity();
   o["locked"] = source->isLocked();
-  // Its type, as in project files, and the family of its type, as a menu groups them.
+  // Its type, as in project files, and its category, as a menu groups the types.
   const SourceTypeInfo* type = SourceTypeRegistry::instance().typeOf(source.data());
   o["type"] = source->typeName();
-  o["kind"] = SourceTypeInfo::kindWord(type ? type->kind : SourceTypeInfo::Unknown);
+  o["category"] = SourceTypeInfo::categoryWord(type ? type->kind : SourceTypeInfo::Unknown);
   return o;
 }
 
@@ -761,7 +761,7 @@ QJsonArray McpServer::toolDefinitions() const
                     QJsonObject(), QJsonArray()));
   tools.append(tool("list_sources", "List all sources with their summary fields: id, name, opacity, locked, "
                     "type (as in project files, such as \"mapmap:video\" or \"mapmap.shaders:checker.fs\") and "
-                    "kind (\"video\", \"image\", \"live\", \"generator\" or \"unknown\").",
+                    "category (\"video\", \"image\", \"live\", \"generator\" or \"unknown\").",
                     QJsonObject(), QJsonArray()));
   tools.append(tool("list_layers", "List all layers with their summary fields.",
                     QJsonObject(), QJsonArray()));
