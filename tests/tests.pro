@@ -231,11 +231,13 @@ SOURCES += \
     TestTranslations.cpp \
     TestAutoMap.cpp
 
-# The scan with structured light: everything but the dialog.
-HEADERS += $$AUTOMAP/AutoMapFrameSource.h $$AUTOMAP/AutoMapScan.h $$AUTOMAP/Correspondence.h \
-    $$AUTOMAP/GrayCodeDecoder.h $$AUTOMAP/GrayCodePattern.h $$AUTOMAP/SyntheticScene.h
-SOURCES += $$AUTOMAP/AutoMapFrameSource.cpp $$AUTOMAP/AutoMapScan.cpp $$AUTOMAP/Correspondence.cpp \
-    $$AUTOMAP/GrayCodeDecoder.cpp $$AUTOMAP/GrayCodePattern.cpp $$AUTOMAP/SyntheticScene.cpp
+# The scan with structured light and the faces found from it: everything but the dialog.
+HEADERS += $$AUTOMAP/AutoMapFrameSource.h $$AUTOMAP/AutoMapScan.h $$AUTOMAP/ContourSimplifier.h \
+    $$AUTOMAP/Correspondence.h $$AUTOMAP/FaceFinder.h $$AUTOMAP/GrayCodeDecoder.h \
+    $$AUTOMAP/GrayCodePattern.h $$AUTOMAP/PlaneSegmenter.h $$AUTOMAP/SyntheticScene.h
+SOURCES += $$AUTOMAP/AutoMapFrameSource.cpp $$AUTOMAP/AutoMapScan.cpp $$AUTOMAP/ContourSimplifier.cpp \
+    $$AUTOMAP/Correspondence.cpp $$AUTOMAP/FaceFinder.cpp $$AUTOMAP/GrayCodeDecoder.cpp \
+    $$AUTOMAP/GrayCodePattern.cpp $$AUTOMAP/PlaneSegmenter.cpp $$AUTOMAP/SyntheticScene.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h $$GUI/inspector/ChoiceChips.h \
