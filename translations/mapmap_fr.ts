@@ -462,7 +462,7 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="476"/>
         <source>Move layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacer le calque</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="497"/>
@@ -1938,13 +1938,13 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
         <location filename="../src/gui/AutoMappingDialog.cpp" line="127"/>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="342"/>
         <source>Create Shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer les formes</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="128"/>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="345"/>
         <source>Make a layer of each face found, with a colour of its own</source>
-        <translation type="unfinished"></translation>
+        <translation>Faire un calque de chaque face trouvée, chacun de sa couleur</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="134"/>
@@ -1984,103 +1984,103 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="334"/>
         <source>Done: %1, %2. The camera saw %3 % of the output: the scene seen from the projector is under the shapes of the output editor; in red, what the camera did not see. Tools &gt; Show Auto-Mapping Image hides it with the outlines.</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminé&#xa0;: %1, %2. La caméra a vu %3&#xa0;% de la sortie&#xa0;: la scène vue depuis le projecteur est sous les formes de l&apos;éditeur de sortie&#xa0;; en rouge, ce que la caméra n&apos;a pas vu. Outils &gt; Montrer l&apos;image du calage la masque, avec les contours.</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="337"/>
         <source>%n face(s) found</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n face trouvée</numerusform>
+            <numerusform>%n faces trouvées</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="338"/>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="482"/>
         <source>%n outline(s) to place by hand</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n contour à caler à la main</numerusform>
+            <numerusform>%n contours à caler à la main</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="342"/>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="439"/>
         <source>Update Shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour les formes</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="343"/>
         <source>Move the layers of the previous scan onto their faces, and make a layer of each new face</source>
-        <translation type="unfinished"></translation>
+        <translation>Replacer les calques du relevé précédent sur leurs faces, et faire un calque de chaque nouvelle face</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="433"/>
         <source>%n layer(s) of the previous scan will follow their face: they keep their source and their effects, only their corners move.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n calque du relevé précédent suivra sa face&#xa0;: il garde sa source et ses effets, seuls ses coins bougent.</numerusform>
+            <numerusform>%n calques du relevé précédent suivront leur face&#xa0;: ils gardent leur source et leurs effets, seuls leurs coins bougent.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="436"/>
         <source>%n new face(s) will be added.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n nouvelle face sera ajoutée.</numerusform>
+            <numerusform>%n nouvelles faces seront ajoutées.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="449"/>
         <source>%n layer(s) of the previous scan were not found again: %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n calque du relevé précédent n&apos;a pas été retrouvé&#xa0;: %1.</numerusform>
+            <numerusform>%n calques du relevé précédent n&apos;ont pas été retrouvés&#xa0;: %1.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="451"/>
         <source>Update and Remove Them</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour et les supprimer</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="452"/>
         <source>Update and Keep Them</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour et les garder</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="455"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="475"/>
         <source>%n layer(s) moved</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n calque déplacé</numerusform>
+            <numerusform>%n calques déplacés</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="477"/>
         <source>%n shape(s) created</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n forme créée</numerusform>
+            <numerusform>%n formes créées</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="479"/>
         <source>%n layer(s) removed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n calque supprimé</numerusform>
+            <numerusform>%n calques supprimés</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="483"/>
         <source>%1. Edit &gt; Undo takes it all back at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1. Édition &gt; Annuler défait tout d&apos;un coup.</translation>
     </message>
     <message>
         <source>Done: the camera saw %1 % of the output. The scene seen from the projector is under the shapes of the output editor; in red, what the camera did not see. Tools &gt; Show Auto-Mapping Image hides it, Tools &gt; Clear Auto-Mapping Image forgets it.</source>
@@ -3269,12 +3269,12 @@ Voulez-vous sauvegarder vos changements?</translation>
         <location filename="../src/gui/MainWindow.cpp" line="4731"/>
         <location filename="../src/gui/MainWindow.cpp" line="4802"/>
         <source>Face %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Face %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4753"/>
         <source>Auto-Mapping</source>
-        <translation type="unfinished">Calage automatique</translation>
+        <translation>Calage automatique</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4889"/>
