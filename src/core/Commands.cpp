@@ -466,6 +466,30 @@ void EffectPlacementCommand::_take()
   _mainWindow->updateCanvases();
 }
 
+SetOutputVerticesCommand::SetOutputVerticesCommand(MainWindow *mainWindow, uid layerId,
+                                                   const QVector<QPointF>& vertices, QUndoCommand *parent) :
+  QUndoCommand(parent),
+  _mainWindow(mainWindow),
+  _layerId(layerId),
+  _after(vertices)
+{
+  setText(QObject::tr("Move layer"));
+  Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
+  if (layer && layer->getShape())
+    _before = layer->getShape()->getVertices();
+}
+
+void SetOutputVerticesCommand::_apply(const QVector<QPointF>& vertices)
+{
+  Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
+  if (!layer || !layer->getShape() || layer->getShape()->nVertices() != vertices.size())
+    return;
+  MShape::ptr shape = layer->getShape();
+  for (int i = 0; i < vertices.size(); i++)
+    shape->setVertex(i, vertices.at(i));
+  _mainWindow->updateCanvases();
+}
+
 AddEffectCommand::AddEffectCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
                                    const Effect::ptr& effect, QUndoCommand *parent) :
   EffectPlacementCommand(mainWindow, element, elementId, effect, INT_MAX, parent)

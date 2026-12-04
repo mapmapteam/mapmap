@@ -22,8 +22,10 @@
 #include "MainWindow.h"
 #include "AutoMappingDialog.h"
 #include "BottomPanel.h"
+#include "ContourSimplifier.h"
 #include "CuePanel.h"
 #include "EffectTypes.h"
+#include "FaceMatcher.h"
 #include "MediaCues.h"
 #include "SettingFormat.h"
 #include "AddSourceActions.h"
@@ -2017,8 +2019,9 @@ bool MainWindow::clearProject()
   mappingManager->clearAll();
   setOutputResolution(defaultOutputResolution());
 
-  // The scene seen from the projector belongs to the room of this project.
+  // The scene seen from the projector, and the faces found in it, belong to the room of this project.
   clearAutoMappingImage();
+  _autoMappingLayers.clear();
 
   // Refresh GL canvases to clear them out.
   sourceCanvas->repaint();
@@ -4655,27 +4658,169 @@ void MainWindow::showAutoMappingPattern(const QImage& image)
 void MainWindow::setAutoMappingImage(const QImage& image)
 {
   _autoMappingImage = image;
-  // A project may be cleared before the actions are made.
-  if (showAutoMappingImageAction)
-  {
-    const bool hasImage = !image.isNull();
-    showAutoMappingImageAction->setEnabled(hasImage);
-    clearAutoMappingImageAction->setEnabled(hasImage);
-    QSignalBlocker blocker(showAutoMappingImageAction);
-    showAutoMappingImageAction->setChecked(true);
-  }
+  _updateAutoMappingActions();
   if (destinationCanvas)
+  {
     destinationCanvas->setBackgroundImage(image);
+    destinationCanvas->setOutlines(_autoMappingOutlines);
+  }
+}
+
+void MainWindow::setAutoMappingOutlines(const QVector<MapperGLCanvas::Outline>& outlines)
+{
+  _autoMappingOutlines = outlines;
+  _updateAutoMappingActions();
+  if (destinationCanvas)
+  {
+    destinationCanvas->setBackgroundImage(_autoMappingImage);
+    destinationCanvas->setOutlines(outlines);
+  }
+}
+
+void MainWindow::_updateAutoMappingActions()
+{
+  // A project may be cleared before the actions are made.
+  if (!showAutoMappingImageAction)
+    return;
+  const bool hasSomething = !_autoMappingImage.isNull() || !_autoMappingOutlines.isEmpty();
+  showAutoMappingImageAction->setEnabled(hasSomething);
+  clearAutoMappingImageAction->setEnabled(hasSomething);
+  // What was just set is shown.
+  QSignalBlocker blocker(showAutoMappingImageAction);
+  showAutoMappingImageAction->setChecked(true);
 }
 
 void MainWindow::setAutoMappingImageShown(bool shown)
 {
   destinationCanvas->setBackgroundImage(shown ? _autoMappingImage : QImage());
+  destinationCanvas->setOutlines(shown ? _autoMappingOutlines : QVector<MapperGLCanvas::Outline>());
 }
 
 void MainWindow::clearAutoMappingImage()
 {
+  _autoMappingOutlines.clear();
   setAutoMappingImage(QImage());
+}
+
+QVector<uid> MainWindow::autoMappingLayers() const
+{
+  QVector<uid> layers;
+  for (uid id : _autoMappingLayers)
+    if (mappingManager->getLayerById(id))
+      layers.append(id);
+  return layers;
+}
+
+QPolygonF MainWindow::outputCorners(uid layerId) const
+{
+  Layer::ptr layer = mappingManager->getLayerById(layerId);
+  if (!layer)
+    return QPolygonF();
+  QSharedPointer<Mesh> mesh = qSharedPointerDynamicCast<Mesh>(layer->getShape());
+  if (mesh.isNull() || mesh->nColumns() < 2 || mesh->nRows() < 2)
+    return QPolygonF();
+  const int lastColumn = mesh->nColumns() - 1;
+  const int lastRow = mesh->nRows() - 1;
+  return QPolygonF() << mesh->getVertex2d(0, 0) << mesh->getVertex2d(lastColumn, 0)
+                     << mesh->getVertex2d(lastColumn, lastRow) << mesh->getVertex2d(0, lastRow);
+}
+
+int MainWindow::faceNumber(const QString& layerName)
+{
+  // The name is translated: what comes before and after the number in "Face %1".
+  const QStringList parts = tr("Face %1").split(QStringLiteral("%1"));
+  if (parts.size() != 2)
+    return 0;
+  const QRegularExpression pattern(QStringLiteral("^%1(\\d+)%2$").arg(QRegularExpression::escape(parts.at(0)),
+                                                                     QRegularExpression::escape(parts.at(1))));
+  const QRegularExpressionMatch match = pattern.match(layerName);
+  return match.hasMatch() ? match.captured(1).toInt() : 0;
+}
+
+int MainWindow::highestFaceNumber() const
+{
+  int highest = 0;
+  for (int i = 0; i < mappingManager->nLayers(); i++)
+    highest = qMax(highest, faceNumber(mappingManager->getLayer(i)->getName()));
+  return highest;
+}
+
+void MainWindow::applyAutoMapping(const AutoMappingChange& change)
+{
+  if (change.moved.isEmpty() && change.added.isEmpty() && change.removed.isEmpty())
+    return;
+
+  undoStack->beginMacro(tr("Auto-Mapping"));
+
+  for (uid id : change.removed)
+    if (mappingManager->getLayerById(id))
+      undoStack->push(new DeleteLayerCommand(this, id));
+
+  // Each vertex of a moved layer goes where the perspective from its old corners to the new ones takes it:
+  // the inner vertices of a mesh keep their place on the face.
+  QVector<uid> layers;
+  uid selected = NULL_UID;
+  for (const QPair<uid, QPolygonF>& move : change.moved)
+  {
+    Layer::ptr layer = mappingManager->getLayerById(move.first);
+    const QPolygonF before = outputCorners(move.first);
+    QTransform transform;
+    if (!layer || before.size() != 4 || move.second.size() != 4 ||
+        !QTransform::quadToQuad(before, move.second, transform))
+      continue;
+    QVector<QPointF> vertices;
+    for (const QPointF& vertex : layer->getShape()->getVertices())
+      vertices.append(transform.map(vertex));
+    undoStack->push(new SetOutputVerticesCommand(this, move.first, vertices));
+    layers.append(move.first);
+    if (selected == NULL_UID)
+      selected = move.first;
+  }
+
+  // The largest face first, under the others: the table under the blocks.
+  QVector<QPair<int, QPolygonF>> added = change.added;
+  const auto area = [](const QPolygonF& quad) { return qAbs(ContourSimplifier::signedArea(quad)); };
+  std::stable_sort(added.begin(), added.end(), [&area](const QPair<int, QPolygonF>& a, const QPair<int, QPolygonF>& b) {
+    return area(a.second) > area(b.second);
+  });
+  int selectedNumber = INT_MAX;
+  for (const QPair<int, QPolygonF>& face : added)
+  {
+    if (face.second.size() != 4)
+      continue;
+    const QColor color = FaceMatcher::colorOf(face.first);
+    ColorGenerator* generator = new ColorGenerator(color);
+    generator->setName(strippedName(color.name()));
+    Source::ptr source(generator);
+    const uid sourceId = mappingManager->addSource(source);
+    undoStack->push(new AddSourceCommand(this, sourceId, source->getIcon(), source->getName()));
+
+    const QPolygonF& quad = face.second;
+    MShape::ptr outputShape(new Mesh(quad.at(0), quad.at(1), quad.at(2), quad.at(3)));
+    MShape::ptr inputShape(Util::createMeshForRect(generator->getRect()));
+    Layer::ptr layer(new TextureLayer(source, outputShape, inputShape));
+    layer->setName(tr("Face %1").arg(face.first));
+    const uid layerId = mappingManager->addLayer(layer);
+    undoStack->push(new AddLayerCommand(this, layerId));
+    layers.append(layerId);
+    if (face.first < selectedNumber)
+    {
+      selectedNumber = face.first;
+      selected = layerId;
+    }
+  }
+
+  undoStack->endMacro();
+
+  // The layers of earlier mappings that were kept, then those of this one.
+  QVector<uid> remembered;
+  for (uid id : autoMappingLayers())
+    if (!change.removed.contains(id) && !layers.contains(id))
+      remembered.append(id);
+  _autoMappingLayers = remembered + layers;
+
+  if (selected != NULL_UID && mappingManager->getLayerById(selected))
+    setCurrentLayer(selected);
 }
 
 void MainWindow::openAutoMapping()

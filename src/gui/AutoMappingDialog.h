@@ -20,6 +20,9 @@
 #ifndef AUTO_MAPPING_DIALOG_H_
 #define AUTO_MAPPING_DIALOG_H_
 
+#include "FaceFinder.h"
+#include "MainWindow.h"
+
 #include <QDialog>
 #include <QImage>
 #include <QPointer>
@@ -43,7 +46,11 @@ class MainWindow;
  * camera films, and starts the scan. During the scan, the output covers the
  * screen of the projector and shows a countdown, then the stripes; afterwards
  * it is shown as before. The scene seen from the projector then appears under
- * the shapes of the output editor.
+ * the shapes of the output editor, with the flat faces found in it: plain and
+ * numbered for those a quadrilateral fits, dashed for those to place by hand.
+ * "Create Shapes" makes a layer of each quadrilateral; when the automatic
+ * mapping was made before, "Update Shapes" moves the layers of the faces found
+ * again, with their sources and effects, instead.
  */
 class AutoMappingDialog : public QDialog
 {
@@ -68,6 +75,9 @@ public:
   /// How many of the finest series of stripes are skipped when asked to.
   static const int SKIPPED_FINE_BITS = 2;
 
+  /// How far inside its face a shape is put, in pixels of the output: a pixel too many lights the wall behind.
+  static constexpr qreal FACE_INSET = 1;
+
 public slots:
   /// Stops a scan that runs, then closes.
   void reject() override;
@@ -84,6 +94,20 @@ private:
   void _setRunning(bool running);
   void _updateEstimate();
   QSize _outputSize() const;
+
+  /// What creating the shapes would change, given the layers of the previous mappings still in the project.
+  struct Plan {
+    MainWindow::AutoMappingChange change; ///< With every lost layer in change.removed.
+    QVector<int> numbers;                 ///< For each face of _faces, the number shown on it; 0 for none.
+  };
+  Plan _plan() const;
+  /// Draws the faces over the output editor; the quadrilaterals only while they are still to create.
+  void _showFaces(bool withQuads);
+  void _createShapes();
+
+  // The faces found by the last scan, in the order of reading.
+  QVector<FaceFinder::Face> _faces;
+  QPushButton* _createButton;
 
   MainWindow* _mainWindow;
   QComboBox* _cameraBox;

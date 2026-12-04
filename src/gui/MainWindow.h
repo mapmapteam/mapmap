@@ -564,8 +564,13 @@ private:
   QAction* autoMappingAction = nullptr;
   QAction* showAutoMappingImageAction = nullptr;
   QAction* clearAutoMappingImageAction = nullptr;
-  // The scene seen from the projector, from the last automatic mapping; never saved.
+  // The scene seen from the projector, from the last automatic mapping, and its faces; never saved.
   QImage _autoMappingImage;
+  QVector<MapperGLCanvas::Outline> _autoMappingOutlines;
+  // The layers made by the automatic mapping since the project was opened (see autoMappingLayers()).
+  QVector<uid> _autoMappingLayers;
+  // Enables the actions on the scene seen from the projector when there is one, or outlines.
+  void _updateAutoMappingActions();
   // How the output was shown before an automatic mapping took it (see beginAutoMappingOutput()).
   bool _autoMappingOutputActive = false;
   OutputMode _outputModeBeforeAutoMapping = OutputMode::Hidden;
@@ -1055,8 +1060,51 @@ public:
   /// Shows or hides the scene seen from the projector, under the shapes of the output editor.
   void setAutoMappingImageShown(bool shown);
 
-  /// Forgets the scene seen from the projector.
+  /// Forgets the scene seen from the projector, and the outlines of its faces.
   void clearAutoMappingImage();
+
+  /**
+   * Draws the faces found by an automatic mapping over the output editor:
+   * plain and numbered for those a quadrilateral fits, dashed for those to
+   * place by hand. They come and go with the scene seen from the projector
+   * (Tools > Show Auto-Mapping Image), and are never saved.
+   */
+  void setAutoMappingOutlines(const QVector<MapperGLCanvas::Outline>& outlines);
+
+  /// What an automatic mapping changes in the layers, in one step of Undo (see applyAutoMapping()).
+  struct AutoMappingChange {
+    QVector<QPair<uid, QPolygonF>> moved; ///< Layers of a previous mapping, and the new corners of their face.
+    QVector<QPair<int, QPolygonF>> added; ///< Faces to add: their number, and their corners.
+    QVector<uid> removed;                 ///< Layers of a previous mapping to remove.
+  };
+
+  /**
+   * Returns the layers made by the automatic mapping since the project was
+   * opened, that are still in it. They are not saved: once the project is
+   * opened again, the automatic mapping adds new layers.
+   */
+  QVector<uid> autoMappingLayers() const;
+
+  /**
+   * Returns the four corners of the output shape of layer @a layerId,
+   * clockwise from the top left, or an empty polygon when its shape is not a
+   * quadrilateral or a mesh.
+   */
+  QPolygonF outputCorners(uid layerId) const;
+
+  /// Returns the number of a layer named "Face <number>" by the automatic mapping, or 0 for another name.
+  static int faceNumber(const QString& layerName);
+
+  /// Returns the highest number of the layers named "Face <number>", or 0.
+  int highestFaceNumber() const;
+
+  /**
+   * Makes @a change as one step of Undo, "Auto-Mapping": removes, moves the
+   * corners of, and adds layers. Each face added gets a colour of its own,
+   * and is named after its number; the largest is put under the others. The
+   * first face added, or moved, is selected.
+   */
+  void applyAutoMapping(const AutoMappingChange& change);
 
   /// Opens the window of the automatic mapping.
   void openAutoMapping();

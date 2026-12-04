@@ -131,6 +131,10 @@ public:
   /// Editors: outline of the source image or the output frame, and its caption.
   static const QColor CONTENT_OUTLINE_COLOR;
   static const QColor CONTENT_LABEL_COLOR;
+  /// Output editor, after an automatic mapping: a face found, a face to place by hand, and the line under them.
+  static const QColor FOUND_OUTLINE_COLOR;
+  static const QColor GUIDE_OUTLINE_COLOR;
+  static const QColor OUTLINE_SHADOW_COLOR;
   static const QColor CONTROL_LOCKED_COLOR;
   static const QBrush VERTEX_BACKGROUND;
   static const QBrush VERTEX_SELECTED_BACKGROUND;

@@ -21,10 +21,13 @@
 
 #include "AutoMapFrameSource.h"
 #include "AutoMapScan.h"
+#include "ContourSimplifier.h"
 #include "Correspondence.h"
+#include "FaceMatcher.h"
 #include "MainWindow.h"
 #include "SyntheticScene.h"
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -33,8 +36,10 @@
 #include <QGuiApplication>
 #include <QLabel>
 #include <QMediaDevices>
+#include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QScreen>
 #include <QVBoxLayout>
 #include <QtMath>
@@ -119,6 +124,9 @@ AutoMappingDialog::AutoMappingDialog(MainWindow* mainWindow)
 
   QDialogButtonBox* buttons = new QDialogButtonBox(this);
   _startButton = buttons->addButton(tr("Start"), QDialogButtonBox::AcceptRole);
+  _createButton = buttons->addButton(tr("Create Shapes"), QDialogButtonBox::ActionRole);
+  _createButton->setToolTip(tr("Make a layer of each face found, with a colour of its own"));
+  _createButton->setEnabled(false);
   _closeButton = buttons->addButton(QDialogButtonBox::Close);
   _startButton->setDefault(true);
 
@@ -139,6 +147,7 @@ AutoMappingDialog::AutoMappingDialog(MainWindow* mainWindow)
   connect(_cameraBox, &QComboBox::currentIndexChanged, this, &AutoMappingDialog::_openCamera);
   connect(_skipFineStripes, &QCheckBox::toggled, this, &AutoMappingDialog::_updateEstimate);
   connect(_startButton, &QPushButton::clicked, this, &AutoMappingDialog::_start);
+  connect(_createButton, &QPushButton::clicked, this, &AutoMappingDialog::_createShapes);
   connect(_closeButton, &QPushButton::clicked, this, &AutoMappingDialog::reject);
 
   _updateEstimate();
@@ -304,16 +313,174 @@ void AutoMappingDialog::_onProgress(int done, int total)
 void AutoMappingDialog::_onFinished()
 {
   const QImage view = _scan->projectorView();
+  const Correspondence correspondence = _scan->correspondence();
   _scan->deleteLater();
   _scan = nullptr;
   _mainWindow->endAutoMappingOutput();
   _setRunning(false);
 
   _mainWindow->setAutoMappingImage(Correspondence::withCoverage(view, UNREAD_COLOR));
+
+  // A second or so, once the output is back.
+  {
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const auto restore = qScopeGuard([] { QApplication::restoreOverrideCursor(); });
+    _faces = FaceFinder::find(correspondence);
+  }
+  _showFaces(true);
+
+  const int quads = FaceFinder::quadCount(_faces);
   const int readPercent = qRound(Correspondence::readShare(view) * PERCENT);
-  _status->setText(tr("Done: the camera saw %1 % of the output. The scene seen from the projector is under the shapes "
-                      "of the output editor; in red, what the camera did not see. Tools > Show Auto-Mapping Image "
-                      "hides it, Tools > Clear Auto-Mapping Image forgets it.").arg(readPercent));
+  _status->setText(tr("Done: %1, %2. The camera saw %3 % of the output: the scene seen from the projector is under "
+                      "the shapes of the output editor; in red, what the camera did not see. "
+                      "Tools > Show Auto-Mapping Image hides it with the outlines.")
+                       .arg(tr("%n face(s) found", nullptr, quads))
+                       .arg(tr("%n outline(s) to place by hand", nullptr, int(_faces.size()) - quads))
+                       .arg(readPercent));
+
+  const bool update = !_mainWindow->autoMappingLayers().isEmpty();
+  _createButton->setText(update ? tr("Update Shapes") : tr("Create Shapes"));
+  _createButton->setToolTip(update ? tr("Move the layers of the previous scan onto their faces, "
+                                        "and make a layer of each new face")
+                                   : tr("Make a layer of each face found, with a colour of its own"));
+  _createButton->setEnabled(quads > 0 || update);
+  if (_createButton->isEnabled())
+    _createButton->setDefault(true);
+}
+
+AutoMappingDialog::Plan AutoMappingDialog::_plan() const
+{
+  Plan plan;
+  QVector<QPolygonF> found;
+  QVector<int> faceOfFound;
+  for (int i = 0; i < _faces.size(); i++)
+  {
+    if (!_faces.at(i).fitsQuad)
+      continue;
+    found.append(ContourSimplifier::inset(_faces.at(i).quad, FACE_INSET));
+    faceOfFound.append(i);
+  }
+
+  const QVector<uid> previousLayers = _mainWindow->autoMappingLayers();
+  QVector<QPolygonF> previous;
+  for (uid id : previousLayers)
+    previous.append(_mainWindow->outputCorners(id));
+  const FaceMatcher::Match match = FaceMatcher::match(previous, found);
+
+  // A face found again keeps the number of its layer, if it is named after one; the new ones come after.
+  plan.numbers.fill(0, _faces.size());
+  int next = _mainWindow->highestFaceNumber() + 1;
+  for (int f = 0; f < found.size(); f++)
+  {
+    const int p = match.previousOfFound.at(f);
+    if (p >= 0)
+    {
+      const uid id = previousLayers.at(p);
+      plan.change.moved.append(qMakePair(id, found.at(f)));
+      Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(id);
+      plan.numbers[faceOfFound.at(f)] = layer ? MainWindow::faceNumber(layer->getName()) : 0;
+    }
+    else
+    {
+      plan.change.added.append(qMakePair(next, found.at(f)));
+      plan.numbers[faceOfFound.at(f)] = next;
+      next++;
+    }
+  }
+  for (int p : match.lost)
+    plan.change.removed.append(previousLayers.at(p));
+  return plan;
+}
+
+void AutoMappingDialog::_showFaces(bool withQuads)
+{
+  const Plan plan = _plan();
+  QVector<MapperGLCanvas::Outline> outlines;
+  for (int i = 0; i < _faces.size(); i++)
+  {
+    const FaceFinder::Face& face = _faces.at(i);
+    MapperGLCanvas::Outline outline;
+    if (face.fitsQuad)
+    {
+      if (!withQuads)
+        continue;
+      outline.polygon = face.quad;
+      if (plan.numbers.at(i) > 0)
+        outline.label = QString::number(plan.numbers.at(i));
+    }
+    else
+    {
+      outline.polygon = face.outline;
+      outline.dashed = true;
+    }
+    outlines.append(outline);
+  }
+  _mainWindow->setAutoMappingOutlines(outlines);
+}
+
+void AutoMappingDialog::_createShapes()
+{
+  Plan plan = _plan();
+  const int moved = plan.change.moved.size();
+  const int added = plan.change.added.size();
+  const int lost = plan.change.removed.size();
+
+  // Faces of an earlier scan: say what will happen to them, with the numbers, before.
+  if (moved > 0 || lost > 0)
+  {
+    QStringList lines;
+    if (moved > 0)
+      lines << tr("%n layer(s) of the previous scan will follow their face: they keep their source and their effects, "
+                  "only their corners move.", nullptr, moved);
+    if (added > 0)
+      lines << tr("%n new face(s) will be added.", nullptr, added);
+    QPushButton* removeButton = nullptr;
+    QPushButton* keepButton = nullptr;
+    QMessageBox box(QMessageBox::Question, tr("Update Shapes"), QString(), QMessageBox::NoButton, this);
+    if (lost > 0)
+    {
+      QStringList names;
+      for (uid id : plan.change.removed)
+      {
+        Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(id);
+        if (layer)
+          names << layer->getName();
+      }
+      lines << tr("%n layer(s) of the previous scan were not found again: %1.", nullptr, lost)
+                   .arg(names.join(QStringLiteral(", ")));
+      removeButton = box.addButton(tr("Update and Remove Them"), QMessageBox::AcceptRole);
+      keepButton = box.addButton(tr("Update and Keep Them"), QMessageBox::AcceptRole);
+    }
+    else
+      removeButton = box.addButton(tr("Update"), QMessageBox::AcceptRole);
+    box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(removeButton);
+    box.setText(lines.join(QStringLiteral("\n\n")));
+    box.exec();
+    if (box.clickedButton() != removeButton && box.clickedButton() != keepButton)
+      return;
+    if (box.clickedButton() == keepButton)
+      plan.change.removed.clear();
+  }
+
+  _mainWindow->applyAutoMapping(plan.change);
+
+  // The quadrilaterals are layers now: only the outlines to place by hand are left.
+  _showFaces(false);
+  _createButton->setEnabled(false);
+  _closeButton->setDefault(true);
+
+  QStringList done;
+  if (moved > 0)
+    done << tr("%n layer(s) moved", nullptr, moved);
+  if (added > 0)
+    done << tr("%n shape(s) created", nullptr, added);
+  if (!plan.change.removed.isEmpty())
+    done << tr("%n layer(s) removed", nullptr, int(plan.change.removed.size()));
+  const int guides = int(_faces.size()) - FaceFinder::quadCount(_faces);
+  if (guides > 0)
+    done << tr("%n outline(s) to place by hand", nullptr, guides);
+  _status->setText(tr("%1. Edit > Undo takes it all back at once.").arg(done.join(QStringLiteral(", "))));
 }
 
 void AutoMappingDialog::_onFailed(const QString& message)
@@ -337,6 +504,9 @@ void AutoMappingDialog::_setRunning(bool running)
   _screenBox->setEnabled(!running);
   _skipFineStripes->setEnabled(!running);
   _startButton->setEnabled(!running && _source);
+  // A new scan finds new faces.
+  if (running)
+    _createButton->setEnabled(false);
   _closeButton->setText(running ? tr("Cancel") : tr("Close"));
 }
 

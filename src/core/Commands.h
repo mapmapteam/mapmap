@@ -322,6 +322,29 @@ private:
   QList<Link> _links;
 };
 
+/**
+ * Moves every vertex of the output shape of a layer at once: the automatic
+ * mapping, made again, puts the layer of a face back on it.
+ */
+class SetOutputVerticesCommand : public QUndoCommand
+{
+public:
+  /// @a vertices has one point per vertex of the output shape of the layer, in the same order.
+  SetOutputVerticesCommand(MainWindow *mainWindow, uid layerId, const QVector<QPointF>& vertices,
+                           QUndoCommand *parent = 0);
+
+  void undo() Q_DECL_OVERRIDE { _apply(_before); }
+  void redo() Q_DECL_OVERRIDE { _apply(_after); }
+
+private:
+  void _apply(const QVector<QPointF>& vertices);
+
+  MainWindow *_mainWindow;
+  uid _layerId;
+  QVector<QPointF> _before;
+  QVector<QPointF> _after;
+};
+
 /// Adds an effect at the end of the list of a source or a layer.
 class AddEffectCommand : public EffectPlacementCommand
 {
