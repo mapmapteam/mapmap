@@ -558,6 +558,19 @@ private:
   // Opens the list of the links.
   QAction* openLinksAction = nullptr;
 
+  // The automatic mapping with a camera: its window, and the scene seen from the projector.
+  QAction* autoMappingAction = nullptr;
+  QAction* showAutoMappingImageAction = nullptr;
+  QAction* clearAutoMappingImageAction = nullptr;
+  // The scene seen from the projector, from the last automatic mapping; never saved.
+  QImage _autoMappingImage;
+  // How the output was shown before an automatic mapping took it (see beginAutoMappingOutput()).
+  bool _autoMappingOutputActive = false;
+  OutputMode _outputModeBeforeAutoMapping = OutputMode::Hidden;
+  OutputMode _outputModeBeforeScreenBeforeAutoMapping = OutputMode::Hidden;
+  ScreenIdentity _outputScreenBeforeAutoMapping;
+  bool _outputScreenSavedBeforeAutoMapping = true;
+
   /// Shows the links again when the window listing them is open.
   void refreshLinksWindow();
 
@@ -995,6 +1008,37 @@ public:
    *                          (from the menus and the keyboard; not from the command line or OSC).
    */
   void setOutputMode(OutputMode mode, bool askBeforeCovering = false);
+
+  /**
+   * Shows the output over the whole of @a screen for an automatic mapping,
+   * for this session only, until endAutoMappingOutput(). Asks first when it
+   * would cover this window.
+   *
+   * @return false when the output could not be shown there.
+   */
+  bool beginAutoMappingOutput(QScreen* screen);
+
+  /// Shows the output as it was before beginAutoMappingOutput().
+  void endAutoMappingOutput();
+
+  /// Shows @a image over the whole output, in place of the shapes; a null image shows them again.
+  void showAutoMappingPattern(const QImage& image);
+
+  /**
+   * Shows the scene seen from the projector, from an automatic mapping, under
+   * the shapes of the output editor. It is kept until the project is closed,
+   * and never saved.
+   */
+  void setAutoMappingImage(const QImage& image);
+
+  /// Shows or hides the scene seen from the projector, under the shapes of the output editor.
+  void setAutoMappingImageShown(bool shown);
+
+  /// Forgets the scene seen from the projector.
+  void clearAutoMappingImage();
+
+  /// Opens the window of the automatic mapping.
+  void openAutoMapping();
 
   /// Returns how the output is shown, or would be when its screen is disconnected.
   OutputMode outputMode() const { return _outputMode; }

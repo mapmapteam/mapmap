@@ -20,6 +20,7 @@
  */
 
 #include "MainWindow.h"
+#include "AutoMappingDialog.h"
 #include "EffectTypes.h"
 #include "MediaCues.h"
 #include "SettingFormat.h"
@@ -2009,6 +2010,9 @@ bool MainWindow::clearProject()
   mappingManager->clearAll();
   setOutputResolution(defaultOutputResolution());
 
+  // The scene seen from the projector belongs to the room of this project.
+  clearAutoMappingImage();
+
   // Refresh GL canvases to clear them out.
   sourceCanvas->repaint();
   destinationCanvas->repaint();
@@ -3136,6 +3140,26 @@ void MainWindow::createActions()
     _linksWindow->activateWindow();
   });
 
+  // The automatic mapping with a camera.
+  autoMappingAction = new QAction(tr("&Auto-Mapping…"), this);
+  autoMappingAction->setToolTip(tr("Film stripes projected on the scene, to see it from the projector"));
+  addAction(autoMappingAction);
+  connect(autoMappingAction, &QAction::triggered, this, &MainWindow::openAutoMapping);
+
+  showAutoMappingImageAction = new QAction(tr("&Show Auto-Mapping Image"), this);
+  showAutoMappingImageAction->setToolTip(tr("Show the scene seen from the projector under the shapes of the output"));
+  showAutoMappingImageAction->setCheckable(true);
+  showAutoMappingImageAction->setChecked(true);
+  showAutoMappingImageAction->setEnabled(false);
+  addAction(showAutoMappingImageAction);
+  connect(showAutoMappingImageAction, &QAction::toggled, this, &MainWindow::setAutoMappingImageShown);
+
+  clearAutoMappingImageAction = new QAction(tr("&Clear Auto-Mapping Image"), this);
+  clearAutoMappingImageAction->setToolTip(tr("Forget the scene seen from the projector"));
+  clearAutoMappingImageAction->setEnabled(false);
+  addAction(clearAutoMappingImageAction);
+  connect(clearAutoMappingImageAction, &QAction::triggered, this, &MainWindow::clearAutoMappingImage);
+
   // Toggle display of zoom tool buttons
   displayZoomToolAction = new QAction(tr("Display &Zoom Toolbar"), this);
   displayZoomToolAction->setShortcut(Qt::ALT | Qt::Key_Z);
@@ -3372,6 +3396,12 @@ void MainWindow::createMenus()
   viewMenu->addAction(playAction);
   viewMenu->addAction(pauseAction);
   viewMenu->addAction(rewindAction);
+
+  // Tools
+  toolsMenu = menuBar->addMenu(tr("&Tools"));
+  toolsMenu->addAction(autoMappingAction);
+  toolsMenu->addAction(showAutoMappingImageAction);
+  toolsMenu->addAction(clearAutoMappingImageAction);
 
   // Window
   windowMenu = menuBar->addMenu(tr("&Window"));
@@ -3688,9 +3718,18 @@ void MainWindow::writeSettings()
   if (outputWindow->windowGeometry().isValid())
     settings.setValue("outputWindowGeometry", outputWindow->windowGeometry());
   // Opened by the test signal, the output was hidden.
-  settings.setValue("outputMode", outputModeName(_testSignalOpenedOutput ? _outputModeBeforeScreen : _outputMode));
+  // Taken by an automatic mapping, or opened by the test signal, the output was shown otherwise.
+  OutputMode savedOutputMode = _testSignalOpenedOutput ? _outputModeBeforeScreen : _outputMode;
+  if (_autoMappingOutputActive)
+    savedOutputMode = _outputModeBeforeAutoMapping;
+  settings.setValue("outputMode", outputModeName(savedOutputMode));
   // A screen chosen for this session only leaves the retained one.
-  if (_outputScreenIsSaved && !_outputScreenIdentity.isEmpty())
+  if (_autoMappingOutputActive)
+  {
+    if (_outputScreenSavedBeforeAutoMapping && !_outputScreenBeforeAutoMapping.isEmpty())
+      settings.setValue("outputScreen", _outputScreenBeforeAutoMapping.toVariant());
+  }
+  else if (_outputScreenIsSaved && !_outputScreenIdentity.isEmpty())
     settings.setValue("outputScreen", _outputScreenIdentity.toVariant());
   settings.setValue("displayTestSignal", displayTestSignalAction->isChecked());
   settings.setValue("displayControls", displayControlsAction->isChecked());
@@ -4501,6 +4540,102 @@ void MainWindow::setOutputMode(OutputMode mode, bool askBeforeCovering)
   }
   _outputMode = mode;
   _applyOutputMode();
+}
+
+bool MainWindow::beginAutoMappingOutput(QScreen* screen)
+{
+  if (_autoMappingOutputActive)
+    return true;
+
+  _outputModeBeforeAutoMapping = _outputMode;
+  _outputModeBeforeScreenBeforeAutoMapping = _outputModeBeforeScreen;
+  _outputScreenBeforeAutoMapping = _outputScreenIdentity;
+  _outputScreenSavedBeforeAutoMapping = _outputScreenIsSaved;
+  // Not the test signal: it would be hidden, and it would hide the output when turned off.
+  _testSignalOpenedOutput = false;
+  if (displayTestSignalAction->isChecked())
+  {
+    QSignalBlocker blocker(displayTestSignalAction);
+    displayTestSignalAction->setChecked(false);
+    outputWindow->setDisplayTestSignal(false);
+  }
+
+  // For this session only: the screen retained in the settings stays.
+  if (screen)
+  {
+    _outputScreenIdentity = ScreenIdentity::fromScreen(screen);
+    _outputScreenIsSaved = false;
+  }
+  if (_outputMode == OutputMode::Screen)
+    updateOutputScreens();
+  else
+  {
+    updateOutputScreens();
+    setOutputMode(OutputMode::Screen, true);
+  }
+
+  if (_outputMode != OutputMode::Screen || !outputScreen())
+  {
+    _outputScreenIdentity = _outputScreenBeforeAutoMapping;
+    _outputScreenIsSaved = _outputScreenSavedBeforeAutoMapping;
+    _outputMode = _outputModeBeforeAutoMapping;
+    _outputModeBeforeScreen = _outputModeBeforeScreenBeforeAutoMapping;
+    updateOutputScreens();
+    return false;
+  }
+  _autoMappingOutputActive = true;
+  return true;
+}
+
+void MainWindow::endAutoMappingOutput()
+{
+  showAutoMappingPattern(QImage());
+  if (!_autoMappingOutputActive)
+    return;
+  _autoMappingOutputActive = false;
+  _outputScreenIdentity = _outputScreenBeforeAutoMapping;
+  _outputScreenIsSaved = _outputScreenSavedBeforeAutoMapping;
+  _outputMode = _outputModeBeforeAutoMapping;
+  _outputModeBeforeScreen = _outputModeBeforeScreenBeforeAutoMapping;
+  // Rebuilds the list of the screens, then shows the output as it was.
+  updateOutputScreens();
+}
+
+void MainWindow::showAutoMappingPattern(const QImage& image)
+{
+  outputWindow->getCanvas()->setPatternImage(image);
+}
+
+void MainWindow::setAutoMappingImage(const QImage& image)
+{
+  _autoMappingImage = image;
+  // A project may be cleared before the actions are made.
+  if (showAutoMappingImageAction)
+  {
+    const bool hasImage = !image.isNull();
+    showAutoMappingImageAction->setEnabled(hasImage);
+    clearAutoMappingImageAction->setEnabled(hasImage);
+    QSignalBlocker blocker(showAutoMappingImageAction);
+    showAutoMappingImageAction->setChecked(true);
+  }
+  if (destinationCanvas)
+    destinationCanvas->setBackgroundImage(image);
+}
+
+void MainWindow::setAutoMappingImageShown(bool shown)
+{
+  destinationCanvas->setBackgroundImage(shown ? _autoMappingImage : QImage());
+}
+
+void MainWindow::clearAutoMappingImage()
+{
+  setAutoMappingImage(QImage());
+}
+
+void MainWindow::openAutoMapping()
+{
+  AutoMappingDialog dialog(this);
+  dialog.exec();
 }
 
 void MainWindow::toggleOutputFillsScreen()

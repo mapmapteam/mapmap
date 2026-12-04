@@ -12,6 +12,7 @@
 #include "FrameStats.h"
 #include "VideoImpl.h"
 #include "MainWindow.h"
+#include "AutoMappingDialog.h"
 #include "OutputScreen.h"
 #include "MainApplication.h"
 
@@ -230,6 +231,17 @@ int main(int argc, char *argv[])
     "Write the game controllers connected, then each button pressed and each axis pushed beyond half way, until Ctrl+C. Opens no window.");
   parser.addOption(listGamepadsOption);
 
+  // --auto-mapping-simulation option
+  QCommandLineOption autoMappingSimulationOption("auto-mapping-simulation",
+    "In Tools > Auto-Mapping, film a computed scene instead of a camera: to try the scan without a camera or a projector.");
+  parser.addOption(autoMappingSimulationOption);
+
+  // --auto-mapping-save-images option
+  QCommandLineOption autoMappingSaveImagesOption("auto-mapping-save-images",
+    "Write the images of the camera kept by Tools > Auto-Mapping, and the scene seen from the projector, to <folder>. "
+    "Without this option, no image of the camera is ever written.", "folder");
+  parser.addOption(autoMappingSaveImagesOption);
+
   // Positional argument: file
   parser.addPositionalArgument("file", "Load project from that file.");
 
@@ -364,6 +376,9 @@ int main(int argc, char *argv[])
 
   if (parser.isSet(verboseOption))
     win->setVerbose(true);
+
+  AutoMappingDialog::setSimulation(parser.isSet(autoMappingSimulationOption));
+  AutoMappingDialog::setImagesFolder(parser.value(autoMappingSaveImagesOption));
 
 #ifdef HAVE_MCP
   QString mcpPortValue = parser.value("mcp-port");
