@@ -1,9 +1,14 @@
 /*
  * MainWindow.cpp
  *
- * (c) 2013 Sofian Audry -- info(@)sofianaudry(.)com
- * (c) 2013 Alexandre Quessy -- alexandre(@)quessy(.)net
- * (c) 2014 Dame Diongue -- baydamd(@)gmail(.)com
+ * (c) 2013-2026 Sofian Audry
+ * (c) 2013-2026 Alexandre Quessy
+ * (c) 2014-2020 Dame Diongue
+ * (c) 2014-2016 Vasilis Liaskovitis
+ * (c) 2017 ferhoyo
+ * (c) 2018 IMRC112-4
+ * (c) 2018 Jonathan Roman Bland
+ * (c) 2026 Jose Alvarez
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

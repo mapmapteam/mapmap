@@ -5,6 +5,8 @@
  * own class name so that a project reopens it with the capture back-end
  * instead of looking for a video file (issue #542).
  *
+ * (c) 2026 Alexandre Quessy
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

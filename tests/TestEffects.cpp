@@ -4,6 +4,8 @@
  * Unit tests for the effects put on sources and layers (src/core/Effect, EffectTypes,
  * EffectRenderer, and their use by Element, Texture and ShapeRenderer).
  *
+ * (c) 2026 Sofian Audry
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

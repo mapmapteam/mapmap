@@ -1,7 +1,9 @@
 /*
  * MacCursor.h
  *
- * (c) 2026 Alexandre Quessy -- alexandre(@)quessy(.)net
+ * (c) 2013-2016 Sofian Audry
+ * (c) 2014-2026 Alexandre Quessy
+ * (c) 2016 Dame Diongue
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

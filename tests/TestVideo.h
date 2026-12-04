@@ -7,6 +7,9 @@
  * Test clips are generated at runtime with the ffmpeg CLI (tests are skipped
  * if it is missing). OpenGL and camera tests are skipped when unavailable.
  *
+ * (c) 2026 Alexandre Quessy
+ * (c) 2026 Sofian Audry
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

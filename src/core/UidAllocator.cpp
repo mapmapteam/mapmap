@@ -1,8 +1,9 @@
 /*
  * UidAllocator.cpp
  *
- * (c) 2013 Sofian Audry -- info(@)sofianaudry(.)com
- * (c) 2013 Alexandre Quessy -- alexandre(@)quessy(.)net
+ * (c) 2013-2016 Sofian Audry
+ * (c) 2013 Alexandre Quessy
+ * (c) 2013 Vasilis Liaskovitis
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

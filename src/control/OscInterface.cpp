@@ -1,12 +1,11 @@
 /*
  * OscInterface.cpp
  *
- * Copyright (c) 2010 Alexandre Quessy <alexandre@quessy.net>
- * Copyright (c) 2010 Tristan Matthews <le.businessman@gmail.com>
- * (c) 2013 Sofian Audry -- info(@)sofianaudry(.)com
- * (c) 2013 Alexandre Quessy -- alexandre(@)quessy(.)net
- * (c) 2020 Alexandre Quessy -- alexandre(@)quessy(.)net
- * (c) 2026 Alexandre Quessy -- alexandre(@)quessy(.)net
+ * (c) 2010-2026 Alexandre Quessy
+ * (c) 2010 Tristan Matthews
+ * (c) 2013-2026 Sofian Audry
+ * (c) 2014 Vasilis Liaskovitis
+ * (c) 2015-2016 Dame Diongue
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

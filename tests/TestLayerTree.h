@@ -3,6 +3,9 @@
  *
  * Unit tests for src/gui/LayerTreeModel and the list of sources, which are trees.
  *
+ * (c) 2026 Alexandre Quessy
+ * (c) 2026 Sofian Audry
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

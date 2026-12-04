@@ -1,7 +1,9 @@
 /*
  * Quad.h
  *
- * (c) 2016 Sofian Audry -- info(@)sofianaudry(.)com
+ * (c) 2013-2026 Sofian Audry
+ * (c) 2014 Alexandre Quessy
+ * (c) 2019 Dame Diongue
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

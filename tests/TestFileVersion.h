@@ -6,6 +6,8 @@
  * .mmp file is loadable. Regression guard for the 1.0.0-alpha.1 version bump:
  * a saved pre-release project must remain loadable.
  *
+ * (c) 2026 Alexandre Quessy
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

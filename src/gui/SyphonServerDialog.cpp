@@ -1,7 +1,7 @@
 /*
  * SyphonServerDialog.cpp
  *
- * (c) 2026 Alexandre Quessy -- alexandre(@)quessy(.)net
+ * (c) 2026 Alexandre Quessy
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

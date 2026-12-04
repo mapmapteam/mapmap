@@ -4,6 +4,8 @@
  * Unit tests for the generators (src/core/Generator, Generators), the intermediate
  * image they draw into (src/core/IntermediateImage) and the frame counter.
  *
+ * (c) 2026 Sofian Audry
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

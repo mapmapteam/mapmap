@@ -4,7 +4,8 @@
  * Kept apart from MetaObjectRegistry.cpp so that the registry itself does not
  * depend on every source, layer and shape class.
  *
- * (c) 2026 Sofian Audry -- info(@)sofianaudry(.)com
+ * (c) 2013-2026 Sofian Audry
+ * (c) 2013-2026 Alexandre Quessy
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

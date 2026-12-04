@@ -1,7 +1,9 @@
 /*
  * Util.h
  *
- * (c) 2013 Sofian Audry -- info(@)sofianaudry(.)com
+ * (c) 2013-2026 Sofian Audry
+ * (c) 2013-2026 Alexandre Quessy
+ * (c) 2016-2018 Dame Diongue
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

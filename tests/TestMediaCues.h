@@ -1,7 +1,7 @@
 /*
  * TestMediaCues.h
  *
- * (c) 2026 MapMap contributors
+ * (c) 2026 Alexandre Quessy
  *
  * Unit tests for the cues of video files: the set of a project, and the settings of a video.
  *

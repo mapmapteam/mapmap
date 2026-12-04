@@ -5,7 +5,7 @@
  * elements, the position of an axis, the round dead zone of a stick, its squared response,
  * and when an axis counts as pressed. No controller is needed.
  *
- * (c) 2026 MapMap contributors
+ * (c) 2026 Alexandre Quessy
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

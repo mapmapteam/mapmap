@@ -4,6 +4,8 @@
  * Unit tests for the registry of the kinds of sources (src/core/SourceTypes) and the
  * menu actions made from it (src/gui/AddSourceActions).
  *
+ * (c) 2026 Sofian Audry
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

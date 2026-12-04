@@ -6,7 +6,7 @@
  * the reception itself (src/control/MidiInterface) is tried with a virtual port, where the
  * system has one (macOS, Linux with ALSA).
  *
- * (c) 2026 MapMap contributors
+ * (c) 2026 Alexandre Quessy
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

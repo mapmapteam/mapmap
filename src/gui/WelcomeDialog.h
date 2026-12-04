@@ -5,6 +5,9 @@
  * first steps (import a media file, read the documentation) and lets them opt
  * out of showing it on future launches.
  *
+ * (c) 2016-2026 Alexandre Quessy
+ * (c) 2016-2020 Dame Diongue
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

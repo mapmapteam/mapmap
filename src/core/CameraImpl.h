@@ -1,7 +1,9 @@
 /*
  * CameraImpl.h
  *
- * (c) 2019 Dame Diongue -- baydamd(@)gmail(.)com
+ * (c) 2013-2026 Sofian Audry
+ * (c) 2014-2026 Alexandre Quessy
+ * (c) 2019 Dame Diongue
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

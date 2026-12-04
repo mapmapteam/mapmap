@@ -1,7 +1,10 @@
 /*
  * ShortcutWindow.h
  *
- * (c) 2020 Dame Diongue -- baydamd(@)gmail(.)com
+ * (c) 2013-2016 Sofian Audry
+ * (c) 2014-2026 Alexandre Quessy
+ * (c) 2020 Dame Diongue
+ * (c) 2026 yoavv2
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
