@@ -89,10 +89,13 @@ const int ODD_QUARTER = ODD_SIZE / 4;
 const int GRADIENT_TOLERANCE = 8;
 
 /// The patterns shipped with MapMap, after the tools to fit shapes.
-const char* const PATTERN_FILES[] = { "gradient.fs" };
+const char* const PATTERN_FILES[] = { "gradient.fs", "stripes.fs" };
 
 /// Default speed of the patterns: one repeat every 10 seconds.
 const double DEFAULT_PATTERN_SPEED = 6.0;
+
+/// Seconds in a minute, to give speeds per minute.
+const double SECONDS_PER_MINUTE = 60.0;
 
 /// Two colours far from black, white and from each other, to tell them apart.
 const QColor ORANGE(240, 120, 0);
@@ -1442,6 +1445,31 @@ GeneratorPtr stillGradient()
   return gradient;
 }
 
+/// Returns the number of runs of one colour along a row of an image, or along a column.
+int runCount(const QImage& image, int index, bool alongRow)
+{
+  int runs = 1;
+  const int length = alongRow ? image.width() : image.height();
+  for (int i = 1; i < length; i++)
+  {
+    const QRgb before = alongRow ? image.pixel(i - 1, index) : image.pixel(index, i - 1);
+    const QRgb here = alongRow ? image.pixel(i, index) : image.pixel(index, i);
+    if (here != before)
+      runs++;
+  }
+  return runs;
+}
+
+/// Returns the number of pixels of a row of an image that have a colour.
+int pixelsOfColor(const QImage& image, int row, const QColor& color)
+{
+  int count = 0;
+  for (int x = 0; x < image.width(); x++)
+    if (closeColors(image.pixelColor(x, row), color))
+      count++;
+  return count;
+}
+
 } // namespace
 
 void TestGenerators::patternsDeclareDescribedSettings()
@@ -1462,6 +1490,7 @@ void TestGenerators::patternsMoveByDefault()
   for (const char* fileName : PATTERN_FILES)
   {
     GeneratorPtr pattern = shipped(fileName);
+    QVERIFY2(pattern, fileName);
     QCOMPARE(pattern->settings()->find("speed")->value().toDouble(), DEFAULT_PATTERN_SPEED);
     QCOMPARE(pattern->settings()->find("speed")->info().unit(), SettingInfo::PerMinute);
     QVERIFY2(pattern->isAnimated(), fileName);
@@ -1597,4 +1626,68 @@ void TestGenerators::gradientHardnessGivesPlainBands()
   CHECK_PIXEL(threeBands, 0, ODD_MIDDLE, ORANGE);
   CHECK_PIXEL(threeBands, ODD_QUARTER, ODD_MIDDLE, TEAL);
   CHECK_PIXEL(threeBands, ODD_MIDDLE, ODD_MIDDLE, PLUM);
+}
+
+void TestGenerators::stripesCrossTheImage()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Four pairs at 0°, sharp: eight upright stripes, the first of Color A.
+  GeneratorPtr stripes = shipped("stripes.fs");
+  stripes->setResolution(ODD_SIZE);
+  set(*stripes, "speed", 0.0);
+  set(*stripes, "softness", 0.0);
+  set(*stripes, "color_a", ORANGE);
+  set(*stripes, "color_b", TEAL);
+  QImage image = drawnImage(*stripes);
+  QCOMPARE(colorCount(image), 2);
+  QCOMPARE(runCount(image, ODD_MIDDLE, true), 8);
+  // A column inside a stripe: the middle column is on the edge between two.
+  const int insideStripe = ODD_MIDDLE - ODD_SIZE / 16;
+  QCOMPARE(runCount(image, insideStripe, false), 1);
+  CHECK_PIXEL(image, 0, ODD_MIDDLE, ORANGE);
+
+  // The share of Color A follows the width, to a pixel per edge.
+  set(*stripes, "stripe_width", 0.25);
+  image = drawnImage(*stripes);
+  const int expected = ODD_SIZE / 4;
+  const int edges = 8;
+  QVERIFY2(qAbs(pixelsOfColor(image, ODD_MIDDLE, ORANGE) - expected) <= edges,
+           qPrintable(QString("%1 pixels of Color A").arg(pixelsOfColor(image, ODD_MIDDLE, ORANGE))));
+
+  // At 90°, the stripes lie down.
+  set(*stripes, "stripe_width", 0.5);
+  set(*stripes, "angle", 90.0);
+  image = drawnImage(*stripes);
+  QCOMPARE(runCount(image, ODD_MIDDLE, false), 8);
+  QCOMPARE(runCount(image, insideStripe, true), 1);
+
+  // Soft edges blend the two colours.
+  set(*stripes, "softness", 4.0);
+  QVERIFY(colorCount(drawnImage(*stripes)) > 2);
+}
+
+void TestGenerators::stripesSpeedChangesDoNotJump()
+{
+  // The stripes move by as many pairs as the time played times the speed; changing the
+  // speed goes on from where they are.
+  GeneratorPtr stripesOwner = shipped("stripes.fs");
+  IsfGenerator* stripes = qobject_cast<IsfGenerator*>(stripesOwner.get());
+  QVERIFY(stripes);
+  const double pairsPerSecond = 1.0;
+  set(*stripes, "speed", pairsPerSecond * SECONDS_PER_MINUTE);
+  stripes->play();
+  QTest::qWait(PLAY_MS);
+  set(*stripes, "speed", 0.0);
+  const double stopTime = stripes->time();
+  const double stopped = stripes->generatorValue("phase");
+  QVERIFY2(turnDistance(stopped, stopTime * pairsPerSecond) < PHASE_TOLERANCE,
+           qPrintable(QString("%1 after %2 s").arg(stopped).arg(stopTime)));
+  QTest::qWait(PLAY_MS);
+  QCOMPARE(stripes->generatorValue("phase"), stopped);
+
+  set(*stripes, "speed", pairsPerSecond * SECONDS_PER_MINUTE);
+  QVERIFY(turnDistance(stripes->generatorValue("phase"), stopped) < PHASE_TOLERANCE);
 }
