@@ -20,6 +20,7 @@
 #include "SourceTypes.h"
 
 #include <QJsonArray>
+#include <QSet>
 #include <QJsonObject>
 #include <QTemporaryDir>
 
@@ -76,6 +77,27 @@ const int THREE_TENTHS_RADIUS = CENTRE + 3 * CENTRE / 10;
 
 /// Default number of squares of a checker, and of columns and rows of a grid.
 const int DEFAULT_COUNT = 4;
+
+/// Odd side of the images of the patterns, where rounding would show, its middle pixel, and
+/// a quarter of its side.
+const int ODD_SIZE = 97;
+const int ODD_MIDDLE = ODD_SIZE / 2;
+const int ODD_QUARTER = ODD_SIZE / 4;
+
+/// Largest difference allowed on a colour channel near the end of a smooth gradient, half a
+/// pixel from where it has exactly its colour.
+const int GRADIENT_TOLERANCE = 8;
+
+/// The patterns shipped with MapMap, after the tools to fit shapes.
+const char* const PATTERN_FILES[] = { "gradient.fs" };
+
+/// Default speed of the patterns: one repeat every 10 seconds.
+const double DEFAULT_PATTERN_SPEED = 6.0;
+
+/// Two colours far from black, white and from each other, to tell them apart.
+const QColor ORANGE(240, 120, 0);
+const QColor TEAL(0, 128, 160);
+const QColor PLUM(120, 30, 90);
 
 /// A generator owned by a test.
 typedef std::unique_ptr<Generator> GeneratorPtr;
@@ -1395,4 +1417,184 @@ void TestGenerators::isfAnimatorTurnsWithoutJumps()
   generator.rewind();
   QCOMPARE(generator.generatorValue("cycle"), 0.0);
   QCOMPARE(generator.generatorValue("pulse"), 0.0);
+}
+
+namespace {
+
+/// Returns the number of different colours of an image.
+int colorCount(const QImage& image)
+{
+  QSet<QRgb> colors;
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 0; x < image.width(); x++)
+      colors.insert(image.pixel(x, y));
+  return colors.size();
+}
+
+/// Returns a new gradient of size ODD_SIZE, still, between ORANGE and TEAL.
+GeneratorPtr stillGradient()
+{
+  GeneratorPtr gradient = shipped("gradient.fs");
+  gradient->setResolution(ODD_SIZE);
+  set(*gradient, "speed", 0.0);
+  set(*gradient, "color_a", ORANGE);
+  set(*gradient, "color_b", TEAL);
+  return gradient;
+}
+
+} // namespace
+
+void TestGenerators::patternsDeclareDescribedSettings()
+{
+  for (const char* fileName : PATTERN_FILES)
+  {
+    GeneratorPtr pattern = shipped(fileName);
+    QVERIFY2(pattern, fileName);
+    const IsfGenerator* isf = qobject_cast<IsfGenerator*>(pattern.get());
+    QVERIFY2(isf, fileName);
+    QVERIFY2(isf->shader().warnings().isEmpty(), qPrintable(isf->shader().warnings().join("\n")));
+    QCOMPARE(undescribedPaths(*pattern), QStringList());
+  }
+}
+
+void TestGenerators::patternsMoveByDefault()
+{
+  for (const char* fileName : PATTERN_FILES)
+  {
+    GeneratorPtr pattern = shipped(fileName);
+    QCOMPARE(pattern->settings()->find("speed")->value().toDouble(), DEFAULT_PATTERN_SPEED);
+    QCOMPARE(pattern->settings()->find("speed")->info().unit(), SettingInfo::PerMinute);
+    QVERIFY2(pattern->isAnimated(), fileName);
+    set(*pattern, "speed", 0.0);
+    QVERIFY2(!pattern->isAnimated(), fileName);
+  }
+}
+
+void TestGenerators::gradientDrawsItsShapes()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Linear at 0°, mirrored: the first colour on the left and right edges, the second in the
+  // middle.
+  GeneratorPtr gradient = stillGradient();
+  QImage image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE));
+  CHECK_PIXEL(image, ODD_MIDDLE, ODD_MIDDLE, TEAL);
+  QVERIFY(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE));
+  // The same colour down each column, but for the dithering.
+  CHECK_PIXEL(image, ODD_QUARTER, 0, image.pixelColor(ODD_QUARTER, ODD_SIZE - 1));
+
+  // Not mirrored: from the first colour on the left to the second on the right.
+  set(*gradient, "mirror", false);
+  image = drawnImage(*gradient);
+  QVERIFY2(closeColors(image.pixelColor(0, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE),
+           qPrintable(colorText(image.pixelColor(0, ODD_MIDDLE))));
+  QVERIFY2(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), TEAL, GRADIENT_TOLERANCE),
+           qPrintable(colorText(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE))));
+
+  // At 90°, from the top to the bottom.
+  set(*gradient, "angle", 90.0);
+  image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(ODD_MIDDLE, 0), ORANGE, GRADIENT_TOLERANCE));
+  QVERIFY(closeColors(image.pixelColor(ODD_MIDDLE, ODD_SIZE - 1), TEAL, GRADIENT_TOLERANCE));
+
+  // Radial: the first colour at the centre, the same colour at the same distance from it.
+  set(*gradient, "mirror", true);
+  set(*gradient, "shape", "radial");
+  image = drawnImage(*gradient);
+  CHECK_PIXEL(image, ODD_MIDDLE, ODD_MIDDLE, ORANGE);
+  CHECK_PIXEL(image, ODD_MIDDLE + ODD_QUARTER, ODD_MIDDLE, image.pixelColor(ODD_MIDDLE, ODD_MIDDLE - ODD_QUARTER));
+  QVERIFY(closeColors(image.pixelColor(ODD_MIDDLE + ODD_QUARTER, ODD_MIDDLE), TEAL, GRADIENT_TOLERANCE));
+
+  // Moved centre: the first colour follows it.
+  set(*gradient, "center", QPointF(0.25, 0.75));
+  image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(ODD_QUARTER, ODD_SIZE - 1 - ODD_QUARTER), ORANGE, GRADIENT_TOLERANCE));
+  set(*gradient, "center", QPointF(0.5, 0.5));
+
+  // Conic: the same colour along each ray from the centre, another colour on another ray.
+  set(*gradient, "shape", "conic");
+  image = drawnImage(*gradient);
+  CHECK_PIXEL(image, ODD_MIDDLE + ODD_QUARTER, ODD_MIDDLE - 2, image.pixelColor(ODD_SIZE - 2, ODD_MIDDLE - 4));
+  QVERIFY(!closeColors(image.pixelColor(ODD_MIDDLE + ODD_QUARTER, ODD_MIDDLE - 2),
+                       image.pixelColor(ODD_MIDDLE - 2, ODD_MIDDLE + ODD_QUARTER), GRADIENT_TOLERANCE));
+
+  // Diamond: the same colour along each side of a square on its corner.
+  set(*gradient, "shape", "diamond");
+  image = drawnImage(*gradient);
+  CHECK_PIXEL(image, ODD_MIDDLE + ODD_QUARTER, ODD_MIDDLE, image.pixelColor(ODD_MIDDLE, ODD_MIDDLE + ODD_QUARTER));
+  CHECK_PIXEL(image, ODD_MIDDLE + ODD_QUARTER / 2, ODD_MIDDLE + ODD_QUARTER / 2,
+              image.pixelColor(ODD_MIDDLE + ODD_QUARTER, ODD_MIDDLE));
+  CHECK_PIXEL(image, ODD_MIDDLE, ODD_MIDDLE, ORANGE);
+}
+
+void TestGenerators::gradientBlendsTwoOrThreeColors()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Three colours, not mirrored: the first on the left, the second in the middle, the third
+  // on the right.
+  GeneratorPtr gradient = stillGradient();
+  set(*gradient, "mirror", false);
+  set(*gradient, "three_colors", true);
+  set(*gradient, "color_c", PLUM);
+  QImage image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE));
+  CHECK_PIXEL(image, ODD_MIDDLE, ODD_MIDDLE, TEAL);
+  QVERIFY(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), PLUM, GRADIENT_TOLERANCE));
+
+  // Swapped: the last colour comes first.
+  set(*gradient, "swap_colors", true);
+  image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), PLUM, GRADIENT_TOLERANCE));
+  QVERIFY(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE));
+
+  // Two colours, swapped.
+  set(*gradient, "three_colors", false);
+  image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), TEAL, GRADIENT_TOLERANCE));
+  QVERIFY(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE));
+
+  // Repeated four times, mirrored: the second colour in the middle of each repeat.
+  set(*gradient, "swap_colors", false);
+  set(*gradient, "mirror", true);
+  set(*gradient, "repeats", 4.0);
+  image = drawnImage(*gradient);
+  const int repeatWidth = ODD_SIZE / 4;
+  for (int repeat = 0; repeat < 4; repeat++)
+    QVERIFY(closeColors(image.pixelColor(repeat * repeatWidth + repeatWidth / 2, ODD_MIDDLE), TEAL,
+                        2 * GRADIENT_TOLERANCE));
+}
+
+void TestGenerators::gradientHardnessGivesPlainBands()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  GeneratorPtr gradient = stillGradient();
+  set(*gradient, "shape", "radial");
+  set(*gradient, "repeats", 3.0);
+  QVERIFY(colorCount(drawnImage(*gradient)) > 2);
+
+  // Fully hard: nothing but the two colours, whatever the dithering.
+  set(*gradient, "hardness", 1.0);
+  const QImage image = drawnImage(*gradient);
+  QCOMPARE(colorCount(image), 2);
+  CHECK_PIXEL(image, ODD_MIDDLE, ODD_MIDDLE, ORANGE);
+
+  // Three colours, fully hard: three bands, Color B between the two others.
+  set(*gradient, "shape", "linear");
+  set(*gradient, "repeats", 1.0);
+  set(*gradient, "three_colors", true);
+  set(*gradient, "color_c", PLUM);
+  const QImage threeBands = drawnImage(*gradient);
+  QCOMPARE(colorCount(threeBands), 3);
+  CHECK_PIXEL(threeBands, 0, ODD_MIDDLE, ORANGE);
+  CHECK_PIXEL(threeBands, ODD_QUARTER, ODD_MIDDLE, TEAL);
+  CHECK_PIXEL(threeBands, ODD_MIDDLE, ODD_MIDDLE, PLUM);
 }

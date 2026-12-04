@@ -52,6 +52,7 @@ const MenuRank SHIPPED_RANKS[] = {
   { "checker.fs",     CHECKER_MENU_ORDER },
   { "grid.fs",        GRID_MENU_ORDER },
   { "color-wheel.fs", COLOR_WHEEL_MENU_ORDER },
+  { "gradient.fs",    GRADIENT_MENU_ORDER },
 };
 
 /// Returns the rank of a shader in the Add Generator menu.
