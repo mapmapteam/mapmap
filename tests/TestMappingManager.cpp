@@ -97,6 +97,24 @@ void TestMappingManager::moveWithinStack()
   QCOMPARE(manager.getLayerIndex(first), 1);
 }
 
+void TestMappingManager::reorderIsAtomic()
+{
+  MappingManager manager;
+  const Source::ptr source = makeColor("red");
+  manager.addSource(source);
+  const uid first = manager.addLayer(makeColorLayer(source, "first"));
+  const uid second = manager.addLayer(makeColorLayer(source, "second"));
+  QVERIFY(manager.reorderLayers({ first, second }));
+  const QList<QVector<uid>> invalidOrders = { { second }, { second, second }, { second, NULL_UID } };
+  for (const QVector<uid>& order : invalidOrders) {
+    QVERIFY(!manager.reorderLayers(order));
+    QCOMPARE(manager.getLayer(0)->getId(), first);
+    QCOMPARE(manager.getLayer(1)->getId(), second);
+    QCOMPARE(manager.getLayer(0)->getDepth(), 0);
+    QCOMPARE(manager.getLayer(1)->getDepth(), 1);
+  }
+}
+
 void TestMappingManager::findByNamePattern()
 {
   MappingManager manager;

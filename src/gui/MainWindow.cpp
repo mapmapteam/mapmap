@@ -4939,7 +4939,8 @@ void MainWindow::syncLayerManager()
     uid layerId = layerListModel->getIndexFromRow(row).data(Qt::UserRole).toInt();
     newOrder.push_back(layerId);
   }
-  mappingManager->reorderLayers(newOrder);
+  if (!mappingManager->reorderLayers(newOrder))
+    qWarning() << "Ignoring an invalid layer order from the tree";
 }
 
 bool MainWindow::fileExists(const QString &file)
