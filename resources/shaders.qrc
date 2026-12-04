@@ -8,6 +8,7 @@
     <file alias="gradient.fs">shaders/gradient.fs</file>
     <file alias="stripes.fs">shaders/stripes.fs</file>
     <file alias="waves.fs">shaders/waves.fs</file>
+    <file alias="noise.fs">shaders/noise.fs</file>
     <file alias="color-adjustment.fs">shaders/color-adjustment.fs</file>
     <file alias="invert.fs">shaders/invert.fs</file>
     <file alias="colorize.fs">shaders/colorize.fs</file>
