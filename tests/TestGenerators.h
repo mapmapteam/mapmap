@@ -61,6 +61,8 @@ private slots:
   void gradientDrawsItsShapes();
   void gradientBlendsTwoOrThreeColors();
   void gradientHardnessGivesPlainBands();
+  void stripesCrossTheImage();
+  void stripesSpeedChangesDoNotJump();
 };
 
 #endif /* TEST_GENERATORS_H_ */
