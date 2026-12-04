@@ -48,7 +48,7 @@ void EffectInspector::showEffect(Element* owner, LinkTarget::ElementKind kind, u
   _kind = kind;
   _ownerId = owner->getId();
   _effectId = effectId;
-  setHeader(effect->effectName(), tr("Effect"), effect->typeName());
+  setHeader(effect->effectName(), tr("Effect"));
   InspectorPage* page = addPage(tr("Effect"), owner->settings(), EFFECT_PAGE_KEY);
   page->setFocusGroup(QString("%1/%2").arg(ProjectLabels::EFFECT).arg(effectId));
   page->setNotice(notice);

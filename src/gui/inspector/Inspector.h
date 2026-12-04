@@ -286,15 +286,11 @@ public:
   /// needs another call.
   static void useMapMapColors(QWidget* widget);
 
-  /// Shows the name of the element and its kind, such as "Video"; the tooltip of the kind
-  /// gives the type, as project files write it, such as "mapmap:video", when there is one.
-  void setHeader(const QString& name, const QString& kind, const QString& type = QString());
+  /// Shows the name of the element and its kind, such as "Video".
+  void setHeader(const QString& name, const QString& kind);
 
   /// Returns the name shown in the header.
   QString headerName() const;
-
-  /// Returns the tooltip of the kind shown in the header: empty when it has no type.
-  QString headerKindToolTip() const;
 
   /// Adds a tab showing a tree of settings; key names its groups in the preferences.
   InspectorPage* addPage(const QString& title, SettingGroup* root, const QString& key);
