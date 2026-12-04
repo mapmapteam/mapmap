@@ -18,7 +18,7 @@
 | <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Undo |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Redo |
 | <kbd>Ctrl</kbd> + <kbd>D</kbd> | Duplicate layer |
-| <kbd>Delete</kbd> | Delete layer |
+| <kbd>Delete</kbd> | Delete layer, or the selected group and its layers, after asking |
 | <kbd>F2</kbd> | Rename layer |
 | <kbd>H</kbd> | Flip horizontally (in the input view: flip the image inside the layer) |
 | <kbd>V</kbd> | Flip vertically (in the input view: flip the image inside the layer) |
@@ -32,6 +32,8 @@
 | <kbd>Page Down</kbd> | Lower layer |
 | <kbd>Home</kbd> | Raise layer to top |
 | <kbd>End</kbd> | Lower layer to bottom |
+| <kbd>Ctrl</kbd> + <kbd>G</kbd> | Put the selected layers in a new group |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> | Ungroup: the layers stay, the group goes |
 
 | View | |
 | --- | --- |

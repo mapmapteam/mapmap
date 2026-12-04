@@ -308,6 +308,31 @@ DeleteLayerCommand::DeleteLayerCommand(MainWindow *mainWindow, uid layerId, QUnd
   setText(QObject::tr("Delete layer"));
 }
 
+DeleteGroupCommand::DeleteGroupCommand(MainWindow* mainWindow, uid groupId) :
+  _mainWindow(mainWindow),
+  _groupId(groupId)
+{
+  setText(QObject::tr("Delete group"));
+  // Its layers are deleted as one by one, as children of this command.
+  for (const Layer::ptr& layer : mainWindow->getMappingManager().getGroupLayers(groupId))
+    new DeleteLayerCommand(mainWindow, layer->getId(), this);
+}
+
+void DeleteGroupCommand::undo()
+{
+  // The layers come back on top of the stack; the places kept put them back in the group.
+  QUndoCommand::undo();
+  _mainWindow->getMappingManager().restoreStack(_before);
+}
+
+void DeleteGroupCommand::redo()
+{
+  MappingManager& manager = _mainWindow->getMappingManager();
+  _before = manager.stack();
+  QUndoCommand::redo();
+  manager.removeGroup(_groupId);
+}
+
 void DeleteLayerCommand::undo()
 {
   if (!_layer.isNull())

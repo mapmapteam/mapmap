@@ -195,6 +195,7 @@ SOURCES += \
     $$CORE/Layer.cpp \
     $$CORE/Link.cpp \
     $$CORE/MoveLayerCommand.cpp \
+    $$CORE/StackChangeCommand.cpp \
     $$CORE/MappingManager.cpp \
     $$CORE/ProjectReader.cpp \
     $$CORE/ProjectWriter.cpp \

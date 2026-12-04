@@ -126,7 +126,7 @@ bool buttonActs(LayerRowButton button, const QModelIndex& index)
   if (isLayerRow(index))
     return true;
   if (isGroupRow(index))
-    return button == LayerRowButton::Hide || button == LayerRowButton::Solo || button == LayerRowButton::Lock;
+    return button != LayerRowButton::Duplicate;
   return isSwitchRow(index) && (button == LayerRowButton::Hide || button == LayerRowButton::Delete);
 }
 
@@ -333,7 +333,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
               MM::MAPPING_LIST_ICON_SIZE);
       mappingDuplicateButton.text = tr("Duplicate layer");
 
-      // delete button: greyed on a group, which is not deleted from the list yet
+      // delete button
       QStyleOptionToolButton mappingDeleteButton;
       if (buttonActs(LayerRowButton::Delete, index))
         mappingDeleteButton.state |= QStyle::State_Enabled;
@@ -448,6 +448,7 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
     case LayerRowButton::Hide: lines << tr("Show or hide the layers of the group"); break;
     case LayerRowButton::Solo: lines << tr("Solo group: show only its layers"); break;
     case LayerRowButton::Lock: lines << tr("Lock the layers of the group"); break;
+    case LayerRowButton::Delete: lines << tr("Delete the group and its layers"); break;
     default:                   lines << tr("Not available for a group yet"); break;
     }
   }
@@ -497,14 +498,16 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
     else if (mouseEvent->buttons() & Qt::LeftButton && isGroupRow(index)
         && layerRowButtonAt(index.column(), option.rect, mouseEvent->pos(), &button))
     {
-      // The eye, the solo and the lock of a group act at the first click, folded or not; its
-      // other buttons are greyed and do nothing.
+      // The buttons of a group act at the first click, folded or not; duplicate is greyed
+      // and does nothing.
       if (button == LayerRowButton::Hide)
         model->setData(index, !(index.data(Qt::CheckStateRole).toBool()), Qt::CheckStateRole);
       else if (button == LayerRowButton::Solo)
         model->setData(index, !(index.data(LayerTreeModel::SoloRole).toBool()), LayerTreeModel::SoloRole);
       else if (button == LayerRowButton::Lock)
         model->setData(index, !(index.data(LayerTreeModel::LockedRole).toBool()), LayerTreeModel::LockedRole);
+      else if (button == LayerRowButton::Delete)
+        emit groupRemoved(index.data(LayerTreeModel::GroupIdRole).toInt());
       return true;
     }
     else if (mouseEvent->buttons() & Qt::LeftButton && isLayerRow(index)

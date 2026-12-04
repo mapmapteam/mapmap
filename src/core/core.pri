@@ -68,6 +68,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/Layer.cpp \
     $$PWD/Link.cpp \
     $$PWD/MoveLayerCommand.cpp \
+    $$PWD/StackChangeCommand.cpp \
     $$PWD/MappingManager.cpp \
     $$PWD/MetaObjectRegistry.cpp \
     $$PWD/MidiMessage.cpp \

@@ -88,6 +88,55 @@ void Group::setCollapsed(bool collapsed)
   }
 }
 
+QString Group::nameFor(const QStringList& layerNames)
+{
+  if (layerNames.isEmpty())
+    return QString();
+
+  // The start they all share.
+  QString start = layerNames.first();
+  for (const QString& name : layerNames)
+  {
+    int i = 0;
+    while (i < start.size() && i < name.size() && start.at(i) == name.at(i))
+      i++;
+    start.truncate(i);
+  }
+  // Cut back to the end of a word: "Car" and "Cat" share "Ca", which names neither.
+  auto cutsAWord = [&layerNames](const QString& part) {
+    if (part.isEmpty() || !part.back().isLetterOrNumber())
+      return false;
+    for (const QString& name : layerNames)
+      if (name.size() > part.size() && name.at(part.size()).isLetter() && part.back().isLetter())
+        return true;
+    return false;
+  };
+  while (cutsAWord(start))
+    start.chop(1);
+  // Without the numbers, spaces and dashes of the end.
+  while (!start.isEmpty() && (start.back().isDigit() || start.back().isSpace()
+                              || start.back() == QLatin1Char('-') || start.back() == QLatin1Char('_')))
+    start.chop(1);
+  if (!start.isEmpty())
+    return start;
+
+  const int MAXIMUM_LENGTH = 30;
+  const QString names = layerNames.join(QStringLiteral(", "));
+  if (names.size() <= MAXIMUM_LENGTH)
+    return names;
+  return names.left(MAXIMUM_LENGTH).trimmed() + QChar(0x2026);
+}
+
+QString Group::numberedName(const QStringList& takenNames)
+{
+  for (int number = 1; ; number++)
+  {
+    const QString name = tr("Group %1").arg(number);
+    if (!takenNames.contains(name))
+      return name;
+  }
+}
+
 QStringList Group::_reservedKeys() const
 {
   return Element::_reservedKeys() << ProjectLabels::DEPTH;

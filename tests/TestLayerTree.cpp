@@ -617,9 +617,13 @@ void TestLayerTree::groupRowSwitches()
   t.model.setGroupRow(row);
   QCOMPARE(changed.count(), 4);
 
-  // A group is not dragged, and takes no drop, yet.
-  QVERIFY(!(t.model.flags(group) & Qt::ItemIsDragEnabled));
-  QVERIFY(!(t.model.flags(group) & Qt::ItemIsDropEnabled));
+  // A group is dragged, and takes drops: the view frames it. A layer takes none, so that
+  // the view draws a line above or below it.
+  QVERIFY(t.model.flags(group) & Qt::ItemIsDragEnabled);
+  QVERIFY(t.model.flags(group) & Qt::ItemIsDropEnabled);
+  QVERIFY(t.model.flags(t.model.layerIndex(t.id(2))) & Qt::ItemIsDragEnabled);
+  QVERIFY(!(t.model.flags(t.model.layerIndex(t.id(2))) & Qt::ItemIsDropEnabled));
+  QVERIFY(t.model.flags(QModelIndex()) & Qt::ItemIsDropEnabled);
 }
 
 void TestLayerTree::effectRowUnderLayerOfGroup()
@@ -674,17 +678,77 @@ void TestLayerTree::dragCountsTheLayersOfGroups()
   QCOMPARE(requested.at(0).at(0).toInt(), t.id(2));
   QCOMPARE(requested.at(0).at(1).toInt(), 2);
 
-  // A layer of the group, dropped onto the top layer: at its row.
-  QMimeData* data = t.model.mimeData({ t.model.layerIndex(t.id(0)) });
-  QVERIFY(t.model.dropMimeData(data, Qt::MoveAction, -1, -1, t.model.layerIndex(t.id(2))));
-  delete data;
-  QCOMPARE(requested.count(), 2);
-  QCOMPARE(requested.at(1).at(0).toInt(), t.id(0));
-  QCOMPARE(requested.at(1).at(1).toInt(), 0);
+  // The other drops ask for a place: in a group, or out of any.
+  QSignalSpy placed(&t.model, &LayerTreeModel::layersPlaceRequested);
+  auto drop = [&t](const QModelIndexList& rows, int row, const QModelIndex& parent) {
+    QMimeData* data = t.model.mimeData(rows);
+    const bool dropped = t.model.dropMimeData(data, Qt::MoveAction, row, -1, parent);
+    delete data;
+    return dropped;
+  };
 
-  // Onto a group: not yet.
-  QVERIFY(!dragLayer(t.model, 0, -1, t.model.groupIndex(TOYS)));
-  QCOMPARE(requested.count(), 2);
+  // A layer of the group, dropped onto the top layer: at its row, out of the group.
+  QVERIFY(drop({ t.model.layerIndex(t.id(0)) }, -1, t.model.layerIndex(t.id(2))));
+  QCOMPARE(placed.count(), 1);
+  QCOMPARE(placed.at(0).at(0).value<QVector<uid>>(), QVector<uid>({ t.id(0) }));
+  QCOMPARE(placed.at(0).at(1).toInt(), NULL_UID);
+  QCOMPARE(placed.at(0).at(2).toInt(), 0);
+
+  // The top layer, dropped onto the group, which the view frames: at the top of its layers.
+  QVERIFY(dragLayer(t.model, 0, -1, t.model.groupIndex(TOYS)));
+  QCOMPARE(placed.count(), 2);
+  QCOMPARE(placed.at(1).at(0).value<QVector<uid>>(), QVector<uid>({ t.id(2) }));
+  QCOMPARE(placed.at(1).at(1).toInt(), TOYS);
+  QCOMPARE(placed.at(1).at(2).toInt(), 0);
+
+  // Between the two layers of the group, both rows given at once: from the top, wherever
+  // the selection started.
+  QVERIFY(drop({ t.model.layerIndex(t.id(0)), t.model.layerIndex(t.id(2), MM::IconAndNameColum),
+                 t.model.layerIndex(t.id(2)) }, 1, t.model.groupIndex(TOYS, 0)));
+  QCOMPARE(placed.count(), 3);
+  QCOMPARE(placed.at(2).at(0).value<QVector<uid>>(), QVector<uid>({ t.id(2), t.id(0) }));
+  QCOMPARE(placed.at(2).at(1).toInt(), TOYS);
+  QCOMPARE(placed.at(2).at(2).toInt(), 1);
+
+  // Among the effects of a layer: refused.
+  t.model.setChildRows(t.id(2), { { 42, QIcon(), "Color Adjustment", true, EFFECT_SWITCH } });
+  QVERIFY(!drop({ t.model.layerIndex(t.id(0)) }, 0, t.model.layerIndex(t.id(2), 0)));
+  QCOMPARE(placed.count(), 3);
+  QCOMPARE(requested.count(), 1);
+}
+
+void TestLayerTree::dragMovesGroups()
+{
+  ThreeLayers t;
+  QObject::disconnect(&t.model, nullptr, &t.manager, nullptr);
+  QObject::disconnect(&t.manager, nullptr, &t.model, nullptr);
+  groupTwo(t);
+  QSignalSpy moved(&t.model, &LayerTreeModel::groupMoveRequested);
+  QSignalSpy placed(&t.model, &LayerTreeModel::layersPlaceRequested);
+  auto drop = [&t](const QModelIndexList& rows, int row, const QModelIndex& parent) {
+    QMimeData* data = t.model.mimeData(rows);
+    const bool dropped = t.model.dropMimeData(data, Qt::MoveAction, row, -1, parent);
+    delete data;
+    return dropped;
+  };
+  const QModelIndex group = t.model.groupIndex(TOYS);
+
+  // To the top: the place counted before it leaves its own.
+  QVERIFY(drop({ group }, 0, QModelIndex()));
+  QCOMPARE(moved.count(), 1);
+  QCOMPARE(moved.at(0).at(0).toInt(), TOYS);
+  QCOMPARE(moved.at(0).at(1).toInt(), 0);
+  // Just above or below itself: it stays, and asks nothing.
+  QVERIFY(drop({ group }, 1, QModelIndex()));
+  QVERIFY(drop({ group }, 2, QModelIndex()));
+  QCOMPARE(moved.count(), 1);
+
+  // A group holds no group, and goes alone.
+  QVERIFY(!drop({ group }, -1, group));
+  QVERIFY(!drop({ group }, 0, group.siblingAtColumn(0)));
+  QVERIFY(!drop({ group, t.model.layerIndex(t.id(2)) }, 0, QModelIndex()));
+  QCOMPARE(moved.count(), 1);
+  QCOMPARE(placed.count(), 0);
 }
 
 void TestLayerTree::delegateClicksOnGroupButtons()
@@ -707,11 +771,14 @@ void TestLayerTree::delegateClicksOnGroupButtons()
   v.click(LayerRowButton::Lock, group);
   QVERIFY(t.model.groupRow(TOYS).locked);
 
-  // Duplicate and delete are greyed on a group.
+  // Duplicate is greyed on a group. Its cross asks to delete it: the main window asks first.
+  QSignalSpy groupRemoved(&v.delegate, &LayerItemDelegate::groupRemoved);
   v.click(LayerRowButton::Duplicate, group);
   v.click(LayerRowButton::Delete, group);
   QCOMPARE(removed.count(), 0);
   QCOMPARE(duplicated.count(), 0);
+  QCOMPARE(groupRemoved.count(), 1);
+  QCOMPARE(groupRemoved.at(0).at(0).toInt(), TOYS);
   QCOMPARE(t.model.rowCount(), 2);
 
   // While learning, the eye of a group chooses the eye of the group, to link it to a key.

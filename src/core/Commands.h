@@ -27,6 +27,7 @@
 #include "Effect.h"
 #include "Link.h"
 #include "ShapeHandles.h"
+#include "MappingManager.h"
 
 namespace mmp {
 
@@ -261,6 +262,40 @@ private:
   Layer::ptr _layer;
   MM::MoveElement _moveType;
   int _fromIdx = -1;
+};
+
+/**
+ * Changes the arrangement of the stack: groups made, unmade or moved, layers put in them or
+ * taken out. Keeps the places before and after, as MappingManager::stack() gives them.
+ */
+class StackChangeCommand : public QUndoCommand
+{
+public:
+  StackChangeCommand(MappingManager& manager, const QVector<MappingManager::StackEntry>& before,
+                     const QVector<MappingManager::StackEntry>& after, const QString& text);
+
+  void undo() override;
+  void redo() override;
+
+private:
+  MappingManager& _manager;
+  QVector<MappingManager::StackEntry> _before;
+  QVector<MappingManager::StackEntry> _after;
+};
+
+/// Deletes a group and its layers; undo puts them back, each at its place.
+class DeleteGroupCommand : public QUndoCommand
+{
+public:
+  DeleteGroupCommand(MainWindow* mainWindow, uid groupId);
+
+  void undo() override;
+  void redo() override;
+
+private:
+  MainWindow* _mainWindow;
+  uid _groupId;
+  QVector<MappingManager::StackEntry> _before;
 };
 
 /**

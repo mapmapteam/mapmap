@@ -509,3 +509,138 @@ void TestMappingManager::arrangesGroupsReadFromFile()
   QCOMPARE(p.manager.nGroups(), 0);
   QCOMPARE(p.manager.nStackEntries(), 0);
 }
+
+void TestMappingManager::placesLayersInAndOutOfGroups()
+{
+  FourLayers p;
+  Group::ptr group(new Group);
+  // From the top: a, the group, b, c, d.
+  p.manager.addGroup(group, 1);
+  QSignalSpy stackChanged(&p.manager, &MappingManager::stackChanged);
+
+  // c and a, in the order given, at the top of the group.
+  QVERIFY(p.manager.placeLayers({ p.c->getId(), p.a->getId() }, group->getId(), 0));
+  QCOMPARE(layerNames(p.manager), QStringList({ "c", "a", "b", "d" }));
+  QCOMPARE(p.manager.getGroupLayers(group->getId()), QVector<Layer::ptr>({ p.c, p.a }));
+  QCOMPARE(p.a->getGroup(), group);
+  QCOMPARE(p.a->getDepth(), 1);
+  QCOMPARE(stackChanged.count(), 1);
+
+  // d between c and a; a row past the bottom of the group is its bottom.
+  QVERIFY(p.manager.placeLayers({ p.d->getId() }, group->getId(), 1));
+  QCOMPARE(p.manager.getGroupLayers(group->getId()), QVector<Layer::ptr>({ p.c, p.d, p.a }));
+  // Within the group, the row is counted before c leaves its own: below a.
+  QVERIFY(p.manager.placeLayers({ p.c->getId() }, group->getId(), 99));
+  QCOMPARE(p.manager.getGroupLayers(group->getId()), QVector<Layer::ptr>({ p.d, p.a, p.c }));
+
+  // Out of the group, at a place of the top level: the group, then b, are the places 0 and 1.
+  QVERIFY(p.manager.placeLayers({ p.a->getId() }, NULL_UID, 2));
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "c", "b", "a" }));
+  QCOMPARE(p.a->getGroup(), Group::ptr());
+  QCOMPARE(p.manager.nStackEntries(), 3);
+  // At the top level, b leaving its place above a counts too: a stays below b.
+  QVERIFY(p.manager.placeLayers({ p.b->getId() }, NULL_UID, 3));
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "c", "a", "b" }));
+
+  // Unknown layers or groups change nothing.
+  QVERIFY(!p.manager.placeLayers({ p.b->getId(), 999 }, group->getId(), 0));
+  QVERIFY(!p.manager.placeLayers({ p.b->getId() }, 999, 0));
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "c", "a", "b" }));
+  QCOMPARE(p.b->getGroup(), Group::ptr());
+}
+
+void TestMappingManager::movesGroupWithItsLayers()
+{
+  FourLayers p;
+  Group::ptr group(new Group);
+  p.manager.addGroup(group, 0);
+  p.manager.placeLayers({ p.a->getId(), p.b->getId() }, group->getId(), 0);
+  // From the top: the group (a, b), c, d.
+  QCOMPARE(p.manager.nStackEntries(), 3);
+
+  // Below d: the places are counted before the group leaves its own.
+  QVERIFY(p.manager.moveGroup(group->getId(), 3));
+  QCOMPARE(layerNames(p.manager), QStringList({ "c", "d", "a", "b" }));
+  QCOMPARE(p.a->getDepth(), 2);
+  QCOMPARE(p.manager.getGroupDepth(group->getId()), 2);
+  QVERIFY(p.manager.moveGroup(group->getId(), 1));
+  QCOMPARE(layerNames(p.manager), QStringList({ "c", "a", "b", "d" }));
+  QVERIFY(!p.manager.moveGroup(999, 0));
+}
+
+void TestMappingManager::restoresTheStack()
+{
+  FourLayers p;
+  const QVector<MappingManager::StackEntry> flat = p.manager.stack();
+  Group::ptr group(new Group);
+  p.manager.addGroup(group, 2);
+  p.manager.placeLayers({ p.d->getId(), p.a->getId() }, group->getId(), 0);
+  const QVector<MappingManager::StackEntry> grouped = p.manager.stack();
+  QCOMPARE(layerNames(p.manager), QStringList({ "b", "d", "a", "c" }));
+
+  // Back to the start: the group goes, its layers take their rows again.
+  QSignalSpy stackChanged(&p.manager, &MappingManager::stackChanged);
+  QVERIFY(p.manager.restoreStack(flat));
+  QCOMPARE(layerNames(p.manager), QStringList({ "a", "b", "c", "d" }));
+  QCOMPARE(p.manager.nGroups(), 0);
+  QCOMPARE(p.a->getGroup(), Group::ptr());
+  QCOMPARE(p.d->getDepth(), 3);
+  QCOMPARE(stackChanged.count(), 1);
+  // The same again changes nothing.
+  QVERIFY(p.manager.restoreStack(flat));
+  QCOMPARE(stackChanged.count(), 1);
+
+  // And forth: the same group, with its layers.
+  QVERIFY(p.manager.restoreStack(grouped));
+  QCOMPARE(p.manager.getGroupById(group->getId()), group);
+  QCOMPARE(p.d->getGroup(), group);
+  QCOMPARE(layerNames(p.manager), QStringList({ "b", "d", "a", "c" }));
+
+  // Places whose layers are not those of the project are refused.
+  QVector<MappingManager::StackEntry> missing = flat;
+  missing.removeLast();
+  QVERIFY(!p.manager.restoreStack(missing));
+  QVector<MappingManager::StackEntry> twice = flat;
+  twice.append(flat.first());
+  QVERIFY(!p.manager.restoreStack(twice));
+  QCOMPARE(layerNames(p.manager), QStringList({ "b", "d", "a", "c" }));
+}
+
+void TestMappingManager::undoesStackChanges()
+{
+  FourLayers p;
+  QUndoStack undo;
+  const QVector<MappingManager::StackEntry> before = p.manager.stack();
+  Group::ptr group(new Group);
+  p.manager.addGroup(group, 1);
+  p.manager.placeLayers({ p.b->getId(), p.c->getId() }, group->getId(), 0);
+  undo.push(new StackChangeCommand(p.manager, before, p.manager.stack(), "Group layers"));
+  QCOMPARE(p.manager.nGroups(), 1);
+
+  undo.undo();
+  QCOMPARE(p.manager.nGroups(), 0);
+  QCOMPARE(layerNames(p.manager), QStringList({ "a", "b", "c", "d" }));
+  QCOMPARE(p.b->getGroup(), Group::ptr());
+  undo.redo();
+  QCOMPARE(p.manager.getGroupLayers(group->getId()), QVector<Layer::ptr>({ p.b, p.c }));
+  QCOMPARE(p.c->getGroup(), group);
+}
+
+void TestMappingManager::namesGroupsAfterTheirLayers()
+{
+  QCOMPARE(Group::nameFor({ "Camion 1", "Camion 2", "Camion 3" }), QString("Camion"));
+  QCOMPARE(Group::nameFor({ "Camion cabine", "Camion roue" }), QString("Camion"));
+  QCOMPARE(Group::nameFor({ "Arbre1", "Arbre2" }), QString("Arbre"));
+  QCOMPARE(Group::nameFor({ "tree-left", "tree-right" }), QString("tree"));
+  QCOMPARE(Group::nameFor({ "Maison" }), QString("Maison"));
+  // A start that cuts a word names neither: the names instead.
+  QCOMPARE(Group::nameFor({ "Car", "Cat" }), QString("Car, Cat"));
+  QCOMPARE(Group::nameFor({ "Lune", "Soleil" }), QString("Lune, Soleil"));
+  // Cut near 30 characters.
+  const QString longNames = Group::nameFor({ "Fenêtre du haut", "Porte d'entrée", "Toit" });
+  QCOMPARE(longNames, QString("Fenêtre du haut, Porte d'entré") + QChar(0x2026));
+  QVERIFY(Group::nameFor({}).isEmpty());
+
+  QCOMPARE(Group::numberedName({}), QString("Group 1"));
+  QCOMPARE(Group::numberedName({ "Group 1", "Group 3" }), QString("Group 2"));
+}

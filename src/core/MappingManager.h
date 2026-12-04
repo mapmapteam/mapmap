@@ -61,6 +61,9 @@ public:
     Group::ptr group;
     /// The layers, from the top: one when group is null; none or more for a group.
     QVector<Layer::ptr> layers;
+
+    bool operator==(const StackEntry& other) const { return group == other.group && layers == other.layers; }
+    bool operator!=(const StackEntry& other) const { return !(*this == other); }
   };
 
 signals:
@@ -336,6 +339,30 @@ public:
    */
   void arrangeGroups(const QVector<QPair<Group::ptr, int>>& groups, const QHash<uid, uid>& layerGroups);
 
+  /// Returns the places of the top level of the stack, from the top: what undo keeps.
+  QVector<StackEntry> stack() const { return _stack; }
+
+  /**
+   * Puts back places got from stack(): their groups come back, other groups go, and the
+   * layers take their groups and their order. Returns false, changing nothing, when the
+   * layers are not those of the project.
+   */
+  bool restoreStack(const QVector<StackEntry>& stack);
+
+  /**
+   * Puts layers, in this order, in a group, from index among its layers (0 is the top, -1
+   * the bottom); or, when groupId is NULL_UID, out of any group, from index among the places
+   * of the top level of the stack. index counts the places before the layers leave theirs.
+   * Returns false, changing nothing, for an unknown layer or group.
+   */
+  bool placeLayers(const QVector<uid>& layerIds, uid groupId, int index);
+
+  /**
+   * Moves a group and its layers to a place of the top level of the stack, counted before
+   * it leaves its own (0 is the top). Returns false for an unknown group.
+   */
+  bool moveGroup(uid groupId, int index);
+
   /// Returns the list of visible sources (ie. paints for which at least one mapping is visible).
   QVector<Source::ptr> getVisibleSources() const;
 
@@ -359,6 +386,9 @@ private:
 
   /// Returns the place in _stack of the entry of a group, or -1.
   int _stackIndexOfGroup(uid groupId) const;
+
+  /// Gives each layer the group of its entry, after the entries changed.
+  void _assignGroups();
 
   /// Returns the place in _stack of the entry holding the layer at this row of the stack.
   int _stackIndexOfRow(int row) const;

@@ -81,6 +81,8 @@ signals:
   void itemContextMenuRequested(const QPoint &pos);
   void itemDuplicated(uid itemId);
   void itemRemoved(uid itemId);
+  /// Tells that the cross of a group was clicked: the group is not deleted yet.
+  void groupRemoved(uid groupId);
   /// Tells that the cross of a row under a layer, such as an effect, was clicked.
   void childRemoved(uid layerId, uid childId);
 
