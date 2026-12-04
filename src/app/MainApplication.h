@@ -1,9 +1,9 @@
 /*
  * MainApplication.h
  *
- * (c) 2014 Sofian Audry -- info(@)sofianaudry(.)com
- * (c) 2014 Alexandre Quessy -- alexandre(@)quessy(.)net
- * (c) 2016 Dame Diongue -- baydamd(@)gmail(.)com
+ * (c) 2013-2014 Sofian Audry
+ * (c) 2014-2026 Alexandre Quessy
+ * (c) 2016-2020 Dame Diongue
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

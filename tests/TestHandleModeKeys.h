@@ -4,6 +4,8 @@
  * Unit tests for the keys that choose the mode of the shape handle
  * (src/gui/HandleModeKeys), with key events simulated offscreen.
  *
+ * (c) 2026 Sofian Audry
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

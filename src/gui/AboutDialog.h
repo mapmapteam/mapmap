@@ -1,7 +1,8 @@
 /*
  * AboutDialog.h
  *
- * (c) 2016 Dame Diongue -- baydamd(@)gmail(.)com
+ * (c) 2016-2020 Dame Diongue
+ * (c) 2016-2026 Alexandre Quessy
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

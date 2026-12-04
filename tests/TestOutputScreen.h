@@ -5,7 +5,7 @@
  * screen present, absent, plugged in again in another order, two screens of
  * the same model. No screen is needed: the screens are described by hand.
  *
- * (c) 2026 MapMap contributors
+ * (c) 2026 Alexandre Quessy
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

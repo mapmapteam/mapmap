@@ -3,6 +3,8 @@
  *
  * Unit tests for the drawing of shapes with shaders (src/core/ShapeRenderer).
  *
+ * (c) 2026 Sofian Audry
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

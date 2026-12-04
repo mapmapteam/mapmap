@@ -1,7 +1,9 @@
 /*
  * CameraImpl.cpp
  *
- * (c) 2019 Dame Diongue -- baydamd(@)gmail(.)com
+ * (c) 2019 Dame Diongue
+ * (c) 2026 Alexandre Quessy
+ * (c) 2026 Sofian Audry
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

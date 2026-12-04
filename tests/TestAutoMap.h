@@ -7,7 +7,7 @@
  * the whole scan with a simulated camera that sends its images late. No
  * camera and no projector are needed.
  *
- * (c) 2026 MapMap contributors
+ * (c) 2026 Alexandre Quessy
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

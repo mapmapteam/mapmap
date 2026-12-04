@@ -1,7 +1,8 @@
 /*
  * VideoPlayerImpl.h
  *
- * (c) 2024 MapMap contributors
+ * (c) 2026 Alexandre Quessy
+ * (c) 2026 Sofian Audry
  *
  * Qt 6 Multimedia video playback using QMediaPlayer + QVideoSink + QAudioOutput.
  *

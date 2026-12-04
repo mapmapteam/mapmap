@@ -1,11 +1,13 @@
 /*
  * VideoImpl.h
  *
- * (c) 2013 Sofian Audry -- info(@)sofianaudry(.)com
- * (c) 2013 Alexandre Quessy -- alexandre(@)quessy(.)net
- * (c) 2012 Jean-Sebastien Senecal
  * (c) 2004 Mathieu Guindon, Julien Keable
  *           Based on code from Drone http://github.com/sofian/drone
+ * (c) 2012 Jean-Sebastien Senecal
+ * (c) 2013-2026 Sofian Audry
+ * (c) 2013-2026 Alexandre Quessy
+ * (c) 2014-2016 Vasilis Liaskovitis
+ * (c) 2015-2020 Dame Diongue
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

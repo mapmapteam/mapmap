@@ -1,7 +1,10 @@
 /*
  * MppingItemDelegate.h
  *
- * (c) 2016 Dame Diongue -- baydamd(@)gmail(.)com
+ * (c) 2016-2019 Dame Diongue
+ * (c) 2016-2026 Alexandre Quessy
+ * (c) 2016-2026 Sofian Audry
+ * (c) 2020 Desone Burns II
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

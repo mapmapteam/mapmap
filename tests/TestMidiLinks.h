@@ -5,7 +5,7 @@
  * shown and as written in project files, and what a message does to each kind of setting; the
  * steps that move a number or a coordinate of a point, and how a point is learned.
  *
- * (c) 2026 MapMap contributors
+ * (c) 2026 Alexandre Quessy
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

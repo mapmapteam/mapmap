@@ -4,6 +4,8 @@
  * Unit tests for the learned keys (src/gui/LinkKeys): the keys MapMap refuses to learn, and
  * the filter that applies the learned ones, with key events simulated offscreen.
  *
+ * (c) 2026 Alexandre Quessy
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or

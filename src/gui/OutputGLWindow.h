@@ -1,8 +1,10 @@
 /*
  * OutputGLWindow.h
  *
- * (c) 2014 Sofian Audry -- info(@)sofianaudry(.)com
- * (c) 2014 Alexandre Quessy -- alexandre(@)quessy(.)net
+ * (c) 2013-2026 Sofian Audry
+ * (c) 2014-2026 Alexandre Quessy
+ * (c) 2014-2016 Dame Diongue
+ * (c) 2018 Lucas Adair
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

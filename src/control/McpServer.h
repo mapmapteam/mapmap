@@ -7,6 +7,9 @@
  * to MCP clients over a local HTTP endpoint speaking JSON-RPC 2.0. Runs on the
  * GUI thread's event loop, so tool handlers call into MainWindow directly.
  *
+ * (c) 2026 Alexandre Quessy
+ * (c) 2026 Sofian Audry
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
