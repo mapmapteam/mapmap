@@ -1789,7 +1789,8 @@
         <location filename="../src/gui/MainWindow.cpp" line="1173"/>
         <source>You can not use this feature!
 No camera available in your system</source>
-        <translation>No hay cámara disponible</translation>
+        <translation>No puede usar esta función.
+No hay ninguna cámara disponible en el sistema.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1208"/>
@@ -2753,7 +2754,8 @@ Se conservan con sus capas, que muestran una imagen de «falta», y se guardan t
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
-        <translation>Barra de &amp;herramientas</translation>
+        <translation>El documento ha sido modificado.
+¿Desea guardar los cambios?</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3737"/>
@@ -2766,7 +2768,8 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="4027"/>
         <source>Cannot read file %1:
 %2.</source>
-        <translation>Error al leer el archivo de proyecto</translation>
+        <translation>No se puede leer el archivo %1:
+%2.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3802"/>
@@ -2800,7 +2803,8 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="3822"/>
         <source>Cannot write file %1:
 %2.</source>
-        <translation>Error al guardar el proyecto</translation>
+        <translation>No se puede escribir el archivo %1:
+%2.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3837"/>
@@ -2924,7 +2928,8 @@ Do you want to save your changes?</source>
         <location filename="../src/gui/MainWindow.cpp" line="4801"/>
         <source>Unable to use file %1.
 The original file is not found. Please locate.</source>
-        <translation>No se puede cargar el vídeo</translation>
+        <translation>No se puede usar el archivo %1.
+No se encuentra el archivo original. Búsquelo.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4808"/>
