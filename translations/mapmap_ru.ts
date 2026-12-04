@@ -1062,72 +1062,67 @@
         <translation>Copyright &amp;copy; 2013 %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="107"/>
-        <source>See the </source>
-        <translation>См. </translation>
-    </message>
-    <message>
         <location filename="../src/gui/AboutDialog.cpp" line="108"/>
-        <source>%1 website</source>
-        <translation>сайт %1</translation>
+        <source>See the &lt;a href=&quot;%1&quot;&gt;%2 website&lt;/a&gt; for more information on this software.</source>
+        <translation>Подробнее об этой программе — на &lt;a href=&quot;%1&quot;&gt;сайте %2&lt;/a&gt;.</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="111"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="112"/>
         <source>%1 is developed and sponsored by Art Plus Code. Need a custom video mapping installation, a new feature, integration or training? </source>
         <translation>%1 разрабатывается и спонсируется компанией Art Plus Code. Нужна инсталляция видеомаппинга на заказ, новая функция, интеграция или обучение? </translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="114"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="115"/>
         <source>Hire us</source>
         <translation>Наймите нас</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="115"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="116"/>
         <source>Enjoying %1? </source>
         <translation>Нравится %1? </translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="116"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="117"/>
         <source>Support the project</source>
         <translation>Поддержите проект</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="132"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="133"/>
         <source>About</source>
         <translation>О программе</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="144"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="145"/>
         <source>Changelog</source>
         <translation>Изменения</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="159"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="160"/>
         <source>Libraries</source>
         <translation>Библиотеки</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="170"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="171"/>
         <source>Contributors</source>
         <translation>Участники</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="188"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="189"/>
         <source>MapMap includes RtMidi, which receives the MIDI devices, under this license:</source>
         <translation>MapMap включает RtMidi, которая принимает MIDI-устройства, по этой лицензии:</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="198"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="199"/>
         <source>MapMap uses SDL, which receives the game controllers, under this license:</source>
         <translation>MapMap использует SDL, которая принимает игровые контроллеры, по этой лицензии:</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="205"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="206"/>
         <source>License</source>
         <translation>Лицензия</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="218"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="219"/>
         <source>OSC Commands</source>
         <translation>Команды OSC</translation>
     </message>
