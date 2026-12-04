@@ -1,0 +1,11 @@
+# One name for each person who committed to MapMap under several names or addresses.
+# git log, git shortlog and git blame read it, and so does scripts/update-copyright.py.
+Sofian Audry <info@sofianaudry.com> Tats <info@sofianaudry.com>
+Sofian Audry <info@sofianaudry.com> Sofian <info@sofianaudry.com>
+Dame Diongue <baydamd@gmail.com> baydam <baydamd@gmail.com>
+Dame Diongue <baydamd@gmail.com> Bay Dam <baydamd@gmail.com>
+Alexandre Quessy <alexandre@quessy.net> <alexandre.quessy@collabora.com>
+Vasilis Liaskovitis <vliaskov@gmail.com> <vasilis.liaskovitis@profitbricks.com>
+Lucas Adair <33071958+ltsadair@users.noreply.github.com> ltsAdair <33071958+ltsadair@users.noreply.github.com>
+Jonathan Roman Bland <jonathan.bland@maine.edu> jonathan <jonathan.bland@maine.edu>
+Sylvain Cormier <sylvain@jin-motion.com> sylvain <sylvain@jin-motion.com>
