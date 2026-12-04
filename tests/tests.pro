@@ -23,8 +23,9 @@ CORE    = $$PWD/../src/core
 SHAPE   = $$PWD/../src/shape
 CONTROL = $$PWD/../src/control
 GUI     = $$PWD/../src/gui
+AUTOMAP = $$PWD/../src/automap
 
-INCLUDEPATH += $$CORE $$SHAPE $$CONTROL $$GUI $$GUI/inspector
+INCLUDEPATH += $$CORE $$SHAPE $$CONTROL $$GUI $$GUI/inspector $$AUTOMAP
 
 # Production sources under test plus the minimal set of dependencies they
 # need to link. We deliberately avoid pulling in the whole core/shape .pri
@@ -125,7 +126,8 @@ HEADERS += \
     TestLayerTree.h \
     TestEffects.h \
     TestOutputScreen.h \
-    TestTranslations.h
+    TestTranslations.h \
+    TestAutoMap.h
 
 SOURCES += \
     $$CORE/MM.cpp \
@@ -220,7 +222,14 @@ SOURCES += \
     TestLayerTree.cpp \
     TestEffects.cpp \
     TestOutputScreen.cpp \
-    TestTranslations.cpp
+    TestTranslations.cpp \
+    TestAutoMap.cpp
+
+# The scan with structured light: everything but the dialog.
+HEADERS += $$AUTOMAP/AutoMapFrameSource.h $$AUTOMAP/AutoMapScan.h $$AUTOMAP/Correspondence.h \
+    $$AUTOMAP/GrayCodeDecoder.h $$AUTOMAP/GrayCodePattern.h $$AUTOMAP/SyntheticScene.h
+SOURCES += $$AUTOMAP/AutoMapFrameSource.cpp $$AUTOMAP/AutoMapScan.cpp $$AUTOMAP/Correspondence.cpp \
+    $$AUTOMAP/GrayCodeDecoder.cpp $$AUTOMAP/GrayCodePattern.cpp $$AUTOMAP/SyntheticScene.cpp
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h $$GUI/inspector/ChoiceChips.h \
