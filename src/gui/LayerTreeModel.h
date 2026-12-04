@@ -23,7 +23,9 @@
 #define LAYERTREEMODEL_H
 
 #include <QAbstractItemModel>
+#include <QHash>
 #include <QList>
+#include <QVector>
 #include <QIcon>
 #include <QDebug>
 #include <QMimeData>
@@ -37,9 +39,12 @@ typedef int uid;
 
 /**
  * The list of layers, as a tree with three columns: the eye, the icon and name, and the
- * buttons. Each layer is a row at the top of the tree, the first one being the layer drawn
- * last. Rows can be attached under a layer: they follow it when it moves and go with it when
- * it is removed.
+ * buttons. The top of the tree follows the top of the stack of layers, the first row being
+ * drawn last: a layer in no group, or a group, with its layers in rows under it. Rows can be
+ * attached under a layer: they follow it when it moves and go with it when it is removed.
+ *
+ * The rows of a layer and of a group keep what the main window gives them (name, icon, eye,
+ * solo, lock); setStack() puts them in the order of the stack.
  */
 class LayerTreeModel : public QAbstractItemModel
 {
@@ -48,8 +53,9 @@ class LayerTreeModel : public QAbstractItemModel
 public:
   /// What a row of the tree stands for.
   enum class RowKind {
-    Layer, ///< A layer of the stack, at the top of the tree.
-    Child  ///< A row attached under a layer (later: an effect, the layers of a group).
+    Layer, ///< A layer of the stack: at the top of the tree, or under its group.
+    Child, ///< A row attached under a layer, such as an effect.
+    Group  ///< A group of layers, at the top of the tree, with its layers under it.
   };
 
   /// The role that gives the kind of a row, as an int (see RowKind).
@@ -68,6 +74,31 @@ public:
 
   /// The check state of the lock button on a layer row.
   static const int LockedRole = Qt::UserRole + 5;
+
+  /// The role that gives the id of the group of a row: the group itself, the group of a layer,
+  /// or that of the layer a child row is under; NULL_UID for none.
+  static const int GroupIdRole = Qt::UserRole + 6;
+
+  /// Whether the row of a group is folded, its layers out of sight.
+  static const int CollapsedRole = Qt::UserRole + 7;
+
+  /// What the row of a group shows.
+  struct GroupRow {
+    uid id = NULL_UID;     ///< Id of the group.
+    QString label;         ///< Its name.
+    QIcon icon;            ///< Icon shown before the name.
+    bool visible = true;   ///< Whether its eye is open.
+    bool solo = false;     ///< Whether it is in solo.
+    bool locked = false;   ///< Whether it is locked.
+    bool collapsed = false; ///< Whether it is folded.
+  };
+
+  /// One place at the top of the list: a layer in no group (groupId is NULL_UID, one layer),
+  /// or a group and its layers, from the top.
+  struct StackRow {
+    uid groupId = NULL_UID;
+    QVector<uid> layerIds;
+  };
 
   /// A row attached under a layer.
   struct ChildRow {
@@ -97,12 +128,26 @@ public:
 
   bool setData(const QModelIndex &index, const QVariant &value, int role) override;
 
-  /// Removes the layer at a row, with the rows attached under it.
+  /// Removes the layer at a row of the top of the list, with the rows attached under it.
   void removeItem(int index);
-  /// Adds a layer at the top of the list.
+  /// Removes a layer, wherever it is, with the rows attached under it.
+  void removeLayer(uid layerId);
+  /// Adds a layer at the top of the list; setStack() then puts it at its place.
   void addItem(Layer::ptr mapping, const QIcon &icon, const QString &label);
-  /// Moves the layer at a row to another row.
+  /// Moves the row at the top of the list at a row to another row.
   void moveItem(int row, int endRow);
+
+  /**
+   * Puts the rows of the layers in the order of the stack, under their groups. A layer the
+   * list does not have is left out, as is a layer the stack does not have. Reads the model
+   * again only when the order changed.
+   */
+  void setStack(const QList<StackRow> &stack);
+
+  /// Sets what the row of a group shows; the row is drawn again when it is in the list.
+  void setGroupRow(const GroupRow &group);
+  /// Returns what the row of a group shows, or a GroupRow without id.
+  GroupRow groupRow(uid groupId) const;
 
   /// Tells the views to read the whole model again.
   void updateModel();
@@ -117,20 +162,27 @@ public:
   uid getItemId(const QModelIndex &index) const;
   /// Returns the index of the eye of a layer.
   QModelIndex getIndexFromId(uid id) const;
+  /// Returns the index of a column of the row of a layer, wherever it is, or an invalid index.
+  QModelIndex layerIndex(uid layerId, int column = MM::HideColumn) const;
+  /// Returns the index of a column of the row of a group, or an invalid index.
+  QModelIndex groupIndex(uid groupId, int column = MM::HideColumn) const;
 
   /// Returns what a row stands for.
   RowKind rowKind(const QModelIndex &index) const;
   /// Returns the id of what a row stands for: a layer, or what a child row shows.
   uid rowId(const QModelIndex &index) const;
-  /// Returns the id of the layer of a row: the layer itself, or the layer a child row is under.
+  /// Returns the id of the layer of a row: the layer itself, or the layer a child row is
+  /// under; NULL_UID for a group.
   uid layerIdOf(const QModelIndex &index) const;
+  /// Returns the id of the group of a row (see GroupIdRole).
+  uid groupIdOf(const QModelIndex &index) const;
 
   /// Replaces the rows attached under a layer; rows with the same ids, in the same order, are
   /// changed in place. Does nothing for an unknown layer.
   void setChildRows(uid layerId, const QList<ChildRow> &children);
   /// Returns the rows attached under a layer.
   QList<ChildRow> childRows(uid layerId) const;
-  /// Returns whether at least one layer has a row under it.
+  /// Returns whether at least one row has rows under it: a layer with an effect, or a group.
   bool hasChildRows() const;
 
 signals:
@@ -154,13 +206,36 @@ private:
     QList<ChildRow> children;
   };
 
-  /// Returns whether an index is a row at the top of the tree, that is a layer.
-  bool _isLayerIndex(const QModelIndex &index) const;
+  /// A row at the top of the tree: a layer in no group, or a group and its layers.
+  struct TopRow {
+    uid groupId = NULL_UID;   ///< The group, or NULL_UID for a layer in no group.
+    QList<LayerItem> layers;  ///< The layer, or the layers of the group, from the top.
+  };
 
-  /// Returns the layer of a child index, or nullptr.
+  /// Returns the layer of the row of an index, or nullptr when it is not the row of a layer.
+  const LayerItem* _layerAt(const QModelIndex &index) const;
+  LayerItem* _layerAt(const QModelIndex &index);
+
+  /// Returns the top row of the row of a group, or nullptr when it is not the row of a group.
+  const TopRow* _groupAt(const QModelIndex &index) const;
+
+  /// Returns the layer a child row is under, or nullptr.
   const LayerItem* _parentItem(const QModelIndex &index) const;
 
-  QList<LayerItem> layerList;
+  /// Finds a layer: its top row, and its row in its group or -1. Returns false when unknown.
+  bool _locate(uid layerId, int* topRow, int* groupRow) const;
+
+  /// Returns the top row of a group, or -1.
+  int _topRowOfGroup(uid groupId) const;
+
+  /// Returns the place of a layer among all the layers, from the top, or -1.
+  int _flatRow(uid layerId) const;
+
+  /// Emits dataChanged for all the columns of a row.
+  void _rowChanged(const QModelIndex &index);
+
+  QList<TopRow> _rows;
+  QHash<uid, GroupRow> _groupRows;
 };
 
 }

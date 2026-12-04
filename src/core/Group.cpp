@@ -28,7 +28,8 @@ UidAllocator Group::allocator;
 Group::Group(int id)
   : Element(id, &allocator),
     _isVisible(true),
-    _isSolo(false)
+    _isSolo(false),
+    _isCollapsed(false)
 {
   SettingGroup* root = settings();
 
@@ -45,6 +46,13 @@ Group::Group(int id)
                                    "its eye and that of its group are open.")))
       ->bind([this]() { return QVariant(isVisible()); },
              [this](const QVariant& value) { setVisible(value.toBool()); return true; });
+
+  // Saved with the project, so that a group folded away stays so when the project is opened.
+  root->addSetting(SettingInfo::boolean(ProjectLabels::COLLAPSED, tr("Collapsed"))
+                   .hidden()
+                   .description(tr("Whether this group is folded in the list of layers, its layers out of sight.")))
+      ->bind([this]() { return QVariant(isCollapsed()); },
+             [this](const QVariant& value) { setCollapsed(value.toBool()); return true; });
 }
 
 Group::~Group()
@@ -68,6 +76,15 @@ void Group::setSolo(bool solo)
   {
     _isSolo = solo;
     _emitPropertyChanged(ProjectLabels::SOLO);
+  }
+}
+
+void Group::setCollapsed(bool collapsed)
+{
+  if (collapsed != _isCollapsed)
+  {
+    _isCollapsed = collapsed;
+    _emitPropertyChanged(ProjectLabels::COLLAPSED);
   }
 }
 

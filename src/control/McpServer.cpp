@@ -633,6 +633,7 @@ QJsonObject McpServer::groupSummary(int groupId) const
   o["name"] = group->getName();
   o["visible"] = group->isVisible();
   o["solo"] = group->isSolo();
+  o["collapsed"] = group->isCollapsed();
   o["locked"] = group->isLocked();
   o["opacity"] = group->getOpacity();
   o["depth"] = mm.getGroupDepth(group->getId());

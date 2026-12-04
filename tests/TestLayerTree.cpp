@@ -514,3 +514,212 @@ void TestLayerTree::sourceDelegateClicksOnEffectButtons()
   QCOMPARE(toggled.count(), 1);
   learn.stop();
 }
+
+namespace {
+
+/// Id of the group of groupTwo().
+const uid TOYS = 7;
+
+/// Puts the two lowest of three layers in a group named "Toys", below the top layer, as the
+/// main window does from the stack.
+void groupTwo(ThreeLayers& t, bool collapsed = false)
+{
+  LayerTreeModel::GroupRow group;
+  group.id = TOYS;
+  group.label = "Toys";
+  group.collapsed = collapsed;
+  t.model.setGroupRow(group);
+  t.model.setStack({ { NULL_UID, { t.id(2) } }, { TOYS, { t.id(1), t.id(0) } } });
+}
+
+} // namespace
+
+void TestLayerTree::groupHoldsItsLayers()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  QCOMPARE(t.model.rowCount(), 2);
+  const QModelIndex group = t.model.index(1, MM::IconAndNameColum);
+  QCOMPARE(t.model.rowKind(group), LayerTreeModel::RowKind::Group);
+  QCOMPARE(t.model.rowId(group), TOYS);
+  QCOMPARE(t.model.layerIdOf(group), NULL_UID);
+  QCOMPARE(t.model.groupIdOf(group), TOYS);
+  QCOMPARE(group.data(Qt::DisplayRole).toString(), QString("Toys"));
+  QCOMPARE(t.model.groupIndex(TOYS, 0), group.siblingAtColumn(0));
+  QCOMPARE(t.model.rowCount(group.siblingAtColumn(0)), 2);
+  QVERIFY(t.model.hasChildRows());
+
+  // A layer of the group is a row under it.
+  const QModelIndex inGroup = t.model.layerIndex(t.id(0), MM::IconAndNameColum);
+  QCOMPARE(inGroup.parent(), group.siblingAtColumn(0));
+  QCOMPARE(inGroup.row(), 1);
+  QCOMPARE(t.model.getItemRowFromId(t.id(0)), 1);
+  QCOMPARE(t.model.rowKind(inGroup), LayerTreeModel::RowKind::Layer);
+  QCOMPARE(t.model.layerIdOf(inGroup), t.id(0));
+  QCOMPARE(t.model.groupIdOf(inGroup), TOYS);
+  QCOMPARE(t.model.groupIdOf(t.model.layerIndex(t.id(2))), NULL_UID);
+
+  // The same order again: nothing is read again, so that the selection and the folds stay.
+  QSignalSpy reset(&t.model, &QAbstractItemModel::modelReset);
+  t.model.setStack({ { NULL_UID, { t.id(2) } }, { TOYS, { t.id(1), t.id(0) } } });
+  QCOMPARE(reset.count(), 0);
+
+  // Taken out of the group, the layers are rows at the top again; the empty group stays.
+  t.model.setStack({ { NULL_UID, { t.id(2), t.id(1), t.id(0) } }, { TOYS, {} } });
+  QCOMPARE(reset.count(), 1);
+  QCOMPARE(t.model.rowCount(), 4);
+  QCOMPARE(layerNames(t.model), QStringList({ "Layer 3", "Layer 2", "Layer 1", "Toys" }));
+  QCOMPARE(t.model.rowCount(t.model.groupIndex(TOYS, 0)), 0);
+}
+
+void TestLayerTree::foldedGroupCountsItsLayers()
+{
+  ThreeLayers t;
+  groupTwo(t, true);
+  const QModelIndex group = t.model.groupIndex(TOYS, MM::IconAndNameColum);
+  QCOMPARE(group.data(Qt::DisplayRole).toString(), QString("Toys (2)"));
+  QCOMPARE(group.data(Qt::EditRole).toString(), QString("Toys"));
+  QVERIFY(group.data(LayerTreeModel::CollapsedRole).toBool());
+
+  // Unfolded, as the view tells, it shows its name alone.
+  QSignalSpy changed(&t.model, &QAbstractItemModel::dataChanged);
+  QVERIFY(t.model.setData(group, false, LayerTreeModel::CollapsedRole));
+  QCOMPARE(changed.count(), 1);
+  QVERIFY(!t.model.setData(group, false, LayerTreeModel::CollapsedRole));
+  QCOMPARE(changed.count(), 1);
+  QCOMPARE(group.data(Qt::DisplayRole).toString(), QString("Toys"));
+}
+
+void TestLayerTree::groupRowSwitches()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  const QModelIndex group = t.model.groupIndex(TOYS);
+  QSignalSpy changed(&t.model, &QAbstractItemModel::dataChanged);
+  QVERIFY(t.model.setData(group, false, Qt::CheckStateRole));
+  QVERIFY(t.model.setData(group, true, LayerTreeModel::SoloRole));
+  QVERIFY(t.model.setData(group, true, LayerTreeModel::LockedRole));
+  QVERIFY(t.model.setData(group, QString("Truck"), Qt::EditRole));
+  QCOMPARE(changed.count(), 4);
+  // The whole row is drawn again: the eye, the name and the buttons.
+  QCOMPARE(changed.at(0).at(0).value<QModelIndex>().column(), int(MM::HideColumn));
+  QCOMPARE(changed.at(0).at(1).value<QModelIndex>().column(), int(MM::GroupButtonColum));
+
+  const LayerTreeModel::GroupRow row = t.model.groupRow(TOYS);
+  QVERIFY(!row.visible);
+  QVERIFY(row.solo);
+  QVERIFY(row.locked);
+  QCOMPARE(row.label, QString("Truck"));
+  // Its layers keep their own switches.
+  QVERIFY(t.model.layerIndex(t.id(0)).data(Qt::CheckStateRole).toBool());
+
+  // The same row given back by the main window draws nothing again.
+  t.model.setGroupRow(row);
+  QCOMPARE(changed.count(), 4);
+
+  // A group is not dragged, and takes no drop, yet.
+  QVERIFY(!(t.model.flags(group) & Qt::ItemIsDragEnabled));
+  QVERIFY(!(t.model.flags(group) & Qt::ItemIsDropEnabled));
+}
+
+void TestLayerTree::effectRowUnderLayerOfGroup()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  t.model.setChildRows(t.id(0), { { 42, QIcon(), "Color Adjustment", true, EFFECT_SWITCH } });
+  const QModelIndex layer = t.model.layerIndex(t.id(0), 0);
+  QCOMPARE(t.model.rowCount(layer), 1);
+  const QModelIndex child = t.model.index(0, 0, layer);
+  QCOMPARE(child.parent(), layer);
+  QCOMPARE(t.model.rowKind(child), LayerTreeModel::RowKind::Child);
+  QCOMPARE(t.model.layerIdOf(child), t.id(0));
+  QCOMPARE(t.model.groupIdOf(child), TOYS);
+
+  // The effect follows its layer out of the group.
+  t.model.setStack({ { NULL_UID, { t.id(0), t.id(2), t.id(1) } } });
+  QCOMPARE(t.model.childRows(t.id(0)).size(), 1);
+  QCOMPARE(t.model.index(0, 0, t.model.layerIndex(t.id(0), 0)).data(Qt::UserRole).toInt(), 42);
+
+  // Removed, a layer goes with its rows.
+  t.model.removeLayer(t.id(0));
+  QVERIFY(!t.model.layerIndex(t.id(0)).isValid());
+  QCOMPARE(t.model.rowCount(), 2);
+}
+
+void TestLayerTree::removingLayerOfGroupKeepsTheGroup()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  t.model.removeLayer(t.id(1));
+  QCOMPARE(t.model.rowCount(), 2);
+  QCOMPARE(t.model.rowCount(t.model.groupIndex(TOYS, 0)), 1);
+  QCOMPARE(t.model.getItemRowFromId(t.id(0)), 0);
+  QVERIFY(!t.model.layerIndex(t.id(1)).isValid());
+  t.model.removeLayer(t.id(0));
+  QCOMPARE(t.model.rowCount(t.model.groupIndex(TOYS, 0)), 0);
+}
+
+void TestLayerTree::dragCountsTheLayersOfGroups()
+{
+  // The rows are asked to move among all the layers, as the stack counts them.
+  ThreeLayers t;
+  QObject::disconnect(&t.model, nullptr, &t.manager, nullptr);
+  QObject::disconnect(&t.manager, nullptr, &t.model, nullptr);
+  groupTwo(t);
+  QSignalSpy requested(&t.model, &LayerTreeModel::layerMoveRequested);
+
+  // The top layer, dropped below the group: under its two layers.
+  QVERIFY(dragLayer(t.model, 0, t.model.rowCount()));
+  QCOMPARE(requested.count(), 1);
+  QCOMPARE(requested.at(0).at(0).toInt(), t.id(2));
+  QCOMPARE(requested.at(0).at(1).toInt(), 2);
+
+  // A layer of the group, dropped onto the top layer: at its row.
+  QMimeData* data = t.model.mimeData({ t.model.layerIndex(t.id(0)) });
+  QVERIFY(t.model.dropMimeData(data, Qt::MoveAction, -1, -1, t.model.layerIndex(t.id(2))));
+  delete data;
+  QCOMPARE(requested.count(), 2);
+  QCOMPARE(requested.at(1).at(0).toInt(), t.id(0));
+  QCOMPARE(requested.at(1).at(1).toInt(), 0);
+
+  // Onto a group: not yet.
+  QVERIFY(!dragLayer(t.model, 0, -1, t.model.groupIndex(TOYS)));
+  QCOMPARE(requested.count(), 2);
+}
+
+void TestLayerTree::delegateClicksOnGroupButtons()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  LayerView v(t.model);
+  QVERIFY(QTest::qWaitForWindowExposed(&v.view));
+  QSignalSpy removed(&v.delegate, &LayerItemDelegate::itemRemoved);
+  QSignalSpy duplicated(&v.delegate, &LayerItemDelegate::itemDuplicated);
+  const QModelIndex group = t.model.groupIndex(TOYS);
+
+  v.click(LayerRowButton::Hide, group);
+  QVERIFY(!t.model.groupRow(TOYS).visible);
+  v.click(LayerRowButton::Solo, group);
+  QVERIFY(t.model.groupRow(TOYS).solo);
+
+  // Folded, the lock still acts at the first click.
+  v.view.collapse(group);
+  v.click(LayerRowButton::Lock, group);
+  QVERIFY(t.model.groupRow(TOYS).locked);
+
+  // Duplicate and delete are greyed on a group.
+  v.click(LayerRowButton::Duplicate, group);
+  v.click(LayerRowButton::Delete, group);
+  QCOMPARE(removed.count(), 0);
+  QCOMPARE(duplicated.count(), 0);
+  QCOMPARE(t.model.rowCount(), 2);
+
+  // While learning, the eye of a group chooses the eye of the group, to link it to a key.
+  LearnMode learn;
+  learn.makeCurrent();
+  learn.start();
+  v.click(LayerRowButton::Hide, group);
+  QVERIFY(learn.target() == LinkTarget::of(LinkTarget::GroupElement, TOYS, "visible"));
+  QVERIFY(!t.model.groupRow(TOYS).visible);
+  learn.stop();
+}

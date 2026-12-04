@@ -79,6 +79,17 @@ bool isLayerRow(const QModelIndex& index)
       && index.data(LayerTreeModel::RowKindRole).toInt() == int(LayerTreeModel::RowKind::Layer);
 }
 
+/// Returns whether the row of an index is a group: it has an eye, a solo and a lock, as a
+/// layer, on a lighter background.
+bool isGroupRow(const QModelIndex& index)
+{
+  return index.isValid()
+      && index.data(LayerTreeModel::RowKindRole).toInt() == int(LayerTreeModel::RowKind::Group);
+}
+
+/// Background of the row of a group, so that it stands out from those of its layers.
+const QColor GROUP_ROW_COLOR = MM::MID_GRAY;
+
 /// Returns whether the row of an index is a row under a layer with a switch, such as an
 /// effect: it has an eye, a cross, and the other buttons greyed.
 bool isSwitchRow(const QModelIndex& index)
@@ -93,6 +104,12 @@ bool isSwitchRow(const QModelIndex& index)
 LinkTarget buttonTarget(LayerRowButton button, const QModelIndex& index)
 {
   QString setting;
+  if (isGroupRow(index)) {
+    setting = layerRowButtonSetting(button);
+    if (setting.isEmpty())
+      return LinkTarget();
+    return LinkTarget::of(LinkTarget::GroupElement, index.data(LayerTreeModel::GroupIdRole).toInt(), setting);
+  }
   if (isLayerRow(index))
     setting = layerRowButtonSetting(button);
   else if (isSwitchRow(index) && button == LayerRowButton::Hide)
@@ -102,12 +119,14 @@ LinkTarget buttonTarget(LayerRowButton button, const QModelIndex& index)
   return LinkTarget::of(LinkTarget::LayerElement, index.data(LayerTreeModel::LayerIdRole).toInt(), setting);
 }
 
-/// Returns whether a button of a row acts: all of them on a layer, the eye and the cross on a
-/// row with a switch.
+/// Returns whether a button of a row acts: all of them on a layer, the eye, the solo and the
+/// lock on a group, the eye and the cross on a row with a switch.
 bool buttonActs(LayerRowButton button, const QModelIndex& index)
 {
   if (isLayerRow(index))
     return true;
+  if (isGroupRow(index))
+    return button == LayerRowButton::Hide || button == LayerRowButton::Solo || button == LayerRowButton::Lock;
   return isSwitchRow(index) && (button == LayerRowButton::Hide || button == LayerRowButton::Delete);
 }
 
@@ -207,8 +226,12 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
     {
       painter->fillRect(rect, MM::DARK_GRAY);
     }
+    else if (isGroupRow(index))
+    {
+      painter->fillRect(rect, GROUP_ROW_COLOR);
+    }
 
-    if (index.column() == MM::HideColumn && (isLayerRow(index) || isSwitchRow(index)))
+    if (index.column() == MM::HideColumn && (isLayerRow(index) || isGroupRow(index) || isSwitchRow(index)))
     {
       bool isVisible = index.model()->data(index, Qt::CheckStateRole).toBool();
       // Off, the eye is faint rather than gone, so that it can be found again.
@@ -239,14 +262,23 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       QApplication::style()->drawItemPixmap(painter, iconRect,
               Qt::AlignLeft | Qt::AlignVCenter, iconPixmap);
 
-      // Draw Text
-      QString mappingName = index.model()->data(index, Qt::EditRole).toString();
+      // Draw Text: what the row shows, such as the number of layers of a folded group. The
+      // name of a group is bold.
+      QString mappingName = index.model()->data(index, Qt::DisplayRole).toString();
       QRect textRect(x + 40, y, rect.width() - 40, rect.height());
       QPalette textColor = QPalette(MM::WHITE);
 
+      painter->save();
+      if (isGroupRow(index))
+      {
+        QFont font = painter->font();
+        font.setBold(true);
+        painter->setFont(font);
+      }
       QApplication::style()->drawItemText(painter, textRect,
               Qt::AlignLeft | Qt::AlignVCenter,
               textColor, true, mappingName, QPalette::Window);
+      painter->restore();
     }
 
     if (index.column() == MM::GroupButtonColum && isSwitchRow(index))
@@ -268,7 +300,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       }
     }
 
-    if (index.column() == MM::GroupButtonColum && isLayerRow(index))
+    if (index.column() == MM::GroupButtonColum && (isLayerRow(index) || isGroupRow(index)))
     {
       bool isSolo = index.model()->data(index, LayerTreeModel::SoloRole).toBool();
       bool isLocked = index.model()->data(index, LayerTreeModel::LockedRole).toBool();
@@ -291,18 +323,20 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
               MM::MAPPING_LIST_ICON_SIZE);
       mappingLockButton.text = tr("Lock layer");
 
-      // duplicate button
+      // duplicate button: greyed on a group, which is not duplicated yet
       QStyleOptionToolButton mappingDuplicateButton;
-      mappingDuplicateButton.state |= QStyle::State_Enabled;
+      if (buttonActs(LayerRowButton::Duplicate, index))
+        mappingDuplicateButton.state |= QStyle::State_Enabled;
       mappingDuplicateButton.rect = layerRowButtonRect(LayerRowButton::Duplicate, rect);
       mappingDuplicateButton.icon = QIcon(":/duplicate-mapping");
       mappingDuplicateButton.iconSize = QSize(MM::MAPPING_LIST_ICON_SIZE,
               MM::MAPPING_LIST_ICON_SIZE);
       mappingDuplicateButton.text = tr("Duplicate layer");
 
-      // delete button
+      // delete button: greyed on a group, which is not deleted from the list yet
       QStyleOptionToolButton mappingDeleteButton;
-      mappingDeleteButton.state |= QStyle::State_Enabled;
+      if (buttonActs(LayerRowButton::Delete, index))
+        mappingDeleteButton.state |= QStyle::State_Enabled;
       mappingDeleteButton.rect = layerRowButtonRect(LayerRowButton::Delete, rect);
       mappingDeleteButton.icon = QIcon(":/delete-mapping");
       mappingDeleteButton.iconSize = QSize(MM::MAPPING_LIST_ICON_SIZE,
@@ -393,7 +427,7 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
         const QStyleOptionViewItem &option, const QModelIndex &index)
 {
   LayerRowButton button;
-  if (event->type() != QEvent::ToolTip || !(isLayerRow(index) || isSwitchRow(index))
+  if (event->type() != QEvent::ToolTip || !(isLayerRow(index) || isGroupRow(index) || isSwitchRow(index))
       || !layerRowButtonAt(index.column(), option.rect, event->pos(), &button))
     return QStyledItemDelegate::helpEvent(event, view, option, index);
 
@@ -405,6 +439,16 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
     case LayerRowButton::Hide:   lines << tr("Turn the effect on or off"); break;
     case LayerRowButton::Delete: lines << tr("Remove the effect"); break;
     default:                     lines << tr("Available once a layer can have several effects"); break;
+    }
+  }
+  else if (isGroupRow(index))
+  {
+    switch (button)
+    {
+    case LayerRowButton::Hide: lines << tr("Show or hide the layers of the group"); break;
+    case LayerRowButton::Solo: lines << tr("Solo group: show only its layers"); break;
+    case LayerRowButton::Lock: lines << tr("Lock the layers of the group"); break;
+    default:                   lines << tr("Not available for a group yet"); break;
     }
   }
   else switch (button)
@@ -430,7 +474,7 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
     QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
     LayerRowButton button;
     LearnMode* learn = LearnMode::current();
-    if (mouseEvent->buttons() & Qt::LeftButton && (isLayerRow(index) || isSwitchRow(index))
+    if (mouseEvent->buttons() & Qt::LeftButton && (isLayerRow(index) || isGroupRow(index) || isSwitchRow(index))
         && layerRowButtonAt(index.column(), option.rect, mouseEvent->pos(), &button)
         && learn && learn->isActive())
     {
@@ -448,6 +492,19 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
         model->setData(index, !(index.data(Qt::CheckStateRole).toBool()), Qt::CheckStateRole);
       else if (button == LayerRowButton::Delete)
         emit childRemoved(index.data(LayerTreeModel::LayerIdRole).toInt(), index.data(Qt::UserRole).toInt());
+      return true;
+    }
+    else if (mouseEvent->buttons() & Qt::LeftButton && isGroupRow(index)
+        && layerRowButtonAt(index.column(), option.rect, mouseEvent->pos(), &button))
+    {
+      // The eye, the solo and the lock of a group act at the first click, folded or not; its
+      // other buttons are greyed and do nothing.
+      if (button == LayerRowButton::Hide)
+        model->setData(index, !(index.data(Qt::CheckStateRole).toBool()), Qt::CheckStateRole);
+      else if (button == LayerRowButton::Solo)
+        model->setData(index, !(index.data(LayerTreeModel::SoloRole).toBool()), LayerTreeModel::SoloRole);
+      else if (button == LayerRowButton::Lock)
+        model->setData(index, !(index.data(LayerTreeModel::LockedRole).toBool()), LayerTreeModel::LockedRole);
       return true;
     }
     else if (mouseEvent->buttons() & Qt::LeftButton && isLayerRow(index)

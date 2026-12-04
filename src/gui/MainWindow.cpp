@@ -369,6 +369,13 @@ void MainWindow::handleSourceItemSelectionChanged()
 
 void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
 {
+  // The row of a group shows the page of the group; no layer is current then.
+  if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Group)
+  {
+    setCurrentGroup(layerListModel->groupIdOf(index));
+    return;
+  }
+
   // Set current source and mappings. A row under a layer stands for its layer.
   uid layerId = layerListModel->layerIdOf(index);
   Layer::ptr layer = mappingManager->getLayerById(layerId);
@@ -384,6 +391,8 @@ void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
                  layerListModel->rowKind(index) == LayerTreeModel::RowKind::Child
                  ? layerListModel->rowId(index) : NULL_UID);
   updateEffectActions();
+  // A group selected before had turned them off.
+  setLayerActionsEnabled(true);
   // Enable destination zoom toolbar buttons and avoid loop
   if (!destinationCanvasToolbar->buttonsAreEnable()) {
     // Enable destination toolbar
@@ -419,6 +428,21 @@ void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
 
 void MainWindow::handleLayerItemChanged(const QModelIndex &index)
 {
+  // The row of a group: its eye, solo, lock, name and fold go to the group, which tells the
+  // rest of the window (see groupPropertyChanged()).
+  if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Group)
+  {
+    const Group::ptr group = mappingManager->getGroupById(layerListModel->groupIdOf(index));
+    if (group.isNull())
+      return;
+    group->setName(index.data(Qt::EditRole).toString());
+    group->setVisible(index.data(Qt::CheckStateRole).toBool());
+    group->setSolo(index.data(LayerTreeModel::SoloRole).toBool());
+    group->setLocked(index.data(LayerTreeModel::LockedRole).toBool());
+    group->setCollapsed(index.data(LayerTreeModel::CollapsedRole).toBool());
+    return;
+  }
+
   // Only the rows of layers carry their settings.
   if (layerListModel->rowKind(index) != LayerTreeModel::RowKind::Layer)
     return;
@@ -452,9 +476,156 @@ void MainWindow::updateLayerTreeDecoration()
     layerList->resetIndentation();
   else
     layerList->setIndentation(0);
-  // Rows under a layer are shown unfolded, also after the model is read again.
-  if (hasChildRows)
-    layerList->expandAll();
+  // Rows under a layer are shown unfolded, also after the model is read again; a group is
+  // folded as it was left.
+  if (!hasChildRows)
+    return;
+  for (int row = 0; row < layerListModel->rowCount(); row++)
+  {
+    const QModelIndex top = layerListModel->index(row, 0);
+    if (layerListModel->rowKind(top) != LayerTreeModel::RowKind::Group)
+    {
+      layerList->setExpanded(top, true);
+      continue;
+    }
+    layerList->setExpanded(top, !top.data(LayerTreeModel::CollapsedRole).toBool());
+    for (int i = 0; i < layerListModel->rowCount(top); i++)
+      layerList->setExpanded(layerListModel->index(i, 0, top), true);
+  }
+}
+
+void MainWindow::followLayerRowFold(const QModelIndex& index, bool collapsed)
+{
+  if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Group)
+    layerListModel->setData(index.siblingAtColumn(0), collapsed, LayerTreeModel::CollapsedRole);
+}
+
+void MainWindow::syncLayerList()
+{
+  QList<LayerTreeModel::StackRow> rows;
+  for (int i = 0; i < mappingManager->nStackEntries(); i++)
+  {
+    const MappingManager::StackEntry& entry = mappingManager->stackEntry(i);
+    LayerTreeModel::StackRow row;
+    if (!entry.group.isNull())
+    {
+      row.groupId = entry.group->getId();
+      layerListModel->setGroupRow(groupRowOf(entry.group));
+    }
+    for (const Layer::ptr& layer : entry.layers)
+      row.layerIds << layer->getId();
+    rows << row;
+  }
+  layerListModel->setStack(rows);
+
+  // The row of the current group, or of the current layer or one of its effects, stays selected.
+  const QModelIndex current = layerList->currentIndex();
+  if (_currentGroupId != NULL_UID)
+  {
+    const QModelIndex group = layerListModel->groupIndex(_currentGroupId, MM::IconAndNameColum);
+    if (group.isValid() && layerListModel->rowKind(current) != LayerTreeModel::RowKind::Group)
+      layerList->setCurrentIndex(group);
+  }
+  else if (currentLayerId != NULL_UID)
+  {
+    currentSelectedIndex = layerListModel->layerIndex(currentLayerId, MM::IconAndNameColum);
+    if (layerListModel->layerIdOf(current) != currentLayerId)
+      selectLayerRow(currentSelectedIndex);
+  }
+}
+
+void MainWindow::selectLayerRow(const QModelIndex& index)
+{
+  // Selected, a row in a folded group would unfold it (the view shows the current row): the
+  // layer stays current, out of sight, so that the fold saved in the project stays.
+  const uid group = layerListModel->groupIdOf(index);
+  if (!index.isValid() || (group != NULL_UID && layerListModel->groupRow(group).collapsed))
+    return;
+  layerList->selectionModel()->select(index, QItemSelectionModel::Select);
+  layerList->setCurrentIndex(index);
+}
+
+LayerTreeModel::GroupRow MainWindow::groupRowOf(const Group::ptr& group) const
+{
+  // One icon for every group: the row is drawn again only when what it shows changes.
+  static const QIcon folder = QApplication::style()->standardIcon(QStyle::SP_DirIcon);
+  LayerTreeModel::GroupRow row;
+  row.id = group->getId();
+  row.label = group->getName();
+  row.icon = folder;
+  row.visible = group->isVisible();
+  row.solo = group->isSolo();
+  row.locked = group->isLocked();
+  row.collapsed = group->isCollapsed();
+  return row;
+}
+
+Inspector* MainWindow::groupInspector(uid groupId)
+{
+  if (Inspector* inspector = _groupInspectors.value(groupId))
+    return inspector;
+  const Group::ptr group = mappingManager->getGroupById(groupId);
+  if (group.isNull())
+    return nullptr;
+
+  // Made from the settings of the group, and following them, as the page of a layer.
+  Inspector* inspector = new Inspector;
+  inspector->setHeader(group->getName(), tr("Group"));
+  InspectorPage* page = inspector->addPage(tr("Group"), group->settings(), QStringLiteral("group"));
+  connect(group.data(), &Group::settingChanged, page, [inspector, page](uid, const QString& path, const QVariant& value) {
+    page->refresh(path);
+    if (path == QLatin1String("name"))
+      inspector->setHeader(value.toString(), tr("Group"));
+  });
+  layerPropertyPanel->addWidget(inspector);
+  _groupInspectors.insert(groupId, inspector);
+  return inspector;
+}
+
+void MainWindow::setCurrentGroup(uid groupId)
+{
+  Inspector* inspector = groupInspector(groupId);
+  if (!inspector)
+    return;
+  _currentGroupId = groupId;
+  // No layer is current: the actions on a layer, its handles and its effect page are off.
+  _hasCurrentLayer = false;
+  currentLayerId = NULL_UID;
+  currentSelectedIndex = QModelIndex();
+  setLayerActionsEnabled(false);
+  layerPropertyPanel->setCurrentWidget(inspector);
+  layerPropertyPanel->setEnabled(true);
+  updateEffectActions();
+  updateCuePanel();
+  updateCanvases();
+}
+
+void MainWindow::removeGroupInspectors(bool all)
+{
+  for (auto it = _groupInspectors.begin(); it != _groupInspectors.end();)
+  {
+    if (all || mappingManager->getGroupById(it.key()).isNull())
+    {
+      layerPropertyPanel->removeWidget(it.value());
+      it.value()->deleteLater();
+      it = _groupInspectors.erase(it);
+    }
+    else
+      ++it;
+  }
+  if (all || mappingManager->getGroupById(_currentGroupId).isNull())
+    _currentGroupId = NULL_UID;
+}
+
+void MainWindow::setLayerActionsEnabled(bool enabled)
+{
+  for (QAction* action : { duplicateLayerAction, deleteLayerAction, renameLayerAction,
+                           layerLockedAction, layerHideAction, layerSoloAction,
+                           layerRotate90CWAction, layerRotate90CCWAction, layerRotate180Action,
+                           layerHorizontalFlipAction, layerVerticalFlipAction,
+                           layerRaiseAction, layerLowerAction, layerRaiseToTopAction,
+                           layerLowerToBottomAction })
+    action->setEnabled(enabled);
 }
 
 void MainWindow::updateSourceTreeDecoration()
@@ -626,10 +797,9 @@ void MainWindow::removeSelectedEffect()
 void MainWindow::selectEffectRow(LinkTarget::ElementKind element, uid elementId, uid effectId)
 {
   if (element == LinkTarget::LayerElement) {
-    const int row = layerListModel->getItemRowFromId(elementId);
-    if (row < 0)
+    const QModelIndex layer = layerListModel->layerIndex(elementId, 0);
+    if (!layer.isValid())
       return;
-    const QModelIndex layer = layerListModel->index(row, 0);
     for (int i = 0; i < layerListModel->rowCount(layer); i++) {
       const QModelIndex child = layerListModel->index(i, MM::IconAndNameColum, layer);
       if (layerListModel->rowId(child) == effectId) {
@@ -2005,6 +2175,7 @@ bool MainWindow::clearProject()
 
   // Empty list widgets.
   layerListModel->clear();
+  removeGroupInspectors(true);
   sourceList->clear();
 
   // Clear property panel.
@@ -2401,6 +2572,9 @@ void MainWindow::createLayout()
   layerList->setAllColumnsShowFocus(true);
   // A double click renames a layer; it never folds it.
   layerList->setExpandsOnDoubleClick(false);
+  // A group keeps its fold in the project.
+  connect(layerList, &QTreeView::expanded, this, [this](const QModelIndex& index) { followLayerRowFold(index, false); });
+  connect(layerList, &QTreeView::collapsed, this, [this](const QModelIndex& index) { followLayerRowFold(index, true); });
   // The rows under a layer indent the name, not the eye: their eye stays under that of the layer.
   layerList->setTreePosition(MM::IconAndNameColum);
   layerList->setMouseTracking(true);// Important
@@ -4348,7 +4522,8 @@ void MainWindow::addLayerItem(uid layerId)
 
   // Add item to layerList widget.
   layerListModel->addItem(layer, icon, layer->getName());
-  layerListModel->updateModel();
+  // Its row goes to its place in the stack: into its group, when Undo puts it back.
+  syncLayerList();
   setCurrentLayer(layerId);
 
   // The rows of its effects, under it.
@@ -4376,6 +4551,9 @@ void MainWindow::removeLayerItem(uid layerId)
   Layer::ptr layer = mappingManager->getLayerById(layerId);
   Q_CHECK_PTR(layer);
 
+  // The layer that takes its place in the stack is selected after it.
+  const int stackRow = mappingManager->getLayerIndex(layerId);
+
   // Remove mapping from model.
   mappingManager->removeLayer(layerId);
 
@@ -4386,21 +4564,18 @@ void MainWindow::removeLayerItem(uid layerId)
     _layerEffectInspector->clearEffect();
 
   // Remove widget from layerList.
-  int row = layerListModel->getItemRowFromId(layerId);
-  Q_ASSERT( row >= 0 );
-  layerListModel->removeItem(row);
+  Q_ASSERT( layerListModel->getItemRowFromId(layerId) >= 0 );
+  layerListModel->removeLayer(layerId);
 
   // Update list.
   layerListModel->updateModel();
 
-  if (layerListModel->rowCount() == 0)
+  if (mappingManager->nLayers() == 0)
     removeCurrentLayer();
   else
   {
-    int nextSelectedRow = row == layerListModel->rowCount() ? row - 1 : row;
-    QModelIndex index = layerListModel->getIndexFromRow(nextSelectedRow);
-    layerList->selectionModel()->select(index, QItemSelectionModel::Select);
-    layerList->setCurrentIndex(index);
+    const int nextRow = qBound(0, stackRow, mappingManager->nLayers() - 1);
+    selectLayerRow(layerListModel->layerIndex(mappingManager->getLayer(nextRow)->getId(), MM::IconAndNameColum));
   }
 
   // Update everything.
@@ -4423,11 +4598,12 @@ bool MainWindow::moveLayer(uid layerId, int idx)
 
 void MainWindow::showLayerMove(uid layerId, int from, int idx)
 {
-  Q_ASSERT(layerListModel->getItemRowFromId(layerId) == from);
-  layerListModel->moveItem(from, idx);
-  QModelIndex index = layerListModel->getIndexFromRow(idx);
-  layerList->selectionModel()->select(index, QItemSelectionModel::Select);
-  layerList->setCurrentIndex(index);
+  // Without groups, the row moves, and the selection with it; otherwise the rows follow the
+  // stack (see syncLayerList()).
+  if (mappingManager->nGroups() == 0 && layerListModel->getItemRowFromId(layerId) == from)
+    layerListModel->moveItem(from, idx);
+  syncLayerList();
+  selectLayerRow(layerListModel->layerIndex(layerId, MM::IconAndNameColum));
 
   // Update everything.
   updateCanvases();
@@ -4441,13 +4617,11 @@ void MainWindow::showLayerMove(uid layerId, int from, int idx)
 
 void MainWindow::showStackChange()
 {
+  // The page of a group deleted goes with it.
+  removeGroupInspectors(false);
+
   // The rows follow the stack: a layer put in a group joins the other layers of the group.
-  for (int i = 0; i < mappingManager->nLayers(); i++)
-  {
-    const int row = layerListModel->getItemRowFromId(mappingManager->getLayer(i)->getId());
-    if (row >= 0 && row != i)
-      layerListModel->moveItem(row, i);
-  }
+  syncLayerList();
 
   for (const Group::ptr& group : mappingManager->getGroups())
     connect(group.data(), &Group::settingChanged, this, &MainWindow::groupPropertyChanged, Qt::UniqueConnection);
@@ -4462,8 +4636,10 @@ void MainWindow::showStackChange()
 
 void MainWindow::groupPropertyChanged(uid id, QString propertyName, QVariant value)
 {
-  Q_UNUSED(id);
   Q_UNUSED(value);
+  // Its row shows its name, eye, solo, lock and fold.
+  if (const Group::ptr group = mappingManager->getGroupById(id))
+    layerListModel->setGroupRow(groupRowOf(group));
   // The layers of the group may have to start or stop playing.
   if (propertyName == ProjectLabels::VISIBLE || propertyName == ProjectLabels::SOLO)
     updatePlayingState();
@@ -5618,12 +5794,13 @@ void MainWindow::setCurrentLayer(int uid)
   if (uid == NULL_UID)
     removeCurrentLayer();
   else {
+    _currentGroupId = NULL_UID;
     if (currentLayerId != uid) {
       currentLayerId = uid;
-      currentSelectedIndex = layerListModel->getIndexFromRow(layerListModel->getItemRowFromId(uid));
+      currentSelectedIndex = layerListModel->layerIndex(uid, MM::IconAndNameColum);
       // A row under the layer, such as its effect, stays selected.
       if (layerListModel->layerIdOf(layerList->currentIndex()) != uid)
-        layerList->setCurrentIndex(currentSelectedIndex);
+        selectLayerRow(currentSelectedIndex);
       layerPropertyPanel->setCurrentWidget(layerGuis[uid]->getPropertiesEditor());
     }
     _hasCurrentLayer = true;

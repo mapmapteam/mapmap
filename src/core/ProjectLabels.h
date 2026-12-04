@@ -110,6 +110,8 @@ public:
   static const char* SOLO;
   /// The place of a layer, or of a group, in the stack: the number of layers above it.
   static const char* DEPTH;
+  /// Whether a group is folded in the list of layers, its layers out of sight.
+  static const char* COLLAPSED;
 
   /// The source shown by a layer.
   static const char* SOURCE_ID;
