@@ -98,7 +98,7 @@ A group is shown unfolded. The key `GROUPS` of the header, which MadMapper does 
 | Key | Meaning |
 |---|---|
 | `DESCRIPTION` | One sentence saying what the setting does, shown in its tooltip. |
-| `UNIT` | `percent` (a value from 0 to 1, shown from 0 to 100), `degrees`, `hertz`, `seconds`, `pixels` or `rpm` (revolutions per minute). |
+| `UNIT` | `percent` (a value from 0 to 1, shown from 0 to 100), `degrees`, `hertz`, `seconds`, `pixels`, `rpm` (revolutions per minute) or `per_minute` (shown "/min": how many times something that does not turn, such as a stripe going by, repeats in a minute). |
 | `STEP` | The increment of the slider and of the arrow keys. |
 | `SLIDER_MIN`, `SLIDER_MAX` | The ends of the slider, when they differ from `MIN` and `MAX`. Without `MAX`, larger values can be typed. |
 

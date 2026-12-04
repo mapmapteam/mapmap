@@ -74,6 +74,13 @@ void TestSettingFormat::unitsInFrenchAndEnglish()
   QVERIFY(SettingFormat::parseNumber("12 rpm", rotation, &parsed, ENGLISH));
   QCOMPARE(parsed, 12.0);
 
+  // Something that repeats, such as stripes going by, without turning.
+  const SettingInfo pace = SettingInfo::number("p", "P").step(0.1).unit(SettingInfo::PerMinute);
+  QCOMPARE(SettingFormat::formatNumber(6, pace, ENGLISH), QString("6.0") + NBSP + "/min");
+  QCOMPARE(SettingFormat::formatNumber(6, pace, FRENCH), QString("6,0") + NBSP + "/min");
+  QVERIFY(SettingFormat::parseNumber("7.5 /min", pace, &parsed, ENGLISH));
+  QCOMPARE(parsed, 7.5);
+
   // Pixels are shown without their unit.
   const SettingInfo pixels = SettingInfo::point("p", "P").unit(SettingInfo::Pixels);
   QCOMPARE(SettingFormat::formatNumber(120, pixels, ENGLISH), QString("120"));

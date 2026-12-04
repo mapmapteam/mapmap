@@ -60,8 +60,9 @@ public:
   /// What kind of value a setting holds.
   enum Type { Number, Integer, Boolean, Color, Text, Choice, Point, Range, Reference };
 
-  /// The unit of a value, which lets interfaces format it.
-  enum Unit { NoUnit, Percent, Degrees, Hertz, Seconds, Pixels, RevolutionsPerMinute };
+  /// The unit of a value, which lets interfaces format it. PerMinute counts something that
+  /// repeats without turning, such as stripes going by.
+  enum Unit { NoUnit, Percent, Degrees, Hertz, Seconds, Pixels, RevolutionsPerMinute, PerMinute };
 
   /// A real number, kept as a double.
   static SettingInfo number(const QString& id, const QString& label);

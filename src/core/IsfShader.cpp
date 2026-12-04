@@ -84,6 +84,7 @@ const UnitName UNIT_NAMES[] = {
   { "seconds", SettingInfo::Seconds },
   { "pixels",  SettingInfo::Pixels },
   { "rpm",     SettingInfo::RevolutionsPerMinute },
+  { "per_minute", SettingInfo::PerMinute },
 };
 
 /// Returns true when name is one of the names of a list.
