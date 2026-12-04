@@ -55,6 +55,7 @@ const MenuRank SHIPPED_RANKS[] = {
   { "gradient.fs",    GRADIENT_MENU_ORDER },
   { "stripes.fs",     STRIPES_MENU_ORDER },
   { "waves.fs",       WAVES_MENU_ORDER },
+  { "noise.fs",       NOISE_MENU_ORDER },
 };
 
 /// Returns the rank of a shader in the Add Generator menu.

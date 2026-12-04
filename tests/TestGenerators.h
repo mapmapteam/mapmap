@@ -64,6 +64,7 @@ private slots:
   void stripesCrossTheImage();
   void stripesSpeedChangesDoNotJump();
   void wavesDrawLinesAndRings();
+  void noiseIsTheSameAtTheSameMoment();
 };
 
 #endif /* TEST_GENERATORS_H_ */

@@ -89,7 +89,7 @@ const int ODD_QUARTER = ODD_SIZE / 4;
 const int GRADIENT_TOLERANCE = 8;
 
 /// The patterns shipped with MapMap, after the tools to fit shapes.
-const char* const PATTERN_FILES[] = { "gradient.fs", "stripes.fs", "waves.fs" };
+const char* const PATTERN_FILES[] = { "gradient.fs", "stripes.fs", "waves.fs", "noise.fs" };
 
 /// Default speed of the patterns: one repeat every 10 seconds.
 const double DEFAULT_PATTERN_SPEED = 6.0;
@@ -1723,4 +1723,35 @@ void TestGenerators::wavesDrawLinesAndRings()
   // Fully sharp: nothing but the two colours.
   set(*waves, "sharpness", 1.0);
   QCOMPARE(colorCount(drawnImage(*waves)), 2);
+}
+
+void TestGenerators::noiseIsTheSameAtTheSameMoment()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  GeneratorPtr noise = shipped("noise.fs");
+  noise->setResolution(ODD_SIZE);
+  set(*noise, "speed", 0.0);
+  // A noise has many shades, not a flat colour.
+  const int fewestShades = 16;
+  QList<QImage> kinds;
+  for (const char* kind : { "smooth", "cells", "plasma" })
+  {
+    set(*noise, "kind", kind);
+    const QImage image = drawnImage(*noise);
+    QVERIFY2(colorCount(image) > fewestShades, kind);
+
+    // Another seed, another pattern; back to the first seed, the same image again.
+    set(*noise, "seed", 2);
+    QVERIFY2(drawnImage(*noise) != image, kind);
+    set(*noise, "seed", 1);
+    QCOMPARE(drawnImage(*noise), image);
+    kinds.append(image);
+  }
+  QVERIFY(kinds.at(0) != kinds.at(1) && kinds.at(1) != kinds.at(2) && kinds.at(0) != kinds.at(2));
+
+  // Black and white by default.
+  QCOMPARE(QColor(kinds.at(2).pixel(ODD_MIDDLE, ODD_MIDDLE)).saturation(), 0);
 }
