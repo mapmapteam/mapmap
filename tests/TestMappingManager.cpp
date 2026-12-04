@@ -391,6 +391,41 @@ void TestMappingManager::moveKeepsGroupsTogether()
   QCOMPARE(p.c->getGroup(), group);
 }
 
+void TestMappingManager::depthMovesTheLayer()
+{
+  // The setting "depth", written by OSC or MCP, moves the layer to that row, from 0 at the top.
+  FourLayers p;
+  Group::ptr group(new Group);
+  p.manager.addGroup(group);
+  QVERIFY(p.manager.setLayerGroup(p.b->getId(), group->getId()));
+  QVERIFY(p.manager.setLayerGroup(p.c->getId(), group->getId()));
+  // A new group is on top of the stack: so are the layers put in it.
+  QCOMPARE(layerNames(p.manager), QStringList({ "c", "b", "a", "d" }));
+  QSignalSpy moved(&p.manager, &MappingManager::layerMoved);
+
+  QVERIFY(p.d->settings()->find("depth")->setValue(0));
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "c", "b", "a" }));
+  QCOMPARE(p.d->getDepth(), 0);
+  QCOMPARE(p.a->getDepth(), 3);
+  QCOMPARE(moved.count(), 1);
+
+  // A layer of a group stays in its group: c goes to its bottom.
+  QVERIFY(p.c->settings()->find("depth")->setValue(3));
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "b", "c", "a" }));
+  QCOMPARE(p.c->getGroup(), group);
+
+  // Past the bottom, the layer goes to the bottom; a layer in no group passes over a group.
+  QVERIFY(p.d->settings()->find("depth")->setValue(99));
+  QCOMPARE(layerNames(p.manager), QStringList({ "b", "c", "a", "d" }));
+  QCOMPARE(p.d->getDepth(), 3);
+
+  // A layer that is not in a project only keeps its number.
+  Layer::ptr alone = makeColorLayer(p.red, "alone");
+  QVERIFY(alone->settings()->find("depth")->setValue(5));
+  QCOMPARE(alone->getDepth(), 5);
+  QCOMPARE(p.manager.nLayers(), 4);
+}
+
 void TestMappingManager::groupStateAddsToItsLayers()
 {
   FourLayers p;

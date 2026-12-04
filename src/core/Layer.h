@@ -86,8 +86,12 @@ private:
   /// Follows the lock of the group, to lock the shapes with it.
   QMetaObject::Connection _groupConnection;
 
-  /// Asks the MappingManager of the layer to put it in a group (see setGroupAssigner()).
+  /// Asks the MappingManager of the layer to put it in a group (the setting "group_id").
   std::function<bool(uid)> _groupAssigner;
+
+  /// Asks the MappingManager of the layer to move it to a row of the stack (the setting
+  /// "depth", written by OSC or MCP). Unset while the layer is read from a project file.
+  std::function<bool(int)> _depthMover;
 
   friend class MappingManager;
 
