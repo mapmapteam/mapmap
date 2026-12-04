@@ -304,6 +304,15 @@
     </message>
 </context>
 <context>
+    <name>QGuiApplication</name>
+    <message>
+        <location filename="../src/app/main.cpp" line="292"/>
+        <source>QT_LAYOUT_DIRECTION</source>
+        <comment>Translate this string to the string &apos;LTR&apos; in left-to-right languages or to &apos;RTL&apos; in right-to-left languages (such as Hebrew and Arabic) to get proper widget layout.</comment>
+        <translation>LTR</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../src/core/Commands.cpp" line="90"/>
@@ -481,12 +490,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="303"/>
+        <location filename="../src/app/main.cpp" line="312"/>
         <source>Initiating program...</source>
         <translation>Initiating program...</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="372"/>
+        <location filename="../src/app/main.cpp" line="381"/>
         <source>Done.</source>
         <translation>Done.</translation>
     </message>
