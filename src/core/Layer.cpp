@@ -72,13 +72,20 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid 
       ->bind([this]() { return QVariant(isVisible()); },
              [this](const QVariant& value) { setVisible(value.toBool()); return true; });
 
-  // A new layer goes on top of those created before it.
+  // A new layer goes on top of those created before it. Written once the layer is in a
+  // project, the depth moves it in the stack; read from a file, it is only kept.
   root->addSetting(SettingInfo::integer(ProjectLabels::DEPTH, tr("Depth"))
                    .defaultValue(int(getId()))
                    .hidden()
-                   .description(tr("The position of this layer in the stack of layers.")))
+                   .description(tr("The position of this layer in the stack of layers, from 0 at the top. "
+                                   "A layer of a group stays in its group.")))
       ->bind([this]() { return QVariant(getDepth()); },
-             [this](const QVariant& value) { setDepth(value.toInt()); return true; });
+             [this](const QVariant& value) {
+               if (_depthMover)
+                 return _depthMover(value.toInt());
+               setDepth(value.toInt());
+               return true;
+             });
 
   root->addSetting(SettingInfo::boolean("has_input_shape", tr("Has input shape"))
                    .readOnly().notStored().hidden()

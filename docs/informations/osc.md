@@ -58,7 +58,7 @@ Adjust opacity: `/mapmap/layer/opacity ,if <id> <opacity>`
 Set visibility status: `/mapmap/layer/visible ,ii <id> <visible>`  
 Set solo status: `/mapmap/layer/solo ,ii <id> <solo>`  
 Set lock status: `/mapmap/layer/locked ,ii <id> <locked>`  
-Adjust depth (layer order): `/mapmap/layer/depth ,ii <id> <depth>`  
+Move to a row of the stack, from 0 at the top (past the bottom, to the bottom): `/mapmap/layer/depth ,ii <id> <depth>`  
 Move so the centre of the layer is at (x, y): `/mapmap/layer/move/xy ,iff <id> <x> <y>`  
 Move by (dx, dy): `/mapmap/layer/translate/xy ,iff <id> <dx> <dy>`  
 Move a vertex of the output shape: `/mapmap/layer/vertex/xy ,iiff <id> <index> <x> <y>`  
@@ -69,7 +69,7 @@ Flip the image inside the shape, without moving it: `/mapmap/layer/flip/source/h
 Rotate the image inside the shape, without moving it: `/mapmap/layer/rotate/source/cw ,i <id>` (or `/ccw`, `/180`)  
 Put a layer in a group, or take it out of its group with 0: `/mapmap/layer/group ,ii <id> <group id>`
 
-A layer put in a group moves next to the other layers of the group, on top of them. Taken out of its group, it goes just above the group. Moving a layer of a group with the MCP tool `move_layer` keeps it in its group; a layer in no group moves over a whole group, never into it.
+A layer put in a group moves next to the other layers of the group, on top of them. Taken out of its group, it goes just above the group. Moving a layer of a group, by its depth or with the MCP tool `move_layer`, keeps it in its group; a layer in no group moves over a whole group, never into it.
 
 ## Groups
 

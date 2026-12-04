@@ -38,6 +38,7 @@ private slots:
   void outputResolutionPresets();
   void groupKeepsItsLayersTogether();
   void moveKeepsGroupsTogether();
+  void depthMovesTheLayer();
   void groupStateAddsToItsLayers();
   void arrangesGroupsReadFromFile();
 };

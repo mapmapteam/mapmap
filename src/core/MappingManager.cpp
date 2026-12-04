@@ -220,6 +220,7 @@ bool MappingManager::removeLayer(uid mappingId)
     Q_UNUSED(idx);
     layerMap.remove(mappingId);
     layer->_groupAssigner = nullptr;
+    layer->_depthMover = nullptr;
     _flattenStack(true);
 
     return true;
@@ -392,7 +393,10 @@ void MappingManager::updateLayerDepths()
 void MappingManager::clearAll()
 {
   for (const Layer::ptr& layer : std::as_const(layerVector))
+  {
     layer->_groupAssigner = nullptr;
+    layer->_depthMover = nullptr;
+  }
   sourceVector.clear();
   layerVector.clear();
   sourceMap.clear();
@@ -665,6 +669,10 @@ void MappingManager::_attachLayer(const Layer::ptr& layer)
 {
   const uid layerId = layer->getId();
   layer->_groupAssigner = [this, layerId](uid groupId) { return setLayerGroup(layerId, groupId); };
+  // A depth past the bottom of the stack moves the layer to the bottom.
+  layer->_depthMover = [this, layerId](int depth) {
+    return moveLayer(layerId, qBound(0, depth, int(layerVector.size()) - 1));
+  };
 }
 
 void MappingManager::setOutputResolution(const QSize& resolution)
