@@ -204,17 +204,17 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="284"/>
         <source>%1: GROUPS is not a list: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: GROUPS is not a list: it is ignored.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="293"/>
         <source>%1: the key %2 of group %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: the key %2 of group %3 is ignored.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="302"/>
         <source>%1: group %2 of GROUPS names no group of the inputs: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: group %2 of GROUPS names no group of the inputs: it is ignored.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="334"/>
@@ -457,7 +457,7 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="476"/>
         <source>Move layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Move layer</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="497"/>
@@ -853,97 +853,97 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="31"/>
         <source>Changes the brightness, the contrast, the saturation and the hue of the image, its levels and the gain of each colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Changes the brightness, the contrast, the saturation and the hue of the image, its levels and the gain of each colour.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="41"/>
         <source>Levels</source>
-        <translation type="unfinished"></translation>
+        <translation>Levels</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="42"/>
         <source>Black Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Black Point</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="43"/>
         <source>Colours this dark or darker become black.</source>
-        <translation type="unfinished"></translation>
+        <translation>Colours this dark or darker become black.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="44"/>
         <source>White Point</source>
-        <translation type="unfinished"></translation>
+        <translation>White Point</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="45"/>
         <source>Colours this light or lighter become white.</source>
-        <translation type="unfinished"></translation>
+        <translation>Colours this light or lighter become white.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="46"/>
         <source>Gamma</source>
-        <translation type="unfinished"></translation>
+        <translation>Gamma</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="47"/>
         <source>Above 1 the middle tones are lighter, below 1 darker; black and white stay.</source>
-        <translation type="unfinished"></translation>
+        <translation>Above 1 the middle tones are lighter, below 1 darker; black and white stay.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="48"/>
         <source>Output Black</source>
-        <translation type="unfinished"></translation>
+        <translation>Output Black</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="49"/>
         <source>What black becomes: above 0 % it is lifted to a grey.</source>
-        <translation type="unfinished"></translation>
+        <translation>What black becomes: above 0 % it is lifted to a grey.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="50"/>
         <source>Output White</source>
-        <translation type="unfinished"></translation>
+        <translation>Output White</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="51"/>
         <source>What white becomes: below 100 % it is dimmed to a grey.</source>
-        <translation type="unfinished"></translation>
+        <translation>What white becomes: below 100 % it is dimmed to a grey.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="52"/>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Channels</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="53"/>
         <source>Red</source>
-        <translation type="unfinished"></translation>
+        <translation>Red</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="54"/>
         <source>Multiplies the red of each pixel: 0 % removes it, 100 % keeps it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Multiplies the red of each pixel: 0 % removes it, 100 % keeps it.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="55"/>
         <source>Green</source>
-        <translation type="unfinished"></translation>
+        <translation>Green</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="56"/>
         <source>Multiplies the green of each pixel: 0 % removes it, 100 % keeps it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Multiplies the green of each pixel: 0 % removes it, 100 % keeps it.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="57"/>
         <source>Blue</source>
-        <translation type="unfinished"></translation>
+        <translation>Blue</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="58"/>
         <source>Multiplies the blue of each pixel: 0 % removes it, 100 % keeps it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Multiplies the blue of each pixel: 0 % removes it, 100 % keeps it.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="70"/>
@@ -1093,232 +1093,232 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="99"/>
         <source>Colorize</source>
-        <translation type="unfinished"></translation>
+        <translation>Colorize</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="100"/>
         <source>Colours the image with two colours: one for the dark, one for the light, and the shades between.</source>
-        <translation type="unfinished"></translation>
+        <translation>Colours the image with two colours: one for the dark, one for the light, and the shades between.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="101"/>
         <source>Dark Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Dark Color</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="102"/>
         <source>The colour that black becomes.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour that black becomes.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="103"/>
         <source>Light Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Light Color</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="104"/>
         <source>The colour that white becomes.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour that white becomes.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="105"/>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Options</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="106"/>
         <source>Tone From</source>
-        <translation type="unfinished"></translation>
+        <translation>Tone From</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="107"/>
         <source>How light a pixel is: as the eye sees it, by its strongest channel, or by the mean of its channels.</source>
-        <translation type="unfinished"></translation>
+        <translation>How light a pixel is: as the eye sees it, by its strongest channel, or by the mean of its channels.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="108"/>
         <source>Luminance</source>
-        <translation type="unfinished"></translation>
+        <translation>Luminance</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="109"/>
         <source>Maximum</source>
-        <translation type="unfinished"></translation>
+        <translation>Maximum</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="110"/>
         <source>Average</source>
-        <translation type="unfinished"></translation>
+        <translation>Average</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="111"/>
         <source>Gradient</source>
-        <translation type="unfinished"></translation>
+        <translation>Gradient</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="112"/>
         <source>A gradient of two or three colours, linear, radial, conic or in a diamond, repeated, mirrored and moving along its shape.</source>
-        <translation type="unfinished"></translation>
+        <translation>A gradient of two or three colours, linear, radial, conic or in a diamond, repeated, mirrored and moving along its shape.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="113"/>
         <source>Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Shape</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="114"/>
         <source>Linear goes across the image; radial goes out from the centre in circles; conic goes around the centre; diamond goes out from the centre in squares on their corners.</source>
-        <translation type="unfinished"></translation>
+        <translation>Linear goes across the image; radial goes out from the centre in circles; conic goes around the centre; diamond goes out from the centre in squares on their corners.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="115"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>Linear</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="116"/>
         <source>Radial</source>
-        <translation type="unfinished"></translation>
+        <translation>Radial</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="117"/>
         <source>Conic</source>
-        <translation type="unfinished"></translation>
+        <translation>Conic</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="118"/>
         <source>Diamond</source>
-        <translation type="unfinished"></translation>
+        <translation>Diamond</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="119"/>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Angle</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="120"/>
         <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned. A radial gradient does not use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned. A radial gradient does not use it.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="121"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation>Center</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="122"/>
         <source>The centre of a radial, conic or diamond gradient, from the top left corner (0, 0) to the bottom right corner (1, 1). A linear gradient does not use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>The centre of a radial, conic or diamond gradient, from the top left corner (0, 0) to the bottom right corner (1, 1). A linear gradient does not use it.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="123"/>
         <source>Repeats</source>
-        <translation type="unfinished"></translation>
+        <translation>Repeats</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="124"/>
         <source>How many times the gradient repeats across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
-        <translation type="unfinished"></translation>
+        <translation>How many times the gradient repeats across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="125"/>
         <source>Mirror</source>
-        <translation type="unfinished"></translation>
+        <translation>Mirror</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="126"/>
         <source>Each repeat goes from the first colour to the last and back, with no edge between repeats.</source>
-        <translation type="unfinished"></translation>
+        <translation>Each repeat goes from the first colour to the last and back, with no edge between repeats.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="127"/>
         <source>Hardness</source>
-        <translation type="unfinished"></translation>
+        <translation>Hardness</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="128"/>
         <source>0 blends the colours smoothly; 100 % gives bands of plain colour with sharp edges.</source>
-        <translation type="unfinished"></translation>
+        <translation>0 blends the colours smoothly; 100 % gives bands of plain colour with sharp edges.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="129"/>
         <source>Color A</source>
-        <translation type="unfinished"></translation>
+        <translation>Color A</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="130"/>
         <source>The first colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>The first colour.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="131"/>
         <source>Color B</source>
-        <translation type="unfinished"></translation>
+        <translation>Color B</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="132"/>
         <source>The second colour, the last one with two colours.</source>
-        <translation type="unfinished"></translation>
+        <translation>The second colour, the last one with two colours.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="133"/>
         <source>Color C</source>
-        <translation type="unfinished"></translation>
+        <translation>Color C</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="134"/>
         <source>The third colour, used with Three Colors.</source>
-        <translation type="unfinished"></translation>
+        <translation>The third colour, used with Three Colors.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="135"/>
         <source>Three Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Three Colors</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="136"/>
         <source>Goes from Color A to Color B, then to Color C.</source>
-        <translation type="unfinished"></translation>
+        <translation>Goes from Color A to Color B, then to Color C.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="137"/>
         <source>Swap Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Swap Colors</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="138"/>
         <source>Swaps the first and the last colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Swaps the first and the last colour.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="139"/>
         <source>Blend</source>
-        <translation type="unfinished"></translation>
+        <translation>Blend</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="140"/>
         <source>How one colour turns into the next: RGB in a straight line; Hue through the hues, the shorter way round the colour wheel; Rainbow the longer way round, all the hues when both colours have the same. A grey takes the hue of the other colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>How one colour turns into the next: RGB in a straight line; Hue through the hues, the shorter way round the colour wheel; Rainbow the longer way round, all the hues when both colours have the same. A grey takes the hue of the other colour.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="141"/>
         <source>RGB</source>
-        <translation type="unfinished"></translation>
+        <translation>RGB</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="142"/>
         <source>Rainbow</source>
-        <translation type="unfinished"></translation>
+        <translation>Rainbow</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="143"/>
         <source>How many repeats go by in a minute: at 6, the gradient moves by one repeat every 10 seconds; 0 keeps it still.</source>
-        <translation type="unfinished"></translation>
+        <translation>How many repeats go by in a minute: at 6, the gradient moves by one repeat every 10 seconds; 0 keeps it still.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="144"/>
         <source>The gradient moves the other way: towards the centre, or anticlockwise.</source>
-        <translation type="unfinished"></translation>
+        <translation>The gradient moves the other way: towards the centre, or anticlockwise.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="145"/>
@@ -1378,407 +1378,407 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="156"/>
         <source>Invert</source>
-        <translation type="unfinished"></translation>
+        <translation>Invert</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="157"/>
         <source>Inverts the colours of the image, as a photographic negative.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inverts the colours of the image, as a photographic negative.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="158"/>
         <source>Keep Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Keep Colors</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="159"/>
         <source>Inverts the light and the dark but keeps the colours: red stays red, lighter or darker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inverts the light and the dark but keeps the colours: red stays red, lighter or darker.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="160"/>
         <source>Threshold</source>
-        <translation type="unfinished"></translation>
+        <translation>Threshold</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="161"/>
         <source>Only what is at least this light is inverted, as a solarized photograph.</source>
-        <translation type="unfinished"></translation>
+        <translation>Only what is at least this light is inverted, as a solarized photograph.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="162"/>
         <source>Inverts the red, unless the colours are kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inverts the red, unless the colours are kept.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="163"/>
         <source>Inverts the green, unless the colours are kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inverts the green, unless the colours are kept.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="164"/>
         <source>Inverts the blue, unless the colours are kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inverts the blue, unless the colours are kept.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="165"/>
         <source>Luma Key</source>
-        <translation type="unfinished"></translation>
+        <translation>Luma Key</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="166"/>
         <source>Makes the dark parts of the image transparent, or the light ones, to show what is behind.</source>
-        <translation type="unfinished"></translation>
+        <translation>Makes the dark parts of the image transparent, or the light ones, to show what is behind.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="167"/>
         <source>Keying</source>
-        <translation type="unfinished"></translation>
+        <translation>Keying</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
         <source>Low Threshold</source>
-        <translation type="unfinished"></translation>
+        <translation>Low Threshold</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
         <source>Darker than this, a pixel is transparent; lighter when inverted, it is opaque.</source>
-        <translation type="unfinished"></translation>
+        <translation>Darker than this, a pixel is transparent; lighter when inverted, it is opaque.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="170"/>
         <source>High Threshold</source>
-        <translation type="unfinished"></translation>
+        <translation>High Threshold</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="171"/>
         <source>Lighter than this, a pixel is opaque; transparent when inverted. Between the two, it fades.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lighter than this, a pixel is opaque; transparent when inverted. Between the two, it fades.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="172"/>
         <source>Removes the light parts instead of the dark ones.</source>
-        <translation type="unfinished"></translation>
+        <translation>Removes the light parts instead of the dark ones.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="173"/>
         <source>Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Channel</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="174"/>
         <source>What is compared with the thresholds: the brightness seen by the eye, one channel, or the strongest of the three.</source>
-        <translation type="unfinished"></translation>
+        <translation>What is compared with the thresholds: the brightness seen by the eye, one channel, or the strongest of the three.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="175"/>
         <source>Noise</source>
-        <translation type="unfinished"></translation>
+        <translation>Noise</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="176"/>
         <source>Noise that moves slowly: smooth clouds, cells or a plasma, between two colours.</source>
-        <translation type="unfinished"></translation>
+        <translation>Noise that moves slowly: smooth clouds, cells or a plasma, between two colours.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="177"/>
         <source>Kind</source>
-        <translation type="unfinished"></translation>
+        <translation>Kind</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="178"/>
         <source>Smooth gives soft clouds; Cells, cells around points that wander; Plasma, waves that cross each other.</source>
-        <translation type="unfinished"></translation>
+        <translation>Smooth gives soft clouds; Cells, cells around points that wander; Plasma, waves that cross each other.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="179"/>
         <source>Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>Smooth</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="180"/>
         <source>Cells</source>
-        <translation type="unfinished"></translation>
+        <translation>Cells</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="181"/>
         <source>Plasma</source>
-        <translation type="unfinished"></translation>
+        <translation>Plasma</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="182"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Scale</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="183"/>
         <source>How many clouds, cells or waves cross the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>How many clouds, cells or waves cross the image.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="184"/>
         <source>Detail</source>
-        <translation type="unfinished"></translation>
+        <translation>Detail</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="185"/>
         <source>How many layers of finer and finer noise, or of waves for the plasma, are added together. Each layer costs time to draw; cells have a single layer.</source>
-        <translation type="unfinished"></translation>
+        <translation>How many layers of finer and finer noise, or of waves for the plasma, are added together. Each layer costs time to draw; cells have a single layer.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="186"/>
         <source>Seed</source>
-        <translation type="unfinished"></translation>
+        <translation>Seed</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="187"/>
         <source>Changes the pattern: each number gives another one, always the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>Changes the pattern: each number gives another one, always the same.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="188"/>
         <source>The colour of the low values.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour of the low values.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="189"/>
         <source>The colour of the high values.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour of the high values.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="190"/>
         <source>How many times a minute the noise goes through its motion and comes back to where it started: at 6, every 10 seconds; 0 keeps it still.</source>
-        <translation type="unfinished"></translation>
+        <translation>How many times a minute the noise goes through its motion and comes back to where it started: at 6, every 10 seconds; 0 keeps it still.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="191"/>
         <source>The noise goes through its motion the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>The noise goes through its motion the other way.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="192"/>
         <source>Posterize</source>
-        <translation type="unfinished"></translation>
+        <translation>Posterize</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="193"/>
         <source>Reduces the image to a few levels of each colour, in flat bands, as a poster.</source>
-        <translation type="unfinished"></translation>
+        <translation>Reduces the image to a few levels of each colour, in flat bands, as a poster.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="194"/>
         <source>The number of levels of each colour, black and full included.</source>
-        <translation type="unfinished"></translation>
+        <translation>The number of levels of each colour, black and full included.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="195"/>
         <source>Softness</source>
-        <translation type="unfinished"></translation>
+        <translation>Softness</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="196"/>
         <source>Shades between the bands: 0 % gives sharp edges, 100 % no bands.</source>
-        <translation type="unfinished"></translation>
+        <translation>Shades between the bands: 0 % gives sharp edges, 100 % no bands.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="197"/>
         <source>Dithering</source>
-        <translation type="unfinished"></translation>
+        <translation>Dithering</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="198"/>
         <source>Mixes the pixels of two neighbouring levels in a fine pattern, to suggest the shades between.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mixes the pixels of two neighbouring levels in a fine pattern, to suggest the shades between.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="199"/>
         <source>Brightness Only</source>
-        <translation type="unfinished"></translation>
+        <translation>Brightness Only</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="200"/>
         <source>Keeps the colours and reduces only their brightness to levels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Keeps the colours and reduces only their brightness to levels.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="201"/>
         <source>Stripes</source>
-        <translation type="unfinished"></translation>
+        <translation>Stripes</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="202"/>
         <source>Stripes of two colours, at any angle and width, going by.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stripes of two colours, at any angle and width, going by.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="203"/>
         <source>How many pairs of stripes, one of each colour, cross the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>How many pairs of stripes, one of each colour, cross the image.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="204"/>
         <source>The direction across the stripes, clockwise from left to right: at 0°, the stripes stand upright.</source>
-        <translation type="unfinished"></translation>
+        <translation>The direction across the stripes, clockwise from left to right: at 0°, the stripes stand upright.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="205"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Width</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="206"/>
         <source>The share of each pair taken by the stripe of Color A.</source>
-        <translation type="unfinished"></translation>
+        <translation>The share of each pair taken by the stripe of Color A.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="207"/>
         <source>How wide the blend between two stripes is, in pixels of the image: 0 gives sharp edges.</source>
-        <translation type="unfinished"></translation>
+        <translation>How wide the blend between two stripes is, in pixels of the image: 0 gives sharp edges.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="208"/>
         <source>The colour of every other stripe.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour of every other stripe.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="209"/>
         <source>The colour of the stripes between.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour of the stripes between.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="210"/>
         <source>How many pairs of stripes go by in a minute: at 6, the stripes move by one pair every 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation>How many pairs of stripes go by in a minute: at 6, the stripes move by one pair every 10 seconds; 0 keeps them still.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="211"/>
         <source>The stripes go by the other way.</source>
-        <translation type="unfinished"></translation>
+        <translation>The stripes go by the other way.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="212"/>
         <source>Turns the image into two colours: what is darker than the threshold, and what is lighter.</source>
-        <translation type="unfinished"></translation>
+        <translation>Turns the image into two colours: what is darker than the threshold, and what is lighter.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="213"/>
         <source>Below it a pixel takes the dark colour, above it the light colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Below it a pixel takes the dark colour, above it the light colour.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="214"/>
         <source>The width of the shades between the two colours, around the threshold: 0 % gives a sharp edge.</source>
-        <translation type="unfinished"></translation>
+        <translation>The width of the shades between the two colours, around the threshold: 0 % gives a sharp edge.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="215"/>
         <source>What is compared with the threshold: the brightness seen by the eye, one channel, or the strongest of the three.</source>
-        <translation type="unfinished"></translation>
+        <translation>What is compared with the threshold: the brightness seen by the eye, one channel, or the strongest of the three.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="216"/>
         <source>Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Colors</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="217"/>
         <source>The colour of what is below the threshold.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour of what is below the threshold.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="218"/>
         <source>The colour of what is above the threshold.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour of what is above the threshold.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="219"/>
         <source>Transparent</source>
-        <translation type="unfinished"></translation>
+        <translation>Transparent</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="220"/>
         <source>Which side lets what is behind show through instead of its colour.</source>
-        <translation type="unfinished"></translation>
+        <translation>Which side lets what is behind show through instead of its colour.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="221"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>None</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="222"/>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Dark</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="223"/>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Light</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="224"/>
         <source>Waves</source>
-        <translation type="unfinished"></translation>
+        <translation>Waves</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="225"/>
         <source>Waves of two colours, in straight lines or in rings around a centre, from soft to sharp, going forward.</source>
-        <translation type="unfinished"></translation>
+        <translation>Waves of two colours, in straight lines or in rings around a centre, from soft to sharp, going forward.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="226"/>
         <source>Lines are straight waves across the image; rings go out from the centre.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lines are straight waves across the image; rings go out from the centre.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="227"/>
         <source>Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Lines</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="228"/>
         <source>The direction in which straight waves go, clockwise from left to right. Rings do not use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>The direction in which straight waves go, clockwise from left to right. Rings do not use it.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="229"/>
         <source>The centre of the rings, from the top left corner (0, 0) to the bottom right corner (1, 1). Straight waves do not use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>The centre of the rings, from the top left corner (0, 0) to the bottom right corner (1, 1). Straight waves do not use it.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="230"/>
         <source>How many waves cross the image, or go from the centre to the edge.</source>
-        <translation type="unfinished"></translation>
+        <translation>How many waves cross the image, or go from the centre to the edge.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="231"/>
         <source>Sharpness</source>
-        <translation type="unfinished"></translation>
+        <translation>Sharpness</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="232"/>
         <source>0 gives soft waves, a sine; 100 % gives bands of plain colour with sharp edges.</source>
-        <translation type="unfinished"></translation>
+        <translation>0 gives soft waves, a sine; 100 % gives bands of plain colour with sharp edges.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="233"/>
         <source>The colour of the troughs.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour of the troughs.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="234"/>
         <source>The colour of the crests.</source>
-        <translation type="unfinished"></translation>
+        <translation>The colour of the crests.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="235"/>
         <source>How many waves go by in a minute: at 6, the waves move by one wave every 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation>How many waves go by in a minute: at 6, the waves move by one wave every 10 seconds; 0 keeps them still.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="236"/>
         <source>The waves go the other way: rings come towards the centre.</source>
-        <translation type="unfinished"></translation>
+        <translation>The waves go the other way: rings come towards the centre.</translation>
     </message>
 </context>
 <context>
@@ -1877,27 +1877,27 @@
     <message>
         <location filename="../src/automap/AutoMapScan.cpp" line="92"/>
         <source>Step out of the picture and do not move</source>
-        <translation type="unfinished"></translation>
+        <translation>Step out of the picture and do not move</translation>
     </message>
     <message>
         <location filename="../src/automap/AutoMapScan.cpp" line="199"/>
         <source>The camera changed the size of its images during the scan.</source>
-        <translation type="unfinished"></translation>
+        <translation>The camera changed the size of its images during the scan.</translation>
     </message>
     <message>
         <location filename="../src/automap/AutoMapScan.cpp" line="206"/>
         <source>The camera does not see the projection. Point it at what the projector lights, and darken the room.</source>
-        <translation type="unfinished"></translation>
+        <translation>The camera does not see the projection. Point it at what the projector lights, and darken the room.</translation>
     </message>
     <message>
         <location filename="../src/automap/AutoMapScan.cpp" line="222"/>
         <source>The camera sends no images.</source>
-        <translation type="unfinished"></translation>
+        <translation>The camera sends no images.</translation>
     </message>
     <message>
         <location filename="../src/automap/AutoMapScan.cpp" line="224"/>
         <source>The image of the camera did not settle within %1 seconds: something moves in the picture.</source>
-        <translation type="unfinished"></translation>
+        <translation>The image of the camera did not settle within %1 seconds: something moves in the picture.</translation>
     </message>
 </context>
 <context>
@@ -1905,191 +1905,192 @@
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="78"/>
         <source>Auto-Mapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Auto-Mapping</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="82"/>
         <source>Simulated scene (--auto-mapping-simulation)</source>
-        <translation type="unfinished"></translation>
+        <translation>Simulated scene (--auto-mapping-simulation)</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="98"/>
         <source>%1 - %2 × %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 - %2 × %3</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="111"/>
         <source>Place the camera next to the projector, so that it sees everything the projector lights. Nobody in the picture, and darken the room.
 After the scan, do not touch the zoom, the focus or the framing of the projector: the image would no longer match.</source>
-        <translation type="unfinished"></translation>
+        <translation>Place the camera next to the projector, so that it sees everything the projector lights. Nobody in the picture, and darken the room.
+After the scan, do not touch the zoom, the focus or the framing of the projector: the image would no longer match.</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="117"/>
         <source>Skip the finest stripes (faster, for a blurry camera, but less precise)</source>
-        <translation type="unfinished"></translation>
+        <translation>Skip the finest stripes (faster, for a blurry camera, but less precise)</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="126"/>
         <source>Start</source>
-        <translation type="unfinished">Start</translation>
+        <translation>Start</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="127"/>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="342"/>
         <source>Create Shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Create Shapes</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="128"/>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="345"/>
         <source>Make a layer of each face found, with a colour of its own</source>
-        <translation type="unfinished"></translation>
+        <translation>Make a layer of each face found, with a colour of its own</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="134"/>
         <source>Camera:</source>
-        <translation type="unfinished"></translation>
+        <translation>Camera:</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="135"/>
         <source>Projector screen:</source>
-        <translation type="unfinished"></translation>
+        <translation>Projector screen:</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="202"/>
         <source>No camera is connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>No camera is connected.</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="240"/>
         <source>%1 images, about %2 seconds.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 images, about %2 seconds.</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="257"/>
         <source>The scan needs the output over the whole screen of the projector.</source>
-        <translation type="unfinished"></translation>
+        <translation>The scan needs the output over the whole screen of the projector.</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="273"/>
         <source>Scanning: do not move.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scanning: do not move.</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="288"/>
         <source>Scan cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scan cancelled.</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="334"/>
         <source>Done: %1, %2. The camera saw %3 % of the output: the scene seen from the projector is under the shapes of the output editor; in red, what the camera did not see. Tools &gt; Show Auto-Mapping Image hides it with the outlines.</source>
-        <translation type="unfinished"></translation>
+        <translation>Done: %1, %2. The camera saw %3 % of the output: the scene seen from the projector is under the shapes of the output editor; in red, what the camera did not see. Tools &gt; Show Auto-Mapping Image hides it with the outlines.</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="337"/>
         <source>%n face(s) found</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n face found</numerusform>
+            <numerusform>%n faces found</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="338"/>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="482"/>
         <source>%n outline(s) to place by hand</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n outline to place by hand</numerusform>
+            <numerusform>%n outlines to place by hand</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="342"/>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="439"/>
         <source>Update Shapes</source>
-        <translation type="unfinished"></translation>
+        <translation>Update Shapes</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="343"/>
         <source>Move the layers of the previous scan onto their faces, and make a layer of each new face</source>
-        <translation type="unfinished"></translation>
+        <translation>Move the layers of the previous scan onto their faces, and make a layer of each new face</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="433"/>
         <source>%n layer(s) of the previous scan will follow their face: they keep their source and their effects, only their corners move.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n layer of the previous scan will follow its face: it keeps its source and its effects, only its corners move.</numerusform>
+            <numerusform>%n layers of the previous scan will follow their face: they keep their source and their effects, only their corners move.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="436"/>
         <source>%n new face(s) will be added.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n new face will be added.</numerusform>
+            <numerusform>%n new faces will be added.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="449"/>
         <source>%n layer(s) of the previous scan were not found again: %1.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n layer of the previous scan was not found again: %1.</numerusform>
+            <numerusform>%n layers of the previous scan were not found again: %1.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="451"/>
         <source>Update and Remove Them</source>
-        <translation type="unfinished"></translation>
+        <translation>Update and Remove Them</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="452"/>
         <source>Update and Keep Them</source>
-        <translation type="unfinished"></translation>
+        <translation>Update and Keep Them</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="455"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Update</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="475"/>
         <source>%n layer(s) moved</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n layer moved</numerusform>
+            <numerusform>%n layers moved</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="477"/>
         <source>%n shape(s) created</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n shape created</numerusform>
+            <numerusform>%n shapes created</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/AutoMappingDialog.cpp" line="479"/>
         <source>%n layer(s) removed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n layer removed</numerusform>
+            <numerusform>%n layers removed</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="483"/>
         <source>%1. Edit &gt; Undo takes it all back at once.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1. Edit &gt; Undo takes it all back at once.</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="510"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancel</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="510"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Close</translation>
     </message>
 </context>
 <context>
@@ -2116,7 +2117,7 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
     <message>
         <location filename="../src/automap/AutoMapFrameSource.cpp" line="48"/>
         <source>No camera is connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>No camera is connected.</translation>
     </message>
 </context>
 <context>
@@ -2388,12 +2389,12 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
     <message>
         <location filename="../src/core/Effect.cpp" line="70"/>
         <source>Mix</source>
-        <translation type="unfinished"></translation>
+        <translation>Mix</translation>
     </message>
     <message>
         <location filename="../src/core/Effect.cpp" line="75"/>
         <source>How much of the effect shows: at 0 % the image is unchanged, at 100 % only the effect shows.</source>
-        <translation type="unfinished"></translation>
+        <translation>How much of the effect shows: at 0 % the image is unchanged, at 100 % only the effect shows.</translation>
     </message>
 </context>
 <context>
@@ -3687,32 +3688,32 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3163"/>
         <source>&amp;Auto-Mapping…</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Auto-Mapping…</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3164"/>
         <source>Film stripes projected on the scene, to see it from the projector</source>
-        <translation type="unfinished"></translation>
+        <translation>Film stripes projected on the scene, to see it from the projector</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3168"/>
         <source>&amp;Show Auto-Mapping Image</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Show Auto-Mapping Image</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3169"/>
         <source>Show the scene seen from the projector under the shapes of the output</source>
-        <translation type="unfinished"></translation>
+        <translation>Show the scene seen from the projector under the shapes of the output</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3176"/>
         <source>&amp;Clear Auto-Mapping Image</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Clear Auto-Mapping Image</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3177"/>
         <source>Forget the scene seen from the projector</source>
-        <translation type="unfinished"></translation>
+        <translation>Forget the scene seen from the projector</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
@@ -3827,7 +3828,7 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3440"/>
         <source>&amp;Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Tools</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3475"/>
@@ -3935,12 +3936,12 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         <location filename="../src/gui/MainWindow.cpp" line="4731"/>
         <location filename="../src/gui/MainWindow.cpp" line="4802"/>
         <source>Face %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Face %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4753"/>
         <source>Auto-Mapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Auto-Mapping</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4911"/>
