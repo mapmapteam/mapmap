@@ -57,6 +57,7 @@ QString unitName(SettingInfo::Unit unit)
     case SettingInfo::Seconds: return QStringLiteral("seconds");
     case SettingInfo::Pixels:  return QStringLiteral("pixels");
     case SettingInfo::RevolutionsPerMinute: return QStringLiteral("rpm");
+    case SettingInfo::PerMinute: return QStringLiteral("per_minute");
   }
   return QString();
 }

@@ -243,6 +243,9 @@ void TestGenerators::generatorsDeclareTheirSettings()
                       "radial_falloff", "radial_reverse", "speed", "reverse", "flow", "flow_inward" };
   QCOMPARE(leafPaths(wheel), wheelPaths);
   QCOMPARE(undescribedPaths(wheel), QStringList());
+  // It turns in revolutions per minute; its rings go by so many times a minute.
+  QCOMPARE(wheel.settings()->find("speed")->info().unit(), SettingInfo::RevolutionsPerMinute);
+  QCOMPARE(wheel.settings()->find("flow")->info().unit(), SettingInfo::PerMinute);
 
   ColorGenerator color;
   const QStringList colorPaths = generator + QStringList { "color" };

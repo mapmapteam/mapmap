@@ -129,6 +129,7 @@
       "MAX": 120.0,
       "DEFAULT": 5.0,
       "STEP": 0.1,
+      "UNIT": "per_minute",
       "DESCRIPTION": "How fast the rings move away from the centre, in radii per minute, whatever their number: at 6, a ring goes from the centre to the edge in 10 seconds; 0 keeps them still."
     },
     {

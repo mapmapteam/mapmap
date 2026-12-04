@@ -73,6 +73,7 @@ QString unitSymbol(SettingInfo::Unit unit)
   case SettingInfo::Seconds: return QStringLiteral("s");
   case SettingInfo::Pixels:  return QStringLiteral("px");
   case SettingInfo::RevolutionsPerMinute: return QStringLiteral("rpm");
+  case SettingInfo::PerMinute: return QStringLiteral("/min");
   case SettingInfo::NoUnit:  break;
   }
   return QString();

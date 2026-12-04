@@ -102,7 +102,8 @@ void TestIsfShader::readsMapMapKeys()
       { "NAME": "blend", "TYPE": "float", "MIN": 0, "MAX": 1, "DEFAULT": 0.25,
         "UNIT": "percent", "STEP": 0.01, "DESCRIPTION": "How much of each." },
       { "NAME": "speed", "TYPE": "float", "MIN": 0, "SLIDER_MAX": 120, "DEFAULT": 5, "UNIT": "rpm" },
-      { "NAME": "angle", "TYPE": "float", "UNIT": "degrees" }
+      { "NAME": "angle", "TYPE": "float", "UNIT": "degrees" },
+      { "NAME": "pace", "TYPE": "float", "UNIT": "per_minute" }
     ]
   })");
   QVERIFY2(shader.isValid(), qPrintable(shader.error()));
@@ -116,6 +117,7 @@ void TestIsfShader::readsMapMapKeys()
   // Without MAX, larger values than the end of the slider can be typed.
   const SettingInfo& speed = inputOf(shader, "speed")->setting;
   QCOMPARE(speed.unit(), SettingInfo::RevolutionsPerMinute);
+  QCOMPARE(inputOf(shader, "pace")->setting.unit(), SettingInfo::PerMinute);
   QVERIFY(!speed.maximum().isValid());
   QCOMPARE(speed.sliderMinimum().toDouble(), 0.0);
   QCOMPARE(speed.sliderMaximum().toDouble(), 120.0);
