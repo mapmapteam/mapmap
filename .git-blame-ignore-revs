@@ -1,0 +1,31 @@
+# Mass edits: commits that moved, renamed or reformatted code across many files.
+# git blame skips them with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub skips them in its blame view, and scripts/update-copyright.py does not count
+# them as contributions to a file.
+
+# 2016-03-16 Integrate all code inside a namespace
+b3753678110ef9e0758fc953bedb75e44d536a50
+
+# 2016-11-29 Explicitely wrote namespace in file instead of using MM_*_NAMESPACE (related to #278).
+557227ac89e97a258bf19bffb61fc4fc62b90838
+
+# 2017-04-16 Move files to src/mapmap
+bbdb002af2a7f1a2feeb68a0d3199e97b40bcf90
+
+# 2017-08-01 Ignore mocs, obj and qrc directory
+58ae7b474df27cc5a2bb3c7a20d3c0adead264e7
+
+# 2017-08-01 Ignore mocs, obj and qrc directory (reverted from commit 58ae7b474df27cc5a2bb3c7a20d3c0adead264e7)
+e328d4e1b467981ff93a9116233e585102d0ef2a
+
+# 2017-08-01 The core of the app reorganized
+a7ce024842f0519c55798fe45bee2b081870de29
+
+# 2017-08-01 Reorganisation of Gui source files
+8d72b2117e30082ac112e9cbb7c7e81df292cdfa
+
+# 2017-08-01 Third part of Gui rearranged
+499b730905c0bfc6c4913b80061a0b4b3f6e63e3
+
+# 2026-05-22 Rename Paint to Source and Mapping to Layer throughout codebase
+b687db3dbbf6a6a3dd7b78bb24f8a6949fdadeea
