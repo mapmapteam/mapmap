@@ -324,49 +324,6 @@ void DeleteLayerCommand::redo()
   _mainWindow->deleteLayer(_layerId);
 }
 
-MoveLayerCommand::MoveLayerCommand(MainWindow *mainWindow, uid layerId,  MM::MoveElement moveType, QUndoCommand *parent) :
-  QUndoCommand(parent),
-  _mainWindow(mainWindow),
-  _layerId(layerId),
-  _moveType(moveType)
-{
-  switch (moveType) {
-    case MM::Raise:  setText(QObject::tr("Raise layer")); break;
-    case MM::Lower:  setText(QObject::tr("Lower layer")); break;
-    case MM::Top:    setText(QObject::tr("Raise layer to top")); break;
-    case MM::Bottom: setText(QObject::tr("Lower layer to bottom")); break;
-    default:; // should not happen
-  }
-}
-
-void MoveLayerCommand::undo()
-{
-  if (!_layer.isNull())
-  {
-    // Do the inverse move.
-    _mainWindow->moveLayer(_layerId, _fromIdx);
-  }
-}
-
-void MoveLayerCommand::redo()
-{
-  // Store mapping pointer before delete it
-  _layer = _mainWindow->getMappingManager().getLayerById(_layerId);
-  _fromIdx = _mainWindow->getMappingManager().getLayerIndex(_layer);
-  int maxLayerIdx = _mainWindow->getMappingManager().nLayers()-1;
-
-  switch (_moveType) {
-    case MM::Raise:  _toIdx = qMax(_fromIdx - 1, 0); break;
-    case MM::Lower:  _toIdx = qMin(_fromIdx + 1, maxLayerIdx); break;
-    case MM::Top:    _toIdx = 0; break;
-    case MM::Bottom: _toIdx = maxLayerIdx; break;
-    default:; // should not happen
-  }
-
-  // Do the move.
-  _mainWindow->moveLayer(_layerId, _toIdx);
-}
-
 FlipShapeCommand::FlipShapeCommand(MapperGLCanvas *canvas, MShape::FlipDirection direction, QUndoCommand *parent)
   : TransformShapeCommand (canvas, STEP, parent)
 {

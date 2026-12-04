@@ -153,6 +153,7 @@ MainWindow::MainWindow()
 #endif
 
   mappingManager = new MappingManager;
+  connect(mappingManager, &MappingManager::layerMoved, this, &MainWindow::showLayerMove);
 
   // A cue reached or placed, by a key, a pad, OSC or the inspector, is said in the status bar:
   // during a show, one sees which cue went.
@@ -689,18 +690,6 @@ void MainWindow::setEffectEnabled(LinkTarget::ElementKind element, uid elementId
     if (setting->setValue(on))
       windowModified();
   }
-}
-
-void MainWindow::handleLayerIndexesMoved()
-{
-  // Resync mapping manager.
-  syncLayerManager();
-
-  // Update canvases according to new order.
-  updateCanvases();
-
-  // Update playing state.
-  updatePlayingState();
 }
 
 void MainWindow::handleSourceItemSelected(QTreeWidgetItem* item)
@@ -1904,16 +1893,16 @@ void MainWindow::reorderLayerItem()
   QAction *actionSender = qobject_cast<QAction *>(sender());
 
   if (actionSender == layerRaiseAction) {
-    undoStack->push(new MoveLayerCommand(this, getCurrentLayerId(), MM::Raise));
+    undoStack->push(new MoveLayerCommand(*mappingManager, getCurrentLayerId(), MM::Raise));
   }
   else if (actionSender == layerLowerAction) {
-    undoStack->push(new MoveLayerCommand(this, getCurrentLayerId(), MM::Lower));
+    undoStack->push(new MoveLayerCommand(*mappingManager, getCurrentLayerId(), MM::Lower));
   }
   else if (actionSender == layerRaiseToTopAction) {
-    undoStack->push(new MoveLayerCommand(this, getCurrentLayerId(), MM::Top));
+    undoStack->push(new MoveLayerCommand(*mappingManager, getCurrentLayerId(), MM::Top));
   }
   else if (actionSender == layerLowerToBottomAction) {
-    undoStack->push(new MoveLayerCommand(this, getCurrentLayerId(), MM::Bottom));
+    undoStack->push(new MoveLayerCommand(*mappingManager, getCurrentLayerId(), MM::Bottom));
   }
 }
 
@@ -4418,17 +4407,13 @@ void MainWindow::removeLayerItem(uid layerId)
 
 bool MainWindow::moveLayer(uid layerId, int idx)
 {
-  if (!mappingManager->moveLayer(layerId, idx))
-    return false;
+  return mappingManager->moveLayer(layerId, idx);
+}
 
-  // Remove widget from layerList.
-  int row = layerListModel->getItemRowFromId(layerId);
-  Q_ASSERT( row >= 0 );
-  layerListModel->moveItem(row, idx);
-
-  // Update list.
-  layerListModel->updateModel();
-
+void MainWindow::showLayerMove(uid layerId, int from, int idx)
+{
+  Q_ASSERT(layerListModel->getItemRowFromId(layerId) == from);
+  layerListModel->moveItem(from, idx);
   QModelIndex index = layerListModel->getIndexFromRow(idx);
   layerList->selectionModel()->select(index, QItemSelectionModel::Select);
   layerList->setCurrentIndex(index);
@@ -4441,7 +4426,6 @@ bool MainWindow::moveLayer(uid layerId, int idx)
 
   // Update playing state.
   updatePlayingState();
-  return true;
 }
 
 void MainWindow::removeSourceItem(uid sourceId)
@@ -4929,20 +4913,6 @@ void MainWindow::clearWindow()
   clearProject();
 }
 
-void MainWindow::syncLayerManager()
-{
-  // Reorder mappings.
-  QVector<uid> newOrder;
-  for (int row=0; row<layerListModel->rowCount(); row++)
-//  for (int row=layerListModel->rowCount()-1; row>=0; row--)
-  {
-    uid layerId = layerListModel->getIndexFromRow(row).data(Qt::UserRole).toInt();
-    newOrder.push_back(layerId);
-  }
-  if (!mappingManager->reorderLayers(newOrder))
-    qWarning() << "Ignoring an invalid layer order from the tree";
-}
-
 bool MainWindow::fileExists(const QString &file)
 {
   QFileInfo checkFile(file);
@@ -5329,7 +5299,7 @@ void MainWindow::connectProjectWidgets()
 
   connect(layerListModel, &LayerTreeModel::dataChanged, this, &MainWindow::handleLayerItemChanged);
 
-  connect(layerListModel, &LayerTreeModel::rowsMoved, this, &MainWindow::handleLayerIndexesMoved);
+  connect(layerListModel, &LayerTreeModel::layerMoveRequested, mappingManager, &MappingManager::moveLayer);
 
   connect(layerListModel, &LayerTreeModel::modelReset, this, &MainWindow::updateLayerTreeDecoration);
   connect(layerListModel, &LayerTreeModel::rowsInserted, this, &MainWindow::updateLayerTreeDecoration);
@@ -5354,7 +5324,7 @@ void MainWindow::disconnectProjectWidgets()
 
   disconnect(layerListModel, &LayerTreeModel::dataChanged, this, &MainWindow::handleLayerItemChanged);
 
-  disconnect(layerListModel, &LayerTreeModel::rowsMoved, this, &MainWindow::handleLayerIndexesMoved);
+  disconnect(layerListModel, &LayerTreeModel::layerMoveRequested, mappingManager, &MappingManager::moveLayer);
 
   disconnect(layerListModel, &LayerTreeModel::modelReset, this, &MainWindow::updateLayerTreeDecoration);
   disconnect(layerListModel, &LayerTreeModel::rowsInserted, this, &MainWindow::updateLayerTreeDecoration);

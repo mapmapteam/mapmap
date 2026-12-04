@@ -212,8 +212,11 @@ bool MappingManager::moveLayer(uid mappingId, int toIndex)
   int idx = getLayerIndex(mappingId);
   if (idx >= 0 && toIndex >= 0 && toIndex < layerVector.size())
   {
+    if (idx == toIndex)
+      return true;
     layerVector.move(idx, toIndex);
     updateLayerDepths();
+    emit layerMoved(mappingId, idx, toIndex);
     return true;
   }
   else

@@ -24,6 +24,7 @@ private slots:
   void addAndFindLayers();
   void newLayersGoOnTop();
   void moveWithinStack();
+  void undoMoveWithoutWindow();
   void reorderIsAtomic();
   void findByNamePattern();
   void removeLayer();

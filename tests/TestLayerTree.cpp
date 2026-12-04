@@ -20,6 +20,7 @@
 #include "Generators.h"
 #include "LayerItemDelegate.h"
 #include "LayerTreeModel.h"
+#include "MappingManager.h"
 #include "LearnMode.h"
 #include "Shapes.h"
 #include "SourceItemDelegate.h"
@@ -53,8 +54,14 @@ struct ThreeLayers {
   ThreeLayers()
     : tester(&model, QAbstractItemModelTester::FailureReportingMode::QtTest)
   {
+    QObject::connect(&model, &LayerTreeModel::layerMoveRequested, &manager, &MappingManager::moveLayer);
+    QObject::connect(&manager, &MappingManager::layerMoved, &model, [this](uid, int from, int to) {
+      model.moveItem(from, to);
+    });
     for (const QString& name : { QString("Layer 1"), QString("Layer 2"), QString("Layer 3") }) {
       Layer::ptr layer = makeLayer(name);
+      manager.addSource(layer->getSource());
+      manager.addLayer(layer);
       layers << layer;
       model.addItem(layer, QIcon(), name);
       model.updateModel();
@@ -62,6 +69,7 @@ struct ThreeLayers {
   }
   uid id(int i) const { return layers.at(i)->getId(); }
 
+  MappingManager manager;
   LayerTreeModel model;
   QAbstractItemModelTester tester;
   QList<Layer::ptr> layers;
@@ -92,10 +100,20 @@ void TestLayerTree::dragChangesOrder()
 {
   ThreeLayers t;
   QSignalSpy moved(&t.model, &QAbstractItemModel::rowsMoved);
+  QSignalSpy reset(&t.model, &QAbstractItemModel::modelReset);
+  QItemSelectionModel selection(&t.model);
+  selection.setCurrentIndex(t.model.index(2, 0), QItemSelectionModel::ClearAndSelect);
   // Drag the bottom layer to the top of the list.
   QVERIFY(dragLayer(t.model, 2, 0));
   QCOMPARE(layerNames(t.model), QStringList({ "Layer 1", "Layer 3", "Layer 2" }));
   QCOMPARE(moved.count(), 1);
+  QCOMPARE(reset.count(), 0);
+  QCOMPARE(selection.currentIndex().row(), 0);
+  QCOMPARE(t.model.layerIdOf(selection.currentIndex()), t.id(0));
+  QCOMPARE(t.manager.getLayerIndex(t.id(0)), 0);
+  QVERIFY(dragLayer(t.model, 0, t.model.rowCount()));
+  QCOMPARE(t.manager.getLayerIndex(t.id(0)), 2);
+  QCOMPARE(layerNames(t.model), QStringList({ "Layer 3", "Layer 2", "Layer 1" }));
 }
 
 void TestLayerTree::dropOnLayerMovesToItsRow()

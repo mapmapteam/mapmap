@@ -126,6 +126,9 @@ public:
   bool hasChildRows() const;
 
 signals:
+  /// Requests a new project row for the single layer dragged by the view.
+  void layerMoveRequested(uid layerId, int to);
+
   /**
    * Tells that the switch of a child row was clicked: on is the value asked for. The row does
    * not change by itself; it follows the setting through setChildRows().

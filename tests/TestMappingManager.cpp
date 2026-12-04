@@ -11,6 +11,8 @@
 
 #include "Generators.h"
 #include "MappingManager.h"
+#include "Commands.h"
+#include <QUndoStack>
 #include "Shapes.h"
 
 using namespace mmp;
@@ -95,6 +97,26 @@ void TestMappingManager::moveWithinStack()
   QCOMPARE(manager.getLayerIndex(second), 1);
   QVERIFY(manager.moveLayer(first, 1));
   QCOMPARE(manager.getLayerIndex(first), 1);
+}
+
+void TestMappingManager::undoMoveWithoutWindow()
+{
+  MappingManager manager;
+  const Source::ptr source = makeColor("red");
+  manager.addSource(source);
+  const uid first = manager.addLayer(makeColorLayer(source, "first"));
+  const uid middle = manager.addLayer(makeColorLayer(source, "middle"));
+  const uid last = manager.addLayer(makeColorLayer(source, "last"));
+  QUndoStack stack;
+  stack.push(new MoveLayerCommand(manager, middle, MM::Top));
+  QCOMPARE(manager.getLayer(0)->getId(), middle);
+  stack.undo();
+  QCOMPARE(manager.getLayer(0)->getId(), last);
+  QCOMPARE(manager.getLayer(1)->getId(), middle);
+  QCOMPARE(manager.getLayer(2)->getId(), first);
+  stack.redo();
+  QCOMPARE(manager.getLayer(0)->getId(), middle);
+  QCOMPARE(manager.getLayer(1)->getId(), last);
 }
 
 void TestMappingManager::reorderIsAtomic()
