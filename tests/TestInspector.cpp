@@ -936,17 +936,6 @@ void TestInspector::noHorizontalScrollAtReferenceWidth()
   }
 }
 
-void TestInspector::headerGivesTheTypeInItsTooltip()
-{
-  // The kind is shown in the language of the interface; its tooltip gives the type, as
-  // project files write it, for who edits a project by hand.
-  Inspector inspector;
-  inspector.setHeader("Layer 1", "Mesh", "mapmap:mesh");
-  QVERIFY(inspector.headerKindToolTip().contains("mapmap:mesh"));
-  inspector.setHeader("Layer 1", "Mesh");
-  QVERIFY(inspector.headerKindToolTip().isEmpty());
-}
-
 void TestInspector::rowShowsItsKey()
 {
   LinkTable links;

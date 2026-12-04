@@ -81,9 +81,7 @@ QString LayerGui::kindOf(const Layer::ptr& layer)
 
 void LayerGui::_showSource()
 {
-  // The kind shown is the kind of its shape: its tooltip gives the type of the shape.
-  _inspector->setHeader(_layer->getName(), kindOf(_layer),
-                        _layer->getShape() ? _layer->getShape()->typeName() : QString());
+  _inspector->setHeader(_layer->getName(), kindOf(_layer));
 
   const Source::ptr source = _layer->getSource();
   if (source != _shownSource) {

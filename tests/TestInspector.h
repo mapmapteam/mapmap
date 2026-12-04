@@ -74,7 +74,6 @@ private slots:
   void groupHeaderIsMadeWithTheRows();
   void pickerKeepsHueOfGrey();
   void noHorizontalScrollAtReferenceWidth();
-  void headerGivesTheTypeInItsTooltip();
   void rowShowsItsKey();
   void effectsHaveNoRowsInTheirElementPage();
   void effectPageShowsOnlyItsGroup();

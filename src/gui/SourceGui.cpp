@@ -47,7 +47,7 @@ SourceGui::SourceGui(Source::ptr source)
     _inspector(new Inspector),
     _page(nullptr)
 {
-  _inspector->setHeader(_source->getName(), kindOf(_source), _source->typeName());
+  _inspector->setHeader(_source->getName(), kindOf(_source));
   // The inspector is made from the settings and follows them.
   _page = _inspector->addPage(tr("Media"), _source->settings(), SOURCE_PAGE_KEY);
   connect(_inspector, &Inspector::edited, this, [this]() { emit valueChanged(_source); });
@@ -55,7 +55,7 @@ SourceGui::SourceGui(Source::ptr source)
           [this](uid, const QString& path, const QVariant&) {
             _page->refresh(path);
             if (path == QLatin1String("name"))
-              _inspector->setHeader(_source->getName(), kindOf(_source), _source->typeName());
+              _inspector->setHeader(_source->getName(), kindOf(_source));
           });
   connect(_source.data(), &Source::settingsStructureChanged, _page, &InspectorPage::rebuild);
 }
