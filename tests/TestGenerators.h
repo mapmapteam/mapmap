@@ -66,6 +66,7 @@ private slots:
   void stripesSpeedChangesDoNotJump();
   void wavesDrawLinesAndRings();
   void noiseIsTheSameAtTheSameMoment();
+  void patternsBlendThroughTheHues();
 };
 
 #endif /* TEST_GENERATORS_H_ */
