@@ -39,6 +39,7 @@ private slots:
   void resolvesProjectMediaPaths();
   void skipsLayerWithoutSource();
   void opensBeta2GeneratorsAsShaders();
+  void keepsTheSettingsOfThePatterns();
   void keepsSourcesOfUnknownTypes();
   void formatVersionsCompareInOrder();
   void tellsProjectsOfNewerFormats();
