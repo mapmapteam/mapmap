@@ -104,8 +104,9 @@ void AboutDialog::createAboutTab()
     qWarning() << "AboutDialog: could not open" << aboutMappingFile.fileName();
   QString aboutMappingText = QString::fromUtf8(aboutMappingFile.readAll());
   // Visit our website for more information
-  QString projectWebsiteText = "<p>" + tr("See the ") + QString("<a href=\"%1\">").arg(MM::WEBSITE_URL) +
-                                                 tr("%1 website").arg(MM::APPLICATION_NAME) + "</a> for more information on this software.</p>";
+  // One sentence, so that each language can put the link where its grammar wants it.
+  QString projectWebsiteText = "<p>" + tr("See the <a href=\"%1\">%2 website</a> for more information on this software.")
+                                           .arg(MM::WEBSITE_URL, MM::APPLICATION_NAME) + "</p>";
   // Sponsor + commercial services. MapMap is the funnel; Art Plus Code is the
   // business. Keep the two calls to action distinct (services vs. donation).
   QString servicesText = "<p>" + tr("%1 is developed and sponsored by Art Plus Code. "

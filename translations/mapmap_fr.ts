@@ -1062,72 +1062,67 @@
         <translation>Copyright &amp;copy; 2013 %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="107"/>
-        <source>See the </source>
-        <translation>Voir le </translation>
-    </message>
-    <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="108"/>
-        <source>%1 website</source>
-        <translation>site web de %1</translation>
-    </message>
-    <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="111"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="112"/>
         <source>%1 is developed and sponsored by Art Plus Code. Need a custom video mapping installation, a new feature, integration or training? </source>
         <translation>%1 est développé et commandité par Art Plus Code. Besoin d&apos;une installation de mapping vidéo sur mesure, d&apos;une nouvelle fonctionnalité, d&apos;intégration ou de formation ? </translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="114"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="115"/>
         <source>Hire us</source>
         <translation>Engagez-nous</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="115"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="116"/>
         <source>Enjoying %1? </source>
         <translation>Vous aimez %1 ? </translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="116"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="117"/>
         <source>Support the project</source>
         <translation>Soutenir le projet</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="132"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="133"/>
         <source>About</source>
         <translation>À propos</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="144"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="145"/>
         <source>Changelog</source>
         <translation>Changements</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="170"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="171"/>
         <source>Contributors</source>
         <translation>Contributeurs</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="188"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="189"/>
         <source>MapMap includes RtMidi, which receives the MIDI devices, under this license:</source>
         <translation>MapMap inclut RtMidi, qui reçoit les appareils MIDI, sous cette licence&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="205"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="206"/>
         <source>License</source>
         <translation>Licence</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="218"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="219"/>
         <source>OSC Commands</source>
         <translation>Commandes OSC</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="159"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="160"/>
         <source>Libraries</source>
         <translation>Librairies</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="198"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="108"/>
+        <source>See the &lt;a href=&quot;%1&quot;&gt;%2 website&lt;/a&gt; for more information on this software.</source>
+        <translation>Consultez le &lt;a href=&quot;%1&quot;&gt;site Web de %2&lt;/a&gt; pour en savoir plus sur ce logiciel.</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/AboutDialog.cpp" line="199"/>
         <source>MapMap uses SDL, which receives the game controllers, under this license:</source>
         <translation>MapMap utilise SDL, qui reçoit les manettes de jeu, sous cette licence :</translation>
     </message>

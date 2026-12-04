@@ -1062,72 +1062,67 @@
         <translation>Copyright &amp;copy; 2013 %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="107"/>
-        <source>See the </source>
-        <translation>请看</translation>
-    </message>
-    <message>
         <location filename="../src/gui/AboutDialog.cpp" line="108"/>
-        <source>%1 website</source>
-        <translation>%1 website</translation>
+        <source>See the &lt;a href=&quot;%1&quot;&gt;%2 website&lt;/a&gt; for more information on this software.</source>
+        <translation>有关本软件的更多信息，请访问&lt;a href=&quot;%1&quot;&gt;%2 网站&lt;/a&gt;。</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="111"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="112"/>
         <source>%1 is developed and sponsored by Art Plus Code. Need a custom video mapping installation, a new feature, integration or training? </source>
         <translation>%1 由 Art Plus Code 开发和赞助。需要定制的视频映射装置、新功能、系统集成或培训？</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="114"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="115"/>
         <source>Hire us</source>
         <translation>聘请我们</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="115"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="116"/>
         <source>Enjoying %1? </source>
         <translation>喜欢 %1 吗？</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="116"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="117"/>
         <source>Support the project</source>
         <translation>支持本项目</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="132"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="133"/>
         <source>About</source>
         <translation>关于 MapMap</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="144"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="145"/>
         <source>Changelog</source>
         <translation>更新日志</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="159"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="160"/>
         <source>Libraries</source>
         <translation>文库</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="170"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="171"/>
         <source>Contributors</source>
         <translation>合作者</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="188"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="189"/>
         <source>MapMap includes RtMidi, which receives the MIDI devices, under this license:</source>
         <translation>MapMap 包含用于接收 MIDI 设备的 RtMidi，其许可证如下：</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="198"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="199"/>
         <source>MapMap uses SDL, which receives the game controllers, under this license:</source>
         <translation>MapMap 使用用于接收游戏控制器的 SDL，其许可证如下：</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="205"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="206"/>
         <source>License</source>
         <translation>许可</translation>
     </message>
     <message>
-        <location filename="../src/gui/AboutDialog.cpp" line="218"/>
+        <location filename="../src/gui/AboutDialog.cpp" line="219"/>
         <source>OSC Commands</source>
         <translation>OSC 命令</translation>
     </message>
