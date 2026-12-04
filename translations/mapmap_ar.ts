@@ -1628,8 +1628,8 @@
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="404"/>
-        <source>Comes with several effects on one place</source>
-        <translation>سيتاح عند وجود عدة تأثيرات في مكان واحد</translation>
+        <source>Available once a layer can have several effects</source>
+        <translation>متاح عندما يمكن للطبقة أن تحمل عدة تأثيرات</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="409"/>
