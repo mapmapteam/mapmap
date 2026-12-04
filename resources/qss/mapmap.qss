@@ -40,6 +40,12 @@ QPushButton::checked {
   background-color: #272a36;
 }
 
+/* After the hover: a button that does nothing does not react to the mouse either. */
+QPushButton:disabled {
+  color: #4C4F5B;
+  background-color: #323541;
+}
+
 QToolTip {
   padding: 1px 2px;
   border-radius: 2px;
