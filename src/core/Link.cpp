@@ -51,6 +51,7 @@ const QString CONTROL_MESSAGE = QStringLiteral("control");
 const QString NOTE_MESSAGE = QStringLiteral("note");
 const QString SOURCE_ELEMENT = QStringLiteral("source");
 const QString LAYER_ELEMENT = QStringLiteral("layer");
+const QString GROUP_ELEMENT = QStringLiteral("group");
 const QString TOGGLE_ACTION = QStringLiteral("toggle");
 const QString ON_ACTION = QStringLiteral("on");
 const QString OFF_ACTION = QStringLiteral("off");
@@ -231,10 +232,21 @@ bool LinkTarget::isValid() const
   return id > NULL_UID && !path.isEmpty();
 }
 
+QString LinkTarget::elementWord(ElementKind element)
+{
+  switch (element)
+  {
+  case SourceElement: return SOURCE_ELEMENT;
+  case GroupElement:  return GROUP_ELEMENT;
+  case LayerElement:  break;
+  }
+  return LAYER_ELEMENT;
+}
+
 QJsonObject LinkTarget::toJson() const
 {
   QJsonObject object;
-  object[ELEMENT_KEY] = element == SourceElement ? SOURCE_ELEMENT : LAYER_ELEMENT;
+  object[ELEMENT_KEY] = elementWord(element);
   object[ID_KEY] = id;
   object[SETTING_KEY] = path;
   // The whole value is written as before, without a component.
@@ -253,6 +265,8 @@ LinkTarget LinkTarget::fromJson(const QJsonObject& object)
     target.element = SourceElement;
   else if (element == LAYER_ELEMENT)
     target.element = LayerElement;
+  else if (element == GROUP_ELEMENT)
+    target.element = GroupElement;
   else
     return LinkTarget();
   target.id = object.value(ID_KEY).toInt(NULL_UID);
@@ -272,7 +286,7 @@ LinkTarget LinkTarget::fromJson(const QJsonObject& object)
 QString LinkTarget::describe() const
 {
   QString text = QStringLiteral("%1 %2, %3")
-      .arg(element == SourceElement ? SOURCE_ELEMENT : LAYER_ELEMENT)
+      .arg(elementWord(element))
       .arg(id)
       .arg(path);
   if (component != WholeValue)

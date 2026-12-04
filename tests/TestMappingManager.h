@@ -36,6 +36,10 @@ private slots:
   void unknownIdsReturnNull();
   void clearAll();
   void outputResolutionPresets();
+  void groupKeepsItsLayersTogether();
+  void moveKeepsGroupsTogether();
+  void groupStateAddsToItsLayers();
+  void arrangesGroupsReadFromFile();
 };
 
 #endif /* TEST_MAPPING_MANAGER_H_ */

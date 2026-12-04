@@ -59,13 +59,13 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid 
 
   SettingGroup* root = settings();
 
-  root->addSetting(SettingInfo::boolean("solo", tr("Solo"))
+  root->addSetting(SettingInfo::boolean(ProjectLabels::SOLO, tr("Solo"))
                    .hidden()
                    .description(tr("Whether this layer is in solo: while a layer is in solo, only the layers in solo are shown.")))
       ->bind([this]() { return QVariant(isSolo()); },
              [this](const QVariant& value) { setSolo(value.toBool()); return true; });
 
-  root->addSetting(SettingInfo::boolean("visible", tr("Visible"))
+  root->addSetting(SettingInfo::boolean(ProjectLabels::VISIBLE, tr("Visible"))
                    .defaultValue(true)
                    .hidden()
                    .description(tr("Whether this layer is shown.")))
@@ -73,7 +73,7 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid 
              [this](const QVariant& value) { setVisible(value.toBool()); return true; });
 
   // A new layer goes on top of those created before it.
-  root->addSetting(SettingInfo::integer("depth", tr("Depth"))
+  root->addSetting(SettingInfo::integer(ProjectLabels::DEPTH, tr("Depth"))
                    .defaultValue(int(getId()))
                    .hidden()
                    .description(tr("The position of this layer in the stack of layers.")))
@@ -96,6 +96,18 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid 
       ->bind([this]() { return QVariant(int(_source.isNull() ? NULL_UID : _source->getId())); },
              [this](const QVariant& value) { return _setSourceById(value.toInt()); });
 
+  // Written by Layer::write() only when the layer is in a group, so that a project without
+  // groups keeps its bytes; read by ProjectReader, once the groups exist.
+  root->addSetting(SettingInfo::reference(ProjectLabels::GROUP_ID, tr("Group"))
+                   .valueType(QMetaType::Int)
+                   .defaultValue(NULL_UID)
+                   .notStored()
+                   .hidden()
+                   .description(tr("The group of this layer, or 0 when it is in none. Putting a layer "
+                                   "in a group moves it next to the other layers of the group.")))
+      ->bind([this]() { return QVariant(int(getGroupId())); },
+             [this](const QVariant& value) { return _groupAssigner && _groupAssigner(value.toInt()); });
+
   _mountShapes();
 }
 
@@ -110,6 +122,7 @@ void Layer::_assignShapeRole(const MShape::ptr& shape, bool isOutput)
 Layer::~Layer() {
   // A layer being destroyed notifies nobody; its shapes may outlive it.
   settings()->setListener(nullptr);
+  QObject::disconnect(_groupConnection);
   _unmountShapes();
 
   allocator.free(getId());
@@ -220,11 +233,38 @@ void Layer::setDepth(int depth)
 
 void Layer::setLocked(bool locked)
 {
+  // The shapes stay locked while the group is.
+  const bool shapesLocked = locked || isLockedByGroup();
   if (!_shape.isNull())
-    _shape->setLocked(locked);
+    _shape->setLocked(shapesLocked);
   if (!_inputShape.isNull())
-    _inputShape->setLocked(locked);
+    _inputShape->setLocked(shapesLocked);
   Element::setLocked(locked);
+}
+
+void Layer::_applyLockToShapes()
+{
+  const bool shapesLocked = isLocked() || isLockedByGroup();
+  if (!_shape.isNull())
+    _shape->setLocked(shapesLocked);
+  if (!_inputShape.isNull())
+    _inputShape->setLocked(shapesLocked);
+}
+
+void Layer::_setGroup(const Group::ptr& group)
+{
+  if (group == _group)
+    return;
+  QObject::disconnect(_groupConnection);
+  _group = group;
+  if (!_group.isNull())
+    _groupConnection = connect(_group.data(), &Element::settingChanged, this,
+                               [this](uid, const QString& path) {
+                                 if (path == QLatin1String(ProjectLabels::LOCKED))
+                                   _applyLockToShapes();
+                               });
+  _applyLockToShapes();
+  _emitPropertyChanged(ProjectLabels::GROUP_ID);
 }
 
 void Layer::setSource(Source::ptr source)
@@ -303,7 +343,8 @@ QStringList Layer::_reservedKeys() const
   // The former keys of the source are reserved too, so that they are not written back.
   const Setting* sourceSetting = settings()->find(ProjectLabels::SOURCE_ID);
   return Element::_reservedKeys() << sourceSetting->id() << sourceSetting->info().formerIds()
-                                  << ProjectLabels::DESTINATION << ProjectLabels::SOURCE;
+                                  << ProjectLabels::DESTINATION << ProjectLabels::SOURCE
+                                  << ProjectLabels::GROUP_ID;
 }
 
 void Layer::write(QJsonObject& obj)
@@ -311,6 +352,10 @@ void Layer::write(QJsonObject& obj)
   Element::write(obj);
 
   obj[ProjectLabels::SOURCE_ID] = getSourceId();
+
+  // Only in a group, so that a project without groups keeps its bytes.
+  if (!_group.isNull())
+    obj[ProjectLabels::GROUP_ID] = int(_group->getId());
 
   // Write output shape.
   _writeShape(obj, true);

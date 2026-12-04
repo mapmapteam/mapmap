@@ -56,6 +56,8 @@ public:
   static const char* CLASS_NAME;
   static const char* SOURCES;
   static const char* LAYERS;
+  /// The groups of layers of the project, written only when there is one.
+  static const char* GROUPS;
   /// The resolution of the output of the project.
   static const char* OUTPUT_RESOLUTION;
   /// Its key in the project files of 1.0.0-beta.1 and of the development versions of
@@ -97,6 +99,17 @@ public:
   // files and its name in OSC addresses and in MCP. A FORMER_ constant is the key of the
   // same setting in the project files of MapMap 1.0.0-beta.1 and earlier: it is declared
   // with SettingInfo::formerId(), read when the id is absent, and never written.
+
+  /// The group of a layer, written only when the layer is in a group.
+  static const char* GROUP_ID;
+  /// Whether a layer, or a group, is shown.
+  static const char* VISIBLE;
+  /// Whether an element is protected from changes made with the mouse.
+  static const char* LOCKED;
+  /// Whether a layer, or a group, is in solo.
+  static const char* SOLO;
+  /// The place of a layer, or of a group, in the stack: the number of layers above it.
+  static const char* DEPTH;
 
   /// The source shown by a layer.
   static const char* SOURCE_ID;

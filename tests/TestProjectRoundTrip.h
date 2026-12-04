@@ -61,6 +61,9 @@ private slots:
   void keepsVideoMuteOnly();
   void keepsEffects();
   void projectWithoutEffectsWritesNone();
+  void keepsGroups();
+  void skipsUnreadableGroups();
+  void projectWithoutGroupsWritesNone();
 
 private:
   QString _previousDir;

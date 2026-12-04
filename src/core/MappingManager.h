@@ -24,13 +24,17 @@
 #define MAPPINGMANAGER_H_
 
 #include <QVector>
+#include <QHash>
 #include <QMap>
+#include <QPair>
+#include <functional>
 #include <QRegularExpression>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QSize>
 
 #include "Source.h"
+#include "Group.h"
 #include "Layer.h"
 #include "Link.h"
 #include "MediaCues.h"
@@ -48,9 +52,26 @@ public:
   /// Constructs an empty project.
   MappingManager();
 
+  /**
+   * One place at the top level of the stack of layers: a layer that is in no group, or a
+   * group and its layers. The layers of a group follow one another in the stack.
+   */
+  struct StackEntry {
+    /// The group, or a null pointer for a layer in no group.
+    Group::ptr group;
+    /// The layers, from the top: one when group is null; none or more for a group.
+    QVector<Layer::ptr> layers;
+  };
+
 signals:
   /// Reports the old and new rows after a layer changes position in the project.
   void layerMoved(uid id, int from, int to);
+
+  /**
+   * Emitted when a group was added or removed, or a layer put in a group or taken out of it:
+   * the order of the layers may have changed with it.
+   */
+  void stackChanged();
 
 private:
   // Model elements.
@@ -60,11 +81,17 @@ private:
   /// Maps from uids to sources.
   QMap<uid, Source::ptr> sourceMap;
 
-  /// Container for all mappings (ordered from bottom layer to top layer).
+  /// All the layers, from the top of the stack (row 0) to the bottom: _stack, flattened.
   QVector<Layer::ptr> layerVector;
 
   /// Maps from uids to mappings.
   QMap<uid, Layer::ptr> layerMap;
+
+  /// The top level of the stack, from the top: the order of the layers and of the groups.
+  QVector<StackEntry> _stack;
+
+  /// Maps from uids to groups.
+  QMap<uid, Group::ptr> groupMap;
 
   /// Size of the output frame, in output coordinates (invalid if not set).
   QSize _outputResolution;
@@ -210,7 +237,7 @@ public:
 
   /**
    * Returns the i-th mapping in the vector. Good for iterating over all mappings. Vector is
-   * ordered from bottom (deepest) to top (shallowest) layer.
+   * ordered from the top of the stack (row 0) to the bottom.
    */
   Layer::ptr getLayer(int i) const { return layerVector[i]; }
 
@@ -235,11 +262,79 @@ public:
   /// Update mapping depths after a move.
   void updateLayerDepths();
 
-  /// Returns the ordered list of visible mappings, using both the "visible" and "solo" properties.
+  /**
+   * Returns the layers shown, from the top. While a layer, or the group of a layer, is in
+   * solo, only those layers are shown; otherwise the layers whose eye and the eye of whose
+   * group are open.
+   */
   QVector<Layer::ptr> getVisibleLayers() const;
 
-  /// Returns true iff the mapping is visible.
+  /// Returns true iff the layer is shown (see getVisibleLayers()).
   bool layerIsVisible(Layer::ptr mapping) const;
+
+  /// Returns true when the layer is in solo, or its group.
+  static bool layerIsSolo(const Layer::ptr& layer);
+
+  /// Returns true when the eye of the layer and that of its group are open.
+  static bool layerEyeIsOpen(const Layer::ptr& layer);
+
+  // ---- Groups ----
+
+  /// Returns the number of places at the top level of the stack.
+  int nStackEntries() const { return _stack.size(); }
+
+  /// Returns the i-th place at the top level of the stack, from the top.
+  const StackEntry& stackEntry(int i) const { return _stack.at(i); }
+
+  /// Returns the number of groups.
+  int nGroups() const { return groupMap.size(); }
+
+  /// Returns the groups, from the top of the stack.
+  QVector<Group::ptr> getGroups() const;
+
+  /// Returns the group with this id, or a null pointer.
+  Group::ptr getGroupById(uid id) const { return groupMap.value(id); }
+
+  /// Returns the first group, from the top, with this name, or a null pointer.
+  Group::ptr getGroupByName(const QString& name) const;
+
+  /// Returns the groups whose name matches a wildcard pattern, from the top.
+  QVector<Group::ptr> getGroupsByNameRegExp(const QString& namePattern) const;
+
+  /// Returns the layers of a group, from the top; none for an unknown group.
+  QVector<Layer::ptr> getGroupLayers(uid groupId) const;
+
+  /// Returns the number of layers above a group in the stack, or -1 for an unknown group.
+  int getGroupDepth(uid groupId) const;
+
+  /**
+   * Adds a group, without layers, at a place of the top level of the stack (0 is the top),
+   * kept within the stack. Returns its id, or NULL_UID when it is null or already there.
+   */
+  uid addGroup(Group::ptr group, int stackIndex = 0);
+
+  /// Removes a group: its layers stay where they are, out of any group. Returns false for
+  /// an unknown group.
+  bool removeGroup(uid groupId);
+
+  /**
+   * Puts a layer in a group, at index among its layers (0 is the top, -1 the bottom), or
+   * takes it out of its group when groupId is NULL_UID: it then goes just above the group.
+   * The layer moves next to the other layers of the group. Returns false, with a warning,
+   * for an unknown layer or group; true without change when the layer is already there.
+   */
+  bool setLayerGroup(uid layerId, uid groupId, int index = 0);
+
+  /**
+   * Gives the layers read from a project file their groups (see ProjectReader): each group
+   * takes the place of its topmost layer, and its layers follow it in the order they were
+   * read. A group without layers goes where depth says: the number of layers above it.
+   * Groups and layers already in groups are dropped first.
+   *
+   * @param groups the groups, from the top, each with its depth
+   * @param layerGroups the id of the group of each layer in one, by id of the layer
+   */
+  void arrangeGroups(const QVector<QPair<Group::ptr, int>>& groups, const QHash<uid, uid>& layerGroups);
 
   /// Returns the list of visible sources (ie. paints for which at least one mapping is visible).
   QVector<Source::ptr> getVisibleSources() const;
@@ -247,6 +342,37 @@ public:
   void clearAll();
 
 private:
+  /// Returns the top level of a stack of these layers, from the top: each group, as groupOf
+  /// gives it, takes the place of its topmost layer, and its layers follow, in their order.
+  static QVector<StackEntry> _gatherGroups(const QVector<Layer::ptr>& layers,
+                                           const std::function<Group::ptr(const Layer::ptr&)>& groupOf);
+
+  /**
+   * Fills layerVector from _stack. With renumberDepths, gives each layer its row as depth:
+   * after a move. Adding a layer, as reading a project does, keeps the depths, so that a
+   * project opened and saved keeps its bytes.
+   */
+  void _flattenStack(bool renumberDepths);
+
+  /// Returns the place in _stack of the entry of a layer, or -1.
+  int _stackIndexOfLayer(const Layer::ptr& layer) const;
+
+  /// Returns the place in _stack of the entry of a group, or -1.
+  int _stackIndexOfGroup(uid groupId) const;
+
+  /// Returns the place in _stack of the entry holding the layer at this row of the stack.
+  int _stackIndexOfRow(int row) const;
+
+  /// Returns the number of layers above the entry at this place of _stack.
+  int _layersAbove(int stackIndex) const;
+
+  /// Takes a layer out of the stack: its entry, or its place in its group. Returns the place
+  /// of its entry in _stack, or -1.
+  int _takeFromStack(const Layer::ptr& layer);
+
+  /// Gives a layer the function that puts it in a group, through this manager.
+  void _attachLayer(const Layer::ptr& layer);
+
   template<class T>
   QSharedPointer<T> _getElementByName(const QVector<QSharedPointer<T> >& vector, QString name)
   {

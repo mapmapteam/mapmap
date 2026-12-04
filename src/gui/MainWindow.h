@@ -149,6 +149,11 @@ private slots:
   void handleLayerItemChanged(const QModelIndex &index);
   /// Mirrors a project move in the tree, selection and canvases.
   void showLayerMove(uid layerId, int from, int to);
+  /// Follows a change of the groups of the project: puts the rows of the layers in the order
+  /// of the stack, follows the settings of each group, and redraws.
+  void showStackChange();
+  /// Redraws when a group is shown, hidden, isolated, locked or faded.
+  void groupPropertyChanged(uid id, QString propertyName, QVariant value);
   /// Shows the triangle and the indentation of the list of layers only when a row is under a layer.
   void updateLayerTreeDecoration();
   /// Shows the triangle and the indentation of the list of sources only when a source has an effect.

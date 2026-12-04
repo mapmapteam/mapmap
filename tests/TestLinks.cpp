@@ -264,6 +264,15 @@ void TestLinks::findsTargetsInProject()
   QCOMPARE(manager.linkTargetSetting(sourceOpacity), color->settings()->find("opacity"));
   QVERIFY(!manager.linkTargetSetting(LinkTarget::of(LinkTarget::LayerElement, layer->getId(), "nothing")));
 
+  // The eye of a group, written and read back as "group".
+  Group::ptr group(new Group);
+  manager.addGroup(group);
+  const LinkTarget groupEye = LinkTarget::of(LinkTarget::GroupElement, group->getId(), "visible");
+  QCOMPARE(manager.linkTargetSetting(groupEye), group->settings()->find("visible"));
+  QCOMPARE(groupEye.toJson().value("element").toString(), QString("group"));
+  QCOMPARE(LinkTarget::fromJson(groupEye.toJson()), groupEye);
+  QCOMPARE(groupEye.describe(), QString("group %1, visible").arg(group->getId()));
+
   // A deleted layer makes its links do nothing; they are kept in the table.
   manager.links().add(keyLink("M", layer->getId(), "visible"));
   manager.removeLayer(layer->getId());

@@ -181,8 +181,21 @@ uid MappingManager::addLayer(Layer::ptr layer)
   // Make sure the source to which this mapping refers to exists in the manager.
   Q_ASSERT ( sourceVector.contains(layer->getSource()) );
 
-  layerVector.insert(0, layer);
   layerMap[layer->getId()] = layer;
+  _attachLayer(layer);
+
+  // A layer that comes back in its group (undoing its deletion) goes on top of the group;
+  // any other goes on top of the stack.
+  const Group::ptr group = layer->getGroup();
+  const int groupIndex = group.isNull() ? -1 : _stackIndexOfGroup(group->getId());
+  if (groupIndex >= 0 && groupMap.value(group->getId()) == group)
+    _stack[groupIndex].layers.insert(0, layer);
+  else
+  {
+    layer->_setGroup(Group::ptr());
+    _stack.insert(0, StackEntry { Group::ptr(), { layer } });
+  }
+  _flattenStack(false);
 
   return layer->getId();
 }
@@ -201,11 +214,13 @@ bool MappingManager::removeLayer(uid mappingId)
   Layer::ptr layer = getLayerById(mappingId);
   if (layer)
   {
-    int idx = layerVector.lastIndexOf(layer);
-    Q_ASSERT( idx != -1 ); // Q_ASSERT(layerVector.contains(layer));
-    layerVector.remove(idx);
+    // The layer keeps its group, so that undoing its deletion puts it back in it.
+    const int idx = _takeFromStack(layer);
+    Q_ASSERT( idx != -1 );
+    Q_UNUSED(idx);
     layerMap.remove(mappingId);
-    updateLayerDepths();
+    layer->_groupAssigner = nullptr;
+    _flattenStack(true);
 
     return true;
   }
@@ -218,49 +233,75 @@ bool MappingManager::removeLayer(uid mappingId)
 /// Moves a layer to a zero-based row. Returns false for an unknown id or invalid row.
 bool MappingManager::moveLayer(uid mappingId, int toIndex)
 {
-  // Make sure the source to which this mapping refers to exists in the manager.
-  int idx = getLayerIndex(mappingId);
-  if (idx >= 0 && toIndex >= 0 && toIndex < layerVector.size())
-  {
-    if (idx == toIndex)
-      return true;
-    layerVector.move(idx, toIndex);
-    updateLayerDepths();
-    emit layerMoved(mappingId, idx, toIndex);
+  const Layer::ptr layer = layerMap.value(mappingId);
+  const int idx = layer.isNull() ? -1 : int(layerVector.indexOf(layer));
+  if (idx < 0 || toIndex < 0 || toIndex >= layerVector.size())
+    return false;
+  if (idx == toIndex)
     return true;
+
+  const Group::ptr group = layer->getGroup();
+  if (!group.isNull())
+  {
+    // A layer of a group stays in it: it moves among the layers of the group only.
+    StackEntry& entry = _stack[_stackIndexOfGroup(group->getId())];
+    const int first = int(layerVector.indexOf(entry.layers.first()));
+    const int target = qBound(first, toIndex, first + int(entry.layers.size()) - 1);
+    entry.layers.move(idx - first, target - first);
   }
   else
   {
-    return false;
+    // A layer in no group goes over a whole group, never into it.
+    _stack.removeAt(_stackIndexOfLayer(layer));
+    int insertAt = 0;
+    if (toIndex > idx)
+      // Below the entry that holds the layer that ends up just above it.
+      insertAt = _stackIndexOfRow(toIndex - 1) + 1;
+    else
+      // Above the entry that holds the layer whose place it takes.
+      insertAt = _stackIndexOfRow(toIndex);
+    _stack.insert(insertAt, StackEntry { Group::ptr(), { layer } });
   }
+  _flattenStack(true);
+
+  const int newIndex = int(layerVector.indexOf(layer));
+  if (newIndex != idx)
+    emit layerMoved(mappingId, idx, newIndex);
+  return true;
+}
+
+bool MappingManager::layerIsSolo(const Layer::ptr& layer)
+{
+  const Group::ptr group = layer->getGroup();
+  return layer->isSolo() || (!group.isNull() && group->isSolo());
+}
+
+bool MappingManager::layerEyeIsOpen(const Layer::ptr& layer)
+{
+  const Group::ptr group = layer->getGroup();
+  return layer->isVisible() && (group.isNull() || group->isVisible());
 }
 
 QVector<Layer::ptr> MappingManager::getVisibleLayers() const
 {
   QVector<Layer::ptr> visible;
 
-  // First pass: check if one of the mappings is in solo mode.
+  // First pass: check if one of the layers is in solo, or its group.
   bool hasSolo = false;
-  for (QVector<Layer::ptr>::const_iterator it = layerVector.begin();
-          it != layerVector.end(); ++it)
+  for (const Layer::ptr& layer : layerVector)
   {
-    if ((*it)->isSolo())
+    if (layerIsSolo(layer))
     {
       hasSolo = true;
       break;
     }
   }
 
-  // Second pass: fill the visible vector.
-  for (QVector<Layer::ptr>::const_iterator it = layerVector.begin();
-          it != layerVector.end(); ++it)
+  // Second pass: fill the visible vector. Solo has priority over the eyes.
+  for (const Layer::ptr& layer : layerVector)
   {
-    // Solo has priority over invisible (mute)
-    if ( (hasSolo && (*it)->isSolo()) ||
-         (! hasSolo && (*it)->isVisible()) )
-    {
-      visible.push_back(*it);
-    }
+    if ((hasSolo && layerIsSolo(layer)) || (!hasSolo && layerEyeIsOpen(layer)))
+      visible.push_back(layer);
   }
 
   return visible;
@@ -269,34 +310,21 @@ QVector<Layer::ptr> MappingManager::getVisibleLayers() const
 /// Returns true iff the mapping is visible.
 bool MappingManager::layerIsVisible(Layer::ptr layer) const
 {
-  // Solo mappings are always visible.
-  if (layer->isSolo())
-  {
+  // Layers in solo are always visible.
+  if (layerIsSolo(layer))
     return true;
-  }
 
-  // Non-solo invisible mappings are always invisible.
-  else if (! layer->isVisible())
-  {
+  // Layers whose eye, or that of their group, is closed are not.
+  if (!layerEyeIsOpen(layer))
     return false;
-  }
 
-  // Mapping is non-solo yet visible: check if another mapping is solo
-  // (which would thus make it invisible).
-  else
+  // The eyes are open: the layer is shown unless another one is in solo.
+  for (const Layer::ptr& other : layerVector)
   {
-    for (QVector<Layer::ptr>::const_iterator it = layerVector.begin();
-            it != layerVector.end(); ++it)
-    {
-      if ((*it)->isSolo())
-      {
-        return false;
-      }
-    }
-
-    // Mapping is non-solo yet visible and there are no solo mappings.
-    return true;
+    if (layerIsSolo(other))
+      return false;
   }
+  return true;
 }
 
 /// Returns the list of visible paints (ie. paints for which at least one mapping is visible).
@@ -329,8 +357,20 @@ bool MappingManager::reorderLayers(const QVector<uid>& layerIds)
     seen.insert(id);
     ordered.append(layer);
   }
-  layerVector.swap(ordered);
-  updateLayerDepths();
+
+  // A group without layers keeps its place at the top level of the stack.
+  QVector<QPair<int, StackEntry>> emptyGroups;
+  for (int i = 0; i < _stack.size(); i++)
+    if (!_stack.at(i).group.isNull() && _stack.at(i).layers.isEmpty())
+      emptyGroups.append({ i, _stack.at(i) });
+
+  // Each other group takes the place of its topmost layer; its layers keep their new order.
+  QVector<StackEntry> stack = _gatherGroups(ordered, [](const Layer::ptr& layer) { return layer->getGroup(); });
+  for (const QPair<int, StackEntry>& empty : std::as_const(emptyGroups))
+    stack.insert(qMin(empty.first, int(stack.size())), empty.second);
+
+  _stack.swap(stack);
+  _flattenStack(true);
   return true;
 }
 
@@ -351,10 +391,14 @@ void MappingManager::updateLayerDepths()
 
 void MappingManager::clearAll()
 {
+  for (const Layer::ptr& layer : std::as_const(layerVector))
+    layer->_groupAssigner = nullptr;
   sourceVector.clear();
   layerVector.clear();
   sourceMap.clear();
   layerMap.clear();
+  _stack.clear();
+  groupMap.clear();
   _outputResolution = QSize();
   _links->clear();
   _cues->clear();
@@ -366,6 +410,8 @@ Element::ptr MappingManager::linkTargetElement(const LinkTarget& target) const
 {
   if (target.element == LinkTarget::SourceElement)
     return sourceMap.value(target.id);
+  if (target.element == LinkTarget::GroupElement)
+    return groupMap.value(target.id);
   return layerMap.value(target.id);
 }
 
@@ -391,6 +437,234 @@ QList<Link> MappingManager::takeEffectLinks(LinkTarget::ElementKind element, uid
       i++;
   }
   return taken;
+}
+
+QVector<Group::ptr> MappingManager::getGroups() const
+{
+  QVector<Group::ptr> groups;
+  for (const StackEntry& entry : _stack)
+    if (!entry.group.isNull())
+      groups.append(entry.group);
+  return groups;
+}
+
+Group::ptr MappingManager::getGroupByName(const QString& name) const
+{
+  for (const Group::ptr& group : getGroups())
+    if (group->getName() == name)
+      return group;
+  return Group::ptr();
+}
+
+QVector<Group::ptr> MappingManager::getGroupsByNameRegExp(const QString& namePattern) const
+{
+  QVector<Group::ptr> matched;
+  const QRegularExpression regExp(QRegularExpression::wildcardToRegularExpression(namePattern));
+  for (const Group::ptr& group : getGroups())
+    if (regExp.match(group->getName()).hasMatch())
+      matched.append(group);
+  return matched;
+}
+
+QVector<Layer::ptr> MappingManager::getGroupLayers(uid groupId) const
+{
+  const int index = _stackIndexOfGroup(groupId);
+  return index < 0 ? QVector<Layer::ptr>() : _stack.at(index).layers;
+}
+
+int MappingManager::getGroupDepth(uid groupId) const
+{
+  const int index = _stackIndexOfGroup(groupId);
+  return index < 0 ? -1 : _layersAbove(index);
+}
+
+uid MappingManager::addGroup(Group::ptr group, int stackIndex)
+{
+  if (group.isNull() || groupMap.contains(group->getId()))
+  {
+    qWarning() << "A group that is null or already in the project is not added";
+    return NULL_UID;
+  }
+  groupMap.insert(group->getId(), group);
+  _stack.insert(qBound(0, stackIndex, int(_stack.size())), StackEntry { group, {} });
+  emit stackChanged();
+  return group->getId();
+}
+
+bool MappingManager::removeGroup(uid groupId)
+{
+  const int index = _stackIndexOfGroup(groupId);
+  if (index < 0)
+    return false;
+
+  // Its layers take its place, in their order, out of any group.
+  const StackEntry entry = _stack.takeAt(index);
+  for (int i = 0; i < entry.layers.size(); i++)
+    _stack.insert(index + i, StackEntry { Group::ptr(), { entry.layers.at(i) } });
+  groupMap.remove(groupId);
+  _flattenStack(false);
+  for (const Layer::ptr& layer : entry.layers)
+    layer->_setGroup(Group::ptr());
+  emit stackChanged();
+  return true;
+}
+
+bool MappingManager::setLayerGroup(uid layerId, uid groupId, int index)
+{
+  const Layer::ptr layer = layerMap.value(layerId);
+  if (layer.isNull())
+  {
+    qWarning() << "No layer" << layerId << "to put in a group";
+    return false;
+  }
+  const Group::ptr group = groupMap.value(groupId);
+  if (groupId != NULL_UID && group.isNull())
+  {
+    qWarning() << "No group" << groupId << "to put the layer" << layerId << "in";
+    return false;
+  }
+  if (layer->getGroup() == group)
+    return true;
+
+  const Group::ptr former = layer->getGroup();
+  _takeFromStack(layer);
+  if (group.isNull())
+  {
+    // Out of its group: just above it, so that it does not move far.
+    _stack.insert(_stackIndexOfGroup(former->getId()), StackEntry { Group::ptr(), { layer } });
+  }
+  else
+  {
+    QVector<Layer::ptr>& layers = _stack[_stackIndexOfGroup(groupId)].layers;
+    const int at = (index < 0) ? int(layers.size()) : qMin(index, int(layers.size()));
+    layers.insert(at, layer);
+  }
+  _flattenStack(true);
+  layer->_setGroup(group);
+  emit stackChanged();
+  return true;
+}
+
+void MappingManager::arrangeGroups(const QVector<QPair<Group::ptr, int>>& groups,
+                                   const QHash<uid, uid>& layerGroups)
+{
+  groupMap.clear();
+  for (const QPair<Group::ptr, int>& group : groups)
+    groupMap.insert(group.first->getId(), group.first);
+
+  // Each group takes the place of its topmost layer.
+  const QMap<uid, Group::ptr> known = groupMap;
+  _stack = _gatherGroups(layerVector, [&known, &layerGroups](const Layer::ptr& layer) {
+    return known.value(layerGroups.value(layer->getId(), NULL_UID));
+  });
+
+  // A group without layers goes below the layers above it, after the groups without layers
+  // placed there before it.
+  for (const QPair<Group::ptr, int>& group : groups)
+  {
+    if (_stackIndexOfGroup(group.first->getId()) >= 0)
+      continue;
+    int at = 0;
+    while (at < _stack.size())
+    {
+      const int above = _layersAbove(at);
+      const bool emptyGroup = !_stack.at(at).group.isNull() && _stack.at(at).layers.isEmpty();
+      if (above > group.second || (above == group.second && !emptyGroup))
+        break;
+      at++;
+    }
+    _stack.insert(at, StackEntry { group.first, {} });
+  }
+
+  _flattenStack(false);
+  for (const StackEntry& entry : std::as_const(_stack))
+    for (const Layer::ptr& layer : entry.layers)
+      layer->_setGroup(entry.group);
+  emit stackChanged();
+}
+
+QVector<MappingManager::StackEntry> MappingManager::_gatherGroups(
+    const QVector<Layer::ptr>& layers, const std::function<Group::ptr(const Layer::ptr&)>& groupOf)
+{
+  QVector<StackEntry> stack;
+  QHash<uid, int> groupEntries;
+  for (const Layer::ptr& layer : layers)
+  {
+    const Group::ptr group = groupOf(layer);
+    if (group.isNull())
+      stack.append(StackEntry { Group::ptr(), { layer } });
+    else if (groupEntries.contains(group->getId()))
+      stack[groupEntries.value(group->getId())].layers.append(layer);
+    else
+    {
+      groupEntries.insert(group->getId(), int(stack.size()));
+      stack.append(StackEntry { group, { layer } });
+    }
+  }
+  return stack;
+}
+
+void MappingManager::_flattenStack(bool renumberDepths)
+{
+  layerVector.clear();
+  for (const StackEntry& entry : std::as_const(_stack))
+    layerVector.append(entry.layers);
+  if (renumberDepths)
+    updateLayerDepths();
+}
+
+int MappingManager::_stackIndexOfLayer(const Layer::ptr& layer) const
+{
+  for (int i = 0; i < _stack.size(); i++)
+    if (_stack.at(i).layers.contains(layer))
+      return i;
+  return -1;
+}
+
+int MappingManager::_stackIndexOfGroup(uid groupId) const
+{
+  for (int i = 0; i < _stack.size(); i++)
+    if (!_stack.at(i).group.isNull() && _stack.at(i).group->getId() == groupId)
+      return i;
+  return -1;
+}
+
+int MappingManager::_stackIndexOfRow(int row) const
+{
+  int above = 0;
+  for (int i = 0; i < _stack.size(); i++)
+  {
+    above += int(_stack.at(i).layers.size());
+    if (row < above)
+      return i;
+  }
+  return int(_stack.size());
+}
+
+int MappingManager::_layersAbove(int stackIndex) const
+{
+  int above = 0;
+  for (int i = 0; i < stackIndex && i < _stack.size(); i++)
+    above += int(_stack.at(i).layers.size());
+  return above;
+}
+
+int MappingManager::_takeFromStack(const Layer::ptr& layer)
+{
+  const int index = _stackIndexOfLayer(layer);
+  if (index < 0)
+    return -1;
+  if (_stack.at(index).group.isNull())
+    _stack.removeAt(index);
+  else
+    _stack[index].layers.removeOne(layer);
+  return index;
+}
+
+void MappingManager::_attachLayer(const Layer::ptr& layer)
+{
+  const uid layerId = layer->getId();
+  layer->_groupAssigner = [this, layerId](uid groupId) { return setLayerGroup(layerId, groupId); };
 }
 
 void MappingManager::setOutputResolution(const QSize& resolution)

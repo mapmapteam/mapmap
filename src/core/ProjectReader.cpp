@@ -173,9 +173,11 @@ void ProjectReader::parseProject(const QJsonObject& project)
 
   // Parse layers (formerly mappings).
   QVector<Layer::ptr> allLayers;
+  QHash<uid, uid> layerGroups;
   for (qsizetype i = 0; i < layers.size(); ++i)
   {
-    Layer::ptr layer = parseLayer(layers.at(i).toObject());
+    const QJsonObject layerObj = layers.at(i).toObject();
+    Layer::ptr layer = parseLayer(layerObj);
     if (layer.isNull())
     {
       _skippedEntries << QStringLiteral("layers[%1]").arg(i);
@@ -184,6 +186,9 @@ void ProjectReader::parseProject(const QJsonObject& project)
     else
     {
       allLayers.push_back(layer);
+      const int groupId = layerObj.value(ProjectLabels::GROUP_ID).toInt(NULL_UID);
+      if (groupId != NULL_UID)
+        layerGroups.insert(layer->getId(), groupId);
     }
   }
 
@@ -193,6 +198,8 @@ void ProjectReader::parseProject(const QJsonObject& project)
   {
     manager.addLayer(*it);
   }
+
+  parseGroups(project, layerGroups);
 
   parseMedia(project);
   parseLinks(project);
@@ -205,6 +212,47 @@ void ProjectReader::parseProject(const QJsonObject& project)
       unknown.insert(it.key(), it.value());
   }
   manager.setUnknownProjectKeys(unknown);
+}
+
+void ProjectReader::parseGroups(const QJsonObject& project, const QHash<uid, uid>& layerGroups)
+{
+  QVector<QPair<Group::ptr, int>> groups;
+  if (project.contains(ProjectLabels::GROUPS))
+  {
+    const QJsonValue value = project.value(ProjectLabels::GROUPS);
+    if (!value.isArray())
+    {
+      _skippedEntries << QString::fromLatin1(ProjectLabels::GROUPS);
+      qWarning() << "Skipping the groups, which are not an array";
+    }
+    const QJsonArray entries = value.toArray();
+    for (qsizetype i = 0; i < entries.size(); ++i)
+    {
+      const QJsonObject obj = entries.at(i).toObject();
+      const int id = obj.value(ProjectLabels::ID).toInt(NULL_UID);
+      if (!entries.at(i).isObject() || id <= NULL_UID || Group::getUidAllocator().exists(id))
+      {
+        _skippedEntries << QStringLiteral("groups[%1]").arg(i);
+        qWarning() << "Skipping" << _skippedEntries.last();
+        continue;
+      }
+      Group::ptr group(new Group(id));
+      group->read(obj);
+      groups.append({ group, obj.value(ProjectLabels::DEPTH).toInt(0) });
+    }
+  }
+
+  // A layer that names a group the project does not have stays out of any group.
+  QSet<uid> known;
+  for (const QPair<Group::ptr, int>& group : std::as_const(groups))
+    known.insert(group.first->getId());
+  for (auto it = layerGroups.constBegin(); it != layerGroups.constEnd(); ++it)
+    if (!known.contains(it.value()))
+      qWarning() << "Layer" << it.key() << "names the group" << it.value()
+                 << "that the project does not have: it is put in no group";
+
+  if (!groups.isEmpty())
+    _manager.arrangeGroups(groups, layerGroups);
 }
 
 void ProjectReader::parseMedia(const QJsonObject& project)

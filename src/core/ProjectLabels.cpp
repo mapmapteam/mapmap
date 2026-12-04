@@ -33,6 +33,7 @@ const char* ProjectLabels::TYPE        = "type";
 const char* ProjectLabels::CLASS_NAME  = "className";
 const char* ProjectLabels::SOURCES     = "sources";
 const char* ProjectLabels::LAYERS      = "layers";
+const char* ProjectLabels::GROUPS      = "groups";
 const char* ProjectLabels::OUTPUT_RESOLUTION = "output_resolution";
 const char* ProjectLabels::FORMER_OUTPUT_RESOLUTION = "outputResolution";
 const char* ProjectLabels::LINKS       = "links";
@@ -52,6 +53,11 @@ const char* ProjectLabels::NAME        = "name";
 const char* ProjectLabels::SOURCE      = "source";
 const char* ProjectLabels::DESTINATION = "destination";
 
+const char* ProjectLabels::GROUP_ID             = "group_id";
+const char* ProjectLabels::VISIBLE              = "visible";
+const char* ProjectLabels::SOLO                 = "solo";
+const char* ProjectLabels::LOCKED               = "locked";
+const char* ProjectLabels::DEPTH                = "depth";
 const char* ProjectLabels::SOURCE_ID            = "source_id";
 const char* ProjectLabels::FORMER_SOURCE_ID     = "sourceId";
 const char* ProjectLabels::N_COLUMNS            = "n_columns";
@@ -119,8 +125,8 @@ int ProjectLabels::compareFormatVersions(const QString& a, const QString& b)
 
 bool ProjectLabels::isProjectKey(const QString& key)
 {
-  for (const char* known : { VERSION, OUTPUT_RESOLUTION, FORMER_OUTPUT_RESOLUTION, SOURCES, LAYERS, LINKS,
-                             MEDIA })
+  for (const char* known : { VERSION, OUTPUT_RESOLUTION, FORMER_OUTPUT_RESOLUTION, SOURCES, LAYERS, GROUPS,
+                             LINKS, MEDIA })
   {
     if (key == QLatin1String(known))
       return true;

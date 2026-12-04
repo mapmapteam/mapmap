@@ -84,6 +84,22 @@ bool ProjectWriter::writeFile(QIODevice* device, const QString& projectDirectory
   }
   project[ProjectLabels::LAYERS] = layers;
 
+  // Groups, from the top, only when there are some, so that a project without groups is
+  // written as before. Each layer names its group; a group says how many layers are above
+  // it, for a group without layers.
+  if (manager.nGroups() > 0)
+  {
+    QJsonArray groups;
+    for (const Group::ptr& group : manager.getGroups())
+    {
+      QJsonObject groupObj;
+      group->write(groupObj);
+      groupObj[ProjectLabels::DEPTH] = manager.getGroupDepth(group->getId());
+      groups.append(groupObj);
+    }
+    project[ProjectLabels::GROUPS] = groups;
+  }
+
   // Links, only when there are some, so that a project without links is written as before.
   // A link to an element deleted since it was made is left out of the file. The links this
   // version could not use when the project was read follow, as they were read.

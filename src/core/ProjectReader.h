@@ -80,6 +80,11 @@ private:
     /// Reads the cues of the video files, once the sources are read. A cue whose file was
     /// located elsewhere while reading the sources follows it.
     void parseMedia(const QJsonObject& project);
+    /// Reads the groups, once the layers are added, and puts in them the layers that name
+    /// them (layerGroups: the group of each layer, by id of the layer). A group that cannot
+    /// be read is skipped; a layer naming a group the project does not have stays in none,
+    /// with a warning.
+    void parseGroups(const QJsonObject& project, const QHash<uid, uid>& layerGroups);
 
     /// Gives a colour layer of an earlier version, read as a texture layer, the input shape
     /// that covers the image of its colour generator. A quad becomes a mesh of four corners.

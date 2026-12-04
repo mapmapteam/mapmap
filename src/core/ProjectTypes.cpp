@@ -33,6 +33,7 @@ const QString ProjectTypes::VIDEO           = QStringLiteral("mapmap:video");
 const QString ProjectTypes::CAMERA          = QStringLiteral("mapmap:camera");
 const QString ProjectTypes::SYPHON          = QStringLiteral("mapmap:syphon");
 const QString ProjectTypes::TEXTURE_LAYER   = QStringLiteral("mapmap:texture-layer");
+const QString ProjectTypes::GROUP           = QStringLiteral("mapmap:group");
 const QString ProjectTypes::QUAD            = QStringLiteral("mapmap:quad");
 const QString ProjectTypes::MESH            = QStringLiteral("mapmap:mesh");
 const QString ProjectTypes::TRIANGLE        = QStringLiteral("mapmap:triangle");

@@ -1,0 +1,241 @@
+{
+    "groups": [
+        {
+            "depth": 0,
+            "id": 2,
+            "locked": false,
+            "name": "Camion",
+            "opacity": 1,
+            "solo": false,
+            "type": "mapmap:group",
+            "visible": false
+        },
+        {
+            "depth": 3,
+            "id": 7,
+            "locked": false,
+            "name": "Vide",
+            "opacity": 1,
+            "solo": false,
+            "type": "mapmap:group",
+            "visible": true
+        },
+        {
+            "depth": 3,
+            "id": 5,
+            "locked": true,
+            "name": "Arbre",
+            "opacity": 0.5,
+            "solo": false,
+            "type": "mapmap:group",
+            "visible": true
+        }
+    ],
+    "layers": [
+        {
+            "className": "TextureLayer",
+            "depth": 0,
+            "destination": {
+                "className": "Triangle",
+                "locked": false,
+                "vertices": [
+                    [
+                        120,
+                        0
+                    ],
+                    [
+                        220,
+                        0
+                    ],
+                    [
+                        170,
+                        80
+                    ]
+                ]
+            },
+            "group_id": 2,
+            "id": 1,
+            "locked": false,
+            "name": "Camion cabine",
+            "opacity": 1,
+            "solo": false,
+            "source": {
+                "className": "Triangle",
+                "locked": false,
+                "vertices": [
+                    [
+                        0,
+                        256
+                    ],
+                    [
+                        256,
+                        256
+                    ],
+                    [
+                        128,
+                        0
+                    ]
+                ]
+            },
+            "source_id": 3,
+            "visible": true
+        },
+        {
+            "className": "TextureLayer",
+            "depth": 1,
+            "destination": {
+                "className": "Triangle",
+                "locked": false,
+                "vertices": [
+                    [
+                        480,
+                        0
+                    ],
+                    [
+                        580,
+                        0
+                    ],
+                    [
+                        530,
+                        80
+                    ]
+                ]
+            },
+            "group_id": 2,
+            "id": 4,
+            "locked": false,
+            "name": "Camion roue",
+            "opacity": 1,
+            "solo": false,
+            "source": {
+                "className": "Triangle",
+                "locked": false,
+                "vertices": [
+                    [
+                        0,
+                        256
+                    ],
+                    [
+                        256,
+                        256
+                    ],
+                    [
+                        128,
+                        0
+                    ]
+                ]
+            },
+            "source_id": 3,
+            "visible": false
+        },
+        {
+            "className": "TextureLayer",
+            "depth": 2,
+            "destination": {
+                "className": "Triangle",
+                "locked": false,
+                "vertices": [
+                    [
+                        720,
+                        0
+                    ],
+                    [
+                        820,
+                        0
+                    ],
+                    [
+                        770,
+                        80
+                    ]
+                ]
+            },
+            "id": 6,
+            "locked": false,
+            "name": "Maison",
+            "opacity": 1,
+            "solo": false,
+            "source": {
+                "className": "Triangle",
+                "locked": false,
+                "vertices": [
+                    [
+                        0,
+                        256
+                    ],
+                    [
+                        256,
+                        256
+                    ],
+                    [
+                        128,
+                        0
+                    ]
+                ]
+            },
+            "source_id": 3,
+            "visible": true
+        },
+        {
+            "className": "TextureLayer",
+            "depth": 3,
+            "destination": {
+                "className": "Triangle",
+                "locked": true,
+                "vertices": [
+                    [
+                        960,
+                        0
+                    ],
+                    [
+                        1060,
+                        0
+                    ],
+                    [
+                        1010,
+                        80
+                    ]
+                ]
+            },
+            "group_id": 5,
+            "id": 8,
+            "locked": false,
+            "name": "Arbre tronc",
+            "opacity": 0.5,
+            "solo": false,
+            "source": {
+                "className": "Triangle",
+                "locked": true,
+                "vertices": [
+                    [
+                        0,
+                        256
+                    ],
+                    [
+                        256,
+                        256
+                    ],
+                    [
+                        128,
+                        0
+                    ]
+                ]
+            },
+            "source_id": 3,
+            "visible": true
+        }
+    ],
+    "sources": [
+        {
+            "className": "ColorGenerator",
+            "color": "#55aa7f",
+            "id": 3,
+            "locked": false,
+            "name": "green",
+            "opacity": 1,
+            "resolution": 256,
+            "x": 0,
+            "y": 0
+        }
+    ],
+    "version": "1.0.0-beta.2"
+}

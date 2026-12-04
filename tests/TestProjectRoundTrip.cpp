@@ -1149,6 +1149,80 @@ void TestProjectRoundTrip::projectWithoutEffectsWritesNone()
   QVERIFY(manager.getSource(0)->settings()->findNode("effect") == nullptr);
 }
 
+void TestProjectRoundTrip::keepsGroups()
+{
+  // Two groups with layers and one without, between them (see roundTrip() for the bytes).
+  MappingManager manager;
+  QVERIFY(readProject(manager, readFixture(fixturesDir() + "/groups.mmp")));
+  QCOMPARE(manager.nGroups(), 3);
+  QCOMPARE(manager.nStackEntries(), 4);
+
+  const Group::ptr camion = manager.getGroupByName("Camion");
+  const Group::ptr empty = manager.getGroupByName("Vide");
+  const Group::ptr arbre = manager.getGroupByName("Arbre");
+  QVERIFY(camion && empty && arbre);
+  QCOMPARE(manager.getGroups(), QVector<Group::ptr>({ camion, empty, arbre }));
+  QCOMPARE(manager.getGroupLayers(camion->getId()).size(), 2);
+  QCOMPARE(manager.getGroupLayers(empty->getId()).size(), 0);
+  QCOMPARE(manager.getGroupDepth(empty->getId()), 3);
+  QCOMPARE(manager.getLayer(2)->getName(), QString("Maison"));
+  QCOMPARE(manager.getLayer(2)->getGroupId(), NULL_UID);
+
+  // Their states, and what they do to their layers.
+  QVERIFY(!camion->isVisible());
+  QVERIFY(!manager.layerIsVisible(manager.getLayerByName("Camion cabine")));
+  QVERIFY(arbre->isLocked());
+  QCOMPARE(arbre->getOpacity(), 0.5f);
+  const Layer::ptr tronc = manager.getLayerByName("Arbre tronc");
+  QCOMPARE(tronc->getComputedOpacity(), 0.25f);
+  QVERIFY(tronc->getShape()->isLocked());
+  QVERIFY(!tronc->isLocked());
+
+  // The groups are written from the top, each with the number of layers above it.
+  const QJsonObject written = parse(writeProject(manager));
+  const QJsonArray groups = written["groups"].toArray();
+  QCOMPARE(groups.size(), 3);
+  QCOMPARE(groups.at(0).toObject()["type"].toString(), QString("mapmap:group"));
+  QCOMPARE(groups.at(1).toObject()["depth"].toInt(), 3);
+  QCOMPARE(written["layers"].toArray().at(0).toObject()["group_id"].toInt(), int(camion->getId()));
+  QVERIFY(!written["layers"].toArray().at(2).toObject().contains("group_id"));
+}
+
+void TestProjectRoundTrip::skipsUnreadableGroups()
+{
+  // A group without an id, twice the same id, a layer naming a group that does not exist:
+  // skipped with a warning, the layers kept, in no group.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "sources": [ { "type": "mapmap:color-generator", "id": 1, "color": "#ff0000" } ],
+    "layers": [
+      { "type": "mapmap:texture-layer", "id": 1, "source_id": 1, "group_id": 4,
+        "destination": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] },
+        "source": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] } },
+      { "type": "mapmap:texture-layer", "id": 2, "source_id": 1, "group_id": 9,
+        "destination": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] },
+        "source": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] } }
+    ],
+    "groups": [ { "name": "no id" }, { "id": 4, "name": "Façade" }, { "id": 4, "name": "again" }, 3 ]
+  })";
+  MappingManager manager;
+  QVERIFY(readProject(manager, project));
+  QCOMPARE(manager.nLayers(), 2);
+  QCOMPARE(manager.nGroups(), 1);
+  QCOMPARE(manager.getLayerById(1)->getGroup()->getName(), QString("Façade"));
+  QCOMPARE(manager.getLayerById(2)->getGroupId(), NULL_UID);
+}
+
+void TestProjectRoundTrip::projectWithoutGroupsWritesNone()
+{
+  const QByteArray original = readFixture(fixturesDir() + "/quad-color.mmp");
+  MappingManager manager;
+  QVERIFY(readProject(manager, original));
+  const QJsonObject written = parse(writeProject(manager));
+  QVERIFY(!written.contains("groups"));
+  QVERIFY(!written["layers"].toArray().at(0).toObject().contains("group_id"));
+}
+
 void TestProjectRoundTrip::keepsCuesWithRelativePaths()
 {
   // The cues of a file are written under "media", with a path relative to the project, like

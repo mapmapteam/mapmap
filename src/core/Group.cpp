@@ -1,0 +1,79 @@
+/*
+ * Group.cpp
+ *
+ * (c) 2026 MapMap contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "Group.h"
+
+#include "ProjectLabels.h"
+
+namespace mmp {
+
+UidAllocator Group::allocator;
+
+Group::Group(int id)
+  : Element(id, &allocator),
+    _isVisible(true),
+    _isSolo(false)
+{
+  SettingGroup* root = settings();
+
+  root->addSetting(SettingInfo::boolean(ProjectLabels::SOLO, tr("Solo"))
+                   .hidden()
+                   .description(tr("Whether this group is in solo: its layers are then in solo too.")))
+      ->bind([this]() { return QVariant(isSolo()); },
+             [this](const QVariant& value) { setSolo(value.toBool()); return true; });
+
+  root->addSetting(SettingInfo::boolean(ProjectLabels::VISIBLE, tr("Visible"))
+                   .defaultValue(true)
+                   .hidden()
+                   .description(tr("Whether the layers of this group are shown: a layer is shown when "
+                                   "its eye and that of its group are open.")))
+      ->bind([this]() { return QVariant(isVisible()); },
+             [this](const QVariant& value) { setVisible(value.toBool()); return true; });
+}
+
+Group::~Group()
+{
+  // A group being destroyed notifies nobody.
+  settings()->setListener(nullptr);
+}
+
+void Group::setVisible(bool visible)
+{
+  if (visible != _isVisible)
+  {
+    _isVisible = visible;
+    _emitPropertyChanged(ProjectLabels::VISIBLE);
+  }
+}
+
+void Group::setSolo(bool solo)
+{
+  if (solo != _isSolo)
+  {
+    _isSolo = solo;
+    _emitPropertyChanged(ProjectLabels::SOLO);
+  }
+}
+
+QStringList Group::_reservedKeys() const
+{
+  return Element::_reservedKeys() << ProjectLabels::DEPTH;
+}
+
+}

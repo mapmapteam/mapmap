@@ -31,6 +31,7 @@
 #include "Source.h"
 
 #include "Element.h"
+#include "Group.h"
 
 #include "UidAllocator.h"
 
@@ -78,6 +79,17 @@ private:
 
   /// Set while one mesh takes the grid of the other, so that its notification is not sent back.
   bool _keepingMeshGridsEqual;
+
+  /// The group of the layer, or a null pointer. Set by the MappingManager.
+  Group::ptr _group;
+
+  /// Follows the lock of the group, to lock the shapes with it.
+  QMetaObject::Connection _groupConnection;
+
+  /// Asks the MappingManager of the layer to put it in a group (see setGroupAssigner()).
+  std::function<bool(uid)> _groupAssigner;
+
+  friend class MappingManager;
 
 protected:
   Layer(int id=NULL_UID);
@@ -140,7 +152,20 @@ public:
   virtual void toggleSolo()    { setSolo(!isSolo()); }
   virtual void toggleVisible() { setVisible(!isVisible()); }
 
-  virtual float getComputedOpacity() const { return getOpacity() * _source->getOpacity(); }
+  /// Returns the opacity it is drawn at: its own, times that of its source and of its group.
+  virtual float getComputedOpacity() const
+  {
+    return getOpacity() * _source->getOpacity() * (_group.isNull() ? 1.0f : _group->getOpacity());
+  }
+
+  /// Returns the group of the layer, or a null pointer when it is in none.
+  Group::ptr getGroup() const { return _group; }
+
+  /// Returns the id of the group of the layer, or NULL_UID.
+  uid getGroupId() const { return _group.isNull() ? NULL_UID : _group->getId(); }
+
+  /// Returns true when its group is locked: the layer is then locked too, whatever its own lock.
+  bool isLockedByGroup() const { return !_group.isNull() && _group->isLocked(); }
 
   virtual void setSource(Source::ptr source);
 	virtual void setSourceById(uid sourceId);
@@ -174,6 +199,13 @@ public:
   static void setSourceLister(SourceLister lister);
 
 protected:
+  /// Sets the group of the layer, follows its lock, and notifies "group_id". Only the
+  /// MappingManager calls it: it keeps the layers of a group together in the stack.
+  void _setGroup(const Group::ptr& group);
+
+  /// Locks the shapes when the layer or its group is locked.
+  void _applyLockToShapes();
+
   /// Configures shape according to its role (output shapes may be distorted in perspective).
   static void _assignShapeRole(const MShape::ptr& shape, bool isOutput);
 
