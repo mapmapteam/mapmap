@@ -4,8 +4,8 @@
  * Unit tests for the scan with structured light (src/automap): the stripes
  * projected, their decoding on scenes computed by SyntheticScene, with noise
  * and the light of a room, the image of the scene seen from the projector, and
- * the whole scan with a simulated camera that sends its images late. No
- * camera and no projector are needed.
+ * the whole scan with a simulated camera that sends its images late, and the
+ * flat faces found from what was read. No camera and no projector are needed.
  *
  * (c) 2026 MapMap contributors
  *
@@ -39,6 +39,13 @@ private slots:
   void scansWithLateCamera();
   void failsWithoutSteadyImage();
   void failsWhenCameraDoesNotSeeProjection();
+  void fitsHomography();
+  void followsOutlineOfCells();
+  void insetsQuad();
+  void findsFacesOfScene();
+  void ordersFacesFromLeftToRight();
+  void findsTheSameFacesTwice();
+  void keepsOutlineOfLShape();
 };
 
 #endif /* TEST_AUTO_MAP_H_ */

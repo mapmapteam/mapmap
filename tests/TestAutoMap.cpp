@@ -13,9 +13,12 @@
 
 #include "AutoMapFrameSource.h"
 #include "AutoMapScan.h"
+#include "ContourSimplifier.h"
 #include "Correspondence.h"
+#include "FaceFinder.h"
 #include "GrayCodeDecoder.h"
 #include "GrayCodePattern.h"
+#include "PlaneSegmenter.h"
 #include "SyntheticScene.h"
 
 #include <QtMath>
@@ -46,6 +49,9 @@ const qreal READABLE_REFLECTANCE = 0.5;
 
 // How far from the middle of a point of the camera its corners are checked.
 const qreal POINT_HALF_SIZE = 0.45;
+
+// What the criteria of the slice ask: the corners of a face found within 2 pixels of the true ones.
+const qreal MAXIMUM_CORNER_ERROR = 2;
 
 // How long a scan with the event loop may take.
 const int SCAN_TIMEOUT_MS = 60000;
@@ -114,6 +120,70 @@ Measure measure(const SyntheticScene& scene, const Correspondence& correspondenc
   if (result.read > 0)
     result.meanError = errorSum / result.read;
   return result;
+}
+
+/// Returns the distance from @a point to the nearest corner of @a quad.
+qreal distanceToNearestCorner(const QPointF& point, const QPolygonF& quad)
+{
+  qreal nearest = -1;
+  for (const QPointF& corner : quad)
+  {
+    const qreal distance = QLineF(point, corner).length();
+    if (nearest < 0 || distance < nearest)
+      nearest = distance;
+  }
+  return nearest;
+}
+
+/// Returns the farthest a corner of @a found is from the nearest corner of @a truth.
+qreal cornerError(const QPolygonF& found, const QPolygonF& truth)
+{
+  qreal worst = 0;
+  for (const QPointF& corner : found)
+    worst = qMax(worst, distanceToNearestCorner(corner, truth));
+  return worst;
+}
+
+/// Returns the index of the face of @a scene whose output corners are nearest to @a quad.
+int matchingFace(const SyntheticScene& scene, const QPolygonF& quad)
+{
+  int best = -1;
+  qreal bestError = 0;
+  for (int i = 0; i < scene.faces().size(); i++)
+  {
+    const qreal error = cornerError(quad, scene.faces().at(i).outputQuad);
+    if (best < 0 || error < bestError)
+    {
+      best = i;
+      bestError = error;
+    }
+  }
+  return best;
+}
+
+/// The faces found in the large scene, found once for all the tests that read them.
+const QVector<FaceFinder::Face>& largeSceneFaces()
+{
+  static const QVector<FaceFinder::Face> faces = FaceFinder::find(largeSceneDecoder().result());
+  return faces;
+}
+
+/// Adds to @a correspondence the points of the camera inside @a cameraArea, lit by @a cameraToOutput of them.
+void addPlane(Correspondence* correspondence, const QPolygonF& cameraArea, const QTransform& cameraToOutput)
+{
+  const QRect bounds = cameraArea.boundingRect().toAlignedRect();
+  for (int y = bounds.top(); y <= bounds.bottom(); y++)
+  {
+    for (int x = bounds.left(); x <= bounds.right(); x++)
+    {
+      const QPointF middle(x + 0.5, y + 0.5);
+      if (!cameraArea.containsPoint(middle, Qt::OddEvenFill))
+        continue;
+      // As a decoder gives it: the middle of the pixel of the output.
+      const QPointF output = cameraToOutput.map(middle);
+      correspondence->set(x, y, QPointF(qFloor(output.x()) + 0.5, qFloor(output.y()) + 0.5));
+    }
+  }
 }
 
 /// A camera that never sends an image.
@@ -347,4 +417,162 @@ void TestAutoMap::failsWhenCameraDoesNotSeeProjection()
   scan.start();
   QTRY_COMPARE_WITH_TIMEOUT(failed.count(), 1, SCAN_TIMEOUT_MS);
   QCOMPARE(finished.count(), 0);
+}
+
+void TestAutoMap::fitsHomography()
+{
+  // A perspective transform, as a tilted face gives.
+  QTransform truth;
+  QVERIFY(QTransform::quadToQuad(QPolygonF() << QPointF(10, 20) << QPointF(300, 40) << QPointF(280, 250) << QPointF(30, 200),
+                                 QPolygonF() << QPointF(0, 0) << QPointF(640, 0) << QPointF(640, 360) << QPointF(0, 360),
+                                 truth));
+  // Four points far apart, then points between them.
+  QVector<QPointF> from = { QPointF(20, 30), QPointF(280, 50), QPointF(260, 230), QPointF(40, 190) };
+  for (int i = 0; i < 16; i++)
+    from.append(QPointF(30 + 15 * i, 40 + 11 * ((i * 7) % 16)));
+  QVector<QPointF> to;
+  for (const QPointF& p : from)
+    to.append(truth.map(p));
+
+  // From four points, then from all of them.
+  for (int count : {4, 20})
+  {
+    Homography homography;
+    QVERIFY(Homography::fit(from.mid(0, count), to.mid(0, count), &homography));
+    for (int i = 0; i < from.size(); i++)
+    {
+      QPointF mapped;
+      QVERIFY(homography.map(from.at(i), &mapped));
+      QVERIFY2(QLineF(mapped, to.at(i)).length() < 1e-6, qPrintable(QString::number(count)));
+    }
+  }
+
+  // Three points on a line, or only three points, do not define one.
+  Homography homography;
+  QVERIFY(!Homography::fit({QPointF(0, 0), QPointF(1, 1), QPointF(2, 2), QPointF(5, 0)},
+                           {QPointF(0, 0), QPointF(1, 1), QPointF(2, 2), QPointF(5, 0)}, &homography));
+  QVERIFY(!Homography::fit({QPointF(0, 0), QPointF(1, 1), QPointF(2, 0)},
+                           {QPointF(0, 0), QPointF(1, 1), QPointF(2, 0)}, &homography));
+}
+
+void TestAutoMap::followsOutlineOfCells()
+{
+  // An L of three cells of two pixels, and a cell that only touches it by a corner: only the L is followed.
+  PlaneRegion region;
+  region.cellSize = 2;
+  region.gridSize = QSize(4, 3);
+  region.cells = { true,  true,  false, false,
+                   true,  false, true,  false,
+                   false, false, false, false };
+  region.cellCount = 4;
+  const QPolygonF outline = ContourSimplifier::outline(region);
+  const QPolygonF expected = QPolygonF() << QPointF(0, 0) << QPointF(4, 0) << QPointF(4, 2) << QPointF(2, 2)
+                                         << QPointF(2, 4) << QPointF(0, 4);
+  QCOMPARE(outline, expected);
+  QCOMPARE(ContourSimplifier::signedArea(outline), 12.0);
+
+  // Once the cell between them is added, they make one face.
+  region.cells[5] = true;
+  region.cellCount = 5;
+  QCOMPARE(ContourSimplifier::outline(region), QPolygonF() << QPointF(0, 0) << QPointF(4, 0) << QPointF(4, 2)
+                                                           << QPointF(6, 2) << QPointF(6, 4) << QPointF(0, 4));
+}
+
+void TestAutoMap::insetsQuad()
+{
+  const QPolygonF square = QPolygonF() << QPointF(0, 0) << QPointF(10, 0) << QPointF(10, 10) << QPointF(0, 10);
+  const QPolygonF expected = QPolygonF() << QPointF(1, 1) << QPointF(9, 1) << QPointF(9, 9) << QPointF(1, 9);
+  const QPolygonF inset = ContourSimplifier::inset(square, 1);
+  for (int k = 0; k < 4; k++)
+    QVERIFY(QLineF(inset.at(k), expected.at(k)).length() < 1e-9);
+
+  // The same the other way round.
+  QPolygonF reversed = square;
+  std::reverse(reversed.begin(), reversed.end());
+  for (const QPointF& corner : ContourSimplifier::inset(reversed, 1))
+    QVERIFY(distanceToNearestCorner(corner, expected) < 1e-9);
+
+  QVERIFY(ContourSimplifier::isConvex(square));
+  QVERIFY(!ContourSimplifier::isConvex(QPolygonF() << QPointF(0, 0) << QPointF(10, 0) << QPointF(2, 2)
+                                                   << QPointF(0, 10)));
+}
+
+void TestAutoMap::findsFacesOfScene()
+{
+  const SyntheticScene& scene = largeScene();
+  const QVector<FaceFinder::Face>& faces = largeSceneFaces();
+
+  // The table and the four faces of the blocks; not the black object, that the camera cannot read.
+  QCOMPARE(faces.size(), 5);
+  QCOMPARE(FaceFinder::quadCount(faces), 5);
+  QSet<int> matched;
+  for (const FaceFinder::Face& face : faces)
+  {
+    QVERIFY(face.fitsQuad);
+    const int index = matchingFace(scene, face.quad);
+    QVERIFY(scene.faces().at(index).reflectance > READABLE_REFLECTANCE);
+    matched.insert(index);
+    const qreal error = cornerError(face.quad, scene.faces().at(index).outputQuad);
+    QString corners;
+    for (const QPointF& corner : face.quad)
+      corners += QStringLiteral(" (%1, %2)").arg(corner.x(), 0, 'f', 1).arg(corner.y(), 0, 'f', 1);
+    QVERIFY2(error < MAXIMUM_CORNER_ERROR,
+             qPrintable(QStringLiteral("face %1: %2 pixels; corners%3").arg(index).arg(error).arg(corners)));
+    // Clockwise on the screen.
+    QVERIFY(ContourSimplifier::signedArea(face.quad) > 0);
+  }
+  QCOMPARE(matched.size(), 5);
+}
+
+void TestAutoMap::ordersFacesFromLeftToRight()
+{
+  const SyntheticScene& scene = largeScene();
+  QVector<int> order;
+  for (const FaceFinder::Face& face : largeSceneFaces())
+    order.append(matchingFace(scene, face.quad));
+  // The top of block A, its front under it, the table, block C under the middle of the table, block B.
+  QCOMPARE(order, QVector<int>({2, 1, 0, 4, 3}));
+}
+
+void TestAutoMap::findsTheSameFacesTwice()
+{
+  const SyntheticScene scene = SyntheticScene::blocksOnTable(SMALL_CAMERA_SIZE, SMALL_OUTPUT_SIZE);
+  const Correspondence correspondence = decodeScene(scene, GrayCodePattern(SMALL_OUTPUT_SIZE)).result();
+  const QVector<FaceFinder::Face> first = FaceFinder::find(correspondence);
+  const QVector<FaceFinder::Face> second = FaceFinder::find(correspondence);
+  QVERIFY(!first.isEmpty());
+  QCOMPARE(first.size(), second.size());
+  for (int i = 0; i < first.size(); i++)
+  {
+    QCOMPARE(first.at(i).quad, second.at(i).quad);
+    QCOMPARE(first.at(i).outline, second.at(i).outline);
+  }
+}
+
+void TestAutoMap::keepsOutlineOfLShape()
+{
+  // An L, seen straight, and a square seen a little turned: two faces of different planes.
+  Correspondence correspondence(QSize(200, 200), QSize(200, 200));
+  const QPolygonF lShape = QPolygonF() << QPointF(20, 20) << QPointF(100, 20) << QPointF(100, 60) << QPointF(60, 60)
+                                       << QPointF(60, 140) << QPointF(20, 140);
+  addPlane(&correspondence, lShape, QTransform());
+  const QPolygonF squareOutput = QPolygonF() << QPointF(120, 120) << QPointF(180, 120) << QPointF(180, 180)
+                                             << QPointF(120, 180);
+  QTransform outputToCamera;
+  QVERIFY(QTransform::quadToQuad(squareOutput,
+                                 QPolygonF() << QPointF(125, 118) << QPointF(185, 126) << QPointF(178, 186)
+                                             << QPointF(118, 178),
+                                 outputToCamera));
+  addPlane(&correspondence, outputToCamera.map(squareOutput), outputToCamera.inverted());
+
+  const QVector<FaceFinder::Face> faces = FaceFinder::find(correspondence);
+  QCOMPARE(faces.size(), 2);
+  QCOMPARE(FaceFinder::quadCount(faces), 1);
+  // From left to right: the L, kept as an outline, then the square.
+  QVERIFY(!faces.at(0).fitsQuad);
+  QVERIFY(faces.at(0).quad.isEmpty());
+  QVERIFY2(qAbs(faces.at(0).area - 6400) < 400, qPrintable(QString::number(faces.at(0).area)));
+  QVERIFY(faces.at(1).fitsQuad);
+  const qreal error = cornerError(faces.at(1).quad, squareOutput);
+  QVERIFY2(error < MAXIMUM_CORNER_ERROR, qPrintable(QString::number(error)));
 }
