@@ -3195,7 +3195,6 @@ No camera available in your system</source>
         <location filename="../src/gui/MainWindow.cpp" line="573"/>
         <location filename="../src/gui/MainWindow.cpp" line="574"/>
         <location filename="../src/gui/MainWindow.cpp" line="578"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3530,6 +3529,12 @@ Save over it anyway?</source>
         <translation>垂直翻轉。在輸入檢視中，翻轉圖層內的影像。</translation>
     </message>
     <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
+        <source>Group</source>
+        <comment>The command: put the selected layers in a group</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Put the selected layers in a new group</source>
         <translation type="unfinished"></translation>
@@ -3537,11 +3542,6 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3215"/>
-        <source>Take the layers out of the group, which goes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3930,6 +3930,11 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         <location filename="../src/gui/MainWindow.cpp" line="3199"/>
         <source>Lower to bottom</source>
         <translation>移到最下層</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3215"/>
+        <source>Take the layers out of the group, and remove the group</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3467"/>

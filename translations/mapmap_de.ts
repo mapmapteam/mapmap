@@ -3092,7 +3092,6 @@ In Ihrem System ist keine Kamera verfügbar</translation>
         <location filename="../src/gui/MainWindow.cpp" line="573"/>
         <location filename="../src/gui/MainWindow.cpp" line="574"/>
         <location filename="../src/gui/MainWindow.cpp" line="578"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3505,6 +3504,12 @@ Trotzdem überschreiben?</translation>
         <translation>Ganz nach unten</translation>
     </message>
     <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3206"/>
+        <source>Group</source>
+        <comment>The command: put the selected layers in a group</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Put the selected layers in a new group</source>
         <translation type="unfinished"></translation>
@@ -3512,11 +3517,6 @@ Trotzdem überschreiben?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3215"/>
-        <source>Take the layers out of the group, which goes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3828,6 +3828,11 @@ Sie bleiben mit ihren Ebenen erhalten, die ein „fehlt“-Bild zeigen, und werd
         <location filename="../src/gui/MainWindow.cpp" line="3385"/>
         <source>&amp;Display Controls</source>
         <translation>&amp;Bedienelemente anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3215"/>
+        <source>Take the layers out of the group, and remove the group</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3388"/>

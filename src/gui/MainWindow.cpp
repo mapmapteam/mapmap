@@ -3203,7 +3203,7 @@ void MainWindow::createActions()
   connect(layerLowerToBottomAction, &QAction::triggered, this, &MainWindow::reorderLayerItem);
 
   // Groups.
-  groupLayersAction = new QAction(tr("Group"), this);
+  groupLayersAction = new QAction(tr("Group", "The command: put the selected layers in a group"), this);
   groupLayersAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_G));
   groupLayersAction->setToolTip(tr("Put the selected layers in a new group"));
   groupLayersAction->setEnabled(false);
@@ -3212,7 +3212,7 @@ void MainWindow::createActions()
 
   ungroupLayersAction = new QAction(tr("Ungroup"), this);
   ungroupLayersAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_G));
-  ungroupLayersAction->setToolTip(tr("Take the layers out of the group, which goes"));
+  ungroupLayersAction->setToolTip(tr("Take the layers out of the group, and remove the group"));
   ungroupLayersAction->setEnabled(false);
   addAction(ungroupLayersAction);
   connect(ungroupLayersAction, &QAction::triggered, this, &MainWindow::ungroupLayers);
