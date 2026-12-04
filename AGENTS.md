@@ -138,6 +138,8 @@ The command `/mm:open-pr` of the `mm` plugin does all of this.
 
 - Opening a camera source turns on the user's camera.
 
+- Screenshots for a pull request, on GNU/Linux with GNOME: `scripts/sh_screenshot_linux.sh` runs MapMap on a hidden display, with settings of its own, and captures its windows, menus and tooltips without touching the user's screen, mouse or settings. Run it without arguments for its steps.
+
 ## Outdated files
 
 - `docs/manual/manual_en.rst` describes MapMap as it was in 2014.
