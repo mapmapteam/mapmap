@@ -286,6 +286,15 @@ int main(int argc, char *argv[])
     (void)appTranslator.load(QString(":/translations_mapmap_%1").arg(lang));
     app.installTranslator(&appTranslator);
 
+    // Qt lays the interface out from right to left when this text is translated as "RTL"
+    // (Arabic), from left to right when it is "LTR" (every other language).
+    // The text and its comment are those Qt looks up (see QGuiApplication).
+    static const char* const LAYOUT_DIRECTION_TEXT[] = QT_TRANSLATE_NOOP3(
+      "QGuiApplication", "QT_LAYOUT_DIRECTION",
+      "Translate this string to the string 'LTR' in left-to-right languages or to 'RTL' "
+      "in right-to-left languages (such as Hebrew and Arabic) to get proper widget layout.");
+    (void)LAYOUT_DIRECTION_TEXT;
+
     // Numbers are written in the language of the interface, as in "2,4 Hz" in French.
     QLocale::setDefault(QLocale(lang));
   }
