@@ -407,7 +407,7 @@
     <message>
         <location filename="../src/core/Commands.cpp" line="315"/>
         <source>Delete group</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le groupe</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="361"/>
@@ -2515,7 +2515,7 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/core/Group.cpp" line="38"/>
         <source>Whether this group is in solo: its layers are then in solo too.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si ce groupe est en solo&#xa0;: ses calques sont alors en solo aussi.</translation>
     </message>
     <message>
         <location filename="../src/core/Group.cpp" line="42"/>
@@ -2525,22 +2525,22 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/core/Group.cpp" line="45"/>
         <source>Whether the layers of this group are shown: a layer is shown when its eye and that of its group are open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si les calques de ce groupe sont affichés&#xa0;: un calque l&apos;est quand son œil et celui de son groupe sont ouverts.</translation>
     </message>
     <message>
         <location filename="../src/core/Group.cpp" line="51"/>
         <source>Collapsed</source>
-        <translation type="unfinished"></translation>
+        <translation>Replié</translation>
     </message>
     <message>
         <location filename="../src/core/Group.cpp" line="53"/>
         <source>Whether this group is folded in the list of layers, its layers out of sight.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si ce groupe est replié dans la liste des calques, ses calques hors de vue.</translation>
     </message>
     <message>
         <location filename="../src/core/Group.cpp" line="134"/>
         <source>Group %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe %1</translation>
     </message>
 </context>
 <context>
@@ -2664,17 +2664,17 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/core/Layer.cpp" line="80"/>
         <source>The position of this layer in the stack of layers, from 0 at the top. A layer of a group stays in its group.</source>
-        <translation type="unfinished"></translation>
+        <translation>La position de ce calque dans la pile des calques, à partir de 0 en haut. Un calque d&apos;un groupe reste dans son groupe.</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="108"/>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="113"/>
         <source>The group of this layer, or 0 when it is in none. Putting a layer in a group moves it next to the other layers of the group.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le groupe de ce calque, ou 0 s&apos;il n&apos;en a aucun. Mettre un calque dans un groupe le place à côté des autres calques du groupe.</translation>
     </message>
     <message>
         <source>The position of this layer in the stack of layers.</source>
@@ -2793,27 +2793,27 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="448"/>
         <source>Show or hide the layers of the group</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher ou cacher les calques du groupe</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="449"/>
         <source>Solo group: show only its layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe en solo&#xa0;: n&apos;afficher que ses calques</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="450"/>
         <source>Lock the layers of the group</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouiller les calques du groupe</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="451"/>
         <source>Delete the group and its layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le groupe et ses calques</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="452"/>
         <source>Not available for a group yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore disponible pour un groupe</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="457"/>
@@ -3081,22 +3081,22 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3208"/>
         <source>Put the selected layers in a new group</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre les calques sélectionnés dans un nouveau groupe</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
+        <translation>Dégrouper</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3220"/>
         <source>New Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouveau groupe</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3221"/>
         <source>Add a group without layers, to drag layers into</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un groupe vide, où glisser des calques</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3253"/>
@@ -3370,7 +3370,7 @@ Voulez-vous sauvegarder vos changements?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4836"/>
         <source>Group %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="5147"/>
@@ -3462,34 +3462,34 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
         <location filename="../src/gui/MainWindow.cpp" line="574"/>
         <location filename="../src/gui/MainWindow.cpp" line="578"/>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="709"/>
         <source>Group layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Grouper les calques</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="728"/>
         <source>Ungroup layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Dégrouper les calques</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="739"/>
         <source>New group</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouveau groupe</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="750"/>
         <source>Delete group</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le groupe</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/MainWindow.cpp" line="751"/>
         <source>Delete the group &quot;%1&quot; and its %n layer(s)?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Supprimer le groupe «&#xa0;%1&#xa0;» et son calque?</numerusform>
+            <numerusform>Supprimer le groupe «&#xa0;%1&#xa0;» et ses %n calques?</numerusform>
         </translation>
     </message>
     <message>
@@ -3500,12 +3500,12 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="759"/>
         <source>Move layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacer les calques</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="766"/>
         <source>Move group</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacer le groupe</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="880"/>
@@ -3766,12 +3766,12 @@ L&apos;écraser quand même?</translation>
         <location filename="../src/gui/MainWindow.cpp" line="3206"/>
         <source>Group</source>
         <comment>The command: put the selected layers in a group</comment>
-        <translation type="unfinished"></translation>
+        <translation>Grouper</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3215"/>
         <source>Take the layers out of the group, and remove the group</source>
-        <translation type="unfinished"></translation>
+        <translation>Sortir les calques du groupe, et retirer le groupe</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3426"/>
