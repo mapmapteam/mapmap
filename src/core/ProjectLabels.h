@@ -107,7 +107,7 @@ public:
   static const char* GROUP_ID;
   /// Whether a layer, or a group, is shown.
   static const char* VISIBLE;
-  /// Whether an element is protected from changes made with the mouse.
+  /// Whether an element is protected from changes made with the mouse, the keyboard and controllers.
   static const char* LOCKED;
   /// Whether a layer, or a group, is in solo.
   static const char* SOLO;

@@ -50,6 +50,29 @@ void MappingManager::setPerformanceMode(bool performance)
   emit performanceModeChanged(performance);
 }
 
+bool MappingManager::canChangeGeometry(const MShape* shape, ChangeOrigin origin) const
+{
+  if (origin == ChangeOrigin::Osc || origin == ChangeOrigin::Mcp)
+    return true;
+  return !_performance && !(shape && shape->isLocked());
+}
+
+bool MappingManager::canChangeGeometry(const Layer* layer, ChangeOrigin origin) const
+{
+  if (origin == ChangeOrigin::Osc || origin == ChangeOrigin::Mcp)
+    return true;
+  return !_performance && !(layer && layer->isLocked());
+}
+
+Setting* MappingManager::linkWritableSetting(const LinkTarget& target) const
+{
+  Setting* setting = linkTargetSetting(target);
+  if (!setting || !setting->info().isGeometry())
+    return setting;
+  const Layer* layer = target.element == LinkTarget::LayerElement ? layerMap.value(target.id).data() : nullptr;
+  return canChangeGeometry(layer, ChangeOrigin::Link) ? setting : nullptr;
+}
+
 void MappingManager::resetSettings()
 {
   for (SettingNode* node : _settings->children())

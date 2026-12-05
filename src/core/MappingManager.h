@@ -196,6 +196,34 @@ public:
   /// Goes into performance mode, or back to edit mode; notifies when it changes.
   void setPerformanceMode(bool performance);
 
+  /// Where a change to a project comes from, for canChangeGeometry().
+  enum class ChangeOrigin {
+    /// The interface: the mouse, the arrow keys, the inspector, the menus.
+    Interface,
+    /// A link: a key, a MIDI control or a game controller.
+    Link,
+    /// An OSC message.
+    Osc,
+    /// A tool of the MCP server.
+    Mcp
+  };
+
+  /**
+   * Returns true when the shape of a layer may change: its vertices, its place, its turn.
+   * The interface and the links may not change it in performance mode or while the layer is
+   * locked; OSC and MCP always may, so that a control desk, a script or the automatic mapping
+   * keep their hand during a show. A null shape or layer has no lock of its own.
+   */
+  bool canChangeGeometry(const MShape* shape, ChangeOrigin origin) const;
+  bool canChangeGeometry(const Layer* layer, ChangeOrigin origin) const;
+
+  /**
+   * Returns the setting a link may write: the one linkTargetSetting() returns, or nullptr when
+   * it changes the shape of a layer (see SettingInfo::geometry()) that canChangeGeometry()
+   * keeps from links.
+   */
+  Setting* linkWritableSetting(const LinkTarget& target) const;
+
   /// Puts every setting of the project back to its default value, as in a new project.
   void resetSettings();
 

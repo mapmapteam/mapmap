@@ -62,7 +62,7 @@ Element::Element(uid id, UidAllocator* allocator) : _name(""), _isLocked(false),
 
   root->addSetting(SettingInfo::boolean("locked", tr("Locked"))
                    .hidden()
-                   .description(tr("Whether this element is protected from changes made with the mouse.")))
+                   .description(tr("Whether this element is protected from changes made with the mouse, the keyboard and controllers.")))
       ->bind([this]() { return QVariant(isLocked()); },
              [this](const QVariant& value) { setLocked(value.toBool()); return true; });
 

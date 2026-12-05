@@ -44,7 +44,8 @@ void MShape::_declareSettings(SettingGroup* root)
 
   root->addSetting(SettingInfo::boolean("locked", tr("Locked"))
                    .hidden()
-                   .description(tr("Whether the vertices of this shape are protected from changes made with the mouse.")))
+                   .description(tr("Whether the vertices of this shape are protected from changes made with the mouse, "
+                                   "the keyboard and controllers.")))
       ->bind([this]() { return QVariant(isLocked()); },
              [this](const QVariant& value) { setLocked(value.toBool()); return true; });
 
@@ -54,6 +55,7 @@ void MShape::_declareSettings(SettingGroup* root)
                                     SettingInfo::point("vertex", tr("Point"))
                                     .unit(SettingInfo::Pixels)
                                     .notStored()
+                                    .geometry()
                                     .displayGroup(VERTICES_DISPLAY_GROUP)
                                     .description(tr("The position of a control point of the shape, in pixels.")),
                                     [this]() { return nVertices(); },
