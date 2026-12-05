@@ -658,6 +658,31 @@ void TestMappingManager::namesGroupsAfterTheirLayers()
   QCOMPARE(Group::numberedName({ "Group 1", "Group 3" }), QString("Group 2"));
 }
 
+void TestMappingManager::performanceModeKeepsUndoHistory()
+{
+  // Switching to performance mode and back is not a step of the history, and keeps it:
+  // what was done before can still be undone and redone afterwards.
+  FourLayers p;
+  QUndoStack undo;
+  const QVector<MappingManager::StackEntry> before = p.manager.stack();
+  QVERIFY(p.manager.moveLayer(p.d->getId(), 0));
+  undo.push(new StackChangeCommand(p.manager, before, p.manager.stack(), "Move layer"));
+  undo.setClean();
+
+  p.manager.setPerformanceMode(true);
+  QCOMPARE(undo.count(), 1);
+  QCOMPARE(undo.index(), 1);
+  p.manager.setPerformanceMode(false);
+  QCOMPARE(undo.count(), 1);
+  QCOMPARE(undo.index(), 1);
+  QVERIFY(undo.isClean());
+
+  undo.undo();
+  QCOMPARE(layerNames(p.manager), QStringList({ "a", "b", "c", "d" }));
+  undo.redo();
+  QCOMPARE(layerNames(p.manager), QStringList({ "d", "a", "b", "c" }));
+}
+
 void TestMappingManager::geometryGateByModeLockAndOrigin_data()
 {
   QTest::addColumn<bool>("performance");
