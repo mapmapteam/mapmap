@@ -16,7 +16,12 @@
 
 #include <QAbstractItemModelTester>
 #include <QHeaderView>
+#include <QApplication>
+#include <QGuiApplication>
+#include <QLineEdit>
+#include <QMouseEvent>
 #include <QSignalSpy>
+#include <QStyleHints>
 #include <QTreeView>
 #include <QTreeWidget>
 
@@ -290,6 +295,46 @@ struct LayerView {
 /// The switch setting of the effect row of the tests.
 const char* const EFFECT_SWITCH = "effect/42/enabled";
 
+}
+
+void TestLayerTree::soloOfLayerTurnsOffAtFirstClick()
+{
+  // As in the main window: a click writes the row to its layer, and the layer writes its
+  // settings back to the row.
+  ThreeLayers t;
+  LayerView v(t.model);
+  QVERIFY(QTest::qWaitForWindowExposed(&v.view));
+  QObject::connect(&t.model, &LayerTreeModel::dataChanged, &t.model, [&t](const QModelIndex& index) {
+    if (t.model.rowKind(index) != LayerTreeModel::RowKind::Layer)
+      return;
+    Layer::ptr layer = t.manager.getLayerById(t.model.getItemId(index));
+    layer->setVisible(index.data(Qt::CheckStateRole).toBool());
+    layer->setSolo(index.data(LayerTreeModel::SoloRole).toBool());
+    layer->setLocked(index.data(LayerTreeModel::LockedRole).toBool());
+    t.model.updateModel();
+  });
+  const QModelIndex row = t.model.index(1, MM::HideColumn);
+  const Layer::ptr layer = t.manager.getLayerById(t.model.getItemId(row));
+
+  v.click(LayerRowButton::Solo, row);
+  QVERIFY(layer->isSolo());
+  QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 50);
+  v.click(LayerRowButton::Solo, t.model.index(1, MM::HideColumn));
+  QVERIFY(!layer->isSolo());
+
+  // Two quick clicks come to a widget as a press, a release, then a double click without a
+  // press: the double click switches it back, and does not open the name of the layer.
+  QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 50);
+  const QModelIndex cell = row.siblingAtColumn(layerRowButtonColumn(LayerRowButton::Solo));
+  const QPoint at = layerRowButtonRect(LayerRowButton::Solo, v.view.visualRect(cell)).center();
+  QTest::mouseClick(v.view.viewport(), Qt::LeftButton, Qt::NoModifier, at);
+  QVERIFY(layer->isSolo());
+  QMouseEvent doubleClick(QEvent::MouseButtonDblClick, at, v.view.viewport()->mapToGlobal(at),
+                          Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+  QApplication::sendEvent(v.view.viewport(), &doubleClick);
+  QVERIFY(!layer->isSolo());
+  const QLineEdit* editor = v.view.findChild<QLineEdit*>();
+  QVERIFY(!editor || !editor->isVisible());
 }
 
 void TestLayerTree::delegateIgnoresButtonsOnChildRows()
