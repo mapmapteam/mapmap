@@ -41,6 +41,7 @@
 
 #include "LearnMode.h"
 #include "MM.h"
+#include "SettingFormat.h"
 
 namespace mmp {
 
@@ -428,13 +429,22 @@ void InspectorRow::_showLinks()
                 ? tr("%1, %2").arg(control->setting()->info().label(), trigger) : trigger);
     }
   }
+  _linkLines = lines;
+  _showToolTip();
+  _linkButton->setToolTip(lines.join(QChar('\n')));
+  _linkButton->setVisible(!lines.isEmpty());
+}
+
+void InspectorRow::_showToolTip()
+{
   QStringList tip;
   if (!_description.isEmpty())
     tip << _description;
-  tip << lines;
+  tip << _inactiveReasons;
+  if (!_lockReason.isEmpty())
+    tip << _lockReason;
+  tip << _linkLines;
   setToolTip(tip.join(QChar('\n')));
-  _linkButton->setToolTip(lines.join(QChar('\n')));
-  _linkButton->setVisible(!lines.isEmpty());
 }
 
 QMenu* InspectorRow::createLinkMenu(QWidget* parent)
@@ -519,6 +529,7 @@ void InspectorRow::updateEnabled()
   bool any = false;
   bool allInactive = !_controls.isEmpty();
   QString reason;
+  QStringList inactiveReasons;
   for (SettingControl* control : _controls) {
     const bool editable = isEditable(control->setting());
     control->setEnabled(editable);
@@ -530,20 +541,22 @@ void InspectorRow::updateEnabled()
     const bool inactive = control->setting() && !control->setting()->isActive();
     showPale(control, inactive && editable);
     allInactive &= inactive;
+    if (inactive) {
+      for (const QString& line : SettingFormat::inactiveReasons(control->setting())) {
+        if (!inactiveReasons.contains(line))
+          inactiveReasons << line;
+      }
+    }
   }
   _label->setEnabled(any);
   _inactive = allInactive;
   _label->setInactive(allInactive);
 
-  // A greyed row says why, as long as it is greyed.
-  if (reason != _lockReason) {
+  // A greyed or pale row says why, as long as it is.
+  if (reason != _lockReason || inactiveReasons != _inactiveReasons) {
     _lockReason = reason;
-    QStringList tip;
-    if (!_description.isEmpty())
-      tip << _description;
-    if (!reason.isEmpty())
-      tip << reason;
-    setToolTip(tip.join(QChar('\n')));
+    _inactiveReasons = inactiveReasons;
+    _showToolTip();
   }
 }
 

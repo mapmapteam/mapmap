@@ -20,8 +20,10 @@
 #ifndef SETTING_FORMAT_H_
 #define SETTING_FORMAT_H_
 
+#include <QCoreApplication>
 #include <QLocale>
 #include <QString>
+#include <QStringList>
 
 #include "Setting.h"
 
@@ -36,6 +38,8 @@ namespace mmp {
  * one for a step of 0.1 or more, two below.
  */
 class SettingFormat {
+  Q_DECLARE_TR_FUNCTIONS(SettingFormat)
+
 public:
   /// Returns the step of the interface in display units: the step of the setting times its
   /// display scale, or a sensible step when the setting gives none.
@@ -62,6 +66,11 @@ public:
   /// Returns false, leaving displayValue alone, when the text is not a number.
   static bool parseNumber(const QString& text, const SettingInfo& info, double* displayValue,
                           const QLocale& locale = QLocale());
+
+  /// Returns a sentence for each condition of the setting that does not hold, saying when it
+  /// counts, such as "Used when Shape is Radial or Conic.": empty when the setting counts
+  /// (see Setting::isActive()). Numbers are written as the inspector shows them.
+  static QStringList inactiveReasons(const Setting* setting, const QLocale& locale = QLocale());
 };
 
 } // namespace mmp
