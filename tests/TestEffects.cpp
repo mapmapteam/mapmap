@@ -168,14 +168,15 @@ QVector<TexturedVertex> quarterVertices(float q = 1.0f)
 }
 
 /// Draws vertices with the 2 × 2 texture, or with the image that source shows when it is
-/// given, over opaque black, and returns the image, top row first.
+/// given, over an opaque colour, black unless given, in a blend mode, and returns the image,
+/// top row first.
 QImage draw(const QVector<TexturedVertex>& vertices, const LayerEffectDrawing* effect, float opacity = 1.0f,
-            Texture* source = nullptr)
+            Texture* source = nullptr, BlendMode blend = BlendMode::Normal, const QColor& under = Qt::black)
 {
   QOpenGLFramebufferObject fbo(SIZE, SIZE);
   fbo.bind();
   glViewport(0, 0, SIZE, SIZE);
-  glClearColor(0, 0, 0, 1);
+  glClearColor(under.redF(), under.greenF(), under.blueF(), 1);
   glClear(GL_COLOR_BUFFER_BIT);
 
   // Bound once the framebuffer is made: making it binds its own texture.
@@ -184,7 +185,7 @@ QImage draw(const QVector<TexturedVertex>& vertices, const LayerEffectDrawing* e
     source->bindShown();
   const QMatrix4x4 matrix = ShapeRenderer::viewMatrix(QTransform(), QSize(SIZE, SIZE));
   const bool drawn = ShapeRenderer::drawTriangles(vertices, matrix, opacity, source ? source->shownYuv() : nullptr,
-                                                  source ? source->shownIsBottomUp() : false, effect);
+                                                  source ? source->shownIsBottomUp() : false, effect, blend);
   if (texture)
     glDeleteTextures(1, &texture);
   if (source)
@@ -970,6 +971,23 @@ void TestEffects::layerEffectAlphaThenOpacity()
   // Half transparent, then half opaque: a quarter of white over black.
   const int quarter = qRound(FULL * 0.25);
   CHECK_PIXEL(draw(quarterVertices(), &drawing, 0.5f), SIZE / 2, SIZE / 2, QColor(quarter, quarter, quarter));
+}
+
+void TestEffects::layerEffectThenBlendMode()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // The effect gives (0.8, 0.4, 0.2), half transparent; in Multiply over grey, the layer is
+  // multiplied with the grey, then dosed by its transparency.
+  IsfEffect tint(effectShader("void main() { gl_FragColor = vec4(0.8, 0.4, 0.2, 0.5); }\n"));
+  const LayerEffectDrawing drawing = quarterEffect(&tint);
+  const QColor grey(128, 128, 128);
+  const double g = grey.redF();
+  const double alpha = 0.5;
+  auto channel = [&](double layer) { return qRound(FULL * (g + (g * layer - g) * alpha)); };
+  CHECK_PIXEL(draw(quarterVertices(), &drawing, 1.0f, nullptr, BlendMode::Multiply, grey), SIZE / 2, SIZE / 2,
+              QColor(channel(0.8), channel(0.4), channel(0.2)));
 }
 
 void TestEffects::layerEffectMixesWithTheImage()

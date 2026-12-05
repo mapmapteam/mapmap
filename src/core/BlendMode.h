@@ -63,6 +63,22 @@ BlendMode blendModeFromId(const QString& id, bool* ok = nullptr);
 /// the name of each mode, and a sentence saying what it does and what it gives over black.
 QList<SettingOption> blendModeOptions();
 
+/// The texture unit of the image of what is under a layer, read by blendShaderFunctions():
+/// units 0 to 2 hold the image of the layer or the planes of its video.
+const int BLEND_BACKDROP_UNIT = 3;
+
+/**
+ * Returns the GLSL 1.20 text that mixes the colour of a layer with what is under it:
+ * mm_blend(color) returns the mixed colour, with the alpha of @a color, so that the usual
+ * blending of OpenGL then doses it by the transparency of the layer.
+ *
+ * It reads what is under the layer in the sampler mm_backdrop, at the pixel drawn
+ * (gl_FragCoord divided by mm_backdropSize), and the mode in mm_blendMode, the number of
+ * a BlendMode. The colours are taken as they are shown, from 0 to 1; the result is kept
+ * between 0 and 1. Its names begin with "mm_".
+ */
+const char* blendShaderFunctions();
+
 }
 
 #endif /* BLEND_MODE_H_ */
