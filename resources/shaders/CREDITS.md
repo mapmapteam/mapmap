@@ -11,6 +11,7 @@ The shaders of this folder are part of MapMap, under the GNU General Public Lice
 | `kaleidoscope.fs` | Kaleidoscope by VIDVOX (ISF-Files, MIT License). |
 | `mirror.fs` | Mirror by VIDVOX (ISF-Files, MIT License). |
 | `transform.fs` | Zoom, Rotate and Quad Tile by VIDVOX (ISF-Files, MIT License). |
+| `pixelate.fs` | Pixellate by VIDVOX (ISF-Files, MIT License). |
 | `gradient.fs` | Linear Gradient and Radial Gradient by Carter Rosenberg (ISF-Files, MIT License). Blend: the OKLab colour space of Björn Ottosson (MIT License). |
 | `stripes.fs` | Stripes by VIDVOX (ISF-Files, MIT License). Blend: the OKLab colour space of Björn Ottosson (MIT License). |
 | `waves.fs` | Blend: the OKLab colour space of Björn Ottosson (MIT License). |

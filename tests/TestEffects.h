@@ -74,6 +74,7 @@ private slots:
   void mirrorKeepsOneHalf();
   void seamlessReadLeavesNoSeam();
   void transformMovesScalesAndTiles();
+  void pixelateMakesBlocks();
   void sourceAndLayerEffectsCompose();
 };
 
