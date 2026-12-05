@@ -78,6 +78,9 @@ private slots:
   void colorCodeIsWrittenAndRemembered();
   void buttonPressesItsSetting();
   void groupHeaderIsMadeWithTheRows();
+  void inactiveRowIsPaleButEditable();
+  void editInThePageRelightsARow();
+  void groupIsPaleWhenAllItsRowsAre();
   void pickerKeepsHueOfGrey();
   void noHorizontalScrollAtReferenceWidth();
   void rowShowsItsKey();

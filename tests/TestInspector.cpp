@@ -1317,3 +1317,75 @@ void TestInspector::groupHeaderIsMadeWithTheRows()
   page.rebuild();
   QTRY_COMPARE(made, 2);
 }
+
+namespace {
+
+/// Returns the condition that holds while the Boolean setting id is on.
+SettingCondition whileOn(const QString& id)
+{
+  SettingCondition condition;
+  condition.settingId = id;
+  condition.values = { true };
+  return condition;
+}
+
+} // namespace
+
+void TestInspector::inactiveRowIsPaleButEditable()
+{
+  SettingGroup root;
+  Setting* threeColors = root.addSetting(SettingInfo::boolean("three_colors", "Three Colors"));
+  Setting* amount = root.addSetting(SettingInfo::number("amount", "Amount").bounds(0.0, 1.0)
+                                    .activeIf({ whileOn("three_colors") }));
+  InspectorPage page(&root, "test");
+  const int builds = page.buildCount();
+  NumberControl* control = qobject_cast<NumberControl*>(page.control("amount"));
+  QVERIFY(page.row("amount")->isInactive());
+  QVERIFY(!page.row("three_colors")->isInactive());
+  // Grey, but it takes a value.
+  QVERIFY(control->isEnabled());
+  typeIn(control->field(), "0.25");
+  QCOMPARE(amount->value().toDouble(), 0.25);
+
+  threeColors->setValue(true);
+  page.refresh("three_colors");
+  QVERIFY(!page.row("amount")->isInactive());
+  // Without making the rows again: a control being dragged stays under the mouse.
+  QCOMPARE(page.buildCount(), builds);
+  QCOMPARE(page.control("amount"), control);
+}
+
+void TestInspector::editInThePageRelightsARow()
+{
+  SettingGroup root;
+  root.addSetting(SettingInfo::boolean("three_colors", "Three Colors"));
+  root.addSetting(SettingInfo::color("color_c", "Color C").activeIf({ whileOn("three_colors") }));
+  InspectorPage page(&root, "test");
+  QVERIFY(page.row("color_c")->isInactive());
+
+  // No owner tells the page of the change: the page sees its own edits.
+  SwitchControl* control = qobject_cast<SwitchControl*>(page.control("three_colors"));
+  control->resize(control->sizeHint());
+  QTest::mouseClick(control, Qt::LeftButton, Qt::NoModifier, QPoint(5, 5));
+  QVERIFY(!page.row("color_c")->isInactive());
+}
+
+void TestInspector::groupIsPaleWhenAllItsRowsAre()
+{
+  SettingGroup root;
+  Setting* keepColors = root.addSetting(SettingInfo::boolean("keep_colors", "Keep Colors"));
+  SettingCondition whileOff;
+  whileOff.settingId = "keep_colors";
+  whileOff.values = { false };
+  root.addSetting(SettingInfo::boolean("red", "Red").displayGroup("channels").activeIf({ whileOff }));
+  root.addSetting(SettingInfo::boolean("green", "Green").displayGroup("channels").activeIf({ whileOff }));
+  root.describeDisplayGroup("channels", "Channels", 0, false);
+  InspectorPage page(&root, "group-test");
+  QCOMPARE(page.groups().size(), 1);
+  InspectorGroup* channels = page.groups().first();
+  QVERIFY(!channels->isInactive());
+
+  keepColors->setValue(true);
+  page.refresh("keep_colors");
+  QVERIFY(channels->isInactive());
+}
