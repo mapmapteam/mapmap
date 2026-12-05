@@ -31,6 +31,7 @@
 #include <QToolTip>
 #include <QAbstractItemView>
 #include <QHelpEvent>
+#include <QMenu>
 
 #include "MM.h"
 #include "Link.h"
@@ -38,9 +39,11 @@
 namespace mmp {
 
 typedef int uid;
+class LayerTreeModel;
 
-/// The buttons painted on a row of the list of layers.
-enum class LayerRowButton { Hide, Solo, Lock, Duplicate, Delete };
+/// The buttons painted on a row of the list of layers. Blend is the narrow list of the blend
+/// mode of a layer, between its name and its solo button.
+enum class LayerRowButton { Hide, Blend, Solo, Lock, Duplicate, Delete };
 
 /// Returns the column of the list of layers that holds a button.
 int layerRowButtonColumn(LayerRowButton button);
@@ -59,6 +62,12 @@ QString layerRowButtonSetting(LayerRowButton button);
 /// While learning, outlines a button of a list one can link, with the key linked to its
 /// target, and fills it when it is the setting chosen. Does nothing otherwise.
 void paintLearnOutline(QPainter* painter, const QRect& button, const LinkTarget& target);
+
+/**
+ * Returns a menu of the blend modes, in order, the current one checked, each with its
+ * sentence as its tooltip. The data of each action is the id of its mode.
+ */
+QMenu* makeBlendModeMenu(const QString& current, QWidget* parent);
 
 class LayerItemDelegate : public QStyledItemDelegate
 {
@@ -98,6 +107,12 @@ public:
 protected:
   bool editorEvent(QEvent *event, QAbstractItemModel *model,
                    const QStyleOptionViewItem &option, const QModelIndex &index) override;
+
+private:
+  /// Opens the menu of the blend modes of a layer under its list, and writes each mode the
+  /// user goes through, then the one chosen, or back the first one.
+  void _openBlendMenu(LayerTreeModel* model, const QModelIndex& index, const QRect& list,
+                      const QWidget* view) const;
 };
 
 }

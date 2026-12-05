@@ -479,6 +479,10 @@ void MainWindow::handleLayerItemChanged(const QModelIndex &index)
   layer->setVisible(index.data(Qt::CheckStateRole).toBool());
   layer->setSolo(index.data(LayerTreeModel::SoloRole).toBool());
   layer->setLocked(index.data(LayerTreeModel::LockedRole).toBool());
+  bool knownBlend = false;
+  const BlendMode blend = blendModeFromId(index.data(LayerTreeModel::BlendRole).toString(), &knownBlend);
+  if (knownBlend)
+    layer->setBlendMode(blend);
 
   // Update model (important to make sure icons get updated in the interface).
   layerListModel->updateModel();
@@ -1158,6 +1162,10 @@ void MainWindow::layerPropertyChanged(uid id, QString propertyName, QVariant val
   else if (propertyName == "locked")
   {
     layerListModel->setData(index, layer->isLocked(), LayerTreeModel::LockedRole);
+  }
+  else if (propertyName == ProjectLabels::BLEND)
+  {
+    layerListModel->setData(index, blendModeId(layer->getBlendMode()), LayerTreeModel::BlendRole);
   }
 }
 

@@ -82,6 +82,10 @@ public:
   /// Whether the row of a group is folded, its layers out of sight.
   static const int CollapsedRole = Qt::UserRole + 7;
 
+  /// The id of the blend mode of a layer row, such as "overlay" (see BlendMode.h); nothing on
+  /// the other rows.
+  static const int BlendRole = Qt::UserRole + 8;
+
   /// What the row of a group shows.
   struct GroupRow {
     uid id = NULL_UID;     ///< Id of the group.
@@ -215,6 +219,7 @@ private:
     bool isLocked;
     bool isVisible;
     bool isSolo;
+    QString blend;
     QList<ChildRow> children;
   };
 

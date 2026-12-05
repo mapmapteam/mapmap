@@ -49,6 +49,9 @@ private slots:
   void dragMovesGroups();
   void delegateClicksOnGroupButtons();
   void soloOfLayerTurnsOffAtFirstClick();
+  void layerRowShowsItsBlendMode();
+  void blendMenuListsTheModes();
+  void blendListPreviewsEachMode();
 };
 
 #endif /* TEST_LAYER_TREE_H_ */
