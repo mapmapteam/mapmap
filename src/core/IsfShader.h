@@ -21,6 +21,7 @@
 #define ISFSHADER_H_
 
 #include <QCoreApplication>
+#include <QHash>
 #include <QJsonObject>
 #include <QList>
 #include <QString>
@@ -58,6 +59,12 @@ namespace mmp {
  *
  * The header may have "GROUPS", MapMap's own: a list of objects, each naming a group by its
  * "LABEL" and saying with "COLLAPSED": true that the panel shows it folded at first.
+ *
+ * An input, or an entry of GROUPS, may say with "ACTIVE_IF", MapMap's own, when it counts:
+ * while each input it names holds one of the values given (true or false, ids of options)
+ * or lies within the bounds given ("MIN" and "MAX" included, "ABOVE" and "BELOW" excluded).
+ * Otherwise the panel greys it (see SettingInfo::activeIf()). An ACTIVE_IF that cannot be
+ * read is ignored, with a warning: the setting then always counts.
  *
  * The file may also have GENERATORS, as MadMapper:
  * - a "time_base" gives the shader a value that MapMap advances at each frame by its speed
@@ -234,6 +241,21 @@ private:
   /// Applies the keys that MapMap adds to an input: description, unit, step, slider.
   void _readSettingKeys(const QJsonObject& object, SettingInfo& setting);
 
+  /// Gives each input the conditions of its ACTIVE_IF and of that of its group; called once
+  /// the inputs and the groups are read, since a condition may name an input declared later.
+  void _readActiveConditions();
+
+  /// Reads the ACTIVE_IF of an input or of a group, named owner in the warnings, into
+  /// conditions. Returns false, with a warning, when it cannot be read or names an input of
+  /// excluded: the whole ACTIVE_IF is then ignored.
+  bool _readActiveIf(const QJsonValue& value, const QString& owner, const QStringList& excluded,
+                     QList<SettingCondition>* conditions);
+
+  /// Reads the condition of an ACTIVE_IF on the input read; false, with a warning, when it
+  /// does not suit the input.
+  bool _readCondition(const QJsonValue& value, const QString& owner, const Input& read,
+                      SettingCondition* condition);
+
   /// Returns the id of the group of a label "Group/Label", adding the group if new, and
   /// gives the label without the group; an empty id when there is no group.
   QString _groupOf(QString* label);
@@ -248,6 +270,9 @@ private:
   QStringList _warnings;
   QList<Input> _inputs;
   QList<Group> _groups;
+  /// The ACTIVE_IF of the inputs, by name, and of the groups, by id, until they are read.
+  QHash<QString, QJsonValue> _activeIfOfInputs;
+  QHash<QString, QJsonValue> _activeIfOfGroups;
   QList<Generator> _generators;
   QStringList _ignoredGenerators;
   QString _code;
