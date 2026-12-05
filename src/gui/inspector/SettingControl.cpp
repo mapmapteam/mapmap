@@ -669,12 +669,15 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   Setting* current = setting();
   if (current && current->info().type() == SettingInfo::Choice && !current->info().hasOptionsProvider()) {
     QStringList labels;
+    QStringList descriptions;
     for (const SettingOption& option : current->info().options()) {
       labels << option.label;
+      descriptions << option.description;
       _chipIds << option.id;
     }
     _chips = new ChoiceChips(this);
     _chips->setLabels(labels);
+    _chips->setDescriptions(descriptions);
     connect(_chips, &ChoiceChips::chosen, this, [this](int index) {
       if (index >= 0 && index < _chipIds.size())
         write(_chipIds.at(index));
@@ -756,6 +759,8 @@ void ChoiceControl::_fillMenu()
     if (option.id == value)
       selected = _optionIds.size();
     _menu->addItem(option.label);
+    if (!option.description.isEmpty())
+      _menu->setItemData(_menu->count() - 1, option.description, Qt::ToolTipRole);
     _optionIds << option.id;
   }
   // An entry that disappeared is still shown, so that the user sees what the setting holds.
