@@ -60,6 +60,7 @@ private slots:
   void shaderLibraryRefusesOnlyTheBadFiles();
   void shippedCheckerAndGridDrawAsBefore();
   void patternsDeclareDescribedSettings();
+  void patternsGreyWhatTheyDoNotUse();
   void patternsMoveByDefault();
   void gradientDrawsItsShapes();
   void gradientBlendsTwoOrThreeColors();

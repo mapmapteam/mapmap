@@ -31,7 +31,8 @@
       "MIN": 1,
       "MAX": 6,
       "DEFAULT": 3,
-      "DESCRIPTION": "How many layers of finer and finer noise, or of waves for the plasma, are added together. Each layer costs time to draw; cells have a single layer."
+      "DESCRIPTION": "How many layers of finer and finer noise, or of waves for the plasma, are added together. Each layer costs time to draw; cells have a single layer.",
+      "ACTIVE_IF": { "kind": ["smooth", "plasma"] }
     },
     {
       "NAME": "seed",
@@ -81,7 +82,8 @@
       "TYPE": "bool",
       "LABEL": "Animation/Reverse",
       "DEFAULT": false,
-      "DESCRIPTION": "The noise goes through its motion the other way."
+      "DESCRIPTION": "The noise goes through its motion the other way.",
+      "ACTIVE_IF": { "speed": { "ABOVE": 0 } }
     }
   ],
   "GENERATORS": [

@@ -22,7 +22,8 @@
       "DEFAULT": 0.0,
       "STEP": 1.0,
       "UNIT": "degrees",
-      "DESCRIPTION": "The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned. A radial gradient does not use it."
+      "DESCRIPTION": "The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned. A radial gradient does not use it.",
+      "ACTIVE_IF": { "shape": ["linear", "conic", "diamond"] }
     },
     {
       "NAME": "center",
@@ -31,7 +32,8 @@
       "MIN": [0.0, 0.0],
       "MAX": [1.0, 1.0],
       "DEFAULT": [0.5, 0.5],
-      "DESCRIPTION": "The centre of a radial, conic or diamond gradient, from the top left corner (0, 0) to the bottom right corner (1, 1). A linear gradient does not use it."
+      "DESCRIPTION": "The centre of a radial, conic or diamond gradient, from the top left corner (0, 0) to the bottom right corner (1, 1). A linear gradient does not use it.",
+      "ACTIVE_IF": { "shape": ["radial", "conic", "diamond"] }
     },
     {
       "NAME": "repeats",
@@ -81,7 +83,8 @@
       "TYPE": "color",
       "LABEL": "Color/Color C",
       "DEFAULT": [0.5, 0.5, 0.5, 1.0],
-      "DESCRIPTION": "The third colour, used with Three Colors."
+      "DESCRIPTION": "The third colour, used with Three Colors.",
+      "ACTIVE_IF": { "three_colors": true }
     },
     {
       "NAME": "three_colors",
@@ -122,7 +125,8 @@
       "TYPE": "bool",
       "LABEL": "Animation/Reverse",
       "DEFAULT": false,
-      "DESCRIPTION": "The gradient moves the other way: towards the centre, or anticlockwise."
+      "DESCRIPTION": "The gradient moves the other way: towards the centre, or anticlockwise.",
+      "ACTIVE_IF": { "speed": { "ABOVE": 0 } }
     }
   ],
   "GENERATORS": [
