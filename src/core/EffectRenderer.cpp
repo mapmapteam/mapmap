@@ -19,6 +19,7 @@
 
 #include "EffectRenderer.h"
 
+#include "BlendMode.h"
 #include "Effect.h"
 #include "IsfShader.h"
 #include "IsfUniforms.h"
@@ -188,6 +189,19 @@ const char* const LAYER_MAIN =
   "  gl_FragColor.a *= mm_opacity;\n"
   "}\n";
 
+// The same, mixed with what is under the layer once the opacity is applied (see BlendMode.h).
+const char* const LAYER_MAIN_BLENDED =
+  "void main() {\n"
+  "  vec2 tc = vTexCoord.xy / vTexCoord.z;\n"
+  "  vec2 local = (tc - mm_rect.xy) / mm_rect.zw;\n"
+  "  isf_FragNormCoord = vec2(local.x, 1.0 - local.y);\n"
+  "  vec2 mm_here = isf_FragNormCoord;\n"
+  "  mm_effectMain();\n"
+  "  mm_applyMix(mm_here);\n"
+  "  gl_FragColor.a *= mm_opacity;\n"
+  "  gl_FragColor = mm_blend(gl_FragColor);\n"
+  "}\n";
+
 /// The OpenGL objects of the effects on sources in a group of shared contexts.
 struct GroupResources
 {
@@ -232,7 +246,7 @@ QString EffectRenderer::sourceVertexShader()
   return QString::fromLatin1(SOURCE_VERTEX_SHADER);
 }
 
-QString EffectRenderer::fragmentShader(const IsfShader& shader, Place place, bool yuv)
+QString EffectRenderer::fragmentShader(const IsfShader& shader, Place place, bool yuv, bool blend)
 {
   // The effect's main() becomes a function that the preamble's main() calls.
   static const QRegularExpression mainFunction(QStringLiteral("\\bmain(?=\\s*\\()"));
@@ -244,19 +258,23 @@ QString EffectRenderer::fragmentShader(const IsfShader& shader, Place place, boo
   text += QLatin1String(yuv ? YUV_SAMPLER : RGBA_SAMPLER);
   text += QLatin1String(READ_FUNCTIONS);
   text += QLatin1String(MIX_FUNCTION);
+  const bool blends = blend && place == OnLayer;
+  if (blends)
+    text += QLatin1String(blendShaderFunctions());
   text += IsfUniforms::declarations(shader);
   text += code;
   text += QLatin1Char('\n');
-  text += QLatin1String(place == OnSource ? SOURCE_MAIN : LAYER_MAIN);
+  text += QLatin1String(place == OnSource ? SOURCE_MAIN : (blends ? LAYER_MAIN_BLENDED : LAYER_MAIN));
   return text;
 }
 
-QString EffectRenderer::programKey(const IsfShader& shader, Place place, bool yuv)
+QString EffectRenderer::programKey(const IsfShader& shader, Place place, bool yuv, bool blend)
 {
   // Two versions of a file, such as one edited while MapMap runs, are two programs.
-  return QStringLiteral("%1#%2#%3#%4").arg(shader.id(), shader.hash())
+  return QStringLiteral("%1#%2#%3#%4%5").arg(shader.id(), shader.hash())
       .arg(place == OnSource ? QStringLiteral("source") : QStringLiteral("layer"))
-      .arg(yuv ? QStringLiteral("yuv") : QStringLiteral("rgba"));
+      .arg(yuv ? QStringLiteral("yuv") : QStringLiteral("rgba"))
+      .arg(blend && place == OnLayer ? QStringLiteral("#blend") : QString());
 }
 
 QOpenGLShaderProgram* EffectRenderer::buildProgram(const QString& vertexShader, const QString& fragmentShader,
