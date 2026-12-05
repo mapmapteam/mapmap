@@ -26,6 +26,7 @@
 #include <QApplication>
 #include <QHBoxLayout>
 #include <QContextMenuEvent>
+#include <QGraphicsOpacityEffect>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -77,6 +78,24 @@ const int GROUP_INDENT = 8;
 
 /// Margins of the content of a page, in pixels.
 const int PAGE_MARGIN = 8;
+
+/// Opacity of the control of a setting that does not count for now: pale, but its value
+/// stays readable on a dim screen.
+const qreal INACTIVE_CONTROL_OPACITY = 0.35;
+
+/// Shows a widget pale, or as it is, with an opacity effect made the first time.
+void showPale(QWidget* widget, bool pale)
+{
+  QGraphicsOpacityEffect* effect = qobject_cast<QGraphicsOpacityEffect*>(widget->graphicsEffect());
+  if (!effect) {
+    if (!pale)
+      return;
+    effect = new QGraphicsOpacityEffect(widget);
+    effect->setOpacity(INACTIVE_CONTROL_OPACITY);
+    widget->setGraphicsEffect(effect);
+  }
+  effect->setEnabled(pale);
+}
 
 /// White of MapMap's style sheet: text, and the filled part of the controls.
 const QColor MAPMAP_WHITE(0xf6, 0xf5, 0xf5);
@@ -155,7 +174,8 @@ InspectorRowLabel::InspectorRowLabel(const QString& text, QWidget* parent)
     _text(text),
     _control(nullptr),
     _lastX(0),
-    _dragging(false)
+    _dragging(false),
+    _inactive(false)
 {
   setFixedWidth(InspectorRow::LABEL_WIDTH);
   setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
@@ -168,6 +188,14 @@ void InspectorRowLabel::setControl(SettingControl* control)
   setCursor(control && control->acceptsSteps() ? Qt::SizeHorCursor : Qt::ArrowCursor);
 }
 
+void InspectorRowLabel::setInactive(bool inactive)
+{
+  if (_inactive == inactive)
+    return;
+  _inactive = inactive;
+  update();
+}
+
 QSize InspectorRowLabel::sizeHint() const
 {
   return QSize(InspectorRow::LABEL_WIDTH, fontMetrics().height());
@@ -176,7 +204,10 @@ QSize InspectorRowLabel::sizeHint() const
 void InspectorRowLabel::paintEvent(QPaintEvent*)
 {
   QPainter painter(this);
-  painter.setPen(palette().color(isEnabled() ? QPalette::Active : QPalette::Disabled, QPalette::WindowText));
+  // An inactive label pales as much as a disabled one, more than its control (see
+  // INACTIVE_CONTROL_OPACITY): the value stays readable, the name says it does not count.
+  const bool pale = !isEnabled() || _inactive;
+  painter.setPen(palette().color(pale ? QPalette::Disabled : QPalette::Active, QPalette::WindowText));
   const QString shown = fontMetrics().elidedText(_text, Qt::ElideRight, width());
   painter.drawText(rect(), Qt::AlignLeft | Qt::AlignVCenter, shown);
 }
@@ -311,7 +342,8 @@ InspectorRow::InspectorRow(const QString& label, const QList<SettingControl*>& c
   : QWidget(parent),
     _label(new InspectorRowLabel(label, this)),
     _controls(controls),
-    _linkButton(new QToolButton(this))
+    _linkButton(new QToolButton(this)),
+    _inactive(false)
 {
   QHBoxLayout* layout = new QHBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
@@ -485,6 +517,7 @@ void InspectorRow::contextMenuEvent(QContextMenuEvent* event)
 void InspectorRow::updateEnabled()
 {
   bool any = false;
+  bool allInactive = !_controls.isEmpty();
   QString reason;
   for (SettingControl* control : _controls) {
     const bool editable = isEditable(control->setting());
@@ -492,8 +525,15 @@ void InspectorRow::updateEnabled()
     any |= editable;
     if (reason.isEmpty())
       reason = Inspector::lockReason(control->setting());
+    // A setting that does not count is pale but can still be changed; a disabled one is
+    // already grey.
+    const bool inactive = control->setting() && !control->setting()->isActive();
+    showPale(control, inactive && editable);
+    allInactive &= inactive;
   }
   _label->setEnabled(any);
+  _inactive = allInactive;
+  _label->setInactive(allInactive);
 
   // A greyed row says why, as long as it is greyed.
   if (reason != _lockReason) {
@@ -536,7 +576,8 @@ InspectorGroup::InspectorGroup(const QString& key, const QString& title, bool fo
     _key(key),
     _header(new QToolButton(this)),
     _body(new QWidget(this)),
-    _bodyLayout(new QVBoxLayout(_body))
+    _bodyLayout(new QVBoxLayout(_body)),
+    _inactive(false)
 {
   QVBoxLayout* layout = new QVBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
@@ -561,6 +602,14 @@ InspectorGroup::InspectorGroup(const QString& key, const QString& title, bool fo
   _header->setArrowType(folded ? Qt::RightArrow : Qt::DownArrow);
   _body->setVisible(!folded);
   connect(_header, &QToolButton::toggled, this, [this](bool open) { setFolded(!open); });
+}
+
+void InspectorGroup::setInactive(bool inactive)
+{
+  if (_inactive == inactive)
+    return;
+  _inactive = inactive;
+  showPale(_header, inactive);
 }
 
 QString InspectorGroup::preferenceKey(const QString& key)
@@ -763,8 +812,21 @@ void InspectorPage::_showPending()
         it.value()->refresh();
     }
   }
+  _updateRows();
+}
+
+void InspectorPage::_updateRows()
+{
   for (InspectorRow* row : _rowList)
     row->updateEnabled();
+  // A group whose rows all do not count pales too.
+  for (InspectorGroup* group : _groups) {
+    const QList<InspectorRow*> rows = group->findChildren<InspectorRow*>();
+    bool allInactive = !rows.isEmpty();
+    for (InspectorRow* row : rows)
+      allInactive &= row->isInactive();
+    group->setInactive(allInactive);
+  }
 }
 
 void InspectorPage::_showLiveValues()
@@ -807,6 +869,7 @@ void InspectorPage::_build()
   // After the notice, before the stretch.
   static_cast<QVBoxLayout*>(_content->layout())->insertWidget(1, _rows);
   Inspector::useMapMapColors(_rows);
+  _updateRows();
 
   bool modulable = false;
   for (SettingControl* control : controls()) {
@@ -845,6 +908,8 @@ InspectorRow* InspectorPage::_buildRow(const QString& label, const QList<Setting
   }
   InspectorRow* row = new InspectorRow(label, made);
   connect(row, &InspectorRow::edited, this, &InspectorPage::edited);
+  // A setting changed here may make others count or not, even when no owner tells the page.
+  connect(row, &InspectorRow::edited, this, &InspectorPage::_updateRows);
   _rowList << row;
   return row;
 }

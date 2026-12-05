@@ -58,6 +58,12 @@ public:
   /// Returns the text of the label.
   QString text() const { return _text; }
 
+  /// Shows the label pale while its settings do not count; it can still be dragged.
+  void setInactive(bool inactive);
+
+  /// Returns true while the label is shown pale.
+  bool isInactive() const { return _inactive; }
+
   QSize sizeHint() const override;
 
 protected:
@@ -71,6 +77,7 @@ private:
   SettingControl* _control;
   int _lastX;
   bool _dragging;
+  bool _inactive;
 };
 
 /// One row of the inspector: a label, the control of one setting or of several settings
@@ -96,8 +103,12 @@ public:
   /// of its setting.
   void showBadge(const QString& badge);
 
-  /// Greys the row out when no setting of it can be changed.
+  /// Greys the row out when no setting of it can be changed, and shows pale, but still
+  /// editable, the controls of the settings that do not count for now (see Setting::isActive()).
   void updateEnabled();
+
+  /// Returns true when no setting of the row counts for now: the whole row is pale.
+  bool isInactive() const { return _inactive; }
 
   /// Returns the button showing that a setting of the row is linked, for tests.
   QToolButton* linkButton() const { return _linkButton; }
@@ -124,6 +135,7 @@ private:
   QString _description;
   /// Why the settings of the row cannot be changed for now, as shown in its tooltip.
   QString _lockReason;
+  bool _inactive;
 };
 
 /// A group of rows with a title that folds and unfolds it.
@@ -146,6 +158,12 @@ public:
   /// Returns the key of the group in the preferences.
   QString key() const { return _key; }
 
+  /// Shows the title pale while no row of the group counts.
+  void setInactive(bool inactive);
+
+  /// Returns true while the title is shown pale.
+  bool isInactive() const { return _inactive; }
+
   /// Returns the key under which the folded state of a group is kept in the preferences.
   static QString preferenceKey(const QString& key);
 
@@ -154,6 +172,7 @@ private:
   QToolButton* _header;
   QWidget* _body;
   QVBoxLayout* _bodyLayout;
+  bool _inactive;
 };
 
 /**
@@ -250,6 +269,9 @@ private:
 
   /// Shows the values waiting to be shown.
   void _showPending();
+
+  /// Greys, ungreys and pales the rows and the groups after a change of value.
+  void _updateRows();
 
   /// Shows the live values of the modulable settings.
   void _showLiveValues();
