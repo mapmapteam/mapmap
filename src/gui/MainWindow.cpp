@@ -5753,10 +5753,15 @@ void MainWindow::showLayerContextMenu(const QPoint &point)
   _transformInInputView = (sender() == sourceCanvas);
   Layer::ptr layer = mappingManager->getLayerById(layerId);
 
+  // The row of a group has no layer: the menu opens with the actions of a layer greyed, as
+  // setCurrentGroup() left them, and keeps those that act on a group.
+  const bool hasLayer = !layer.isNull();
+
   // Switch to right action check state
-  layerLockedAction->setChecked(layer->isLocked());
-  layerHideAction->setChecked(!layer->isVisible());
-  layerSoloAction->setChecked(layer->isSolo());
+  layerLockedAction->setChecked(hasLayer && layer->isLocked());
+  layerHideAction->setChecked(hasLayer && !layer->isVisible());
+  layerSoloAction->setChecked(hasLayer && layer->isSolo());
+  _changeLayerMediaMenu->setEnabled(hasLayer);
 
   // The row of an effect has its own menu; that of a layer adds or replaces its effect.
   if (sender() == layerItemDelegate) {
