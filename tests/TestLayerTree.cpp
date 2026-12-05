@@ -15,6 +15,11 @@
 #include "TestLayerTree.h"
 
 #include <QAbstractItemModelTester>
+#include <QApplication>
+#include <QGuiApplication>
+#include <QMenu>
+#include <QTimer>
+#include <memory>
 #include <QHeaderView>
 #include <QSignalSpy>
 #include <QTreeView>
@@ -788,5 +793,95 @@ void TestLayerTree::delegateClicksOnGroupButtons()
   v.click(LayerRowButton::Hide, group);
   QVERIFY(learn.target() == LinkTarget::of(LinkTarget::GroupElement, TOYS, "visible"));
   QVERIFY(!t.model.groupRow(TOYS).visible);
+  learn.stop();
+}
+
+void TestLayerTree::layerRowShowsItsBlendMode()
+{
+  ThreeLayers t;
+  const QModelIndex top = t.model.index(0, MM::GroupButtonColum);
+  QCOMPARE(top.data(LayerTreeModel::BlendRole).toString(), QString("normal"));
+
+  // Changed elsewhere, as by the inspector: the main window writes it into the row.
+  QSignalSpy changed(&t.model, &LayerTreeModel::dataChanged);
+  QVERIFY(t.model.setData(top, QString("overlay"), LayerTreeModel::BlendRole));
+  QCOMPARE(top.data(LayerTreeModel::BlendRole).toString(), QString("overlay"));
+  QCOMPARE(changed.count(), 1);
+  QVERIFY(!t.model.setData(top, QString("overlay"), LayerTreeModel::BlendRole));
+
+  // A layer added in a mode shows it.
+  Layer::ptr screen = makeLayer("Screen");
+  screen->setBlendMode(BlendMode::Screen);
+  t.model.addItem(screen, QIcon(), "Screen");
+  QCOMPARE(t.model.index(0, MM::GroupButtonColum).data(LayerTreeModel::BlendRole).toString(), QString("screen"));
+
+  // The row of a group has no blend mode.
+  groupTwo(t);
+  QVERIFY(!t.model.groupIndex(TOYS).data(LayerTreeModel::BlendRole).isValid());
+}
+
+void TestLayerTree::blendMenuListsTheModes()
+{
+  std::unique_ptr<QMenu> menu(makeBlendModeMenu("overlay", nullptr));
+  QStringList ids;
+  QStringList checked;
+  for (QAction* action : menu->actions())
+  {
+    ids << action->data().toString();
+    if (action->isChecked())
+      checked << action->data().toString();
+    QVERIFY2(!action->toolTip().isEmpty(), qPrintable(action->data().toString()));
+  }
+  QCOMPARE(ids, QStringList({ "normal", "multiply", "screen", "add", "overlay", "soft_light", "color",
+                              "luminosity", "difference" }));
+  QCOMPARE(checked, QStringList({ "overlay" }));
+  QVERIFY(menu->toolTipsVisible());
+}
+
+void TestLayerTree::blendListPreviewsEachMode()
+{
+#ifdef Q_OS_WIN
+  // On Windows, the offscreen platform of the tests crashed when a popup opened (pull request 713).
+  if (QGuiApplication::platformName() == QLatin1String("offscreen"))
+    QSKIP("Opens a popup, which the offscreen platform of Windows cannot show");
+#endif
+  ThreeLayers t;
+  LayerView v(t.model);
+  QVERIFY(QTest::qWaitForWindowExposed(&v.view));
+  const uid topId = t.id(2);
+  auto blendOfTop = [&]() { return t.model.getIndexFromId(topId).data(LayerTreeModel::BlendRole).toString(); };
+
+  // Each mode reached shows at once; closed without a choice, the menu puts back Normal.
+  QStringList seen;
+  QTimer::singleShot(0, [&]() {
+    QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+    QVERIFY(menu);
+    emit menu->hovered(menu->actions().at(2));
+    seen << blendOfTop();
+    emit menu->hovered(menu->actions().at(8));
+    seen << blendOfTop();
+    menu->close();
+  });
+  v.click(LayerRowButton::Blend, t.model.getIndexFromId(topId));
+  QCOMPARE(seen, QStringList({ "screen", "difference" }));
+  QCOMPARE(blendOfTop(), QString("normal"));
+
+  // A mode chosen stays.
+  QTimer::singleShot(0, [&]() {
+    QMenu* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+    QVERIFY(menu);
+    menu->setActiveAction(menu->actions().at(4));
+    QTest::keyClick(menu, Qt::Key_Return);
+  });
+  v.click(LayerRowButton::Blend, t.model.getIndexFromId(topId));
+  QCOMPARE(blendOfTop(), QString("overlay"));
+
+  // While learning, the list chooses the blend mode of the layer, to link it to a key; the
+  // list of a group row does nothing.
+  LearnMode learn;
+  learn.makeCurrent();
+  learn.start();
+  v.click(LayerRowButton::Blend, t.model.getIndexFromId(topId));
+  QVERIFY(learn.target() == LinkTarget::of(LinkTarget::LayerElement, topId, "blend"));
   learn.stop();
 }
