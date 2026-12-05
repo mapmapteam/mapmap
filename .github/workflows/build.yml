@@ -55,6 +55,9 @@ jobs:
       run: |
         Get-ChildItem tests/test-results -Filter *.txt | Select-String -Pattern '^Totals' | ForEach-Object { $_.ToString() }
         Get-ChildItem tests/test-results -Filter *.txt | Select-String -Pattern '^(FAIL!|XPASS|QFATAL)' -Context 0,8 | ForEach-Object { $_.ToString() }
+        # A class that stopped before its end, as on a crash, has no totals: its last lines name
+        # the test that was running.
+        Get-ChildItem tests/test-results -Filter *.txt | Where-Object { -not (Select-String -Path $_.FullName -Pattern '^Totals' -Quiet) } | ForEach-Object { "== $($_.Name) stopped before its end:"; Get-Content $_.FullName -Tail 20 }
 
     - name: Deploy Qt
       if: github.event_name != 'pull_request'
