@@ -99,6 +99,23 @@ A group is shown unfolded. The key `GROUPS` of the header, which MadMapper does 
 "GROUPS": [ { "LABEL": "Levels", "COLLAPSED": true } ]
 ```
 
+### Settings that count only sometimes, MapMap's own
+
+A setting that another one makes meaningless, such as a third colour while only two are used, is shown pale in the panel, with a tooltip saying when it counts. It can still be changed, to prepare a value before turning on what uses it, and OSC, MCP and the links set it as any other; MCP says `"active": false`. The key `ACTIVE_IF` of an input, or of an entry of `GROUPS` for all the settings of a group, says when the setting counts: while every input it names holds what it gives.
+
+| Case | Example | Written |
+|---|---|---|
+| A switch | Color C with Three Colors | `"ACTIVE_IF": { "three_colors": true }` |
+| A choice among several | Center for the radial, conic and diamond shapes | `"ACTIVE_IF": { "shape": ["radial", "conic", "diamond"] }` |
+| A bound, included | Detail while Count is 8 or less | `"ACTIVE_IF": { "count": { "MAX": 8 } }` |
+| A bound, excluded | Reverse while the speed is above 0 | `"ACTIVE_IF": { "speed": { "ABOVE": 0 } }` |
+| Several conditions | all of them must hold | `"ACTIVE_IF": { "rings": { "ABOVE": 0 }, "flow": { "ABOVE": 0 } }` |
+| A whole group | Channels while the colours are not kept | `"GROUPS": [ { "LABEL": "Channels", "ACTIVE_IF": { "keep_colors": false } } ]` |
+
+A choice is named by the ids of its options, those of project files; one id may be written without brackets. `MIN` and `MAX` include their value, `ABOVE` and `BELOW` exclude it. A setting of a group with an `ACTIVE_IF` counts when both the condition of the group and its own hold. A condition reads values only: it does not depend on whether the setting it names counts, so it names all it needs, as Flow Inward names both Rings and Flow.
+
+Other ISF software ignores the key, and the shader works the same: it already ignores the setting that does not count. An `ACTIVE_IF` that cannot be read is ignored, with a warning in the log, and the setting always counts: one that names an input the file does not have, an option a choice does not have, the input itself or a setting of the group it is on, a colour, a point or an event, a value of the wrong kind (bounds for a switch, `true` for a number), or bounds that the input can never meet.
+
 ### Reading without seams, MapMap's own
 
 The graphics card keeps smaller, smoothed copies of some images, the generators and the images of the sources that have an effect, and reads the one that the size of the pixels drawn calls for, so that a shrunk image does not shimmer. It measures that size by how far the position read moves from one pixel to its neighbour. An effect whose position jumps from one place of the image to another between two neighbouring pixels, as between two tiles, misleads it: at the jump, it reads the smallest copy, and a grey, half transparent seam shows.
@@ -170,4 +187,4 @@ The texts of the shipped shaders (their names, labels, groups, descriptions and 
 
 ## Not yet
 
-Adding shaders of one's own, several effects on one place, animated effects, several passes, presets, settings that show or hide others, and the materials of MadMapper come with later work.
+Adding shaders of one's own, several effects on one place, animated effects, several passes, presets, settings that hide others, and the materials of MadMapper come with later work.
