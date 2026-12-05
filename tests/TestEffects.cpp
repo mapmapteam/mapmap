@@ -64,6 +64,7 @@ const char* const MIRROR = "mapmap.shaders:mirror.fs";
 const char* const TRANSFORM = "mapmap.shaders:transform.fs";
 const char* const PIXELATE = "mapmap.shaders:pixelate.fs";
 const char* const RGB_SHIFT = "mapmap.shaders:rgb-shift.fs";
+const char* const EDGES = "mapmap.shaders:edges.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -341,6 +342,8 @@ void addShippedEffectRows()
                             << QStringList({ "columns", "block_shape", "block_aspect", "gap", "gap_color" });
   QTest::newRow("rgb shift") << QString(RGB_SHIFT) << QString("RGB Shift")
                              << QStringList({ "distance", "angle", "radial", "red", "green", "blue" });
+  QTest::newRow("edges") << QString(EDGES) << QString("Edges")
+                         << QStringList({ "strength", "thickness", "threshold", "line_from", "line_color", "background" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -1771,6 +1774,82 @@ void TestEffects::rgbShiftMovesTheChannels()
   QCOMPARE(part.pixelColor(2, middle).red(), 0);
   CHECK_READ(redX(part, middle, middle), 0.75 - distance);
 #undef CHECK_READ
+}
+
+void TestEffects::edgesDrawTheOutlines()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // A generator black on its left half, of a brightness on its right half: one outline, down
+  // its middle, between the pixels 31 and 32.
+  auto halves = [](double brightness) {
+    return QString("/*{ \"INPUTS\": [] }*/\n"
+                   "void main() { gl_FragColor = vec4(vec3(%1 * step(0.5, isf_FragNormCoord.x)), 1.0); }\n")
+        .arg(brightness, 0, 'f', 2).toLatin1();
+  };
+  const QByteArray blackAndWhite = halves(1.0);
+  auto edges = [&](const QVariantMap& settings, const QByteArray& generator, const QRectF& part = QRectF(0, 0, 1, 1)) {
+    return positionImages(shippedEffect(EDGES, settings), part, generator.constData());
+  };
+  const int middle = SIZE / 2;
+  const int dark = 10;
+  const int light = 50;
+  const QColor black(Qt::black);
+  const QColor white(Qt::white);
+
+  // As it is: a white line on black, on both sides of the outline; nothing along the edges of
+  // the image.
+  const EffectImages lines = edges(QVariantMap(), blackAndWhite);
+  QVERIFY2(!lines.onSource.isNull() && !lines.onLayer.isNull(), "The effect is not drawn");
+  for (const QImage& image : { lines.onSource, lines.onLayer })
+  {
+    CHECK_PIXEL(image, middle - 1, middle, white);
+    CHECK_PIXEL(image, middle, middle, white);
+    CHECK_PIXEL(image, dark, middle, black);
+    CHECK_PIXEL(image, light, middle, black);
+    CHECK_PIXEL(image, SIZE - 1, middle, black);
+    CHECK_PIXEL(image, light, 0, black);
+    QCOMPARE(image.pixelColor(dark, middle).alpha(), FULL);
+  }
+
+  // Half as strong: a grey line.
+  CHECK_PIXEL(edges(QVariantMap({ { "strength", 0.5 } }), blackAndWhite).onSource, middle, middle,
+              QColor(128, 128, 128));
+
+  // Thicker: the line covers the pixels a few pixels away from the outline.
+  const QImage thick = edges(QVariantMap({ { "thickness", 4.0 / SIZE } }), blackAndWhite).onSource;
+  CHECK_PIXEL(thick, middle + 2, middle, white);
+  CHECK_PIXEL(thick, middle + 5, middle, black);
+
+  // A faint outline, from black to 20 % grey: drawn with no threshold, hidden by a threshold
+  // above it.
+  const QByteArray faint = halves(0.2);
+  QVERIFY(edges(QVariantMap({ { "threshold", 0.0 } }), faint).onSource.pixelColor(middle, middle).red() > 0);
+  CHECK_PIXEL(edges(QVariantMap({ { "threshold", 0.3 } }), faint).onSource, middle, middle, black);
+
+  // A red line on the image.
+  const QColor red(Qt::red);
+  const QImage onImage = edges(QVariantMap({ { "line_color", red }, { "background", "image" } }), blackAndWhite).onSource;
+  CHECK_PIXEL(onImage, middle, middle, red);
+  CHECK_PIXEL(onImage, dark, middle, black);
+  CHECK_PIXEL(onImage, light, middle, white);
+
+  // Lines of the colours of the image, with nothing around them: white on the light side, black
+  // on the dark side, transparent elsewhere.
+  const QImage alone = edges(QVariantMap({ { "line_from", "image" }, { "background", "transparent" } }),
+                             blackAndWhite).onSource;
+  CHECK_PIXEL(alone, middle, middle, white);
+  CHECK_PIXEL(alone, middle - 1, middle, black);
+  QCOMPARE(alone.pixelColor(middle - 1, middle).alpha(), FULL);
+  QCOMPARE(alone.pixelColor(dark, middle).alpha(), 0);
+  QCOMPARE(alone.pixelColor(light, middle).alpha(), 0);
+
+  // On a layer that shows only the white half: no line along the edge of the part, where the
+  // black half of the source is not read.
+  const QImage part = edges(QVariantMap(), blackAndWhite, QRectF(0.5, 0, 0.5, 1)).onLayer;
+  CHECK_PIXEL(part, 0, middle, black);
+  CHECK_PIXEL(part, 1, middle, black);
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()
