@@ -71,6 +71,8 @@ private:
     void parseProject(const QJsonObject& project);
     /// Reads the output resolution, if the project has a usable one.
     void parseOutputResolution(const QJsonObject& project);
+    /// Reads the settings of the project itself, such as "performance".
+    void parseProjectSettings(const QJsonObject& project);
     Source::ptr   parseSource(QJsonObject obj, bool legacyPaths);
     Layer::ptr parseLayer(const QJsonObject& obj);
     /// Reads the links, once the sources and the layers are read. A link this version cannot

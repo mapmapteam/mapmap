@@ -52,6 +52,7 @@ const QString NOTE_MESSAGE = QStringLiteral("note");
 const QString SOURCE_ELEMENT = QStringLiteral("source");
 const QString LAYER_ELEMENT = QStringLiteral("layer");
 const QString GROUP_ELEMENT = QStringLiteral("group");
+const QString PROJECT_ELEMENT = QStringLiteral("project");
 const QString TOGGLE_ACTION = QStringLiteral("toggle");
 const QString ON_ACTION = QStringLiteral("on");
 const QString OFF_ACTION = QStringLiteral("off");
@@ -229,7 +230,9 @@ LinkTarget LinkTarget::withComponent(Component other) const
 
 bool LinkTarget::isValid() const
 {
-  return id > NULL_UID && !path.isEmpty();
+  if (path.isEmpty())
+    return false;
+  return element == ProjectElement ? id == NULL_UID : id > NULL_UID;
 }
 
 QString LinkTarget::elementWord(ElementKind element)
@@ -238,6 +241,7 @@ QString LinkTarget::elementWord(ElementKind element)
   {
   case SourceElement: return SOURCE_ELEMENT;
   case GroupElement:  return GROUP_ELEMENT;
+  case ProjectElement: return PROJECT_ELEMENT;
   case LayerElement:  break;
   }
   return LAYER_ELEMENT;
@@ -247,7 +251,8 @@ QJsonObject LinkTarget::toJson() const
 {
   QJsonObject object;
   object[ELEMENT_KEY] = elementWord(element);
-  object[ID_KEY] = id;
+  if (element != ProjectElement)
+    object[ID_KEY] = id;
   object[SETTING_KEY] = path;
   // The whole value is written as before, without a component.
   if (component == XCoordinate)
@@ -267,8 +272,11 @@ LinkTarget LinkTarget::fromJson(const QJsonObject& object)
     target.element = LayerElement;
   else if (element == GROUP_ELEMENT)
     target.element = GroupElement;
+  else if (element == PROJECT_ELEMENT)
+    target.element = ProjectElement;
   else
     return LinkTarget();
+  // The project has no id: one written anyway makes the target invalid.
   target.id = object.value(ID_KEY).toInt(NULL_UID);
   target.path = object.value(SETTING_KEY).toString();
   if (object.contains(COMPONENT_KEY)) {
@@ -285,10 +293,9 @@ LinkTarget LinkTarget::fromJson(const QJsonObject& object)
 
 QString LinkTarget::describe() const
 {
-  QString text = QStringLiteral("%1 %2, %3")
-      .arg(elementWord(element))
-      .arg(id)
-      .arg(path);
+  QString text = element == ProjectElement
+      ? QStringLiteral("%1, %2").arg(elementWord(element), path)
+      : QStringLiteral("%1 %2, %3").arg(elementWord(element)).arg(id).arg(path);
   if (component != WholeValue)
     text += QStringLiteral(", ") + (component == XCoordinate ? X_COMPONENT : Y_COMPONENT);
   return text;

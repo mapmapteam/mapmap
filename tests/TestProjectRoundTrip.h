@@ -64,6 +64,8 @@ private slots:
   void keepsGroups();
   void skipsUnreadableGroups();
   void projectWithoutGroupsWritesNone();
+  void keepsPerformanceMode();
+  void projectInEditModeWritesNoMode();
 
 private:
   QString _previousDir;

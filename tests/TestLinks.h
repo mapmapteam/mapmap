@@ -29,6 +29,7 @@ private slots:
   void removesLinks();
   void writesAndReadsLinks();
   void skipsUnreadableLinks();
+  void projectTargetHasNoId();
   void toggleSwitchesBoolean();
   void toggleGoesToNextOption();
   void toggleSendsNumberToOtherEnd();
