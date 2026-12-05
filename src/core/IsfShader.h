@@ -151,7 +151,8 @@ public:
   static IsfShader fromFile(const QString& path, const QString& id);
 
   /// Returns the name of a kind of generator from the name of its file: "color-wheel.fs"
-  /// gives "Color Wheel".
+  /// gives "Color Wheel", and a few names of colour models are written in capitals:
+  /// "rgb-shift.fs" gives "RGB Shift".
   static QString nameFromFileName(const QString& fileName);
 
   /// Returns the text translated in the context of the shipped shaders.

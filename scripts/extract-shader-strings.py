@@ -52,10 +52,21 @@ QStringList ShaderLibrary::shippedTexts()
 """
 
 
+# Words written in capitals in the name of a shader, as ACRONYMS in IsfShader.cpp.
+ACRONYMS = {"cmyk", "hsl", "hsv", "rgb", "rgba", "yuv"}
+
+
+def _word_of_name(word):
+    """Return a word of a file name as it is written in the name of its shader."""
+    if word in ACRONYMS:
+        return word.upper()
+    return word[0].upper() + word[1:] if word == word.lower() else word
+
+
 def name_from_file_name(file_name):
     """Return the name of a generator from its file name, as IsfShader::nameFromFileName()."""
     words = [word for word in re.split(r"[-_ ]+", Path(file_name).stem) if word]
-    return " ".join(word[0].upper() + word[1:] if word == word.lower() else word for word in words)
+    return " ".join(_word_of_name(word) for word in words)
 
 
 def header_of(path):

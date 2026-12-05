@@ -14,7 +14,7 @@ MapMap reads the files `*.fs` of the folder `shaders` installed with it, once, a
 
 A file missing from the folder is read from the copy built into MapMap. Editing a file, a default value for instance, changes the generator at the next start. On macOS, editing a file inside the application breaks its signature: keep a copy of the original.
 
-Each shader becomes a generator in File > Add Generator, named after its file: `color-wheel.fs` gives "Color Wheel". Its identifier is `mapmap.shaders:` followed by the file name, as in `mapmap.shaders:checker.fs`. The prefix `mapmap.` is reserved for what is shipped with MapMap. A project writes the identifier as the type of the source, with `shader_hash`, a hash of the file; opening a project saved with another version of the file writes a warning in the log. A project that names a shader MapMap does not have keeps the source as it is, with a "missing" image, and saves it unchanged.
+Each shader becomes a generator in File > Add Generator, named after its file: `color-wheel.fs` gives "Color Wheel", and the names of colour models are written in capitals: `rgb-shift.fs` gives "RGB Shift". Its identifier is `mapmap.shaders:` followed by the file name, as in `mapmap.shaders:checker.fs`. The prefix `mapmap.` is reserved for what is shipped with MapMap. A project writes the identifier as the type of the source, with `shader_hash`, a hash of the file; opening a project saved with another version of the file writes a warning in the log. A project that names a shader MapMap does not have keeps the source as it is, with a "missing" image, and saves it unchanged.
 
 A file that MapMap cannot read is refused with a message in the log (Window > Console) and does not affect the other files.
 

@@ -337,6 +337,8 @@ void TestIsfShader::namesGeneratorsAfterTheirFiles()
   QCOMPARE(IsfShader::nameFromFileName("color-wheel.fs"), QString("Color Wheel"));
   QCOMPARE(IsfShader::nameFromFileName("Noise_Field.fs"), QString("Noise Field"));
   QCOMPARE(IsfShader::nameFromFileName("CMYK halftone.fs"), QString("CMYK Halftone"));
+  QCOMPARE(IsfShader::nameFromFileName("rgb-shift.fs"), QString("RGB Shift"));
+  QCOMPARE(IsfShader::nameFromFileName("hsv-to-rgb.fs"), QString("HSV To RGB"));
 }
 
 void TestIsfShader::knowsWhenTheImageChangesWithTime()

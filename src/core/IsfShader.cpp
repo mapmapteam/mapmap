@@ -39,6 +39,10 @@ const char* const IsfShader::RESERVED_PREFIX = "mm_";
 
 namespace {
 
+/// Words of the name of a file written in capitals in the name of its shader, in lowercase:
+/// "rgb-shift.fs" gives "RGB Shift".
+const QStringList ACRONYMS = { "cmyk", "hsl", "hsv", "rgb", "rgba", "yuv" };
+
 /// Factor between a value from 0 to 1 and the percentage shown.
 const double PERCENT_SCALE = 100.0;
 
@@ -181,7 +185,9 @@ QString IsfShader::nameFromFileName(const QString& fileName)
   static const QRegularExpression separators(QStringLiteral("[-_ ]+"));
   QStringList words = QFileInfo(fileName).completeBaseName().split(separators, Qt::SkipEmptyParts);
   for (QString& word : words)
-    if (word == word.toLower())
+    if (ACRONYMS.contains(word))
+      word = word.toUpper();
+    else if (word == word.toLower())
       word[0] = word.at(0).toUpper();
   return words.join(QLatin1Char(' '));
 }
