@@ -129,12 +129,20 @@ private:
   /// Shows the triggers linked to the settings of the row: the button and the tooltip.
   void _showLinks();
 
+  /// Shows in the tooltip what the settings do, why they do not count or cannot be changed
+  /// for now, and the triggers linked to them.
+  void _showToolTip();
+
   InspectorRowLabel* _label;
   QList<SettingControl*> _controls;
   QToolButton* _linkButton;
   QString _description;
   /// Why the settings of the row cannot be changed for now, as shown in its tooltip.
   QString _lockReason;
+  /// When the settings of the row that do not count would count, as shown in its tooltip.
+  QStringList _inactiveReasons;
+  /// The triggers linked to the settings of the row, as shown in its tooltip.
+  QStringList _linkLines;
   bool _inactive;
 };
 

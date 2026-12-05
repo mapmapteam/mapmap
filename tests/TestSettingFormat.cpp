@@ -167,3 +167,91 @@ void TestSettingFormat::refusesText()
   QVERIFY(!SettingFormat::parseNumber("12abc", opacity(), &value, FRENCH));
   QCOMPARE(value, 42.0);
 }
+
+namespace {
+
+/// Returns a condition on the values of the setting id.
+SettingCondition oneOf(const QString& id, const QVariantList& values)
+{
+  SettingCondition condition;
+  condition.settingId = id;
+  condition.values = values;
+  return condition;
+}
+
+} // namespace
+
+void TestSettingFormat::inactiveReasonNamesBoolean()
+{
+  SettingGroup root;
+  root.addSetting(SettingInfo::boolean("three_colors", "Three Colors"));
+  root.addSetting(SettingInfo::boolean("keep", "Keep").defaultValue(true));
+  Setting* colorC = root.addSetting(SettingInfo::color("color_c", "Color C")
+                                    .activeIf({ oneOf("three_colors", { true }) }));
+  Setting* red = root.addSetting(SettingInfo::boolean("red", "Red").activeIf({ oneOf("keep", { false }) }));
+  QCOMPARE(SettingFormat::inactiveReasons(colorC, ENGLISH), QStringList { "Used when Three Colors is on." });
+  QCOMPARE(SettingFormat::inactiveReasons(red, ENGLISH), QStringList { "Used when Keep is off." });
+}
+
+void TestSettingFormat::inactiveReasonListsOptions()
+{
+  SettingGroup root;
+  root.addSetting(SettingInfo::choice("shape", "Shape",
+      { { "linear", "Linear" }, { "radial", "Radial" }, { "conic", "Conic" }, { "diamond", "Diamond" } })
+      .defaultValue("linear"));
+  Setting* one = root.addSetting(SettingInfo::number("one", "One").activeIf({ oneOf("shape", { "conic" }) }));
+  Setting* two = root.addSetting(SettingInfo::number("two", "Two").activeIf({ oneOf("shape", { "radial", "conic" }) }));
+  Setting* three = root.addSetting(SettingInfo::number("three", "Three")
+                                   .activeIf({ oneOf("shape", { "radial", "conic", "diamond" }) }));
+  // The labels of the options, in the order of the condition.
+  QCOMPARE(SettingFormat::inactiveReasons(one, ENGLISH), QStringList { "Used when Shape is Conic." });
+  QCOMPARE(SettingFormat::inactiveReasons(two, ENGLISH), QStringList { "Used when Shape is Radial or Conic." });
+  QCOMPARE(SettingFormat::inactiveReasons(three, ENGLISH),
+           QStringList { "Used when Shape is Radial, Conic or Diamond." });
+}
+
+void TestSettingFormat::inactiveReasonGivesBounds()
+{
+  SettingGroup root;
+  root.addSetting(SettingInfo::number("speed", "Speed").bounds(0.0, 120.0).step(1.0).defaultValue(0.0));
+  root.addSetting(opacity().defaultValue(0.0));
+  root.addSetting(SettingInfo::integer("count", "Count").bounds(1, 64).defaultValue(20));
+  SettingCondition moving;
+  moving.settingId = "speed";
+  moving.above = 0.0;
+  SettingCondition visible;
+  visible.settingId = "opacity";
+  visible.minimum = 0.5;
+  visible.below = 1.0;
+  SettingCondition few;
+  few.settingId = "count";
+  few.maximum = 8;
+  Setting* reverse = root.addSetting(SettingInfo::boolean("reverse", "Reverse").activeIf({ moving }));
+  Setting* glow = root.addSetting(SettingInfo::number("glow", "Glow").activeIf({ visible }));
+  Setting* detail = root.addSetting(SettingInfo::number("detail", "Detail").activeIf({ few }));
+  QCOMPARE(SettingFormat::inactiveReasons(reverse, ENGLISH), QStringList { "Used when Speed is above 0." });
+  // Shown as the inspector shows the value: in percent.
+  QCOMPARE(SettingFormat::inactiveReasons(glow, ENGLISH),
+           QStringList { "Used when Opacity is at least 50% and below 100%." });
+  QCOMPARE(SettingFormat::inactiveReasons(detail, ENGLISH), QStringList { "Used when Count is at most 8." });
+}
+
+void TestSettingFormat::inactiveReasonOnlyForUnmetConditions()
+{
+  SettingGroup root;
+  Setting* rings = root.addSetting(SettingInfo::number("rings", "Rings").bounds(0.0, 32.0).step(1.0).defaultValue(2.0));
+  root.addSetting(SettingInfo::number("flow", "Flow").bounds(0.0, 120.0).step(1.0).defaultValue(0.0));
+  SettingCondition hasRings;
+  hasRings.settingId = "rings";
+  hasRings.above = 0.0;
+  SettingCondition flows;
+  flows.settingId = "flow";
+  flows.above = 0.0;
+  Setting* inward = root.addSetting(SettingInfo::boolean("flow_inward", "Flow Inward").activeIf({ hasRings, flows }));
+  QCOMPARE(SettingFormat::inactiveReasons(inward, ENGLISH), QStringList { "Used when Flow is above 0." });
+  rings->setValue(0.0);
+  QCOMPARE(SettingFormat::inactiveReasons(inward, ENGLISH),
+           QStringList({ "Used when Rings is above 0.", "Used when Flow is above 0." }));
+  // A setting that counts has no reason.
+  QCOMPARE(SettingFormat::inactiveReasons(rings, ENGLISH), QStringList());
+}

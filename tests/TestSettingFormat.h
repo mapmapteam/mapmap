@@ -38,6 +38,10 @@ private slots:
   void noNegativeZero();
   void parsesCommaAndPoint();
   void parsesWithOrWithoutUnit();
+  void inactiveReasonNamesBoolean();
+  void inactiveReasonListsOptions();
+  void inactiveReasonGivesBounds();
+  void inactiveReasonOnlyForUnmetConditions();
   void parsesDurations();
   void refusesText();
 };

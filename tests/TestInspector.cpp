@@ -1389,3 +1389,17 @@ void TestInspector::groupIsPaleWhenAllItsRowsAre()
   page.refresh("keep_colors");
   QVERIFY(channels->isInactive());
 }
+
+void TestInspector::inactiveRowSaysWhy()
+{
+  SettingGroup root;
+  Setting* threeColors = root.addSetting(SettingInfo::boolean("three_colors", "Three Colors"));
+  root.addSetting(SettingInfo::color("color_c", "Color C").description("The third colour.")
+                  .activeIf({ whileOn("three_colors") }));
+  InspectorPage page(&root, "test");
+  QCOMPARE(page.row("color_c")->toolTip(), QString("The third colour.\nUsed when Three Colors is on."));
+
+  threeColors->setValue(true);
+  page.refresh("three_colors");
+  QCOMPARE(page.row("color_c")->toolTip(), QString("The third colour."));
+}

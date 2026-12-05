@@ -226,4 +226,74 @@ bool SettingFormat::parseNumber(const QString& text, const SettingInfo& info, do
   return true;
 }
 
+namespace {
+
+/// Returns texts joined as a list ending with "or": "A", "A or B", "A, B or C".
+QString orList(const QStringList& texts)
+{
+  if (texts.size() <= 1)
+    return texts.value(0);
+  QString head = texts.first();
+  for (int i = 1; i < texts.size() - 1; i++)
+    head = SettingFormat::tr("%1, %2", "A list of choices").arg(head, texts.at(i));
+  return SettingFormat::tr("%1 or %2", "The last of a list of choices").arg(head, texts.last());
+}
+
+/// Returns what a condition asks of the setting read, as the end of "Used when <label> is …".
+QString conditionText(const SettingCondition& condition, const SettingInfo& read, const QLocale& locale)
+{
+  if (read.type() == SettingInfo::Boolean)
+    return condition.values.value(0).toBool() ? SettingFormat::tr("on") : SettingFormat::tr("off");
+
+  if (!condition.values.isEmpty()) {
+    const QList<SettingOption> options = read.options();
+    QStringList labels;
+    for (const QVariant& value : condition.values) {
+      QString label = value.toString();
+      for (const SettingOption& option : options) {
+        if (option.id == label)
+          label = option.label;
+      }
+      labels << label;
+    }
+    return orList(labels);
+  }
+
+  // Bounds, written as the inspector shows the value.
+  auto shown = [&read, &locale](const QVariant& bound) {
+    return SettingFormat::formatNumber(bound.toDouble() * read.displayScale(), read, locale);
+  };
+  QStringList bounds;
+  if (condition.minimum.isValid())
+    bounds << SettingFormat::tr("at least %1").arg(shown(condition.minimum));
+  if (condition.above.isValid())
+    bounds << SettingFormat::tr("above %1").arg(shown(condition.above));
+  if (condition.maximum.isValid())
+    bounds << SettingFormat::tr("at most %1").arg(shown(condition.maximum));
+  if (condition.below.isValid())
+    bounds << SettingFormat::tr("below %1").arg(shown(condition.below));
+  QString text = bounds.value(0);
+  for (int i = 1; i < bounds.size(); i++)
+    text = SettingFormat::tr("%1 and %2", "Two bounds of a value").arg(text, bounds.at(i));
+  return text;
+}
+
+} // namespace
+
+QStringList SettingFormat::inactiveReasons(const Setting* setting, const QLocale& locale)
+{
+  QStringList reasons;
+  const SettingGroup* group = setting ? setting->parent() : nullptr;
+  if (!group)
+    return reasons;
+  for (const SettingCondition& condition : setting->info().activeConditions()) {
+    const Setting* read = group->find(condition.settingId);
+    if (!read || read == setting || condition.accepts(read->value()))
+      continue;
+    reasons << tr("Used when %1 is %2.", "Why a setting is greyed: the name of another setting and its value")
+               .arg(read->info().label(), conditionText(condition, read->info(), locale));
+  }
+  return reasons;
+}
+
 } // namespace mmp
