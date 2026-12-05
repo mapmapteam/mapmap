@@ -255,18 +255,28 @@ public:
   /// Sets the function called before the menu opens.
   void setAboutToShow(std::function<void()> function) { _aboutToShow = function; }
 
+  /// Sets the function called once the menu has closed, chosen or not.
+  void setAfterHide(std::function<void()> function) { _afterHide = function; }
+
   void showPopup() override;
+  void hidePopup() override;
 
 protected:
   void wheelEvent(QWheelEvent* event) override;
 
 private:
   std::function<void()> _aboutToShow;
+  std::function<void()> _afterHide;
 };
 
 /// A choice or a reference: chips that go onto a few lines when they fit, a menu otherwise.
 /// Options that may change while MapMap runs (a reference, or options given by a function)
 /// always make a menu. An entry that disappeared is still shown in the menu.
+///
+/// For a setting that previews while browsing (SettingInfo::previewWhileBrowsing()), each
+/// line of the open menu that the arrows or the mouse reach is written at once, and closing
+/// the menu without a choice puts back the value it had when it opened; on the chips, whose
+/// arrows already write, Escape puts back the value they had when they took the focus.
 class ChoiceControl : public SettingControl {
   Q_OBJECT
 
@@ -276,6 +286,7 @@ public:
 
   /// Creates the control.
   ChoiceControl(SettingGroup* root, const QString& path, QWidget* parent = nullptr);
+  ~ChoiceControl() override;
 
   void refresh() override;
 
@@ -293,10 +304,15 @@ public:
 
 protected:
   void resizeEvent(QResizeEvent* event) override;
+  bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
   /// Fills the menu with the current options, and the value when it is not one of them.
   void _fillMenu();
+
+  /// Writes a value shown while browsing, without filling the menu again.
+  void _preview(const QVariant& value);
+
 
   /// Shows the chips or the menu, for that width.
   void _chooseForm(int width);
@@ -311,6 +327,17 @@ private:
   bool _formPending;
   /// Set while the menu is filled, so that its changes are not written.
   bool _filling;
+  /// Set while the menu of a setting that previews is open.
+  bool _browsing;
+  /// Set between the menu closing and the value being put back, unless a line is chosen.
+  bool _restorePending;
+  /// Whether the setting previews while browsing, read once: the filter of the chips sees
+  /// every event, some after the settings are gone.
+  bool _previews;
+  /// The value when the menu opened.
+  QVariant _valueBeforeMenu;
+  /// The value when the chips took the focus.
+  QVariant _valueBeforeChips;
 };
 
 /// A text; written when the field loses the focus or the user presses Enter.

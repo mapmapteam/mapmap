@@ -64,6 +64,7 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid 
   // its bytes. A mode that a later version added is refused: the layer stays as it was.
   root->addSetting(SettingInfo::choice(ProjectLabels::BLEND, tr("Blend Mode"), blendModeOptions())
                    .defaultValue(blendModeId(BlendMode::Normal))
+                   .previewWhileBrowsing()
                    .description(tr("How this layer mixes with what is drawn under it, in the output.")))
       ->bind([this]() { return QVariant(blendModeId(getBlendMode())); },
              [this](const QVariant& value) {
