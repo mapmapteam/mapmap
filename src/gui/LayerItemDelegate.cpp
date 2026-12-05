@@ -167,22 +167,6 @@ LinkTarget buttonTarget(LayerRowButton button, const QModelIndex& index)
   return LinkTarget::of(LinkTarget::LayerElement, index.data(LayerTreeModel::LayerIdRole).toInt(), setting);
 }
 
-/// Draws the solo button as an "S", as on a mixing desk, pale when it does nothing.
-void drawSoloButton(QPainter* painter, const QRect& rect, bool enabled)
-{
-  painter->save();
-  QFont font = painter->font();
-  font.setBold(true);
-  font.setPixelSize(MM::MAPPING_LIST_ICON_SIZE);
-  painter->setFont(font);
-  QColor color = MM::WHITE;
-  if (!enabled)
-    color.setAlphaF(0.35);
-  painter->setPen(color);
-  painter->drawText(rect, Qt::AlignCenter, QStringLiteral("S"));
-  painter->restore();
-}
-
 /// True in performance mode (see LayerItemDelegate::setPerformanceMode()).
 bool performanceMode = false;
 
@@ -388,10 +372,8 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
     {
       // Solo, lock and duplicate come with several effects: shown greyed, so that the
       // columns of the buttons stay those of the layers.
-      drawSoloButton(painter, layerRowButtonRect(LayerRowButton::Solo, rect),
-                     buttonActs(LayerRowButton::Solo, index));
       const struct { LayerRowButton button; const char* icon; } buttons[] = {
-        { LayerRowButton::Lock, ":/lock-mapping" },
+        { LayerRowButton::Solo, ":/solo-mapping" }, { LayerRowButton::Lock, ":/lock-mapping" },
         { LayerRowButton::Duplicate, ":/duplicate-mapping" }, { LayerRowButton::Delete, ":/delete-mapping" } };
       for (const auto& entry : buttons)
       {
@@ -431,8 +413,14 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       bool isSolo = index.model()->data(index, LayerTreeModel::SoloRole).toBool();
       bool isLocked = index.model()->data(index, LayerTreeModel::LockedRole).toBool();
       // Create all mappings buttons:
-      // solo button: an "S", drawn below
-      const QRect mappingSoloRect = layerRowButtonRect(LayerRowButton::Solo, rect);
+      // solo button
+      QStyleOptionToolButton mappingSoloButton;
+      mappingSoloButton.state |= QStyle::State_Enabled;
+      mappingSoloButton.rect = layerRowButtonRect(LayerRowButton::Solo, rect);
+      mappingSoloButton.icon = QIcon(":/solo-mapping");
+      mappingSoloButton.iconSize = QSize(MM::MAPPING_LIST_ICON_SIZE,
+              MM::MAPPING_LIST_ICON_SIZE);
+      mappingSoloButton.text = tr("Solo layer");
 
       // lock button
       QStyleOptionToolButton mappingLockButton;
@@ -466,13 +454,14 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       if (isSolo)
       {
         QPainterPath mappingSoloPanel;
-        mappingSoloPanel.addRoundedRect(mappingSoloRect.adjusted(
+        mappingSoloPanel.addRoundedRect(mappingSoloButton.rect.adjusted(
               -2, -2, 2, 2), 4, 4);
         painter->setPen(QPen()); // No pen
         painter->fillPath(mappingSoloPanel, MM::DARK_BLUE);
         painter->drawPath(mappingSoloPanel);
       }
-      drawSoloButton(painter, mappingSoloRect, true);
+      QApplication::style()->drawControl( QStyle::CE_ToolButtonLabel,
+              &mappingSoloButton, painter);
 
       if (isLocked)
       {

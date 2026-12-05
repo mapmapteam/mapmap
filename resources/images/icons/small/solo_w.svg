@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Solo: the four corners and the center point of a camera's focus, in the white of the other small icons. -->
+  <path d="M16 44V16h28M84 16h28v28M112 84v28H84M44 112H16V84" fill="none" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="64" r="12" fill="white"/>
+</svg>
