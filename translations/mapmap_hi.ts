@@ -2090,7 +2090,8 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
         <location filename="../src/gui/AutoMappingDialog.cpp" line="509"/>
         <source>%1
 Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1
+परफ़ॉर्मेंस मोड में लॉक</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="524"/>
@@ -2446,7 +2447,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/Element.cpp" line="65"/>
         <source>Whether this element is protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">यह एलिमेंट माउस, कीबोर्ड और कंट्रोलर से किए गए बदलावों से सुरक्षित है या नहीं।</translation>
     </message>
     <message>
         <source>Whether this element is protected from changes made with the mouse.</source>
@@ -2828,7 +2829,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="482"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परफ़ॉर्मेंस मोड में लॉक</translation>
     </message>
 </context>
 <context>
@@ -2914,7 +2915,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/shape/Shape.cpp" line="47"/>
         <source>Whether the vertices of this shape are protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">इस आकृति के वर्टेक्स माउस, कीबोर्ड और कंट्रोलर से किए गए बदलावों से सुरक्षित हैं या नहीं।</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="53"/>
@@ -2953,12 +2954,12 @@ Locked in performance mode</source>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <location filename="../src/gui/MainWindow.cpp" line="6364"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परफ़ॉर्मेंस मोड में लॉक</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <source>Locked with the layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">लेयर के साथ लॉक</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="593"/>
@@ -3968,12 +3969,12 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>&amp;Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परफ़ॉर्मेंस मोड(&amp;P)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3720"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परफ़ॉर्मेंस मोड (%1): शो चलाएँ, आकृतियाँ लॉक रहती हैं और कुछ जोड़ा या हटाया नहीं जा सकता</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3768"/>
@@ -4033,7 +4034,7 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4125"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परफ़ॉर्मेंस मोड</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4151"/>
@@ -4187,7 +4188,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4444"/>
         <source>%1 — Performance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 — परफ़ॉर्मेंस</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4468"/>
@@ -4350,27 +4351,28 @@ The original file is not found. Please locate.</source>
         <location filename="../src/gui/MainWindow.cpp" line="6350"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1
+परफ़ॉर्मेंस मोड में लॉक: %2 से एडिट मोड पर लौटें।</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6369"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परफ़ॉर्मेंस मोड: आकृतियाँ लॉक हैं। %1 से एडिट मोड पर लौटें।</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6373"/>
         <source>Performance mode: shapes are locked</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परफ़ॉर्मेंस मोड: आकृतियाँ लॉक हैं</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6374"/>
         <source>Edit mode: shapes can be changed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">एडिट मोड: आकृतियाँ बदली जा सकती हैं</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6408"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परफ़ॉर्मेंस मोड में लॉक: %1 से एडिट मोड पर लौटें।</translation>
     </message>
 </context>
 <context>
@@ -4401,12 +4403,12 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="37"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परफ़ॉर्मेंस मोड</translation>
     </message>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="38"/>
         <source>Whether the show is played: the shapes of the layers are locked against the mouse, the keyboard and controllers, and nothing can be added or deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">शो चल रहा है या नहीं: लेयर की आकृतियाँ माउस, कीबोर्ड और कंट्रोलर से लॉक रहती हैं, और कुछ जोड़ा या हटाया नहीं जा सकता।</translation>
     </message>
 </context>
 <context>

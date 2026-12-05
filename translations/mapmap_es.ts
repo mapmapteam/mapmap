@@ -2090,7 +2090,8 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
         <location filename="../src/gui/AutoMappingDialog.cpp" line="509"/>
         <source>%1
 Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+Bloqueado en modo en vivo</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="524"/>
@@ -2446,7 +2447,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/Element.cpp" line="65"/>
         <source>Whether this element is protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si este elemento está protegido contra los cambios hechos con el puntero, el teclado y los controladores.</translation>
     </message>
     <message>
         <source>Whether this element is protected from changes made with the mouse.</source>
@@ -2828,7 +2829,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="482"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloqueado en modo en vivo</translation>
     </message>
 </context>
 <context>
@@ -2914,7 +2915,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/shape/Shape.cpp" line="47"/>
         <source>Whether the vertices of this shape are protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si los vértices de esta forma están protegidos contra los cambios hechos con el puntero, el teclado y los controladores.</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="53"/>
@@ -3392,12 +3393,12 @@ No hay ninguna cámara disponible en el sistema.</translation>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <location filename="../src/gui/MainWindow.cpp" line="6364"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloqueado en modo en vivo</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <source>Locked with the layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloqueado con la capa</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="593"/>
@@ -3923,12 +3924,12 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>&amp;Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo en &amp;vivo</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3720"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo en vivo (%1): presentar el espectáculo, con las formas bloqueadas y sin añadir ni eliminar nada</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3864"/>
@@ -3943,7 +3944,7 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4125"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo en vivo</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4311"/>
@@ -3989,7 +3990,7 @@ Se conservan con sus capas, que muestran una imagen de «falta», y se guardan t
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4444"/>
         <source>%1 — Performance</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — En vivo</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4952"/>
@@ -4036,27 +4037,28 @@ Se conservan con sus capas, que muestran una imagen de «falta», y se guardan t
         <location filename="../src/gui/MainWindow.cpp" line="6350"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+Bloqueado en modo en vivo: %2 vuelve al modo edición.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6369"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo en vivo: las formas están bloqueadas. %1 vuelve al modo edición.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6373"/>
         <source>Performance mode: shapes are locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo en vivo: las formas están bloqueadas</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6374"/>
         <source>Edit mode: shapes can be changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo edición: las formas se pueden cambiar</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6408"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloqueado en modo en vivo: %1 vuelve al modo edición.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3690"/>
@@ -4401,12 +4403,12 @@ No se encuentra el archivo original. Búsquelo.</translation>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="37"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo en vivo</translation>
     </message>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="38"/>
         <source>Whether the show is played: the shapes of the layers are locked against the mouse, the keyboard and controllers, and nothing can be added or deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si el espectáculo está en curso: las formas de las capas están bloqueadas contra el puntero, el teclado y los controladores, y no se puede añadir ni eliminar nada.</translation>
     </message>
 </context>
 <context>

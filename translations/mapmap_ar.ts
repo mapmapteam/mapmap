@@ -2122,7 +2122,8 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
         <location filename="../src/gui/AutoMappingDialog.cpp" line="509"/>
         <source>%1
 Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1
+مقفل في وضع العرض</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="524"/>
@@ -2478,7 +2479,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/Element.cpp" line="65"/>
         <source>Whether this element is protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يحدد ما إذا كان هذا العنصر محميًا من التغييرات التي تتم بالفأرة ولوحة المفاتيح وأجهزة التحكم.</translation>
     </message>
     <message>
         <source>Whether this element is protected from changes made with the mouse.</source>
@@ -2860,7 +2861,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="482"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">مقفل في وضع العرض</translation>
     </message>
 </context>
 <context>
@@ -2950,7 +2951,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/shape/Shape.cpp" line="47"/>
         <source>Whether the vertices of this shape are protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يحدد ما إذا كانت رؤوس هذا الشكل محمية من التغييرات التي تتم بالفأرة ولوحة المفاتيح وأجهزة التحكم.</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="53"/>
@@ -2989,12 +2990,12 @@ Locked in performance mode</source>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <location filename="../src/gui/MainWindow.cpp" line="6364"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">مقفل في وضع العرض</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <source>Locked with the layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">مقفل مع الطبقة</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="593"/>
@@ -4008,12 +4009,12 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>&amp;Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">وضع العرض(&amp;P)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3720"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">وضع العرض (%1): تقديم العرض مع قفل الأشكال، دون إضافة أو حذف أي شيء</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3768"/>
@@ -4073,7 +4074,7 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4125"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">وضع العرض</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4151"/>
@@ -4235,7 +4236,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4444"/>
         <source>%1 — Performance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 — العرض</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4468"/>
@@ -4398,27 +4399,28 @@ The original file is not found. Please locate.</source>
         <location filename="../src/gui/MainWindow.cpp" line="6350"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1
+مقفل في وضع العرض: يعيد %2 إلى وضع التحرير.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6369"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">وضع العرض: الأشكال مقفلة. يعيد %1 إلى وضع التحرير.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6373"/>
         <source>Performance mode: shapes are locked</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">وضع العرض: الأشكال مقفلة</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6374"/>
         <source>Edit mode: shapes can be changed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">وضع التحرير: يمكن تغيير الأشكال</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6408"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">مقفل في وضع العرض: يعيد %1 إلى وضع التحرير.</translation>
     </message>
 </context>
 <context>
@@ -4449,12 +4451,12 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="37"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">وضع العرض</translation>
     </message>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="38"/>
         <source>Whether the show is played: the shapes of the layers are locked against the mouse, the keyboard and controllers, and nothing can be added or deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يحدد ما إذا كان العرض جاريًا: تكون أشكال الطبقات محمية من الفأرة ولوحة المفاتيح وأجهزة التحكم، ولا يمكن إضافة أو حذف أي شيء.</translation>
     </message>
 </context>
 <context>
