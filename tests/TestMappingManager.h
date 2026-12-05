@@ -45,6 +45,7 @@ private slots:
   void movesGroupWithItsLayers();
   void restoresTheStack();
   void undoesStackChanges();
+  void performanceModeKeepsUndoHistory();
   void namesGroupsAfterTheirLayers();
   void geometryGateByModeLockAndOrigin_data();
   void geometryGateByModeLockAndOrigin();

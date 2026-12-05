@@ -895,7 +895,7 @@ private:
   QTreeView* layerList;
   QStackedWidget* layerPropertyPanel;
 
-  QUndoView* undoView;
+  QUndoView* undoView = nullptr;
 
   MapperGLCanvas* sourceCanvas;
   MapperGLCanvasToolbar* sourceCanvasToolbar;

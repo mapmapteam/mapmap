@@ -6357,6 +6357,12 @@ void MainWindow::showPerformanceMode(bool performance)
     }
   }
   editCommandsGroup->setEnabled(!performance);
+  // A click in the undo history would go back as Undo does: the history stays in sight, greyed.
+  if (undoView)
+  {
+    undoView->setEnabled(!performance);
+    undoView->setToolTip(performance ? tr("Locked in performance mode") : QString());
+  }
   LayerItemDelegate::setPerformanceMode(performance);
   layerList->viewport()->update();
 
