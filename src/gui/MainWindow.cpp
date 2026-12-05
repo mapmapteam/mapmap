@@ -162,6 +162,7 @@ MainWindow::MainWindow()
   mappingManager = new MappingManager;
   connect(mappingManager, &MappingManager::layerMoved, this, &MainWindow::showLayerMove);
   connect(mappingManager, &MappingManager::stackChanged, this, &MainWindow::showStackChange);
+  connect(mappingManager, &MappingManager::performanceModeChanged, this, &MainWindow::showPerformanceMode);
 
   // A cue reached or placed, by a key, a pad, OSC or the inspector, is said in the status bar:
   // during a show, one sees which cue went.
@@ -761,6 +762,8 @@ void MainWindow::addEmptyGroup()
 
 void MainWindow::askToDeleteGroup(uid groupId)
 {
+  if (refuseInPerformanceMode())
+    return;
   const Group::ptr group = mappingManager->getGroupById(groupId);
   if (group.isNull())
     return;
@@ -1310,6 +1313,8 @@ void MainWindow::dragLeaveEvent(QDragLeaveEvent *event)
 void MainWindow::dropEvent(QDropEvent *event)
 {
   const QMimeData *mimeData = event->mimeData();
+  if (dropsMediaInPerformanceMode(mimeData))
+    return;
 
   if (mimeData->hasUrls()) {
     // In case that dragged many files
@@ -1804,6 +1809,7 @@ void MainWindow::showLearnMode()
   sourceList->viewport()->update();
 
   learnBanner->setVisible(learning);
+  showPerformanceButton();
   const QString target = _learnMode->hasTarget() ? linkTargetLabel(_learnMode->target()) : QString();
   const QString step = learnStepText();
   if (!step.isEmpty() && midi)
@@ -2038,6 +2044,9 @@ QString MainWindow::linkTargetLabel(const LinkTarget& target) const
 {
   const Element::ptr element = mappingManager->linkTargetElement(target);
   const Setting* setting = mappingManager->linkTargetSetting(target);
+  // A setting of the project, such as the performance mode, is named alone.
+  if (target.element == LinkTarget::ProjectElement && setting)
+    return linkSettingLabel(target, setting);
   if (!element || !setting)
     return target.describe();
   return tr("%1: %2").arg(element->getName(), linkSettingLabel(target, setting));
@@ -2921,10 +2930,26 @@ void MainWindow::createLayout()
   bannerLayout->addWidget(stopLearning);
   learnBanner->setVisible(false);
 
+  // The banner across the top of the window in performance mode, red whatever the theme.
+  performanceBanner = new QWidget;
+  performanceBanner->setObjectName(QStringLiteral("performanceBanner"));
+  performanceBanner->setAttribute(Qt::WA_StyledBackground);
+  performanceBanner->setStyleSheet(QStringLiteral("#performanceBanner { background-color: %1; } "
+                                                  "#performanceBanner QLabel { color: %2; font-weight: bold; }")
+                                   .arg(MM::PERFORMANCE_COLOR.name(), MM::WHITE.name()));
+  QHBoxLayout* performanceLayout = new QHBoxLayout(performanceBanner);
+  performanceLayout->setContentsMargins(LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2,
+                                        LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2);
+  performanceBannerText = new QLabel(performanceBanner);
+  performanceBannerText->setWordWrap(true);
+  performanceLayout->addWidget(performanceBannerText, 1);
+  performanceBanner->setVisible(false);
+
   QWidget* central = new QWidget;
   QVBoxLayout* centralLayout = new QVBoxLayout(central);
   centralLayout->setContentsMargins(0, 0, 0, 0);
   centralLayout->setSpacing(0);
+  centralLayout->addWidget(performanceBanner);
   centralLayout->addWidget(learnBanner);
   centralLayout->addWidget(mainSplitter, 1);
 
@@ -3685,6 +3710,38 @@ void MainWindow::createActions()
   // Welcome / onboarding dialog
   welcomeAction = new QAction(tr("Welcome to %1…").arg(MM::APPLICATION_NAME), this);
   connect(welcomeAction, &QAction::triggered, this, &MainWindow::showWelcomeDialog);
+
+  // Performance mode: one switch, without confirmation (see showPerformanceMode()).
+  performanceModeAction = new QAction(tr("&Performance Mode"), this);
+  performanceModeAction->setIcon(QIcon(":/performance"));
+  performanceModeAction->setIconVisibleInMenu(false);
+  performanceModeAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_L);
+  performanceModeAction->setShortcutContext(Qt::ApplicationShortcut);
+  performanceModeAction->setToolTip(tr("Performance Mode (%1): play the show, with the shapes locked and nothing "
+                                       "to add or delete")
+                                    .arg(performanceModeAction->shortcut().toString(QKeySequence::NativeText)));
+  performanceModeAction->setCheckable(true);
+  addAction(performanceModeAction);
+  connect(performanceModeAction, &QAction::triggered, this, &MainWindow::triggerPerformanceMode);
+
+  // The commands that add, delete, or change the shape of a layer, disabled together in
+  // performance mode. In a disabled group, an action stays disabled whatever enables it, and
+  // gets its own state back when the group is enabled again: a command added to the window
+  // later is kept from the show by being put here, and nowhere else.
+  editCommandsGroup = new QActionGroup(this);
+  editCommandsGroup->setExclusionPolicy(QActionGroup::ExclusionPolicy::None);
+  for (QAction* action : { importMediaAction, AddCameraAction, addGeneratorAction,
+                           _importLayerMediaAction, addMeshAction, addTriangleAction, addEllipseAction,
+                           duplicateLayerAction, deleteLayerAction, deleteSourceAction,
+                           layerRotate90CWAction, layerRotate90CCWAction, layerRotate180Action,
+                           layerHorizontalFlipAction, layerVerticalFlipAction, outputResolutionAction,
+                           undoAction, redoAction })
+    editCommandsGroup->addAction(action);
+#ifdef Q_OS_MAC
+  editCommandsGroup->addAction(addSyphonAction);
+#endif
+  for (QAction* action : recentVideoActions)
+    editCommandsGroup->addAction(action);
 }
 
 void MainWindow::startFullScreen()
@@ -3801,6 +3858,8 @@ void MainWindow::createMenus()
   viewMenu->addAction(zoomOutAction);
   viewMenu->addAction(resetZoomAction);
   viewMenu->addAction(fitToViewAction);
+  viewMenu->addSeparator();
+  viewMenu->addAction(performanceModeAction);
   viewMenu->addSeparator();
   outputMenu = viewMenu->addMenu(tr("&Output"));
   outputMenu->addAction(outputHiddenAction);
@@ -3975,6 +4034,13 @@ void MainWindow::createToolBars()
   mainToolBar->addAction(addEllipseAction);
   mainToolBar->addSeparator();
 
+  // Highlighted in red in performance mode, outlined while learning (see showPerformanceButton()).
+  mainToolBar->addAction(performanceModeAction);
+  if (QWidget* performanceButton = mainToolBar->widgetForAction(performanceModeAction))
+    performanceButton->setObjectName(QStringLiteral("performanceButton"));
+  showPerformanceButton();
+  mainToolBar->addSeparator();
+
   mainToolBar->addAction(outputButtonAction);
   // A click covers the screen; the arrow opens the output menu.
   if (QToolButton* outputButton = qobject_cast<QToolButton*>(mainToolBar->widgetForAction(outputButtonAction)))
@@ -4054,6 +4120,15 @@ void MainWindow::createStatusBar()
   learnedKeysLabel->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   learnedKeysLabel->setContentsMargins(2, 0, 2, 0);
   connect(&mappingManager->links(), &LinkTable::changed, this, &MainWindow::showLearnedKeysState);
+
+  // "Performance Mode", shown in that mode.
+  performanceLabel = new QLabel(tr("Performance Mode"), statusBar());
+  performanceLabel->setObjectName(QStringLiteral("performanceLabel"));
+  performanceLabel->setStyleSheet(QStringLiteral("#performanceLabel { background-color: %1; color: %2; "
+                                                 "font-weight: bold; padding: 0px 6px; }")
+                                  .arg(MM::PERFORMANCE_COLOR.name(), MM::WHITE.name()));
+  performanceLabel->setVisible(false);
+  statusBar()->addPermanentWidget(performanceLabel);
 
   // Add permanently into the statut bar
   statusBar()->addPermanentWidget(learnedKeysLabel);
@@ -4357,7 +4432,17 @@ void MainWindow::setCurrentFile(const QString &fileName)
     updateRecentFileActions();
   }
 
-  setWindowTitle(tr("%1[*] - %2").arg(shownName).arg(tr("MapMap Project")));
+  updateWindowTitle();
+}
+
+void MainWindow::updateWindowTitle()
+{
+  const QString shownName = curFile.isEmpty() ? tr("Untitled") : strippedName(curFile);
+  QString title = tr("%1[*] - %2").arg(shownName).arg(tr("MapMap Project"));
+  // Seen even with the window in the Dock or in the list of windows.
+  if (mappingManager->isPerformanceMode())
+    title = tr("%1 — Performance").arg(title);
+  setWindowTitle(title);
 }
 
 void MainWindow::setCurrentVideo(const QString &fileName)
@@ -5903,9 +5988,9 @@ void MainWindow::connectProjectWidgets()
   connect(layerListModel, &LayerTreeModel::rowsInserted, this, &MainWindow::updateLayerTreeDecoration);
   connect(layerListModel, &LayerTreeModel::rowsRemoved, this, &MainWindow::updateLayerTreeDecoration);
 
-  connect(layerItemDelegate, &LayerItemDelegate::itemDuplicated, this, &MainWindow::duplicateLayer);
+  connect(layerItemDelegate, &LayerItemDelegate::itemDuplicated, this, &MainWindow::duplicateLayerFromList);
 
-  connect(layerItemDelegate, &LayerItemDelegate::itemRemoved, this, &MainWindow::deleteLayer);
+  connect(layerItemDelegate, &LayerItemDelegate::itemRemoved, this, &MainWindow::deleteLayerFromList);
   connect(layerItemDelegate, &LayerItemDelegate::groupRemoved, this, &MainWindow::askToDeleteGroup);
   connect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
   connect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
@@ -5932,9 +6017,9 @@ void MainWindow::disconnectProjectWidgets()
   disconnect(layerListModel, &LayerTreeModel::rowsInserted, this, &MainWindow::updateLayerTreeDecoration);
   disconnect(layerListModel, &LayerTreeModel::rowsRemoved, this, &MainWindow::updateLayerTreeDecoration);
 
-  disconnect(layerItemDelegate, &LayerItemDelegate::itemDuplicated, this, &MainWindow::duplicateLayer);
+  disconnect(layerItemDelegate, &LayerItemDelegate::itemDuplicated, this, &MainWindow::duplicateLayerFromList);
 
-  disconnect(layerItemDelegate, &LayerItemDelegate::itemRemoved, this, &MainWindow::deleteLayer);
+  disconnect(layerItemDelegate, &LayerItemDelegate::itemRemoved, this, &MainWindow::deleteLayerFromList);
   disconnect(layerItemDelegate, &LayerItemDelegate::groupRemoved, this, &MainWindow::askToDeleteGroup);
   disconnect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
   disconnect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
@@ -6226,6 +6311,123 @@ void MainWindow::pollOscInterface()
 {
     // FIXME: we should now use its QObject signals instead of polling it
   osc_interface->consume_commands(*this);
+}
+
+LinkTarget MainWindow::performanceModeTarget()
+{
+  return LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, ProjectLabels::PERFORMANCE);
+}
+
+void MainWindow::triggerPerformanceMode(bool checked)
+{
+  // While learning, a click chooses the mode to receive the next trigger, as for the eye of
+  // a layer, instead of switching it.
+  if (_learnMode->isActive())
+  {
+    QSignalBlocker blocker(performanceModeAction);
+    performanceModeAction->setChecked(mappingManager->isPerformanceMode());
+    _learnMode->choose(performanceModeTarget());
+    return;
+  }
+  mappingManager->setPerformanceMode(checked);
+}
+
+void MainWindow::showPerformanceMode(bool performance)
+{
+  {
+    QSignalBlocker blocker(performanceModeAction);
+    performanceModeAction->setChecked(performance);
+  }
+  showPerformanceButton();
+
+  // The commands that add, delete or change a shape, with the reason in their tooltip.
+  const QString shortcut = performanceModeAction->shortcut().toString(QKeySequence::NativeText);
+  for (QAction* action : editCommandsGroup->actions())
+  {
+    if (performance)
+    {
+      action->setProperty("editToolTip", action->toolTip());
+      action->setToolTip(tr("%1\nLocked in performance mode: %2 goes back to edit mode.")
+                         .arg(action->toolTip(), shortcut));
+    }
+    else if (action->property("editToolTip").isValid())
+    {
+      action->setToolTip(action->property("editToolTip").toString());
+      action->setProperty("editToolTip", QVariant());
+    }
+  }
+  editCommandsGroup->setEnabled(!performance);
+  LayerItemDelegate::setPerformanceMode(performance);
+  layerList->viewport()->update();
+
+  performanceBannerText->setText(tr("Performance mode: shapes are locked. %1 goes back to edit mode.").arg(shortcut));
+  performanceBanner->setVisible(performance);
+  performanceLabel->setVisible(performance);
+  updateWindowTitle();
+  statusBar()->showMessage(performance ? tr("Performance mode: shapes are locked")
+                                       : tr("Edit mode: shapes can be changed"), STATUS_MESSAGE_MS);
+
+  // The vertices drawn as locked, and the settings of the shapes greyed in the inspector.
+  Inspector::refreshEditable();
+  updateCanvases();
+}
+
+void MainWindow::showPerformanceButton()
+{
+  QWidget* button = mainToolBar ? mainToolBar->widgetForAction(performanceModeAction) : nullptr;
+  if (!button)
+    return;
+  // Red when on; while learning, outlined in blue like every control one can link, filled when chosen.
+  const bool learning = _learnMode && _learnMode->isActive();
+  const bool chosen = learning && _learnMode->isChosen(performanceModeTarget());
+  QString style = QStringLiteral("#performanceButton:checked { background-color: %1; border-radius: 3px; }")
+      .arg(MM::PERFORMANCE_COLOR.name());
+  if (learning)
+    style += QStringLiteral(" #performanceButton { border: 2px solid %1; border-radius: 3px; %2 }")
+        .arg(MM::LEARN_COLOR.name(),
+             chosen ? QStringLiteral("background-color: %1;").arg(MM::LEARN_COLOR.name()) : QString());
+  button->setStyleSheet(style);
+
+  // The triggers linked to it, as on the other controls one can link.
+  QStringList lines { performanceModeAction->toolTip() };
+  if (_learnMode)
+    lines << _learnMode->triggerLines(performanceModeTarget());
+  button->setToolTip(lines.join(QChar('\n')));
+}
+
+bool MainWindow::refuseInPerformanceMode()
+{
+  if (!mappingManager->isPerformanceMode())
+    return false;
+  statusBar()->showMessage(tr("Locked in performance mode: %1 goes back to edit mode.")
+                           .arg(performanceModeAction->shortcut().toString(QKeySequence::NativeText)),
+                           STATUS_MESSAGE_MS);
+  return true;
+}
+
+bool MainWindow::dropsMediaInPerformanceMode(const QMimeData* mimeData)
+{
+  if (!mimeData || !mimeData->hasUrls() || !mappingManager->isPerformanceMode())
+    return false;
+  for (const QUrl& url : mimeData->urls())
+  {
+    const QString fileName = url.toLocalFile();
+    if (!fileName.isEmpty() && !fileSupported(fileName, MM::FILE_EXTENSION))
+      return refuseInPerformanceMode();
+  }
+  return false;
+}
+
+void MainWindow::duplicateLayerFromList(uid layerId)
+{
+  if (!refuseInPerformanceMode())
+    duplicateLayer(layerId);
+}
+
+void MainWindow::deleteLayerFromList(uid layerId)
+{
+  if (!refuseInPerformanceMode())
+    deleteLayer(layerId);
 }
 
 void MainWindow::exitFullScreen()

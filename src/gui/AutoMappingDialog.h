@@ -104,10 +104,17 @@ private:
   /// Draws the faces over the output editor; the quadrilaterals only while they are still to create.
   void _showFaces(bool withQuads);
   void _createShapes();
+  /// Enables the button that creates the shapes when there are shapes to create or move, except
+  /// in performance mode, where its tooltip says why.
+  void _updateCreateButton();
 
   // The faces found by the last scan, in the order of reading.
   QVector<FaceFinder::Face> _faces;
   QPushButton* _createButton;
+  // True when the last scan found shapes to create or to move.
+  bool _shapesToCreate = false;
+  // What the button does, for its tooltip.
+  QString _createToolTip;
 
   MainWindow* _mainWindow;
   QComboBox* _cameraBox;

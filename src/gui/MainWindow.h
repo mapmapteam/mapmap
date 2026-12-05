@@ -194,6 +194,18 @@ private slots:
   /// Escape: leaves the screen covered by the output, and turns the test signal off.
   void exitFullScreen();
 
+  /// The button, the command or the shortcut of the performance mode: switches it, or, while
+  /// learning, chooses it to receive the next trigger.
+  void triggerPerformanceMode(bool checked);
+
+  /// Shows the mode of the project: the button and the command, the banner, the label of the
+  /// status bar, the title, the disabled commands and the locked shapes.
+  void showPerformanceMode(bool performance);
+
+  /// The duplicate and delete buttons of the list of layers, refused in performance mode.
+  void duplicateLayerFromList(uid layerId);
+  void deleteLayerFromList(uid layerId);
+
   /// Ctrl+F: covers the chosen screen with the output, or goes back to how it was shown before.
   void toggleOutputFillsScreen();
   /// Rebuilds the list of screens and follows the chosen screen when screens are plugged or unplugged.
@@ -574,6 +586,26 @@ private:
   // The text of the banner: what to do next.
   QLabel* learnBannerText = nullptr;
 
+  // Goes into performance mode and back (see MappingManager::isPerformanceMode()).
+  QAction* performanceModeAction = nullptr;
+
+  // The commands that add, delete, or change the shape of a layer: disabled together in
+  // performance mode.
+  QActionGroup* editCommandsGroup = nullptr;
+
+  // The red banner across the top of the window in performance mode, and its text.
+  QWidget* performanceBanner = nullptr;
+  QLabel* performanceBannerText = nullptr;
+
+  // "Performance Mode" in the status bar, in that mode.
+  QLabel* performanceLabel = nullptr;
+
+  /// Shows the button of the performance mode: red when on, outlined in blue while learning.
+  void showPerformanceButton();
+
+  /// Writes the title of the window: the project, and "Performance" in that mode.
+  void updateWindowTitle();
+
   // Turns the learned keys on and off, so that typing for something else does not change
   // the show.
   QAction* learnedKeysActiveAction = nullptr;
@@ -747,7 +779,7 @@ private:
   QAction *_importLayerMediaAction;
 
   // Toolbar.
-  QToolBar *mainToolBar;
+  QToolBar *mainToolBar = nullptr;
 
   // Actions.
   QAction *separatorAction;
@@ -1086,6 +1118,18 @@ private:
 public:
   // Accessor/mutators for the view. ///////////////////////////////////////////////////////////////////
   MappingManager& getMappingManager() const { return *mappingManager; }
+
+  /// Returns the target of the links that switch the performance mode.
+  static LinkTarget performanceModeTarget();
+
+  /// Returns true, saying why in the status bar, when the project is in performance mode, for
+  /// the commands of the interface that add, delete or change a shape and are not in the
+  /// group of the edit commands (such as a drop or a button of a list).
+  bool refuseInPerformanceMode();
+
+  /// Returns true, saying why, when the files dropped are media to add and the project is in
+  /// performance mode; a project file can still be dropped.
+  bool dropsMediaInPerformanceMode(const QMimeData* mimeData);
 
   LayerGui::ptr getLayerGuiByLayerId(uint id) const { return layerGuis[id]; }
   SourceGui::ptr getSourceGuiBySourceId(uint id) const { return sourceGuis[id]; }
