@@ -163,6 +163,12 @@ int main(int argc, char *argv[])
     "Cover the output screen with the output, without asking (see --output-screen).");
   parser.addOption(fullscreenOption);
 
+  // --performance option
+  QCommandLineOption performanceOption("performance",
+    "Start in performance mode, even if the project was saved in edit mode: the shapes are locked against "
+    "the mouse, the keyboard and controllers, and nothing can be added or deleted.");
+  parser.addOption(performanceOption);
+
   // --output-screen option
   QCommandLineOption outputScreenOption("output-screen",
     "Show the output on <screen> for this session: its name, as --list-screens writes it, or its number in that list.",
@@ -369,6 +375,10 @@ int main(int argc, char *argv[])
   {
     win->loadFile(projectFileValue);
   }
+
+  // After the project, which may have been saved in edit mode.
+  if (parser.isSet(performanceOption))
+    win->getMappingManager().setPerformanceMode(true);
 
   QString oscPortValue = parser.value("osc-port");
   if (oscPortValue != "")
