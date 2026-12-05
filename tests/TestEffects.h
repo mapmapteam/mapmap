@@ -76,6 +76,7 @@ private slots:
   void transformMovesScalesAndTiles();
   void pixelateMakesBlocks();
   void rgbShiftMovesTheChannels();
+  void edgesDrawTheOutlines();
   void sourceAndLayerEffectsCompose();
 };
 
