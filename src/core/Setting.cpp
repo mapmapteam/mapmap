@@ -326,6 +326,62 @@ SettingInfo& SettingInfo::formerId(const QString& id)
   return *this;
 }
 
+SettingInfo& SettingInfo::activeIf(const QList<SettingCondition>& conditions)
+{
+  _activeConditions = conditions;
+  return *this;
+}
+
+// ---------------------------------------------------------------------------
+// SettingCondition
+
+namespace {
+
+/// Returns true when a value of a setting equals a value of a condition: as Booleans, as
+/// numbers or as texts, after the type of the value of the setting.
+bool sameValue(const QVariant& value, const QVariant& wanted)
+{
+  if (value.typeId() == QMetaType::Bool)
+    return wanted.typeId() == QMetaType::Bool && value.toBool() == wanted.toBool();
+  bool isNumber = false;
+  const double number = value.toDouble(&isNumber);
+  if (isNumber && value.typeId() != QMetaType::QString) {
+    bool wantedIsNumber = false;
+    const double wantedNumber = wanted.toDouble(&wantedIsNumber);
+    return wantedIsNumber && wanted.typeId() != QMetaType::QString && number == wantedNumber;
+  }
+  return value.toString() == wanted.toString();
+}
+
+} // namespace
+
+bool SettingCondition::accepts(const QVariant& value) const
+{
+  if (!values.isEmpty()) {
+    bool found = false;
+    for (const QVariant& wanted : values)
+      found |= sameValue(value, wanted);
+    if (!found)
+      return false;
+  }
+  const bool bounded = minimum.isValid() || maximum.isValid() || above.isValid() || below.isValid();
+  if (!bounded)
+    return true;
+  bool isNumber = false;
+  const double number = value.toDouble(&isNumber);
+  if (!isNumber)
+    return false;
+  if (minimum.isValid() && number < minimum.toDouble())
+    return false;
+  if (maximum.isValid() && number > maximum.toDouble())
+    return false;
+  if (above.isValid() && number <= above.toDouble())
+    return false;
+  if (below.isValid() && number >= below.toDouble())
+    return false;
+  return true;
+}
+
 QList<SettingOption> SettingInfo::options() const
 {
   return _optionsProvider ? _optionsProvider() : _options;
@@ -737,6 +793,19 @@ void Setting::setAvailable(bool available)
     return;
   _available = available;
   _notifyStructureChanged();
+}
+
+bool Setting::isActive() const
+{
+  const SettingGroup* group = parent();
+  if (!group)
+    return true;
+  for (const SettingCondition& condition : _info.activeConditions()) {
+    const Setting* read = group->find(condition.settingId);
+    if (read && read != this && !condition.accepts(read->value()))
+      return false;
+  }
+  return true;
 }
 
 void Setting::bind(std::function<QVariant()> read, std::function<bool(const QVariant&)> write)

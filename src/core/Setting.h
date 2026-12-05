@@ -57,6 +57,27 @@ struct SettingOption {
   QString description = QString();
 };
 
+/// One condition for a setting to count (see SettingInfo::activeIf()): it holds while the
+/// setting named settingId, in the same group, holds one of the values and lies within the
+/// bounds. An empty list of values accepts any value; an invalid bound leaves that side open.
+struct SettingCondition {
+  /// Id of the setting read, in the same group.
+  QString settingId;
+  /// The values that make the condition hold: true or false, ids of options, numbers.
+  QVariantList values;
+  /// Lowest value accepted, itself included.
+  QVariant minimum;
+  /// Highest value accepted, itself included.
+  QVariant maximum;
+  /// The value must be greater than this one.
+  QVariant above;
+  /// The value must be less than this one.
+  QVariant below;
+
+  /// Returns true when the value meets the condition.
+  bool accepts(const QVariant& value) const;
+};
+
 /// Description of a setting. Built with the static factories, refined with the chained setters.
 class SettingInfo {
 public:
@@ -133,6 +154,9 @@ public:
   /// Names a key the setting had in the project files of an earlier version: it is still
   /// read, and written under the id. May be called several times.
   SettingInfo& formerId(const QString& id);
+  /// Says when the setting counts: while every condition holds. Otherwise the panel greys it,
+  /// but it can still be written. Replaces earlier conditions; none by default.
+  SettingInfo& activeIf(const QList<SettingCondition>& conditions);
 
   /// Returns the id: one segment of the path.
   QString id() const { return _id; }
@@ -142,6 +166,8 @@ public:
   QString description() const { return _description; }
   /// Returns the keys the setting had in the project files of earlier versions.
   QStringList formerIds() const { return _formerIds; }
+  /// Returns the conditions for the setting to count; empty when it always counts.
+  QList<SettingCondition> activeConditions() const { return _activeConditions; }
   /// Returns the kind of value.
   Type type() const { return _type; }
   /// Returns the lowest value, or an invalid QVariant when there is none.
@@ -199,6 +225,7 @@ private:
   QString _label;
   QString _description;
   QStringList _formerIds;
+  QList<SettingCondition> _activeConditions;
   Type _type;
   QVariant _minimum;
   QVariant _maximum;
@@ -352,6 +379,11 @@ public:
 
   /// Makes the setting available or not; notifies a structure change.
   void setAvailable(bool available);
+
+  /// Returns false when a setting of the same group makes this one meaningless for now (see
+  /// SettingInfo::activeIf()). Unlike an unavailable setting, an inactive one can be written.
+  /// A condition naming a setting the group does not have holds.
+  bool isActive() const;
 
   /// Keeps the value in the owner's storage: read returns it, write stores a sanitized
   /// value and returns false to refuse it. A value written to the setting before it was

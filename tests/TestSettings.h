@@ -82,6 +82,13 @@ private slots:
   void resetKeepsFreshElements();
   void buttonDoesItsActionOnTrue();
   void onlyBooleanCanBeButton();
+  void activeFollowsBoolean();
+  void activeFollowsChoice();
+  void activeFollowsInclusiveBounds();
+  void activeFollowsExclusiveBounds();
+  void activeNeedsEveryCondition();
+  void activeIgnoresMissingSetting();
+  void inactiveSettingStaysWritable();
 };
 
 #endif /* TEST_SETTINGS_H_ */
