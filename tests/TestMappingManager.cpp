@@ -793,3 +793,12 @@ void TestMappingManager::linksDoNotMoveLockedShapes()
   QVERIFY(manager.linkTargetSetting(vertexX)->setValue(QPointF(5, 5)));
   QCOMPARE(layer->getShape()->getVertex(0), QPointF(5, 5));
 }
+
+void TestMappingManager::duplicateKeepsTheBlendMode()
+{
+  // As Duplicate Layer does: the copy mixes with what is under it as the original does.
+  Layer::ptr layer = makeColorLayer(makeColor("Couleur"), "Façade");
+  layer->setBlendMode(BlendMode::Overlay);
+  QScopedPointer<Layer> copy(layer->clone());
+  QCOMPARE(copy->getBlendMode(), BlendMode::Overlay);
+}
