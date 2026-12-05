@@ -462,3 +462,27 @@ void TestOsc::writesGroupOfLayer()
   QVERIFY(writeRemoteSetting(*group, group->settings()->find(hide.path), hide.values, false));
   QVERIFY(!manager.layerIsVisible(layers.at(2)));
 }
+
+void TestOsc::writesBlendModeOfLayer()
+{
+  Source::ptr color(new ColorGenerator(QColor(Qt::red)));
+  MShape::ptr shape(new Triangle(QPointF(0, 0), QPointF(10, 0), QPointF(5, 8)));
+  TextureLayer layer(color, shape, MShape::ptr(shape->clone()));
+
+  // By its id, as written in projects.
+  const OscAction byId = parseOscAction(QString("/mapmap/layer/%1/blend").arg(layer.getId()), { QString("multiply") });
+  QCOMPARE(typeOf(byId), int(OscAction::LayerSetting));
+  QVERIFY(writeRemoteSetting(layer, layer.settings()->find(byId.path), byId.values, false));
+  QCOMPARE(layer.getBlendMode(), BlendMode::Multiply);
+
+  // By its number, from 0 in the order of the menu, as controllers send it: 4 is Overlay.
+  const OscAction byNumber = parseOscAction(QString("/mapmap/layer/%1/blend").arg(layer.getId()), { 4 });
+  QVERIFY(writeRemoteSetting(layer, layer.settings()->find(byNumber.path), byNumber.values, false));
+  QCOMPARE(layer.getBlendMode(), BlendMode::Overlay);
+
+  // A mode it does not know, or a number past the last, is refused.
+  QVERIFY(!writeRemoteSetting(layer, layer.settings()->find("blend"), { QString("hard_light") }, false));
+  QVERIFY(!writeRemoteSetting(layer, layer.settings()->find("blend"), { BLEND_MODE_COUNT }, false));
+  QVERIFY(!writeRemoteSetting(layer, layer.settings()->find("blend"), { 1.5 }, false));
+  QCOMPARE(layer.getBlendMode(), BlendMode::Overlay);
+}

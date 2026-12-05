@@ -84,11 +84,13 @@ QString sourceVertexShader();
  * @param place on a source (the varying mm_normCoord gives the position) or on a layer (the
  *        varying vTexCoord gives the homogeneous texture coordinate, as for the shapes)
  * @param yuv true to read the planes of a video, false an RGBA image
+ * @param blend on a layer, true to mix the result with what is under the layer, after the
+ *        opacity (see blendShaderFunctions())
  */
-QString fragmentShader(const IsfShader& shader, Place place, bool yuv);
+QString fragmentShader(const IsfShader& shader, Place place, bool yuv, bool blend = false);
 
 /// Returns what identifies the program of an effect among those built.
-QString programKey(const IsfShader& shader, Place place, bool yuv);
+QString programKey(const IsfShader& shader, Place place, bool yuv, bool blend = false);
 
 /**
  * Builds a program in the current context, or returns nullptr with a warning naming the

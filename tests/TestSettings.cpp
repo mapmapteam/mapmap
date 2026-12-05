@@ -617,6 +617,20 @@ void TestSettings::argumentsByType()
   Setting* name = root.addSetting(SettingInfo::text("name", "Name"));
   QVERIFY(name->setFromArguments({ QString("front") }));
   QCOMPARE(name->value().toString(), QString("front"));
+
+  // A choice takes the id of an option, or its place from 0; a number that is an id stays it.
+  Setting* mode = root.addSetting(SettingInfo::choice("mode", "Mode", { { "a", "A" }, { "b", "B" }, { "c", "C" } }));
+  QVERIFY(mode->setFromArguments({ QString("b") }));
+  QCOMPARE(mode->value().toString(), QString("b"));
+  QVERIFY(mode->setFromArguments({ 2 }));
+  QCOMPARE(mode->value().toString(), QString("c"));
+  QVERIFY(mode->setFromArguments({ 0.0 }));
+  QCOMPARE(mode->value().toString(), QString("a"));
+  Setting* side = root.addSetting(SettingInfo::choice("side", "Side", { { "256", "256" }, { "512", "512" } }));
+  QVERIFY(side->setFromArguments({ 512 }));
+  QCOMPARE(side->value().toString(), QString("512"));
+  QVERIFY(side->setFromArguments({ 0 }));
+  QCOMPARE(side->value().toString(), QString("256"));
 }
 
 void TestSettings::rejectsWrongType()
@@ -767,7 +781,7 @@ void TestSettings::elementsDeclareTheirSettings()
   TextureLayer layer(red, makeMesh(), makeMesh());
   // The output shape comes before the input shape.
   const QStringList layerPaths = element
-      + QStringList { "solo", "visible", "depth", "has_input_shape", "source_id", "group_id", "output/locked" }
+      + QStringList { "blend", "solo", "visible", "depth", "has_input_shape", "source_id", "group_id", "output/locked" }
       + numberedPaths("output/vertices", MESH_SIZE * MESH_SIZE)
       + QStringList { "output/n_columns", "output/n_rows", "input/locked" }
       + numberedPaths("input/vertices", MESH_SIZE * MESH_SIZE)
@@ -1527,7 +1541,7 @@ void TestSettings::describesFlagsAndForms()
   group.addSetting(SettingInfo::range("span", "Span").bounds(0, 10).defaultValue(QPointF(1, 2)));
   group.addSetting(SettingInfo::point("spot", "Spot").bounds(-5, 20));
   group.addSetting(SettingInfo::number("fixed", "Fixed").readOnly().unit(SettingInfo::Degrees).step(0.5));
-  group.addSetting(SettingInfo::choice("mode", "Mode", { { "a", "A" }, { "b", "B" } }));
+  group.addSetting(SettingInfo::choice("mode", "Mode", { { "a", "A" }, { "b", "B", "Does B." } }));
   Setting* hidden = group.addSetting(SettingInfo::color("tint", "Tint").hidden().defaultValue(QColor(1, 2, 3, 4)));
   hidden->setAvailable(false);
 
@@ -1548,7 +1562,11 @@ void TestSettings::describesFlagsAndForms()
   QCOMPARE(describedAt(settings, "fixed").value("readOnly"), QJsonValue(true));
   QCOMPARE(describedAt(settings, "fixed").value("unit").toString(), QString("degrees"));
   QCOMPARE(describedAt(settings, "fixed").value("step").toDouble(), 0.5);
-  QCOMPARE(describedAt(settings, "mode").value("options").toArray().size(), 2);
+  const QJsonArray modeOptions = describedAt(settings, "mode").value("options").toArray();
+  QCOMPARE(modeOptions.size(), 2);
+  // The sentence of an option is given only when it has one.
+  QVERIFY(!modeOptions.at(0).toObject().contains("description"));
+  QCOMPARE(modeOptions.at(1).toObject().value("description").toString(), QString("Does B."));
   QVERIFY(!describedAt(settings, "flag").contains("readOnly"));
   QVERIFY(!describedAt(settings, "flag").contains("available"));
 

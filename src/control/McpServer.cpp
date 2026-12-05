@@ -617,6 +617,7 @@ QJsonObject McpServer::layerSummary(int layerId) const
   o["locked"] = layer->isLocked();
   o["depth"] = layer->getDepth();
   o["opacity"] = layer->getOpacity();
+  o[ProjectLabels::BLEND] = blendModeId(layer->getBlendMode());
   // 0 when the layer is in no group.
   o[ProjectLabels::GROUP_ID] = static_cast<qint64>(layer->getGroupId());
   o[ProjectLabels::SOURCE_ID] = layer->getSource().isNull() ? -1 : static_cast<qint64>(layer->getSourceId());

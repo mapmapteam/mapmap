@@ -1,7 +1,8 @@
 
 include(../src.pri)
 
-HEADERS += $$PWD/Commands.h \
+HEADERS += $$PWD/BlendMode.h \
+    $$PWD/Commands.h \
     $$PWD/CameraImpl.h \
     $$PWD/Effect.h \
     $$PWD/EffectRenderer.h \
@@ -65,6 +66,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/GamepadEvent.cpp \
     $$PWD/IntermediateImage.cpp \
     $$PWD/Group.cpp \
+    $$PWD/BlendMode.cpp \
     $$PWD/Layer.cpp \
     $$PWD/Link.cpp \
     $$PWD/MoveLayerCommand.cpp \

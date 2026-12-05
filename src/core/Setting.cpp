@@ -139,7 +139,8 @@ SettingInfo::SettingInfo(Type type, const QString& id, const QString& label,
     _stored(true),
     _readOnly(false),
     _hidden(false),
-    _momentary(false)
+    _momentary(false),
+    _previewWhileBrowsing(false)
 {
 }
 
@@ -279,6 +280,12 @@ SettingInfo& SettingInfo::readOnly()
 SettingInfo& SettingInfo::hidden()
 {
   _hidden = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::previewWhileBrowsing()
+{
+  _previewWhileBrowsing = true;
   return *this;
 }
 
@@ -670,11 +677,36 @@ bool Setting::setFromArguments(const QVariantList& arguments)
     accepted = isFirstNumber && isSecondNumber && setValue(QPointF(first, second));
   }
   else {
-    accepted = setValue(arguments.first());
+    accepted = setValue(_choiceFromNumber(arguments.first()));
   }
   if (!accepted)
     qWarning() << "Setting" << path() << "refused the arguments" << arguments;
   return accepted;
+}
+
+QVariant Setting::_choiceFromNumber(const QVariant& argument) const
+{
+  if (_info.type() != SettingInfo::Choice)
+    return argument;
+  const int type = argument.typeId();
+  const bool isNumber = type == QMetaType::Int || type == QMetaType::UInt || type == QMetaType::LongLong
+      || type == QMetaType::ULongLong || type == QMetaType::Double || type == QMetaType::Float;
+  if (!isNumber)
+    return argument;
+
+  // A number that is the id of an option, such as a resolution of 512, stays that id.
+  const QList<SettingOption> options = _info.options();
+  const QString text = argument.toString();
+  for (const SettingOption& option : options) {
+    if (option.id == text)
+      return argument;
+  }
+  bool isWhole = false;
+  const double number = argument.toDouble(&isWhole);
+  const int index = int(number);
+  if (isWhole && double(index) == number && index >= 0 && index < options.size())
+    return options.at(index).id;
+  return argument;
 }
 
 bool Setting::_isNumber() const

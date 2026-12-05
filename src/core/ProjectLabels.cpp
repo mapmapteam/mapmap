@@ -54,6 +54,7 @@ const char* ProjectLabels::SOURCE      = "source";
 const char* ProjectLabels::DESTINATION = "destination";
 
 const char* ProjectLabels::GROUP_ID             = "group_id";
+const char* ProjectLabels::BLEND                = "blend";
 const char* ProjectLabels::VISIBLE              = "visible";
 const char* ProjectLabels::SOLO                 = "solo";
 const char* ProjectLabels::LOCKED               = "locked";

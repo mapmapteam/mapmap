@@ -21,12 +21,14 @@
 #define SHAPE_RENDERER_H_
 
 #include <QMatrix4x4>
+#include <QRect>
 #include <QRectF>
 #include <QSizeF>
 #include <QSize>
 #include <QTransform>
 #include <QVector>
 
+#include "BlendMode.h"
 #include "ShapeGeometry.h"
 
 namespace mmp {
@@ -77,11 +79,48 @@ public:
    * @param bottomUp true when the first row of the texture is the bottom of the image
    * @param effect the effect of the layer, or null; one that cannot be drawn on a layer, or
    *        whose shader does not build, is left out, with a warning the first time
+   * @param blend how the triangles mix with what is drawn under them. In Normal, nothing more
+   *        is done. In another mode, the part of the framebuffer they cover is first copied
+   *        (see copyBackdrop()), and the shader mixes with it after the effect and the
+   *        opacity; nothing is drawn when the opacity is zero or the triangles are outside the
+   *        viewport. When the copy cannot be made, the triangles are drawn in Normal, with a
+   *        warning the first time.
    * @return false if the shaders could not be built (the reason is in the log)
    */
   static bool drawTriangles(const QVector<TexturedVertex>& vertices, const QMatrix4x4& matrix,
                             float opacity, const YuvTexture* yuv, bool bottomUp = false,
-                            const LayerEffectDrawing* effect = nullptr);
+                            const LayerEffectDrawing* effect = nullptr,
+                            BlendMode blend = BlendMode::Normal);
+
+  /**
+   * Returns the rectangle of the viewport that triangles cover, in pixels of the framebuffer
+   * from its bottom left, as OpenGL counts them, with one pixel more on each side for the
+   * smoothed edges, within the viewport. Empty when they are outside it.
+   *
+   * @param viewport the viewport, as glGetIntegerv(GL_VIEWPORT) gives it
+   */
+  static QRect coveredPixels(const QVector<TexturedVertex>& vertices, const QMatrix4x4& matrix,
+                             const QRect& viewport);
+
+  /**
+   * Copies a rectangle of the framebuffer being drawn into, in the current context, into the
+   * image of what is under a layer, bound to BLEND_BACKDROP_UNIT, at the same place. The image
+   * has the size of the framebuffer up to the far corner of the viewport, one per context. A
+   * framebuffer with several samples per pixel is copied with glBlitFramebuffer, which
+   * averages them. The bindings of the framebuffer and the active texture unit are restored.
+   *
+   * @param pixels the rectangle, in pixels of the framebuffer from its bottom left
+   * @param viewport the viewport, as glGetIntegerv(GL_VIEWPORT) gives it
+   * @return false when it cannot be copied in this context (the reason is in the log)
+   */
+  static bool copyBackdrop(const QRect& pixels, const QRect& viewport);
+
+  /// Returns how many times copyBackdrop() copied what is under a layer since MapMap
+  /// started, for the tests and the measures.
+  static int backdropCopies();
+
+  /// Returns the current OpenGL viewport, in pixels of the framebuffer from its bottom left.
+  static QRect currentViewport();
 
   /**
    * Returns the matrix from the logical coordinates of a painter to OpenGL's clip

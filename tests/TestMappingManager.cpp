@@ -655,3 +655,12 @@ void TestMappingManager::namesGroupsAfterTheirLayers()
   QCOMPARE(Group::numberedName({}), QString("Group 1"));
   QCOMPARE(Group::numberedName({ "Group 1", "Group 3" }), QString("Group 2"));
 }
+
+void TestMappingManager::duplicateKeepsTheBlendMode()
+{
+  // As Duplicate Layer does: the copy mixes with what is under it as the original does.
+  Layer::ptr layer = makeColorLayer(makeColor("Couleur"), "Façade");
+  layer->setBlendMode(BlendMode::Overlay);
+  QScopedPointer<Layer> copy(layer->clone());
+  QCOMPARE(copy->getBlendMode(), BlendMode::Overlay);
+}

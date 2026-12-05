@@ -23,6 +23,7 @@
 #include "LayerItemDelegate.h"
 #include <QPainterPath>
 
+#include "BlendMode.h"
 #include "LayerTreeModel.h"
 #include "LearnMode.h"
 
@@ -38,6 +39,27 @@ const int BUTTON_TOP = 12;
 
 /// Distances from the right of its cell to the left of each button, in pixels.
 const int SOLO_BUTTON_FROM_RIGHT = 118;
+
+/// Width and height of the list of the blend mode, in pixels, and the space between it and
+/// the solo button.
+const int BLEND_LIST_WIDTH = 88;
+const int BLEND_LIST_HEIGHT = 20;
+const int BLEND_LIST_GAP = 6;
+const int BLEND_LIST_FROM_RIGHT = SOLO_BUTTON_FROM_RIGHT + BLEND_LIST_GAP + BLEND_LIST_WIDTH;
+
+/// Distance from the top of a row to the list of the blend mode: centred on the buttons.
+const int BLEND_LIST_TOP = BUTTON_TOP + (MM::MAPPING_LIST_ICON_SIZE - BLEND_LIST_HEIGHT) / 2;
+
+/// Space between the text of the list and its sides, and radius of its corners, in pixels.
+const int BLEND_LIST_PADDING = 6;
+const int BLEND_LIST_RADIUS = 4;
+
+/// Opacity of the outline of the list, out of 255: the rows alternate between the grays of the
+/// theme, so it is a light line, as around the chips of the inspector.
+const int BLEND_LIST_OUTLINE_ALPHA = 110;
+
+/// The arrow at the right of the list, which says it opens a menu.
+const QChar BLEND_LIST_ARROW(0x25BE);
 const int LOCK_BUTTON_FROM_RIGHT = 88;
 const int DUPLICATE_BUTTON_FROM_RIGHT = 58;
 const int DELETE_BUTTON_FROM_RIGHT = 28;
@@ -65,11 +87,34 @@ const int LEARN_BADGE_POINT_SIZE = 8;
 const int LEARN_BADGE_HEIGHT = 12;
 
 /// The buttons one can link, in the order they are painted.
-const LayerRowButton LINKABLE_BUTTONS[] = { LayerRowButton::Hide, LayerRowButton::Solo, LayerRowButton::Lock };
+const LayerRowButton LINKABLE_BUTTONS[] = { LayerRowButton::Hide, LayerRowButton::Blend, LayerRowButton::Solo,
+                                            LayerRowButton::Lock };
 
 /// The buttons, in the order they are looked for under the mouse.
-const LayerRowButton ALL_BUTTONS[] = { LayerRowButton::Hide, LayerRowButton::Solo, LayerRowButton::Lock,
-                                       LayerRowButton::Duplicate, LayerRowButton::Delete };
+const LayerRowButton ALL_BUTTONS[] = { LayerRowButton::Hide, LayerRowButton::Blend, LayerRowButton::Solo,
+                                       LayerRowButton::Lock, LayerRowButton::Duplicate, LayerRowButton::Delete };
+
+/// Returns the translated name of a blend mode, from its id; the id when it names none.
+QString blendModeLabel(const QString& id)
+{
+  for (const SettingOption& option : blendModeOptions())
+  {
+    if (option.id == id)
+      return option.label;
+  }
+  return id;
+}
+
+/// Returns the sentence of a blend mode, from its id.
+QString blendModeDescription(const QString& id)
+{
+  for (const SettingOption& option : blendModeOptions())
+  {
+    if (option.id == id)
+      return option.description;
+  }
+  return QString();
+}
 
 /// Returns whether the row of an index is a layer, rather than a row under one: only a layer
 /// has an eye and buttons.
@@ -104,6 +149,9 @@ bool isSwitchRow(const QModelIndex& index)
 LinkTarget buttonTarget(LayerRowButton button, const QModelIndex& index)
 {
   QString setting;
+  // Only a layer has a blend mode.
+  if (button == LayerRowButton::Blend && !isLayerRow(index))
+    return LinkTarget();
   if (isGroupRow(index)) {
     setting = layerRowButtonSetting(button);
     if (setting.isEmpty())
@@ -125,6 +173,8 @@ bool buttonActs(LayerRowButton button, const QModelIndex& index)
 {
   if (isLayerRow(index))
     return true;
+  if (button == LayerRowButton::Blend)
+    return false;
   if (isGroupRow(index))
     return button != LayerRowButton::Duplicate;
   return isSwitchRow(index) && (button == LayerRowButton::Hide || button == LayerRowButton::Delete);
@@ -140,8 +190,11 @@ int layerRowButtonColumn(LayerRowButton button)
 QRect layerRowButtonRect(LayerRowButton button, const QRect& cell)
 {
   const int right = cell.x() + cell.width();
+  if (button == LayerRowButton::Blend)
+    return QRect(right - BLEND_LIST_FROM_RIGHT, cell.y() + BLEND_LIST_TOP, BLEND_LIST_WIDTH, BLEND_LIST_HEIGHT);
   int left = 0;
   switch (button) {
+  case LayerRowButton::Blend:
   case LayerRowButton::Hide:      left = cell.x() + HIDE_BUTTON_LEFT; break;
   case LayerRowButton::Solo:      left = right - SOLO_BUTTON_FROM_RIGHT; break;
   case LayerRowButton::Lock:      left = right - LOCK_BUTTON_FROM_RIGHT; break;
@@ -166,6 +219,7 @@ QString layerRowButtonSetting(LayerRowButton button)
 {
   switch (button) {
   case LayerRowButton::Hide: return QStringLiteral("visible");
+  case LayerRowButton::Blend: return QString::fromLatin1(ProjectLabels::BLEND);
   case LayerRowButton::Solo: return QStringLiteral("solo");
   case LayerRowButton::Lock: return QStringLiteral("locked");
   default:                   return QString();
@@ -204,6 +258,21 @@ void paintLearnOutline(QPainter* painter, const QRect& button, const LinkTarget&
     painter->drawText(text, Qt::AlignHCenter | Qt::AlignTop, trigger);
   }
   painter->restore();
+}
+
+QMenu* makeBlendModeMenu(const QString& current, QWidget* parent)
+{
+  QMenu* menu = new QMenu(parent);
+  menu->setToolTipsVisible(true);
+  for (const SettingOption& option : blendModeOptions())
+  {
+    QAction* action = menu->addAction(option.label);
+    action->setData(option.id);
+    action->setToolTip(option.description);
+    action->setCheckable(true);
+    action->setChecked(option.id == current);
+  }
+  return menu;
 }
 
 LayerItemDelegate::LayerItemDelegate(QObject *parent) :
@@ -298,6 +367,27 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
         button.iconSize = QSize(MM::MAPPING_LIST_ICON_SIZE, MM::MAPPING_LIST_ICON_SIZE);
         QApplication::style()->drawControl(QStyle::CE_ToolButtonLabel, &button, painter);
       }
+    }
+
+    if (index.column() == MM::GroupButtonColum && isLayerRow(index))
+    {
+      // The list of the blend mode: its name, and an arrow that says it opens a menu.
+      const QRect list = layerRowButtonRect(LayerRowButton::Blend, rect);
+      painter->save();
+      QColor outline = MM::WHITE;
+      outline.setAlpha(BLEND_LIST_OUTLINE_ALPHA);
+      painter->setPen(QPen(outline, 1));
+      painter->setBrush(MM::DARK_GRAY);
+      painter->drawRoundedRect(QRectF(list).adjusted(0.5, 0.5, -0.5, -0.5), BLEND_LIST_RADIUS, BLEND_LIST_RADIUS);
+      painter->setPen(MM::WHITE);
+      const QRect inside = list.adjusted(BLEND_LIST_PADDING, 0, -BLEND_LIST_PADDING, 0);
+      const int arrowWidth = painter->fontMetrics().horizontalAdvance(BLEND_LIST_ARROW);
+      const QString label = blendModeLabel(index.data(LayerTreeModel::BlendRole).toString());
+      painter->drawText(inside.adjusted(0, 0, -arrowWidth - BLEND_LIST_PADDING / 2, 0), Qt::AlignLeft | Qt::AlignVCenter,
+                        painter->fontMetrics().elidedText(label, Qt::ElideRight,
+                                                          inside.width() - arrowWidth - BLEND_LIST_PADDING / 2));
+      painter->drawText(inside, Qt::AlignRight | Qt::AlignVCenter, QString(BLEND_LIST_ARROW));
+      painter->restore();
     }
 
     if (index.column() == MM::GroupButtonColum && (isLayerRow(index) || isGroupRow(index)))
@@ -438,6 +528,7 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
     {
     case LayerRowButton::Hide:   lines << tr("Turn the effect on or off"); break;
     case LayerRowButton::Delete: lines << tr("Remove the effect"); break;
+    case LayerRowButton::Blend:  return QStyledItemDelegate::helpEvent(event, view, option, index);
     default:                     lines << tr("Available once a layer can have several effects"); break;
     }
   }
@@ -449,12 +540,18 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
     case LayerRowButton::Solo: lines << tr("Solo group: show only its layers"); break;
     case LayerRowButton::Lock: lines << tr("Lock the layers of the group"); break;
     case LayerRowButton::Delete: lines << tr("Delete the group and its layers"); break;
+    case LayerRowButton::Blend:  return QStyledItemDelegate::helpEvent(event, view, option, index);
     default:                   lines << tr("Not available for a group yet"); break;
     }
   }
   else switch (button)
   {
   case LayerRowButton::Hide:      lines << tr("Show or hide the layer"); break;
+  case LayerRowButton::Blend: {
+    const QString id = index.data(LayerTreeModel::BlendRole).toString();
+    lines << tr("Blend mode: %1").arg(blendModeLabel(id)) << blendModeDescription(id);
+    break;
+  }
   case LayerRowButton::Solo:      lines << tr("Solo layer"); break;
   case LayerRowButton::Lock:      lines << tr("Lock layer"); break;
   case LayerRowButton::Duplicate: lines << tr("Duplicate layer"); break;
@@ -465,6 +562,27 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
     lines << learn->triggerLines(target);
   QToolTip::showText(event->globalPos(), lines.join(QChar('\n')), view);
   return true;
+}
+
+void LayerItemDelegate::_openBlendMenu(LayerTreeModel* model, const QModelIndex& index, const QRect& list,
+                                       const QWidget* view) const
+{
+  if (!model || !view)
+    return;
+  // The model may be read again while the menu is open: the layer is found by its id.
+  const uid layerId = index.data(Qt::UserRole).toInt();
+  const QString before = index.data(LayerTreeModel::BlendRole).toString();
+  auto write = [model, layerId](const QString& id) {
+    model->setData(model->getIndexFromId(layerId), id, LayerTreeModel::BlendRole);
+  };
+
+  // Each mode the mouse or the arrows reach shows at once; closed without a choice, the menu
+  // puts back the mode it opened with.
+  QMenu* menu = makeBlendModeMenu(before, const_cast<QWidget*>(view));
+  connect(menu, &QMenu::hovered, menu, [write](QAction* action) { write(action->data().toString()); });
+  QAction* chosen = menu->exec(view->mapToGlobal(list.bottomLeft()));
+  write(chosen ? chosen->data().toString() : before);
+  menu->deleteLater();
 }
 
 bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
@@ -515,6 +633,10 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
     {
       switch (button)
       {
+      case LayerRowButton::Blend:
+        _openBlendMenu(qobject_cast<LayerTreeModel*>(model), index,
+                       layerRowButtonRect(LayerRowButton::Blend, option.rect), option.widget);
+        return true;
       case LayerRowButton::Hide:
         model->setData(index, !(index.data(Qt::CheckStateRole).toBool()), Qt::CheckStateRole);
         break;

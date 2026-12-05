@@ -49,7 +49,7 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, uid id)
 Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid id)
   : Element(id, &allocator),
     _source(source), _shape(shape), _inputShape(inputShape),
-    _isSolo(false), _isVisible(true), _keepingMeshGridsEqual(false)
+    _isSolo(false), _isVisible(true), _blendMode(BlendMode::Normal), _keepingMeshGridsEqual(false)
 {
   // Default.
   _depth = getId();
@@ -58,6 +58,27 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid 
   _assignShapeRole(_inputShape, false);
 
   SettingGroup* root = settings();
+
+  // First of the layer's own settings, so that the panel shows it under the opacity. Written by
+  // Layer::write() only when it is not Normal, so that a project that does not use it keeps
+  // its bytes. A mode that a later version added is refused: the layer stays as it was.
+  root->addSetting(SettingInfo::choice(ProjectLabels::BLEND, tr("Blend Mode"), blendModeOptions())
+                   .defaultValue(blendModeId(BlendMode::Normal))
+                   .previewWhileBrowsing()
+                   .description(tr("How this layer mixes with what is drawn under it, in the output.")))
+      ->bind([this]() { return QVariant(blendModeId(getBlendMode())); },
+             [this](const QVariant& value) {
+               bool known = false;
+               const BlendMode mode = blendModeFromId(value.toString(), &known);
+               if (!known)
+               {
+                 qWarning() << "Layer" << getName() << "has no blend mode" << value.toString()
+                            << ": it stays" << blendModeId(getBlendMode());
+                 return false;
+               }
+               setBlendMode(mode);
+               return true;
+             });
 
   root->addSetting(SettingInfo::boolean(ProjectLabels::SOLO, tr("Solo"))
                    .hidden()
@@ -220,6 +241,15 @@ void Layer::setSolo(bool solo)
   }
 }
 
+void Layer::setBlendMode(BlendMode mode)
+{
+  if (mode != _blendMode)
+  {
+    _blendMode = mode;
+    _emitPropertyChanged(ProjectLabels::BLEND);
+  }
+}
+
 void Layer::setVisible(bool visible)
 {
   if (visible != _isVisible)
@@ -357,6 +387,10 @@ QStringList Layer::_reservedKeys() const
 void Layer::write(QJsonObject& obj)
 {
   Element::write(obj);
+
+  // Only when it is not Normal, so that a project that does not use it keeps its bytes.
+  if (_blendMode == BlendMode::Normal)
+    obj.remove(ProjectLabels::BLEND);
 
   obj[ProjectLabels::SOURCE_ID] = getSourceId();
 

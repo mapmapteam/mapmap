@@ -46,6 +46,7 @@ private slots:
   void restoresTheStack();
   void undoesStackChanges();
   void namesGroupsAfterTheirLayers();
+  void duplicateKeepsTheBlendMode();
 };
 
 #endif /* TEST_MAPPING_MANAGER_H_ */

@@ -28,6 +28,16 @@ private slots:
   void opacityScalesAlpha();
   void opaqueViewStaysOpaque();
   void textureCoordinateIsDividedByQ();
+  void coveredPixelsAreThoseOfTheShape();
+  void blendModesGiveTheirFormulas_data();
+  void blendModesGiveTheirFormulas();
+  void blendModesOverBlack_data();
+  void blendModesOverBlack();
+  void blendModeIsDosedByOpacity();
+  void normalCopiesNothing();
+  void blendModeReadsTheLayersBelow();
+  void blendModesReadSeveralSamples();
+  void blendModesAtDoubleDensity();
 };
 
 #endif /* TEST_SHAPE_RENDERER_H_ */

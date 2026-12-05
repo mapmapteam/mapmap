@@ -105,8 +105,12 @@ QJsonObject describeSetting(const QString& path, const Setting* setting)
     object["displayScale"] = info.displayScale();
   if (type == SettingInfo::Choice || type == SettingInfo::Reference) {
     QJsonArray options;
-    for (const SettingOption& option : info.options())
-      options.append(QJsonObject { { "id", option.id }, { "label", option.label } });
+    for (const SettingOption& option : info.options()) {
+      QJsonObject entry { { "id", option.id }, { "label", option.label } };
+      if (!option.description.isEmpty())
+        entry["description"] = option.description;
+      options.append(entry);
+    }
     object["options"] = options;
   }
   if (info.isReadOnly())

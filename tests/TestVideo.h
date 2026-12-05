@@ -43,6 +43,7 @@ private slots:
   void yuvShaderDraw();
 
   void decodedYuvShaderDraw();
+  void yuvBlendMode();
 
   void cameraFrames();
 

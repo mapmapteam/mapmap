@@ -643,6 +643,13 @@ void RefreshingComboBox::showPopup()
   QComboBox::showPopup();
 }
 
+void RefreshingComboBox::hidePopup()
+{
+  QComboBox::hidePopup();
+  if (_afterHide)
+    _afterHide();
+}
+
 void RefreshingComboBox::wheelEvent(QWheelEvent* event)
 {
   // Ignored, the event goes on to the panel, which scrolls.
@@ -658,7 +665,9 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
     _menu(new RefreshingComboBox(this)),
     _showsChips(false),
     _formPending(false),
-    _filling(false)
+    _filling(false),
+    _browsing(false),
+    _restorePending(false)
 {
   QHBoxLayout* layout = new QHBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
@@ -669,16 +678,20 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   Setting* current = setting();
   if (current && current->info().type() == SettingInfo::Choice && !current->info().hasOptionsProvider()) {
     QStringList labels;
+    QStringList descriptions;
     for (const SettingOption& option : current->info().options()) {
       labels << option.label;
+      descriptions << option.description;
       _chipIds << option.id;
     }
     _chips = new ChoiceChips(this);
     _chips->setLabels(labels);
+    _chips->setDescriptions(descriptions);
     connect(_chips, &ChoiceChips::chosen, this, [this](int index) {
       if (index >= 0 && index < _chipIds.size())
         write(_chipIds.at(index));
     });
+    _chips->installEventFilter(this);
     layout->addWidget(_chips);
   }
 
@@ -688,10 +701,38 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   _menu->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
   _menu->setMinimumContentsLength(MENU_MIN_CHARACTERS);
   // Options that come from a provider may change: ask for them each time the menu opens.
-  _menu->setAboutToShow([this]() { _fillMenu(); });
+  _menu->setAboutToShow([this]() {
+    _fillMenu();
+    if (_previews() && setting())
+    {
+      _valueBeforeMenu = setting()->value();
+      _browsing = true;
+    }
+  });
   connect(_menu, QOverload<int>::of(&QComboBox::activated), this, [this](int index) {
+    // A line chosen: nothing to put back.
+    _restorePending = false;
     if (!_filling && index >= 0 && index < _optionIds.size())
       write(_optionIds.at(index));
+  });
+  connect(_menu, QOverload<int>::of(&QComboBox::highlighted), this, [this](int index) {
+    if (_browsing && !_filling && index >= 0 && index < _optionIds.size())
+      _preview(_optionIds.at(index));
+  });
+  // The menu closes before it says which line was chosen: the value is put back a moment later,
+  // unless a line was.
+  _menu->setAfterHide([this]() {
+    if (!_browsing)
+      return;
+    _browsing = false;
+    _restorePending = true;
+    QMetaObject::invokeMethod(this, [this]() {
+      if (!_restorePending)
+        return;
+      _restorePending = false;
+      _preview(_valueBeforeMenu);
+      refresh();
+    }, Qt::QueuedConnection);
   });
   layout->addWidget(_menu);
 
@@ -756,6 +797,8 @@ void ChoiceControl::_fillMenu()
     if (option.id == value)
       selected = _optionIds.size();
     _menu->addItem(option.label);
+    if (!option.description.isEmpty())
+      _menu->setItemData(_menu->count() - 1, option.description, Qt::ToolTipRole);
     _optionIds << option.id;
   }
   // An entry that disappeared is still shown, so that the user sees what the setting holds.
@@ -773,10 +816,42 @@ void ChoiceControl::_fillMenu()
   _filling = false;
 }
 
+bool ChoiceControl::_previews() const
+{
+  Setting* current = setting();
+  return current && current->info().previewsWhileBrowsing();
+}
+
+void ChoiceControl::_preview(const QVariant& value)
+{
+  Setting* current = setting();
+  if (current && current->value() != value && current->setValue(value))
+    emit edited();
+}
+
+bool ChoiceControl::eventFilter(QObject* watched, QEvent* event)
+{
+  if (watched == _chips && _previews())
+  {
+    if (event->type() == QEvent::FocusIn && setting())
+      _valueBeforeChips = setting()->value();
+    else if (event->type() == QEvent::KeyPress && static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape
+             && setting() && _valueBeforeChips.isValid() && setting()->value() != _valueBeforeChips)
+    {
+      write(_valueBeforeChips);
+      return true;
+    }
+  }
+  return SettingControl::eventFilter(watched, event);
+}
+
 void ChoiceControl::refresh()
 {
   Setting* current = setting();
   if (!current)
+    return;
+  // Filling the menu again would close it while the user goes through it.
+  if (_browsing)
     return;
   _fillMenu();
   if (_chips)

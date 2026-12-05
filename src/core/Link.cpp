@@ -69,6 +69,28 @@ const double MAXIMUM_POSITION = 1.0;
 /// Position from which Toggle sends a number back to its minimum.
 const double MIDDLE_POSITION = 0.5;
 
+/// How far past the limit of the option a knob gave a choice it must go to give the next one,
+/// between 0 and 1: two steps of a MIDI control, so that a knob that trembles by one step at
+/// the limit between two options does not make them flicker.
+const double FOLLOW_CHOICE_MARGIN = 2.0 / MidiMessage::MAXIMUM_DATA;
+
+/// Returns true when a position is within the band of the current option of a choice, widened
+/// by FOLLOW_CHOICE_MARGIN on each side.
+bool keepsCurrentChoice(const Setting* setting, double position)
+{
+  const QList<SettingOption> options = setting->info().options();
+  const int count = int(options.size());
+  const QString current = setting->value().toString();
+  for (int index = 0; index < count; ++index) {
+    if (options.at(index).id != current)
+      continue;
+    const double low = double(index) / count - FOLLOW_CHOICE_MARGIN;
+    const double high = double(index + 1) / count + FOLLOW_CHOICE_MARGIN;
+    return position >= low && position <= high;
+  }
+  return false;
+}
+
 /// Returns the key in the portable text of QKeySequence, as kept by LinkTrigger.
 QString portableKey(const QString& key)
 {
@@ -550,6 +572,9 @@ bool applyMidiLink(Setting* setting, LinkAction action, const MidiMessage& messa
   if (action == LinkAction::Follow) {
     if (message.kind != MidiMessage::ControlChange)
       return false;
+    // A choice keeps its option near its limits: see FOLLOW_CHOICE_MARGIN.
+    if (setting->info().type() == SettingInfo::Choice && keepsCurrentChoice(setting, message.position()))
+      return true;
     // A Boolean is on from position 0.5, which is 64 of 127.
     return setting->setNormalized(message.position());
   }
