@@ -19,6 +19,8 @@
  */
 
 #include "TestInspector.h"
+
+#include <QScopeGuard>
 #include "LearnMode.h"
 
 #include <memory>
@@ -353,6 +355,32 @@ void TestInspector::readOnlyRowIsDisabled()
   page.refresh("other");
   QVERIFY(!page.control("other")->isEnabled());
   Q_UNUSED(fixed);
+}
+
+void TestInspector::lockedRowIsGreyedWithItsReason()
+{
+  // A setting that changes a shape is greyed, with the reason in its tooltip, while the
+  // function of the main window says it is locked; the other settings stay as they are.
+  SettingGroup root;
+  root.addSetting(SettingInfo::number("width", "Width").geometry().description("The width."));
+  root.addSetting(SettingInfo::number("opacity", "Opacity"));
+  InspectorPage page(&root, "test");
+  QVERIFY(page.control("width")->isEnabled());
+
+  bool locked = true;
+  Inspector::setLockReason([&locked](const Setting* setting) {
+    return locked && setting->info().isGeometry() ? QString("Locked in performance mode") : QString();
+  });
+  const auto reset = qScopeGuard([] { Inspector::setLockReason(nullptr); });
+  Inspector::refreshEditable();
+  QVERIFY(!page.control("width")->isEnabled());
+  QVERIFY(page.control("opacity")->isEnabled());
+  QCOMPARE(page.row("width")->toolTip(), QString("The width.\nLocked in performance mode"));
+
+  locked = false;
+  Inspector::refreshEditable();
+  QVERIFY(page.control("width")->isEnabled());
+  QCOMPARE(page.row("width")->toolTip(), QString("The width."));
 }
 
 void TestInspector::switchToggles()

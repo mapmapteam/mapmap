@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <limits>
 
+#include <QApplication>
 #include <QHBoxLayout>
 #include <QContextMenuEvent>
 #include <QLabel>
@@ -130,10 +131,18 @@ SettingDisplayGroup describeDisplayGroup(SettingGroup* group, const QString& id)
   return { id, id, UNDESCRIBED_DISPLAY_ORDER, false };
 }
 
+/// Tells why a setting cannot be changed for now (see Inspector::setLockReason()).
+std::function<QString(const Setting*)>& lockReasonFunction()
+{
+  static std::function<QString(const Setting*)> reason;
+  return reason;
+}
+
 /// Returns true when the setting can be changed by the user.
 bool isEditable(const Setting* setting)
 {
-  return setting && !setting->info().isReadOnly() && setting->isAvailable();
+  return setting && !setting->info().isReadOnly() && setting->isAvailable()
+      && Inspector::lockReason(setting).isEmpty();
 }
 
 } // namespace
@@ -476,12 +485,26 @@ void InspectorRow::contextMenuEvent(QContextMenuEvent* event)
 void InspectorRow::updateEnabled()
 {
   bool any = false;
+  QString reason;
   for (SettingControl* control : _controls) {
     const bool editable = isEditable(control->setting());
     control->setEnabled(editable);
     any |= editable;
+    if (reason.isEmpty())
+      reason = Inspector::lockReason(control->setting());
   }
   _label->setEnabled(any);
+
+  // A greyed row says why, as long as it is greyed.
+  if (reason != _lockReason) {
+    _lockReason = reason;
+    QStringList tip;
+    if (!_description.isEmpty())
+      tip << _description;
+    if (!reason.isEmpty())
+      tip << reason;
+    setToolTip(tip.join(QChar('\n')));
+  }
 }
 
 void InspectorRow::mouseDoubleClickEvent(QMouseEvent* event)
@@ -958,6 +981,25 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
 
 // ---------------------------------------------------------------------------------------------
 // Inspector
+
+void Inspector::setLockReason(std::function<QString(const Setting*)> reason)
+{
+  lockReasonFunction() = std::move(reason);
+}
+
+QString Inspector::lockReason(const Setting* setting)
+{
+  const auto& reason = lockReasonFunction();
+  return setting && reason ? reason(setting) : QString();
+}
+
+void Inspector::refreshEditable()
+{
+  for (QWidget* widget : QApplication::allWidgets()) {
+    if (InspectorRow* row = qobject_cast<InspectorRow*>(widget))
+      row->updateEnabled();
+  }
+}
 
 void Inspector::useMapMapColors(QWidget* widget)
 {
