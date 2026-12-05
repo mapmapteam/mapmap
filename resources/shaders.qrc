@@ -16,5 +16,6 @@
     <file alias="posterize.fs">shaders/posterize.fs</file>
     <file alias="luma-key.fs">shaders/luma-key.fs</file>
     <file alias="kaleidoscope.fs">shaders/kaleidoscope.fs</file>
+    <file alias="mirror.fs">shaders/mirror.fs</file>
   </qresource>
 </RCC>

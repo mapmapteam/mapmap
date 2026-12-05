@@ -60,6 +60,7 @@ const char* const THRESHOLD = "mapmap.shaders:threshold.fs";
 const char* const POSTERIZE = "mapmap.shaders:posterize.fs";
 const char* const LUMA_KEY = "mapmap.shaders:luma-key.fs";
 const char* const KALEIDOSCOPE = "mapmap.shaders:kaleidoscope.fs";
+const char* const MIRROR = "mapmap.shaders:mirror.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -327,6 +328,8 @@ void addShippedEffectRows()
   QTest::newRow("kaleidoscope")
       << QString(KALEIDOSCOPE) << QString("Kaleidoscope")
       << QStringList({ "segments", "center", "sample_rotation", "rotation", "zoom" });
+  QTest::newRow("mirror") << QString(MIRROR) << QString("Mirror")
+                          << QStringList({ "horizontal", "from_right", "vertical", "from_bottom", "center", "angle" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -1417,6 +1420,82 @@ void TestEffects::kaleidoscopeRepeatsASlice()
       QVERIFY2(small.pixelColor(column, row).alpha() >= FULL - TOLERANCE,
                qPrintable(QString("pixel (%1, %2) is %3").arg(column).arg(row)
                           .arg(colorText(small.pixelColor(column, row)))));
+}
+
+void TestEffects::mirrorKeepsOneHalf()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // The position of the centre of a pixel, from 0 to 1.
+  auto at = [](double pixel) { return (pixel + 0.5) / SIZE; };
+  const int left = 10;
+  const int right = SIZE - 1 - left;
+  const int top = 20;
+  const int bottom = SIZE - 1 - top;
+
+  // Left and right: the left half stays, the right half shows it in a mirror.
+  const EffectImages horizontal = positionImages(MIRROR, QVariantMap());
+  QVERIFY2(!horizontal.onSource.isNull() && !horizontal.onLayer.isNull(), "The effect is not drawn");
+  for (const QImage& image : { horizontal.onSource, horizontal.onLayer })
+  {
+    CHECK_POINT(image, left, top, QPointF(at(left), at(top)));
+    CHECK_POINT(image, right, top, QPointF(at(left), at(top)));
+    CHECK_POINT(image, right, bottom, QPointF(at(left), at(bottom)));
+  }
+
+  // Top and bottom only: the top half stays.
+  const EffectImages vertical = positionImages(MIRROR, QVariantMap({ { "horizontal", false }, { "vertical", true } }));
+  for (const QImage& image : { vertical.onSource, vertical.onLayer })
+  {
+    CHECK_POINT(image, right, top, QPointF(at(right), at(top)));
+    CHECK_POINT(image, right, bottom, QPointF(at(right), at(top)));
+  }
+
+  // From the right: the right half stays, the left half shows it in a mirror.
+  const EffectImages fromRight = positionImages(MIRROR, QVariantMap({ { "from_right", true } }));
+  for (const QImage& image : { fromRight.onSource, fromRight.onLayer })
+  {
+    CHECK_POINT(image, left, top, QPointF(at(right), at(top)));
+    CHECK_POINT(image, right, top, QPointF(at(right), at(top)));
+  }
+
+  // Both, each from its own side: from the right and from the top, the top right quarter is
+  // seen four times; from the left and from the bottom, the bottom left one.
+  const EffectImages topRight = positionImages(MIRROR, QVariantMap({ { "vertical", true }, { "from_right", true } }));
+  const EffectImages bottomLeft = positionImages(MIRROR, QVariantMap({ { "vertical", true }, { "from_bottom", true } }));
+  for (const QImage& image : { topRight.onSource, topRight.onLayer })
+  {
+    CHECK_POINT(image, left, bottom, QPointF(at(right), at(top)));
+    CHECK_POINT(image, right, top, QPointF(at(right), at(top)));
+  }
+  for (const QImage& image : { bottomLeft.onSource, bottomLeft.onLayer })
+  {
+    CHECK_POINT(image, right, top, QPointF(at(left), at(bottom)));
+    CHECK_POINT(image, left, bottom, QPointF(at(left), at(bottom)));
+  }
+
+  // From the bottom alone does nothing while Vertical is off.
+  const EffectImages bottomOnly = positionImages(MIRROR, QVariantMap({ { "horizontal", false }, { "from_bottom", true } }));
+  CHECK_POINT(bottomOnly.onSource, right, top, QPointF(at(right), at(top)));
+
+  // The mirror moved to a quarter of the width, at 16 pixels: what is right of it shows what is
+  // left of it, and what falls beyond the left edge is read again in a mirror.
+  const EffectImages moved = positionImages(MIRROR, QVariantMap({ { "center", QPointF(0.25, 0.5) } }));
+  const double axis = 0.25 * SIZE;
+  CHECK_POINT(moved.onSource, 20, top, QPointF((2.0 * axis - 20.5) / SIZE, at(top)));
+  CHECK_POINT(moved.onSource, 60, top, QPointF(-(2.0 * axis - 60.5) / SIZE, at(top)));
+
+  // Turned a quarter turn, the mirror between left and right lies between top and bottom.
+  const EffectImages turned = positionImages(MIRROR, QVariantMap({ { "angle", 90.0 } }));
+  CHECK_POINT(turned.onSource, right, bottom, QPointF(at(right), at(top)));
+  CHECK_POINT(turned.onSource, right, top, QPointF(at(right), at(top)));
+
+  // On a layer that shows the right half of the source, the mirror is in the middle of that
+  // half: the right of the drawing shows the left of the part, never the left of the source.
+  const QImage half = positionImages(MIRROR, QVariantMap(), QRectF(0.5, 0, 0.5, 1)).onLayer;
+  CHECK_POINT(half, right, top, QPointF(0.5 + 0.5 * at(left), at(top)));
+  CHECK_POINT(half, left, top, QPointF(0.5 + 0.5 * at(left), at(top)));
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

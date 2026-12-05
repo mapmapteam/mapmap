@@ -9,6 +9,7 @@ The shaders of this folder are part of MapMap, under the GNU General Public Lice
 | `colorize.fs` | False Color by zoidberg (ISF-Files, MIT License). |
 | `posterize.fs` | Posterize by VIDVOX and Luminance Posterize by zoidberg (ISF-Files, MIT License), with the conversions between RGB and HSV of Sam Hocevar that the latter gives. |
 | `kaleidoscope.fs` | Kaleidoscope by VIDVOX (ISF-Files, MIT License). |
+| `mirror.fs` | Mirror by VIDVOX (ISF-Files, MIT License). |
 | `gradient.fs` | Linear Gradient and Radial Gradient by Carter Rosenberg (ISF-Files, MIT License). Blend: the OKLab colour space of Björn Ottosson (MIT License). |
 | `stripes.fs` | Stripes by VIDVOX (ISF-Files, MIT License). Blend: the OKLab colour space of Björn Ottosson (MIT License). |
 | `waves.fs` | Blend: the OKLab colour space of Björn Ottosson (MIT License). |
