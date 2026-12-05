@@ -6,92 +6,92 @@
     <message>
         <location filename="../src/core/BlendMode.cpp" line="42"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Normal</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="43"/>
         <source>The layer covers what is under it, as its transparency says. Over black: the layer as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>The layer covers what is under it, as its transparency says. Over black: the layer as it is.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="45"/>
         <source>Multiply</source>
-        <translation type="unfinished"></translation>
+        <translation>Multiply</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="46"/>
         <source>Darkens what is under the layer; white in the layer changes nothing. Over black, or with nothing under it: black, the layer disappears.</source>
-        <translation type="unfinished"></translation>
+        <translation>Darkens what is under the layer; white in the layer changes nothing. Over black, or with nothing under it: black, the layer disappears.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="48"/>
         <source>Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Screen</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="49"/>
         <source>Lightens what is under the layer; black in the layer changes nothing. Over black: the layer as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lightens what is under the layer; black in the layer changes nothing. Over black: the layer as it is.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="51"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation>Add</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="52"/>
         <source>Adds the light of the layer to the light under it, and quickly reaches white. Over black: the layer as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Adds the light of the layer to the light under it, and quickly reaches white. Over black: the layer as it is.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="54"/>
         <source>Overlay</source>
-        <translation type="unfinished"></translation>
+        <translation>Overlay</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="55"/>
         <source>Strengthens the contrast: darkens the dark parts under the layer and lightens the light ones. Over black: black, the layer disappears.</source>
-        <translation type="unfinished"></translation>
+        <translation>Strengthens the contrast: darkens the dark parts under the layer and lightens the light ones. Over black: black, the layer disappears.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="57"/>
         <source>Soft Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Soft Light</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="58"/>
         <source>Like Overlay, more gently. Over black: black, the layer disappears.</source>
-        <translation type="unfinished"></translation>
+        <translation>Like Overlay, more gently. Over black: black, the layer disappears.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="59"/>
         <source>Color</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Color</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="60"/>
         <source>The hue and the saturation of the layer, on the brightness of what is under it. Over black: black, the layer disappears.</source>
-        <translation type="unfinished"></translation>
+        <translation>The hue and the saturation of the layer, on the brightness of what is under it. Over black: black, the layer disappears.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="62"/>
         <source>Luminosity</source>
-        <translation type="unfinished"></translation>
+        <translation>Luminosity</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="63"/>
         <source>The brightness of the layer, with the colours of what is under it. Over black: the layer in grey.</source>
-        <translation type="unfinished"></translation>
+        <translation>The brightness of the layer, with the colours of what is under it. Over black: the layer in grey.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="65"/>
         <source>Difference</source>
-        <translation type="unfinished"></translation>
+        <translation>Difference</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="66"/>
         <source>The gap between the layer and what is under it; white in the layer inverts it. Over black: the layer as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>The gap between the layer and what is under it; white in the layer inverts it. Over black: the layer as it is.</translation>
     </message>
 </context>
 <context>
@@ -2628,7 +2628,7 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
     <message>
         <location filename="../src/gui/inspector/ChoiceChips.cpp" line="141"/>
         <source>%1: %2</source>
-        <translation type="unfinished">%1: %2</translation>
+        <translation>%1: %2</translation>
     </message>
 </context>
 <context>
@@ -3141,12 +3141,12 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
     <message>
         <location filename="../src/core/Layer.cpp" line="65"/>
         <source>Blend Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Blend Mode</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="68"/>
         <source>How this layer mixes with what is drawn under it, in the output.</source>
-        <translation type="unfinished"></translation>
+        <translation>How this layer mixes with what is drawn under it, in the output.</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="83"/>
@@ -3335,7 +3335,7 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="546"/>
         <source>Blend mode: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Blend mode: %1</translation>
     </message>
 </context>
 <context>
