@@ -70,6 +70,7 @@ private slots:
   void thresholdSplitsTheImage();
   void posterizeMakesBands();
   void lumaKeyMakesTheDarkTransparent();
+  void kaleidoscopeRepeatsASlice();
   void sourceAndLayerEffectsCompose();
 };
 
