@@ -1967,7 +1967,7 @@ void MainWindow::handleMidiMessage(const QString& port, const MidiMessage& messa
     statusBar()->showMessage(tr("%1 → %2").arg(trigger.text(), label));
     // A control gives its position at once: the setting follows from the first message.
     if (link.action == LinkAction::Follow)
-      applyMidiLink(mappingManager->linkTargetSetting(link.target), link.action, message);
+      applyMidiLink(mappingManager->linkWritableSetting(link.target), link.action, message);
     return;
   }
 
@@ -1982,9 +1982,10 @@ void MainWindow::handleMidiMessage(const QString& port, const MidiMessage& messa
       statusBar()->showMessage(tr("Click a control outlined in blue first, then move %1.").arg(trigger.text()));
     return;
   }
-  // A link to a deleted element does nothing, until the deletion is undone.
+  // A link to a deleted element does nothing, until the deletion is undone, nor a link to a
+  // shape that is locked or in performance mode.
   const Link& link = links.links().at(index);
-  if (applyMidiLink(mappingManager->linkTargetSetting(link.target), link.action, message,
+  if (applyMidiLink(mappingManager->linkWritableSetting(link.target), link.action, message,
                     link.target.component, previousValue)
       && _linksWindow->isVisible())
     _linksWindow->flash(index);
@@ -1995,9 +1996,11 @@ void MainWindow::applyLink(int index)
   const LinkTable& links = mappingManager->links();
   if (index < 0 || index >= links.count())
     return;
-  // A link to a deleted element does nothing, until the deletion is undone.
+  // A link to a deleted element does nothing, until the deletion is undone, nor a link to a
+  // shape that is locked or in performance mode.
   const Link& link = links.links().at(index);
-  applyLinkAction(mappingManager->linkTargetSetting(link.target), link.action, link.target.component);
+  if (!applyLinkAction(mappingManager->linkWritableSetting(link.target), link.action, link.target.component))
+    return;
   // The list of the links shows which one acted.
   if (_linksWindow->isVisible())
     _linksWindow->flash(index);

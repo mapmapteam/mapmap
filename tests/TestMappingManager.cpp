@@ -18,6 +18,8 @@
 #include <QSignalSpy>
 #include <QUndoStack>
 #include "Shapes.h"
+#include "Link.h"
+#include "MidiMessage.h"
 
 using namespace mmp;
 
@@ -654,4 +656,115 @@ void TestMappingManager::namesGroupsAfterTheirLayers()
 
   QCOMPARE(Group::numberedName({}), QString("Group 1"));
   QCOMPARE(Group::numberedName({ "Group 1", "Group 3" }), QString("Group 2"));
+}
+
+void TestMappingManager::geometryGateByModeLockAndOrigin_data()
+{
+  QTest::addColumn<bool>("performance");
+  QTest::addColumn<bool>("locked");
+  QTest::addColumn<int>("origin");
+  QTest::addColumn<bool>("allowed");
+
+  const QList<QPair<const char*, MappingManager::ChangeOrigin>> origins = {
+    { "interface", MappingManager::ChangeOrigin::Interface },
+    { "link",      MappingManager::ChangeOrigin::Link },
+    { "osc",       MappingManager::ChangeOrigin::Osc },
+    { "mcp",       MappingManager::ChangeOrigin::Mcp },
+  };
+  for (const auto& origin : origins)
+  {
+    const bool remote = origin.second == MappingManager::ChangeOrigin::Osc
+                     || origin.second == MappingManager::ChangeOrigin::Mcp;
+    for (bool performance : { false, true })
+      for (bool locked : { false, true })
+        QTest::addRow("%s, %s, %s", origin.first, performance ? "performance" : "edit", locked ? "locked" : "free")
+            << performance << locked << int(origin.second) << (remote || (!performance && !locked));
+  }
+}
+
+void TestMappingManager::geometryGateByModeLockAndOrigin()
+{
+  QFETCH(bool, performance);
+  QFETCH(bool, locked);
+  QFETCH(int, origin);
+  QFETCH(bool, allowed);
+
+  MappingManager manager;
+  Source::ptr red = makeColor("red");
+  manager.addSource(red);
+  Layer::ptr layer = makeColorLayer(red, "wall");
+  manager.addLayer(layer);
+  manager.setPerformanceMode(performance);
+  layer->setLocked(locked);
+
+  const auto from = MappingManager::ChangeOrigin(origin);
+  QCOMPARE(manager.canChangeGeometry(layer.data(), from), allowed);
+  QCOMPARE(manager.canChangeGeometry(layer->getShape().data(), from), allowed);
+  QCOMPARE(manager.canChangeGeometry(layer->getInputShape().data(), from), allowed);
+}
+
+void TestMappingManager::linksDoNotMoveLockedShapes()
+{
+  // A key or a MIDI knob linked to a vertex moves it in edit mode only, and only while its
+  // layer is not locked; the links to anything else still act.
+  MappingManager manager;
+  Source::ptr red = makeColor("red");
+  manager.addSource(red);
+  // Large enough for a step of a pixel to keep it a quad.
+  MShape::ptr quad(new Quad(QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100)));
+  Layer::ptr layer(new TextureLayer(red, quad, MShape::ptr(quad->clone())));
+  manager.addLayer(layer);
+
+  const LinkTarget vertexX = LinkTarget::of(LinkTarget::LayerElement, layer->getId(),
+                                            "output/vertices/0", LinkTarget::XCoordinate);
+  const LinkTarget visible = LinkTarget::of(LinkTarget::LayerElement, layer->getId(), "visible");
+  const LinkTarget vertex = LinkTarget::of(LinkTarget::LayerElement, layer->getId(), "output/vertices/0");
+  QVERIFY(manager.linkTargetSetting(vertexX));
+  QVERIFY(manager.linkTargetSetting(vertex)->info().isGeometry());
+  QVERIFY(!manager.linkTargetSetting(visible)->info().isGeometry());
+
+  MidiMessage knob;
+  knob.kind = MidiMessage::ControlChange;
+  knob.channel = MidiMessage::FIRST_CHANNEL;
+  knob.number = 21;
+  knob.value = 70;
+
+  auto moveByKey = [&]() {
+    return applyLinkAction(manager.linkWritableSetting(vertexX), LinkAction::StepUp, LinkTarget::XCoordinate);
+  };
+  auto moveByKnob = [&]() {
+    return applyMidiLink(manager.linkWritableSetting(vertexX), LinkAction::Relative, knob,
+                         LinkTarget::XCoordinate, 64);
+  };
+  const QPointF start = layer->getShape()->getVertex(0);
+
+  // Edit mode, not locked: both move it.
+  QVERIFY(moveByKey());
+  QVERIFY(moveByKnob());
+  QVERIFY(layer->getShape()->getVertex(0).x() > start.x());
+
+  // Performance mode: neither moves it; the eye still answers.
+  const QPointF moved = layer->getShape()->getVertex(0);
+  manager.setPerformanceMode(true);
+  QVERIFY(!manager.linkWritableSetting(vertexX));
+  QVERIFY(!moveByKey());
+  QVERIFY(!moveByKnob());
+  QCOMPARE(layer->getShape()->getVertex(0), moved);
+  QVERIFY(applyLinkAction(manager.linkWritableSetting(visible), LinkAction::Toggle));
+  QVERIFY(!layer->isVisible());
+
+  // A link to the performance mode, a setting of the project, switches it back.
+  const LinkTarget mode = LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, "performance");
+  QVERIFY(applyLinkAction(manager.linkWritableSetting(mode), LinkAction::Toggle));
+  QVERIFY(!manager.isPerformanceMode());
+
+  // Edit mode, locked layer: still blocked.
+  layer->setLocked(true);
+  QVERIFY(!moveByKey());
+  QVERIFY(!moveByKnob());
+  QCOMPARE(layer->getShape()->getVertex(0), moved);
+
+  // OSC and MCP do not go through links: the setting itself still takes the value.
+  QVERIFY(manager.linkTargetSetting(vertexX)->setValue(QPointF(5, 5)));
+  QCOMPARE(layer->getShape()->getVertex(0), QPointF(5, 5));
 }

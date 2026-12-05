@@ -93,6 +93,7 @@ void Mesh::_declareSettings(SettingGroup* root)
                    .bounds(MIN_MESH_DIVISIONS, MAX_MESH_DIVISIONS)
                    .defaultValue(MIN_MESH_DIVISIONS)
                    .displayRow("subdivisions")
+                   .geometry()
                    .description(tr("The number of columns of vertices of the mesh, its two edges included.")))
       ->bind([this]() { return QVariant(nColumns()); },
              [this](const QVariant& value) { setNColumns(value.toInt()); return true; });
@@ -102,6 +103,7 @@ void Mesh::_declareSettings(SettingGroup* root)
                    .bounds(MIN_MESH_DIVISIONS, MAX_MESH_DIVISIONS)
                    .defaultValue(MIN_MESH_DIVISIONS)
                    .displayRow("subdivisions")
+                   .geometry()
                    .description(tr("The number of rows of vertices of the mesh, its two edges included.")))
       ->bind([this]() { return QVariant(nRows()); },
              [this](const QVariant& value) { setNRows(value.toInt()); return true; });

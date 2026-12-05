@@ -46,6 +46,9 @@ private slots:
   void restoresTheStack();
   void undoesStackChanges();
   void namesGroupsAfterTheirLayers();
+  void geometryGateByModeLockAndOrigin_data();
+  void geometryGateByModeLockAndOrigin();
+  void linksDoNotMoveLockedShapes();
 };
 
 #endif /* TEST_MAPPING_MANAGER_H_ */

@@ -139,7 +139,8 @@ SettingInfo::SettingInfo(Type type, const QString& id, const QString& label,
     _stored(true),
     _readOnly(false),
     _hidden(false),
-    _momentary(false)
+    _momentary(false),
+    _geometry(false)
 {
 }
 
@@ -279,6 +280,12 @@ SettingInfo& SettingInfo::readOnly()
 SettingInfo& SettingInfo::hidden()
 {
   _hidden = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::geometry()
+{
+  _geometry = true;
   return *this;
 }
 
