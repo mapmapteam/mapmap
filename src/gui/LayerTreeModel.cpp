@@ -211,6 +211,9 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
   case LockedRole:
     return layer->isLocked ? Qt::Checked : Qt::Unchecked;
 
+  case BlendRole:
+    return layer->blend;
+
   case Qt::UserRole:
     return QVariant(layer->id);
 
@@ -469,6 +472,14 @@ bool LayerTreeModel::setData(const QModelIndex &index, const QVariant &value, in
     }
   }
 
+  if (role == BlendRole && value.typeId() == QMetaType::QString) {
+    if (layer->blend != value.toString()) {
+      layer->blend = value.toString();
+      emit dataChanged(index, index);
+      return true;
+    }
+  }
+
   // Note: Removed the check for column as this was blocking OSC from changing name.
   if (role == Qt::EditRole /* && index.column() == MM::IconAndNameColum*/) {
     if (layer->label != value.toString()) {
@@ -521,6 +532,7 @@ void LayerTreeModel::addItem(Layer::ptr mapping, const QIcon &icon, const QStrin
   item.isVisible = mapping->isVisible();
   item.isLocked = mapping->isLocked();
   item.isSolo = mapping->isSolo();
+  item.blend = blendModeId(mapping->getBlendMode());
   TopRow top;
   top.layers << item;
   // The main window reads the whole model again right after, as it always did.
