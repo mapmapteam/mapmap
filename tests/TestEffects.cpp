@@ -63,6 +63,7 @@ const char* const KALEIDOSCOPE = "mapmap.shaders:kaleidoscope.fs";
 const char* const MIRROR = "mapmap.shaders:mirror.fs";
 const char* const TRANSFORM = "mapmap.shaders:transform.fs";
 const char* const PIXELATE = "mapmap.shaders:pixelate.fs";
+const char* const RGB_SHIFT = "mapmap.shaders:rgb-shift.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -338,6 +339,8 @@ void addShippedEffectRows()
                        "pivot", "stretch_x", "stretch_y", "outside" });
   QTest::newRow("pixelate") << QString(PIXELATE) << QString("Pixelate")
                             << QStringList({ "columns", "block_shape", "block_aspect", "gap", "gap_color" });
+  QTest::newRow("rgb shift") << QString(RGB_SHIFT) << QString("RGB Shift")
+                             << QStringList({ "distance", "angle", "radial", "red", "green", "blue" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -356,6 +359,12 @@ LayerEffectDrawing quarterEffect(const Effect* effect)
 const char* const POSITION_GENERATOR =
   "/*{ \"INPUTS\": [] }*/\n"
   "void main() { gl_FragColor = vec4(isf_FragNormCoord.x, 1.0 - isf_FragNormCoord.y, 0.0, 1.0); }\n";
+
+/// POSITION_GENERATOR with its blue from its right edge (0) to its left edge (1), so that each
+/// of the three channels says where it was read.
+const char* const POSITION_IN_EACH_CHANNEL_GENERATOR =
+  "/*{ \"INPUTS\": [] }*/\n"
+  "void main() { gl_FragColor = vec4(isf_FragNormCoord.x, 1.0 - isf_FragNormCoord.y, 1.0 - isf_FragNormCoord.x, 1.0); }\n";
 
 /// Largest difference allowed on a position read from the colours of POSITION_GENERATOR: a few
 /// steps of a colour of eight bits.
@@ -384,15 +393,17 @@ QVector<TexturedVertex> partVertices(const QRectF& part)
 
 /// Draws an effect on POSITION_GENERATOR, then on a layer of it that shows that part,
 /// stretched over the whole image drawn into. The generator, whose image has smaller copies
-/// (see IntermediateImage), is read as the graphics card reads a shrunk image.
-EffectImages positionImages(const Effect::ptr& effect, const QRectF& part = QRectF(0, 0, 1, 1))
+/// (see IntermediateImage), is read as the graphics card reads a shrunk image. Another generator
+/// can be given.
+EffectImages positionImages(const Effect::ptr& effect, const QRectF& part = QRectF(0, 0, 1, 1),
+                            const char* generator = POSITION_GENERATOR)
 {
   EffectImages images;
   if (!effect)
     return images;
 
   IsfGenerator source(IsfGenerator::ShaderPtr(
-      new IsfShader(IsfShader::fromText(POSITION_GENERATOR, "test.effects:position.fs", "position.fs"))));
+      new IsfShader(IsfShader::fromText(generator, "test.effects:position.fs", "position.fs"))));
   source.setResolution(SIZE);
   source.insertEffect(0, effect);
   FrameCounter::advance();
@@ -1701,6 +1712,65 @@ void TestEffects::pixelateMakesBlocks()
   const QImage part = positionImages(PIXELATE, QVariantMap({ { "columns", 4 } }), QRectF(0.5, 0, 0.5, 1)).onLayer;
   CHECK_POINT(part, 2, 2, QPointF(0.5 + 4.0 / SIZE, 4.0 / SIZE));
   CHECK_POINT(part, SIZE - 2, SIZE - 2, QPointF(1.0 - 4.0 / SIZE, 1.0 - 4.0 / SIZE));
+}
+
+void TestEffects::rgbShiftMovesTheChannels()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // The position each channel was read at, from the colour of a pixel: red and blue the
+  // horizontal one, green the vertical one.
+  auto redX = [](const QImage& image, int x, int y) { return image.pixelColor(x, y).redF(); };
+  auto greenY = [](const QImage& image, int x, int y) { return image.pixelColor(x, y).greenF(); };
+  auto blueX = [](const QImage& image, int x, int y) { return 1.0 - image.pixelColor(x, y).blueF(); };
+  auto at = [](double pixel) { return (pixel + 0.5) / SIZE; };
+  const int middle = SIZE / 2;
+  const double distance = 0.125;
+  auto shifted = [&](const QVariantMap& settings, const QRectF& part = QRectF(0, 0, 1, 1)) {
+    QVariantMap all = settings;
+    all["distance"] = distance;
+    Effect::ptr effect = shippedEffect(RGB_SHIFT, all);
+    return positionImages(effect, part, POSITION_IN_EACH_CHANNEL_GENERATOR);
+  };
+#define CHECK_READ(actual, expected) \
+  QVERIFY2(qAbs((actual) - (expected)) <= POSITION_TOLERANCE, \
+           qPrintable(QString("read at %1, expected %2").arg(actual).arg(expected)))
+
+  // As it is: the red moved to the right, the blue to the left, the green where it was.
+  const EffectImages apart = shifted(QVariantMap());
+  QVERIFY2(!apart.onSource.isNull() && !apart.onLayer.isNull(), "The effect is not drawn");
+  for (const QImage& image : { apart.onSource, apart.onLayer })
+  {
+    CHECK_READ(redX(image, middle, middle), at(middle) - distance);
+    CHECK_READ(blueX(image, middle, middle), at(middle) + distance);
+    CHECK_READ(greenY(image, middle, middle), at(middle));
+    QCOMPARE(image.pixelColor(middle, middle).alpha(), FULL);
+  }
+
+  // A quarter turn clockwise: the green moved down by half the distance, the others stay.
+  const QImage down = shifted(QVariantMap({ { "angle", 90.0 }, { "green", 0.5 } })).onSource;
+  CHECK_READ(greenY(down, middle, middle), at(middle) - 0.5 * distance);
+  CHECK_READ(redX(down, middle, middle), at(middle));
+
+  // Away from the centre: a quarter of the height to the right of it, the red moves by half
+  // the distance.
+  const int right = middle + SIZE / 4;
+  const QImage lens = shifted(QVariantMap({ { "radial", true } })).onSource;
+  CHECK_READ(redX(lens, right, middle), at(right) - 2.0 * distance * (at(right) - 0.5));
+  CHECK_READ(redX(lens, middle, middle), at(middle));
+
+  // Along the left edge, the red comes from beyond the image: nothing; the blue is still there.
+  const QColor edge = apart.onSource.pixelColor(2, middle);
+  QCOMPARE(edge.red(), 0);
+  QVERIFY2(edge.blue() > 0 && edge.alpha() == FULL, qPrintable(colorText(edge)));
+
+  // On a layer that shows the right half of the source: along its left edge too, the red comes
+  // from beyond the part, which it does not read.
+  const QImage part = shifted(QVariantMap(), QRectF(0.5, 0, 0.5, 1)).onLayer;
+  QCOMPARE(part.pixelColor(2, middle).red(), 0);
+  CHECK_READ(redX(part, middle, middle), 0.75 - distance);
+#undef CHECK_READ
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

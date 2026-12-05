@@ -75,6 +75,7 @@ private slots:
   void seamlessReadLeavesNoSeam();
   void transformMovesScalesAndTiles();
   void pixelateMakesBlocks();
+  void rgbShiftMovesTheChannels();
   void sourceAndLayerEffectsCompose();
 };
 

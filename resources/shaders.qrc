@@ -19,5 +19,6 @@
     <file alias="mirror.fs">shaders/mirror.fs</file>
     <file alias="transform.fs">shaders/transform.fs</file>
     <file alias="pixelate.fs">shaders/pixelate.fs</file>
+    <file alias="rgb-shift.fs">shaders/rgb-shift.fs</file>
   </qresource>
 </RCC>
