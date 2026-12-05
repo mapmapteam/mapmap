@@ -2,6 +2,99 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de_DE">
 <context>
+    <name>BlendMode</name>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="42"/>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="43"/>
+        <source>The layer covers what is under it, as its transparency says. Over black: the layer as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="45"/>
+        <source>Multiply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="46"/>
+        <source>Darkens what is under the layer; white in the layer changes nothing. Over black, or with nothing under it: black, the layer disappears.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="48"/>
+        <source>Screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="49"/>
+        <source>Lightens what is under the layer; black in the layer changes nothing. Over black: the layer as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="51"/>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="52"/>
+        <source>Adds the light of the layer to the light under it, and quickly reaches white. Over black: the layer as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="54"/>
+        <source>Overlay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="55"/>
+        <source>Strengthens the contrast: darkens the dark parts under the layer and lightens the light ones. Over black: black, the layer disappears.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="57"/>
+        <source>Soft Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="58"/>
+        <source>Like Overlay, more gently. Over black: black, the layer disappears.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="59"/>
+        <source>Color</source>
+        <translation type="unfinished">Farbe</translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="60"/>
+        <source>The hue and the saturation of the layer, on the brightness of what is under it. Over black: black, the layer disappears.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="62"/>
+        <source>Luminosity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="63"/>
+        <source>The brightness of the layer, with the colours of what is under it. Over black: the layer in grey.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="65"/>
+        <source>Difference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/BlendMode.cpp" line="66"/>
+        <source>The gap between the layer and what is under it; white in the layer inverts it. Over black: the layer as it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>GamepadEvent</name>
     <message>
         <location filename="../src/core/GamepadEvent.cpp" line="52"/>
@@ -157,163 +250,163 @@
 <context>
     <name>IsfShader</name>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="197"/>
+        <location filename="../src/core/IsfShader.cpp" line="203"/>
         <source>The file %1 cannot be read.</source>
         <translation>Die Datei %1 kann nicht gelesen werden.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="216"/>
+        <location filename="../src/core/IsfShader.cpp" line="222"/>
         <source>%1 does not start with an ISF header.</source>
         <translation>%1 beginnt nicht mit einem ISF-Header.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="222"/>
+        <location filename="../src/core/IsfShader.cpp" line="228"/>
         <source>The ISF header of %1 is not closed.</source>
         <translation>Der ISF-Header von %1 ist nicht abgeschlossen.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="229"/>
+        <location filename="../src/core/IsfShader.cpp" line="235"/>
         <source>The ISF header of %1 is not a JSON object: %2.</source>
         <translation>Der ISF-Header von %1 ist kein JSON-Objekt: %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="244"/>
+        <location filename="../src/core/IsfShader.cpp" line="250"/>
         <source>%1: the key %2 is ignored.</source>
         <translation>%1: Der Schlüssel %2 wird ignoriert.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="255"/>
+        <location filename="../src/core/IsfShader.cpp" line="261"/>
         <source>%1 has %2 passes: MapMap reads shaders of one pass only.</source>
         <translation>%1 hat %2 Durchläufe: MapMap liest nur Shader mit einem Durchlauf.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="257"/>
+        <location filename="../src/core/IsfShader.cpp" line="263"/>
         <source>%1 draws its pass into an image: MapMap does not read such passes yet.</source>
         <translation>%1 zeichnet seinen Durchlauf in ein Bild: MapMap liest solche Durchläufe noch nicht.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="260"/>
+        <location filename="../src/core/IsfShader.cpp" line="266"/>
         <source>%1 keeps images from one frame to the next: MapMap does not read such shaders yet.</source>
         <translation>%1 behält Bilder von einem Frame zum nächsten: MapMap liest solche Shader noch nicht.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="263"/>
+        <location filename="../src/core/IsfShader.cpp" line="269"/>
         <source>%1 imports images: MapMap does not read such shaders yet.</source>
         <translation>%1 importiert Bilder: MapMap liest solche Shader noch nicht.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="284"/>
+        <location filename="../src/core/IsfShader.cpp" line="290"/>
         <source>%1: GROUPS is not a list: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="293"/>
+        <location filename="../src/core/IsfShader.cpp" line="299"/>
         <source>%1: the key %2 of group %3 is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="302"/>
+        <location filename="../src/core/IsfShader.cpp" line="308"/>
         <source>%1: group %2 of GROUPS names no group of the inputs: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="334"/>
+        <location filename="../src/core/IsfShader.cpp" line="340"/>
         <source>%1: input %2 has no valid NAME.</source>
         <translation>%1: Eingang %2 hat keinen gültigen NAME.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="341"/>
+        <location filename="../src/core/IsfShader.cpp" line="347"/>
         <source>%1: the image input %2 is refused: MapMap gives an effect one image, named %3.</source>
         <translation>%1: Der Bildeingang %2 wird abgelehnt: MapMap gibt einem Effekt ein einziges Bild namens %3.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="344"/>
-        <location filename="../src/core/IsfShader.cpp" line="356"/>
+        <location filename="../src/core/IsfShader.cpp" line="350"/>
+        <location filename="../src/core/IsfShader.cpp" line="362"/>
         <source>%1: two inputs are named %2.</source>
         <translation>%1: Zwei Eingänge heißen %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="350"/>
+        <location filename="../src/core/IsfShader.cpp" line="356"/>
         <source>%1: the name %2 is reserved.</source>
         <translation>%1: Der Name %2 ist reserviert.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="361"/>
+        <location filename="../src/core/IsfShader.cpp" line="367"/>
         <source>%1: the key %2 of the input %3 is ignored.</source>
         <translation>%1: Der Schlüssel %2 des Eingangs %3 wird ignoriert.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="445"/>
+        <location filename="../src/core/IsfShader.cpp" line="451"/>
         <source>%1: inputs of type %2 are not read by MapMap.</source>
         <translation>%1: Eingänge vom Typ %2 werden von MapMap nicht gelesen.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="445"/>
+        <location filename="../src/core/IsfShader.cpp" line="451"/>
         <source>(none)</source>
         <translation>(keiner)</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="476"/>
+        <location filename="../src/core/IsfShader.cpp" line="482"/>
         <source>%1: the unit %2 of the input %3 is ignored.</source>
         <translation>%1: Die Einheit %2 des Eingangs %3 wird ignoriert.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="498"/>
+        <location filename="../src/core/IsfShader.cpp" line="504"/>
         <source>%1: generator %2 has no valid NAME.</source>
         <translation>%1: Generator %2 hat keinen gültigen NAME.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="504"/>
+        <location filename="../src/core/IsfShader.cpp" line="510"/>
         <source>%1: the generator %2 has the name of an input.</source>
         <translation>%1: Der Generator %2 trägt den Namen eines Eingangs.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="513"/>
+        <location filename="../src/core/IsfShader.cpp" line="519"/>
         <source>%1: generators of type %2 are not read: %3 stays at 0.</source>
         <translation>%1: Generatoren vom Typ %2 werden nicht gelesen: %3 bleibt bei 0.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="532"/>
+        <location filename="../src/core/IsfShader.cpp" line="538"/>
         <source>%1: the generator %2 names an input that does not exist: %3.</source>
         <translation>%1: Der Generator %2 nennt einen Eingang, der nicht existiert: %3.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="558"/>
+        <location filename="../src/core/IsfShader.cpp" line="564"/>
         <source>%1: the generator %2 gives its speed twice: %3 is ignored.</source>
         <translation>%1: Der Generator %2 gibt seine Geschwindigkeit zweimal an: %3 wird ignoriert.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="579"/>
+        <location filename="../src/core/IsfShader.cpp" line="585"/>
         <source>%1: the animator %2 has a shape MapMap does not draw, %3: it stays at 0.</source>
         <translation>%1: Der Animator %2 hat eine Form, die MapMap nicht zeichnet, %3: Er bleibt bei 0.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="587"/>
+        <location filename="../src/core/IsfShader.cpp" line="593"/>
         <source>%1: the parameter %2 of the generator %3 is ignored.</source>
         <translation>%1: Der Parameter %2 des Generators %3 wird ignoriert.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="599"/>
+        <location filename="../src/core/IsfShader.cpp" line="605"/>
         <source>%1: its #version line is ignored: MapMap compiles shaders in GLSL 1.20.</source>
         <translation>%1: Die #version-Zeile wird ignoriert: MapMap kompiliert Shader in GLSL 1.20.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="614"/>
+        <location filename="../src/core/IsfShader.cpp" line="620"/>
         <source>%1 is an effect that reads the time: MapMap does not animate effects yet.</source>
         <translation>%1 ist ein Effekt, der die Zeit liest: MapMap animiert Effekte noch nicht.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="616"/>
+        <location filename="../src/core/IsfShader.cpp" line="622"/>
         <source>%1 is an effect with GENERATORS: MapMap does not animate effects yet.</source>
         <translation>%1 ist ein Effekt mit GENERATORS: MapMap animiert Effekte noch nicht.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="620"/>
+        <location filename="../src/core/IsfShader.cpp" line="626"/>
         <source>%1 is an effect with the event input %2: MapMap does not animate effects yet.</source>
         <translation>%1 ist ein Effekt mit dem Ereigniseingang %2: MapMap animiert Effekte noch nicht.</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="623"/>
+        <location filename="../src/core/IsfShader.cpp" line="629"/>
         <source>%1: the name %2 is reserved: names starting with %3 are MapMap&apos;s.</source>
         <translation>%1: Der Name %2 ist reserviert: Namen, die mit %3 beginnen, gehören MapMap.</translation>
     </message>
@@ -485,12 +578,12 @@
         <translation>Effekt %1 entfernen</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="397"/>
+        <location filename="../src/core/Layer.cpp" line="431"/>
         <source>Problem at creation of shape.</source>
         <translation>Problem beim Erstellen der Form.</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="410"/>
+        <location filename="../src/core/Layer.cpp" line="444"/>
         <source>Unable to create shape of type &apos;%1&apos;.</source>
         <translation>Die Form vom Typ „%1“ kann nicht erstellt werden.</translation>
     </message>
@@ -525,127 +618,127 @@
         <translation>Das Projektfeld „%1“ muss ein Array sein.</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="141"/>
+        <location filename="../src/core/Link.cpp" line="163"/>
         <source>CC %1</source>
         <translation>CC %1</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="144"/>
+        <location filename="../src/core/Link.cpp" line="166"/>
         <source>%1 ch %2</source>
         <translation>%1 Kan. %2</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="151"/>
+        <location filename="../src/core/Link.cpp" line="173"/>
         <source>Keyboard</source>
         <translation>Tastatur</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="153"/>
+        <location filename="../src/core/Link.cpp" line="175"/>
         <source>MIDI</source>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="352"/>
+        <location filename="../src/core/Link.cpp" line="374"/>
         <source>Follow the control</source>
         <translation>Dem Regler folgen</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="354"/>
+        <location filename="../src/core/Link.cpp" line="376"/>
         <source>Follow the turns</source>
         <translation>Den Drehungen folgen</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="357"/>
+        <location filename="../src/core/Link.cpp" line="379"/>
         <source>Move right</source>
         <translation>Nach rechts</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="359"/>
+        <location filename="../src/core/Link.cpp" line="381"/>
         <source>Move down</source>
         <translation>Nach unten</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="360"/>
+        <location filename="../src/core/Link.cpp" line="382"/>
         <source>Increase</source>
         <translation>Erhöhen</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="363"/>
+        <location filename="../src/core/Link.cpp" line="385"/>
         <source>Move left</source>
         <translation>Nach links</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="365"/>
+        <location filename="../src/core/Link.cpp" line="387"/>
         <source>Move up</source>
         <translation>Nach oben</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="366"/>
+        <location filename="../src/core/Link.cpp" line="388"/>
         <source>Decrease</source>
         <translation>Verringern</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="374"/>
+        <location filename="../src/core/Link.cpp" line="396"/>
         <source>Toggle</source>
         <translation>Umschalten</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="375"/>
+        <location filename="../src/core/Link.cpp" line="397"/>
         <source>Turn on</source>
         <translation>Einschalten</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="376"/>
+        <location filename="../src/core/Link.cpp" line="398"/>
         <source>Turn off</source>
         <translation>Ausschalten</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="382"/>
+        <location filename="../src/core/Link.cpp" line="404"/>
         <source>Next option</source>
         <translation>Nächste Option</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="383"/>
+        <location filename="../src/core/Link.cpp" line="405"/>
         <source>Last option</source>
         <translation>Letzte Option</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="384"/>
+        <location filename="../src/core/Link.cpp" line="406"/>
         <source>First option</source>
         <translation>Erste Option</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="390"/>
+        <location filename="../src/core/Link.cpp" line="412"/>
         <source>Minimum or maximum</source>
         <translation>Minimum oder Maximum</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="391"/>
+        <location filename="../src/core/Link.cpp" line="413"/>
         <source>Set to maximum</source>
         <translation>Auf Maximum setzen</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="392"/>
+        <location filename="../src/core/Link.cpp" line="414"/>
         <source>Set to minimum</source>
         <translation>Auf Minimum setzen</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="414"/>
+        <location filename="../src/core/Link.cpp" line="436"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="419"/>
+        <location filename="../src/core/Link.cpp" line="441"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="421"/>
+        <location filename="../src/core/Link.cpp" line="443"/>
         <source>%1, x</source>
         <translation>%1, x</translation>
     </message>
     <message>
-        <location filename="../src/core/Link.cpp" line="423"/>
+        <location filename="../src/core/Link.cpp" line="445"/>
         <source>%1, y</source>
         <translation>%1, y</translation>
     </message>
@@ -1157,631 +1250,1036 @@
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="113"/>
-        <source>Gradient</source>
+        <source>Edges</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="114"/>
-        <source>A gradient of two or three colours, linear, radial, conic or in a diamond, repeated, mirrored and moving along its shape.</source>
+        <source>Draws the outlines of the image: lines where its brightness changes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="115"/>
-        <source>Shape</source>
+        <source>Stylize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="116"/>
-        <source>Linear goes across the image; radial goes out from the centre in circles; conic goes around the centre; diamond goes out from the centre in squares on their corners.</source>
+        <source>Strength</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="117"/>
-        <source>Linear</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="118"/>
-        <source>Radial</source>
+        <source>How bright the lines are: above 100 %, faint outlines show too.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="119"/>
-        <source>Conic</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="120"/>
-        <source>Diamond</source>
+        <source>The thickness of the lines, as a share of the height of the image; never thinner than a pixel.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="121"/>
-        <source>Angle</source>
+        <source>The changes of brightness below this one draw no line, which hides the grain of a video.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="122"/>
-        <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned. A radial gradient does not use it.</source>
+        <source>Line From</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="123"/>
-        <source>Center</source>
+        <source>The colour of the lines: the line colour, or the colour of the image under them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="124"/>
-        <source>The centre of a radial, conic or diamond gradient, from the top left corner (0, 0) to the bottom right corner (1, 1). A linear gradient does not use it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="125"/>
-        <source>Repeats</source>
-        <translation type="unfinished"></translation>
+        <source>Image</source>
+        <translation type="unfinished">Bild</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="126"/>
-        <source>How many times the gradient repeats across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
+        <source>The colour of the lines, when they take it from the line colour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="127"/>
-        <source>Mirror</source>
+        <source>Background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="128"/>
-        <source>Each repeat goes from the first colour to the last and back, with no edge between repeats.</source>
+        <source>What is seen between the lines: black, the image, or nothing, which lets what is behind show.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="129"/>
-        <source>Hardness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="130"/>
-        <source>0 blends the colours smoothly; 100 % gives bands of plain colour with sharp edges.</source>
+        <source>Black</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="131"/>
-        <source>Color A</source>
+        <source>Gradient</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="132"/>
-        <source>The first colour.</source>
+        <source>A gradient of two or three colours, linear, radial, conic or in a diamond, repeated, mirrored and moving along its shape.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="133"/>
-        <source>Color B</source>
+        <source>Shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="134"/>
-        <source>The second colour, the last one with two colours.</source>
+        <source>Linear goes across the image; radial goes out from the centre in circles; conic goes around the centre; diamond goes out from the centre in squares on their corners.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="135"/>
-        <source>Color C</source>
+        <source>Linear</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="136"/>
-        <source>The third colour, used with Three Colors.</source>
+        <source>Radial</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="137"/>
-        <source>Three Colors</source>
+        <source>Conic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="138"/>
-        <source>Goes from Color A to Color B, then to Color C.</source>
+        <source>Diamond</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="139"/>
-        <source>Swap Colors</source>
+        <source>Angle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="140"/>
-        <source>Swaps the first and the last colour.</source>
+        <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned. A radial gradient does not use it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="141"/>
-        <source>Blend</source>
+        <source>Center</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="142"/>
-        <source>How one colour turns into the next: RGB in a straight line; Hue through the hues, the shorter way round the colour wheel; Rainbow the longer way round, all the hues when both colours have the same. A grey takes the hue of the other colour.</source>
+        <source>The centre of a radial, conic or diamond gradient, from the top left corner (0, 0) to the bottom right corner (1, 1). A linear gradient does not use it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="143"/>
-        <source>RGB</source>
+        <source>Repeats</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="144"/>
-        <source>Rainbow</source>
+        <source>How many times the gradient repeats across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="145"/>
-        <source>How many repeats go by in a minute: at 6, the gradient moves by one repeat every 10 seconds; 0 keeps it still.</source>
+        <source>Mirror</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="146"/>
-        <source>The gradient moves the other way: towards the centre, or anticlockwise.</source>
+        <source>Each repeat goes from the first colour to the last and back, with no edge between repeats.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="147"/>
-        <source>Grid</source>
-        <translation>Raster</translation>
+        <source>Hardness</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="148"/>
-        <source>Lines of a colour on a background, along the borders and between columns and rows.</source>
-        <translation>Linien einer Farbe auf einem Hintergrund, entlang der Ränder und zwischen Spalten und Zeilen.</translation>
+        <source>0 blends the colours smoothly; 100 % gives bands of plain colour with sharp edges.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="149"/>
-        <source>Columns</source>
-        <translation>Spalten</translation>
+        <source>Color A</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="150"/>
-        <source>The number of columns between the lines.</source>
-        <translation>Die Anzahl der Spalten zwischen den Linien.</translation>
+        <source>The first colour.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="151"/>
-        <source>Rows</source>
-        <translation>Zeilen</translation>
+        <source>Color B</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="152"/>
-        <source>The number of rows between the lines.</source>
-        <translation>Die Anzahl der Zeilen zwischen den Linien.</translation>
+        <source>The second colour, the last one with two colours.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="153"/>
-        <source>Thickness</source>
-        <translation>Stärke</translation>
+        <source>Color C</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="154"/>
-        <source>The thickness of the lines.</source>
-        <translation>Die Stärke der Linien.</translation>
+        <source>The third colour, used with Three Colors.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="155"/>
-        <source>The colour between the lines.</source>
-        <translation>Die Farbe zwischen den Linien.</translation>
+        <source>Three Colors</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="156"/>
-        <source>Line Color</source>
-        <translation>Linienfarbe</translation>
+        <source>Goes from Color A to Color B, then to Color C.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="157"/>
-        <source>The colour of the lines.</source>
-        <translation>Die Farbe der Linien.</translation>
+        <source>Swap Colors</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="158"/>
-        <source>Invert</source>
+        <source>Swaps the first and the last colour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="159"/>
-        <source>Inverts the colours of the image, as a photographic negative.</source>
+        <source>Blend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="160"/>
-        <source>Keep Colors</source>
+        <source>How one colour turns into the next: RGB in a straight line; Hue through the hues, the shorter way round the colour wheel; Rainbow the longer way round, all the hues when both colours have the same. A grey takes the hue of the other colour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="161"/>
-        <source>Inverts the light and the dark but keeps the colours: red stays red, lighter or darker.</source>
+        <source>RGB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="162"/>
-        <source>Threshold</source>
+        <source>Rainbow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="163"/>
-        <source>Only what is at least this light is inverted, as a solarized photograph.</source>
+        <source>How many repeats go by in a minute: at 6, the gradient moves by one repeat every 10 seconds; 0 keeps it still.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="164"/>
-        <source>Inverts the red, unless the colours are kept.</source>
+        <source>The gradient moves the other way: towards the centre, or anticlockwise.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="165"/>
-        <source>Inverts the green, unless the colours are kept.</source>
-        <translation type="unfinished"></translation>
+        <source>Grid</source>
+        <translation>Raster</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="166"/>
-        <source>Inverts the blue, unless the colours are kept.</source>
-        <translation type="unfinished"></translation>
+        <source>Lines of a colour on a background, along the borders and between columns and rows.</source>
+        <translation>Linien einer Farbe auf einem Hintergrund, entlang der Ränder und zwischen Spalten und Zeilen.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="167"/>
-        <source>Luma Key</source>
-        <translation type="unfinished"></translation>
+        <source>Columns</source>
+        <translation>Spalten</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
-        <source>Makes the dark parts of the image transparent, or the light ones, to show what is behind.</source>
-        <translation type="unfinished"></translation>
+        <source>The number of columns between the lines.</source>
+        <translation>Die Anzahl der Spalten zwischen den Linien.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
-        <source>Keying</source>
-        <translation type="unfinished"></translation>
+        <source>Rows</source>
+        <translation>Zeilen</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="170"/>
-        <source>Low Threshold</source>
-        <translation type="unfinished"></translation>
+        <source>The number of rows between the lines.</source>
+        <translation>Die Anzahl der Zeilen zwischen den Linien.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="118"/>
+        <source>Thickness</source>
+        <translation>Stärke</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="171"/>
-        <source>Darker than this, a pixel is transparent; lighter when inverted, it is opaque.</source>
-        <translation type="unfinished"></translation>
+        <source>The thickness of the lines.</source>
+        <translation>Die Stärke der Linien.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="172"/>
-        <source>High Threshold</source>
-        <translation type="unfinished"></translation>
+        <source>The colour between the lines.</source>
+        <translation>Die Farbe zwischen den Linien.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="125"/>
+        <source>Line Color</source>
+        <translation>Linienfarbe</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="173"/>
-        <source>Lighter than this, a pixel is opaque; transparent when inverted. Between the two, it fades.</source>
-        <translation type="unfinished"></translation>
+        <source>The colour of the lines.</source>
+        <translation>Die Farbe der Linien.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="174"/>
-        <source>Removes the light parts instead of the dark ones.</source>
+        <source>Invert</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="175"/>
-        <source>Channel</source>
+        <source>Inverts the colours of the image, as a photographic negative.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="176"/>
-        <source>What is compared with the thresholds: the brightness seen by the eye, one channel, or the strongest of the three.</source>
+        <source>Keep Colors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="177"/>
-        <source>Noise</source>
+        <source>Inverts the light and the dark but keeps the colours: red stays red, lighter or darker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="120"/>
+        <source>Threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="178"/>
-        <source>Noise that moves slowly: smooth clouds, cells or a plasma, between two colours.</source>
+        <source>Only what is at least this light is inverted, as a solarized photograph.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="179"/>
-        <source>Kind</source>
+        <source>Inverts the red, unless the colours are kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="180"/>
-        <source>Smooth gives soft clouds; Cells, cells around points that wander; Plasma, waves that cross each other.</source>
+        <source>Inverts the green, unless the colours are kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="181"/>
-        <source>Smooth</source>
+        <source>Inverts the blue, unless the colours are kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="182"/>
-        <source>Cells</source>
+        <source>Kaleidoscope</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="183"/>
-        <source>Plasma</source>
+        <source>Repeats a slice of the image around a centre, each copy beside its mirror image, as in a kaleidoscope.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="184"/>
-        <source>Scale</source>
+        <source>The number of copies around the centre. Each is a slice of the image beside its mirror image, so that they meet without a seam.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="185"/>
-        <source>How many clouds, cells or waves cross the image.</source>
+        <source>The centre of the kaleidoscope, from the top left corner (0, 0) to the bottom right corner (1, 1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="186"/>
-        <source>Detail</source>
+        <source>Slice Angle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="187"/>
-        <source>How many layers of finer and finer noise, or of waves for the plasma, are added together. Each layer costs time to draw; cells have a single layer.</source>
+        <source>Turns the slice taken from the image around the centre, clockwise, to show another part of it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="188"/>
-        <source>Seed</source>
+        <source>Rotation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="189"/>
-        <source>Changes the pattern: each number gives another one, always the same.</source>
+        <source>Turns the whole kaleidoscope around its centre, clockwise.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="190"/>
-        <source>The colour of the low values.</source>
+        <source>Zoom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="191"/>
-        <source>The colour of the high values.</source>
+        <source>Enlarges the slices above 100 %, or makes them smaller below. Beyond the edges, the image is read again in a mirror.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="192"/>
-        <source>How many times a minute the noise goes through its motion and comes back to where it started: at 6, every 10 seconds; 0 keeps it still.</source>
+        <source>Luma Key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="193"/>
-        <source>The noise goes through its motion the other way.</source>
+        <source>Makes the dark parts of the image transparent, or the light ones, to show what is behind.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="194"/>
-        <source>Posterize</source>
+        <source>Keying</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="195"/>
-        <source>Reduces the image to a few levels of each colour, in flat bands, as a poster.</source>
+        <source>Low Threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="196"/>
-        <source>The number of levels of each colour, black and full included.</source>
+        <source>Darker than this, a pixel is transparent; lighter when inverted, it is opaque.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="197"/>
-        <source>Softness</source>
+        <source>High Threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="198"/>
-        <source>Shades between the bands: 0 % gives sharp edges, 100 % no bands.</source>
+        <source>Lighter than this, a pixel is opaque; transparent when inverted. Between the two, it fades.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="199"/>
-        <source>Dithering</source>
+        <source>Removes the light parts instead of the dark ones.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="200"/>
-        <source>Mixes the pixels of two neighbouring levels in a fine pattern, to suggest the shades between.</source>
+        <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="201"/>
-        <source>Brightness Only</source>
+        <source>What is compared with the thresholds: the brightness seen by the eye, one channel, or the strongest of the three.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="202"/>
-        <source>Keeps the colours and reduces only their brightness to levels.</source>
+        <source>Keeps one half of the image and shows its mirror image in place of the other, left and right, top and bottom, or both.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="203"/>
-        <source>Stripes</source>
+        <source>Horizontal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="204"/>
-        <source>Stripes of two colours, at any angle and width, going by.</source>
+        <source>Keeps the left half and shows its mirror image on the right, or the other way with From Right.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="205"/>
-        <source>How many pairs of stripes, one of each colour, cross the image.</source>
+        <source>From Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="206"/>
-        <source>The direction across the stripes, clockwise from left to right: at 0°, the stripes stand upright.</source>
+        <source>Keeps the right half instead, and shows its mirror image on the left.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="207"/>
-        <source>Width</source>
+        <source>Vertical</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="208"/>
-        <source>The share of each pair taken by the stripe of Color A.</source>
+        <source>Keeps the top half and shows its mirror image at the bottom, or the other way with From Bottom.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="209"/>
-        <source>How wide the blend between two stripes is, in pixels of the image: 0 gives sharp edges.</source>
+        <source>From Bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="210"/>
-        <source>The colour of every other stripe.</source>
+        <source>Keeps the bottom half instead, and shows its mirror image at the top.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="211"/>
-        <source>The colour of the stripes between.</source>
+        <source>Where the mirrors cross, from the top left corner (0, 0) to the bottom right corner (1, 1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="212"/>
-        <source>How many pairs of stripes go by in a minute: at 6, the stripes move by one pair every 10 seconds; 0 keeps them still.</source>
+        <source>Turns the mirrors around their centre, clockwise.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="213"/>
-        <source>The stripes go by the other way.</source>
+        <source>Noise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="214"/>
-        <source>Turns the image into two colours: what is darker than the threshold, and what is lighter.</source>
+        <source>Noise that moves slowly: smooth clouds, cells or a plasma, between two colours.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="215"/>
-        <source>Below it a pixel takes the dark colour, above it the light colour.</source>
+        <source>Kind</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="216"/>
-        <source>The width of the shades between the two colours, around the threshold: 0 % gives a sharp edge.</source>
+        <source>Smooth gives soft clouds; Cells, cells around points that wander; Plasma, waves that cross each other.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="217"/>
-        <source>What is compared with the threshold: the brightness seen by the eye, one channel, or the strongest of the three.</source>
+        <source>Smooth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="218"/>
-        <source>Colors</source>
+        <source>Cells</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="219"/>
-        <source>The colour of what is below the threshold.</source>
+        <source>Plasma</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="220"/>
-        <source>The colour of what is above the threshold.</source>
+        <source>Scale</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="221"/>
-        <source>Transparent</source>
+        <source>How many clouds, cells or waves cross the image.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="222"/>
-        <source>Which side lets what is behind show through instead of its colour.</source>
+        <source>Detail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="223"/>
-        <source>None</source>
+        <source>How many layers of finer and finer noise, or of waves for the plasma, are added together. Each layer costs time to draw; cells have a single layer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="224"/>
-        <source>Dark</source>
+        <source>Seed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="225"/>
-        <source>Light</source>
+        <source>Changes the pattern: each number gives another one, always the same.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="226"/>
-        <source>Waves</source>
+        <source>The colour of the low values.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="227"/>
-        <source>Waves of two colours, in straight lines or in rings around a centre, from soft to sharp, going forward.</source>
+        <source>The colour of the high values.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="228"/>
-        <source>Lines are straight waves across the image; rings go out from the centre.</source>
+        <source>How many times a minute the noise goes through its motion and comes back to where it started: at 6, every 10 seconds; 0 keeps it still.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="229"/>
-        <source>Lines</source>
+        <source>The noise goes through its motion the other way.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="230"/>
-        <source>The direction in which straight waves go, clockwise from left to right. Rings do not use it.</source>
+        <source>Pixelate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="231"/>
-        <source>The centre of the rings, from the top left corner (0, 0) to the bottom right corner (1, 1). Straight waves do not use it.</source>
+        <source>Turns the image into large blocks of one colour each.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="232"/>
-        <source>How many waves cross the image, or go from the centre to the edge.</source>
+        <source>The number of blocks across the width of the image: fewer, larger blocks.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="233"/>
-        <source>Sharpness</source>
+        <source>The shape of each block; around a round block or a diamond, the gap colour shows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="234"/>
-        <source>0 gives soft waves, a sine; 100 % gives bands of plain colour with sharp edges.</source>
+        <source>Square</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="235"/>
-        <source>The colour of the troughs.</source>
+        <source>Round</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="236"/>
-        <source>The colour of the crests.</source>
+        <source>Block Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="237"/>
-        <source>How many waves go by in a minute: at 6, the waves move by one wave every 10 seconds; 0 keeps them still.</source>
+        <source>The width of a block as a share of its height: 100 % for squares, more for wide blocks, less for tall ones.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="238"/>
+        <source>Gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="239"/>
+        <source>The space between the blocks, as a share of a block.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="240"/>
+        <source>Gap Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="241"/>
+        <source>The colour between the blocks; transparent lets what is behind show.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="242"/>
+        <source>Posterize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="243"/>
+        <source>Reduces the image to a few levels of each colour, in flat bands, as a poster.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="244"/>
+        <source>The number of levels of each colour, black and full included.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="245"/>
+        <source>Softness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="246"/>
+        <source>Shades between the bands: 0 % gives sharp edges, 100 % no bands.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="247"/>
+        <source>Dithering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="248"/>
+        <source>Mixes the pixels of two neighbouring levels in a fine pattern, to suggest the shades between.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="249"/>
+        <source>Brightness Only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="250"/>
+        <source>Keeps the colours and reduces only their brightness to levels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="251"/>
+        <source>RGB Shift</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="252"/>
+        <source>Moves the red, green and blue of the image apart, leaving coloured fringes along its edges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="253"/>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="254"/>
+        <source>How far the colours move apart, as a share of the height of the image.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="255"/>
+        <source>The direction in which the colours move: 0° to the right, turning clockwise.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="256"/>
+        <source>Moves the colours away from the centre instead, more towards the edges, as through a lens; the angle is then left aside.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="257"/>
+        <source>How far the red moves, as a share of the distance; below zero, the other way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="258"/>
+        <source>How far the green moves, as a share of the distance; below zero, the other way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="259"/>
+        <source>How far the blue moves, as a share of the distance; below zero, the other way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="260"/>
+        <source>Stripes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="261"/>
+        <source>Stripes of two colours, at any angle and width, going by.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="262"/>
+        <source>How many pairs of stripes, one of each colour, cross the image.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="263"/>
+        <source>The direction across the stripes, clockwise from left to right: at 0°, the stripes stand upright.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="264"/>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="265"/>
+        <source>The share of each pair taken by the stripe of Color A.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="266"/>
+        <source>How wide the blend between two stripes is, in pixels of the image: 0 gives sharp edges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="267"/>
+        <source>The colour of every other stripe.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="268"/>
+        <source>The colour of the stripes between.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="269"/>
+        <source>How many pairs of stripes go by in a minute: at 6, the stripes move by one pair every 10 seconds; 0 keeps them still.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="270"/>
+        <source>The stripes go by the other way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="271"/>
+        <source>Turns the image into two colours: what is darker than the threshold, and what is lighter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="272"/>
+        <source>Below it a pixel takes the dark colour, above it the light colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="273"/>
+        <source>The width of the shades between the two colours, around the threshold: 0 % gives a sharp edge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="274"/>
+        <source>What is compared with the threshold: the brightness seen by the eye, one channel, or the strongest of the three.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="275"/>
+        <source>Colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="276"/>
+        <source>The colour of what is below the threshold.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
+        <source>The colour of what is above the threshold.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="130"/>
+        <source>Transparent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <source>Which side lets what is behind show through instead of its colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="282"/>
+        <source>Transform</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="283"/>
+        <source>Moves, scales and turns the image, and repeats it in tiles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="284"/>
+        <source>Position</source>
+        <translation type="unfinished">Position</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="285"/>
+        <source>Where the pivot of the image goes, from the top left corner (0, 0) to the bottom right corner (1, 1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
+        <source>The size of the image: 100 % as it is, smaller below, larger above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="287"/>
+        <source>Turns the image around its pivot, clockwise.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="288"/>
+        <source>Tiling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="289"/>
+        <source>The number of copies of the image side by side, each narrower.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="290"/>
+        <source>The number of copies of the image one above the other, each lower.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="291"/>
+        <source>Mirror Tiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="292"/>
+        <source>Shows every other tile in a mirror, so that the tiles meet without a seam.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="293"/>
+        <source>Row Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="294"/>
+        <source>Slides every other row sideways by this share of a tile, as bricks in a wall.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="295"/>
+        <source>Skew</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="296"/>
+        <source>Slants the tiles: one tile lower, they are slid sideways by this share of a tile.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="297"/>
+        <source>Pivot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="298"/>
+        <source>The point of the image that stays at its position and around which it turns and scales, from its top left corner (0, 0) to its bottom right corner (1, 1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="299"/>
+        <source>Stretches the image across, after the scale: 100 % keeps its proportions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="300"/>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="301"/>
+        <source>Stretches the image up and down, after the scale: 100 % keeps its proportions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="302"/>
+        <source>Outside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="303"/>
+        <source>What is seen beyond the edges of the image: nothing, which lets what is behind show, its edge drawn out, the image repeated, or repeated in a mirror.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="304"/>
+        <source>Nothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="305"/>
+        <source>Edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="306"/>
+        <source>Repeat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="307"/>
+        <source>Waves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="308"/>
+        <source>Waves of two colours, in straight lines or in rings around a centre, from soft to sharp, going forward.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="309"/>
+        <source>Lines are straight waves across the image; rings go out from the centre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="310"/>
+        <source>Lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="311"/>
+        <source>The direction in which straight waves go, clockwise from left to right. Rings do not use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="312"/>
+        <source>The centre of the rings, from the top left corner (0, 0) to the bottom right corner (1, 1). Straight waves do not use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="313"/>
+        <source>How many waves cross the image, or go from the centre to the edge.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="314"/>
+        <source>Sharpness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="315"/>
+        <source>0 gives soft waves, a sine; 100 % gives bands of plain colour with sharp edges.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="316"/>
+        <source>The colour of the troughs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="317"/>
+        <source>The colour of the crests.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="318"/>
+        <source>How many waves go by in a minute: at 6, the waves move by one wave every 10 seconds; 0 keeps them still.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="319"/>
         <source>The waves go the other way: rings come towards the centre.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2132,14 +2630,22 @@ Im Performance-Modus gesperrt</translation>
     </message>
 </context>
 <context>
+    <name>mmp::ChoiceChips</name>
+    <message>
+        <location filename="../src/gui/inspector/ChoiceChips.cpp" line="141"/>
+        <source>%1: %2</source>
+        <translation type="unfinished">%1: %2</translation>
+    </message>
+</context>
+<context>
     <name>mmp::ChoiceControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="764"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="807"/>
         <source>%1 (missing)</source>
         <translation>%1 (fehlt)</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="768"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="811"/>
         <source>(none)</source>
         <translation>(keine)</translation>
     </message>
@@ -2147,7 +2653,7 @@ Im Performance-Modus gesperrt</translation>
 <context>
     <name>mmp::ColorControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="1194"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="1269"/>
         <source>Show the colour picker</source>
         <translation>Farbwähler anzeigen</translation>
     </message>
@@ -2643,42 +3149,52 @@ Im Performance-Modus gesperrt</translation>
 <context>
     <name>mmp::Layer</name>
     <message>
-        <location filename="../src/core/Layer.cpp" line="62"/>
+        <location filename="../src/core/Layer.cpp" line="65"/>
+        <source>Blend Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/Layer.cpp" line="68"/>
+        <source>How this layer mixes with what is drawn under it, in the output.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/Layer.cpp" line="83"/>
         <source>Solo</source>
         <translation>Solo</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="64"/>
+        <location filename="../src/core/Layer.cpp" line="85"/>
         <source>Whether this layer is in solo: while a layer is in solo, only the layers in solo are shown.</source>
         <translation>Ob diese Ebene solo geschaltet ist: Solange eine Ebene solo ist, werden nur die Solo-Ebenen angezeigt.</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="68"/>
+        <location filename="../src/core/Layer.cpp" line="89"/>
         <source>Visible</source>
         <translation>Sichtbar</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="71"/>
+        <location filename="../src/core/Layer.cpp" line="92"/>
         <source>Whether this layer is shown.</source>
         <translation>Ob diese Ebene angezeigt wird.</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="77"/>
+        <location filename="../src/core/Layer.cpp" line="98"/>
         <source>Depth</source>
         <translation>Tiefe</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="80"/>
+        <location filename="../src/core/Layer.cpp" line="101"/>
         <source>The position of this layer in the stack of layers, from 0 at the top. A layer of a group stays in its group.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="108"/>
+        <location filename="../src/core/Layer.cpp" line="129"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="113"/>
+        <location filename="../src/core/Layer.cpp" line="134"/>
         <source>The group of this layer, or 0 when it is in none. Putting a layer in a group moves it next to the other layers of the group.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2687,22 +3203,22 @@ Im Performance-Modus gesperrt</translation>
         <translation type="vanished">Die Position dieser Ebene im Ebenenstapel.</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="90"/>
+        <location filename="../src/core/Layer.cpp" line="111"/>
         <source>Has input shape</source>
         <translation>Hat Eingabeform</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="92"/>
+        <location filename="../src/core/Layer.cpp" line="113"/>
         <source>Whether this layer picks the region of its source it shows with an input shape.</source>
         <translation>Ob diese Ebene den gezeigten Bereich ihrer Quelle mit einer Eingabeform auswählt.</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="96"/>
+        <location filename="../src/core/Layer.cpp" line="117"/>
         <source>Source</source>
         <translation>Quelle</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="102"/>
+        <location filename="../src/core/Layer.cpp" line="123"/>
         <source>The source shown in this layer.</source>
         <translation>Die Quelle, die diese Ebene zeigt.</translation>
     </message>
@@ -2758,76 +3274,80 @@ Im Performance-Modus gesperrt</translation>
 <context>
     <name>mmp::LayerItemDelegate</name>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="333"/>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="476"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="578"/>
         <source>Solo layer</source>
         <translation>Ebene solo schalten</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="342"/>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="477"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="438"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="579"/>
         <source>Lock layer</source>
         <translation>Ebene sperren</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="352"/>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="478"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="448"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="580"/>
         <source>Duplicate layer</source>
         <translation>Ebene duplizieren</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="362"/>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="479"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="458"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="581"/>
         <source>Delete layer</source>
         <translation>Ebene löschen</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="457"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="552"/>
         <source>Turn the effect on or off</source>
         <translation>Effekt ein- oder ausschalten</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="458"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="553"/>
         <source>Remove the effect</source>
         <translation>Effekt entfernen</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="459"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="555"/>
         <source>Available once a layer can have several effects</source>
         <translation>Verfügbar, sobald eine Ebene mehrere Effekte haben kann</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="466"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="562"/>
         <source>Show or hide the layers of the group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="467"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="563"/>
         <source>Solo group: show only its layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="468"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="564"/>
         <source>Lock the layers of the group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="469"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="565"/>
         <source>Delete the group and its layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="470"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="567"/>
         <source>Not available for a group yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="475"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="572"/>
         <source>Show or hide the layer</source>
         <translation>Ebene ein- oder ausblenden</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="482"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="575"/>
+        <source>Blend mode: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="584"/>
         <source>Locked in performance mode</source>
         <translation type="unfinished">Im Performance-Modus gesperrt</translation>
     </message>
@@ -2936,160 +3456,160 @@ Im Performance-Modus gesperrt</translation>
 <context>
     <name>mmp::MainWindow</name>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1375"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1381"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1383"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1389"/>
         <source>Open project</source>
         <translation>Projekt öffnen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1377"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1383"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1428"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1434"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1385"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1391"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1436"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1442"/>
         <source>MapMap files (*.%1)</source>
         <translation>MapMap-Dateien (*.%1)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1427"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1433"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1435"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1441"/>
         <source>Save project</source>
         <translation>Projekt speichern</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1464"/>
         <location filename="../src/gui/MainWindow.cpp" line="1472"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1480"/>
         <source>Import media source file</source>
         <translation>Mediendatei importieren</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1466"/>
         <location filename="../src/gui/MainWindow.cpp" line="1474"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1482"/>
         <source>Media files (%1 %2);;All files (*)</source>
         <translation>Mediendateien (%1 %2);;Alle Dateien (*)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1512"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1520"/>
         <source>Camera device</source>
         <translation>Kamera</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1513"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1521"/>
         <source>Select camera</source>
         <translation>Kamera auswählen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1527"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1542"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1535"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1550"/>
         <source>No camera available</source>
         <translation>Keine Kamera verfügbar</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1527"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1542"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1535"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1550"/>
         <source>You can not use this feature!
 No camera available in your system</source>
         <translation>Sie können diese Funktion nicht verwenden!
 In Ihrem System ist keine Kamera verfügbar</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1577"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1585"/>
         <source>Syphon source added</source>
         <translation>Syphon-Quelle hinzugefügt</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2675"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2957"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4274"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2683"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2965"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4282"/>
         <source>MapMap</source>
         <translation>MapMap</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2676"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2684"/>
         <source>Remove this source and all its associated layers?</source>
         <translation>Diese Quelle und alle zugehörigen Ebenen entfernen?</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2799"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2807"/>
         <source>Input Editor</source>
         <translation>Eingabe-Editor</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2815"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2823"/>
         <source>Output Editor</source>
         <translation>Ausgabe-Editor</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2864"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2872"/>
         <source>Library</source>
         <translation>Bibliothek</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2865"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2873"/>
         <source>Layers</source>
         <translation>Ebenen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2978"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2986"/>
         <source>&amp;New</source>
         <translation>&amp;Neu</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2981"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2989"/>
         <source>Create a new project</source>
         <translation>Ein neues Projekt erstellen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2988"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2996"/>
         <source>&amp;Open…</source>
         <translation>Ö&amp;ffnen…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2991"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2999"/>
         <source>Open an existing project</source>
         <translation>Ein vorhandenes Projekt öffnen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2998"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3006"/>
         <source>&amp;Save</source>
         <translation>&amp;Speichern</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3001"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3009"/>
         <source>Save the project</source>
         <translation>Das Projekt speichern</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3008"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3016"/>
         <source>Save &amp;As…</source>
         <translation>Speichern &amp;unter…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3011"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3019"/>
         <source>Save the project as…</source>
         <translation>Das Projekt speichern unter…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3039"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3047"/>
         <source>No Recents Videos</source>
         <translation>Keine zuletzt verwendeten Videos</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3044"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3052"/>
         <source>&amp;Import Media File…</source>
         <translation>&amp;Mediendatei importieren…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3047"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3055"/>
         <source>Import a video or image file…</source>
         <translation>Eine Video- oder Bilddatei importieren…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3054"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3062"/>
         <source>Open &amp;Camera Device…</source>
         <translation>&amp;Kamera öffnen…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3058"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3066"/>
         <source>Choose your camera device…</source>
         <translation>Ihre Kamera auswählen…</translation>
     </message>
@@ -3110,7 +3630,7 @@ In Ihrem System ist keine Kamera verfügbar</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6364"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6372"/>
         <source>Locked in performance mode</source>
         <translation type="unfinished">Im Performance-Modus gesperrt</translation>
     </message>
@@ -3120,34 +3640,34 @@ In Ihrem System ist keine Kamera verfügbar</translation>
         <translation type="unfinished">Mit der Ebene gesperrt</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="593"/>
-        <location filename="../src/gui/MainWindow.cpp" line="594"/>
+        <location filename="../src/gui/MainWindow.cpp" line="597"/>
         <location filename="../src/gui/MainWindow.cpp" line="598"/>
+        <location filename="../src/gui/MainWindow.cpp" line="602"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="729"/>
+        <location filename="../src/gui/MainWindow.cpp" line="733"/>
         <source>Group layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="748"/>
+        <location filename="../src/gui/MainWindow.cpp" line="752"/>
         <source>Ungroup layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="759"/>
+        <location filename="../src/gui/MainWindow.cpp" line="763"/>
         <source>New group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="772"/>
+        <location filename="../src/gui/MainWindow.cpp" line="776"/>
         <source>Delete group</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="773"/>
+        <location filename="../src/gui/MainWindow.cpp" line="777"/>
         <source>Delete the group &quot;%1&quot; and its %n layer(s)?</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -3155,1055 +3675,1055 @@ In Ihrem System ist keine Kamera verfügbar</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="781"/>
-        <location filename="../src/gui/MainWindow.cpp" line="789"/>
+        <location filename="../src/gui/MainWindow.cpp" line="785"/>
+        <location filename="../src/gui/MainWindow.cpp" line="793"/>
         <source>Move layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="781"/>
+        <location filename="../src/gui/MainWindow.cpp" line="785"/>
         <source>Move layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="794"/>
+        <location filename="../src/gui/MainWindow.cpp" line="798"/>
         <source>Move group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="908"/>
+        <location filename="../src/gui/MainWindow.cpp" line="912"/>
         <source>Used by %1 layers: changing it changes them all.</source>
         <translation>Von %1 Ebenen verwendet: Eine Änderung wirkt sich auf alle aus.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="925"/>
+        <location filename="../src/gui/MainWindow.cpp" line="929"/>
         <source>Replace effect</source>
         <translation>Effekt ersetzen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1007"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3953"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1011"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3961"/>
         <source>Replace Effect</source>
         <translation>Effekt ersetzen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1007"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3948"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4005"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1011"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3956"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4013"/>
         <source>Add Effect</source>
         <translation>Effekt hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1411"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1419"/>
         <source>Save over a project of a later version?</source>
         <translation>Projekt einer neueren Version überschreiben?</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1412"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1420"/>
         <source>%1 was saved by a later version of MapMap, in the format %2. This version keeps what it does not know, but the later version may not open the project as it was.
 Save over it anyway?</source>
         <translation>%1 wurde mit einer neueren Version von MapMap im Format %2 gespeichert. Diese Version behält, was sie nicht kennt, aber die neuere Version öffnet das Projekt möglicherweise nicht mehr so, wie es war.
 Trotzdem überschreiben?</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1816"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1824"/>
         <source>Learning MIDI for %1: press a pad for &quot;%2&quot;, or turn a knob to move it both ways. Escape stops, Delete removes the MIDI controls of the point.</source>
         <translation>MIDI-Zuweisung für %1: Drücken Sie ein Pad für „%2“ oder drehen Sie einen Regler, um in beide Richtungen zu bewegen. Esc beendet, Entf entfernt die MIDI-Regler des Punkts.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1819"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1827"/>
         <source>Learning keys for %1: press a key for &quot;%2&quot;. Escape stops, Delete removes the keys of the point.</source>
         <translation>Tastenzuweisung für %1: Drücken Sie eine Taste für „%2“. Esc beendet, Entf entfernt die Tasten des Punkts.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1822"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1830"/>
         <source>Learning MIDI: move a control or press a pad for %1. Delete removes its MIDI control.</source>
         <translation>MIDI-Zuweisung: Bewegen Sie einen Regler oder drücken Sie ein Pad für %1. Entf entfernt den zugewiesenen MIDI-Regler.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1825"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1833"/>
         <source>Learning MIDI: click a control outlined in blue, then move a control of the MIDI device. The MIDI controls already learned act.</source>
         <translation>MIDI-Zuweisung: Klicken Sie auf ein blau umrandetes Bedienelement und bewegen Sie dann einen Regler des MIDI-Geräts. Bereits zugewiesene MIDI-Regler bleiben wirksam.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1828"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1836"/>
         <source>Learning keys: press a key for %1. Delete removes its key.</source>
         <translation>Tastenzuweisung: Drücken Sie eine Taste für %1. Entf entfernt die zugewiesene Taste.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1830"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1838"/>
         <source>Learning keys: click a control outlined in blue, then press a key. Learned keys do not act until learning stops (Escape).</source>
         <translation>Tastenzuweisung: Klicken Sie auf ein blau umrandetes Bedienelement und drücken Sie dann eine Taste. Zugewiesene Tasten wirken erst, wenn die Zuweisung beendet ist (Esc).</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1836"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2052"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1844"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2060"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1838"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1846"/>
         <source>Move a MIDI control for %1. Delete removes its MIDI control, Escape stops learning.</source>
         <translation>Bewegen Sie einen MIDI-Regler für %1. Entf entfernt den zugewiesenen MIDI-Regler, Esc beendet die Zuweisung.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1841"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1849"/>
         <source>MIDI learn: click a control outlined in blue, then move a control of the MIDI device. Escape stops learning.</source>
         <translation>MIDI zuweisen: Klicken Sie auf ein blau umrandetes Bedienelement und bewegen Sie dann einen Regler des MIDI-Geräts. Esc beendet die Zuweisung.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1844"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1852"/>
         <source>Press a key for %1. Delete removes its key, Escape stops learning.</source>
         <translation>Drücken Sie eine Taste für %1. Entf entfernt die zugewiesene Taste, Esc beendet die Zuweisung.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1846"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1854"/>
         <source>Keyboard learn: click a control outlined in blue, then press a key. Escape stops learning.</source>
         <translation>Tasten zuweisen: Klicken Sie auf ein blau umrandetes Bedienelement und drücken Sie dann eine Taste. Esc beendet die Zuweisung.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1899"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1907"/>
         <source>Learning MIDI: move a control of the MIDI device, not a key. Edit &gt; Keyboard Learn learns keys.</source>
         <translation>MIDI-Zuweisung: Bewegen Sie einen Regler des MIDI-Geräts, keine Taste. Tasten weisen Sie mit Bearbeiten &gt; Tasten zuweisen zu.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1908"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1916"/>
         <source>%1 drives %2. Press Escape to stop learning: %1 then acts.</source>
         <translation>%1 steuert %2. Drücken Sie Esc, um die Zuweisung zu beenden: Dann wirkt %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1911"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1919"/>
         <source>Click a control outlined in blue first, then press %1.</source>
         <translation>Klicken Sie zuerst auf ein blau umrandetes Bedienelement und drücken Sie dann %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1919"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1927"/>
         <source>%1 is already the shortcut of %2: choose another key.</source>
         <translation>%1 ist bereits das Tastenkürzel für %2: Wählen Sie eine andere Taste.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1934"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1995"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1942"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2003"/>
         <source>%1 → %2</source>
         <translation>%1 → %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1935"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1943"/>
         <source>%1 → %2: %3</source>
         <translation>%1 → %2: %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1956"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1964"/>
         <source>MIDI control removed from %1</source>
         <translation>MIDI-Regler von %1 entfernt</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1957"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1965"/>
         <source>Key removed from %1</source>
         <translation>Taste von %1 entfernt</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2010"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2018"/>
         <source>Click a control outlined in blue first, then move %1.</source>
         <translation>Klicken Sie zuerst auf ein blau umrandetes Bedienelement und bewegen Sie dann %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2059"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2067"/>
         <source>Input Editor: %1%</source>
         <translation>Eingabe-Editor: %1%</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2060"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2068"/>
         <source>Output Editor: %1%</source>
         <translation>Ausgabe-Editor: %1%</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2877"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2885"/>
         <source>Cues</source>
         <translation>Cues</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2927"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2935"/>
         <source>Stop Learning</source>
         <translation>Zuweisung beenden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2928"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2936"/>
         <source>Stop learning (Escape)</source>
         <translation>Zuweisung beenden (Esc)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3065"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3777"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3073"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3785"/>
         <source>Add &amp;Generator</source>
         <translation>&amp;Generator hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3067"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3075"/>
         <source>Add a generator</source>
         <translation>Generator hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3072"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3080"/>
         <source>Add &amp;Syphon Source…</source>
         <translation>&amp;Syphon-Quelle hinzufügen…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3075"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3083"/>
         <source>Receive live video from another application via Syphon…</source>
         <translation>Live-Video aus einer anderen Anwendung über Syphon empfangen…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3083"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3091"/>
         <source>E&amp;xit</source>
         <translation>&amp;Beenden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3085"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3093"/>
         <source>Exit the application</source>
         <translation>Die Anwendung beenden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3092"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3100"/>
         <source>&amp;Undo</source>
         <translation>&amp;Rückgängig</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3099"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3107"/>
         <source>&amp;Redo</source>
         <translation>&amp;Wiederholen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3106"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3114"/>
         <source>&amp;About MapMap</source>
         <translation>Ü&amp;ber MapMap</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3107"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3115"/>
         <source>Show the application&apos;s About box</source>
         <translation>Informationen über die Anwendung anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3114"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3122"/>
         <source>Duplicate Layer</source>
         <translation>Ebene duplizieren</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3116"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3124"/>
         <source>Duplicate layer item</source>
         <translation>Ebene duplizieren</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3124"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3132"/>
         <source>Delete Layer</source>
         <translation>Ebene löschen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3126"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3134"/>
         <source>Delete layer item</source>
         <translation>Ebene löschen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3134"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3142"/>
         <source>Remove Effect</source>
         <translation>Effekt entfernen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3135"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3143"/>
         <source>Remove the selected effect</source>
         <translation>Den ausgewählten Effekt entfernen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3143"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3151"/>
         <source>Rename Layer</source>
         <translation>Ebene umbenennen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3145"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3153"/>
         <source>Rename layer item</source>
         <translation>Ebene umbenennen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3153"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3161"/>
         <source>Lock Layer</source>
         <translation>Ebene sperren</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3154"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3162"/>
         <source>Lock layer item</source>
         <translation>Ebene sperren</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3164"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3172"/>
         <source>Hide Layer</source>
         <translation>Ebene ausblenden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3165"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3173"/>
         <source>Hide layer item</source>
         <translation>Ebene ausblenden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3175"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3183"/>
         <source>Solo Layer</source>
         <translation>Ebene solo schalten</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3176"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3184"/>
         <source>Solo layer item</source>
         <translation>Ebene solo schalten</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3186"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3194"/>
         <source>Rotate 90° CW</source>
         <translation>Um 90° im Uhrzeigersinn drehen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3188"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3196"/>
         <source>Rotate 90° clockwise. In the input view, rotates the image inside the layer.</source>
         <translation>Um 90° im Uhrzeigersinn drehen. In der Eingabeansicht wird das Bild innerhalb der Ebene gedreht.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3195"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3203"/>
         <source>Rotate 90° CCW</source>
         <translation>Um 90° gegen den Uhrzeigersinn drehen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3197"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3205"/>
         <source>Rotate 90° counterclockwise. In the input view, rotates the image inside the layer.</source>
         <translation>Um 90° gegen den Uhrzeigersinn drehen. In der Eingabeansicht wird das Bild innerhalb der Ebene gedreht.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3204"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3212"/>
         <source>Rotate 180°</source>
         <translation>Um 180° drehen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3205"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Rotate 180°. In the input view, rotates the image inside the layer.</source>
         <translation>Um 180° drehen. In der Eingabeansicht wird das Bild innerhalb der Ebene gedreht.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3212"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3220"/>
         <source>Flip Horizontally</source>
         <translation>Horizontal spiegeln</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3214"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3222"/>
         <source>Flip horizontally. In the input view, flips the image inside the layer.</source>
         <translation>Horizontal spiegeln. In der Eingabeansicht wird das Bild innerhalb der Ebene gespiegelt.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3221"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3229"/>
         <source>Flip Vertically</source>
         <translation>Vertikal spiegeln</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3223"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3231"/>
         <source>Flip vertically. In the input view, flips the image inside the layer.</source>
         <translation>Vertikal spiegeln. In der Eingabeansicht wird das Bild innerhalb der Ebene gespiegelt.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3229"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3231"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3237"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3239"/>
         <source>Raise</source>
         <translation>Anheben</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3237"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3239"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3245"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3247"/>
         <source>Lower</source>
         <translation>Absenken</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3245"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3253"/>
         <source>Raise to Top</source>
         <translation>Ganz nach oben</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3247"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3255"/>
         <source>Raise to top</source>
         <translation>Ganz nach oben</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3253"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3261"/>
         <source>Lower to Bottom</source>
         <translation>Ganz nach unten</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3255"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3263"/>
         <source>Lower to bottom</source>
         <translation>Ganz nach unten</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3262"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3270"/>
         <source>Group</source>
         <comment>The command: put the selected layers in a group</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3264"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3272"/>
         <source>Put the selected layers in a new group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3269"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3277"/>
         <source>Ungroup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3276"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3284"/>
         <source>New Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3277"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3285"/>
         <source>Add a group without layers, to drag layers into</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3282"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3290"/>
         <source>Delete Source</source>
         <translation>Quelle löschen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3284"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3292"/>
         <source>Delete source item</source>
         <translation>Quelle löschen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3292"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3300"/>
         <source>Rename Source</source>
         <translation>Quelle umbenennen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3294"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3302"/>
         <source>Rename source item</source>
         <translation>Quelle umbenennen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3302"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3310"/>
         <source>Import New Media</source>
         <translation>Neues Medium importieren</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3303"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3311"/>
         <source>Import new media file if not exists on the list</source>
         <translation>Neue Mediendatei importieren, falls sie nicht in der Liste ist</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3309"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3317"/>
         <source>&amp;Preferences…</source>
         <translation>&amp;Einstellungen…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3312"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3320"/>
         <source>Configure preferences…</source>
         <translation>Einstellungen ändern…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3321"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3329"/>
         <source>Add &amp;Mesh Layer</source>
         <translation>&amp;Gitterebene hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3324"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3332"/>
         <source>Add mesh layer</source>
         <translation>Gitterebene hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3332"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3340"/>
         <source>Add &amp;Triangle Layer</source>
         <translation>&amp;Dreiecksebene hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3335"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3343"/>
         <source>Add triangle layer</source>
         <translation>Dreiecksebene hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3343"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3351"/>
         <source>Add &amp;Ellipse Layer</source>
         <translation>&amp;Ellipsenebene hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3346"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3354"/>
         <source>Add ellipse layer</source>
         <translation>Ellipsenebene hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3355"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3358"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3363"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3366"/>
         <source>Play</source>
         <translation>Wiedergabe</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3367"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3370"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3375"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3378"/>
         <source>Pause</source>
         <translation>Pause</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3378"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3381"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3386"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3389"/>
         <source>Restart</source>
         <translation>Neu starten</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3388"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3396"/>
         <source>&amp;Hide Output</source>
         <translation>Ausgabe &amp;ausblenden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3392"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3400"/>
         <source>Output in a &amp;Window</source>
         <translation>Ausgabe im &amp;Fenster</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3399"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3407"/>
         <source>Output &amp;Fills a Screen</source>
         <translation>Ausgabe als &amp;Vollbild</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3413"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3421"/>
         <source>Output</source>
         <translation>Ausgabe</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3415"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3423"/>
         <source>Output Fills a Screen (%1). The arrow chooses how and where the output is shown.</source>
         <translation>Ausgabe als Vollbild (%1). Der Pfeil wählt, wie und wo die Ausgabe angezeigt wird.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3570"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3578"/>
         <source>&amp;Auto-Mapping…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3571"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3579"/>
         <source>Film stripes projected on the scene, to see it from the projector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3575"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3583"/>
         <source>&amp;Show Auto-Mapping Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3576"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3584"/>
         <source>Show the scene seen from the projector under the shapes of the output</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3583"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3591"/>
         <source>&amp;Clear Auto-Mapping Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3584"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3592"/>
         <source>Forget the scene seen from the projector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3635"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3643"/>
         <source>Editor</source>
         <translation>Editor</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3637"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3645"/>
         <source>Show the editor and hide the bottom section</source>
         <translation>Editor anzeigen und unteren Bereich ausblenden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3638"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3646"/>
         <source>Bottom Section</source>
         <translation>Unterer Bereich</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3640"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3648"/>
         <source>Show the bottom section, such as the cues, and hide the editor</source>
         <translation>Unteren Bereich, etwa die Cues, anzeigen und Editor ausblenden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3641"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3649"/>
         <source>Editor and Bottom Section</source>
         <translation>Editor und unterer Bereich</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3643"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3651"/>
         <source>Show the editor, and the bottom section under it</source>
         <translation>Editor anzeigen, und darunter den unteren Bereich</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3671"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3679"/>
         <source>Actual Pixels (1:1)</source>
         <translation>Originalgröße (1:1)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3673"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3681"/>
         <source>Show one image pixel per screen pixel</source>
         <translation>Ein Bildpixel pro Bildschirmpixel anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3678"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3686"/>
         <source>Fit To View (100%)</source>
         <translation>In Ansicht einpassen (100%)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3679"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3687"/>
         <source>Show the whole image or output frame</source>
         <translation>Das ganze Bild oder den ganzen Ausgaberahmen anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3684"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3692"/>
         <source>Output &amp;Resolution...</source>
         <translation>Ausgabeauf&amp;lösung...</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3685"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3693"/>
         <source>Choose the size of the output frame</source>
         <translation>Die Größe des Ausgaberahmens wählen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3715"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3723"/>
         <source>&amp;Performance Mode</source>
         <translation type="unfinished">&amp;Performance-Modus</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3720"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3728"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
         <translation type="unfinished">Performance-Modus (%1): die Show spielen, mit gesperrten Formen, ohne etwas hinzuzufügen oder zu löschen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3864"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3872"/>
         <source>&amp;Output</source>
         <translation>&amp;Ausgabe</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3885"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3893"/>
         <source>&amp;Tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4125"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4133"/>
         <source>Performance Mode</source>
         <translation type="unfinished">Performance-Modus</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4311"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4319"/>
         <source>Cannot read %1:
 %2</source>
         <translation>%1 kann nicht gelesen werden:
 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4338"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4346"/>
         <source>Project of a later version</source>
         <translation>Projekt einer neueren Version</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4339"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4347"/>
         <source>This project was saved by a later version of MapMap, in the format %1; this version writes %2. What this version does not know is kept, but may not work as the later version intended.</source>
         <translation>Dieses Projekt wurde mit einer neueren Version von MapMap im Format %1 gespeichert; diese Version schreibt %2. Was diese Version nicht kennt, bleibt erhalten, funktioniert aber möglicherweise nicht so, wie es die neuere Version vorsieht.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4344"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4352"/>
         <source>Project opened with missing entries</source>
         <translation>Projekt mit fehlenden Einträgen geöffnet</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4345"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4353"/>
         <source>MapMap skipped these project entries:
 %1</source>
         <translation>MapMap hat diese Projekteinträge übersprungen:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4349"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4357"/>
         <source>Sources this version cannot open</source>
         <translation>Quellen, die diese Version nicht öffnen kann</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4350"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4358"/>
         <source>This project has sources of types this version of MapMap cannot open: %1.
 They are kept with their layers, which show a &quot;missing&quot; image, and saved as they are.</source>
         <translation>Dieses Projekt enthält Quellen von Typen, die diese Version von MapMap nicht öffnen kann: %1.
 Sie bleiben mit ihren Ebenen erhalten, die ein „fehlt“-Bild zeigen, und werden unverändert gespeichert.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4444"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4452"/>
         <source>%1 — Performance</source>
         <translation type="unfinished">%1 — Performance</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4952"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4960"/>
         <source>Group %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5263"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5334"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5271"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5342"/>
         <source>Face %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5285"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5293"/>
         <source>Auto-Mapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5443"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5451"/>
         <source>%1 - disconnected</source>
         <translation>%1 - getrennt</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5512"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5520"/>
         <source>Output Fills a Screen</source>
         <translation>Ausgabe als Vollbild</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5513"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5521"/>
         <source>The output will cover this screen. Press Esc to bring MapMap back.</source>
         <translation>Die Ausgabe wird diesen Bildschirm bedecken. Drücken Sie Esc, um MapMap zurückzuholen.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5515"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5523"/>
         <source>Cover the Screen</source>
         <translation>Bildschirm bedecken</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5517"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5525"/>
         <source>Don&apos;t ask again</source>
         <translation>Nicht mehr fragen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6350"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6358"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
         <translation type="unfinished">%1
 Im Performance-Modus gesperrt: %2 wechselt zurück in den Bearbeitungsmodus.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6369"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6377"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
         <translation type="unfinished">Performance-Modus: Formen sind gesperrt. %1 wechselt zurück in den Bearbeitungsmodus.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6373"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6381"/>
         <source>Performance mode: shapes are locked</source>
         <translation type="unfinished">Performance-Modus: Formen sind gesperrt</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6374"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6382"/>
         <source>Edit mode: shapes can be changed</source>
         <translation type="unfinished">Bearbeitungsmodus: Formen können geändert werden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6408"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6416"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
         <translation type="unfinished">Im Performance-Modus gesperrt: %1 wechselt zurück in den Bearbeitungsmodus.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3441"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3449"/>
         <source>&amp;Display Controls</source>
         <translation>&amp;Bedienelemente anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3271"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3279"/>
         <source>Take the layers out of the group, and remove the group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3444"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3452"/>
         <source>Display canvas controls</source>
         <translation>Bedienelemente der Ansichten anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3455"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3463"/>
         <source>&amp;Display Controls of Layers of a Source</source>
         <translation>Bedienelemente der &amp;Ebenen einer Quelle anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3458"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3466"/>
         <source>Display all canvas controls related to current source</source>
         <translation>Alle Bedienelemente anzeigen, die zur aktuellen Quelle gehören</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3470"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3478"/>
         <source>&amp;Sticky Vertices</source>
         <translation>&amp;Magnetische Eckpunkte</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3473"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3481"/>
         <source>Enable sticky vertices</source>
         <translation>Magnetische Eckpunkte aktivieren</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3482"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3490"/>
         <source>&amp;Keyboard Learn</source>
         <translation>&amp;Tasten zuweisen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3484"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3492"/>
         <source>Link keys of the keyboard to settings: click a control, then press a key</source>
         <translation>Tasten der Tastatur mit Einstellungen verknüpfen: auf ein Bedienelement klicken, dann eine Taste drücken</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3490"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3498"/>
         <source>&amp;MIDI Learn</source>
         <translation>M&amp;IDI zuweisen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3492"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3500"/>
         <source>Link controls and notes of a MIDI device to settings: click a control, then move a MIDI control</source>
         <translation>Regler und Noten eines MIDI-Geräts mit Einstellungen verknüpfen: auf ein Bedienelement klicken, dann einen MIDI-Regler bewegen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3498"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3506"/>
         <source>Learned K&amp;eys Active</source>
         <translation>Zugewiesene Tasten &amp;aktiv</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3500"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3508"/>
         <source>Turn the learned keys off while typing for something else, and on again</source>
         <translation>Die zugewiesenen Tasten beim Tippen für etwas anderes aus- und danach wieder einschalten</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3507"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3515"/>
         <source>Show &amp;Test Signal</source>
         <translation>&amp;Testbild anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3510"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3518"/>
         <source>Show Test signal</source>
         <translation>Testbild anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3523"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3531"/>
         <source>&amp;Publish Syphon Output</source>
         <translation>Syphon-Ausgabe &amp;veröffentlichen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3524"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3532"/>
         <source>Publish the output composition as a Syphon server other apps can receive</source>
         <translation>Die Ausgabe als Syphon-Server veröffentlichen, den andere Anwendungen empfangen können</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3539"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3547"/>
         <source>Display &amp;Undo History</source>
         <translation>&amp;Änderungsverlauf anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3549"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3557"/>
         <source>Open Conso&amp;le</source>
         <translation>K&amp;onsole öffnen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3560"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3568"/>
         <source>&amp;Links</source>
         <translation>&amp;Verknüpfungen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3561"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3569"/>
         <source>List the keys linked to settings</source>
         <translation>Die mit Einstellungen verknüpften Tasten auflisten</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3590"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3598"/>
         <source>Display &amp;Zoom Toolbar</source>
         <translation>&amp;Zoom-Werkzeugleiste anzeigen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3600"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3608"/>
         <source>&amp;Menu Bar</source>
         <translation>&amp;Menüleiste</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3607"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3615"/>
         <source>Main Layout</source>
         <translation>Hauptlayout</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3611"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3619"/>
         <source>Switch to the Main layout.</source>
         <translation>Zum Hauptlayout wechseln.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3615"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3623"/>
         <source>Input editor Layout</source>
         <translation>Layout des Eingabe-Editors</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3618"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3626"/>
         <source>Switch to the Input editor Layout.</source>
         <translation>Zum Layout des Eingabe-Editors wechseln.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3622"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3630"/>
         <source>Output Editor Layout</source>
         <translation>Layout des Ausgabe-Editors</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3625"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3633"/>
         <source>Switch to the Output Editors Layout.</source>
         <translation>Zum Layout des Ausgabe-Editors wechseln.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3656"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3658"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3664"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3666"/>
         <source>Zoom In</source>
         <translation>Vergrößern</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3664"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3666"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3672"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3674"/>
         <source>Zoom Out</source>
         <translation>Verkleinern</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3690"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3698"/>
         <source>Report an issue</source>
         <translation>Ein Problem melden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3693"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3701"/>
         <source>Professional services &amp;&amp; custom development…</source>
         <translation>Professionelle Dienste &amp;&amp; individuelle Entwicklung…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3694"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3702"/>
         <source>Hire Art Plus Code for video mapping installations, custom features, integration and training</source>
         <translation>Beauftragen Sie Art Plus Code mit Video-Mapping-Installationen, individuellen Funktionen, Integration und Schulung</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3697"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3705"/>
         <source>Support the project (donate)…</source>
         <translation>Das Projekt unterstützen (spenden)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3698"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3706"/>
         <source>Help fund MapMap&apos;s ongoing development</source>
         <translation>Helfen Sie, die Weiterentwicklung von MapMap zu finanzieren</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3701"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3709"/>
         <source>Documentation</source>
         <translation>Dokumentation</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3704"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3712"/>
         <source>Submit feedback via email</source>
         <translation>Feedback per E-Mail senden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3707"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>&amp;Keyboard shortcuts</source>
         <translation>&amp;Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3711"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3719"/>
         <source>Welcome to %1…</source>
         <translation>Willkommen bei %1…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3768"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3776"/>
         <source>&amp;File</source>
         <translation>&amp;Datei</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3789"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3797"/>
         <source>Open Recents Projects</source>
         <translation>Zuletzt verwendete Projekte öffnen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3796"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3804"/>
         <source>Open Recents Videos</source>
         <translation>Zuletzt verwendete Videos öffnen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3807"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3815"/>
         <source>&amp;Edit</source>
         <translation>&amp;Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3855"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3863"/>
         <source>&amp;View</source>
         <translation>&amp;Ansicht</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3891"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3899"/>
         <source>&amp;Window</source>
         <translation>&amp;Fenster</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3920"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3928"/>
         <source>&amp;Help</source>
         <translation>&amp;Hilfe</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3957"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3965"/>
         <source>Change Layer Source</source>
         <translation>Quelle der Ebene ändern</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4018"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4026"/>
         <source>&amp;Toolbar</source>
         <translation>&amp;Werkzeugleiste</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4151"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4159"/>
         <source>The learned keys act again.</source>
         <translation>Die zugewiesenen Tasten wirken wieder.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4152"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4160"/>
         <source>The learned keys are off: they do nothing until turned on again.</source>
         <translation>Die zugewiesenen Tasten sind aus: Sie bewirken nichts, bis sie wieder eingeschaltet werden.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4164"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4172"/>
         <source>Learned keys: on</source>
         <translation>Zugewiesene Tasten: an</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4164"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4172"/>
         <source>Learned keys: off</source>
         <translation>Zugewiesene Tasten: aus</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4165"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4173"/>
         <source>Edit &gt; Learned Keys Active (%1) turns them on and off.</source>
         <translation>Bearbeiten &gt; Zugewiesene Tasten aktiv (%1) schaltet sie ein und aus.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4275"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4283"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
         <translation>Das Dokument wurde geändert.
 Möchten Sie Ihre Änderungen speichern?</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4297"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4310"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4305"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4318"/>
         <source>Error reading mapping project file</source>
         <translation>Fehler beim Lesen der Projektdatei</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4298"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4597"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4306"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4605"/>
         <source>Cannot read file %1:
 %2.</source>
         <translation>Die Datei %1 kann nicht gelesen werden:
 %2.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4362"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4370"/>
         <source>File loaded</source>
         <translation>Datei geladen</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="4364"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4366"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4372"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4374"/>
         <source>File loaded: %n link(s) active</source>
         <translation>
             <numerusform>Datei geladen: %n Verknüpfung aktiv</numerusform>
@@ -4211,7 +4731,7 @@ Möchten Sie Ihre Änderungen speichern?</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="4367"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4375"/>
         <source>, %n kept but not usable here</source>
         <translation>
             <numerusform>, %n behalten, aber hier nicht verwendbar</numerusform>
@@ -4219,158 +4739,158 @@ Möchten Sie Ihre Änderungen speichern?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4381"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4396"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4389"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4404"/>
         <source>Error saving mapping project</source>
         <translation>Fehler beim Speichern des Projekts</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4382"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4390"/>
         <source>Cannot write file %1:
 %2.</source>
         <translation>Die Datei %1 kann nicht geschrieben werden:
 %2.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4397"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4405"/>
         <source>Cannot rename temporary file to %1.</source>
         <translation>Die temporäre Datei kann nicht in %1 umbenannt werden.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4404"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4412"/>
         <source>File saved</source>
         <translation>Datei gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4420"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4440"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4428"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4448"/>
         <source>Untitled</source>
         <translation>Unbenannt</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4441"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4449"/>
         <source>%1[*] - %2</source>
         <translation>%1[*] - %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4441"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4596"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4449"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4604"/>
         <source>MapMap Project</source>
         <translation>MapMap-Projekt</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4468"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4500"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4525"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4476"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4508"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4533"/>
         <source>&amp;%1 %2</source>
         <translation>&amp;%1 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4485"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4493"/>
         <source>Clear List</source>
         <translation>Liste leeren</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4488"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4496"/>
         <source>No Recents Projects</source>
         <translation>Keine zuletzt verwendeten Projekte</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4655"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4663"/>
         <source>%1 added</source>
         <translation>%1 hinzugefügt</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5030"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5038"/>
         <source>Output %1 × %2</source>
         <translation>Ausgabe %1 × %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5031"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5039"/>
         <source>Output Editor (%1 × %2)</source>
         <translation>Ausgabe-Editor (%1 × %2)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5040"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5048"/>
         <source>Output Resolution</source>
         <translation>Ausgabeauflösung</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5042"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5050"/>
         <source>Size of the output frame, usually the resolution of the projector. The output window scales it to fill the output screen.</source>
         <translation>Größe des Ausgaberahmens, meist die Auflösung des Projektors. Das Ausgabefenster skaliert ihn, um den Ausgabebildschirm zu füllen.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5047"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5055"/>
         <source>Scale the shapes to keep them in place in the frame</source>
         <translation>Formen skalieren, damit sie im Rahmen an ihrem Platz bleiben</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5071"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5079"/>
         <source>%1 %2 × %3</source>
         <translation>%1 %2 × %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5377"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5385"/>
         <source>The output screen %1 is disconnected: the output is hidden until it comes back.</source>
         <translation>Der Ausgabebildschirm %1 ist getrennt: Die Ausgabe ist ausgeblendet, bis er wieder verbunden ist.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5380"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5388"/>
         <source>The output screen %1 is back.</source>
         <translation>Der Ausgabebildschirm %1 ist wieder da.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5421"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5429"/>
         <source>%1 - %2x%3</source>
         <translation>%1 - %2x%3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5426"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5434"/>
         <source> - Primary</source>
         <translation> - Primär</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4629"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4637"/>
         <source>File imported</source>
         <translation>Datei importiert</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5617"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5625"/>
         <source>Warning</source>
         <translation>Warnung</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5618"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5626"/>
         <source>The following file is not supported: %1</source>
         <translation>Die folgende Datei wird nicht unterstützt: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5645"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5653"/>
         <source>Cannot load movie</source>
         <translation>Film kann nicht geladen werden</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5646"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5654"/>
         <source>Unable to use file %1.
 The original file is not found. Please locate.</source>
         <translation>Die Datei %1 kann nicht verwendet werden.
 Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5653"/>
         <location filename="../src/gui/MainWindow.cpp" line="5661"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5669"/>
         <source>Locate file %1</source>
         <translation>Datei %1 suchen</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5655"/>
         <location filename="../src/gui/MainWindow.cpp" line="5663"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5671"/>
         <source>%1 files (%2)</source>
         <translation>%1-Dateien (%2)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5845"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5853"/>
         <source>Undo history</source>
         <translation>Änderungsverlauf</translation>
     </message>
@@ -4986,7 +5506,7 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
 <context>
     <name>mmp::TextControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="811"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="886"/>
         <source>Choose a file</source>
         <translation>Datei auswählen</translation>
     </message>
