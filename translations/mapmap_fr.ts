@@ -6,92 +6,92 @@
     <message>
         <location filename="../src/core/BlendMode.cpp" line="42"/>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Normal</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="43"/>
         <source>The layer covers what is under it, as its transparency says. Over black: the layer as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Le calque couvre ce qui est sous lui, selon sa transparence. Sur du noir&#xa0;: le calque tel quel.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="45"/>
         <source>Multiply</source>
-        <translation type="unfinished"></translation>
+        <translation>Produit</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="46"/>
         <source>Darkens what is under the layer; white in the layer changes nothing. Over black, or with nothing under it: black, the layer disappears.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Assombrit ce qui est sous le calque&#xa0;; le blanc du calque ne change rien. Sur du noir, ou sans rien dessous&#xa0;: noir, le calque disparaît.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="48"/>
         <source>Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Écran</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="49"/>
         <source>Lightens what is under the layer; black in the layer changes nothing. Over black: the layer as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Éclaircit ce qui est sous le calque&#xa0;; le noir du calque ne change rien. Sur du noir&#xa0;: le calque tel quel.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="51"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation>Addition</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="52"/>
         <source>Adds the light of the layer to the light under it, and quickly reaches white. Over black: the layer as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ajoute la lumière du calque à celle qui est dessous, et atteint vite le blanc. Sur du noir&#xa0;: le calque tel quel.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="54"/>
         <source>Overlay</source>
-        <translation type="unfinished"></translation>
+        <translation>Incrustation</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="55"/>
         <source>Strengthens the contrast: darkens the dark parts under the layer and lightens the light ones. Over black: black, the layer disappears.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Renforce le contraste&#xa0;: assombrit les parties sombres sous le calque et éclaircit les claires. Sur du noir&#xa0;: noir, le calque disparaît.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="57"/>
         <source>Soft Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Lumière tamisée</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="58"/>
         <source>Like Overlay, more gently. Over black: black, the layer disappears.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Comme Incrustation, plus doucement. Sur du noir&#xa0;: noir, le calque disparaît.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="59"/>
         <source>Color</source>
-        <translation type="unfinished">Couleur</translation>
+        <translation>Couleur</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="60"/>
         <source>The hue and the saturation of the layer, on the brightness of what is under it. Over black: black, the layer disappears.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">La teinte et la saturation du calque, sur la luminosité de ce qui est dessous. Sur du noir&#xa0;: noir, le calque disparaît.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="62"/>
         <source>Luminosity</source>
-        <translation type="unfinished"></translation>
+        <translation>Luminosité</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="63"/>
         <source>The brightness of the layer, with the colours of what is under it. Over black: the layer in grey.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">La luminosité du calque, avec les couleurs de ce qui est dessous. Sur du noir&#xa0;: le calque en gris.</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="65"/>
         <source>Difference</source>
-        <translation type="unfinished"></translation>
+        <translation>Différence</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="66"/>
         <source>The gap between the layer and what is under it; white in the layer inverts it. Over black: the layer as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">L&apos;écart entre le calque et ce qui est dessous&#xa0;; le blanc du calque inverse ce qui est dessous. Sur du noir&#xa0;: le calque tel quel.</translation>
     </message>
 </context>
 <context>
@@ -2632,7 +2632,7 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/gui/inspector/ChoiceChips.cpp" line="141"/>
         <source>%1: %2</source>
-        <translation type="unfinished">%1&#xa0;: %2</translation>
+        <translation>%1&#xa0;: %2</translation>
     </message>
 </context>
 <context>
@@ -3145,12 +3145,12 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/core/Layer.cpp" line="65"/>
         <source>Blend Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Fusion</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="68"/>
         <source>How this layer mixes with what is drawn under it, in the output.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Comment ce calque se mêle à ce qui est dessiné sous lui, dans la sortie.</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="83"/>
@@ -3339,7 +3339,7 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="546"/>
         <source>Blend mode: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Fusion&#xa0;: %1</translation>
     </message>
 </context>
 <context>
