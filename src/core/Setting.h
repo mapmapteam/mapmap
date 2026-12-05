@@ -53,6 +53,8 @@ struct SettingOption {
   QString id;
   /// Translated text shown to the user.
   QString label;
+  /// Translated sentence saying what the option does, shown as its tooltip; may be empty.
+  QString description = QString();
 };
 
 /// Description of a setting. Built with the static factories, refined with the chained setters.

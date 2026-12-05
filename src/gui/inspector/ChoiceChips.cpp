@@ -20,9 +20,11 @@
 #include "ChoiceChips.h"
 
 #include <QFontMetrics>
+#include <QHelpEvent>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QToolTip>
 #include <QWheelEvent>
 
 namespace mmp {
@@ -121,6 +123,22 @@ bool ChoiceChips::isCutShort(int index) const
     return false;
   const int textWidth = place.width() - 2 * CHIP_PADDING;
   return fontMetrics().horizontalAdvance(_labels.at(index)) > textWidth;
+}
+
+void ChoiceChips::setDescriptions(const QStringList& descriptions)
+{
+  _descriptions = descriptions;
+}
+
+QString ChoiceChips::toolTipOf(int index) const
+{
+  if (index < 0 || index >= _labels.size())
+    return QString();
+  const QString description = index < _descriptions.size() ? _descriptions.at(index) : QString();
+  if (!isCutShort(index))
+    return description;
+  return description.isEmpty() ? _labels.at(index)
+                               : tr("%1: %2").arg(_labels.at(index), description);
 }
 
 int ChoiceChips::heightForWidth(int width) const
@@ -255,6 +273,24 @@ void ChoiceChips::changeEvent(QEvent* event)
   if (event->type() == QEvent::FontChange)
     updateGeometry();
   QWidget::changeEvent(event);
+}
+
+bool ChoiceChips::event(QEvent* event)
+{
+  // Each chip has its own tooltip.
+  if (event->type() == QEvent::ToolTip) {
+    QHelpEvent* help = static_cast<QHelpEvent*>(event);
+    const int index = _chipAt(help->pos());
+    const QString text = toolTipOf(index);
+    if (text.isEmpty()) {
+      QToolTip::hideText();
+      event->ignore();
+    }
+    else
+      QToolTip::showText(help->globalPos(), text, this, chipRect(index));
+    return true;
+  }
+  return QWidget::event(event);
 }
 
 }
