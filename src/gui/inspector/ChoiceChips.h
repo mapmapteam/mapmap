@@ -54,6 +54,14 @@ public:
   /// Returns the labels of the options.
   QStringList labels() const { return _labels; }
 
+  /// Sets the sentences shown as the tooltips of the options, in the same order as the
+  /// labels; an empty or missing one shows no sentence.
+  void setDescriptions(const QStringList& descriptions);
+
+  /// Returns the tooltip of a chip: its description, after its label when the label is cut
+  /// short; empty when there is nothing to add to what the chip shows.
+  QString toolTipOf(int index) const;
+
   /// Sets the option shown as current, or -1 for none. Emits nothing.
   void setCurrentIndex(int index);
 
@@ -89,6 +97,7 @@ protected:
   void keyPressEvent(QKeyEvent* event) override;
   void wheelEvent(QWheelEvent* event) override;
   void changeEvent(QEvent* event) override;
+  bool event(QEvent* event) override;
 
 private:
   /// Returns the height of a chip: the least height, or more for a large font.
@@ -104,6 +113,7 @@ private:
   void _choose(int index);
 
   QStringList _labels;
+  QStringList _descriptions;
   int _current;
   /// The chip under the mouse when its button went down, or -1.
   int _pressed;

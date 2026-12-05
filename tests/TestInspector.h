@@ -50,6 +50,7 @@ private slots:
   void choiceTurnsToMenuPastThreeLines();
   void changingOptionsStayAMenu();
   void missingValueShowsTheMenu();
+  void optionDescriptionsAreTooltips();
   void chipsKeepTheInspectorColors();
   void sharedRowFollowsTheSwitchToMenu();
   void focusFollowsTheSwitchToMenu();

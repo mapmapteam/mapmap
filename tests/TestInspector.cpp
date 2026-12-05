@@ -516,6 +516,30 @@ void TestInspector::missingValueShowsTheMenu()
   QCOMPARE(control.chips()->currentIndex(), 1);
 }
 
+void TestInspector::optionDescriptionsAreTooltips()
+{
+  const QString darker = "Makes the image darker.";
+  SettingGroup root;
+  Setting* blend = root.addSetting(SettingInfo::choice("blend", "Blend",
+                                                       { { "normal", "Normal" }, { "multiply", "Multiply", darker } })
+                                   .defaultValue("normal"));
+  ChoiceControl control(&root, "blend");
+  showAtWidth(&control, WIDE_CONTROL);
+  QVERIFY(control.showsChips());
+
+  // A chip whose label fits shows only the description; one without a description shows nothing.
+  ChoiceChips* chips = control.chips();
+  QCOMPARE(chips->toolTipOf(1), darker);
+  QVERIFY(chips->toolTipOf(0).isEmpty());
+  QVERIFY(chips->toolTipOf(2).isEmpty());
+
+  // The same sentence on the line of the menu.
+  QVERIFY(blend->setValue("gone"));
+  control.refresh();
+  QCOMPARE(control.menu()->itemData(1, Qt::ToolTipRole).toString(), darker);
+  QVERIFY(!control.menu()->itemData(0, Qt::ToolTipRole).isValid());
+}
+
 void TestInspector::chipsKeepTheInspectorColors()
 {
   // With the style sheet of the application, a widget given its style before its colours
