@@ -89,6 +89,7 @@ private slots:
   void activeNeedsEveryCondition();
   void activeIgnoresMissingSetting();
   void inactiveSettingStaysWritable();
+  void describesInactiveSettings();
 };
 
 #endif /* TEST_SETTINGS_H_ */

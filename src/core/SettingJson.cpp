@@ -117,6 +117,8 @@ QJsonObject describeSetting(const QString& path, const Setting* setting)
     object["readOnly"] = true;
   if (!setting->isAvailable())
     object["available"] = false;
+  if (!setting->isActive())
+    object["active"] = false;
   return object;
 }
 
