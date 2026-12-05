@@ -492,3 +492,36 @@ void TestMidiLinks::buttonIsPressedOnlyByPress()
   QVERIFY(!applyMidiLink(go, LinkAction::Toggle, control(64, 0)));
   QCOMPARE(presses, 2);
 }
+
+void TestMidiLinks::knobKeepsAChoiceNearItsLimits()
+{
+  // Nine options, as the blend modes: each takes about 14 of the 128 values of a knob.
+  QList<SettingOption> options;
+  for (int index = 0; index < 9; index++)
+    options << SettingOption{ QString::number(index), QString::number(index) };
+  SettingGroup root;
+  Setting* mode = root.addSetting(SettingInfo::choice("mode", "Mode", options).defaultValue("0"));
+
+  // At the bottom, the first; at the top, the last.
+  QVERIFY(applyMidiLink(mode, LinkAction::Follow, control(21, 127)));
+  QCOMPARE(mode->value().toString(), QString("8"));
+  QVERIFY(applyMidiLink(mode, LinkAction::Follow, control(21, 0)));
+  QCOMPARE(mode->value().toString(), QString("0"));
+
+  // The limit between the first two is at 127 / 9 = 14.1: one step past it keeps the first,
+  // three steps give the second.
+  QVERIFY(applyMidiLink(mode, LinkAction::Follow, control(21, 15)));
+  QCOMPARE(mode->value().toString(), QString("0"));
+  QVERIFY(applyMidiLink(mode, LinkAction::Follow, control(21, 17)));
+  QCOMPARE(mode->value().toString(), QString("1"));
+
+  // Trembling back by one step keeps the second; going well back gives the first.
+  QVERIFY(applyMidiLink(mode, LinkAction::Follow, control(21, 14)));
+  QCOMPARE(mode->value().toString(), QString("1"));
+  QVERIFY(applyMidiLink(mode, LinkAction::Follow, control(21, 10)));
+  QCOMPARE(mode->value().toString(), QString("0"));
+
+  // Far from the current option, the knob jumps there at once.
+  QVERIFY(applyMidiLink(mode, LinkAction::Follow, control(21, 64)));
+  QCOMPARE(mode->value().toString(), QString("4"));
+}
