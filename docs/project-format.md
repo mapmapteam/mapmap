@@ -30,6 +30,10 @@ The keys of earlier versions in camelCase or PascalCase (`className`, `sourceId`
 
 A MapMap project is a JSON object. The writer emits `sources` and `layers` arrays, including when they are empty. A layer refers to its source by a numeric ID. Array order matters: the first layer is at the top of the stack. Mesh vertices are in row-major order. An older project may omit `output_resolution`, which earlier versions wrote `outputResolution`: read it when `output_resolution` is absent, and write only `output_resolution`.
 
+The settings of the project itself are keys of this object, written only when they differ from their default, so that a project that does not use them keeps the same bytes:
+
+- `performance`, `true` when the project was saved in performance mode: the shapes cannot be changed with the mouse, the keyboard or controllers, and no layer or source can be added or deleted. Without it, the project opens in edit mode. Its address is `/mapmap/project/performance` by OSC, the kind `project` by MCP, and the element `project` by links.
+
 The current development reader accepts earlier setting names such as `sourceId` and `nColumns`. When both spellings occur, the current spelling takes precedence. IDs and coordinates are already JSON numbers. Beta.1 stores many settings as strings. Beta.2 reads those projects directly. Saving a project writes the beta.2 format, with native numbers and booleans. Use Save As to keep a copy that beta.1 can read.
 
 ## Beta.2 file format
@@ -172,7 +176,7 @@ Each link has a `trigger`, a `target` and an `action`:
 
 - `trigger.kind` is `key` for a key of the computer keyboard. `trigger.key` is the key and its modifiers in the portable text of `QKeySequence`, such as `M` or `Shift+M`: the same in every language of the system.
 - `trigger.kind` is `midi` for a MIDI device: `trigger.message` is `control` (a control change: a knob, a fader, some buttons) or `note` (a key, a pad), `trigger.channel` the channel, from 1 to 16, and `trigger.number` the number of the control or of the note, from 0 to 127. The port is not written: a device plugged into another port, or replaced by another one, keeps its links.
-- `target.element` is `source` or `layer`, `target.id` the id of the element, `target.setting` the path of the setting, as in OSC. `target.component`, `x` or `y`, makes the link drive one coordinate of a point, such as a vertex (`output/vertices/2`); without it, the link drives the whole value.
+- `target.element` is `source`, `layer` or `group`, `target.id` the id of the element, `target.setting` the path of the setting, as in OSC. `target.element` is `project` for a setting of the project itself, such as `performance`, without `target.id`. `target.component`, `x` or `y`, makes the link drive one coordinate of a point, such as a vertex (`output/vertices/2`); without it, the link drives the whole value.
 - `action` is `toggle`, `on`, `off`, `follow`, `increase`, `decrease` or `relative`. A link without an action toggles. `follow`, which sets the setting at the position of the control, and `relative`, which moves it as much as the control turned since its previous message, are only for a MIDI `control`. `increase` and `decrease` move a number by a hundredth of its range, or a coordinate by a pixel. A coordinate only takes `increase`, `decrease` and `relative`.
 
 ```json

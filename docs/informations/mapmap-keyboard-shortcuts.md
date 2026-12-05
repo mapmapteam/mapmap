@@ -40,6 +40,7 @@
 | <kbd>Ctrl</kbd> + <kbd>F</kbd> | Output fills a screen, or back to how it was shown |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd> | Output in a window |
 | <kbd>Escape</kbd> | Bring MapMap back from the screen covered by the output |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | Performance mode: lock the shapes for the show, or back to edit mode |
 | <kbd>Alt</kbd> + <kbd>T</kbd> | Show/Hide test signal |
 | <kbd>Alt</kbd> + <kbd>C</kbd> | Show/Hide controls |
 | <kbd>Alt</kbd> + <kbd>U</kbd> | Show/Hide undo history |
