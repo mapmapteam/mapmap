@@ -70,6 +70,9 @@ struct OscAction {
     GroupProperty,   ///< Set a property of a group, named after the selector.
     GroupSetting,    ///< Write a setting of a group, addressed by its path.
 
+    // The project itself.
+    ProjectSetting,  ///< Write a setting of the project, such as "performance", by its path.
+
     // The output window.
     OutputSetMode,   ///< Hide the output, show it in a window, or cover a screen.
     OutputSetScreen, ///< Choose the output screen, by name or by number from 1 (selector).
@@ -139,7 +142,8 @@ struct OscAction {
  * by id in the address and follows the path of one of its settings:
  * "/mapmap/layer/3/output/vertices/5" <x> <y>; it is recognized when the
  * segment after "layer", "source" or "group" is made of digits only, and every argument
- * is part of the value.
+ * is part of the value. The settings of the project itself have no id:
+ * "/mapmap/project/performance" <value>.
  *
  * @param address the full OSC path, e.g. "/mapmap/layer/vertex/source/xy".
  * @param args    the OSC arguments, NOT including the address or the type tags.

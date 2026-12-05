@@ -382,6 +382,21 @@ OscAction parseOscAction(const QString& address, const QVariantList& args)
     return parseGroup(rest.mid(1), args);
   }
 
+  // The settings of the project itself: /mapmap/project/<path> <value>.
+  if (head == QLatin1String("project"))
+  {
+    if (rest.size() < 2)
+      return invalid("project command is missing the path of a setting");
+    const QString path = rest.mid(1).join('/');
+    if (args.isEmpty())
+      return invalid("setting '" + path + "' of the project is missing its value");
+    OscAction a;
+    a.type = OscAction::ProjectSetting;
+    a.path = path;
+    a.values = args;
+    return a;
+  }
+
   if (head == QLatin1String("output"))
     return parseOutput(rest.mid(1), args);
 

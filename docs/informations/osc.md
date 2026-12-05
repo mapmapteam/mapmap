@@ -127,6 +127,15 @@ Play: `/mapmap/play`
 Rewind/reset: `/mapmap/rewind`  
 Quit: `/mapmap/quit`
 
+## Project
+
+The settings of the project itself have no id: `/mapmap/project/<path> <value>`.
+
+Go into performance mode, where the shapes of the layers cannot be moved or changed from the interface, the keys or controllers, and nothing can be added or deleted: `/mapmap/project/performance ,i 1`  
+Back to edit mode: `/mapmap/project/performance ,i 0`
+
+OSC and MCP still move the shapes in performance mode, so that a control desk or a script keeps its hand during a show.
+
 ## Output window
 
 Hide the output, show it in a window, or cover the output screen: `/mapmap/output/mode ,s <hidden|window|screen>`  

@@ -441,17 +441,20 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     const QString property = args.value("property").toString();
     const QVariant value = args.value("value").toVariant();
 
+    // The project itself has settings too, such as "performance", and no id.
+    const bool project = kind == "project";
     QSharedPointer<Element> element;
     if (kind == "source")     element = mm.getSourceById(id);
     else if (kind == "layer") element = mm.getLayerById(id);
     else if (kind == "group") element = mm.getGroupById(id);
-    else return textResult("'kind' must be \"source\", \"layer\" or \"group\".", true);
+    else if (!project) return textResult("'kind' must be \"source\", \"layer\", \"group\" or \"project\".", true);
 
-    if (element.isNull()) return textResult(QString("No %1 with id %2.").arg(kind).arg(id), true);
+    if (!project && element.isNull()) return textResult(QString("No %1 with id %2.").arg(kind).arg(id), true);
     if (property.isEmpty()) return textResult("Missing required argument 'property'.", true);
 
-    SettingNode* node = element->settings()->findNode(property);
-    if (!node) return textResult(QString("No setting '%1' on %2 %3.").arg(property, kind).arg(id), true);
+    const QString owner = project ? kind : QString("%1 %2").arg(kind).arg(id);
+    SettingNode* node = (project ? mm.settings() : element->settings())->findNode(property);
+    if (!node) return textResult(QString("No setting '%1' on %2.").arg(property, owner), true);
     if (node->kind() != SettingNode::SettingKind)
       return textResult(QString("'%1' is a %2, not a setting: use list_settings to find the settings below it.")
                         .arg(property, node->kind() == SettingNode::GroupKind ? "group" : "list"), true);
@@ -462,10 +465,12 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     // A point or a range is given as an array of two numbers; anything else as one value.
     const QVariantList arguments = (value.typeId() == QMetaType::QVariantList) ? value.toList() : QVariantList { value };
 
-    if (!writeRemoteSetting(*element, setting, arguments, sameMediaSourceAllowed()))
-      return textResult(QString("Could not set '%1' on %2 %3: value refused.").arg(property, kind).arg(id), true);
+    const bool written = project ? setting->setFromArguments(arguments)
+                                 : writeRemoteSetting(*element, setting, arguments, sameMediaSourceAllowed());
+    if (!written)
+      return textResult(QString("Could not set '%1' on %2: value refused.").arg(property, owner), true);
     _mainWindow->updateCanvases();
-    return textResult(QString("Set %1 %2 property '%3'.").arg(kind).arg(id).arg(property));
+    return textResult(QString("Set %1 property '%2'.").arg(owner, property));
   }
 
   // ---- Effects ----
@@ -527,6 +532,7 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     state["nSources"] = mm.nSources();
     state["nLayers"] = mm.nLayers();
     state["nGroups"] = mm.nGroups();
+    state["performance"] = mm.isPerformanceMode();
     state["currentSourceId"] = static_cast<qint64>(_mainWindow->getCurrentSourceId());
     state["currentLayerId"] = static_cast<qint64>(_mainWindow->getCurrentLayerId());
     return jsonResult(state);
@@ -570,10 +576,10 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     if (kind == "source")     element = mm.getSourceById(id);
     else if (kind == "layer") element = mm.getLayerById(id);
     else if (kind == "group") element = mm.getGroupById(id);
-    else return textResult("'kind' must be \"source\", \"layer\" or \"group\".", true);
-    if (element.isNull()) return textResult(QString("No %1 with id %2.").arg(kind).arg(id), true);
+    else if (kind != "project") return textResult("'kind' must be \"source\", \"layer\", \"group\" or \"project\".", true);
+    if (kind != "project" && element.isNull()) return textResult(QString("No %1 with id %2.").arg(kind).arg(id), true);
     QJsonObject result;
-    result["settings"] = describeSettings(element->settings());
+    result["settings"] = describeSettings(kind == "project" ? mm.settings() : element->settings());
     return jsonResult(result);
   }
   if (name == "get_layer")
@@ -800,14 +806,14 @@ QJsonArray McpServer::toolDefinitions() const
                     },
                     QJsonArray{"id", "vertices"}));
   tools.append(tool("set_property",
-                    "Set a setting of a source, a layer or a group (e.g. name, opacity, color, uri, group_id, or a path such as output/vertices/0; see list_settings). A point or a range takes an array of two numbers.",
+                    "Set a setting of a source, a layer, a group or the project itself (e.g. name, opacity, color, uri, group_id, or a path such as output/vertices/0; see list_settings). A point or a range takes an array of two numbers. The project has no id; its setting performance (true or false) puts it in performance mode, where the shapes cannot be moved from the interface, the keys or controllers, but still can be by MCP and OSC.",
                     QJsonObject{
-                      {"kind", prop("string", "\"source\", \"layer\" or \"group\".")},
-                      {"id", prop("integer", "Element id.")},
+                      {"kind", prop("string", "\"source\", \"layer\", \"group\" or \"project\".")},
+                      {"id", prop("integer", "Element id; ignored for the project.")},
                       {"property", prop("string", "Setting name or path.")},
                       {"value", QJsonObject{{"description", "Property value (type depends on the property)."}}}
                     },
-                    QJsonArray{"kind", "id", "property", "value"}));
+                    QJsonArray{"kind", "property", "value"}));
 
   tools.append(tool("list_effect_types",
                     "List the kinds of effects that can be put on a source or a layer, with the category each is "
@@ -833,7 +839,7 @@ QJsonArray McpServer::toolDefinitions() const
                     QJsonArray{"kind", "id", "effect_id"}));
 
   tools.append(tool("get_state",
-                    "Get overall state: playing, fps, counts and current selection.",
+                    "Get overall state: playing, fps, counts, current selection, and performance (true in performance mode).",
                     QJsonObject(), QJsonArray()));
   tools.append(tool("list_sources", "List all sources with their summary fields: id, name, opacity, locked, "
                     "type (as in project files, such as \"mapmap:video\" or \"mapmap.shaders:checker.fs\") and "
@@ -843,14 +849,14 @@ QJsonArray McpServer::toolDefinitions() const
                     "group_id: the id of its group, or 0.",
                     QJsonObject(), QJsonArray()));
   tools.append(tool("list_settings",
-                    "List every setting of a source, a layer or a group with its path, type, value, bounds, unit and options. "
+                    "List every setting of a source, a layer, a group or the project itself with its path, type, value, bounds, unit and options. "
                     "Values and bounds are in the stored range, which set_property takes: an opacity goes from 0 to 1. "
                     "displayScale, when given, is the factor to the number shown to the user (100 for a percentage).",
                     QJsonObject{
-                      {"kind", prop("string", "\"source\", \"layer\" or \"group\".")},
-                      {"id", prop("integer", "Element id.")}
+                      {"kind", prop("string", "\"source\", \"layer\", \"group\" or \"project\".")},
+                      {"id", prop("integer", "Element id; ignored for the project.")}
                     },
-                    QJsonArray{"kind", "id"}));
+                    QJsonArray{"kind"}));
   tools.append(tool("get_source", "Get all properties of a source, and its effects.",
                     QJsonObject{{"id", prop("integer", "Source id.")}}, QJsonArray{"id"}));
   tools.append(tool("get_layer", "Get all properties of a layer, and its effects.",

@@ -462,3 +462,23 @@ void TestOsc::writesGroupOfLayer()
   QVERIFY(writeRemoteSetting(*group, group->settings()->find(hide.path), hide.values, false));
   QVERIFY(!manager.layerIsVisible(layers.at(2)));
 }
+
+void TestOsc::writesProjectSetting()
+{
+  // The settings of the project have no id: /mapmap/project/<path> <value>.
+  const OscAction on = parseOscAction("/mapmap/project/performance", { 1 });
+  QCOMPARE(typeOf(on), int(OscAction::ProjectSetting));
+  QCOMPARE(on.path, QString("performance"));
+
+  MappingManager manager;
+  Setting* mode = manager.settings()->find(on.path);
+  QVERIFY(mode);
+  QVERIFY(mode->setFromArguments(on.values));
+  QVERIFY(manager.isPerformanceMode());
+  QVERIFY(mode->setFromArguments(parseOscAction("/mapmap/project/performance", { 0 }).values));
+  QVERIFY(!manager.isPerformanceMode());
+
+  QCOMPARE(typeOf(parseOscAction("/mapmap/project", { 1 })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/project/performance", {})), int(OscAction::Invalid));
+  QVERIFY(!manager.settings()->find(parseOscAction("/mapmap/project/nothing", { 1 }).path));
+}

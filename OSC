@@ -118,6 +118,20 @@ Examples::
   /mapmap/layer/vertex/source/xy ,iiff  0 2 320.0 240.0
 
 
+Project
+-------
+
+::
+
+  /mapmap/project/<path>        <value>   Write a setting of the project itself, which has no id.
+  /mapmap/project/performance   ,i  0|1   Go into performance mode (1), or back to edit mode (0).
+
+In performance mode the shapes of the layers cannot be moved or changed from
+the interface, the keys or controllers, and nothing can be added or deleted.
+OSC and MCP still move them, so that a control desk or a script keeps its
+hand during a show.
+
+
 Output window
 -------------
 
