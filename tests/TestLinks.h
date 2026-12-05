@@ -39,6 +39,7 @@ private slots:
   void findsTargetsInProject();
   void windowListsLinks();
   void clickOnEyeChoosesItWhileLearning();
+  void keyGoesToTheNextBlendMode();
 };
 
 #endif /* TEST_LINKS_H_ */
