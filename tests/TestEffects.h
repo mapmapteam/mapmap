@@ -73,6 +73,7 @@ private slots:
   void kaleidoscopeRepeatsASlice();
   void mirrorKeepsOneHalf();
   void seamlessReadLeavesNoSeam();
+  void transformMovesScalesAndTiles();
   void sourceAndLayerEffectsCompose();
 };
 
