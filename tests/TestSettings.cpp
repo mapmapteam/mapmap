@@ -767,7 +767,7 @@ void TestSettings::elementsDeclareTheirSettings()
   TextureLayer layer(red, makeMesh(), makeMesh());
   // The output shape comes before the input shape.
   const QStringList layerPaths = element
-      + QStringList { "solo", "visible", "depth", "has_input_shape", "source_id", "group_id", "output/locked" }
+      + QStringList { "blend", "solo", "visible", "depth", "has_input_shape", "source_id", "group_id", "output/locked" }
       + numberedPaths("output/vertices", MESH_SIZE * MESH_SIZE)
       + QStringList { "output/n_columns", "output/n_rows", "input/locked" }
       + numberedPaths("input/vertices", MESH_SIZE * MESH_SIZE)

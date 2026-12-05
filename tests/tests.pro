@@ -95,6 +95,7 @@ HEADERS += \
     $$CORE/YuvTexture.h \
     $$CORE/CameraImpl.h \
     $$CORE/Group.h \
+    $$CORE/BlendMode.h \
     $$CORE/Layer.h \
     $$CORE/Link.h \
     $$CORE/MappingManager.h \
@@ -192,6 +193,7 @@ SOURCES += \
     $$CORE/YuvTexture.cpp \
     $$CORE/CameraImpl.cpp \
     $$CORE/Group.cpp \
+    $$CORE/BlendMode.cpp \
     $$CORE/Layer.cpp \
     $$CORE/Link.cpp \
     $$CORE/MoveLayerCommand.cpp \

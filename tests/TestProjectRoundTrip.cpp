@@ -1274,6 +1274,61 @@ void TestProjectRoundTrip::projectInEditModeWritesNoMode()
   QCOMPARE(writeProject(manager), inThisFormat(original));
 }
 
+void TestProjectRoundTrip::keepsBlendModes()
+{
+  // A mode, Normal written by hand, no key, and a mode of a later version.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "sources": [ { "type": "mapmap:color-generator", "id": 1, "color": "#ff0000" } ],
+    "layers": [
+      { "type": "mapmap:texture-layer", "id": 1, "source_id": 1, "blend": "overlay",
+        "destination": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] },
+        "source": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] } },
+      { "type": "mapmap:texture-layer", "id": 2, "source_id": 1, "blend": "normal",
+        "destination": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] },
+        "source": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] } },
+      { "type": "mapmap:texture-layer", "id": 3, "source_id": 1,
+        "destination": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] },
+        "source": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] } },
+      { "type": "mapmap:texture-layer", "id": 4, "source_id": 1, "blend": "hard_light",
+        "destination": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] },
+        "source": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] } }
+    ]
+  })";
+  MappingManager manager;
+  QVERIFY(readProject(manager, project));
+  QCOMPARE(manager.nLayers(), 4);
+  QCOMPARE(manager.getLayerById(1)->getBlendMode(), BlendMode::Overlay);
+  QCOMPARE(manager.getLayerById(2)->getBlendMode(), BlendMode::Normal);
+  QCOMPARE(manager.getLayerById(3)->getBlendMode(), BlendMode::Normal);
+  QCOMPARE(manager.getLayerById(4)->getBlendMode(), BlendMode::Normal);
+
+  // Written only when it is not Normal.
+  const QJsonArray layers = parse(writeProject(manager))["layers"].toArray();
+  QCOMPARE(layers.size(), 4);
+  QCOMPARE(layers.at(0).toObject()["blend"].toString(), QString("overlay"));
+  for (int index = 1; index < layers.size(); index++)
+    QVERIFY2(!layers.at(index).toObject().contains("blend"), qPrintable(QString::number(index)));
+
+  // The setting: the nine modes in order, Normal by default, a mode it does not know refused.
+  Setting* blend = manager.getLayerById(3)->settings()->find("blend");
+  QVERIFY(blend);
+  QCOMPARE(blend->info().type(), SettingInfo::Choice);
+  QStringList ids;
+  for (const SettingOption& option : blend->info().options())
+  {
+    ids << option.id;
+    QVERIFY2(!option.description.isEmpty(), qPrintable(option.id));
+  }
+  QCOMPARE(ids, QStringList({ "normal", "multiply", "screen", "add", "overlay", "soft_light", "color",
+                              "luminosity", "difference" }));
+  QCOMPARE(blend->info().defaultValue().toString(), QString("normal"));
+  QVERIFY(blend->setValue("difference"));
+  QCOMPARE(manager.getLayerById(3)->getBlendMode(), BlendMode::Difference);
+  QVERIFY(!blend->setValue("hard_light"));
+  QCOMPARE(manager.getLayerById(3)->getBlendMode(), BlendMode::Difference);
+}
+
 void TestProjectRoundTrip::keepsCuesWithRelativePaths()
 {
   // The cues of a file are written under "media", with a path relative to the project, like
