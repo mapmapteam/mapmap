@@ -140,7 +140,8 @@ SettingInfo::SettingInfo(Type type, const QString& id, const QString& label,
     _readOnly(false),
     _hidden(false),
     _momentary(false),
-    _geometry(false)
+    _geometry(false),
+    _previewWhileBrowsing(false)
 {
 }
 
@@ -286,6 +287,12 @@ SettingInfo& SettingInfo::hidden()
 SettingInfo& SettingInfo::geometry()
 {
   _geometry = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::previewWhileBrowsing()
+{
+  _previewWhileBrowsing = true;
   return *this;
 }
 

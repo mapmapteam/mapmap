@@ -122,6 +122,10 @@ public:
   /// keys and the controllers cannot write it while the layer is locked or the project is in
   /// performance mode (see MappingManager::canChangeGeometry()). OSC and MCP still can.
   SettingInfo& geometry();
+  /// Lets a menu of the options show each one as the user goes through it, with the arrows or
+  /// the mouse: the value is written at once, and put back when the menu closes without a
+  /// choice or on Escape. For a Choice whose result is hard to guess, such as a blend mode.
+  SettingInfo& previewWhileBrowsing();
   /// Settings sharing a row id may be shown on one line.
   SettingInfo& displayRow(const QString& rowId);
   /// Sets one translated sentence saying what the setting does; empty by default.
@@ -180,6 +184,8 @@ public:
   bool isMomentary() const { return _momentary; }
   /// Returns true when the setting changes the shape of a layer (see geometry()).
   bool isGeometry() const { return _geometry; }
+  /// Returns true when a menu of the options shows each one as the user goes through it.
+  bool previewsWhileBrowsing() const { return _previewWhileBrowsing; }
   /// Returns the options: the provider's result when there is one.
   QList<SettingOption> options() const;
   /// Returns true when a function gives the options: they may change while MapMap runs.
@@ -216,6 +222,7 @@ private:
   bool _hidden;
   bool _momentary;
   bool _geometry;
+  bool _previewWhileBrowsing;
 };
 
 /// Receives the notifications of a tree. Implemented by Element.
