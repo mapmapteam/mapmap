@@ -66,6 +66,7 @@ private slots:
   void projectWithoutGroupsWritesNone();
   void keepsPerformanceMode();
   void projectInEditModeWritesNoMode();
+  void keepsBlendModes();
 
 private:
   QString _previousDir;
