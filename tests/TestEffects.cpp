@@ -62,6 +62,7 @@ const char* const LUMA_KEY = "mapmap.shaders:luma-key.fs";
 const char* const KALEIDOSCOPE = "mapmap.shaders:kaleidoscope.fs";
 const char* const MIRROR = "mapmap.shaders:mirror.fs";
 const char* const TRANSFORM = "mapmap.shaders:transform.fs";
+const char* const PIXELATE = "mapmap.shaders:pixelate.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -335,6 +336,8 @@ void addShippedEffectRows()
       << QString(TRANSFORM) << QString("Transform")
       << QStringList({ "position", "scale", "rotation", "columns", "rows", "mirror_tiles", "row_offset", "skew",
                        "pivot", "stretch_x", "stretch_y", "outside" });
+  QTest::newRow("pixelate") << QString(PIXELATE) << QString("Pixelate")
+                            << QStringList({ "columns", "block_shape", "block_aspect", "gap", "gap_color" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -1188,7 +1191,7 @@ void TestEffects::effectsAreSortedByFamily()
   EffectTypeRegistry::instance().remove("test.family:loose.fs");
 
   // The shipped families in their order, then the others, then the effects without family.
-  QCOMPARE(families, QStringList({ "Color", "Keying", "Geometry", "Animals", QString() }));
+  QCOMPARE(families, QStringList({ "Color", "Keying", "Geometry", "Stylize", "Animals", QString() }));
   QCOMPARE(color, QStringList({ "Color Adjustment", "Colorize", "Invert", "Posterize", "Threshold" }));
   QCOMPARE(animals, QStringList({ "Aardvark", "Zebra" }));
 }
@@ -1630,6 +1633,74 @@ void TestEffects::transformMovesScalesAndTiles()
   const QImage part = positionImages(TRANSFORM, half, QRectF(0.5, 0, 0.5, 1)).onLayer;
   CHECK_POINT(part, SIZE / 2, SIZE / 2, QPointF(0.75, at(SIZE / 2)));
   CHECK_PIXEL(part, corner, corner, QColor(0, 0, 0));
+}
+
+void TestEffects::pixelateMakesBlocks()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // Eight blocks of 8 pixels across, eight down: every pixel of a block shows its centre.
+  const QVariantMap eight { { "columns", 8 } };
+  const EffectImages blocks = positionImages(PIXELATE, eight);
+  QVERIFY2(!blocks.onSource.isNull() && !blocks.onLayer.isNull(), "The effect is not drawn");
+  const QPointF blockCenter(12.0 / SIZE, 20.0 / SIZE);
+  for (const QImage& image : { blocks.onSource, blocks.onLayer })
+  {
+    CHECK_POINT(image, 9, 17, blockCenter);
+    CHECK_POINT(image, 14, 22, blockCenter);
+    CHECK_POINT(image, 30, 50, QPointF(28.0 / SIZE, 52.0 / SIZE));
+  }
+
+  // Blocks twice as wide as tall: sixteen rows of 4 pixels.
+  QVariantMap wide = eight;
+  wide["block_aspect"] = 2.0;
+  CHECK_POINT(positionImages(PIXELATE, wide).onSource, 10, 21, QPointF(12.0 / SIZE, 22.0 / SIZE));
+
+  // Blocks taller than the rows that fit: 64 / 24 is 2.67 rows, cut equally at the top and the
+  // bottom, so that a block is centred on the middle of the height.
+  QVariantMap tall { { "columns", 2 } };
+  tall["block_aspect"] = 32.0 / 24.0;
+  CHECK_POINT(positionImages(PIXELATE, tall).onSource, 10, 30, QPointF(16.0 / SIZE, 32.0 / SIZE));
+
+  // A gap of half a block, in red: the corners of a block are red, its centre shows the image.
+  const QColor red(Qt::red);
+  QVariantMap gapped = eight;
+  gapped["gap"] = 0.5;
+  gapped["gap_color"] = red;
+  const QImage spaced = positionImages(PIXELATE, gapped).onSource;
+  CHECK_PIXEL(spaced, 8, 16, red);
+  CHECK_POINT(spaced, 12, 20, blockCenter);
+
+  // Round blocks and diamonds touch the middle of the sides of their block: its corners are in
+  // the gap colour, even without a gap; its centre shows the image.
+  for (int shape : { 1, 2 })
+  {
+    QVariantMap shaped = eight;
+    shaped["block_shape"] = shape == 1 ? "round" : "diamond";
+    shaped["gap_color"] = red;
+    const QImage image = positionImages(PIXELATE, shaped).onSource;
+    CHECK_PIXEL(image, 8, 16, red);
+    CHECK_POINT(image, 12, 20, blockCenter);
+  }
+
+  // A transparent gap lets what is behind show.
+  QVariantMap clear = gapped;
+  clear["gap_color"] = QColor(0, 0, 0, 0);
+  QCOMPARE(positionImages(PIXELATE, clear).onSource.pixelColor(8, 16).alpha(), 0);
+
+  // Three blocks across, whose borders fall between two pixels drawn together: no seam.
+  const QImage thirds = positionImages(PIXELATE, QVariantMap({ { "columns", 3 } })).onSource;
+  CHECK_OPAQUE(thirds);
+  const double firstCenter = 1.0 / 6.0;
+  CHECK_POINT(thirds, 20, 10, QPointF(firstCenter, firstCenter));
+  CHECK_POINT(thirds, 21, 10, QPointF(0.5, firstCenter));
+
+  // On a layer that shows the right half of the source, in four blocks across: each shows a
+  // point of that half.
+  const QImage part = positionImages(PIXELATE, QVariantMap({ { "columns", 4 } }), QRectF(0.5, 0, 0.5, 1)).onLayer;
+  CHECK_POINT(part, 2, 2, QPointF(0.5 + 4.0 / SIZE, 4.0 / SIZE));
+  CHECK_POINT(part, SIZE - 2, SIZE - 2, QPointF(1.0 - 4.0 / SIZE, 1.0 - 4.0 / SIZE));
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

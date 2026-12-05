@@ -18,5 +18,6 @@
     <file alias="kaleidoscope.fs">shaders/kaleidoscope.fs</file>
     <file alias="mirror.fs">shaders/mirror.fs</file>
     <file alias="transform.fs">shaders/transform.fs</file>
+    <file alias="pixelate.fs">shaders/pixelate.fs</file>
   </qresource>
 </RCC>
