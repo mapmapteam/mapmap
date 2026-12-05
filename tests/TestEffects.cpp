@@ -61,6 +61,7 @@ const char* const POSTERIZE = "mapmap.shaders:posterize.fs";
 const char* const LUMA_KEY = "mapmap.shaders:luma-key.fs";
 const char* const KALEIDOSCOPE = "mapmap.shaders:kaleidoscope.fs";
 const char* const MIRROR = "mapmap.shaders:mirror.fs";
+const char* const TRANSFORM = "mapmap.shaders:transform.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -330,6 +331,10 @@ void addShippedEffectRows()
       << QStringList({ "segments", "center", "sample_rotation", "rotation", "zoom" });
   QTest::newRow("mirror") << QString(MIRROR) << QString("Mirror")
                           << QStringList({ "horizontal", "from_right", "vertical", "from_bottom", "center", "angle" });
+  QTest::newRow("transform")
+      << QString(TRANSFORM) << QString("Transform")
+      << QStringList({ "position", "scale", "rotation", "columns", "rows", "mirror_tiles", "row_offset", "skew",
+                       "pivot", "stretch_x", "stretch_y", "outside" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -1540,6 +1545,91 @@ void TestEffects::seamlessReadLeavesNoSeam()
     QVERIFY2(readPoint(image, lastOfTile + 1, SIZE / 2).x() < side,
              qPrintable(colorText(image.pixelColor(lastOfTile + 1, SIZE / 2))));
   }
+}
+
+void TestEffects::transformMovesScalesAndTiles()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // The position of the centre of a pixel, from 0 to 1.
+  auto at = [](double pixel) { return (pixel + 0.5) / SIZE; };
+  // Pixels, from the top left.
+  const int near = 10;
+  const int far = 40;
+  const int high = 20;
+  const int corner = 2;
+
+  // As it is, the image is not changed.
+  const EffectImages same = positionImages(TRANSFORM, QVariantMap());
+  QVERIFY2(!same.onSource.isNull() && !same.onLayer.isNull(), "The effect is not drawn");
+  for (const QImage& image : { same.onSource, same.onLayer })
+    CHECK_POINT(image, far, high, QPointF(at(far), at(high)));
+
+  // Moved a quarter of the width to the right.
+  const EffectImages moved = positionImages(TRANSFORM, QVariantMap({ { "position", QPointF(0.75, 0.5) } }));
+  for (const QImage& image : { moved.onSource, moved.onLayer })
+    CHECK_POINT(image, far, high, QPointF(at(far) - 0.25, at(high)));
+
+  // Half as large around its centre: twice as far from the centre is read; nothing is seen
+  // beyond its edges, until the image is repeated there.
+  const QVariantMap half { { "scale", 0.5 } };
+  const EffectImages smaller = positionImages(TRANSFORM, half);
+  auto halved = [&](double pixel) { return 0.5 + 2.0 * (at(pixel) - 0.5); };
+  for (const QImage& image : { smaller.onSource, smaller.onLayer })
+    CHECK_POINT(image, far, high, QPointF(halved(far), halved(high)));
+  QCOMPARE(smaller.onSource.pixelColor(corner, corner).alpha(), 0);
+  CHECK_PIXEL(smaller.onLayer, corner, corner, QColor(0, 0, 0));
+  QVariantMap repeated = half;
+  repeated["outside"] = "repeat";
+  const double wrapped = halved(corner) + 1.0;
+  CHECK_POINT(positionImages(TRANSFORM, repeated).onSource, corner, corner, QPointF(wrapped, wrapped));
+
+  // Half as wide only.
+  const EffectImages narrower = positionImages(TRANSFORM, QVariantMap({ { "stretch_x", 0.5 } }));
+  CHECK_POINT(narrower.onSource, far, high, QPointF(halved(far), at(high)));
+
+  // Half as large around its top left corner, put at the top left: the top left quarter shows
+  // the whole image.
+  const EffectImages pivoted = positionImages(TRANSFORM, QVariantMap({ { "scale", 0.5 },
+      { "pivot", QPointF(0, 0) }, { "position", QPointF(0, 0) } }));
+  CHECK_POINT(pivoted.onSource, near, near, QPointF(2.0 * at(near), 2.0 * at(near)));
+
+  // A quarter turn clockwise: up right of the centre shows what was up left of it.
+  const EffectImages turned = positionImages(TRANSFORM, QVariantMap({ { "rotation", 90.0 } }));
+  CHECK_POINT(turned.onSource, 50, high, QPointF((SIZE / 2 - 11.5) / SIZE, (SIZE / 2 - 18.5) / SIZE));
+
+  // Three tiles across and two down, opaque along their seams.
+  const QVariantMap grid { { "columns", 3 }, { "rows", 2 } };
+  const EffectImages tiles = positionImages(TRANSFORM, grid);
+  for (const QImage& image : { tiles.onSource, tiles.onLayer })
+  {
+    CHECK_POINT(image, near, near, QPointF(3.0 * at(near), 2.0 * at(near)));
+    CHECK_POINT(image, 50, far, QPointF(3.0 * at(50) - 2.0, 2.0 * at(far) - 1.0));
+  }
+  CHECK_OPAQUE(tiles.onSource);
+
+  // Every other tile in a mirror: the second column is read from right to left.
+  QVariantMap mirrored = grid;
+  mirrored["mirror_tiles"] = true;
+  CHECK_POINT(positionImages(TRANSFORM, mirrored).onSource, 30, near,
+              QPointF(2.0 - 3.0 * at(30), 2.0 * at(near)));
+
+  // The second row slid by half a tile, as bricks.
+  const EffectImages bricks = positionImages(TRANSFORM, QVariantMap({ { "columns", 2 }, { "rows", 2 },
+      { "row_offset", 0.5 } }));
+  CHECK_POINT(bricks.onSource, near, far, QPointF(2.0 * at(near) + 0.5, 2.0 * at(far) - 1.0));
+  CHECK_OPAQUE(bricks.onSource);
+
+  // Slanted by half a tile: half way down, the image is read a quarter further right.
+  const EffectImages slanted = positionImages(TRANSFORM, QVariantMap({ { "skew", 0.5 } }));
+  CHECK_POINT(slanted.onSource, near, far, QPointF(at(near) + 0.5 * at(far), at(far)));
+
+  // On a layer that shows the right half of the source, made half as large: only that half
+  // is shown, in the middle, and nothing around it.
+  const QImage part = positionImages(TRANSFORM, half, QRectF(0.5, 0, 0.5, 1)).onLayer;
+  CHECK_POINT(part, SIZE / 2, SIZE / 2, QPointF(0.75, at(SIZE / 2)));
+  CHECK_PIXEL(part, corner, corner, QColor(0, 0, 0));
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()
