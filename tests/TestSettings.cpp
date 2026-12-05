@@ -1679,3 +1679,132 @@ void TestSettings::onlyBooleanCanBeButton()
   QVERIFY(!info.isMomentary());
   QVERIFY(info.isStored());
 }
+
+namespace {
+
+/// Returns a condition that holds while the setting id holds one of the values.
+SettingCondition oneOf(const QString& id, const QVariantList& values)
+{
+  SettingCondition condition;
+  condition.settingId = id;
+  condition.values = values;
+  return condition;
+}
+
+/// Returns a condition on the bounds of the setting id; an invalid QVariant leaves a side open.
+SettingCondition bounded(const QString& id, const QVariant& minimum, const QVariant& maximum,
+                         const QVariant& above = QVariant(), const QVariant& below = QVariant())
+{
+  SettingCondition condition;
+  condition.settingId = id;
+  condition.minimum = minimum;
+  condition.maximum = maximum;
+  condition.above = above;
+  condition.below = below;
+  return condition;
+}
+
+} // namespace
+
+void TestSettings::activeFollowsBoolean()
+{
+  SettingGroup root;
+  Setting* threeColors = root.addSetting(SettingInfo::boolean("three_colors", "Three Colors"));
+  Setting* colorC = root.addSetting(SettingInfo::color("color_c", "Color C")
+                                    .activeIf({ oneOf("three_colors", { true }) }));
+  QVERIFY(!colorC->isActive());
+  QVERIFY(threeColors->setValue(true));
+  QVERIFY(colorC->isActive());
+  // A setting without a condition always counts.
+  QVERIFY(threeColors->isActive());
+}
+
+void TestSettings::activeFollowsChoice()
+{
+  SettingGroup root;
+  Setting* shape = root.addSetting(SettingInfo::choice("shape", "Shape",
+      { { "linear", "Linear" }, { "radial", "Radial" }, { "conic", "Conic" } })
+      .defaultValue("linear"));
+  Setting* center = root.addSetting(SettingInfo::point("center", "Center")
+                                    .activeIf({ oneOf("shape", { "radial", "conic" }) }));
+  QVERIFY(!center->isActive());
+  QVERIFY(shape->setValue("conic"));
+  QVERIFY(center->isActive());
+  QVERIFY(shape->setValue("radial"));
+  QVERIFY(center->isActive());
+}
+
+void TestSettings::activeFollowsInclusiveBounds()
+{
+  SettingGroup root;
+  Setting* count = root.addSetting(SettingInfo::integer("count", "Count").bounds(1, 64).defaultValue(4));
+  Setting* detail = root.addSetting(SettingInfo::number("detail", "Detail")
+                                    .activeIf({ bounded("count", 2, 8) }));
+  QVERIFY(detail->isActive());
+  QVERIFY(count->setValue(8));
+  QVERIFY(detail->isActive());
+  QVERIFY(count->setValue(9));
+  QVERIFY(!detail->isActive());
+  QVERIFY(count->setValue(2));
+  QVERIFY(detail->isActive());
+  QVERIFY(count->setValue(1));
+  QVERIFY(!detail->isActive());
+}
+
+void TestSettings::activeFollowsExclusiveBounds()
+{
+  SettingGroup root;
+  Setting* speed = root.addSetting(SettingInfo::number("speed", "Speed").bounds(0.0, 120.0).defaultValue(0.0));
+  Setting* reverse = root.addSetting(SettingInfo::boolean("reverse", "Reverse")
+                                     .activeIf({ bounded("speed", QVariant(), QVariant(), 0.0, 60.0) }));
+  QVERIFY(!reverse->isActive());
+  QVERIFY(speed->setValue(0.5));
+  QVERIFY(reverse->isActive());
+  QVERIFY(speed->setValue(60.0));
+  QVERIFY(!reverse->isActive());
+  QVERIFY(speed->setValue(59.5));
+  QVERIFY(reverse->isActive());
+}
+
+void TestSettings::activeNeedsEveryCondition()
+{
+  SettingGroup root;
+  Setting* rings = root.addSetting(SettingInfo::number("rings", "Rings").bounds(0.0, 32.0).defaultValue(0.0));
+  Setting* flow = root.addSetting(SettingInfo::number("flow", "Flow").bounds(0.0, 120.0).defaultValue(0.0));
+  Setting* inward = root.addSetting(SettingInfo::boolean("flow_inward", "Flow Inward")
+      .activeIf({ bounded("rings", QVariant(), QVariant(), 0.0), bounded("flow", QVariant(), QVariant(), 0.0) }));
+  QVERIFY(!inward->isActive());
+  QVERIFY(rings->setValue(0.5));
+  QVERIFY(!inward->isActive());
+  QVERIFY(flow->setValue(5.0));
+  QVERIFY(inward->isActive());
+  QVERIFY(rings->setValue(0.0));
+  QVERIFY(!inward->isActive());
+}
+
+void TestSettings::activeIgnoresMissingSetting()
+{
+  SettingGroup root;
+  Setting* colorC = root.addSetting(SettingInfo::color("color_c", "Color C")
+                                    .activeIf({ oneOf("three_colors", { true }) }));
+  QVERIFY(colorC->isActive());
+}
+
+void TestSettings::inactiveSettingStaysWritable()
+{
+  SettingGroup root;
+  RecordingListener listener;
+  root.setListener(&listener);
+  Setting* threeColors = root.addSetting(SettingInfo::boolean("three_colors", "Three Colors"));
+  Setting* colorC = root.addSetting(SettingInfo::color("color_c", "Color C")
+                                    .activeIf({ oneOf("three_colors", { true }) }));
+  listener.structureChanges = 0;
+  QVERIFY(!colorC->isActive());
+  QVERIFY(colorC->setValue(QColor(Qt::red)));
+  QCOMPARE(colorC->value().value<QColor>(), QColor(Qt::red));
+  // Turning a setting on or off is not a change of structure: the panel is not rebuilt.
+  QVERIFY(threeColors->setValue(true));
+  QVERIFY(colorC->isActive());
+  QCOMPARE(listener.structureChanges, 0);
+  QVERIFY(colorC->isAvailable());
+}
