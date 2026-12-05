@@ -2082,7 +2082,8 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
         <location filename="../src/gui/AutoMappingDialog.cpp" line="509"/>
         <source>%1
 Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1
+演出模式下已锁定</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="524"/>
@@ -2438,7 +2439,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/Element.cpp" line="65"/>
         <source>Whether this element is protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">此元素是否受保护，不会被鼠标、键盘和控制器操作更改。</translation>
     </message>
     <message>
         <source>Whether this element is protected from changes made with the mouse.</source>
@@ -2820,7 +2821,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="482"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">演出模式下已锁定</translation>
     </message>
 </context>
 <context>
@@ -2905,7 +2906,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/shape/Shape.cpp" line="47"/>
         <source>Whether the vertices of this shape are protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">此形状的顶点是否受保护，不会被鼠标、键盘和控制器操作更改。</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="53"/>
@@ -3214,12 +3215,12 @@ No camera available in your system</source>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <location filename="../src/gui/MainWindow.cpp" line="6364"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">演出模式下已锁定</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <source>Locked with the layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">随图层锁定</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="593"/>
@@ -3821,12 +3822,12 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>&amp;Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">演出模式(&amp;P)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3720"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">演出模式 (%1)：演出时形状锁定，不能添加或删除任何内容</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3864"/>
@@ -3841,7 +3842,7 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4125"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">演出模式</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4311"/>
@@ -3887,7 +3888,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4444"/>
         <source>%1 — Performance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 — 演出</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4952"/>
@@ -3934,27 +3935,28 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         <location filename="../src/gui/MainWindow.cpp" line="6350"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1
+演出模式下已锁定：%2 返回编辑模式。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6369"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">演出模式：形状已锁定。%1 返回编辑模式。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6373"/>
         <source>Performance mode: shapes are locked</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">演出模式：形状已锁定</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6374"/>
         <source>Edit mode: shapes can be changed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">编辑模式：可以更改形状</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6408"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">演出模式下已锁定：%1 返回编辑模式。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3690"/>
@@ -4389,12 +4391,12 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="37"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">演出模式</translation>
     </message>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="38"/>
         <source>Whether the show is played: the shapes of the layers are locked against the mouse, the keyboard and controllers, and nothing can be added or deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">是否正在演出：图层的形状不会被鼠标、键盘和控制器更改，也不能添加或删除任何内容。</translation>
     </message>
 </context>
 <context>

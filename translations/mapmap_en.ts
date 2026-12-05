@@ -2091,7 +2091,8 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
         <location filename="../src/gui/AutoMappingDialog.cpp" line="509"/>
         <source>%1
 Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+Locked in performance mode</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="524"/>
@@ -2447,7 +2448,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/Element.cpp" line="65"/>
         <source>Whether this element is protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Whether this element is protected from changes made with the mouse, the keyboard and controllers.</translation>
     </message>
     <message>
         <source>Whether this element is protected from changes made with the mouse.</source>
@@ -2829,7 +2830,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="482"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Locked in performance mode</translation>
     </message>
 </context>
 <context>
@@ -2915,7 +2916,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/shape/Shape.cpp" line="47"/>
         <source>Whether the vertices of this shape are protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Whether the vertices of this shape are protected from changes made with the mouse, the keyboard and controllers.</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="53"/>
@@ -3309,12 +3310,12 @@ The original file is not found. Please locate.</translation>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <location filename="../src/gui/MainWindow.cpp" line="6364"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Locked in performance mode</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <source>Locked with the layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Locked with the layer</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="593"/>
@@ -4022,12 +4023,12 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>&amp;Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Performance Mode</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3720"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3885"/>
@@ -4052,7 +4053,7 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4125"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Performance Mode</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4151"/>
@@ -4144,7 +4145,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4444"/>
         <source>%1 — Performance</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — Performance</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4952"/>
@@ -4191,27 +4192,28 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         <location filename="../src/gui/MainWindow.cpp" line="6350"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+Locked in performance mode: %2 goes back to edit mode.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6369"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Performance mode: shapes are locked. %1 goes back to edit mode.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6373"/>
         <source>Performance mode: shapes are locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Performance mode: shapes are locked</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6374"/>
         <source>Edit mode: shapes can be changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Edit mode: shapes can be changed</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6408"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Locked in performance mode: %1 goes back to edit mode.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4362"/>
@@ -4402,12 +4404,12 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="37"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Performance Mode</translation>
     </message>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="38"/>
         <source>Whether the show is played: the shapes of the layers are locked against the mouse, the keyboard and controllers, and nothing can be added or deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Whether the show is played: the shapes of the layers are locked against the mouse, the keyboard and controllers, and nothing can be added or deleted.</translation>
     </message>
 </context>
 <context>

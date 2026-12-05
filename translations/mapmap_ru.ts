@@ -2098,7 +2098,8 @@ After the scan, do not touch the zoom, the focus or the framing of the projector
         <location filename="../src/gui/AutoMappingDialog.cpp" line="509"/>
         <source>%1
 Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1
+Заблокировано в режиме выступления</translation>
     </message>
     <message>
         <location filename="../src/gui/AutoMappingDialog.cpp" line="524"/>
@@ -2454,7 +2455,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/Element.cpp" line="65"/>
         <source>Whether this element is protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Защищён ли этот элемент от изменений мышью, клавиатурой и контроллерами.</translation>
     </message>
     <message>
         <source>Whether this element is protected from changes made with the mouse.</source>
@@ -2836,7 +2837,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="482"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Заблокировано в режиме выступления</translation>
     </message>
 </context>
 <context>
@@ -2923,7 +2924,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/shape/Shape.cpp" line="47"/>
         <source>Whether the vertices of this shape are protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Защищены ли вершины этой формы от изменений мышью, клавиатурой и контроллерами.</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="53"/>
@@ -2962,12 +2963,12 @@ Locked in performance mode</source>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <location filename="../src/gui/MainWindow.cpp" line="6364"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Заблокировано в режиме выступления</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <source>Locked with the layer</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Заблокировано вместе со слоем</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="593"/>
@@ -3978,12 +3979,12 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>&amp;Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ре&amp;жим выступления</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3720"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Режим выступления (%1): показ шоу, формы заблокированы, ничего нельзя добавить или удалить</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3768"/>
@@ -4043,7 +4044,7 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4125"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Режим выступления</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4151"/>
@@ -4199,7 +4200,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4444"/>
         <source>%1 — Performance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 — Выступление</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4468"/>
@@ -4362,27 +4363,28 @@ The original file is not found. Please locate.</source>
         <location filename="../src/gui/MainWindow.cpp" line="6350"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1
+Заблокировано в режиме выступления: %2 возвращает в режим редактирования.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6369"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Режим выступления: формы заблокированы. %1 возвращает в режим редактирования.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6373"/>
         <source>Performance mode: shapes are locked</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Режим выступления: формы заблокированы</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6374"/>
         <source>Edit mode: shapes can be changed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Режим редактирования: формы можно изменять</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6408"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Заблокировано в режиме выступления: %1 возвращает в режим редактирования.</translation>
     </message>
 </context>
 <context>
@@ -4413,12 +4415,12 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="37"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Режим выступления</translation>
     </message>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="38"/>
         <source>Whether the show is played: the shapes of the layers are locked against the mouse, the keyboard and controllers, and nothing can be added or deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Идёт ли шоу: формы слоёв защищены от мыши, клавиатуры и контроллеров, и ничего нельзя добавить или удалить.</translation>
     </message>
 </context>
 <context>

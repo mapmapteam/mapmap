@@ -2091,7 +2091,8 @@ Après le relevé, ne touchez plus au zoom, à la mise au point ni au cadrage du
         <location filename="../src/gui/AutoMappingDialog.cpp" line="509"/>
         <source>%1
 Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+Verrouillé en mode performance</translation>
     </message>
     <message>
         <source>Done: the camera saw %1 % of the output. The scene seen from the projector is under the shapes of the output editor; in red, what the camera did not see. Tools &gt; Show Auto-Mapping Image hides it, Tools &gt; Clear Auto-Mapping Image forgets it.</source>
@@ -2451,7 +2452,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/Element.cpp" line="65"/>
         <source>Whether this element is protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Protège cet élément des modifications faites à la souris, au clavier et avec les contrôleurs.</translation>
     </message>
     <message>
         <source>Whether this element is protected from changes made with the mouse.</source>
@@ -2833,7 +2834,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/gui/LayerItemDelegate.cpp" line="482"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouillé en mode performance</translation>
     </message>
 </context>
 <context>
@@ -2919,7 +2920,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/shape/Shape.cpp" line="47"/>
         <source>Whether the vertices of this shape are protected from changes made with the mouse, the keyboard and controllers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Protège les sommets de cette forme des modifications faites à la souris, au clavier et avec les contrôleurs.</translation>
     </message>
     <message>
         <location filename="../src/shape/Shape.cpp" line="53"/>
@@ -3267,12 +3268,12 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>&amp;Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode &amp;performance</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3720"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode performance (%1)&#xa0;: jouer le spectacle, formes verrouillées, sans rien ajouter ni supprimer</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3768"/>
@@ -3317,7 +3318,7 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4125"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode performance</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4275"/>
@@ -3388,7 +3389,7 @@ Voulez-vous sauvegarder vos changements?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4444"/>
         <source>%1 — Performance</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — Performance</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4468"/>
@@ -3432,27 +3433,28 @@ Voulez-vous sauvegarder vos changements?</translation>
         <location filename="../src/gui/MainWindow.cpp" line="6350"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+Verrouillé en mode performance&#xa0;: %2 revient au mode édition.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6369"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode performance&#xa0;: les formes sont verrouillées. %1 revient au mode édition.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6373"/>
         <source>Performance mode: shapes are locked</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode performance&#xa0;: les formes sont verrouillées</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6374"/>
         <source>Edit mode: shapes can be changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode édition&#xa0;: les formes peuvent être modifiées</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="6408"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouillé en mode performance&#xa0;: %1 revient au mode édition.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4629"/>
@@ -3527,12 +3529,12 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <location filename="../src/gui/MainWindow.cpp" line="6364"/>
         <source>Locked in performance mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouillé en mode performance</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="229"/>
         <source>Locked with the layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouillé avec le calque</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="593"/>
@@ -4406,12 +4408,12 @@ Elles sont conservées avec leurs calques, qui affichent une image «&#xa0;manqu
     <message>
         <location filename="../src/core/MappingManager.cpp" line="37"/>
         <source>Performance Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode performance</translation>
     </message>
     <message>
         <location filename="../src/core/MappingManager.cpp" line="38"/>
         <source>Whether the show is played: the shapes of the layers are locked against the mouse, the keyboard and controllers, and nothing can be added or deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Joue le spectacle&#xa0;: les formes des calques sont protégées de la souris, du clavier et des contrôleurs, et rien ne peut être ajouté ni supprimé.</translation>
     </message>
 </context>
 <context>
