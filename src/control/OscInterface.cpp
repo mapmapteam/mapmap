@@ -409,6 +409,18 @@ bool OscInterface::applyAction(MainWindow &main_window, const OscAction& action)
     return handled;
   }
 
+  // The settings of the project itself, such as the performance mode.
+  case OscAction::ProjectSetting:
+  {
+    Setting* setting = manager.settings()->find(action.path);
+    if (!setting)
+    {
+      qWarning() << "OSC: the project has no setting at" << action.path;
+      return false;
+    }
+    return setting->setFromArguments(action.values);
+  }
+
   // Per-group commands: the settings of the group, as those of a layer.
   case OscAction::GroupProperty:
   case OscAction::GroupSetting:

@@ -54,6 +54,7 @@ private slots:
   void rejectsMalformedOutput();
   void parsesGroupCommands();
   void writesGroupOfLayer();
+  void writesProjectSetting();
 };
 
 #endif /* TEST_OSC_H_ */
