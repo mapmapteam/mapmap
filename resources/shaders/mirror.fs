@@ -13,12 +13,12 @@
       "TYPE": "bool",
       "LABEL": "Horizontal",
       "DEFAULT": true,
-      "DESCRIPTION": "Keeps the left half and shows its mirror image on the right, or the other way with From the Right."
+      "DESCRIPTION": "Keeps the left half and shows its mirror image on the right, or the other way with From Right."
     },
     {
       "NAME": "from_right",
       "TYPE": "bool",
-      "LABEL": "From the Right",
+      "LABEL": "From Right",
       "DEFAULT": false,
       "DESCRIPTION": "Keeps the right half instead, and shows its mirror image on the left."
     },
@@ -27,12 +27,12 @@
       "TYPE": "bool",
       "LABEL": "Vertical",
       "DEFAULT": false,
-      "DESCRIPTION": "Keeps the top half and shows its mirror image at the bottom, or the other way with From the Bottom."
+      "DESCRIPTION": "Keeps the top half and shows its mirror image at the bottom, or the other way with From Bottom."
     },
     {
       "NAME": "from_bottom",
       "TYPE": "bool",
-      "LABEL": "From the Bottom",
+      "LABEL": "From Bottom",
       "DEFAULT": false,
       "DESCRIPTION": "Keeps the bottom half instead, and shows its mirror image at the top."
     },
