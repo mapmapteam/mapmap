@@ -54,6 +54,7 @@ private slots:
   void rejectsMalformedOutput();
   void parsesGroupCommands();
   void writesGroupOfLayer();
+  void writesBlendModeOfLayer();
 };
 
 #endif /* TEST_OSC_H_ */
