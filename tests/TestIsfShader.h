@@ -41,6 +41,10 @@ private slots:
   void refusesWhatEffectsDoNotRead_data();
   void refusesWhatEffectsDoNotRead();
   void notesTheReadingOfTheScreenPosition();
+  void readsActiveConditions();
+  void readsActiveConditionsOfGroups();
+  void ignoresFaultyActiveConditions_data();
+  void ignoresFaultyActiveConditions();
 };
 
 #endif /* TEST_ISF_SHADER_H_ */

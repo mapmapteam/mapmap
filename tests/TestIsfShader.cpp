@@ -452,3 +452,129 @@ void TestIsfShader::notesTheReadingOfTheScreenPosition()
   QVERIFY2(shader.isValid(), qPrintable(shader.error()));
   QVERIFY(shader.readsFragCoord());
 }
+
+namespace {
+
+/// Inputs of every kind, which the conditions of the tests read.
+const char* const CONDITION_INPUTS = R"(
+      { "NAME": "amount", "TYPE": "float", "MIN": 0.0, "MAX": 2.0, "DEFAULT": 0.0 },
+      { "NAME": "count", "TYPE": "long", "MIN": 1, "MAX": 10, "DEFAULT": 4 },
+      { "NAME": "flag", "TYPE": "bool", "DEFAULT": false },
+      { "NAME": "shape", "TYPE": "long", "VALUES": [0, 1, 2], "LABELS": ["Linear", "Radial", "Conic"], "DEFAULT": 0 },
+      { "NAME": "tint", "TYPE": "color", "DEFAULT": [1.0, 0.0, 0.0, 1.0] },
+      { "NAME": "center", "TYPE": "point2D", "DEFAULT": [0.5, 0.5] },
+      { "NAME": "flash", "TYPE": "event" })";
+
+/// Puts the settings of every input of a shader in a group, as a generator does.
+void addSettings(const IsfShader& shader, SettingGroup* group)
+{
+  for (const IsfShader::Input& input : shader.inputs())
+    group->addSetting(input.setting);
+}
+
+} // namespace
+
+void TestIsfShader::readsActiveConditions()
+{
+  // The conditions may name inputs declared after them.
+  const IsfShader shader = shaderOf(QByteArray(R"({ "INPUTS": [
+      { "NAME": "on_flag", "TYPE": "float", "ACTIVE_IF": { "flag": true } },
+      { "NAME": "off_flag", "TYPE": "float", "ACTIVE_IF": { "flag": false } },
+      { "NAME": "round", "TYPE": "float", "ACTIVE_IF": { "shape": ["radial", "conic"] } },
+      { "NAME": "conic", "TYPE": "float", "ACTIVE_IF": { "shape": "conic" } },
+      { "NAME": "few", "TYPE": "float", "ACTIVE_IF": { "count": { "MIN": 2, "MAX": 8 } } },
+      { "NAME": "moving", "TYPE": "float", "ACTIVE_IF": { "amount": { "ABOVE": 0, "BELOW": 2 } } },
+      { "NAME": "both", "TYPE": "float", "ACTIVE_IF": { "flag": true, "amount": { "ABOVE": 0 } } },
+    )") + CONDITION_INPUTS + R"( ] })");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QVERIFY2(shader.warnings().isEmpty(), qPrintable(shader.warnings().join("\n")));
+
+  SettingGroup group;
+  addSettings(shader, &group);
+  auto active = [&group](const char* name) { return group.find(name)->isActive(); };
+  QVERIFY(!active("on_flag"));
+  QVERIFY(active("off_flag"));
+  QVERIFY(!active("round"));
+  QVERIFY(!active("conic"));
+  QVERIFY(active("few"));
+  QVERIFY(!active("moving"));
+  QVERIFY(!active("both"));
+
+  group.find("flag")->setValue(true);
+  group.find("shape")->setValue("radial");
+  group.find("count")->setValue(9);
+  group.find("amount")->setValue(1.0);
+  QVERIFY(active("on_flag"));
+  QVERIFY(!active("off_flag"));
+  QVERIFY(active("round"));
+  QVERIFY(!active("conic"));
+  QVERIFY(!active("few"));
+  QVERIFY(active("moving"));
+  QVERIFY(active("both"));
+
+  group.find("amount")->setValue(2.0);
+  QVERIFY(!active("moving"));
+  QVERIFY(active("both"));
+}
+
+void TestIsfShader::readsActiveConditionsOfGroups()
+{
+  const IsfShader shader = shaderOf(QByteArray(R"({ "INPUTS": [
+      { "NAME": "red", "TYPE": "bool", "LABEL": "Channels/Red" },
+      { "NAME": "green", "TYPE": "bool", "LABEL": "Channels/Green", "ACTIVE_IF": { "amount": { "ABOVE": 0 } } },
+    )") + CONDITION_INPUTS + R"( ],
+    "GROUPS": [ { "LABEL": "Channels", "ACTIVE_IF": { "flag": false } } ] })");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QVERIFY2(shader.warnings().isEmpty(), qPrintable(shader.warnings().join("\n")));
+
+  SettingGroup group;
+  addSettings(shader, &group);
+  QVERIFY(group.find("red")->isActive());
+  QVERIFY(!group.find("green")->isActive());
+  // Both the condition of the group and that of the input must hold.
+  group.find("amount")->setValue(1.0);
+  QVERIFY(group.find("green")->isActive());
+  group.find("flag")->setValue(true);
+  QVERIFY(!group.find("red")->isActive());
+  QVERIFY(!group.find("green")->isActive());
+}
+
+void TestIsfShader::ignoresFaultyActiveConditions_data()
+{
+  QTest::addColumn<QByteArray>("condition");
+
+  QTest::newRow("not an object") << QByteArray("true");
+  QTest::newRow("unknown input") << QByteArray(R"({ "nothing": true })");
+  QTest::newRow("itself") << QByteArray(R"({ "target": { "MIN": 0 } })");
+  QTest::newRow("colour") << QByteArray(R"({ "tint": true })");
+  QTest::newRow("point") << QByteArray(R"({ "center": true })");
+  QTest::newRow("event") << QByteArray(R"({ "flash": true })");
+  QTest::newRow("boolean given a number") << QByteArray(R"({ "flag": 1 })");
+  QTest::newRow("boolean given bounds") << QByteArray(R"({ "flag": { "ABOVE": 0 } })");
+  QTest::newRow("unknown option") << QByteArray(R"({ "shape": "square" })");
+  QTest::newRow("option given a number") << QByteArray(R"({ "shape": [1] })");
+  QTest::newRow("choice given bounds") << QByteArray(R"({ "shape": { "MIN": 1 } })");
+  QTest::newRow("number given a Boolean") << QByteArray(R"({ "amount": true })");
+  QTest::newRow("unknown bound") << QByteArray(R"({ "amount": { "AT_LEAST": 1 } })");
+  QTest::newRow("bound not a number") << QByteArray(R"({ "amount": { "MIN": "one" } })");
+  QTest::newRow("above the maximum") << QByteArray(R"({ "amount": { "MIN": 3 } })");
+  QTest::newRow("at the maximum, excluded") << QByteArray(R"({ "amount": { "ABOVE": 2 } })");
+  QTest::newRow("below the minimum") << QByteArray(R"({ "count": { "MAX": 0 } })");
+  QTest::newRow("crossed bounds") << QByteArray(R"({ "amount": { "MIN": 1, "BELOW": 1 } })");
+  QTest::newRow("one fault among good conditions") << QByteArray(R"({ "flag": true, "nothing": true })");
+}
+
+void TestIsfShader::ignoresFaultyActiveConditions()
+{
+  QFETCH(QByteArray, condition);
+  const IsfShader shader = shaderOf(QByteArray(R"({ "INPUTS": [
+      { "NAME": "target", "TYPE": "float", "LABEL": "Options/Target", "ACTIVE_IF": )") + condition + R"( },
+      { "NAME": "member", "TYPE": "float", "LABEL": "Options/Member" },
+    )" + CONDITION_INPUTS + R"( ],
+    "GROUPS": [ { "LABEL": "Options", "ACTIVE_IF": )" + condition + R"( } ] })");
+  // The shader is read: only the condition is ignored, once for the input, once for the group.
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QCOMPARE(shader.warnings().size(), 2);
+  QVERIFY(inputOf(shader, "target")->setting.activeConditions().isEmpty());
+  QVERIFY(inputOf(shader, "member")->setting.activeConditions().isEmpty());
+}

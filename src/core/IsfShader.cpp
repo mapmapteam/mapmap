@@ -29,6 +29,7 @@
 #include <QRegularExpression>
 
 #include <iterator>
+#include <limits>
 
 namespace mmp {
 
@@ -57,13 +58,20 @@ const char* const HEADER_KEYS[] = {
 };
 
 /// Keys of an entry of GROUPS.
-const char* const GROUP_KEYS[] = { "LABEL", "COLLAPSED" };
+const char* const GROUP_KEYS[] = { "LABEL", "COLLAPSED", "ACTIVE_IF" };
 
 /// Keys of an input that MapMap reads or knowingly ignores.
 const char* const INPUT_KEYS[] = {
   "NAME", "TYPE", "LABEL", "DEFAULT", "MIN", "MAX", "IDENTITY", "VALUES", "LABELS",
-  "DESCRIPTION", "UNIT", "STEP", "SLIDER_MIN", "SLIDER_MAX"
+  "DESCRIPTION", "UNIT", "STEP", "SLIDER_MIN", "SLIDER_MAX", "ACTIVE_IF"
 };
+
+/// Key of an input or of an entry of GROUPS saying when it counts.
+const char* const ACTIVE_IF_KEY = "ACTIVE_IF";
+
+/// Keys of the bounds of a condition on a number: the first two include their value, the
+/// last two exclude it.
+const char* const BOUND_KEYS[] = { "MIN", "MAX", "ABOVE", "BELOW" };
 
 /// Names that an input or a generator cannot take: the values MapMap gives every shader,
 /// the settings that every generator has, the group of the effects of a source, the
@@ -279,6 +287,10 @@ void IsfShader::_readHeader(const QJsonObject& header)
 
   // After the inputs, whose labels name the groups.
   _readGroups(header.value(QLatin1String("GROUPS")));
+
+  // After the inputs and the groups, which conditions name.
+  if (isValid())
+    _readActiveConditions();
 }
 
 void IsfShader::_readGroups(const QJsonValue& groups)
@@ -309,7 +321,182 @@ void IsfShader::_readGroups(const QJsonValue& groups)
       continue;
     }
     group->collapsed = entry.value(QLatin1String("COLLAPSED")).toBool(false);
+    if (entry.contains(QLatin1String(ACTIVE_IF_KEY)))
+      _activeIfOfGroups.insert(group->id, entry.value(QLatin1String(ACTIVE_IF_KEY)));
   }
+}
+
+void IsfShader::_readActiveConditions()
+{
+  // The conditions of each group, read once.
+  QHash<QString, QList<SettingCondition>> groupConditions;
+  for (const Group& group : std::as_const(_groups))
+  {
+    if (!_activeIfOfGroups.contains(group.id))
+      continue;
+    // A group cannot depend on a setting it holds.
+    QStringList members;
+    for (const Input& input : std::as_const(_inputs))
+      if (input.setting.displayGroup() == group.id)
+        members << input.name;
+    QList<SettingCondition> conditions;
+    if (_readActiveIf(_activeIfOfGroups.value(group.id), group.label, members, &conditions))
+      groupConditions.insert(group.id, conditions);
+  }
+
+  for (Input& input : _inputs)
+  {
+    QList<SettingCondition> conditions = groupConditions.value(input.setting.displayGroup());
+    if (_activeIfOfInputs.contains(input.name))
+    {
+      QList<SettingCondition> own;
+      if (_readActiveIf(_activeIfOfInputs.value(input.name), input.name, { input.name }, &own))
+        conditions << own;
+    }
+    if (!conditions.isEmpty())
+      input.setting.activeIf(conditions);
+  }
+  _activeIfOfInputs.clear();
+  _activeIfOfGroups.clear();
+}
+
+bool IsfShader::_readActiveIf(const QJsonValue& value, const QString& owner, const QStringList& excluded,
+                              QList<SettingCondition>* conditions)
+{
+  if (!value.isObject())
+  {
+    _warn(tr("%1: the ACTIVE_IF of %2 is not an object: it is ignored.").arg(_fileName, owner));
+    return false;
+  }
+  const QJsonObject object = value.toObject();
+  for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+  {
+    const Input* read = nullptr;
+    for (const Input& input : std::as_const(_inputs))
+      if (input.name == it.key())
+        read = &input;
+    if (!read)
+    {
+      _warn(tr("%1: the ACTIVE_IF of %2 names no input %3: it is ignored.").arg(_fileName, owner, it.key()));
+      return false;
+    }
+    if (excluded.contains(it.key()))
+    {
+      _warn(tr("%1: the ACTIVE_IF of %2 depends on %3, which it holds or is: it is ignored.")
+            .arg(_fileName, owner, it.key()));
+      return false;
+    }
+    SettingCondition condition;
+    if (!_readCondition(it.value(), owner, *read, &condition))
+      return false;
+    conditions->append(condition);
+  }
+  return true;
+}
+
+bool IsfShader::_readCondition(const QJsonValue& value, const QString& owner, const Input& read,
+                               SettingCondition* condition)
+{
+  condition->settingId = read.name;
+  const SettingInfo& info = read.setting;
+  if (read.type == Color || read.type == Point2D || read.type == Event)
+  {
+    _warn(tr("%1: the ACTIVE_IF of %2 depends on %3, a colour, a point or an event: it is ignored.")
+          .arg(_fileName, owner, read.name));
+    return false;
+  }
+
+  if (info.type() == SettingInfo::Boolean)
+  {
+    if (!value.isBool())
+    {
+      _warn(tr("%1: the ACTIVE_IF of %2 gives %3 a value other than true or false: it is ignored.")
+            .arg(_fileName, owner, read.name));
+      return false;
+    }
+    condition->values = { value.toBool() };
+    return true;
+  }
+
+  if (info.type() == SettingInfo::Choice)
+  {
+    // One id, or a list of ids.
+    const QJsonArray ids = value.isArray() ? value.toArray() : QJsonArray { value };
+    for (const QJsonValue& id : ids)
+    {
+      bool known = false;
+      for (const SettingOption& option : info.options())
+        known |= id.isString() && option.id == id.toString();
+      if (!known)
+      {
+        _warn(tr("%1: the ACTIVE_IF of %2 gives %3 a value that is none of its options: it is ignored.")
+              .arg(_fileName, owner, read.name));
+        return false;
+      }
+      condition->values.append(id.toString());
+    }
+    return true;
+  }
+
+  // A number: bounds.
+  if (!value.isObject())
+  {
+    _warn(tr("%1: the ACTIVE_IF of %2 gives %3 no bounds (MIN, MAX, ABOVE or BELOW): it is ignored.")
+          .arg(_fileName, owner, read.name));
+    return false;
+  }
+  const QJsonObject bounds = value.toObject();
+  for (auto it = bounds.constBegin(); it != bounds.constEnd(); ++it)
+  {
+    if (!isOneOf(it.key(), BOUND_KEYS) || !it.value().isDouble())
+    {
+      _warn(tr("%1: the ACTIVE_IF of %2 gives %3 a bound %4 that is not MIN, MAX, ABOVE or BELOW "
+               "followed by a number: it is ignored.").arg(_fileName, owner, read.name, it.key()));
+      return false;
+    }
+  }
+  condition->minimum = numberOf(bounds.value(QLatin1String("MIN")));
+  condition->maximum = numberOf(bounds.value(QLatin1String("MAX")));
+  condition->above = numberOf(bounds.value(QLatin1String("ABOVE")));
+  condition->below = numberOf(bounds.value(QLatin1String("BELOW")));
+
+  // The values that meet the condition, within the bounds of the input: none, and the setting
+  // would always be grey.
+  double low = -std::numeric_limits<double>::infinity();
+  double high = std::numeric_limits<double>::infinity();
+  bool lowExcluded = false;
+  bool highExcluded = false;
+  auto raiseLow = [&low, &lowExcluded](const QVariant& bound, bool excluded) {
+    if (!bound.isValid())
+      return;
+    const double number = bound.toDouble();
+    if (number > low || (number == low && excluded)) {
+      low = number;
+      lowExcluded = excluded;
+    }
+  };
+  auto lowerHigh = [&high, &highExcluded](const QVariant& bound, bool excluded) {
+    if (!bound.isValid())
+      return;
+    const double number = bound.toDouble();
+    if (number < high || (number == high && excluded)) {
+      high = number;
+      highExcluded = excluded;
+    }
+  };
+  raiseLow(condition->minimum, false);
+  raiseLow(condition->above, true);
+  raiseLow(info.minimum(), false);
+  lowerHigh(condition->maximum, false);
+  lowerHigh(condition->below, true);
+  lowerHigh(info.maximum(), false);
+  if (low > high || (low == high && (lowExcluded || highExcluded)))
+  {
+    _warn(tr("%1: the ACTIVE_IF of %2 asks of %3 a value it can never have: it is ignored.")
+          .arg(_fileName, owner, read.name));
+    return false;
+  }
+  return true;
 }
 
 QString IsfShader::_groupOf(QString* label)
@@ -455,6 +642,8 @@ void IsfShader::_readInput(const QJsonObject& object, int index)
   if (!group.isEmpty())
     input.setting.displayGroup(group);
   _readSettingKeys(object, input.setting);
+  if (object.contains(QLatin1String(ACTIVE_IF_KEY)))
+    _activeIfOfInputs.insert(name, object.value(QLatin1String(ACTIVE_IF_KEY)));
   _inputs.append(input);
 }
 
