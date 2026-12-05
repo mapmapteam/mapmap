@@ -49,7 +49,7 @@
   ],
   "GROUPS": [
     { "LABEL": "Options", "COLLAPSED": true },
-    { "LABEL": "Channels", "COLLAPSED": true }
+    { "LABEL": "Channels", "COLLAPSED": true, "ACTIVE_IF": { "keep_colors": false } }
   ]
 }*/
 

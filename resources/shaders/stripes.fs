@@ -88,7 +88,8 @@
       "TYPE": "bool",
       "LABEL": "Animation/Reverse",
       "DEFAULT": false,
-      "DESCRIPTION": "The stripes go by the other way."
+      "DESCRIPTION": "The stripes go by the other way.",
+      "ACTIVE_IF": { "speed": { "ABOVE": 0 } }
     }
   ],
   "GENERATORS": [

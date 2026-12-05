@@ -592,6 +592,18 @@ void TestEffects::shippedEffectsAreDescribed()
     QVERIFY2(!effect->settings()->find(path)->info().description().isEmpty(), qPrintable(path));
 }
 
+void TestEffects::invertGreysItsChannelsWhenKeepingColors()
+{
+  Effect::ptr invert = shippedEffect(INVERT, {});
+  QVERIFY(invert);
+  QVERIFY(invert->settings()->find("red")->isActive());
+  invert->settings()->find("keep_colors")->setValue(true);
+  // The whole group Channels.
+  for (const char* channel : { "red", "green", "blue" })
+    QVERIFY2(!invert->settings()->find(channel)->isActive(), channel);
+  QVERIFY(invert->settings()->find("threshold")->isActive());
+}
+
 void TestEffects::pendingEffectWritesBackWhatItRead()
 {
   const QJsonObject saved {

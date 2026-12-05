@@ -22,7 +22,8 @@
       "DEFAULT": 0.0,
       "STEP": 1.0,
       "UNIT": "degrees",
-      "DESCRIPTION": "The direction in which straight waves go, clockwise from left to right. Rings do not use it."
+      "DESCRIPTION": "The direction in which straight waves go, clockwise from left to right. Rings do not use it.",
+      "ACTIVE_IF": { "shape": "lines" }
     },
     {
       "NAME": "center",
@@ -31,7 +32,8 @@
       "MIN": [0.0, 0.0],
       "MAX": [1.0, 1.0],
       "DEFAULT": [0.5, 0.5],
-      "DESCRIPTION": "The centre of the rings, from the top left corner (0, 0) to the bottom right corner (1, 1). Straight waves do not use it."
+      "DESCRIPTION": "The centre of the rings, from the top left corner (0, 0) to the bottom right corner (1, 1). Straight waves do not use it.",
+      "ACTIVE_IF": { "shape": "rings" }
     },
     {
       "NAME": "count",
@@ -94,7 +96,8 @@
       "TYPE": "bool",
       "LABEL": "Animation/Reverse",
       "DEFAULT": false,
-      "DESCRIPTION": "The waves go the other way: rings come towards the centre."
+      "DESCRIPTION": "The waves go the other way: rings come towards the centre.",
+      "ACTIVE_IF": { "speed": { "ABOVE": 0 } }
     }
   ],
   "GENERATORS": [

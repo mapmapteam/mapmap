@@ -32,6 +32,7 @@ private slots:
   void shaderLibraryRegistersEffects();
   void shippedEffectsAreDescribed_data();
   void shippedEffectsAreDescribed();
+  void invertGreysItsChannelsWhenKeepingColors();
   void effectsAreSortedByFamily();
   void pendingEffectWritesBackWhatItRead();
   void effectSettingsHaveTheirPath();

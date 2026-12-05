@@ -1487,6 +1487,38 @@ void TestGenerators::patternsDeclareDescribedSettings()
   }
 }
 
+void TestGenerators::patternsGreyWhatTheyDoNotUse()
+{
+  GeneratorPtr gradient = shipped("gradient.fs");
+  QVERIFY(gradient);
+  SettingGroup* settings = gradient->settings();
+  // Linear, two colours, moving.
+  QVERIFY(!settings->find("color_c")->isActive());
+  QVERIFY(!settings->find("center")->isActive());
+  QVERIFY(settings->find("angle")->isActive());
+  QVERIFY(settings->find("reverse")->isActive());
+  settings->find("three_colors")->setValue(true);
+  settings->find("shape")->setValue("radial");
+  settings->find("speed")->setValue(0.0);
+  QVERIFY(settings->find("color_c")->isActive());
+  QVERIFY(settings->find("center")->isActive());
+  QVERIFY(!settings->find("angle")->isActive());
+  QVERIFY(!settings->find("reverse")->isActive());
+
+  GeneratorPtr wheel = shipped("color-wheel.fs");
+  QVERIFY(wheel);
+  QVERIFY(!wheel->settings()->find("flow")->isActive());
+  wheel->settings()->find("rings")->setValue(0.5);
+  QVERIFY(wheel->settings()->find("flow")->isActive());
+  QVERIFY(wheel->settings()->find("flow_inward")->isActive());
+
+  GeneratorPtr noise = shipped("noise.fs");
+  QVERIFY(noise);
+  QVERIFY(noise->settings()->find("detail")->isActive());
+  noise->settings()->find("kind")->setValue("cells");
+  QVERIFY(!noise->settings()->find("detail")->isActive());
+}
+
 void TestGenerators::patternsMoveByDefault()
 {
   for (const char* fileName : PATTERN_FILES)

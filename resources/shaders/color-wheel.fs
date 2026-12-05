@@ -119,7 +119,8 @@
       "TYPE": "bool",
       "LABEL": "Animation/Reverse",
       "DEFAULT": false,
-      "DESCRIPTION": "Turns the pattern the other way."
+      "DESCRIPTION": "Turns the pattern the other way.",
+      "ACTIVE_IF": { "speed": { "ABOVE": 0 } }
     },
     {
       "NAME": "flow",
@@ -130,14 +131,16 @@
       "DEFAULT": 5.0,
       "STEP": 0.1,
       "UNIT": "per_minute",
-      "DESCRIPTION": "How fast the rings move away from the centre, in radii per minute, whatever their number: at 6, a ring goes from the centre to the edge in 10 seconds; 0 keeps them still."
+      "DESCRIPTION": "How fast the rings move away from the centre, in radii per minute, whatever their number: at 6, a ring goes from the centre to the edge in 10 seconds; 0 keeps them still.",
+      "ACTIVE_IF": { "rings": { "ABOVE": 0 } }
     },
     {
       "NAME": "flow_inward",
       "TYPE": "bool",
       "LABEL": "Animation/Flow Inward",
       "DEFAULT": false,
-      "DESCRIPTION": "Moves the rings towards the centre."
+      "DESCRIPTION": "Moves the rings towards the centre.",
+      "ACTIVE_IF": { "rings": { "ABOVE": 0 }, "flow": { "ABOVE": 0 } }
     }
   ],
   "GENERATORS": [
