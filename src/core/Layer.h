@@ -27,6 +27,7 @@
 #include <QtGlobal>
 #include <functional>
 
+#include "BlendMode.h"
 #include "Shape.h"
 #include "Source.h"
 
@@ -75,6 +76,7 @@ private:
 
   bool _isSolo;
   bool _isVisible;
+  BlendMode _blendMode;
   int _depth; // depth of the layer
 
   /// Set while one mesh takes the grid of the other, so that its notification is not sent back.
@@ -145,6 +147,12 @@ public:
 
   virtual void setSolo(bool solo);
   virtual void setVisible(bool visible);
+
+  /// Sets how the layer mixes with what is drawn under it, in the output views.
+  void setBlendMode(BlendMode mode);
+
+  /// Returns how the layer mixes with what is drawn under it.
+  BlendMode getBlendMode() const { return _blendMode; }
   virtual void setDepth(int depth);
 
   void setLocked(bool locked) override;

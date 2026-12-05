@@ -102,6 +102,8 @@ public:
 
   /// The group of a layer, written only when the layer is in a group.
   static const char* GROUP_ID;
+  /// How a layer mixes with what is under it, written only when it is not "normal".
+  static const char* BLEND;
   /// Whether a layer, or a group, is shown.
   static const char* VISIBLE;
   /// Whether an element is protected from changes made with the mouse.

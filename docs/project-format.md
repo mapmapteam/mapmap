@@ -152,6 +152,16 @@ A project may have a `groups` array at the top of the file: the groups of layers
 
 A layer whose `group_id` names no group of the project stays in no group, with a warning. A group without an id, or with the id of another one, is skipped, with a warning. A version of MapMap without groups opens the layers in the same order, in no group, and keeps `groups` and the `group_id` of each layer when it saves the project (1.0.0-beta.2 and earlier lose `groups`).
 
+### Blend mode of a layer
+
+A layer has a `blend` key only when it does not cover what is under it in the normal way, so a project that uses no blend mode keeps the same bytes. Its value is one of `normal`, `multiply`, `screen`, `add`, `overlay`, `soft_light`, `color`, `luminosity` and `difference`; without the key, the layer is `normal`.
+
+```json
+{ "id": 4, "blend": "overlay", "name": "Façade", … }
+```
+
+The mode mixes the layer, after its effect and its opacity, with what the output view shows under it: the layers below it, in their groups or not, or black where nothing is drawn. The view of the source shows the layer in `normal`. A value that this version does not know is skipped, with a warning: the layer is drawn in `normal`, and the key is not written back.
+
 ### Links
 
 A project may have a `links` array: what its triggers, such as the keys of the computer keyboard, do to its settings. It is written only when the project has at least one link, so a project without links keeps the same bytes.
