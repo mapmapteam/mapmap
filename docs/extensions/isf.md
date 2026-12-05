@@ -95,6 +95,19 @@ A group is shown unfolded. The key `GROUPS` of the header, which MadMapper does 
 "GROUPS": [ { "LABEL": "Levels", "COLLAPSED": true } ]
 ```
 
+### Reading without seams, MapMap's own
+
+The graphics card keeps smaller, smoothed copies of some images, the generators and the images of the sources that have an effect, and reads the one that the size of the pixels drawn calls for, so that a shrunk image does not shimmer. It measures that size by how far the position read moves from one pixel to its neighbour. An effect whose position jumps from one place of the image to another between two neighbouring pixels, as between two tiles, misleads it: at the jump, it reads the smallest copy, and a grey, half transparent seam shows.
+
+`IMG_NORM_PIXEL_SEAMLESS(image, normCoord, smoothCoord)` reads the image at `normCoord`, as `IMG_NORM_PIXEL`, but chooses the copy as if reading at `smoothCoord`: the same position without its jumps, which moves at the same pace. For tiles, it is the position before each tile is brought back between 0 and 1:
+
+```glsl
+vec2 grid = isf_FragNormCoord * vec2(3.0, 2.0);
+gl_FragColor = IMG_NORM_PIXEL_SEAMLESS(inputImage, fract(grid), grid);
+```
+
+Read close to the edges of the image, where the image is shrunk, a smoothed copy also takes in what is beyond them: keep the position from the edges by as many pixels as the image is shrunk. While an effect reads this way, its image is read without anisotropic filtering, which keeps lines sharp in shapes seen in perspective, but would leave a seam: it reads several points spread along the jump. The images without smaller copies, such as videos, have no seam to fear. Other ISF software does not know this function: an effect that uses it is for MapMap only.
+
 ### How a setting is shown, MapMap's own
 
 | Key | Meaning |

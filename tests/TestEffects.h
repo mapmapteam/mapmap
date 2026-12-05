@@ -72,6 +72,7 @@ private slots:
   void lumaKeyMakesTheDarkTransparent();
   void kaleidoscopeRepeatsASlice();
   void mirrorKeepsOneHalf();
+  void seamlessReadLeavesNoSeam();
   void sourceAndLayerEffectsCompose();
 };
 

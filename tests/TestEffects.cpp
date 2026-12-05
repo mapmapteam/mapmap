@@ -374,13 +374,12 @@ QVector<TexturedVertex> partVertices(const QRectF& part)
   return vertices;
 }
 
-/// Draws the shipped effect of that type, with those settings, on POSITION_GENERATOR, then on
-/// a layer of it that shows that part, stretched over the whole image drawn into.
-EffectImages positionImages(const char* type, const QVariantMap& settings,
-                            const QRectF& part = QRectF(0, 0, 1, 1))
+/// Draws an effect on POSITION_GENERATOR, then on a layer of it that shows that part,
+/// stretched over the whole image drawn into. The generator, whose image has smaller copies
+/// (see IntermediateImage), is read as the graphics card reads a shrunk image.
+EffectImages positionImages(const Effect::ptr& effect, const QRectF& part = QRectF(0, 0, 1, 1))
 {
   EffectImages images;
-  Effect::ptr effect = shippedEffect(type, settings);
   if (!effect)
     return images;
 
@@ -403,6 +402,24 @@ EffectImages positionImages(const char* type, const QVariantMap& settings,
   images.onLayer = draw(partVertices(part), &drawing, 1.0f, &source);
   return images;
 }
+
+/// Draws the shipped effect of that type, with those settings, as positionImages() above.
+EffectImages positionImages(const char* type, const QVariantMap& settings,
+                            const QRectF& part = QRectF(0, 0, 1, 1))
+{
+  return positionImages(shippedEffect(type, settings), part);
+}
+
+/// Checks that no pixel of an image is transparent, as where the smallest copy of an image
+/// is read at a seam.
+#define CHECK_OPAQUE(image) \
+  do { \
+    for (int row = 0; row < (image).height(); row++) \
+      for (int column = 0; column < (image).width(); column++) \
+        QVERIFY2((image).pixelColor(column, row).alpha() >= FULL - TOLERANCE, \
+                 qPrintable(QString("pixel (%1, %2) is %3").arg(column).arg(row) \
+                            .arg(colorText((image).pixelColor(column, row))))); \
+  } while (false)
 
 /// Returns the position of POSITION_GENERATOR that a pixel shows, from its colour.
 QPointF readPoint(const QImage& image, int x, int y)
@@ -1415,11 +1432,7 @@ void TestEffects::kaleidoscopeRepeatsASlice()
   // Read beyond its edges, the image stays opaque: nothing transparent from outside it is
   // smoothed into the pixels along the folds.
   const QImage small = positionImages(KALEIDOSCOPE, QVariantMap({ { "zoom", 0.5 } })).onSource;
-  for (int row = 0; row < SIZE; row++)
-    for (int column = 0; column < SIZE; column++)
-      QVERIFY2(small.pixelColor(column, row).alpha() >= FULL - TOLERANCE,
-               qPrintable(QString("pixel (%1, %2) is %3").arg(column).arg(row)
-                          .arg(colorText(small.pixelColor(column, row)))));
+  CHECK_OPAQUE(small);
 }
 
 void TestEffects::mirrorKeepsOneHalf()
@@ -1496,6 +1509,37 @@ void TestEffects::mirrorKeepsOneHalf()
   const QImage half = positionImages(MIRROR, QVariantMap(), QRectF(0.5, 0, 0.5, 1)).onLayer;
   CHECK_POINT(half, right, top, QPointF(0.5 + 0.5 * at(left), at(top)));
   CHECK_POINT(half, left, top, QPointF(0.5 + 0.5 * at(left), at(top)));
+}
+
+void TestEffects::seamlessReadLeavesNoSeam()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // Three tiles across: the first border falls at 21.3 pixels, between the pixels 20 and 21,
+  // which the graphics card draws together. Read plainly, the jump from the right edge of the
+  // image to its left edge would read its smallest copy there, a grey, half transparent seam.
+  // Each tile is read a few pixels from the edges of the image, which the copy read where the
+  // image is shrunk three times calls for.
+  const Effect::ptr tiles(new IsfEffect(effectShader(
+      "void main() {\n"
+      "  vec2 grid = isf_FragNormCoord * vec2(3.0, 1.0);\n"
+      "  gl_FragColor = IMG_NORM_PIXEL_SEAMLESS(inputImage, clamp(fract(grid), 0.05, 0.95), grid);\n"
+      "}\n")));
+  const EffectImages images = positionImages(tiles);
+  QVERIFY2(!images.onSource.isNull() && !images.onLayer.isNull(), "The effect is not drawn");
+  CHECK_OPAQUE(images.onSource);
+  // On each side of the seam, a tile ends with the right of the image, the next one begins
+  // with its left.
+  const int lastOfTile = 20;
+  const double side = 0.1;
+  for (const QImage& image : { images.onSource, images.onLayer })
+  {
+    QVERIFY2(readPoint(image, lastOfTile, SIZE / 2).x() > 1.0 - side,
+             qPrintable(colorText(image.pixelColor(lastOfTile, SIZE / 2))));
+    QVERIFY2(readPoint(image, lastOfTile + 1, SIZE / 2).x() < side,
+             qPrintable(colorText(image.pixelColor(lastOfTile + 1, SIZE / 2))));
+  }
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

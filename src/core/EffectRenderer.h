@@ -43,7 +43,9 @@ class YuvTexture;
  * The text of an effect is assembled with a preamble that gives it what ISF promises: the
  * functions that read the image (IMG_NORM_PIXEL, IMG_PIXEL, IMG_THIS_PIXEL,
  * IMG_THIS_NORM_PIXEL, IMG_SIZE), its position isf_FragNormCoord, from (0, 0) at the bottom
- * left to (1, 1) at the top right, and RENDERSIZE. Two places:
+ * left to (1, 1) at the top right, and RENDERSIZE. It adds IMG_NORM_PIXEL_SEAMLESS, for the
+ * effects whose position jumps from one place of the image to another between two
+ * neighbouring pixels (see docs/extensions/isf.md). Two places:
  *
  * - on a source, the effect is drawn over the whole image of the source, in an image of the
  *   same size (see SourceEffectImage);
@@ -115,6 +117,32 @@ void setUniforms(QOpenGLShaderProgram* program, const Effect& effect, const YuvT
  * vertices are on a line gives finite positions.
  */
 QRectF layerPart(const QRectF& inputBounds, const QRectF& textureRect);
+
+/// Returns true when the code of a shader reads with IMG_NORM_PIXEL_SEAMLESS.
+bool readsSeamless(const IsfShader& shader);
+
+/**
+ * Turns off, for its life, the anisotropic filtering of the image bound to RGBA_UNIT, when an
+ * effect reads it with IMG_NORM_PIXEL_SEAMLESS, then gives it back. That filtering reads
+ * several points spread along the jump of the position between two neighbouring pixels, which
+ * the bias of the seamless read cannot shorten: a seam would remain. The images that have it
+ * are those with smaller copies (see IntermediateImage::bind()); the planes of a video have
+ * none.
+ */
+class SeamlessReading
+{
+public:
+  /// In the current context, with the image bound; effect may be null.
+  SeamlessReading(const Effect* effect, const YuvTexture* yuv);
+  ~SeamlessReading();
+
+  SeamlessReading(const SeamlessReading&) = delete;
+  SeamlessReading& operator=(const SeamlessReading&) = delete;
+
+private:
+  /// The anisotropy given back; 0 when nothing was changed.
+  GLfloat _anisotropy;
+};
 
 } // namespace EffectRenderer
 
