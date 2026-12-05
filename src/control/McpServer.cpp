@@ -865,7 +865,9 @@ QJsonArray McpServer::toolDefinitions() const
   tools.append(tool("list_settings",
                     "List every setting of a source, a layer, a group or the project itself with its path, type, value, bounds, unit and options. "
                     "Values and bounds are in the stored range, which set_property takes: an opacity goes from 0 to 1. "
-                    "displayScale, when given, is the factor to the number shown to the user (100 for a percentage).",
+                    "displayScale, when given, is the factor to the number shown to the user (100 for a percentage). "
+                    "active: false marks a setting that another one makes meaningless for now, such as a third colour "
+                    "while only two are used: it can still be set, and counts again once the other setting allows it.",
                     QJsonObject{
                       {"kind", prop("string", "\"source\", \"layer\", \"group\" or \"project\".")},
                       {"id", prop("integer", "Element id; ignored for the project.")}

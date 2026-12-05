@@ -1573,6 +1573,21 @@ void TestSettings::describesFlagsAndForms()
   // Hidden only concerns the panel: the setting is listed, with its alpha.
   QCOMPARE(describedAt(settings, "tint").value("available"), QJsonValue(false));
   QCOMPARE(describedAt(settings, "tint").value("default").toString(), QString("#04010203"));
+  QVERIFY(!describedAt(settings, "flag").contains("active"));
+}
+
+void TestSettings::describesInactiveSettings()
+{
+  SettingGroup group;
+  Setting* threeColors = group.addSetting(SettingInfo::boolean("three_colors", "Three Colors"));
+  SettingCondition whileOn;
+  whileOn.settingId = "three_colors";
+  whileOn.values = { true };
+  group.addSetting(SettingInfo::color("color_c", "Color C").activeIf({ whileOn }));
+  QCOMPARE(describedAt(describeSettings(&group), "color_c").value("active"), QJsonValue(false));
+  // A setting that counts says nothing.
+  threeColors->setValue(true);
+  QVERIFY(!describedAt(describeSettings(&group), "color_c").contains("active"));
 }
 
 namespace {
