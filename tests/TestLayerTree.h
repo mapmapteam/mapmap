@@ -48,6 +48,7 @@ private slots:
   void dragCountsTheLayersOfGroups();
   void dragMovesGroups();
   void delegateClicksOnGroupButtons();
+  void soloOfLayerTurnsOffAtFirstClick();
 };
 
 #endif /* TEST_LAYER_TREE_H_ */

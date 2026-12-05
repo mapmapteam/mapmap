@@ -490,7 +490,10 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
 bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
         const QStyleOptionViewItem &option, const QModelIndex &index)
 {
-  if (event->type() == QEvent::MouseButtonPress)
+  // A second quick click comes as a double click, without a press: on a button it acts as a
+  // click too, so that two quick clicks switch it twice, and does not rename the layer.
+  const bool doubleClick = event->type() == QEvent::MouseButtonDblClick;
+  if (event->type() == QEvent::MouseButtonPress || doubleClick)
   {
     QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
     LayerRowButton button;
@@ -553,8 +556,11 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
           emit itemRemoved(index.data(Qt::UserRole).toInt());
         break;
       }
+      // A press goes on to select the layer; a double click stops here.
+      if (doubleClick)
+        return true;
     }
-    else if (mouseEvent->buttons() & Qt::RightButton && index.isValid())
+    else if (!doubleClick && mouseEvent->buttons() & Qt::RightButton && index.isValid())
     {
       emit itemContextMenuRequested(mouseEvent->pos());
     }
