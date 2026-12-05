@@ -30,7 +30,7 @@
     {
       "NAME": "sample_rotation",
       "TYPE": "float",
-      "LABEL": "Options/Sample Rotation",
+      "LABEL": "Options/Slice Angle",
       "MIN": -180.0,
       "MAX": 180.0,
       "DEFAULT": 0.0,
