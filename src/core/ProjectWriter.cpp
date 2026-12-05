@@ -46,6 +46,17 @@ bool ProjectWriter::writeFile(QIODevice* device, const QString& projectDirectory
     project[ProjectLabels::OUTPUT_RESOLUTION] = resolution;
   }
 
+  // The settings of the project itself, only when they differ from their default value, so
+  // that a project that does not use them keeps its bytes.
+  for (const SettingNode* node : manager.settings()->children())
+  {
+    if (node->kind() != SettingNode::SettingKind)
+      continue;
+    const Setting* setting = static_cast<const Setting*>(node);
+    if (setting->info().isStored() && setting->value() != setting->info().defaultValue())
+      project[setting->id()] = QJsonValue::fromVariant(setting->value());
+  }
+
   // Sources (formerly paints).
   QJsonArray sources;
   for (int i=0; i<manager.nSources(); i++)

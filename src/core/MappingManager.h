@@ -28,6 +28,7 @@
 #include <QMap>
 #include <QPair>
 #include <functional>
+#include <memory>
 #include <QRegularExpression>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -38,6 +39,7 @@
 #include "Layer.h"
 #include "Link.h"
 #include "MediaCues.h"
+#include "Setting.h"
 
 namespace mmp {
 
@@ -45,7 +47,7 @@ namespace mmp {
  * This is a container class for all the sources and mappings ie. the main model object that allows
  * CRUD over sources and mappings.
  */
-class MappingManager : public QObject
+class MappingManager : public QObject, public SettingListener
 {
   Q_OBJECT
 public:
@@ -75,6 +77,12 @@ signals:
    * the order of the layers may have changed with it.
    */
   void stackChanged();
+
+  /// The project went into performance mode, or back to edit mode (see isPerformanceMode()).
+  void performanceModeChanged(bool performance);
+
+  /// A setting of the project itself changed (see settings()).
+  void settingChanged(const QString& path, const QVariant& value);
 
 private:
   // Model elements.
@@ -111,6 +119,12 @@ private:
   /// target it does not know, or a target the project does not have), written back as they
   /// are, so that a project saved by a later version keeps them.
   QJsonArray _unusableLinks;
+
+  /// The settings of the project itself (see settings()).
+  std::unique_ptr<SettingGroup> _settings;
+
+  /// True in performance mode (see isPerformanceMode()).
+  bool _performance;
 
 public:
   /**
@@ -160,12 +174,36 @@ public:
   /// Keeps the links of the project file that this version cannot use, to write them back.
   void setUnusableLinks(const QJsonArray& links) { _unusableLinks = links; }
 
-  /// Returns the element a link target names, or a null pointer when the project has none.
+  /// Returns the element a link target names, or a null pointer when the project has none,
+  /// and for a setting of the project itself, which is not an element.
   Element::ptr linkTargetElement(const LinkTarget& target) const;
 
   /// Returns the setting a link target names, or nullptr when the project has no such
   /// element or the element no such setting.
   Setting* linkTargetSetting(const LinkTarget& target) const;
+
+  /**
+   * Returns the settings of the project itself, such as "performance". Links reach them with
+   * the target LinkTarget::ProjectElement, OSC at "/mapmap/project/<path>", and MCP. Those that
+   * differ from their default value are written at the top of project files, under their id.
+   */
+  SettingGroup* settings() const { return _settings.get(); }
+
+  /// Returns true in performance mode: the show is played, and the shapes of the layers cannot
+  /// change from the interface, the keys, MIDI or a game controller.
+  bool isPerformanceMode() const { return _performance; }
+
+  /// Goes into performance mode, or back to edit mode; notifies when it changes.
+  void setPerformanceMode(bool performance);
+
+  /// Puts every setting of the project back to its default value, as in a new project.
+  void resetSettings();
+
+  /// Called by the settings of the project when one of them changed.
+  void settingValueChanged(const QString& path, const QVariant& value) override;
+
+  /// Called by the settings of the project when their structure changed: nothing to do.
+  void settingStructureChanged() override {}
 
   /**
    * Removes the links whose target is a setting of an effect of an element, and returns

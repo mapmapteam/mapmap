@@ -19,6 +19,7 @@
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 
 #include "Ellipse.h"
@@ -1223,6 +1224,54 @@ void TestProjectRoundTrip::projectWithoutGroupsWritesNone()
   const QJsonObject written = parse(writeProject(manager));
   QVERIFY(!written.contains("groups"));
   QVERIFY(!written["layers"].toArray().at(0).toObject().contains("group_id"));
+}
+
+void TestProjectRoundTrip::keepsPerformanceMode()
+{
+  // A project saved in performance mode opens in performance mode, with a key linked to the
+  // mode itself, a setting of the project, which has no id.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "performance": true,
+    "sources": [],
+    "layers": [],
+    "links": [
+      { "trigger": { "kind": "key", "key": "F5" }, "target": { "element": "project", "setting": "performance" } }
+    ]
+  })";
+  MappingManager manager;
+  QSignalSpy changed(&manager, &MappingManager::performanceModeChanged);
+  QVERIFY(readProject(manager, project));
+  QVERIFY(manager.isPerformanceMode());
+  QCOMPARE(changed.count(), 1);
+  QCOMPARE(manager.links().count(), 1);
+  QCOMPARE(manager.links().links().first().target,
+           LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, "performance"));
+  QVERIFY(manager.linkTargetSetting(manager.links().links().first().target));
+
+  const QJsonObject written = parse(writeProject(manager));
+  QCOMPARE(written.value("performance"), QJsonValue(true));
+  const QJsonObject target = written["links"].toArray().at(0).toObject()["target"].toObject();
+  QCOMPARE(target, parse(project)["links"].toArray().at(0).toObject()["target"].toObject());
+
+  // A new project is in edit mode again.
+  manager.clearAll();
+  QVERIFY(!manager.isPerformanceMode());
+}
+
+void TestProjectRoundTrip::projectInEditModeWritesNoMode()
+{
+  const QByteArray original = readFixture(fixturesDir() + "/quad-color.mmp");
+  MappingManager manager;
+  QVERIFY(readProject(manager, original));
+  QVERIFY(!manager.isPerformanceMode());
+  QVERIFY(!parse(writeProject(manager)).contains("performance"));
+
+  // Back in edit mode, the project is written as it was read.
+  manager.setPerformanceMode(true);
+  QVERIFY(parse(writeProject(manager)).contains("performance"));
+  manager.setPerformanceMode(false);
+  QCOMPARE(writeProject(manager), inThisFormat(original));
 }
 
 void TestProjectRoundTrip::keepsCuesWithRelativePaths()

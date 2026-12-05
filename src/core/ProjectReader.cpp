@@ -134,6 +134,20 @@ void ProjectReader::parseOutputResolution(const QJsonObject& project)
                << project[key];
 }
 
+void ProjectReader::parseProjectSettings(const QJsonObject& project)
+{
+  // Each setting of the project is at the top of the file, under its id, only when it differs
+  // from its default value.
+  for (SettingNode* node : _manager.settings()->children())
+  {
+    if (node->kind() != SettingNode::SettingKind || !project.contains(node->id()))
+      continue;
+    Setting* setting = static_cast<Setting*>(node);
+    if (!setting->info().isStored() || !setting->setValue(project.value(node->id()).toVariant()))
+      qWarning() << "Ignoring unreadable project setting" << node->id() << project.value(node->id());
+  }
+}
+
 QString ProjectReader::errorString() const
 {
   return _errorString;
@@ -145,6 +159,7 @@ void ProjectReader::parseProject(const QJsonObject& project)
   manager.clearAll();
 
   parseOutputResolution(project);
+  parseProjectSettings(project);
 
   QJsonArray sources = project[ProjectLabels::SOURCES].toArray();
   QJsonArray layers  = project[ProjectLabels::LAYERS].toArray();

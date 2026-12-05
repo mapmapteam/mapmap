@@ -22,7 +22,8 @@
  * Links: what a trigger, such as a key of the computer keyboard or a knob of a MIDI device,
  * does to a setting.
  *
- * A link joins a trigger to a target, the setting of a source or of a layer, and says what
+ * A link joins a trigger to a target, the setting of a source, of a layer, of a group or of the
+ * project itself, and says what
  * the trigger does to it (its action). The links of a project are kept in a LinkTable, saved
  * with the project. A trigger drives one setting only, and a setting has at most one trigger
  * of each kind for each action: one key that toggles it, one that turns it on, one that turns
@@ -113,8 +114,8 @@ struct LinkTrigger {
 
 /// The setting a link drives, or one coordinate of a point.
 struct LinkTarget {
-  /// The kinds of elements whose settings can be linked.
-  enum ElementKind { SourceElement, LayerElement, GroupElement };
+  /// The kinds of elements whose settings can be linked. The project is one, without an id.
+  enum ElementKind { SourceElement, LayerElement, GroupElement, ProjectElement };
 
   /// What part of the value a link drives: all of it, or one coordinate of a point, such as
   /// a vertex of a shape, which has no position between 0 and 1.
@@ -123,7 +124,7 @@ struct LinkTarget {
   /// The kind of the element.
   ElementKind element = LayerElement;
 
-  /// The id of the element.
+  /// The id of the element; NULL_UID for the project.
   uid id = NULL_UID;
 
   /// The path of the setting in the tree of the element, such as "visible", "opacity" or
@@ -140,20 +141,22 @@ struct LinkTarget {
   /// Returns the same setting, with another component.
   LinkTarget withComponent(Component other) const;
 
-  /// Returns true when the target names an element and a setting.
+  /// Returns true when the target names an element and a setting: an id, except for the
+  /// project, which has none.
   bool isValid() const;
 
-  /// Returns the word of a kind of element in project files: "source", "layer" or "group".
+  /// Returns the word of a kind of element in project files: "source", "layer", "group" or
+  /// "project".
   static QString elementWord(ElementKind element);
 
-  /// Returns the target as written in project files.
+  /// Returns the target as written in project files; the project has no "id".
   QJsonObject toJson() const;
 
   /// Reads a target written by toJson(); returns an invalid target when it cannot.
   static LinkTarget fromJson(const QJsonObject& object);
 
-  /// Returns the target as text for warnings, such as "layer 3, visible" or
-  /// "layer 3, output/vertices/2, x".
+  /// Returns the target as text for warnings, such as "layer 3, visible",
+  /// "layer 3, output/vertices/2, x" or "project, performance".
   QString describe() const;
 
   bool operator==(const LinkTarget& other) const;

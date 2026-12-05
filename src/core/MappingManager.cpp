@@ -29,10 +29,37 @@ namespace mmp {
 
 MappingManager::MappingManager()
   : _links(new LinkTable),
-    _cues(new MediaCues)
+    _cues(new MediaCues),
+    _settings(new SettingGroup),
+    _performance(false)
 {
-  // TODO Auto-generated constructor stub
+  _settings->setListener(this);
+  _settings->addSetting(SettingInfo::boolean(ProjectLabels::PERFORMANCE, tr("Performance Mode"))
+                        .description(tr("Whether the show is played: the shapes of the layers are locked against "
+                                        "the mouse, the keyboard and controllers, and nothing can be added or deleted.")))
+      ->bind([this]() { return QVariant(_performance); },
+             [this](const QVariant& value) { setPerformanceMode(value.toBool()); return true; });
+}
 
+void MappingManager::setPerformanceMode(bool performance)
+{
+  if (performance == _performance)
+    return;
+  _performance = performance;
+  _settings->find(ProjectLabels::PERFORMANCE)->notifyChanged();
+  emit performanceModeChanged(performance);
+}
+
+void MappingManager::resetSettings()
+{
+  for (SettingNode* node : _settings->children())
+    if (node->kind() == SettingNode::SettingKind)
+      static_cast<Setting*>(node)->reset();
+}
+
+void MappingManager::settingValueChanged(const QString& path, const QVariant& value)
+{
+  emit settingChanged(path, value);
 }
 
 QMap<uid, Layer::ptr> MappingManager::getSourceLayers(const Source::ptr source) const
@@ -408,10 +435,14 @@ void MappingManager::clearAll()
   _cues->clear();
   _unknownProjectKeys = QJsonObject();
   _unusableLinks = QJsonArray();
+  resetSettings();
 }
 
 Element::ptr MappingManager::linkTargetElement(const LinkTarget& target) const
 {
+  // The project is not an element: its settings are found by linkTargetSetting().
+  if (target.element == LinkTarget::ProjectElement)
+    return Element::ptr();
   if (target.element == LinkTarget::SourceElement)
     return sourceMap.value(target.id);
   if (target.element == LinkTarget::GroupElement)
@@ -421,6 +452,8 @@ Element::ptr MappingManager::linkTargetElement(const LinkTarget& target) const
 
 Setting* MappingManager::linkTargetSetting(const LinkTarget& target) const
 {
+  if (target.element == LinkTarget::ProjectElement)
+    return _settings->find(target.path);
   const Element::ptr element = linkTargetElement(target);
   return element ? element->settings()->find(target.path) : nullptr;
 }

@@ -164,6 +164,25 @@ void TestLinks::writesAndReadsLinks()
   QVERIFY(read.links().at(1).action == LinkAction::SwitchOff);
 }
 
+void TestLinks::projectTargetHasNoId()
+{
+  // A setting of the project itself, such as the performance mode, is named without an id.
+  const LinkTarget mode = LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, "performance");
+  QVERIFY(mode.isValid());
+  QVERIFY(!LinkTarget::of(LinkTarget::ProjectElement, 3, "performance").isValid());
+  QVERIFY(!LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, QString()).isValid());
+  QCOMPARE(mode.describe(), QString("project, performance"));
+
+  const QJsonObject json = mode.toJson();
+  QCOMPARE(json["element"].toString(), QString("project"));
+  QVERIFY(!json.contains("id"));
+  QCOMPARE(LinkTarget::fromJson(json), mode);
+
+  QJsonObject withId = json;
+  withId["id"] = 3;
+  QVERIFY(!LinkTarget::fromJson(withId).isValid());
+}
+
 void TestLinks::skipsUnreadableLinks()
 {
   const QByteArray text = R"([

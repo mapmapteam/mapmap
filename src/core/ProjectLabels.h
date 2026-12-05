@@ -67,6 +67,9 @@ public:
   static const char* LINKS;
   /// The media files of the project that have something of their own, such as cues.
   static const char* MEDIA;
+  /// The setting of the project that puts it in performance mode, at the top of project files
+  /// when it is on.
+  static const char* PERFORMANCE;
   /// The cues of a video file in project files, and the group of their settings in a video
   /// source: "cues/<number>/<setting>".
   static const char* CUES;
