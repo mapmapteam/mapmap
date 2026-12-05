@@ -92,6 +92,13 @@ Adjust the color of source 2: `/mapmap/source/2/color ,s "#ff0000"`
 Move point 5 of the output shape of layer 3 to (10, 20): `/mapmap/layer/3/output/vertices/5 ,ff 10 20`  
 Give the mesh of layer 3 four columns of points: `/mapmap/layer/3/output/n_columns ,i 4`
 
+A setting that is a choice, such as the blend mode of a layer, takes the id of one of its options, or its place in the list from 0, as a whole number. The MCP tool `list_settings` gives the options of each setting, in order.
+
+Put layer 3 in Overlay: `/mapmap/layer/3/blend ,s "overlay"`, or by its place in the list: `/mapmap/layer/3/blend ,i 4`
+Put layer 3 back in Normal: `/mapmap/layer/3/blend ,i 0`
+
+The blend modes of a layer, in order: `normal`, `multiply`, `screen`, `add`, `overlay`, `soft_light`, `color`, `luminosity`, `difference`.
+
 The shapes of a layer are under `output` and `input`; their points are numbered from 0.
 
 The settings of an effect put on a source or a layer are under `effect/<id of the effect>`; the MCP tools `get_source` and `get_layer` give the ids of the effects. Adding or removing an effect by OSC is not possible yet.

@@ -617,6 +617,20 @@ void TestSettings::argumentsByType()
   Setting* name = root.addSetting(SettingInfo::text("name", "Name"));
   QVERIFY(name->setFromArguments({ QString("front") }));
   QCOMPARE(name->value().toString(), QString("front"));
+
+  // A choice takes the id of an option, or its place from 0; a number that is an id stays it.
+  Setting* mode = root.addSetting(SettingInfo::choice("mode", "Mode", { { "a", "A" }, { "b", "B" }, { "c", "C" } }));
+  QVERIFY(mode->setFromArguments({ QString("b") }));
+  QCOMPARE(mode->value().toString(), QString("b"));
+  QVERIFY(mode->setFromArguments({ 2 }));
+  QCOMPARE(mode->value().toString(), QString("c"));
+  QVERIFY(mode->setFromArguments({ 0.0 }));
+  QCOMPARE(mode->value().toString(), QString("a"));
+  Setting* side = root.addSetting(SettingInfo::choice("side", "Side", { { "256", "256" }, { "512", "512" } }));
+  QVERIFY(side->setFromArguments({ 512 }));
+  QCOMPARE(side->value().toString(), QString("512"));
+  QVERIFY(side->setFromArguments({ 0 }));
+  QCOMPARE(side->value().toString(), QString("256"));
 }
 
 void TestSettings::rejectsWrongType()

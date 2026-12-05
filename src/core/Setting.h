@@ -334,8 +334,10 @@ public:
 
   /// Writes a value received over OSC or MCP. A Point or a Range takes two numbers; every
   /// other type takes one argument, as accepted by sanitized(): a colour may be a text such as
-  /// "#ff0000" or "red", a Boolean any number, 0 being false. Returns false, with a warning, when the number of
-  /// arguments is wrong or the value is refused.
+  /// "#ff0000" or "red", a Boolean any number, 0 being false. A Choice takes the id of an
+  /// option, or a whole number: the place of an option from 0, unless it is the id of one.
+  /// Returns false, with a warning, when the number of arguments is wrong or the value is
+  /// refused.
   bool setFromArguments(const QVariantList& arguments);
 
   /// Returns false when the owner made the setting meaningless for now.
@@ -369,6 +371,10 @@ private:
 
   /// Returns true for a Number or an Integer.
   bool _isNumber() const;
+
+  /// For a Choice given a whole number that is no id of its options, returns the id of the
+  /// option at that place, from 0, when there is one; returns the argument otherwise.
+  QVariant _choiceFromNumber(const QVariant& argument) const;
 
   /// Reads the bounds of a number; returns false unless both are finite and minimum < maximum.
   bool _numberBounds(double* minimum, double* maximum) const;
