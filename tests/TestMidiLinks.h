@@ -39,6 +39,7 @@ private slots:
   void stepsMovePointCoordinate();
   void coordinateOnlyMovesBySteps();
   void relativeFollowsTurns();
+  void knobKeepsAChoiceNearItsLimits();
   void writesAndReadsCoordinates();
   void namesCoordinates();
   void learnsPointStepByStep();

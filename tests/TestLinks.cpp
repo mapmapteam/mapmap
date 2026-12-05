@@ -402,3 +402,18 @@ void TestLinks::buttonIsPressedByToggleAndOn()
   QCOMPARE(defaultLinkAction(knob), LinkAction::Follow);
   QCOMPARE(defaultLinkAction(knob, go), LinkAction::Toggle);
 }
+
+void TestLinks::keyGoesToTheNextBlendMode()
+{
+  // A key learned on the blend mode of a layer: each press gives the next mode, then Normal again.
+  Source::ptr color(new ColorGenerator(QColor(Qt::red)));
+  MShape::ptr shape(new Triangle(QPointF(0, 0), QPointF(10, 0), QPointF(5, 8)));
+  TextureLayer layer(color, shape, MShape::ptr(shape->clone()));
+  Setting* blend = layer.settings()->find("blend");
+  QVERIFY(blend);
+  QVERIFY(applyLinkAction(blend, LinkAction::Toggle));
+  QCOMPARE(layer.getBlendMode(), BlendMode::Multiply);
+  layer.setBlendMode(BlendMode::Difference);
+  QVERIFY(applyLinkAction(blend, LinkAction::Toggle));
+  QCOMPARE(layer.getBlendMode(), BlendMode::Normal);
+}
