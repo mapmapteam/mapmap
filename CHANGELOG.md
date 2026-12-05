@@ -67,6 +67,8 @@ New:
 
 Improvements:
 
+- The solo button of the list of layers shows an "S", as on a mixing desk.
+- Two quick clicks on the eye, the solo or the lock of a layer switch it twice: the second click was lost, taken for a double click.
 - The settings panel shows values in pixels without their unit, and numbers without thousands separators: 1024, not 1,024 px.
 - A bottom section under the editor, hidden at first, holds tabs; Window > Editor, Bottom Section, and Editor and Bottom Section (Ctrl+Alt+1, 2 and 3; Cmd+Option on macOS), two buttons beside its tabs and the OSC address `/mapmap/view/panels` show one, the other or both, and MapMap remembers the choice.
 - The frames per second in the status bar keep the same width as they change: the other boxes of the status bar no longer move each second.
