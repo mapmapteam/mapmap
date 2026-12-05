@@ -85,6 +85,11 @@ public:
   /// Returns true iff one of the vertices is currently active.
   bool hasActiveVertex() const { return _activeVertex != NO_VERTEX; }
 
+  /// Returns true when the interface may not change a shape: its layer is locked, or the
+  /// project is in performance mode (see MappingManager::canChangeGeometry()). Its vertices
+  /// are then drawn small and red.
+  static bool isShapeLocked(const MShape* shape);
+
   /// Returns the currently active (ie. selected) vertex, or NO_VERTEX if none is currently active.
   int getActiveVertexIndex() const { return _activeVertex; }
 

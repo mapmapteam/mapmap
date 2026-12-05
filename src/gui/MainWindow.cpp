@@ -211,6 +211,25 @@ MainWindow::MainWindow()
   });
   connect(_learnMode, &LearnMode::changed, this, &MainWindow::showLearnMode);
 
+  // The settings that change the shape of a layer, such as its vertices, are greyed in the
+  // inspector while the layer is locked or the project in performance mode.
+  Inspector::setLockReason([this](const Setting* setting) -> QString {
+    if (!setting->info().isGeometry())
+      return QString();
+    const SettingNode* root = setting;
+    while (root->parent())
+      root = root->parent();
+    for (int i = 0; i < mappingManager->nLayers(); i++) {
+      const Layer::ptr layer = mappingManager->getLayer(i);
+      if (layer->settings() != root)
+        continue;
+      if (mappingManager->canChangeGeometry(layer.data(), MappingManager::ChangeOrigin::Interface))
+        return QString();
+      return mappingManager->isPerformanceMode() ? tr("Locked in performance mode") : tr("Locked with the layer");
+    }
+    return QString();
+  });
+
   // The learned keys, listened to in the whole application.
   _keyLinkFilter = new KeyLinkFilter(&mappingManager->links(), this);
   qApp->installEventFilter(_keyLinkFilter);
@@ -1110,6 +1129,9 @@ void MainWindow::layerPropertyChanged(uid id, QString propertyName, QVariant val
       layerLockedAction->setChecked(value.toBool());
     }
   }
+  // The settings of its shape are greyed in the inspector while it is locked.
+  if (propertyName == "locked")
+    Inspector::refreshEditable();
 
   // A layer's new source may have to start or stop playing, whichever layer it is.
   if (propertyName == ProjectLabels::SOURCE_ID)

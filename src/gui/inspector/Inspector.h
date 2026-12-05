@@ -21,6 +21,8 @@
 #ifndef INSPECTOR_H_
 #define INSPECTOR_H_
 
+#include <functional>
+
 #include <QHash>
 #include <QList>
 #include <QScrollArea>
@@ -120,6 +122,8 @@ private:
   QList<SettingControl*> _controls;
   QToolButton* _linkButton;
   QString _description;
+  /// Why the settings of the row cannot be changed for now, as shown in its tooltip.
+  QString _lockReason;
 };
 
 /// A group of rows with a title that folds and unfolds it.
@@ -281,6 +285,17 @@ class Inspector : public QWidget {
 public:
   /// Creates an empty inspector.
   explicit Inspector(QWidget* parent = nullptr);
+
+  /// Sets the function telling why a setting cannot be changed for now, such as a vertex of a
+  /// locked layer, or an empty text when it can. The rows grey such a setting, and their
+  /// tooltip gives the reason. By default every setting can be changed.
+  static void setLockReason(std::function<QString(const Setting*)> reason);
+
+  /// Returns why a setting cannot be changed for now, or an empty text (see setLockReason()).
+  static QString lockReason(const Setting* setting);
+
+  /// Greys and ungreys the rows of every inspector again, when what lockReason() says changed.
+  static void refreshEditable();
 
   /// Gives a widget and its children the colours of MapMap's style sheet: the controls fill
   /// with its white rather than with the highlight colour of the system. A child added later

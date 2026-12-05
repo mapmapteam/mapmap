@@ -44,6 +44,7 @@ private slots:
   void labelDragAdjustsShiftIsFine();
   void doubleClickResets();
   void readOnlyRowIsDisabled();
+  void lockedRowIsGreyedWithItsReason();
   void switchToggles();
   void shortChoiceShowsChips();
   void choiceTurnsToMenuPastThreeLines();

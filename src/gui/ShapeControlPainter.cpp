@@ -103,7 +103,7 @@ void ShapeControlPainter::paint(QPainter *painter, MapperGLCanvas* canvas, const
 void ShapeControlPainter::_paintHandles(QPainter *painter, MapperGLCanvas* canvas)
 {
   const MShape::ptr shape = getShape();
-  if (shape->isLocked())
+  if (MapperGLCanvas::isShapeLocked(shape.data()))
     return;
 
   const qreal zoomFactor = canvas->getZoomFactor();
@@ -150,7 +150,7 @@ void ShapeControlPainter::_paintVertices(QPainter *painter, MapperGLCanvas* canv
                                          int linkedVertex)
 {
   qreal zoomFactor = canvas->getZoomFactor();
-  qreal selectRadius = (getShape()->isLocked() ? MM::VERTEX_LOCKED_RADIUS : MM::VERTEX_SELECT_RADIUS) / zoomFactor;
+  qreal selectRadius = (MapperGLCanvas::isShapeLocked(getShape().data()) ? MM::VERTEX_LOCKED_RADIUS : MM::VERTEX_SELECT_RADIUS) / zoomFactor;
   qreal strokeWidth  = MM::VERTEX_SELECT_STROKE_WIDTH / zoomFactor;
 
   for (int i=0; i<getShape()->nVertices(); i++)
@@ -158,7 +158,7 @@ void ShapeControlPainter::_paintVertices(QPainter *painter, MapperGLCanvas* canv
     const Util::VertexMark mark = selectedVertices.contains(i) ? Util::VertexMark::Selected
                                 : (i == linkedVertex)          ? Util::VertexMark::Linked
                                                                : Util::VertexMark::None;
-    Util::drawControlsVertex(painter, getShape()->getVertex(i), mark, getShape()->isLocked(), selectRadius, strokeWidth);
+    Util::drawControlsVertex(painter, getShape()->getVertex(i), mark, MapperGLCanvas::isShapeLocked(getShape().data()), selectRadius, strokeWidth);
   }
 }
 
@@ -166,7 +166,7 @@ QPen ShapeControlPainter::getRescaledShapeStroke(MapperGLCanvas* canvas, bool se
 {
   const QBrush& brush =
   (selected ?
-                          (getShape()->isLocked() ? QBrush(MM::CONTROL_LOCKED_COLOR) : QBrush(MM::CONTROL_COLOR)) :
+                          (MapperGLCanvas::isShapeLocked(getShape().data()) ? QBrush(MM::CONTROL_LOCKED_COLOR) : QBrush(MM::CONTROL_COLOR)) :
                           QBrush(MM::CONTROL_COLOR_NON_SELECTED));
   return QPen(brush,
               (innerStroke ? MM::SHAPE_INNER_STROKE_WIDTH : MM::SHAPE_STROKE_WIDTH) / canvas->getZoomFactor());

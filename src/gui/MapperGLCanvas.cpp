@@ -622,7 +622,7 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
             minDistance = dist;
 
             // Vertex can be grabbed only if the mapping is not locked
-            _vertexGrabbed = !selectedShape->isLocked();
+            _vertexGrabbed = !isShapeLocked(selectedShape.data());
             _vertexMoved = false; // Active vertex may not moved
             mousePressedOnSomething = true;
 
@@ -669,7 +669,7 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
     if (selectedShape && !_vertexGrabbed && selectedShape->includesPoint(pos)) {
       if (event->buttons() & Qt::LeftButton) {
         // Shape can be grabbed only if it is not locked
-        _shapeGrabbed = !selectedShape->isLocked();
+        _shapeGrabbed = !isShapeLocked(selectedShape.data());
 //        _shapeMoved = false;
         _shapeFirstGrab = true;
 
@@ -852,10 +852,18 @@ void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
     _mainWindow->updateMouseCoordinates();
 }
 
+bool MapperGLCanvas::isShapeLocked(const MShape* shape)
+{
+  const MainWindow* window = MainWindow::window();
+  if (!window)
+    return shape && shape->isLocked();
+  return !window->getMappingManager().canChangeGeometry(shape, MappingManager::ChangeOrigin::Interface);
+}
+
 bool MapperGLCanvas::_isOnHandle(const QPoint& viewPosition)
 {
   MShape::ptr shape = getCurrentShape();
-  if (!shape || shape->isLocked() || !MainWindow::window()->displayControls())
+  if (!shape || isShapeLocked(shape.data()) || !MainWindow::window()->displayControls())
     return false;
 
   const QPointF handleInView = mapFromScene(handlePosition(*shape, MM::HANDLE_DISTANCE / getZoomFactor()));
@@ -865,7 +873,7 @@ bool MapperGLCanvas::_isOnHandle(const QPoint& viewPosition)
 bool MapperGLCanvas::_handleShapeIsCurrent()
 {
   MShape::ptr shape = _handleShape.toStrongRef();
-  return shape && shape == getCurrentShape() && !shape->isLocked();
+  return shape && shape == getCurrentShape() && !isShapeLocked(shape.data());
 }
 
 void MapperGLCanvas::_updateHandleDrag(bool stepped)
@@ -1015,7 +1023,8 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
       }
     }
 
-    if (handledKey)
+    // The arrows do not move a vertex of a locked layer, nor in performance mode.
+    if (handledKey && !isShapeLocked(shape.data()))
     {
       // Enable to Undo and Redo when arrow keys move the position of vertices
       undoStack->push(new MoveVertexCommand(this,
