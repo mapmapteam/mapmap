@@ -33,9 +33,20 @@
 #include <QOpenGLShaderProgram>
 #include <QRegularExpression>
 
+// From GL_EXT_texture_filter_anisotropic, which the headers of some systems lack.
+#ifndef GL_TEXTURE_MAX_ANISOTROPY_EXT
+#define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
+#endif
+
 namespace mmp {
 
 namespace {
+
+/// The anisotropy of an image read without anisotropic filtering.
+const GLfloat NO_ANISOTROPY = 1.0f;
+
+/// The name of the seamless read in the code of an effect.
+const char* const SEAMLESS_READ = "IMG_NORM_PIXEL_SEAMLESS";
 
 /// Smallest side of the part of a layer, in texture coordinates: an input shape whose
 /// vertices are on a line still gives finite positions.
@@ -76,9 +87,12 @@ const char* const COMMON_HEADER =
   "uniform float mm_mix;\n"
   "vec2 isf_FragNormCoord;\n";
 
+// mm_sample(tc, bias) reads a smaller, smoother copy of the image (a level of its mipmap) when
+// bias is above 0, a larger, sharper one below, than the graphics card would choose.
 const char* const RGBA_SAMPLER =
   "uniform sampler2D mm_tex;\n"
-  "vec4 mm_sample(vec2 tc) { return texture2D(mm_tex, tc); }\n";
+  "vec4 mm_sample(vec2 tc) { return texture2D(mm_tex, tc); }\n"
+  "vec4 mm_sample(vec2 tc, float bias) { return texture2D(mm_tex, tc, bias); }\n";
 
 // As the YUV shader of ShapeRenderer: one plane per unit, or interleaved chroma.
 const char* const YUV_SAMPLER =
@@ -87,27 +101,53 @@ const char* const YUV_SAMPLER =
   "uniform sampler2D mm_texV;\n"
   "uniform int mm_chromaLayout;\n"
   "uniform mat4 mm_colorMatrix;\n"
-  "vec4 mm_sample(vec2 tc) {\n"
-  "  float y = texture2D(mm_texY, tc).r;\n"
+  "vec4 mm_sample(vec2 tc, float bias) {\n"
+  "  float y = texture2D(mm_texY, tc, bias).r;\n"
   "  vec2 uv;\n"
   "  if (mm_chromaLayout == 0) {\n"
-  "    uv = vec2(texture2D(mm_texU, tc).r, texture2D(mm_texV, tc).r);\n"
+  "    uv = vec2(texture2D(mm_texU, tc, bias).r, texture2D(mm_texV, tc, bias).r);\n"
   "  } else {\n"
-  "    vec4 c = texture2D(mm_texU, tc);\n"
+  "    vec4 c = texture2D(mm_texU, tc, bias);\n"
   "    uv = (mm_chromaLayout == 1) ? c.ra : c.ar;\n"
   "  }\n"
   "  return vec4(clamp((mm_colorMatrix * vec4(y, uv, 1.0)).rgb, 0.0, 1.0), 1.0);\n"
-  "}\n";
+  "}\n"
+  "vec4 mm_sample(vec2 tc) { return mm_sample(tc, 0.0); }\n";
 
 // Transparent outside the source, whatever it is: the planes of a video repeat their border.
+//
+// mm_readSeamless() reads at normCoord, but chooses the copy of the image as if reading at
+// smoothCoord, the same position without its jumps. Where an effect jumps from one place of
+// the image to another between two neighbouring pixels, as between two tiles, the graphics card
+// takes the jump for a very shrunk image and reads its smallest copy: a grey seam. The bias
+// gives back the copy that the size of the pixels on smoothCoord calls for. It only ever makes
+// the copy sharper.
 const char* const READ_FUNCTIONS =
+  "vec2 mm_texCoord(vec2 normCoord) {\n"
+  "  return mm_rect.xy + vec2(normCoord.x, 1.0 - normCoord.y) * mm_rect.zw;\n"
+  "}\n"
+  "bool mm_outside(vec2 tc) {\n"
+  "  return tc.x < 0.0 || tc.y < 0.0 || tc.x > 1.0 || tc.y > 1.0;\n"
+  "}\n"
   "vec4 mm_read(vec2 normCoord) {\n"
-  "  vec2 tc = mm_rect.xy + vec2(normCoord.x, 1.0 - normCoord.y) * mm_rect.zw;\n"
-  "  if (tc.x < 0.0 || tc.y < 0.0 || tc.x > 1.0 || tc.y > 1.0) return vec4(0.0);\n"
+  "  vec2 tc = mm_texCoord(normCoord);\n"
+  "  if (mm_outside(tc)) return vec4(0.0);\n"
   "  if (mm_bottomUp) tc.y = 1.0 - tc.y;\n"
   "  return mm_sample(tc);\n"
   "}\n"
+  "float mm_pixelSize(vec2 normCoord) {\n"
+  "  vec2 pixels = normCoord * RENDERSIZE;\n"
+  "  return max(max(length(dFdx(pixels)), length(dFdy(pixels))), 1e-6);\n"
+  "}\n"
+  "vec4 mm_readSeamless(vec2 normCoord, vec2 smoothCoord) {\n"
+  "  float bias = min(0.0, log2(mm_pixelSize(smoothCoord) / mm_pixelSize(normCoord)));\n"
+  "  vec2 tc = mm_texCoord(normCoord);\n"
+  "  if (mm_outside(tc)) return vec4(0.0);\n"
+  "  if (mm_bottomUp) tc.y = 1.0 - tc.y;\n"
+  "  return mm_sample(tc, bias);\n"
+  "}\n"
   "#define IMG_NORM_PIXEL(image, normCoord) mm_read(normCoord)\n"
+  "#define IMG_NORM_PIXEL_SEAMLESS(image, normCoord, smoothCoord) mm_readSeamless(normCoord, smoothCoord)\n"
   "#define IMG_PIXEL(image, pixelCoord) mm_read((pixelCoord) / RENDERSIZE)\n"
   "#define IMG_THIS_NORM_PIXEL(image) mm_read(isf_FragNormCoord)\n"
   "#define IMG_THIS_PIXEL(image) mm_read(isf_FragNormCoord)\n"
@@ -269,6 +309,40 @@ QRectF EffectRenderer::layerPart(const QRectF& inputBounds, const QRectF& textur
                 qMax(MIN_PART_SIDE, inputBounds.height() / textureRect.height()));
 }
 
+bool EffectRenderer::readsSeamless(const IsfShader& shader)
+{
+  return shader.code().contains(QLatin1String(SEAMLESS_READ));
+}
+
+EffectRenderer::SeamlessReading::SeamlessReading(const Effect* effect, const YuvTexture* yuv)
+  : _anisotropy(0)
+{
+  QOpenGLContext* context = QOpenGLContext::currentContext();
+  if (yuv || !effect || !effect->shader() || !context || !readsSeamless(*effect->shader()))
+    return;
+  if (!context->hasExtension(QByteArrayLiteral("GL_EXT_texture_filter_anisotropic")) &&
+      !context->hasExtension(QByteArrayLiteral("GL_ARB_texture_filter_anisotropic")))
+    return;
+  QOpenGLFunctions* gl = context->functions();
+  gl->glActiveTexture(GL_TEXTURE0 + RGBA_UNIT);
+  GLfloat anisotropy = NO_ANISOTROPY;
+  gl->glGetTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, &anisotropy);
+  if (anisotropy <= NO_ANISOTROPY)
+    return;
+  _anisotropy = anisotropy;
+  gl->glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, NO_ANISOTROPY);
+}
+
+EffectRenderer::SeamlessReading::~SeamlessReading()
+{
+  QOpenGLContext* context = QOpenGLContext::currentContext();
+  if (_anisotropy <= 0 || !context)
+    return;
+  QOpenGLFunctions* gl = context->functions();
+  gl->glActiveTexture(GL_TEXTURE0 + RGBA_UNIT);
+  gl->glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, _anisotropy);
+}
+
 SourceEffectImage::SourceEffectImage()
   : _renderCount(0)
 {
@@ -301,6 +375,7 @@ bool SourceEffectImage::render(Texture& source, const Effect& effect)
     }
     if (program)
     {
+      const EffectRenderer::SeamlessReading seamless(&effect, yuv);
       program->bind();
       EffectRenderer::setUniforms(program, effect, yuv, source.isBottomUp(), QRectF(0, 0, 1, 1), QSizeF(size), 1.0f);
       resources->fullTarget->bind();

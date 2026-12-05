@@ -255,7 +255,10 @@ bool ShapeRenderer::drawTriangles(const QVector<TexturedVertex>& vertices, const
   program->setAttributeBuffer(TEX_COORD_LOCATION, GL_FLOAT, offsetof(TexturedVertex, s),
                               TEX_COORD_SIZE, sizeof(TexturedVertex));
 
-  gl->glDrawArrays(GL_TRIANGLES, 0, GLsizei(vertices.size()));
+  {
+    const EffectRenderer::SeamlessReading seamless(withEffect ? effect->effect : nullptr, yuv);
+    gl->glDrawArrays(GL_TRIANGLES, 0, GLsizei(vertices.size()));
+  }
 
   program->disableAttributeArray(TEX_COORD_LOCATION);
   program->disableAttributeArray(POSITION_LOCATION);

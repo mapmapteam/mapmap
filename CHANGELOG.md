@@ -39,6 +39,7 @@ New:
 - A hidden layer, or an effect turned off, keeps a faint eye in the lists, to show where to click to turn it on again.
 - Dose every effect with its setting Mix, from 0 % (the image as it is) to 100 % (the effect alone), on its page of the inspector, by OSC, MCP and links at `effect/<id>/mix`, and in the project.
 - A shader file can show groups of its settings folded at first, with the key `GROUPS` of its header (see `docs/extensions/isf.md`).
+- An effect can read its image with `IMG_NORM_PIXEL_SEAMLESS`, which leaves no grey seam where its position jumps from one place of the image to another, as between two tiles, on a generator or a source with an effect (see `docs/extensions/isf.md`).
 - Color Adjustment sets the levels of the image, black point, white point, gamma, output black and output white, and the gain of red, green and blue, in two groups folded at first. A project saved before looks the same. The levels follow those of Romain Dura, and the gains RGB EQ by VIDVOX: `CREDITS.md`, in the folder `shaders`, gives their licences.
 - Add the effect Invert: the negative of the image, or only its light and dark while the colours stay, or only what is above a threshold, as a solarized photograph; each of red, green and blue can be left as it is.
 - Add the effect Colorize: two colours, one for the dark and one for the light, and the shades between, from the luminance, the strongest channel or the mean of the channels.
