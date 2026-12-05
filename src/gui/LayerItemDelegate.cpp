@@ -54,6 +54,10 @@ const int BLEND_LIST_TOP = BUTTON_TOP + (MM::MAPPING_LIST_ICON_SIZE - BLEND_LIST
 const int BLEND_LIST_PADDING = 6;
 const int BLEND_LIST_RADIUS = 4;
 
+/// Opacity of the outline of the list, out of 255: the rows alternate between the grays of the
+/// theme, so it is a light line, as around the chips of the inspector.
+const int BLEND_LIST_OUTLINE_ALPHA = 110;
+
 /// The arrow at the right of the list, which says it opens a menu.
 const QChar BLEND_LIST_ARROW(0x25BE);
 const int LOCK_BUTTON_FROM_RIGHT = 88;
@@ -370,7 +374,9 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       // The list of the blend mode: its name, and an arrow that says it opens a menu.
       const QRect list = layerRowButtonRect(LayerRowButton::Blend, rect);
       painter->save();
-      painter->setPen(QPen(MM::BLUE_GRAY, 1));
+      QColor outline = MM::WHITE;
+      outline.setAlpha(BLEND_LIST_OUTLINE_ALPHA);
+      painter->setPen(QPen(outline, 1));
       painter->setBrush(MM::DARK_GRAY);
       painter->drawRoundedRect(QRectF(list).adjusted(0.5, 0.5, -0.5, -0.5), BLEND_LIST_RADIUS, BLEND_LIST_RADIUS);
       painter->setPen(MM::WHITE);
