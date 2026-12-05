@@ -512,6 +512,93 @@ void TestInspector::optionDescriptionsAreTooltips()
   QVERIFY(!control.menu()->itemData(0, Qt::ToolTipRole).isValid());
 }
 
+namespace {
+
+/// Width of a control too narrow for twelve chips on three lines.
+const int NARROW_CONTROL = 60;
+
+/// A choice of twelve options, "1" to "12", at "1"; previewing while browsing or not.
+Setting* addManyOptions(SettingGroup& root, bool previews)
+{
+  QList<SettingOption> options;
+  for (int index = 1; index <= 12; index++)
+    options << SettingOption{ QString::number(index), QString("Option %1").arg(index) };
+  SettingInfo info = SettingInfo::choice("many", "Many", options).defaultValue("1");
+  if (previews)
+    info.previewWhileBrowsing();
+  return root.addSetting(info);
+}
+
+}
+
+void TestInspector::menuPreviewsEachLine()
+{
+  SettingGroup root;
+  Setting* many = addManyOptions(root, true);
+  ChoiceControl control(&root, "many");
+  showAtWidth(&control, NARROW_CONTROL);
+  QVERIFY(!control.showsChips());
+  QComboBox* menu = control.menu();
+
+  // Each line reached is written at once; closing without a choice puts back the first value.
+  menu->showPopup();
+  emit menu->highlighted(2);
+  QCOMPARE(many->value().toString(), QString("3"));
+  emit menu->highlighted(5);
+  QCOMPARE(many->value().toString(), QString("6"));
+  menu->hidePopup();
+  QCoreApplication::processEvents();
+  QCOMPARE(many->value().toString(), QString("1"));
+  QCOMPARE(menu->currentIndex(), 0);
+
+  // A line chosen stays.
+  menu->showPopup();
+  emit menu->highlighted(3);
+  menu->hidePopup();
+  emit menu->activated(3);
+  QCoreApplication::processEvents();
+  QCOMPARE(many->value().toString(), QString("4"));
+  QCOMPARE(menu->currentIndex(), 3);
+}
+
+void TestInspector::chipsGoBackOnEscape()
+{
+  SettingGroup root;
+  Setting* blend = root.addSetting(SettingInfo::choice("blend", "Blend",
+                                                       { { "normal", "Normal" }, { "add", "Add" }, { "screen", "Screen" } })
+                                   .defaultValue("normal").previewWhileBrowsing());
+  ChoiceControl control(&root, "blend");
+  showAtWidth(&control, WIDE_CONTROL);
+  QVERIFY(control.showsChips());
+  ChoiceChips* chips = control.chips();
+
+  // The arrows write at once; Escape puts back the value the chips had when they took the focus.
+  QFocusEvent focusIn(QEvent::FocusIn);
+  QCoreApplication::sendEvent(chips, &focusIn);
+  QTest::keyClick(chips, Qt::Key_Right);
+  QTest::keyClick(chips, Qt::Key_Right);
+  QCOMPARE(blend->value().toString(), QString("screen"));
+  QTest::keyClick(chips, Qt::Key_Escape);
+  QCOMPARE(blend->value().toString(), QString("normal"));
+  QCOMPARE(chips->currentIndex(), 0);
+}
+
+void TestInspector::menuWithoutPreviewWaitsForAChoice()
+{
+  // A choice that does not preview, such as the source of a layer, changes only when a line is chosen.
+  SettingGroup root;
+  Setting* many = addManyOptions(root, false);
+  ChoiceControl control(&root, "many");
+  showAtWidth(&control, NARROW_CONTROL);
+  QComboBox* menu = control.menu();
+  menu->showPopup();
+  emit menu->highlighted(2);
+  QCOMPARE(many->value().toString(), QString("1"));
+  menu->hidePopup();
+  QCoreApplication::processEvents();
+  QCOMPARE(many->value().toString(), QString("1"));
+}
+
 void TestInspector::chipsKeepTheInspectorColors()
 {
   // With the style sheet of the application, a widget given its style before its colours

@@ -118,6 +118,10 @@ public:
   /// Makes a Boolean a button: it always reads false, writing true does its action once and
   /// writing false does nothing. It is never stored. The panel shows it as a button.
   SettingInfo& momentary();
+  /// Lets a menu of the options show each one as the user goes through it, with the arrows or
+  /// the mouse: the value is written at once, and put back when the menu closes without a
+  /// choice or on Escape. For a Choice whose result is hard to guess, such as a blend mode.
+  SettingInfo& previewWhileBrowsing();
   /// Settings sharing a row id may be shown on one line.
   SettingInfo& displayRow(const QString& rowId);
   /// Sets one translated sentence saying what the setting does; empty by default.
@@ -174,6 +178,8 @@ public:
   bool isHidden() const { return _hidden; }
   /// Returns true for a button (see momentary()).
   bool isMomentary() const { return _momentary; }
+  /// Returns true when a menu of the options shows each one as the user goes through it.
+  bool previewsWhileBrowsing() const { return _previewWhileBrowsing; }
   /// Returns the options: the provider's result when there is one.
   QList<SettingOption> options() const;
   /// Returns true when a function gives the options: they may change while MapMap runs.
@@ -209,6 +215,7 @@ private:
   bool _readOnly;
   bool _hidden;
   bool _momentary;
+  bool _previewWhileBrowsing;
 };
 
 /// Receives the notifications of a tree. Implemented by Element.
