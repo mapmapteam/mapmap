@@ -19,6 +19,7 @@
 #include "EffectTypes.h"
 #include "FrameCounter.h"
 #include "Generators.h"
+#include "IsfGenerator.h"
 #include "Layer.h"
 #include "Link.h"
 #include "MappingManager.h"
@@ -58,6 +59,7 @@ const char* const COLORIZE = "mapmap.shaders:colorize.fs";
 const char* const THRESHOLD = "mapmap.shaders:threshold.fs";
 const char* const POSTERIZE = "mapmap.shaders:posterize.fs";
 const char* const LUMA_KEY = "mapmap.shaders:luma-key.fs";
+const char* const KALEIDOSCOPE = "mapmap.shaders:kaleidoscope.fs";
 
 /// Grey of pure red with no saturation: its weight in the brightness seen by the eye (BT.709).
 const int RED_LUMA = 54;
@@ -238,18 +240,15 @@ struct EffectColors
   QColor onLayer;
 };
 
-/// Draws the shipped effect of that type, with those settings and that mix, on a source of that
-/// colour, then on a layer of that source, and returns the colours at the centre. An unknown
-/// type or setting gives invalid colours, with a warning.
-EffectColors shippedEffectColors(const char* type, const QColor& color, const QVariantMap& settings,
-                                 double mix = 1.0)
+/// Returns the shipped effect of that type with those settings; null, with a warning, for an
+/// unknown type or setting.
+Effect::ptr shippedEffect(const char* type, const QVariantMap& settings)
 {
-  EffectColors colors;
   Effect::ptr effect(EffectTypeRegistry::instance().create(type, NULL_UID));
   if (!effect)
   {
     qWarning("No effect of type %s", type);
-    return colors;
+    return Effect::ptr();
   }
   for (auto it = settings.constBegin(); it != settings.constEnd(); ++it)
   {
@@ -257,9 +256,22 @@ EffectColors shippedEffectColors(const char* type, const QColor& color, const QV
     if (!setting || !setting->setValue(it.value()))
     {
       qWarning("Cannot set %s of %s", qPrintable(it.key()), type);
-      return colors;
+      return Effect::ptr();
     }
   }
+  return effect;
+}
+
+/// Draws the shipped effect of that type, with those settings and that mix, on a source of that
+/// colour, then on a layer of that source, and returns the colours at the centre. An unknown
+/// type or setting gives invalid colours, with a warning.
+EffectColors shippedEffectColors(const char* type, const QColor& color, const QVariantMap& settings,
+                                 double mix = 1.0)
+{
+  EffectColors colors;
+  Effect::ptr effect = shippedEffect(type, settings);
+  if (!effect)
+    return colors;
   effect->setMix(mix);
 
   ColorGenerator source{color};
@@ -312,6 +324,9 @@ void addShippedEffectRows()
                              << QStringList({ "levels", "softness", "dithering", "brightness_only" });
   QTest::newRow("luma key") << QString(LUMA_KEY) << QString("Luma Key")
                             << QStringList({ "low_threshold", "high_threshold", "invert", "channel" });
+  QTest::newRow("kaleidoscope")
+      << QString(KALEIDOSCOPE) << QString("Kaleidoscope")
+      << QStringList({ "segments", "center", "sample_rotation", "rotation", "zoom" });
 }
 
 /// The effect of a layer showing the bottom right quarter of the 2 × 2 texture.
@@ -323,6 +338,93 @@ LayerEffectDrawing quarterEffect(const Effect* effect)
   drawing.size = QSizeF(1, 1);
   return drawing;
 }
+
+/// A generator whose colour gives its position: red from its left edge (0) to its right edge
+/// (1), green from its top edge (0) to its bottom edge (1). Under a geometry effect, the colour
+/// of a pixel says where the effect read the image.
+const char* const POSITION_GENERATOR =
+  "/*{ \"INPUTS\": [] }*/\n"
+  "void main() { gl_FragColor = vec4(isf_FragNormCoord.x, 1.0 - isf_FragNormCoord.y, 0.0, 1.0); }\n";
+
+/// Largest difference allowed on a position read from the colours of POSITION_GENERATOR: a few
+/// steps of a colour of eight bits.
+const double POSITION_TOLERANCE = 0.03;
+
+/// The images of an effect over POSITION_GENERATOR, top row first: drawn on the source, then
+/// on a layer of the source. A null image when the effect cannot be made or drawn.
+struct EffectImages
+{
+  QImage onSource;
+  QImage onLayer;
+};
+
+/// Returns the two triangles over the whole image drawn into that read a part of the texture,
+/// given from (0, 0) at its top left to (1, 1) at its bottom right.
+QVector<TexturedVertex> partVertices(const QRectF& part)
+{
+  QVector<TexturedVertex> vertices = ShapeGeometry::rectangle(QRectF(0, 0, SIZE, SIZE));
+  for (TexturedVertex& v : vertices)
+  {
+    v.s = float(part.x() + part.width() * v.s);
+    v.t = float(part.y() + part.height() * v.t);
+  }
+  return vertices;
+}
+
+/// Draws the shipped effect of that type, with those settings, on POSITION_GENERATOR, then on
+/// a layer of it that shows that part, stretched over the whole image drawn into.
+EffectImages positionImages(const char* type, const QVariantMap& settings,
+                            const QRectF& part = QRectF(0, 0, 1, 1))
+{
+  EffectImages images;
+  Effect::ptr effect = shippedEffect(type, settings);
+  if (!effect)
+    return images;
+
+  IsfGenerator source(IsfGenerator::ShaderPtr(
+      new IsfShader(IsfShader::fromText(POSITION_GENERATOR, "test.effects:position.fs", "position.fs"))));
+  source.setResolution(SIZE);
+  source.insertEffect(0, effect);
+  FrameCounter::advance();
+  source.updateShown();
+  images.onSource = shownImage(source).convertToFormat(QImage::Format_ARGB32);
+
+  // The same effect on a layer of the source, which then has none.
+  source.takeEffect(effect->getId());
+  FrameCounter::advance();
+  source.updateShown();
+  LayerEffectDrawing drawing;
+  drawing.effect = effect.data();
+  drawing.part = part;
+  drawing.size = QSizeF(part.width() * SIZE, part.height() * SIZE);
+  images.onLayer = draw(partVertices(part), &drawing, 1.0f, &source);
+  return images;
+}
+
+/// Returns the position of POSITION_GENERATOR that a pixel shows, from its colour.
+QPointF readPoint(const QImage& image, int x, int y)
+{
+  const QColor color = image.pixelColor(x, y);
+  return QPointF(color.redF(), color.greenF());
+}
+
+/// Checks the position of POSITION_GENERATOR that a pixel of an image shows.
+#define CHECK_POINT(image, column, row, expected) \
+  do { \
+    const QPointF read = readPoint((image), (column), (row)); \
+    const QPointF wanted = (expected); \
+    QVERIFY2(qAbs(read.x() - wanted.x()) <= POSITION_TOLERANCE && \
+                 qAbs(read.y() - wanted.y()) <= POSITION_TOLERANCE, \
+             qPrintable(QString("pixel (%1, %2) shows (%3, %4), expected (%5, %6)") \
+                        .arg(column).arg(row).arg(read.x()).arg(read.y()).arg(wanted.x()).arg(wanted.y()))); \
+  } while (false)
+
+/// Checks that two pixels of an image have the same colour, alpha left aside.
+#define CHECK_SAME_PIXELS(image, x1, y1, x2, y2) \
+  QVERIFY2(closeColors((image).pixelColor((x1), (y1)), (image).pixelColor((x2), (y2))), \
+           qPrintable(QString("pixel (%1, %2) is %3, pixel (%4, %5) is %6").arg(x1).arg(y1) \
+                      .arg(colorText((image).pixelColor((x1), (y1)))).arg(x2).arg(y2) \
+                      .arg(colorText((image).pixelColor((x2), (y2))))))
 
 } // namespace
 
@@ -1253,6 +1355,68 @@ void TestEffects::lumaKeyMakesTheDarkTransparent()
   const QVariantMap crossed { { "low_threshold", 0.5 }, { "high_threshold", 0.2 } };
   QCOMPARE(shippedEffectColors(LUMA_KEY, QColor(115, 115, 115), crossed).onSource.alpha(), 0);
   QCOMPARE(shippedEffectColors(LUMA_KEY, QColor(140, 140, 140), crossed).onSource.alpha(), FULL);
+}
+
+void TestEffects::kaleidoscopeRepeatsASlice()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // The centre of the image falls between the pixels 31 and 32. The pixel (44, 39) is 12.5
+  // pixels right of it and 7.5 down, about 30° clockwise from the right; (50, 20) is above it.
+  const int x = 44;
+  const int y = 39;
+  const int highX = 50;
+  const int highY = 20;
+  const double distance = qSqrt(12.5 * 12.5 + 7.5 * 7.5) / SIZE;
+
+  const EffectImages six = positionImages(KALEIDOSCOPE, QVariantMap());
+  QVERIFY2(!six.onSource.isNull() && !six.onLayer.isNull(), "The effect is not drawn");
+  for (const QImage& image : { six.onSource, six.onLayer })
+  {
+    // In the middle of a segment of six, the image is read straight right of the centre.
+    CHECK_POINT(image, x, y, QPointF(0.5 + distance, 0.5));
+    // Each slice beside its mirror image: the same above and below the line through the centre.
+    CHECK_SAME_PIXELS(image, x, y, x, SIZE - 1 - y);
+    CHECK_SAME_PIXELS(image, highX, highY, highX, SIZE - 1 - highY);
+  }
+
+  // Four segments: the same a quarter turn away.
+  const EffectImages four = positionImages(KALEIDOSCOPE, QVariantMap({ { "segments", 4 } }));
+  for (const QImage& image : { four.onSource, four.onLayer })
+  {
+    CHECK_SAME_PIXELS(image, x, y, SIZE - 1 - y, x);
+    CHECK_SAME_PIXELS(image, highX, highY, SIZE - 1 - highY, highX);
+  }
+
+  // Turned by a twelfth of a turn, the pixel that was at the edge of a segment is now in its
+  // middle: 30° clockwise of the right is moved to 60°.
+  const EffectImages turned = positionImages(KALEIDOSCOPE, QVariantMap({ { "rotation", 30.0 } }));
+  const int turnedX = 38;
+  const int turnedY = 43;
+  const double turnedDistance = qSqrt(6.5 * 6.5 + 11.5 * 11.5) / SIZE;
+  CHECK_POINT(turned.onSource, turnedX, turnedY, QPointF(0.5 + turnedDistance, 0.5));
+
+  // On a layer that shows the right half of the source, made small enough to read beyond its
+  // edges: only that half is read, in a mirror beyond its edges, even where the image is shrunk
+  // and the graphics card reads a smoothed copy of it.
+  const QImage half = positionImages(KALEIDOSCOPE, QVariantMap({ { "zoom", 0.25 } }), QRectF(0.5, 0, 0.5, 1)).onLayer;
+  QVERIFY(!half.isNull());
+  const int step = 4;
+  for (int row = 0; row < SIZE; row += step)
+    for (int column = 0; column < SIZE; column += step)
+      QVERIFY2(readPoint(half, column, row).x() >= 0.5 - POSITION_TOLERANCE,
+               qPrintable(QString("pixel (%1, %2) shows the left half: %3").arg(column).arg(row)
+                          .arg(colorText(half.pixelColor(column, row)))));
+
+  // Read beyond its edges, the image stays opaque: nothing transparent from outside it is
+  // smoothed into the pixels along the folds.
+  const QImage small = positionImages(KALEIDOSCOPE, QVariantMap({ { "zoom", 0.5 } })).onSource;
+  for (int row = 0; row < SIZE; row++)
+    for (int column = 0; column < SIZE; column++)
+      QVERIFY2(small.pixelColor(column, row).alpha() >= FULL - TOLERANCE,
+               qPrintable(QString("pixel (%1, %2) is %3").arg(column).arg(row)
+                          .arg(colorText(small.pixelColor(column, row)))));
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

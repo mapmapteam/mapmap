@@ -68,6 +68,7 @@ What is refused, with a message in the log:
 | Threshold | Two colours, for what is darker and what is lighter than a threshold, either of which may be transparent; a soft edge; the luminance, one channel or the strongest compared | Written for MapMap |
 | Posterize | A few levels of each colour, in flat bands; soft edges between them; a dithering pattern that suggests the shades between; or only the brightness in levels | Posterize by VIDVOX, Luminance Posterize by zoidberg (MIT License) |
 | Luma Key | The dark parts made transparent, or the light ones, fading between two thresholds; the luminance, one channel or the strongest compared. On a source, the shapes that use it are see-through there | Written for MapMap |
+| Kaleidoscope | A slice of the image repeated around a centre, each copy beside its mirror image; the slice taken and the whole can be turned, and zoomed. Beyond the edges, the image is read again in a mirror. On a layer, only the part the layer shows is used | Kaleidoscope by VIDVOX (MIT License) |
 
 The files of VIDVOX and of zoidberg come from the collection ISF-Files of VIDVOX (github.com/Vidvox/ISF-Files). `CREDITS.md`, in the folder `shaders`, gives the licences.
 
