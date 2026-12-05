@@ -477,6 +477,8 @@ void MapperGLCanvas::dragLeaveEvent(QDragLeaveEvent *event)
 void MapperGLCanvas::dropEvent(QDropEvent *event)
 {
   const QMimeData *mimeData = event->mimeData();
+  if (MainWindow::window()->dropsMediaInPerformanceMode(mimeData))
+    return;
 
   if (mimeData->hasUrls()) {
     // In case that dragged many files

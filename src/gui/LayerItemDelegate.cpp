@@ -119,10 +119,23 @@ LinkTarget buttonTarget(LayerRowButton button, const QModelIndex& index)
   return LinkTarget::of(LinkTarget::LayerElement, index.data(LayerTreeModel::LayerIdRole).toInt(), setting);
 }
 
+/// True in performance mode (see LayerItemDelegate::setPerformanceMode()).
+bool performanceMode = false;
+
+/// Returns true for a button of a layer or of a group that performance mode greys.
+bool lockedInPerformance(LayerRowButton button, const QModelIndex& index)
+{
+  return performanceMode && (isLayerRow(index) || isGroupRow(index))
+      && (button == LayerRowButton::Duplicate || button == LayerRowButton::Delete);
+}
+
 /// Returns whether a button of a row acts: all of them on a layer, the eye, the solo and the
-/// lock on a group, the eye and the cross on a row with a switch.
+/// lock on a group, the eye and the cross on a row with a switch; in performance mode, neither
+/// the duplicate nor the delete button of a layer or a group.
 bool buttonActs(LayerRowButton button, const QModelIndex& index)
 {
+  if (lockedInPerformance(button, index))
+    return false;
   if (isLayerRow(index))
     return true;
   if (isGroupRow(index))
@@ -131,6 +144,11 @@ bool buttonActs(LayerRowButton button, const QModelIndex& index)
 }
 
 } // namespace
+
+void LayerItemDelegate::setPerformanceMode(bool performance)
+{
+  performanceMode = performance;
+}
 
 int layerRowButtonColumn(LayerRowButton button)
 {
@@ -460,6 +478,8 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
   case LayerRowButton::Duplicate: lines << tr("Duplicate layer"); break;
   case LayerRowButton::Delete:    lines << tr("Delete layer"); break;
   }
+  if (lockedInPerformance(button, index))
+    lines << tr("Locked in performance mode");
   const LinkTarget target = buttonTarget(button, index);
   if (LearnMode* learn = LearnMode::current(); learn && target.isValid())
     lines << learn->triggerLines(target);
@@ -506,7 +526,7 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
         model->setData(index, !(index.data(LayerTreeModel::SoloRole).toBool()), LayerTreeModel::SoloRole);
       else if (button == LayerRowButton::Lock)
         model->setData(index, !(index.data(LayerTreeModel::LockedRole).toBool()), LayerTreeModel::LockedRole);
-      else if (button == LayerRowButton::Delete)
+      else if (button == LayerRowButton::Delete && buttonActs(button, index))
         emit groupRemoved(index.data(LayerTreeModel::GroupIdRole).toInt());
       return true;
     }
@@ -525,10 +545,12 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
         model->setData(index, !(index.data(LayerTreeModel::LockedRole).toBool()), LayerTreeModel::LockedRole);
         break;
       case LayerRowButton::Duplicate:
-        emit itemDuplicated(index.data(Qt::UserRole).toInt());
+        if (buttonActs(button, index))
+          emit itemDuplicated(index.data(Qt::UserRole).toInt());
         break;
       case LayerRowButton::Delete:
-        emit itemRemoved(index.data(Qt::UserRole).toInt());
+        if (buttonActs(button, index))
+          emit itemRemoved(index.data(Qt::UserRole).toInt());
         break;
       }
     }

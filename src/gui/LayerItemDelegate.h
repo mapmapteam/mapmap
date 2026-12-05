@@ -67,6 +67,10 @@ class LayerItemDelegate : public QStyledItemDelegate
 public:
   LayerItemDelegate(QObject *parent = nullptr);
 
+  /// In performance mode, the duplicate and delete buttons of the layers and of the groups are
+  /// greyed, and say why; the main window refuses them too. Off by default.
+  static void setPerformanceMode(bool performance);
+
   void paint(QPainter *painter, const QStyleOptionViewItem &option,
              const QModelIndex &index) const override;
   QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,

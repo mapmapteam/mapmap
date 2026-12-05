@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Performance mode: a dot sending waves on both sides, as the "on air" light of a studio. -->
+  <circle cx="64" cy="64" r="13" fill="white"/>
+  <g fill="none" stroke="white" stroke-width="9" stroke-linecap="round">
+    <path d="M 43 43 A 30 30 0 0 0 43 85"/>
+    <path d="M 85 43 A 30 30 0 0 1 85 85"/>
+    <path d="M 27 27 A 52 52 0 0 0 27 101"/>
+    <path d="M 101 27 A 52 52 0 0 1 101 101"/>
+  </g>
+</svg>

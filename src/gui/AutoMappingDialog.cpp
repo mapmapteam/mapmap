@@ -125,8 +125,8 @@ AutoMappingDialog::AutoMappingDialog(MainWindow* mainWindow)
   QDialogButtonBox* buttons = new QDialogButtonBox(this);
   _startButton = buttons->addButton(tr("Start"), QDialogButtonBox::AcceptRole);
   _createButton = buttons->addButton(tr("Create Shapes"), QDialogButtonBox::ActionRole);
-  _createButton->setToolTip(tr("Make a layer of each face found, with a colour of its own"));
-  _createButton->setEnabled(false);
+  _createToolTip = tr("Make a layer of each face found, with a colour of its own");
+  _updateCreateButton();
   _closeButton = buttons->addButton(QDialogButtonBox::Close);
   _startButton->setDefault(true);
 
@@ -148,6 +148,8 @@ AutoMappingDialog::AutoMappingDialog(MainWindow* mainWindow)
   connect(_skipFineStripes, &QCheckBox::toggled, this, &AutoMappingDialog::_updateEstimate);
   connect(_startButton, &QPushButton::clicked, this, &AutoMappingDialog::_start);
   connect(_createButton, &QPushButton::clicked, this, &AutoMappingDialog::_createShapes);
+  connect(&_mainWindow->getMappingManager(), &MappingManager::performanceModeChanged,
+          this, &AutoMappingDialog::_updateCreateButton);
   connect(_closeButton, &QPushButton::clicked, this, &AutoMappingDialog::reject);
 
   _updateEstimate();
@@ -340,10 +342,11 @@ void AutoMappingDialog::_onFinished()
 
   const bool update = !_mainWindow->autoMappingLayers().isEmpty();
   _createButton->setText(update ? tr("Update Shapes") : tr("Create Shapes"));
-  _createButton->setToolTip(update ? tr("Move the layers of the previous scan onto their faces, "
-                                        "and make a layer of each new face")
-                                   : tr("Make a layer of each face found, with a colour of its own"));
-  _createButton->setEnabled(quads > 0 || update);
+  _createToolTip = update ? tr("Move the layers of the previous scan onto their faces, "
+                               "and make a layer of each new face")
+                          : tr("Make a layer of each face found, with a colour of its own");
+  _shapesToCreate = quads > 0 || update;
+  _updateCreateButton();
   if (_createButton->isEnabled())
     _createButton->setDefault(true);
 }
@@ -467,7 +470,8 @@ void AutoMappingDialog::_createShapes()
 
   // The quadrilaterals are layers now: only the outlines to place by hand are left.
   _showFaces(false);
-  _createButton->setEnabled(false);
+  _shapesToCreate = false;
+  _updateCreateButton();
   _closeButton->setDefault(true);
 
   QStringList done;
@@ -498,6 +502,13 @@ void AutoMappingDialog::_onFailed(const QString& message)
   }
 }
 
+void AutoMappingDialog::_updateCreateButton()
+{
+  const bool performance = _mainWindow->getMappingManager().isPerformanceMode();
+  _createButton->setEnabled(_shapesToCreate && !performance);
+  _createButton->setToolTip(performance ? tr("%1\nLocked in performance mode").arg(_createToolTip) : _createToolTip);
+}
+
 void AutoMappingDialog::_setRunning(bool running)
 {
   _cameraBox->setEnabled(!running && !simulation);
@@ -506,7 +517,10 @@ void AutoMappingDialog::_setRunning(bool running)
   _startButton->setEnabled(!running && _source);
   // A new scan finds new faces.
   if (running)
-    _createButton->setEnabled(false);
+  {
+    _shapesToCreate = false;
+    _updateCreateButton();
+  }
   _closeButton->setText(running ? tr("Cancel") : tr("Close"));
 }
 
