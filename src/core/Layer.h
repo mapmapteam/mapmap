@@ -272,12 +272,13 @@ public:
   }
 
   // Return copy of this mapping.
-  /// Returns a copy of this layer, its effects copied with new ids.
+  /// Returns a copy of this layer, its effects copied with new ids, in the same blend mode.
   virtual Layer* clone() const {
     MShape::ptr shape(_shape->clone());
     MShape::ptr inputShape(_inputShape->clone());
     TextureLayer* copy = new TextureLayer(_source, shape, inputShape);
     copy->copyEffectsFrom(*this);
+    copy->setBlendMode(getBlendMode());
     return copy;
   }
 

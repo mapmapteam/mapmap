@@ -50,6 +50,7 @@ private slots:
   void geometryGateByModeLockAndOrigin_data();
   void geometryGateByModeLockAndOrigin();
   void linksDoNotMoveLockedShapes();
+  void duplicateKeepsTheBlendMode();
 };
 
 #endif /* TEST_MAPPING_MANAGER_H_ */
