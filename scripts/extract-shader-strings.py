@@ -19,13 +19,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = "Shaders"
 
+# A copyright line of the header, as scripts/update-copyright.py writes it.
+COPYRIGHT_LINE = re.compile(r"^ \* \(c\) .*$", re.MULTILINE)
+
 HEADER = """\
 /*
  * ShaderStrings.cpp
  *
  * Written by scripts/extract-shader-strings.py from resources/shaders: do not edit.
  *
- * This program is free software: you can redistribute it and/or modify
+{copyright} * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
@@ -87,6 +90,15 @@ def texts_of(path):
     return texts
 
 
+def copyright_of(path):
+    """Return the copyright lines of the header of a file written before, each followed by a
+    newline, then an empty comment line; nothing when it has none."""
+    if not path.exists():
+        return ""
+    lines = COPYRIGHT_LINE.findall(path.read_text(encoding="utf-8"))
+    return "".join(line + "\n" for line in lines) + " *\n" if lines else ""
+
+
 def c_string(text):
     """Return a text as a C++ string literal."""
     return json.dumps(text, ensure_ascii=False)
@@ -107,7 +119,9 @@ def main():
             if text not in texts:
                 texts.append(text)
     entries = ",\n".join(f'    QT_TRANSLATE_NOOP("{CONTEXT}", {c_string(text)})' for text in texts)
-    args.output.write_text(HEADER.format(entries=entries), encoding="utf-8")
+    # The copyright lines belong to scripts/update-copyright.py: they are kept as they are.
+    copyright_lines = copyright_of(args.output)
+    args.output.write_text(HEADER.format(copyright=copyright_lines, entries=entries), encoding="utf-8")
     print(f"{len(texts)} texts written to {args.output}", file=sys.stderr)
 
 
