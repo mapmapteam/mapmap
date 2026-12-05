@@ -167,19 +167,19 @@ QVideoFrame _makeYuvFrame(QVideoFrameFormat::PixelFormat pixelFormat, QVideoFram
 }
 
 // Draws a YuvTexture on a full-size rectangle into an FBO with the shape
-// renderer's shaders, and returns the result.
-QImage _drawYuv(YuvTexture& yuv)
+// renderer's shaders, over an opaque colour in a blend mode, and returns the result.
+QImage _drawYuv(YuvTexture& yuv, BlendMode blend = BlendMode::Normal, const QColor& under = Qt::black)
 {
   QOpenGLFramebufferObject fbo(CLIP_SIZE, CLIP_SIZE);
   fbo.bind();
   glViewport(0, 0, CLIP_SIZE, CLIP_SIZE);
-  glClearColor(0, 0, 0, 1);
+  glClearColor(under.redF(), under.greenF(), under.blueF(), 1);
   glClear(GL_COLOR_BUFFER_BIT);
 
   yuv.bind();
   const QMatrix4x4 matrix = ShapeRenderer::viewMatrix(QTransform(), QSize(CLIP_SIZE, CLIP_SIZE));
   const bool drawn = ShapeRenderer::drawTriangles(ShapeGeometry::rectangle(QRectF(0, 0, CLIP_SIZE, CLIP_SIZE)),
-                                                  matrix, 1.0f, &yuv);
+                                                  matrix, 1.0f, &yuv, false, nullptr, blend);
   yuv.release();
 
   QImage img = drawn ? fbo.toImage() : QImage();
@@ -551,6 +551,33 @@ void TestVideo::decodedYuvShaderDraw()
   QImage img = _drawYuv(yuv);
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
   _checkQuadrants([&](int x, int y) { return QColor(img.pixel(x, y)); }, "decoded frame via shader");
+
+  for (GLuint id : yuv.textureIds())
+    glDeleteTextures(1, &id);
+  context.doneCurrent();
+}
+
+void TestVideo::yuvBlendMode()
+{
+  QOffscreenSurface surface;
+  surface.create();
+  QOpenGLContext context;
+  if (!context.create() || !context.makeCurrent(&surface) || context.isOpenGLES() || !YuvTexture::isAvailable())
+    QSKIP("Needs the desktop OpenGL YUV path");
+
+  // The quadrants of a video in Difference over white: each colour inverted.
+  YuvTexture yuv;
+  QVERIFY(yuv.upload(_makeYuvFrame(QVideoFrameFormat::Format_NV12, QVideoFrameFormat::ColorRange_Video)));
+  const QImage img = _drawYuv(yuv, BlendMode::Difference, Qt::white);
+  QVERIFY(!img.isNull());
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+  for (const Quadrant& q : QUADRANTS)
+  {
+    const QColor inverted(255 - q.color.red(), 255 - q.color.green(), 255 - q.color.blue());
+    const QColor got(img.pixel(q.x, q.y));
+    QVERIFY2(_colorsClose(got, inverted),
+             qPrintable(QString("%1 is %2, expected %3").arg(q.name, _colorString(got), _colorString(inverted))));
+  }
 
   for (GLuint id : yuv.textureIds())
     glDeleteTextures(1, &id);

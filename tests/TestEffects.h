@@ -55,6 +55,7 @@ private slots:
   void layerEffectFollowsThePerspective();
   void layerEffectReadsTheSourceAndTransparentOutside();
   void layerEffectAlphaThenOpacity();
+  void layerEffectThenBlendMode();
   void layerEffectMixesWithTheImage();
   void mixLeavesNoDarkFringe();
   void layerEffectWithScreenPositionIsLeftOut();

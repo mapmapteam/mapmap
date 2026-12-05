@@ -204,8 +204,10 @@ void TextureGraphicsItem::_drawTriangles(const QVector<TexturedVertex>& vertices
     else
       effect.effect = nullptr;
   }
+  // The blend mode too: the view of the source shows the layer as it is.
+  const BlendMode blend = (isOutput() && layer) ? layer->getBlendMode() : BlendMode::Normal;
   ShapeRenderer::drawTriangles(vertices, _viewMatrix, _opacity, texture->shownYuv(), texture->shownIsBottomUp(),
-                               effect.effect ? &effect : nullptr);
+                               effect.effect ? &effect : nullptr, blend);
 }
 
 void TextureGraphicsItem::_postPaint(QPainter* painter,
