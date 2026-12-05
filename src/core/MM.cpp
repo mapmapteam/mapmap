@@ -73,21 +73,23 @@ const QColor MM::CONTENT_LABEL_COLOR(QColor(WHITE.red(), WHITE.green(), WHITE.bl
 const QColor MM::FOUND_OUTLINE_COLOR(WHITE);
 const QColor MM::GUIDE_OUTLINE_COLOR("#FFD84D");
 const QColor MM::OUTLINE_SHADOW_COLOR(QColor(0, 2, 14, 200));
-const QColor MM::CONTROL_LOCKED_COLOR(LIGHT_RED);
-//const QBrush MM::VERTEX_LOCKED_BACKGROUND(QColor(CONTROL_LOCKED_COLOR.red(), CONTROL_LOCKED_COLOR.green(), CONTROL_LOCKED_COLOR.blue(), 63));
 const QBrush MM::VERTEX_BACKGROUND(QColor(CROSSHAIR_STROKE.red(), CROSSHAIR_STROKE.green(), CROSSHAIR_STROKE.blue(), 63));
 const QBrush MM::VERTEX_SELECTED_BACKGROUND(QColor(CONTROL_COLOR.red(), CONTROL_COLOR.green(), CONTROL_COLOR.blue(), 192));
-const QBrush MM::VERTEX_LOCKED_BACKGROUND(CONTROL_LOCKED_COLOR);
 
 const qreal MM::SHAPE_STROKE_WIDTH = 1.5;
 const qreal MM::SHAPE_INNER_STROKE_WIDTH = 0.5;
+const qreal MM::SHAPE_HALO_WIDTH = 1;
+
+// Black, 70 % opaque: dark enough under the white lock on any video.
+const qreal MM::LOCK_BADGE_RADIUS = 12; // As big as a vertex.
+const QColor MM::LOCK_BADGE_COLOR(QColor(0, 0, 0, 179));
+const qreal MM::LOCK_GLYPH_STROKE_WIDTH = 1.5;
 const QPen MM::SHAPE_STROKE(QBrush(CONTROL_COLOR), SHAPE_STROKE_WIDTH);
 const QPen MM::SHAPE_INNER_STROKE(QBrush(CONTROL_COLOR), SHAPE_INNER_STROKE_WIDTH);
 
 const qreal MM::VERTEX_STICK_RADIUS = 20;
 const qreal MM::VERTEX_SELECT_RADIUS = 12;
 const qreal MM::VERTEX_LINKED_DOT_SCALE = 0.55;
-const qreal MM::VERTEX_LOCKED_RADIUS = 6;
 const qreal MM::VERTEX_SELECT_STROKE_WIDTH = 1.5;
 
 // As big as the handles of the vertices, and far enough not to touch them.

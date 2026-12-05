@@ -101,9 +101,9 @@ enum class VertexMark {
 
 /**
  * Draws the control of a vertex: a crossed circle, on the background of its
- * mark. The vertices of a locked shape are plain discs.
+ * mark. The vertices of a locked shape are not drawn: nothing can grab them.
  */
-void drawControlsVertex(QPainter* painter, const QPointF& vertex, VertexMark mark, bool locked, qreal radius = MM::VERTEX_SELECT_RADIUS, qreal strokeWidth = MM::VERTEX_SELECT_STROKE_WIDTH);
+void drawControlsVertex(QPainter* painter, const QPointF& vertex, VertexMark mark, qreal radius = MM::VERTEX_SELECT_RADIUS, qreal strokeWidth = MM::VERTEX_SELECT_STROKE_WIDTH);
 
 /**
  * Checks if a file exists or not.

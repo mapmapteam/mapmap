@@ -690,6 +690,26 @@ void TestShape::singleHandleAnchors()
   QVERIFY(nearPoint(handlePosition(rect, 28), QPointF(68, 10)));
 }
 
+void TestShape::lockBadgeSitsOnTopOfOutline()
+{
+  // A slanted quad: the lock sits on its top edge, above the middle of its width.
+  const QPolygonF quad({ QPointF(0, 10), QPointF(40, 0), QPointF(40, 30), QPointF(0, 30) });
+  QVERIFY(nearPoint(lockBadgePosition(quad), QPointF(20, 5)));
+
+  // A triangle pointing up: its tip, not the top of its bounds beside it.
+  const QPolygonF triangle({ QPointF(0, 20), QPointF(10, 0), QPointF(20, 20) });
+  QVERIFY(nearPoint(lockBadgePosition(triangle), QPointF(10, 0)));
+
+  // A vertical edge on the middle line is met by its neighbours.
+  const QPolygonF notch({ QPointF(0, 4), QPointF(10, 4), QPointF(10, 0), QPointF(20, 0),
+                          QPointF(20, 10), QPointF(0, 10) });
+  QVERIFY(nearPoint(lockBadgePosition(notch), QPointF(10, 0)));
+
+  // An outline reduced to a vertical line gives the top of its bounds.
+  const QPolygonF line({ QPointF(5, 0), QPointF(5, 10) });
+  QVERIFY(nearPoint(lockBadgePosition(line), QPointF(5, 0)));
+}
+
 void TestShape::mirroredShapesAreDetected()
 {
   Quad mirrored(QPointF(40, 0), QPointF(0, 0), QPointF(0, 20), QPointF(40, 20));

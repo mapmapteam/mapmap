@@ -148,24 +148,22 @@ Ellipse* createEllipseForRect(const QRectF& rect)
                      QPointF(center.x(), rect.bottom()));
 }
 
-void drawControlsVertex(QPainter* painter, const QPointF& vertex, VertexMark mark, bool locked, qreal radius, qreal strokeWidth)
+void drawControlsVertex(QPainter* painter, const QPointF& vertex, VertexMark mark, qreal radius, qreal strokeWidth)
 {
   // Init colors and stroke.
-  if (locked)
-    painter->setBrush(MM::VERTEX_LOCKED_BACKGROUND);
-  else if (mark == VertexMark::Selected)
+  if (mark == VertexMark::Selected)
     painter->setBrush(MM::VERTEX_SELECTED_BACKGROUND);
   else
     painter->setBrush(MM::VERTEX_BACKGROUND);
 
-  painter->setPen(locked ? QPen(MM::CONTROL_LOCKED_COLOR) : QPen(MM::CONTROL_COLOR, strokeWidth));
+  painter->setPen(QPen(MM::CONTROL_COLOR, strokeWidth));
 
   // Draw ellipse.
   painter->drawEllipse(vertex, radius, radius);
 
   // Draw the dot of the linked vertex: the background of a selected vertex,
   // in the center only.
-  if (!locked && mark == VertexMark::Linked)
+  if (mark == VertexMark::Linked)
   {
     const qreal dotRadius = radius * MM::VERTEX_LINKED_DOT_SCALE;
     painter->save();
@@ -176,12 +174,9 @@ void drawControlsVertex(QPainter* painter, const QPointF& vertex, VertexMark mar
   }
 
   // Draw cross.
-  if (!locked)
-  {
-    qreal offset = sin(M_PI/4) * radius;
-    painter->drawLine( vertex + QPointF(offset, offset),  vertex + QPointF(-offset, -offset) );
-    painter->drawLine( vertex + QPointF(offset, -offset), vertex + QPointF(-offset, offset) );
-  }
+  qreal offset = sin(M_PI/4) * radius;
+  painter->drawLine( vertex + QPointF(offset, offset),  vertex + QPointF(-offset, -offset) );
+  painter->drawLine( vertex + QPointF(offset, -offset), vertex + QPointF(-offset, offset) );
 }
 
 bool fileExists(const QString& filename)

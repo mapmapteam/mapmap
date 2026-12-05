@@ -21,6 +21,7 @@
 #define SHAPE_HANDLES_H_
 
 #include <QPointF>
+#include <QPolygonF>
 #include <QTransform>
 
 #include "Shape.h"
@@ -53,6 +54,13 @@ HandleAnchor handleAnchor(const MShape& shape);
 
 /// Returns the center of the handle's icon, distance away from the shape.
 QPointF handlePosition(const MShape& shape, qreal distance);
+
+/**
+ * Returns where the lock of a locked shape is drawn: the highest point of its
+ * outline (y grows downward) above the middle of its width. An outline that
+ * no vertical line crosses gives the middle of the top of its bounds.
+ */
+QPointF lockBadgePosition(const QPolygonF& outline);
 
 /// What a drag on a handle changes: rotation and scale at once, or only one of them.
 enum class HandleMode { Free, Rotate, Scale };
