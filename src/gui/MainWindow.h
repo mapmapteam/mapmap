@@ -167,7 +167,8 @@ private slots:
   void updateSourceTreeDecoration();
   /// Makes the rows of the effects of the source or layer that sent it again.
   void handleElementEffectsChanged(uid elementId);
-  /// Makes the rows of the effects of the sender again when the switch of one changed.
+  /// Marks the project modified when a setting it saves changed, and makes the rows of the
+  /// effects of the sender again when the switch of one changed.
   void handleElementSettingChanged(uid elementId, const QString& path, const QVariant& value);
   void handleSourceItemSelected(QTreeWidgetItem* item);
   void handleSourceChanged(Source::ptr source);
