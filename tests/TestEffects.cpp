@@ -802,6 +802,26 @@ void TestEffects::moveKeepsTheIdSettingsAndLinks()
   QCOMPARE(changes.count(), 0);
 }
 
+void TestEffects::newEffectGoesAfterTheSelectedOne()
+{
+  Source::ptr source(new ColorGenerator(QColor(Qt::red)));
+  QCOMPARE(source->effectRankAfter(NULL_UID), 0);
+  Effect::ptr first(new IsfEffect(settingsShader()));
+  Effect::ptr second(new IsfEffect(settingsShader()));
+  source->insertEffect(0, first);
+  source->insertEffect(1, second);
+
+  QCOMPARE(source->effectRankAfter(first->getId()), 1);
+  QCOMPARE(source->effectRankAfter(second->getId()), 2);
+  // An effect that is not in the list, or none: at the end.
+  QCOMPARE(source->effectRankAfter(NULL_UID), 2);
+  QCOMPARE(source->effectRankAfter(second->getId() + 1000), 2);
+
+  Effect::ptr added(new IsfEffect(settingsShader()));
+  source->insertEffect(source->effectRankAfter(first->getId()), added);
+  QCOMPARE(source->effects(), (QList<Effect::ptr>{first, added, second}));
+}
+
 void TestEffects::everyEnabledEffectActsInOrder()
 {
   ColorGenerator source{QColor(Qt::red)};

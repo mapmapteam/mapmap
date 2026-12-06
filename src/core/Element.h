@@ -112,6 +112,10 @@ public:
    */
   bool moveEffect(uid effectId, int index);
 
+  /// Returns the rank just after the effect with this id, where a new effect goes; the end of
+  /// the list when the element has no effect of this id.
+  int effectRankAfter(uid effectId) const;
+
   /// Adds a copy of each effect of other, with new ids, after the effects of this element.
   void copyEffectsFrom(const Element& other);
 

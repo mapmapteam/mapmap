@@ -253,6 +253,14 @@ bool Element::moveEffect(uid effectId, int index)
   return false;
 }
 
+int Element::effectRankAfter(uid effectId) const
+{
+  for (int i = 0; i < _effects.size(); i++)
+    if (_effects.at(i)->getId() == effectId)
+      return i + 1;
+  return int(_effects.size());
+}
+
 void Element::copyEffectsFrom(const Element& other)
 {
   for (const Effect::ptr& effect : other.effects())
