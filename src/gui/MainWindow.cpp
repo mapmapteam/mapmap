@@ -2668,7 +2668,7 @@ void MainWindow::duplicateLayer(uid layerId)
   undoStack->push(new DuplicateLayerCommand(this, cloneId));
 }
 
-uid MainWindow::addEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId)
+uid MainWindow::addEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId, int index)
 {
   Element::ptr owner = mappingManager->linkTargetElement(LinkTarget::of(element, elementId, QString()));
   if (owner.isNull())
@@ -2676,7 +2676,7 @@ uid MainWindow::addEffect(LinkTarget::ElementKind element, uid elementId, const 
   Effect::ptr effect(EffectTypeRegistry::instance().create(typeId, NULL_UID));
   if (effect.isNull())
     return NULL_UID;
-  undoStack->push(new AddEffectCommand(this, element, elementId, effect));
+  undoStack->push(new AddEffectCommand(this, element, elementId, effect, index));
   return effect->getId();
 }
 
@@ -2689,6 +2689,21 @@ bool MainWindow::removeEffect(LinkTarget::ElementKind element, uid elementId, ui
   if (effect.isNull())
     return false;
   undoStack->push(new RemoveEffectCommand(this, element, elementId, effect, int(owner->effects().indexOf(effect))));
+  return true;
+}
+
+bool MainWindow::moveEffect(LinkTarget::ElementKind element, uid elementId, uid effectId, int index)
+{
+  Element::ptr owner = mappingManager->linkTargetElement(LinkTarget::of(element, elementId, QString()));
+  if (owner.isNull())
+    return false;
+  const Effect::ptr effect = owner->effectById(effectId);
+  if (effect.isNull())
+    return false;
+  const int from = int(owner->effects().indexOf(effect));
+  const int to = qBound(0, index, int(owner->effects().size()) - 1);
+  if (to != from)
+    undoStack->push(new MoveEffectCommand(this, element, elementId, effect, to));
   return true;
 }
 

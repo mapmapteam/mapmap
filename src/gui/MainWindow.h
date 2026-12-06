@@ -367,15 +367,22 @@ public slots:
   void deleteSource(uid sourceId, bool replace = false);
 
   /**
-   * Puts an effect of a type at the end of the effects of a source or a layer, as a command
-   * that can be undone. Returns the id of the effect, or NULL_UID when the element does not
-   * exist or the type is unknown.
+   * Puts an effect of a type at index in the effects of a source or a layer, at the end by
+   * default and kept within the list, as a command that can be undone. Returns the id of the
+   * effect, or NULL_UID when the element does not exist or the type is unknown.
    */
-  uid addEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId);
+  uid addEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId, int index = INT_MAX);
 
   /// Removes an effect from a source or a layer, with the links to its settings, as a
   /// command that can be undone. Returns false when there is no such effect.
   bool removeEffect(LinkTarget::ElementKind element, uid elementId, uid effectId);
+
+  /**
+   * Moves an effect of a source or a layer to index in its list, kept within the list, as a
+   * command that can be undone; nothing is done when it is already there. Returns false when
+   * there is no such effect.
+   */
+  bool moveEffect(LinkTarget::ElementKind element, uid elementId, uid effectId, int index);
 
   /// Turns an effect of a source or a layer on or off, as its switch in the inspector does.
   void setEffectEnabled(LinkTarget::ElementKind element, uid elementId, uid effectId, bool on);
