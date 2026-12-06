@@ -1,0 +1,165 @@
+{
+    "layers": [
+        {
+            "depth": 1,
+            "destination": {
+                "handles": [
+                    [
+                        64,
+                        0,
+                        0,
+                        64
+                    ],
+                    [
+                        -64,
+                        -64,
+                        64,
+                        64
+                    ],
+                    [
+                        0,
+                        0,
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        0,
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        0,
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        0,
+                        0,
+                        0
+                    ]
+                ],
+                "locked": false,
+                "type": "mapmap:path",
+                "vertices": [
+                    [
+                        100,
+                        50
+                    ],
+                    [
+                        100,
+                        178
+                    ],
+                    [
+                        228,
+                        178
+                    ],
+                    [
+                        228,
+                        114
+                    ],
+                    [
+                        164,
+                        114
+                    ],
+                    [
+                        164,
+                        50
+                    ]
+                ]
+            },
+            "id": 1,
+            "locked": false,
+            "name": "Curved Free Shape",
+            "opacity": 1,
+            "solo": false,
+            "source": {
+                "handles": [
+                    [
+                        1,
+                        0,
+                        0,
+                        1
+                    ],
+                    [
+                        -1,
+                        -1,
+                        1,
+                        1
+                    ],
+                    [
+                        0,
+                        0,
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        0,
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        0,
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        0,
+                        0,
+                        0
+                    ]
+                ],
+                "locked": false,
+                "type": "mapmap:path",
+                "vertices": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        2
+                    ],
+                    [
+                        2,
+                        2
+                    ],
+                    [
+                        2,
+                        1
+                    ],
+                    [
+                        1,
+                        1
+                    ],
+                    [
+                        1,
+                        0
+                    ]
+                ]
+            },
+            "source_id": 1,
+            "type": "mapmap:texture-layer",
+            "visible": true
+        }
+    ],
+    "sources": [
+        {
+            "id": 1,
+            "locked": false,
+            "name": "tiny",
+            "opacity": 1,
+            "rate": 1,
+            "type": "mapmap:image",
+            "uri": "media/tiny.png",
+            "x": 0,
+            "y": 0
+        }
+    ],
+    "version": "1.0.0-beta.2"
+}
