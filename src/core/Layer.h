@@ -96,6 +96,9 @@ private:
   /// Follows the lock of the group, to lock the shapes with it.
   QMetaObject::Connection _groupConnection;
 
+  // Makes the outline in the source follow the handles of a free shape.
+  QMetaObject::Connection _pathHandlesConnection;
+
   /// Asks the MappingManager of the layer to put it in a group (the setting "group_id").
   std::function<bool(uid)> _groupAssigner;
 

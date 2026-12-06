@@ -780,6 +780,93 @@ void TestShape::pathHandleIsNeverMirrored()
   QVERIFY(!handleAnchor(other).isMirrored());
 }
 
+/// Makes a square of side 100 at the origin, whose top side bulges up by its first two vertices.
+static void makeBulgingSquare(Path& path)
+{
+  path.setVertices({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100) });
+  path.setHandles(0, QPointF(), QPointF(30, -40));
+  path.setHandles(1, QPointF(-30, -40), QPointF());
+}
+
+void TestShape::pathHandlesFollowTheVertices()
+{
+  Path path;
+  makeBulgingSquare(path);
+  QVERIFY(path.hasCurves());
+  QVERIFY(path.isSmooth(0));
+  QVERIFY(!path.isSmooth(2));
+
+  // A vertex inserted or removed takes its handles along; the others keep theirs.
+  QVERIFY(path.insertVertex(1, QPointF(50, -30), QPointF(-20, 0), QPointF(20, 0)));
+  QCOMPARE(path.handleOut(0), QPointF(30, -40));
+  QCOMPARE(path.handleIn(1), QPointF(-20, 0));
+  QCOMPARE(path.handleIn(2), QPointF(-30, -40));
+  QVERIFY(path.removeVertex(1));
+  QCOMPARE(path.handleIn(1), QPointF(-30, -40));
+
+  // Another number of vertices makes every vertex a corner; the same number keeps the handles.
+  path.setVertices({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100) });
+  QVERIFY(path.hasCurves());
+  path.setVertices({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100) });
+  QVERIFY(!path.hasCurves());
+
+  // A copy keeps the curves.
+  Path original;
+  makeBulgingSquare(original);
+  QScopedPointer<MShape> copy(original.clone());
+  QCOMPARE(static_cast<Path*>(copy.data())->handleOut(0), QPointF(30, -40));
+}
+
+void TestShape::pathHandlesTurnWithTheShape()
+{
+  Path path;
+  makeBulgingSquare(path);
+  QTransform turn;
+  turn.translate(500, 0);
+  turn.rotate(90);
+  path.applyTransform(turn);
+  // The handles turn, and do not move with the shape.
+  QVERIFY(QLineF(path.handleOut(0), turn.map(QPointF(30, -40)) - turn.map(QPointF())).length() < 1e-9);
+
+  Path flipped;
+  makeBulgingSquare(flipped);
+  flipped.applyTransform(flipped.flipTransform(MShape::Vertical));
+  QVERIFY(QLineF(flipped.handleOut(0), QPointF(30, 40)).length() < 1e-9);
+}
+
+void TestShape::pathCurveCountsInBoundsAndClicks()
+{
+  Path path;
+  makeBulgingSquare(path);
+  // The bulge rises 30 above the top side: three quarters of the handles' 40.
+  const QRectF bounds = path.getBoundingRect();
+  QVERIFY(std::fabs(bounds.top() + 30) < 0.5);
+  QCOMPARE(bounds.bottom(), qreal(100));
+  QVERIFY(path.includesPoint(QPointF(50, -20)));
+  QVERIFY(!path.includesPoint(QPointF(50, -40)));
+  QVERIFY(path.toPainterPath().contains(QPointF(50, -20)));
+}
+
+void TestShape::pathHandlesAreReadAndWritten()
+{
+  Path path;
+  makeBulgingSquare(path);
+  QJsonObject obj;
+  path.write(obj);
+  QCOMPARE(obj["handles"].toArray().size(), 4);
+  Path read;
+  read.read(obj);
+  QCOMPARE(read.handleOut(0), QPointF(30, -40));
+  QCOMPARE(read.handleIn(1), QPointF(-30, -40));
+  QVERIFY(!read.isSmooth(3));
+
+  // A shape with straight sides has no list of handles, as before curves.
+  Path square({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100) });
+  QJsonObject straight;
+  square.write(straight);
+  QVERIFY(!straight.contains("handles"));
+}
+
 void TestShape::drawingAddsAndRemovesPoints()
 {
   PathDrawing drawing;

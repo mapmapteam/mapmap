@@ -228,7 +228,7 @@ public:
 
 private:
   /// The outlines, the texture and the place of the item when _vertices was built.
-  QVector<QPointF> _cachedOutput;
+  QPolygonF _cachedOutline;
   QVector<QPointF> _cachedInput;
   QRectF _cachedTextureRect;
   QTransform _cachedSceneToItem;

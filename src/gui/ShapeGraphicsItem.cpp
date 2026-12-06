@@ -287,16 +287,19 @@ void PathTextureGraphicsItem::_doDrawOutput(QPainter* painter)
   if (!inputShape || !outputShape || !texture)
     return;
 
+  // The outline as drawn, curves cut in segments; the transform comes from the vertices, which
+  // the outline in the source follows, handles included.
   const QVector<QPointF>& output = outputShape->getVertices();
   const QVector<QPointF>& input = inputShape->getVertices();
+  const QPolygonF outline = static_cast<Polygon*>(outputShape.data())->toPolygon();
   const QRectF textureRect = texture->getRect();
   const QTransform sceneToItem = sceneTransform().inverted();
 
-  const bool outputChanged = (output != _cachedOutput);
+  const bool outputChanged = (outline != _cachedOutline);
   if (outputChanged)
   {
-    _triangles = ShapeGeometry::fillTriangles(QPolygonF(output));
-    _cachedOutput = output;
+    _triangles = ShapeGeometry::fillTriangles(outline);
+    _cachedOutline = outline;
   }
   if (outputChanged || input != _cachedInput || textureRect != _cachedTextureRect ||
       sceneToItem != _cachedSceneToItem)
