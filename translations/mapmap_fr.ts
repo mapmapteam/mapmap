@@ -4385,17 +4385,17 @@ L&apos;écraser quand même?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2079"/>
         <source>Make corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Convertir en angle</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2087"/>
         <source>Make smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>Convertir en courbe</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2101"/>
         <source>Move handle</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacer une poignée</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2202"/>
@@ -4522,7 +4522,7 @@ L&apos;écraser quand même?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3355"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dessin d&apos;une forme libre dans l&apos;éditeur de sortie&#xa0;: cliquez pour un angle, glissez pour une courbe, Maj pour des pas de 45°. Retour arrière retire le dernier point&#xa0;; Entrée, Échap, un double-clic ou un clic sur le premier point termine.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3501"/>
