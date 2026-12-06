@@ -211,6 +211,34 @@ QImage draw(const QVector<TexturedVertex>& vertices, const LayerEffectDrawing* e
   return image;
 }
 
+/// Draws the triangles of a layer of a source as an output view does, with the effects and the
+/// blend mode of the layer (see EffectRenderer::drawLayerTriangles()), over an opaque colour,
+/// and returns the image, top row first.
+QImage drawLayer(Layer& layer, Texture& source, const QVector<TexturedVertex>& vertices, float opacity = 1.0f,
+                 const QColor& under = Qt::black)
+{
+  QOpenGLFramebufferObject fbo(SIZE, SIZE);
+  fbo.bind();
+  glViewport(0, 0, SIZE, SIZE);
+  glClearColor(under.redF(), under.greenF(), under.blueF(), 1);
+  glClear(GL_COLOR_BUFFER_BIT);
+  source.updateShown();
+  source.bindShown();
+  const QMatrix4x4 matrix = ShapeRenderer::viewMatrix(QTransform(), QSize(SIZE, SIZE));
+  const bool drawn = EffectRenderer::drawLayerTriangles(layer, source, vertices, matrix, opacity);
+  source.releaseShown();
+  glDisable(GL_BLEND);
+  QImage image = drawn ? fbo.toImage().convertToFormat(QImage::Format_ARGB32) : QImage();
+  fbo.release();
+  return image;
+}
+
+/// Returns a mesh of four corners around a rectangle.
+MShape::ptr makeQuad(const QRectF& rect)
+{
+  return MShape::ptr(new Mesh(rect.topLeft(), rect.topRight(), rect.bottomRight(), rect.bottomLeft()));
+}
+
 /// Returns the image the shapes of a texture show (Texture::bindShown()), top row first.
 QImage shownImage(Texture& texture)
 {
@@ -2079,6 +2107,186 @@ void TestEffects::edgesDrawTheOutlines()
   const QImage part = edges(QVariantMap(), blackAndWhite, QRectF(0.5, 0, 0.5, 1)).onLayer;
   CHECK_PIXEL(part, 0, middle, black);
   CHECK_PIXEL(part, 1, middle, black);
+}
+
+void TestEffects::layerEffectsApplyInOrder()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  QSharedPointer<ColorGenerator> red(new ColorGenerator(QColor(Qt::red)));
+  red->setResolution(SIZE);
+  TextureLayer layer(red, makeQuad(), makeQuad());
+  const QVector<TexturedVertex> whole = partVertices(QRectF(0, 0, 1, 1));
+
+  // One effect is drawn with the shape: no image.
+  Effect::ptr rotate(new IsfEffect(effectShader(ROTATE_BODY)));
+  layer.insertEffect(0, rotate);
+  FrameCounter::advance();
+  CHECK_PIXEL(drawLayer(layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+  QCOMPARE(layer.effectTextureCount(), 0);
+
+  // Two: red moved along gives blue, of which no red is kept.
+  Effect::ptr keepRed(new IsfEffect(effectShader(KEEP_RED_BODY)));
+  layer.insertEffect(1, keepRed);
+  CHECK_PIXEL(drawLayer(layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+  QCOMPARE(layer.effectRenderCount(), 1);
+
+  // The other way: red is kept, then moved along.
+  QVERIFY(layer.moveEffect(keepRed->getId(), 0));
+  CHECK_PIXEL(drawLayer(layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+  QCOMPARE(layer.effectRenderCount(), 2);
+
+  // The mix of the last one mixes with what the one before gave: half of blue.
+  QVERIFY(layer.moveEffect(keepRed->getId(), 1));
+  keepRed->setMix(0.5);
+  CHECK_PIXEL(drawLayer(layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, HALF));
+
+  // Three: the image holds the first two. Red moved along twice, nothing of its red kept: black.
+  keepRed->setMix(1.0);
+  layer.insertEffect(0, Effect::ptr(new IsfEffect(effectShader(ROTATE_BODY))));
+  CHECK_PIXEL(drawLayer(layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+  // Red kept, then moved along twice: green.
+  QVERIFY(layer.moveEffect(keepRed->getId(), 0));
+  CHECK_PIXEL(drawLayer(layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, FULL, 0));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestEffects::layerEffectImageIsDrawnOncePerFrame()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  QSharedPointer<ColorGenerator> red(new ColorGenerator(QColor(Qt::red)));
+  red->setResolution(SIZE);
+  red->play();
+  TextureLayer layer(red, makeQuad(), makeQuad());
+  layer.insertEffect(0, Effect::ptr(new IsfEffect(effectShader(KEEP_RED_BODY))));
+  layer.insertEffect(1, Effect::ptr(new IsfEffect(effectShader(ROTATE_BODY))));
+  const QVector<TexturedVertex> whole = partVertices(QRectF(0, 0, 1, 1));
+
+  // Two output views in one frame: one drawing of the image.
+  FrameCounter::advance();
+  drawLayer(layer, *red, whole);
+  CHECK_PIXEL(drawLayer(layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+  QCOMPARE(layer.effectRenderCount(), 1);
+
+  // A still source in a new frame: nothing to draw.
+  FrameCounter::advance();
+  drawLayer(layer, *red, whole);
+  QCOMPARE(layer.effectRenderCount(), 1);
+
+  // Its colour changes: drawn again, from the new colour.
+  QVERIFY(red->settings()->find("color")->setValue(QColor(Qt::green)));
+  FrameCounter::advance();
+  CHECK_PIXEL(drawLayer(layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+  QCOMPARE(layer.effectRenderCount(), 2);
+
+  // An effect of the source draws the image of the layer again, in the same frame.
+  red->insertEffect(0, Effect::ptr(new IsfEffect(effectShader("void main() { gl_FragColor = vec4(1.0); }\n"))));
+  CHECK_PIXEL(drawLayer(layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+  QCOMPARE(layer.effectRenderCount(), 3);
+}
+
+void TestEffects::layerEffectImageHasTheSizeOfItsPart()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  QSharedPointer<ColorGenerator> red(new ColorGenerator(QColor(Qt::red)));
+  red->setResolution(SIZE);
+  // The input shape shows 30 × 12 pixels of the source.
+  const QRectF bounds(8, 8, 30, 12);
+  TextureLayer layer(red, makeQuad(), makeQuad(bounds));
+  layer.insertEffect(0, Effect::ptr(new IsfEffect(effectShader(IDENTITY_BODY))));
+  layer.insertEffect(1, Effect::ptr(new IsfEffect(effectShader(IDENTITY_BODY))));
+  FrameCounter::advance();
+  red->updateShown();
+  const QRectF part = EffectRenderer::layerPart(bounds, red->getRect());
+  CHECK_PIXEL(drawLayer(layer, *red, partVertices(part)), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
+  // Rounded up by steps of 16 pixels.
+  QCOMPARE(layer.effectImageSize(), QSize(32, 16));
+  QCOMPARE(layer.effectRenderCount(), 1);
+
+  // The right side of the input shape moves a pixel: drawn again, at the same size.
+  MShape::ptr input = layer.getInputShape();
+  input->setVertex(1, input->getVertex(1) + QPointF(1, 0));
+  input->setVertex(2, input->getVertex(2) + QPointF(1, 0));
+  drawLayer(layer, *red, partVertices(EffectRenderer::layerPart(input->getBoundingRect(), red->getRect())));
+  QCOMPARE(layer.effectRenderCount(), 2);
+  QCOMPARE(layer.effectImageSize(), QSize(32, 16));
+
+  // A larger part: a larger image.
+  input->setVertex(1, input->getVertex(1) + QPointF(10, 0));
+  input->setVertex(2, input->getVertex(2) + QPointF(10, 0));
+  drawLayer(layer, *red, partVertices(EffectRenderer::layerPart(input->getBoundingRect(), red->getRect())));
+  QCOMPARE(layer.effectImageSize(), QSize(48, 16));
+}
+
+void TestEffects::layerEffectsKeepThePerspective()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  QSharedPointer<IsfGenerator> source(new IsfGenerator(IsfGenerator::ShaderPtr(
+      new IsfShader(IsfShader::fromText(POSITION_GENERATOR, "test.effects:position.fs", "position.fs")))));
+  source->setResolution(SIZE);
+  // The layer shows the middle of the source.
+  const QRectF bounds(SIZE / 4, SIZE / 4, SIZE / 2, SIZE / 2);
+  TextureLayer layer(source, makeQuad(), makeQuad(bounds));
+  const QRectF part = EffectRenderer::layerPart(bounds, source->getRect());
+
+  // The right side seen from closer: its texture coordinates are multiplied by 3.
+  QVector<TexturedVertex> vertices = partVertices(part);
+  const float closer = 3.0f;
+  for (TexturedVertex& v : vertices)
+  {
+    if (v.s > part.center().x())
+    {
+      v.s *= closer;
+      v.t *= closer;
+      v.q *= closer;
+    }
+  }
+  FrameCounter::advance();
+  const QImage plain = drawLayer(layer, *source, vertices);
+
+  // Through the image of the effects, the same positions.
+  layer.insertEffect(0, Effect::ptr(new IsfEffect(effectShader(IDENTITY_BODY))));
+  layer.insertEffect(1, Effect::ptr(new IsfEffect(effectShader(IDENTITY_BODY))));
+  const QImage stacked = drawLayer(layer, *source, vertices);
+  QCOMPARE(layer.effectRenderCount(), 1);
+  const int quarter = SIZE / 4;
+  for (int x : { quarter, SIZE / 2, SIZE - quarter })
+    for (int y : { quarter, SIZE - quarter })
+      CHECK_POINT(stacked, x, y, readPoint(plain, x, y));
+}
+
+void TestEffects::layerEffectsThenOpacityThenBlendMode()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  QSharedPointer<ColorGenerator> red(new ColorGenerator(QColor(Qt::red)));
+  red->setResolution(SIZE);
+  TextureLayer layer(red, makeQuad(), makeQuad());
+  layer.insertEffect(0, Effect::ptr(new IsfEffect(effectShader(KEEP_RED_BODY))));
+  layer.insertEffect(1, Effect::ptr(new IsfEffect(effectShader(ROTATE_BODY))));
+  const QVector<TexturedVertex> whole = partVertices(QRectF(0, 0, 1, 1));
+
+  // Blue, at half opacity over black.
+  FrameCounter::advance();
+  CHECK_PIXEL(drawLayer(layer, *red, whole, 0.5f), SIZE / 2, SIZE / 2, QColor(0, 0, HALF));
+
+  // Blue multiplied with grey.
+  layer.setBlendMode(BlendMode::Multiply);
+  const QColor grey(128, 128, 128);
+  CHECK_PIXEL(drawLayer(layer, *red, whole, 1.0f, grey), SIZE / 2, SIZE / 2, QColor(0, 0, grey.blue()));
 }
 
 void TestEffects::sourceAndLayerEffectsCompose()

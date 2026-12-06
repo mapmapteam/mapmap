@@ -84,6 +84,11 @@ private slots:
   void pixelateMakesBlocks();
   void rgbShiftMovesTheChannels();
   void edgesDrawTheOutlines();
+  void layerEffectsApplyInOrder();
+  void layerEffectImageIsDrawnOncePerFrame();
+  void layerEffectImageHasTheSizeOfItsPart();
+  void layerEffectsKeepThePerspective();
+  void layerEffectsThenOpacityThenBlendMode();
   void sourceAndLayerEffectsCompose();
 };
 

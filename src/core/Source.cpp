@@ -108,19 +108,26 @@ void Texture::updateShown()
   // Asked before update(), which may take the change, as a generator drawing its image.
   const bool sourceChanged = needsRedraw();
   update();
+  const quint64 frame = FrameCounter::current();
+  if (sourceChanged && frame != _shownVersionFrame)
+  {
+    _shownVersion++;
+    _shownVersionFrame = frame;
+  }
   if (effects.isEmpty())
   {
+    if (_showingEffect)
+      _shownVersion++;
     _showingEffect = false;
     return;
   }
 
   if (!_effectImage)
   {
-    _effectImage.reset(new SourceEffectImage);
+    _effectImage.reset(new EffectStackImage);
     _effectDue = true;
   }
   // Drawn by the first view that paints a frame; the others read it.
-  const quint64 frame = FrameCounter::current();
   if (sourceChanged && frame != _effectFrame)
     _effectDue = true;
   if (!_effectDue)
@@ -128,7 +135,11 @@ void Texture::updateShown()
 
   _effectDue = false;
   _effectFrame = frame;
-  _showingEffect = _effectImage->render(*this, effects);
+  const QSize size(getWidth(), getHeight());
+  const bool showing = _effectImage->render(EffectInput::of(*this), effects, size, QSizeF(size));
+  if (showing || _showingEffect)
+    _shownVersion++;
+  _showingEffect = showing;
 }
 
 void Texture::bindShown()
@@ -218,7 +229,9 @@ Texture::Texture(uid id) :
   _uploadedHeight(0),
   _effectDue(true),
   _effectFrame(0),
-  _showingEffect(false)
+  _showingEffect(false),
+  _shownVersion(0),
+  _shownVersionFrame(0)
 {
   // The image of the effect is drawn again when the effect changes.
   connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {

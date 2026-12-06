@@ -21,13 +21,16 @@
 #define EFFECTRENDERER_H_
 
 #include <QList>
+#include <QMatrix4x4>
 #include <QRectF>
 #include <QSizeF>
 #include <QString>
 #include <QVector>
 #include <QtGui/qopengl.h>
+#include <functional>
 
 #include "IntermediateImage.h"
+#include "ShapeGeometry.h"
 
 class QOpenGLShaderProgram;
 
@@ -35,6 +38,7 @@ namespace mmp {
 
 class Effect;
 class IsfShader;
+class Layer;
 class Texture;
 class YuvTexture;
 
@@ -50,9 +54,11 @@ class YuvTexture;
  *
  * - on a source, the effect is drawn over the whole image of the source, in an image of the
  *   same size (see SourceEffectImage);
- * - on a layer, it is drawn with the shape, in the same shader (see ShapeRenderer): its
- *   position goes from 0 to 1 across the part of the image the layer shows, the rectangle
- *   around its input shape, and RENDERSIZE is the size of that part in pixels.
+ * - on a layer, the last effect is drawn with the shape, in the same shader (see
+ *   ShapeRenderer), and the others before it into an image of the part (see
+ *   drawLayerTriangles()): the position of each goes from 0 to 1 across the part of the image
+ *   the layer shows, the rectangle around its input shape, and RENDERSIZE is the size of that
+ *   part in pixels.
  *
  * Reading outside the source gives transparent, whatever the source; reading outside the
  * part of a layer gives the image of the source there. The preamble names what it adds
@@ -121,6 +127,29 @@ void setUniforms(QOpenGLShaderProgram* program, const Effect& effect, const YuvT
  */
 QRectF layerPart(const QRectF& inputBounds, const QRectF& textureRect);
 
+/**
+ * Returns the triangles of a shape with their texture coordinates moved from the whole image
+ * to a part of it, which then goes from (0, 0) to (1, 1): for a shape that reads an image of
+ * that part only, as the image of the effects of a layer. The perspective is kept.
+ *
+ * @param part the part, in texture coordinates from (0, 0) at the top left of the image
+ */
+QVector<TexturedVertex> verticesInPart(const QVector<TexturedVertex>& vertices, const QRectF& part);
+
+/**
+ * Draws triangles of a layer in an output view, with the effects and the blend mode of the
+ * layer (see ShapeRenderer::drawTriangles()). The last effect that acts is drawn with the
+ * shape; the others, if any, first into the image of the effects of the layer (see
+ * Layer::updateEffectImage()), which it reads. A layer without input shape is drawn without
+ * effects.
+ *
+ * @param source the source of the layer, whose image (Texture::bindShown()) is bound; it is
+ *        bound again afterwards
+ * @return false if the shaders could not be built (the reason is in the log)
+ */
+bool drawLayerTriangles(Layer& layer, Texture& source, const QVector<TexturedVertex>& vertices,
+                        const QMatrix4x4& matrix, float opacity);
+
 /// Returns true when the code of a shader reads with IMG_NORM_PIXEL_SEAMLESS.
 bool readsSeamless(const IsfShader& shader);
 
@@ -150,29 +179,62 @@ private:
 } // namespace EffectRenderer
 
 /**
- * The image of a source with its effects: an intermediate image of the size of the source,
- * drawn by the first view that paints a frame (see Texture::updateShown()).
- *
- * Each effect is one pass over the whole image. The first one reads the source, each next
- * one the image of the previous pass, and the last one draws into the image the shapes read.
- * The passes in between take turns between the two textures of a single working image, so
- * that the memory does not grow with the number of effects.
+ * What the first effect of a stack reads: an image bound to the units of the effects, and the
+ * part of it that is read.
  */
-class SourceEffectImage
+struct EffectInput
+{
+  /// Binds the image (see Texture::bind()); release undoes it.
+  std::function<void()> bind;
+  std::function<void()> release;
+
+  /// Returns the planes of a video that bind bound, or null for an RGBA image on unit 0.
+  std::function<const YuvTexture*()> yuv;
+
+  /// True when the first row of the image is the bottom.
+  bool bottomUp = false;
+
+  /// The part read, in texture coordinates from (0, 0) at the top left to (1, 1) at the
+  /// bottom right.
+  QRectF part = QRectF(0, 0, 1, 1);
+
+  /// The whole image of a source, as it is (Texture::bind()).
+  static EffectInput of(Texture& source);
+
+  /// A part of the image that the shapes of a source show (Texture::bindShown()).
+  static EffectInput shown(Texture& source, const QRectF& part);
+};
+
+/**
+ * An image drawn by a stack of effects: on a source, the image of the source with its effects,
+ * drawn by the first view that paints a frame (see Texture::updateShown()); on a layer, the
+ * part the layer shows with all its effects but the last one (see Layer::updateEffectImage()).
+ *
+ * Each effect is one pass over the whole image. The first one reads the input, each next one
+ * the image of the previous pass, and the last one draws into the image that is read
+ * afterwards. The passes in between take turns between the two textures of a single working
+ * image, so that the memory does not grow with the number of effects.
+ */
+class EffectStackImage
 {
 public:
-  SourceEffectImage();
+  EffectStackImage();
 
   /**
-   * Binds the image of source (Texture::bind()) and draws the effects over it, in order,
-   * into this image, in the current context. An effect whose shader does not build is left
-   * out, with a warning. Returns false when no effect can be drawn: the shapes then read the
-   * source as it is.
+   * Draws the effects over input, in order, into this image, in the current context. An
+   * effect whose shader does not build is left out, with a warning.
+   *
+   * @param size the size of this image, in pixels
+   * @param renderSize the size of the part read, in pixels: RENDERSIZE for every effect
+   * @return false when no effect can be drawn: the image is then not changed
    */
-  bool render(Texture& source, const QList<Effect*>& effects);
+  bool render(const EffectInput& input, const QList<Effect*>& effects, const QSize& size, const QSizeF& renderSize);
 
   /// Binds the last image drawn to texture unit 0 (see IntermediateImage::bind()).
   void bind() { _image.bind(); }
+
+  /// Returns the size of the last image drawn.
+  QSize size() const { return _image.size(); }
 
   /// Returns how many times the image was drawn.
   int renderCount() const { return _renderCount; }
@@ -184,7 +246,7 @@ public:
   QVector<GLuint> textureIds() const { return _image.textureIds() + _work.textureIds(); }
 
 private:
-  /// The image the shapes read: the result of the last pass.
+  /// The image read afterwards: the result of the last pass.
   IntermediateImage _image;
 
   /// The results of the passes before the last one.
