@@ -2026,28 +2026,80 @@ void MainWindow::addEllipse()
   showNewLayerMedia(layerId);
 }
 
-bool MainWindow::insertFreeShapePoint(uid layerId, int index, const QPointF& point)
+namespace {
+/// Returns the free shape of the layer, or null.
+Path* freeShapeOf(const Layer::ptr& layer)
 {
-  Layer::ptr layer = mappingManager->getLayerById(layerId);
-  if (layer.isNull() || layer->getShape()->getType() != MShape::Path
-      || index < 0 || index > layer->getShape()->nVertices())
+  return layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getShape().data());
+}
+}
+
+bool MainWindow::insertFreeShapePoint(uid layerId, int side, qreal t)
+{
+  Path* path = freeShapeOf(mappingManager->getLayerById(layerId));
+  if (!path || side < 0 || side >= path->nVertices())
     return false;
-  QVector<QPointF> vertices = layer->getShape()->getVertices();
-  vertices.insert(index, point);
-  undoStack->push(new EditFreeShapeCommand(this, layerId, vertices, tr("Add point")));
+  PathData data = path->pathData();
+  const int next = (side + 1) % data.vertices.size();
+  const ShapeGeometry::PathSplit split = ShapeGeometry::splitPathSide(data.vertices, data.handlesIn,
+                                                                      data.handlesOut, side, t);
+  data.handlesOut[side] = split.startOut;
+  data.handlesIn[next] = split.endIn;
+  data.vertices.insert(side + 1, split.point);
+  data.handlesIn.insert(side + 1, split.handleIn);
+  data.handlesOut.insert(side + 1, split.handleOut);
+  undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Add point")));
   return true;
 }
 
 bool MainWindow::removeFreeShapePoint(uid layerId, int index)
 {
-  Layer::ptr layer = mappingManager->getLayerById(layerId);
-  if (layer.isNull() || layer->getShape()->getType() != MShape::Path
-      || index < 0 || index >= layer->getShape()->nVertices()
-      || layer->getShape()->nVertices() <= Path::MIN_VERTICES)
+  Path* path = freeShapeOf(mappingManager->getLayerById(layerId));
+  if (!path || index < 0 || index >= path->nVertices() || path->nVertices() <= Path::MIN_VERTICES)
     return false;
-  QVector<QPointF> vertices = layer->getShape()->getVertices();
-  vertices.remove(index);
-  undoStack->push(new EditFreeShapeCommand(this, layerId, vertices, tr("Remove point")));
+  PathData data = path->pathData();
+  data.vertices.remove(index);
+  data.handlesIn.remove(index);
+  data.handlesOut.remove(index);
+  undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Remove point")));
+  return true;
+}
+
+bool MainWindow::toggleFreeShapePoint(uid layerId, int index)
+{
+  Path* path = freeShapeOf(mappingManager->getLayerById(layerId));
+  if (!path || index < 0 || index >= path->nVertices())
+    return false;
+  PathData data = path->pathData();
+  const int n = data.vertices.size();
+  if (path->isSmooth(index))
+  {
+    data.handlesIn[index] = QPointF();
+    data.handlesOut[index] = QPointF();
+    undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Make corner")));
+  }
+  else
+  {
+    const QPointF handle = ShapeGeometry::smoothHandle(data.vertices.at((index + n - 1) % n),
+                                                       data.vertices.at((index + 1) % n));
+    data.handlesIn[index] = -handle;
+    data.handlesOut[index] = handle;
+    undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Make smooth")));
+  }
+  return true;
+}
+
+bool MainWindow::setFreeShapeHandles(uid layerId, int index, const QPointF& handleIn,
+                                     const QPointF& handleOut, bool lastOfDrag)
+{
+  Path* path = freeShapeOf(mappingManager->getLayerById(layerId));
+  if (!path || index < 0 || index >= path->nVertices())
+    return false;
+  PathData data = path->pathData();
+  data.handlesIn[index] = handleIn;
+  data.handlesOut[index] = handleOut;
+  undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Move handle"),
+                                           EditFreeShapeCommand::DRAG_HANDLE_ID, lastOfDrag));
   return true;
 }
 

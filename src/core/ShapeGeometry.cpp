@@ -348,34 +348,6 @@ QTransform fitAffine(const QVector<QPointF>& from, const QVector<QPointF>& to)
   return QTransform(u[0], v[0], u[1], v[1], u[2], v[2]);
 }
 
-int nearestSide(const QVector<QPointF>& outline, const QPointF& point, qreal radius, QPointF* foot)
-{
-  int nearest = -1;
-  qreal nearestDistance = radius;
-  const int n = outline.size();
-  for (int i = 0; i < n && n >= 2; i++)
-  {
-    const QPointF a = outline.at(i);
-    const QPointF b = outline.at((i + 1) % n);
-    const QPointF side = b - a;
-    const qreal lengthSquared = QPointF::dotProduct(side, side);
-    // The foot of the perpendicular, kept on the side.
-    const qreal t = (lengthSquared > 0)
-                    ? std::clamp(QPointF::dotProduct(point - a, side) / lengthSquared, qreal(0), qreal(1))
-                    : 0;
-    const QPointF onSide = a + t * side;
-    const qreal distance = QLineF(point, onSide).length();
-    if (distance < nearestDistance)
-    {
-      nearest = i;
-      nearestDistance = distance;
-      if (foot)
-        *foot = onSide;
-    }
-  }
-  return nearest;
-}
-
 namespace {
 /// Points of each side tried when looking for the one nearest to the pointer.
 const int NEAREST_SAMPLES = 64;

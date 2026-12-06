@@ -27,6 +27,8 @@
 #include "MainWindow.h"
 #include "Commands.h"
 #include "ShapeGeometry.h"
+#include "ShapeControlPainter.h"
+#include "PathDrawing.h"
 
 #include <QApplication>
 #include <QScopeGuard>
@@ -697,6 +699,31 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
     }
   }
 
+  // The handles of the curves of a free shape come before its vertices.
+  if (event->button() == Qt::LeftButton)
+  {
+    bool isOut = false;
+    const int vertex = _curveHandleAt(event->pos(), &isOut);
+    if (vertex >= 0)
+    {
+      Path* path = static_cast<Path*>(getCurrentShape().data());
+      const QPointF grabbed = isOut ? path->handleOut(vertex) : path->handleIn(vertex);
+      const QPointF opposite = isOut ? path->handleIn(vertex) : path->handleOut(vertex);
+      _curveHandleVertex = vertex;
+      _curveHandleIsOut = isOut;
+      _curveHandleMoved = false;
+      _oppositeHandleLength = QLineF(QPointF(), opposite).length();
+      // Opposite handles have a null cross product and a negative dot product.
+      const qreal cross = grabbed.x() * opposite.y() - grabbed.y() * opposite.x();
+      _curveHandleCusp = std::fabs(cross) > CUSP_TOLERANCE * QLineF(QPointF(), grabbed).length() * _oppositeHandleLength
+                         || QPointF::dotProduct(grabbed, opposite) > 0;
+      _activeVertex = vertex;
+      _deselectVerticesOnOtherSide();
+      viewport()->update();
+      return;
+    }
+  }
+
   // Check for shape selection.
   if (event->buttons() & (Qt::LeftButton | Qt::RightButton))
   {
@@ -825,16 +852,29 @@ void MapperGLCanvas::mouseDoubleClickEvent(QMouseEvent* event)
     return;
   }
 
-  // A double click on a side of a free shape adds a point there; on a vertex, it is a press.
+  // A double click on a vertex of a free shape makes a corner smooth, and a smooth vertex a corner;
+  // on a side, it adds a point there.
   MShape::ptr shape = _editableFreeShape();
-  if (event->button() == Qt::LeftButton && shape && _vertexAt(event->pos()) < 0)
+  const int vertex = shape ? _vertexAt(event->pos()) : -1;
+  if (event->button() == Qt::LeftButton && vertex >= 0)
   {
-    QPointF foot;
-    const int side = ShapeGeometry::nearestSide(shape->getVertices(), mapToScene(event->pos()),
-                                                MM::VERTEX_SELECT_RADIUS / getZoomFactor(), &foot);
+    _vertexGrabbed = false;
+    _mainWindow->toggleFreeShapePoint(_mainWindow->getCurrentLayerId(), vertex);
+    _activeVertex = vertex;
+    _deselectVerticesOnOtherSide();
+    viewport()->update();
+    return;
+  }
+  if (event->button() == Qt::LeftButton && shape)
+  {
+    Path* path = static_cast<Path*>(shape.data());
+    qreal t = 0;
+    const int side = ShapeGeometry::nearestPathSide(path->getVertices(), path->handlesIn(), path->handlesOut(),
+                                                    mapToScene(event->pos()),
+                                                    MM::VERTEX_SELECT_RADIUS / getZoomFactor(), &t);
     if (side >= 0)
     {
-      _mainWindow->insertFreeShapePoint(_mainWindow->getCurrentLayerId(), side + 1, foot);
+      _mainWindow->insertFreeShapePoint(_mainWindow->getCurrentLayerId(), side, t);
       _shapeGrabbed = false;
       _activeVertex = side + 1;
       _deselectVerticesOnOtherSide();
@@ -843,6 +883,55 @@ void MapperGLCanvas::mouseDoubleClickEvent(QMouseEvent* event)
     }
   }
   QGraphicsView::mouseDoubleClickEvent(event);
+}
+
+int MapperGLCanvas::_curveHandleAt(const QPoint& viewPosition, bool* isOut)
+{
+  MShape::ptr shape = _editableFreeShape();
+  if (!shape || !hasActiveVertex())
+    return -1;
+  Path* path = static_cast<Path*>(shape.data());
+  qreal nearestDistance = PathControlPainter::CURVE_HANDLE_GRAB_RADIUS;
+  int nearest = -1;
+  for (int vertex : PathControlPainter::verticesWithShownHandles(path->nVertices(), _activeVertex))
+  {
+    for (bool out : { false, true })
+    {
+      const QPointF handle = out ? path->handleOut(vertex) : path->handleIn(vertex);
+      if (handle.isNull())
+        continue;
+      const qreal distance = QLineF(viewPosition, mapFromScene(path->getVertex(vertex) + handle)).length();
+      if (distance < nearestDistance)
+      {
+        nearest = vertex;
+        nearestDistance = distance;
+        *isOut = out;
+      }
+    }
+  }
+  return nearest;
+}
+
+void MapperGLCanvas::_dragCurveHandle(const QPointF& pointer, bool keepAlone, bool constrained, bool lastOfDrag)
+{
+  MShape::ptr shape = _editableFreeShape();
+  if (!shape || _curveHandleVertex >= shape->nVertices())
+    return;
+  Path* path = static_cast<Path*>(shape.data());
+  const int vertex = _curveHandleVertex;
+  const QPointF origin = path->getVertex(vertex);
+  const QPointF handle = (constrained ? PathDrawing::alongStep(origin, pointer) : pointer) - origin;
+
+  QPointF in = path->handleIn(vertex);
+  QPointF out = path->handleOut(vertex);
+  QPointF& moved = _curveHandleIsOut ? out : in;
+  QPointF& opposite = _curveHandleIsOut ? in : out;
+  moved = handle;
+  const qreal length = QLineF(QPointF(), handle).length();
+  if (!keepAlone && !_curveHandleCusp && length > 0)
+    opposite = -handle * (_oppositeHandleLength / length);
+  _curveHandleMoved = true;
+  _mainWindow->setFreeShapeHandles(_mainWindow->getCurrentLayerId(), vertex, in, out, lastOfDrag);
 }
 
 MShape::ptr MapperGLCanvas::_editableFreeShape()
@@ -872,6 +961,19 @@ void MapperGLCanvas::mouseReleaseEvent(QMouseEvent* event)
   //  if ((event->buttons() & Qt::LeftButton) && _mousePressedOnVertex)
   //  {
   //  }
+  if (_curveHandleVertex >= 0)
+  {
+    if (event->button() == Qt::LeftButton)
+    {
+      // The last step of the drag closes it in the undo history.
+      if (_curveHandleMoved)
+        _dragCurveHandle(mapToScene(event->pos()), event->modifiers() & Qt::AltModifier,
+                         event->modifiers() & Qt::ShiftModifier, true);
+      _curveHandleVertex = -1;
+    }
+    return;
+  }
+
   if (_handleDrag)
   {
     // Only the left button, which started the drag, ends it.
@@ -933,6 +1035,19 @@ void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
       _scrollBy(_lastMousePosition - event->pos());
     _lastMousePosition = event->pos();
     viewport()->update();
+    _mainWindow->updateMouseCoordinates();
+    return;
+  }
+
+  // A handle of a curve: Alt moves it alone, Shift holds it at 45 degrees.
+  if (_curveHandleVertex >= 0)
+  {
+    if (!(event->buttons() & Qt::LeftButton))
+      _curveHandleVertex = -1;
+    else if (_curveHandleMoved
+             || (event->pos() - _mousePressedPosition).manhattanLength() >= QApplication::startDragDistance())
+      _dragCurveHandle(scenePos, event->modifiers() & Qt::AltModifier, event->modifiers() & Qt::ShiftModifier, false);
+    _lastMousePosition = event->pos();
     _mainWindow->updateMouseCoordinates();
     return;
   }

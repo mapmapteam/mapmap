@@ -36,6 +36,12 @@ public:
   /// With Shift, a new side goes along a multiple of this angle: across, up and down, or at 45°.
   static constexpr qreal ANGLE_STEP_DEGREES = 45;
 
+  /**
+   * Returns pointer kept on the nearest line through origin at a multiple of ANGLE_STEP_DEGREES:
+   * projected on it, so that it stays as far along as the pointer, beside it.
+   */
+  static QPointF alongStep(const QPointF& origin, const QPointF& pointer);
+
   /// The points placed, in order.
   const QVector<QPointF>& points() const { return _points; }
 

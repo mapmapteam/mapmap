@@ -156,13 +156,6 @@ QTransform fitAffine(const QVector<QPointF>& from, const QVector<QPointF>& to);
 QVector<QPointF> fitOutlineInRect(const QVector<QPointF>& outline, const QRectF& frame);
 
 /**
- * Returns the side of the closed outline nearest to point, if it is less than radius away, or
- * -1: side i joins vertex i to the next one, the last vertex to the first. When foot is given, it
- * receives the point of that side nearest to point.
- */
-int nearestSide(const QVector<QPointF>& outline, const QPointF& point, qreal radius, QPointF* foot = nullptr);
-
-/**
  * A side of a free shape, from one vertex to the next: a cubic Bézier curve, or a straight line
  * when both of its inner control points are on its ends.
  */
