@@ -3806,17 +3806,17 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2079"/>
         <source>Make corner</source>
-        <translation type="unfinished"></translation>
+        <translation>कोने का बिंदु बनाएँ</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2087"/>
         <source>Make smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>वक्र बिंदु बनाएँ</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2101"/>
         <source>Move handle</source>
-        <translation type="unfinished"></translation>
+        <translation>हैंडल खिसकाएँ</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2202"/>
@@ -3980,7 +3980,7 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3355"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>आउटपुट एडिटर में मुक्त आकृति बनाना: कोने के लिए क्लिक करें, वक्र के लिए खींचें, 45° के चरणों के लिए Shift। Backspace अंतिम बिंदु हटाता है; Enter, Escape, डबल-क्लिक या पहले बिंदु पर क्लिक समाप्त करता है।</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3362"/>

@@ -4671,22 +4671,22 @@ Im Performance-Modus gesperrt: %2 wechselt zurück in den Bearbeitungsmodus.</tr
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2079"/>
         <source>Make corner</source>
-        <translation type="unfinished"></translation>
+        <translation>In Eckpunkt umwandeln</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2087"/>
         <source>Make smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>In Kurvenpunkt umwandeln</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2101"/>
         <source>Move handle</source>
-        <translation type="unfinished"></translation>
+        <translation>Griff verschieben</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3355"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Freie Form im Ausgabe-Editor zeichnen: Klicken für eine Ecke, Ziehen für eine Kurve, Umschalt für 45°-Schritte. Rücktaste entfernt den letzten Punkt; Eingabe, Esc, ein Doppelklick oder ein Klick auf den ersten Punkt schließt ab.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3739"/>
