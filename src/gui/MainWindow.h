@@ -397,6 +397,14 @@ public slots:
   /// Removes the effect whose row is selected in the list shown.
   void removeSelectedEffect();
 
+  /// Moves the effect whose row is selected one rank up, so that it applies earlier; its row
+  /// stays selected.
+  void moveSelectedEffectUp();
+
+  /// Moves the effect whose row is selected one rank down, so that it applies later; its row
+  /// stays selected.
+  void moveSelectedEffectDown();
+
   /// Updates all canvases.
   void updateCanvases();
 
@@ -729,9 +737,13 @@ private:
   /// Gives the effect whose row is selected in the list shown; false when none is.
   bool selectedEffect(LinkTarget::ElementKind* element, uid* elementId, uid* effectId) const;
 
-  /// Gives the Delete key to Remove Effect while the row of an effect is selected, to Delete
-  /// Layer otherwise, and remembers the effect selected (see effectInsertRank()).
+  /// Gives the Delete, Page Up and Page Down keys to the actions on an effect while the row of
+  /// an effect is selected, to those on a layer otherwise, and remembers the effect selected
+  /// (see effectInsertRank()).
   void updateEffectActions();
+
+  /// Moves the effect whose row is selected by offset ranks, and selects its row again.
+  void moveSelectedEffect(int offset);
 
   /**
    * Returns the rank where Add Effect puts a new effect in a source or a layer: just after its
@@ -828,6 +840,10 @@ private:
   QAction *deleteLayerAction;
   /// Removes the effect whose row is selected; takes the Delete key from deleteLayerAction meanwhile.
   QAction *removeEffectAction;
+  /// Move the effect whose row is selected up or down; take Page Up and Page Down from
+  /// layerRaiseAction and layerLowerAction meanwhile.
+  QAction *moveEffectUpAction;
+  QAction *moveEffectDownAction;
   QAction *renameLayerAction;
   QAction *layerSoloAction;
   QAction *layerLockedAction;
