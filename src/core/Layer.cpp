@@ -275,6 +275,14 @@ void Layer::_mountShapes()
     root->mount(OUTPUT_SHAPE_SETTINGS, _shape->settings());
   if (!_inputShape.isNull())
     root->mount(INPUT_SHAPE_SETTINGS, _inputShape->settings());
+
+  // The handles of a free shape are not settings: the outline in the source follows them apart.
+  QObject::disconnect(_pathHandlesConnection);
+  if (Path* output = qobject_cast<Path*>(_shape.data()))
+    _pathHandlesConnection = connect(output, &Path::handlesChanged, this, [this] {
+      if (!_keepingPathsEqual)
+        _followOutputPath();
+    });
   _fitPathTransform();
 }
 
@@ -325,25 +333,40 @@ void Layer::_fitPathTransform()
 
 void Layer::_followOutputPath()
 {
-  QVector<QPointF> input;
-  input.reserve(_shape->nVertices());
-  for (const QPointF& vertex : _shape->getVertices())
-    input << _pathOutputToInput.map(vertex);
+  Path* output = qobject_cast<Path*>(_shape.data());
+  Path* inputPath = qobject_cast<Path*>(_inputShape.data());
+  if (!output || !inputPath)
+    return;
+
+  // The vertices by the transform, and the handles, which are offsets, by its linear part.
+  const QTransform& transform = _pathOutputToInput;
+  const QTransform linear(transform.m11(), transform.m12(), transform.m21(), transform.m22(), 0, 0);
+  const int n = output->nVertices();
+  QVector<QPointF> input, handlesIn, handlesOut;
+  input.reserve(n);
+  for (int i = 0; i < n; i++)
+  {
+    input << transform.map(output->getVertex(i));
+    handlesIn << linear.map(output->handleIn(i));
+    handlesOut << linear.map(output->handleOut(i));
+  }
+
   // An outline already in place, give or take rounding, is left as it is: a project that is
   // opened and saved again keeps its bytes.
-  const QVector<QPointF>& current = _inputShape->getVertices();
-  if (input.size() == current.size())
+  if (n == inputPath->nVertices())
   {
     bool inPlace = true;
-    for (int i = 0; i < input.size() && inPlace; i++)
-      inPlace = QLineF(input.at(i), current.at(i)).length() <= PATH_FOLLOW_TOLERANCE;
+    for (int i = 0; i < n && inPlace; i++)
+      inPlace = QLineF(input.at(i), inputPath->getVertex(i)).length() <= PATH_FOLLOW_TOLERANCE
+                && QLineF(handlesIn.at(i), inputPath->handleIn(i)).length() <= PATH_FOLLOW_TOLERANCE
+                && QLineF(handlesOut.at(i), inputPath->handleOut(i)).length() <= PATH_FOLLOW_TOLERANCE;
     if (inPlace)
       return;
   }
 
   // The input outline notifies its own change; it is not taken for a move of its own.
   _keepingPathsEqual = true;
-  _inputShape->setVertices(input);
+  inputPath->setPath(input, handlesIn, handlesOut);
   _keepingPathsEqual = false;
 }
 
