@@ -35,6 +35,8 @@
 #include "SettingFormat.h"
 #include "AddSourceActions.h"
 #include "SourceTypes.h"
+#include "Path.h"
+#include "ShapeGeometry.h"
 
 #include <algorithm>
 
@@ -2016,6 +2018,26 @@ void MainWindow::addEllipse()
   // Lets undo-stack handle Undo/Redo the adding of mapping item.
   undoStack->push(new AddLayerCommand(this, layerId));
   showNewLayerMedia(layerId);
+}
+
+bool MainWindow::addFreeShape(const QVector<QPointF>& vertices)
+{
+  if (getCurrentSourceId() == NULL_UID || vertices.size() < Path::MIN_VERTICES)
+    return false;
+
+  Source::ptr source = getMappingManager().getSourceById(getCurrentSourceId());
+  QSharedPointer<Texture> texture = qSharedPointerDynamicCast<Texture>(source);
+  if (texture.isNull())
+    return false;
+
+  MShape::ptr output(new Path(vertices));
+  MShape::ptr input(new Path(ShapeGeometry::fitOutlineInRect(vertices, texture->getRect())));
+  Layer::ptr layer(new TextureLayer(source, output, input));
+  uint layerId = mappingManager->addLayer(layer);
+
+  undoStack->push(new AddLayerCommand(this, layerId));
+  showNewLayerMedia(layerId);
+  return true;
 }
 
 void MainWindow::about()
