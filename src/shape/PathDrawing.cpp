@@ -55,18 +55,20 @@ QPointF PathDrawing::nextPoint(const QPointF& pointer, bool constrained) const
 {
   if (!constrained || _points.isEmpty())
     return pointer;
+  return alongStep(_points.last(), pointer);
+}
 
-  const QPointF last = _points.last();
-  const QPointF side = pointer - last;
+QPointF PathDrawing::alongStep(const QPointF& origin, const QPointF& pointer)
+{
+  const QPointF side = pointer - origin;
   if (side.isNull())
     return pointer;
 
-  // The nearest allowed direction, then the pointer projected on it: the point stays as far
-  // along as the pointer, beside it.
+  // The nearest allowed direction, then the pointer projected on it.
   const qreal step = qDegreesToRadians(ANGLE_STEP_DEGREES);
   const qreal angle = std::round(std::atan2(side.y(), side.x()) / step) * step;
   const QPointF direction(std::cos(angle), std::sin(angle));
-  return last + QPointF::dotProduct(side, direction) * direction;
+  return origin + QPointF::dotProduct(side, direction) * direction;
 }
 
 bool PathDrawing::closesAt(const QPointF& point, qreal radius) const

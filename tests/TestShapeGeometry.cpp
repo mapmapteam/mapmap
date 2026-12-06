@@ -460,19 +460,19 @@ void TestShapeGeometry::nearestSideIsFoundWithinTheRadius()
   const qreal radius = 5;
   QPointF foot;
 
-  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(50, 3), radius, &foot), 0);
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(50, 3), radius, nullptr, &foot), 0);
   QCOMPARE(foot, QPointF(50, 0));
-  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(102, 40), radius, &foot), 1);
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(102, 40), radius, nullptr, &foot), 1);
   QCOMPARE(foot, QPointF(100, 40));
   // The side that closes the outline counts.
-  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(-4, 70), radius, &foot), 3);
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(-4, 70), radius, nullptr, &foot), 3);
   QCOMPARE(foot, QPointF(0, 70));
   // In the middle, and beyond the end of a side, nothing.
-  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(50, 50), radius), -1);
-  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(110, -4), radius), -1);
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(50, 50), radius), -1);
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(110, -4), radius), -1);
   // Near a corner, the nearer of its two sides.
-  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(98, 1), radius), 0);
-  QCOMPARE(ShapeGeometry::nearestSide(QVector<QPointF>(), QPointF(0, 0), radius), -1);
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(98, 1), radius), 0);
+  QCOMPARE(ShapeGeometry::nearestPathSide(QVector<QPointF>(), {}, {}, QPointF(0, 0), radius), -1);
 }
 
 namespace {
