@@ -463,6 +463,33 @@ private:
   int _fromIndex;
 };
 
+/**
+ * Gives the output outline of a free shape other vertices: one added or removed. Its outline in
+ * the source follows, so that the image does not slide. Undo puts both outlines back as they
+ * were, and Redo as this command left them.
+ */
+class EditFreeShapeCommand : public QUndoCommand
+{
+public:
+  EditFreeShapeCommand(MainWindow* mainWindow, uid layerId, const QVector<QPointF>& output,
+                       const QString& text, QUndoCommand* parent = 0);
+
+  void undo() override;
+  void redo() override;
+
+private:
+  /// Sets both outlines of the layer: the output first, then the outline in the source.
+  void _apply(const QVector<QPointF>& output, const QVector<QPointF>& input);
+
+  MainWindow* _mainWindow;
+  uid _layerId;
+  QVector<QPointF> _outputBefore;
+  QVector<QPointF> _inputBefore;
+  QVector<QPointF> _outputAfter;
+  // Empty until the first redo, which lets the outline in the source follow.
+  QVector<QPointF> _inputAfter;
+};
+
 }
 
 #endif /* COMMANDS_H_ */

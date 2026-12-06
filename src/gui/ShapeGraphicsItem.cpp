@@ -251,6 +251,12 @@ void TriangleTextureGraphicsItem::_doDrawOutput(QPainter* painter)
   }
 }
 
+PathTextureGraphicsItem::PathTextureGraphicsItem(Layer::ptr mapping, bool output)
+  : PolygonTextureGraphicsItem(mapping, output)
+{
+  _controlPainter.reset(new PathControlPainter(this));
+}
+
 QPainterPath PathTextureGraphicsItem::shape() const
 {
   QPainterPath path = PolygonTextureGraphicsItem::shape();

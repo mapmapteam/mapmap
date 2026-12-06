@@ -26,6 +26,7 @@
 
 #include "MainWindow.h"
 #include "Commands.h"
+#include "ShapeGeometry.h"
 
 #include <QApplication>
 #include <QScopeGuard>
@@ -701,8 +702,20 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
   {
     MShape::ptr selectedShape = getCurrentShape();
 
-    // Check for vertex selection first.
-    if (event->buttons() & Qt::LeftButton)
+    // A right click on a vertex of a free shape offers to remove it.
+    _contextVertex = (event->button() == Qt::RightButton && _editableFreeShape()) ? _vertexAt(event->pos()) : -1;
+    if (_contextVertex >= 0)
+    {
+      _activeVertex = _contextVertex;
+      _deselectVerticesOnOtherSide();
+      viewport()->update();
+      emit shapeContextMenuRequested(event->pos());
+      return;
+    }
+
+    // Check for vertex selection first. In the source, a free shape moves only as a whole.
+    const bool wholeOnly = !isOutput() && selectedShape && selectedShape->getType() == MShape::Path;
+    if ((event->buttons() & Qt::LeftButton) && !wholeOnly)
     {
       if (selectedShape)
       {
@@ -807,9 +820,37 @@ void MapperGLCanvas::mouseDoubleClickEvent(QMouseEvent* event)
   // handle, it is a press like any other (a second click goes to the next
   // mode, a press followed by a move drags).
   if (event->button() == Qt::LeftButton && (_handleDrag || _isOnHandle(event->pos())))
+  {
     mousePressEvent(event);
-  else
-    QGraphicsView::mouseDoubleClickEvent(event);
+    return;
+  }
+
+  // A double click on a side of a free shape adds a point there; on a vertex, it is a press.
+  MShape::ptr shape = _editableFreeShape();
+  if (event->button() == Qt::LeftButton && shape && _vertexAt(event->pos()) < 0)
+  {
+    QPointF foot;
+    const int side = ShapeGeometry::nearestSide(shape->getVertices(), mapToScene(event->pos()),
+                                                MM::VERTEX_SELECT_RADIUS / getZoomFactor(), &foot);
+    if (side >= 0)
+    {
+      _mainWindow->insertFreeShapePoint(_mainWindow->getCurrentLayerId(), side + 1, foot);
+      _shapeGrabbed = false;
+      _activeVertex = side + 1;
+      _deselectVerticesOnOtherSide();
+      viewport()->update();
+      return;
+    }
+  }
+  QGraphicsView::mouseDoubleClickEvent(event);
+}
+
+MShape::ptr MapperGLCanvas::_editableFreeShape()
+{
+  MShape::ptr shape = getCurrentShape();
+  if (!isOutput() || !shape || shape->getType() != MShape::Path || isShapeLocked(shape.data()))
+    return MShape::ptr();
+  return shape;
 }
 
 void MapperGLCanvas::mouseReleaseEvent(QMouseEvent* event)
@@ -1077,6 +1118,15 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
   if (_isDrawingHere() && event->key() == Qt::Key_Shift)
   {
     viewport()->update();
+    return;
+  }
+
+  // Backspace removes the selected vertex of a free shape, keeping three.
+  if (event->key() == Qt::Key_Backspace && event->modifiers() == Qt::NoModifier && hasActiveVertex()
+      && _editableFreeShape())
+  {
+    if (_mainWindow->removeFreeShapePoint(_mainWindow->getCurrentLayerId(), _activeVertex))
+      _activeVertex = NO_VERTEX;
     return;
   }
 

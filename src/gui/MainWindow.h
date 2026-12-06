@@ -264,6 +264,18 @@ public slots:
   /// Shows the Media tab of a layer the user just made.
   void showNewLayerMedia(uid layerId);
 
+  /**
+   * Adds a vertex to the free shape of the layer, before the vertex at index, where given in the
+   * output, as a step of the undo history. Returns false for a layer that is not a free shape.
+   */
+  bool insertFreeShapePoint(uid layerId, int index, const QPointF& point);
+
+  /**
+   * Removes a vertex of the free shape of the layer, as a step of the undo history. Returns false,
+   * and changes nothing, for a layer that is not a free shape or one of three vertices.
+   */
+  bool removeFreeShapePoint(uid layerId, int index);
+
   // CRUD.
 
   /// Clears all mappings and sources, and the history of what can be undone.
@@ -924,6 +936,10 @@ private:
   QAction *addEllipseAction;
   // Checked while a free shape is drawn.
   QAction *addFreeShapeAction;
+  // In the menu of a vertex of a free shape: removes it.
+  QAction *removePointAction;
+  // The separator under it.
+  QAction *removePointSeparator;
 
   QAction *playAction;
   QAction *pauseAction;

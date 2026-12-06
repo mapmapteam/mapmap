@@ -97,6 +97,9 @@ public:
   void setActiveVertexIndex(int activeVertex) { _activeVertex = activeVertex; }
 
   bool shapeGrabbed() const { return _shapeGrabbed; }
+
+  /// The vertex of a free shape the last right click fell on, for its menu, or a negative number.
+  int contextVertex() const { return _contextVertex; }
   bool vertexGrabbed() const { return _vertexGrabbed; }
 
   /**
@@ -325,6 +328,12 @@ protected:
 
   // Where the pointer is over this editor while a free shape is drawn.
   std::optional<QPointF> _drawingPointer;
+
+  // The vertex of a free shape the last right click fell on, or -1.
+  int _contextVertex = -1;
+
+  // Returns the current shape when it is a free shape that can be changed here, in the output.
+  MShape::ptr _editableFreeShape();
 
   // The label of the angle of the next side, in screen pixels.
   static constexpr int   ANGLE_LABEL_FONT_SIZE = 11;
