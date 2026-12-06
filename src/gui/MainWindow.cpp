@@ -930,19 +930,21 @@ void MainWindow::showEffectPage(LinkTarget::ElementKind element, uid elementId, 
   panel->setEnabled(true);
 }
 
-uid MainWindow::replaceEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId)
+uid MainWindow::replaceEffect(LinkTarget::ElementKind element, uid elementId, uid effectId, const QString& typeId)
 {
   const Element::ptr owner = effectOwner(element, elementId);
   if (owner.isNull() || !EffectTypeRegistry::instance().find(typeId))
     return NULL_UID;
-  if (owner->effects().isEmpty())
-    return addEffect(element, elementId, typeId);
-  // One step of the history: undoing it gives the former effect back.
+  const Effect::ptr replaced = owner->effectById(effectId);
+  if (replaced.isNull())
+    return NULL_UID;
+  const int rank = int(owner->effects().indexOf(replaced));
+  // One step of the history: undoing it gives the former effect back, at its rank.
   undoStack->beginMacro(tr("Replace effect"));
-  removeEffect(element, elementId, owner->effects().first()->getId());
-  const uid effectId = addEffect(element, elementId, typeId);
+  removeEffect(element, elementId, effectId);
+  const uid newEffectId = addEffect(element, elementId, typeId, rank);
   undoStack->endMacro();
-  return effectId;
+  return newEffectId;
 }
 
 bool MainWindow::selectedEffect(LinkTarget::ElementKind* element, uid* elementId, uid* effectId) const
@@ -1042,8 +1044,10 @@ void MainWindow::selectEffectRow(LinkTarget::ElementKind element, uid elementId,
   }
 }
 
-void MainWindow::fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId, bool replace)
+void MainWindow::fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId,
+                                     uid replacedEffectId)
 {
+  const bool replace = replacedEffectId != NULL_UID;
   menu->clear();
   // The menus of the families, made again each time.
   qDeleteAll(menu->findChildren<QMenu*>(QString(), Qt::FindDirectChildrenOnly));
@@ -1060,21 +1064,22 @@ void MainWindow::fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind elemen
       menu->addMenu(target);
     }
     for (const EffectTypeInfo* type : family.types)
-      addEffectTypeAction(target, type, element, elementId, replace);
+      addEffectTypeAction(target, type, element, elementId, replacedEffectId);
   }
   menu->setToolTipsVisible(true);
 }
 
 void MainWindow::addEffectTypeAction(QMenu* menu, const EffectTypeInfo* type, LinkTarget::ElementKind element,
-                                     uid elementId, bool replace)
+                                     uid elementId, uid replacedEffectId)
 {
   QAction* action = menu->addAction(type->name());
   if (type->description)
     action->setToolTip(type->description());
   const QString typeId = type->id;
-  connect(action, &QAction::triggered, this, [this, element, elementId, typeId, replace]() {
-    const uid effectId = replace ? replaceEffect(element, elementId, typeId)
-                                 : addEffect(element, elementId, typeId, effectInsertRank(element, elementId));
+  connect(action, &QAction::triggered, this, [this, element, elementId, typeId, replacedEffectId]() {
+    const uid effectId = replacedEffectId != NULL_UID
+        ? replaceEffect(element, elementId, replacedEffectId, typeId)
+        : addEffect(element, elementId, typeId, effectInsertRank(element, elementId));
     // The new effect is selected, with its page.
     if (effectId != NULL_UID)
       selectEffectRow(element, elementId, effectId);
@@ -5950,12 +5955,13 @@ void MainWindow::showLayerContextMenu(const QPoint &point)
   if (sender() == layerItemDelegate) {
     const QModelIndex index = layerList->indexAt(point);
     if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Child) {
-      fillEffectTypesMenu(_effectRowTypesMenu, LinkTarget::LayerElement, layerListModel->layerIdOf(index), true);
+      fillEffectTypesMenu(_effectRowTypesMenu, LinkTarget::LayerElement, layerListModel->layerIdOf(index),
+                          layerListModel->rowId(index));
       _effectRowMenu->exec(layerList->viewport()->mapToGlobal(point));
       return;
     }
   }
-  fillEffectTypesMenu(_layerEffectTypesMenu, LinkTarget::LayerElement, layerId, false);
+  fillEffectTypesMenu(_layerEffectTypesMenu, LinkTarget::LayerElement, layerId);
 
   if (objectSender != nullptr) {
     if (sender() == layerItemDelegate) // XXX: The item delegate is not a widget
@@ -5974,7 +5980,7 @@ void MainWindow::showSourceContextMenu(const QPoint &point)
   // The row of an effect has its own menu; that of a source adds an effect.
   QTreeWidgetItem* item = sourceList->itemAt(point);
   if (item && isEffectListItem(*item)) {
-    fillEffectTypesMenu(_effectRowTypesMenu, LinkTarget::SourceElement, getItemId(*item), true);
+    fillEffectTypesMenu(_effectRowTypesMenu, LinkTarget::SourceElement, getItemId(*item), effectListItemId(*item));
     _effectRowMenu->exec(sourceList->viewport()->mapToGlobal(point));
     return;
   }
@@ -5982,7 +5988,7 @@ void MainWindow::showSourceContextMenu(const QPoint &point)
     item = sourceList->currentItem();
   _sourceEffectTypesMenu->menuAction()->setVisible(item != nullptr);
   if (item)
-    fillEffectTypesMenu(_sourceEffectTypesMenu, LinkTarget::SourceElement, getItemId(*item), false);
+    fillEffectTypesMenu(_sourceEffectTypesMenu, LinkTarget::SourceElement, getItemId(*item));
   sourceContextMenu->exec(objectSender->mapToGlobal(point));
 }
 
