@@ -63,6 +63,10 @@ private slots:
   void imageFlipKeepsOutline();
   void imageRotateKeepsOutline();
   void imageOrientationsAreAllDistinct();
+  void pathKeepsCrossingVertices();
+  void pathIncludesEveryFilledPart();
+  void pathInsertsAndRemovesVertices();
+  void pathHandleIsNeverMirrored();
 };
 
 #endif /* TEST_SHAPE_H_ */

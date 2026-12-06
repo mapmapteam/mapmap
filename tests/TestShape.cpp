@@ -16,8 +16,10 @@
 #include "Triangle.h"
 #include "Ellipse.h"
 #include "Mesh.h"
+#include "Path.h"
 #include "ShapeHandles.h"
 
+#include <algorithm>
 #include <cmath>
 
 using namespace mmp;
@@ -702,4 +704,77 @@ void TestShape::mirroredShapesAreDetected()
   // Upside down is a mirror too.
   Quad flipped(QPointF(0, 20), QPointF(40, 20), QPointF(40, 0), QPointF(0, 0));
   QVERIFY(handleAnchor(flipped).isMirrored());
+}
+
+// A free shape in the form of an L, six vertices, counter-clockwise on screen.
+static Path makeLShape()
+{
+  return Path({ QPointF(0, 0), QPointF(0, 30), QPointF(20, 30),
+                QPointF(20, 20), QPointF(10, 20), QPointF(10, 0) });
+}
+
+void TestShape::pathKeepsCrossingVertices()
+{
+  // A square whose first vertex is dragged across the opposite side: a polygon would hold
+  // it back, a free shape lets the sides cross.
+  Path path({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(0, 10) });
+  QCOMPARE(path.getType(), MShape::Path);
+  path.setVertex(0, QPointF(20, 20));
+  QCOMPARE(path.getVertex(0), QPointF(20, 20));
+}
+
+void TestShape::pathIncludesEveryFilledPart()
+{
+  Path l = makeLShape();
+  QVERIFY(l.includesPoint(QPointF(5, 5)));
+  QVERIFY(l.includesPoint(QPointF(15, 25)));
+  QVERIFY(!l.includesPoint(QPointF(15, 5)));
+
+  // A bow tie: the outline crosses itself once, and both loops are filled.
+  Path bowTie({ QPointF(0, 0), QPointF(20, 20), QPointF(20, 0), QPointF(0, 20) });
+  QVERIFY(bowTie.includesPoint(QPointF(2, 10)));
+  QVERIFY(bowTie.includesPoint(QPointF(18, 10)));
+  QVERIFY(!bowTie.includesPoint(QPointF(10, 2)));
+
+  // A loop drawn twice in the same direction stays filled (non-zero rule).
+  Path twice({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(0, 10),
+               QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(0, 10) });
+  QVERIFY(twice.includesPoint(QPointF(5, 5)));
+}
+
+void TestShape::pathInsertsAndRemovesVertices()
+{
+  Path path({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 10) });
+  QVERIFY(path.insertVertex(3, QPointF(0, 10)));
+  QCOMPARE(path.nVertices(), 4);
+  QCOMPARE(path.getVertex(3), QPointF(0, 10));
+  QVERIFY(path.insertVertex(1, QPointF(5, -5)));
+  QCOMPARE(path.getVertex(1), QPointF(5, -5));
+  QCOMPARE(path.getVertex(2), QPointF(10, 0));
+  QVERIFY(!path.insertVertex(-1, QPointF()));
+  QVERIFY(!path.insertVertex(6, QPointF()));
+
+  QVERIFY(path.removeVertex(1));
+  QCOMPARE(path.getVertex(1), QPointF(10, 0));
+  QVERIFY(!path.removeVertex(4));
+  QVERIFY(path.removeVertex(3));
+  // Three vertices are the fewest.
+  QVERIFY(!path.removeVertex(0));
+  QCOMPARE(path.nVertices(), Path::MIN_VERTICES);
+}
+
+void TestShape::pathHandleIsNeverMirrored()
+{
+  Path l = makeLShape();
+  // The side whose middle is furthest to the right: from (20, 30) to (20, 20).
+  QVERIFY(nearPoint(handleAnchor(l).point, QPointF(20, 25)));
+  QVERIFY(nearPoint(handleAnchor(l).outward, QPointF(1, 0)));
+  QVERIFY(!handleAnchor(l).isMirrored());
+
+  // The same outline given in the other direction.
+  QVector<QPointF> reversed = l.getVertices();
+  std::reverse(reversed.begin(), reversed.end());
+  Path other(reversed);
+  QVERIFY(nearPoint(handleAnchor(other).point, QPointF(20, 25)));
+  QVERIFY(!handleAnchor(other).isMirrored());
 }
