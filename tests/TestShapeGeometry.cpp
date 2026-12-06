@@ -474,3 +474,126 @@ void TestShapeGeometry::nearestSideIsFoundWithinTheRadius()
   QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(98, 1), radius), 0);
   QCOMPARE(ShapeGeometry::nearestSide(QVector<QPointF>(), QPointF(0, 0), radius), -1);
 }
+
+namespace {
+/// The length of the handles of four curves that draw a circle, as a part of its radius.
+const qreal CIRCLE_HANDLE = 0.5522847498;
+
+/// A circle of the given radius around the origin, by four smooth vertices.
+void circlePath(qreal radius, QVector<QPointF>& vertices, QVector<QPointF>& handlesIn, QVector<QPointF>& handlesOut)
+{
+  const qreal k = CIRCLE_HANDLE * radius;
+  vertices = { {radius, 0}, {0, radius}, {-radius, 0}, {0, -radius} };
+  handlesOut = { {0, k}, {-k, 0}, {0, -k}, {k, 0} };
+  handlesIn = { {0, -k}, {k, 0}, {0, k}, {-k, 0} };
+}
+
+qreal polygonArea(const QPolygonF& polygon)
+{
+  qreal twice = 0;
+  for (int i = 0; i < polygon.size(); i++)
+  {
+    const QPointF& a = polygon.at(i);
+    const QPointF& b = polygon.at((i + 1) % polygon.size());
+    twice += a.x() * b.y() - b.x() * a.y();
+  }
+  return std::fabs(twice) / 2;
+}
+}
+
+void TestShapeGeometry::roundPathHasTheAreaOfADisc()
+{
+  const qreal radius = 300;
+  QVector<QPointF> vertices, handlesIn, handlesOut;
+  circlePath(radius, vertices, handlesIn, handlesOut);
+
+  const QPolygonF outline = ShapeGeometry::flattenPath(vertices, handlesIn, handlesOut);
+  const qreal disc = M_PI * radius * radius;
+  QVERIFY2(std::fabs(polygonArea(outline) - disc) < 0.005 * disc,
+           qPrintable(QString("area %1 for %2").arg(polygonArea(outline)).arg(disc)));
+  // The segments never leave the circle by more than a tenth of a pixel, at their ends or in their
+  // middle.
+  for (int i = 0; i < outline.size(); i++)
+  {
+    const QPointF a = outline.at(i);
+    const QPointF middle = (a + outline.at((i + 1) % outline.size())) / 2;
+    QVERIFY(std::fabs(QLineF(QPointF(), a).length() - radius) < 0.1);
+    QVERIFY(std::fabs(QLineF(QPointF(), middle).length() - radius) < 0.1);
+  }
+
+  // Its triangles fill the same area.
+  qreal filled = 0;
+  const QVector<QPointF> triangles = ShapeGeometry::fillTriangles(outline);
+  for (int i = 0; i + 2 < triangles.size(); i += 3)
+    filled += polygonArea(QPolygonF({ triangles.at(i), triangles.at(i + 1), triangles.at(i + 2) }));
+  QVERIFY(std::fabs(filled - polygonArea(outline)) < 1e-6 * disc);
+}
+
+void TestShapeGeometry::straightSideAddsNoPoint()
+{
+  // A square whose top side only is curved: the outline keeps its three other corners only.
+  const QVector<QPointF> square { {0, 0}, {100, 0}, {100, 100}, {0, 100} };
+  QCOMPARE(ShapeGeometry::flattenPath(square, {}, {}), QPolygonF(square));
+
+  const QVector<QPointF> handlesOut { {30, -30}, {}, {}, {} };
+  const QPolygonF outline = ShapeGeometry::flattenPath(square, {}, handlesOut);
+  QVERIFY(outline.size() > square.size());
+  QCOMPARE(outline.at(0), square.at(0));
+  QCOMPARE(outline.at(outline.size() - 3), square.at(1));
+  QCOMPARE(outline.at(outline.size() - 2), square.at(2));
+  QCOMPARE(outline.at(outline.size() - 1), square.at(3));
+}
+
+void TestShapeGeometry::splitKeepsTheCurve()
+{
+  QVector<QPointF> vertices, handlesIn, handlesOut;
+  circlePath(100, vertices, handlesIn, handlesOut);
+
+  const qreal t = 0.3;
+  const ShapeGeometry::PathSide before = ShapeGeometry::pathSide(vertices, handlesIn, handlesOut, 0);
+  const ShapeGeometry::PathSplit split = ShapeGeometry::splitPathSide(vertices, handlesIn, handlesOut, 0, t);
+  QVERIFY(QLineF(split.point, before.at(t)).length() < 1e-9);
+
+  // The two halves draw the same curve as the side.
+  vertices.insert(1, split.point);
+  handlesIn.insert(1, split.handleIn);
+  handlesOut.insert(1, split.handleOut);
+  handlesOut[0] = split.startOut;
+  handlesIn[2] = split.endIn;
+  const ShapeGeometry::PathSide first = ShapeGeometry::pathSide(vertices, handlesIn, handlesOut, 0);
+  const ShapeGeometry::PathSide second = ShapeGeometry::pathSide(vertices, handlesIn, handlesOut, 1);
+  for (qreal u : { 0.1, 0.5, 0.9 })
+  {
+    QVERIFY(QLineF(first.at(u), before.at(u * t)).length() < 1e-9);
+    QVERIFY(QLineF(second.at(u), before.at(t + u * (1 - t))).length() < 1e-9);
+  }
+
+  // A straight side gets a corner, its ends keep their handles.
+  const QVector<QPointF> square { {0, 0}, {100, 0}, {100, 100}, {0, 100} };
+  const ShapeGeometry::PathSplit straight = ShapeGeometry::splitPathSide(square, {}, {}, 1, 0.25);
+  QCOMPARE(straight.point, QPointF(100, 25));
+  QCOMPARE(straight.handleIn, QPointF());
+  QCOMPARE(straight.handleOut, QPointF());
+}
+
+void TestShapeGeometry::nearestPathSideFollowsTheCurve()
+{
+  QVector<QPointF> vertices, handlesIn, handlesOut;
+  circlePath(100, vertices, handlesIn, handlesOut);
+
+  // On the bulge of the first quarter, far from the straight line between its ends.
+  const QPointF onCurve(100 * std::cos(M_PI / 4), 100 * std::sin(M_PI / 4));
+  qreal t = -1;
+  QPointF foot;
+  QCOMPARE(ShapeGeometry::nearestPathSide(vertices, handlesIn, handlesOut, onCurve + QPointF(2, 2), 5, &t, &foot), 0);
+  QVERIFY(std::fabs(t - 0.5) < 0.02);
+  QVERIFY(QLineF(foot, onCurve).length() < 0.5);
+  // The middle of the straight line between the ends is far from the curve.
+  QCOMPARE(ShapeGeometry::nearestPathSide(vertices, handlesIn, handlesOut, QPointF(50, 50), 5), -1);
+}
+
+void TestShapeGeometry::smoothHandleIsParallelToTheNeighbours()
+{
+  QCOMPARE(ShapeGeometry::smoothHandle(QPointF(0, 0), QPointF(60, 0)), QPointF(10, 0));
+  QCOMPARE(ShapeGeometry::smoothHandle(QPointF(0, 60), QPointF(0, 0)), QPointF(0, -10));
+}

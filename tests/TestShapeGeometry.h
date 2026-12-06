@@ -40,6 +40,11 @@ private slots:
   void pathReadsTheImageOfEachPoint();
   void outlineFitsInTheMiddleOfAFrame();
   void nearestSideIsFoundWithinTheRadius();
+  void roundPathHasTheAreaOfADisc();
+  void straightSideAddsNoPoint();
+  void splitKeepsTheCurve();
+  void nearestPathSideFollowsTheCurve();
+  void smoothHandleIsParallelToTheNeighbours();
 };
 
 #endif /* TEST_SHAPE_GEOMETRY_H_ */
