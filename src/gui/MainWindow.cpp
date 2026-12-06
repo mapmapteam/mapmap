@@ -3350,9 +3350,9 @@ void MainWindow::createLayout()
   QHBoxLayout* drawBannerLayout = new QHBoxLayout(drawBanner);
   drawBannerLayout->setContentsMargins(LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2,
                                        LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2);
-  QLabel* drawBannerText = new QLabel(tr("Drawing a free shape: click its points in the output editor, "
-                                         "Shift for straight sides. Backspace removes the last point; Return, "
-                                         "Escape, a double click or a click on the first point finishes."),
+  QLabel* drawBannerText = new QLabel(tr("Drawing a free shape in the output editor: click for a corner, drag for a "
+                                         "curve, Shift for steps of 45°. Backspace removes the last point; "
+                                         "Return, Escape, a double click or a click on the first point finishes."),
                                       drawBanner);
   drawBannerText->setWordWrap(true);
   drawBannerLayout->addWidget(drawBannerText, 1);

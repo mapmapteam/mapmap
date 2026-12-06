@@ -329,6 +329,11 @@ protected:
   // Where the pointer is over this editor while a free shape is drawn.
   std::optional<QPointF> _drawingPointer;
 
+  // While the button stays down after placing a point of the free shape being drawn: the point,
+  // whose handles follow the pointer once it goes farther than the drag distance.
+  std::optional<QPointF> _drawnPointDrag;
+  bool _drawnPointDragged = false;
+
   // The vertex of a free shape the last right click fell on, or -1.
   int _contextVertex = -1;
 

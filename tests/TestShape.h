@@ -75,6 +75,7 @@ private slots:
   void drawingKeepsSidesAtSteps_data();
   void drawingKeepsSidesAtSteps();
   void drawingClosesOnTheFirstPoint();
+  void drawingDragMakesASmoothPoint();
   void drawingGivesTheAngleOfTheSide_data();
   void drawingGivesTheAngleOfTheSide();
 };
