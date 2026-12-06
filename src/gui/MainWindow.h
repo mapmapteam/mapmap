@@ -254,11 +254,11 @@ public slots:
 
   /**
    * Adds a layer of free shapes on the current source: its output outline goes through the
-   * given vertices, and its input outline is the same drawing, the largest that fits in the
-   * image of the source, in its middle. Returns false, and adds nothing, without a current
-   * source or with fewer than three vertices.
+   * given vertices, curved by their handles, and its input outline is the same drawing, the
+   * largest that fits in the image of the source, in its middle. Returns false, and adds nothing,
+   * without a current source or with fewer than three vertices.
    */
-  bool addFreeShape(const QVector<QPointF>& vertices);
+  bool addFreeShape(const PathData& data);
 
   /// Shows the Media tab of a layer the user just made.
   void showNewLayerMedia(uid layerId);

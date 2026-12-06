@@ -121,20 +121,9 @@ void FreeShapeTool::_updateLayer()
     return;
   }
 
-  // The outline in the source: the same drawing, curves included, the largest that fits in the
-  // image, in its middle. Its handles, offsets, only scale.
+  // The outline in the source: the same drawing, the largest that fits in the image.
   const PathData output { _drawing.points(), _drawing.handlesIn(), _drawing.handlesOut() };
-  const QPolygonF outline = ShapeGeometry::flattenPath(output.vertices, output.handlesIn, output.handlesOut);
-  const QTransform fit = ShapeGeometry::fitAffine(
-        outline, ShapeGeometry::fitOutlineInRect(outline, texture->getRect()));
-  const QTransform fitHandles(fit.m11(), fit.m12(), fit.m21(), fit.m22(), 0, 0);
-  PathData input;
-  for (int i = 0; i < output.vertices.size(); i++)
-  {
-    input.vertices << fit.map(output.vertices.at(i));
-    input.handlesIn << fitHandles.map(output.handlesIn.at(i));
-    input.handlesOut << fitHandles.map(output.handlesOut.at(i));
-  }
+  const PathData input = Path::fitInRect(output, texture->getRect());
 
   if (layer.isNull())
   {

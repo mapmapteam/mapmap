@@ -247,6 +247,30 @@ bool readPoints(const QJsonValue& value, QVector<QPointF>& points)
   return true;
 }
 
+/// The numbers that give the handles of a vertex: in x, in y, out x, out y.
+const int HANDLE_NUMBERS = 4;
+
+/// Reads the handles of the vertices of a free shape, each [in x, in y, out x, out y]. Returns
+/// false when the value is not an array of such entries, one per vertex.
+bool readHandles(const QJsonValue& value, int nVertices, QVector<QPointF>& handlesIn,
+                 QVector<QPointF>& handlesOut)
+{
+  if (!value.isArray() || value.toArray().size() != nVertices)
+    return false;
+  for (const QJsonValue& v : value.toArray())
+  {
+    const QJsonArray numbers = v.toArray();
+    if (numbers.size() != HANDLE_NUMBERS)
+      return false;
+    for (const QJsonValue& number : numbers)
+      if (!number.isDouble())
+        return false;
+    handlesIn << QPointF(numbers.at(0).toDouble(), numbers.at(1).toDouble());
+    handlesOut << QPointF(numbers.at(2).toDouble(), numbers.at(3).toDouble());
+  }
+  return true;
+}
+
 QJsonObject textResult(const QString& text, bool isError = false)
 {
   QJsonObject content;
@@ -353,11 +377,15 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     else if (shape == "ellipse")   _mainWindow->addEllipse();
     else if (shape == "path")
     {
-      QVector<QPointF> points;
-      if (!readPoints(args.value("vertices"), points) || points.size() < Path::MIN_VERTICES)
+      PathData data;
+      if (!readPoints(args.value("vertices"), data.vertices) || data.vertices.size() < Path::MIN_VERTICES)
         return textResult(QString("A free shape ('path') needs 'vertices': an array of %1 points or more, "
                                   "each {\"x\": x, \"y\": y} or [x, y].").arg(Path::MIN_VERTICES), true);
-      if (!_mainWindow->addFreeShape(points))
+      if (args.contains("handles")
+          && !readHandles(args.value("handles"), data.vertices.size(), data.handlesIn, data.handlesOut))
+        return textResult("'handles' needs one entry per vertex, each [in x, in y, out x, out y]: the handles "
+                          "coming into the vertex and leaving it, as offsets from it.", true);
+      if (!_mainWindow->addFreeShape(data))
         return textResult("Failed to create layer.", true);
     }
     else return textResult(QString("Unknown shape '%1'. Use triangle, quad, ellipse or path.").arg(shape), true);
@@ -789,7 +817,12 @@ QJsonArray McpServer::toolDefinitions() const
                                                "shape through the given vertices (default \"quad\").")},
                       {"vertices", QJsonObject{{"type", "array"}, {"description", "For \"path\" only: its points in the "
                         "output, three or more, each {x, y} or [x, y]. Its sides may cross; everything they surround "
-                        "is filled. The part of the image it shows is the same outline, the largest that fits in the image."}}}
+                        "is filled. The part of the image it shows is the same outline, the largest that fits in the image."}}},
+                      {"handles", QJsonObject{{"type", "array"}, {"description", "For \"path\" only, optional: one entry "
+                        "per vertex, [in x, in y, out x, out y], its handle coming in and its handle leaving, as offsets "
+                        "from it. The side from a vertex to the next is the Bézier curve through the handle leaving the "
+                        "first and the one coming into the second; [0, 0, 0, 0] makes a corner. Without it, every side "
+                        "is straight."}}}
                     },
                     QJsonArray{"source_id", "shape"}));
   tools.append(tool("delete_source", "Delete a source and its associated layers.",

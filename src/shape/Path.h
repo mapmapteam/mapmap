@@ -103,6 +103,12 @@ public:
   void setPath(const QVector<QPointF>& vertices_, const QVector<QPointF>& handlesIn,
                const QVector<QPointF>& handlesOut);
 
+  /**
+   * Returns the outline moved and scaled, without changing its proportions, curves included, to
+   * be the largest that fits in frame, in its centre: the handles, offsets, only scale.
+   */
+  static PathData fitInRect(const PathData& data, const QRectF& frame);
+
   /// Returns the vertices and their handles.
   PathData pathData() const { return PathData { getVertices(), _handlesIn, _handlesOut }; }
 
