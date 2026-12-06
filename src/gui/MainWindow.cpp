@@ -881,6 +881,18 @@ void MainWindow::handleElementEffectsChanged(uid elementId)
 void MainWindow::handleElementSettingChanged(uid elementId, const QString& path, const QVariant& value)
 {
   Q_UNUSED(value);
+
+  // Whatever changed it (the panel, an editor, a key, MIDI, OSC or MCP), a setting the project
+  // file keeps makes the project modified, so that quitting asks to save it. Opening a project
+  // sets it back to unmodified once it is read (see setCurrentFile()).
+  if (!isWindowModified())
+  {
+    const Element* element = qobject_cast<const Element*>(sender());
+    const Setting* setting = element ? element->settings()->find(path) : nullptr;
+    if (setting && setting->info().isStored())
+      windowModified();
+  }
+
   if (isEffectSwitchPath(path))
     handleElementEffectsChanged(elementId);
 }
@@ -4929,7 +4941,10 @@ void MainWindow::showStackChange()
   updateGroupActions();
 
   for (const Group::ptr& group : mappingManager->getGroups())
+  {
     connect(group.data(), &Group::settingChanged, this, &MainWindow::groupPropertyChanged, Qt::UniqueConnection);
+    connect(group.data(), &Group::settingChanged, this, &MainWindow::handleElementSettingChanged, Qt::UniqueConnection);
+  }
 
   updateCanvases();
   updatePlayingState();
