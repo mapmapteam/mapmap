@@ -163,6 +163,78 @@ QVector<QPointF> fitOutlineInRect(const QVector<QPointF>& outline, const QRectF&
 int nearestSide(const QVector<QPointF>& outline, const QPointF& point, qreal radius, QPointF* foot = nullptr);
 
 /**
+ * A side of a free shape, from one vertex to the next: a cubic Bézier curve, or a straight line
+ * when both of its inner control points are on its ends.
+ */
+struct PathSide
+{
+  QPointF start;   ///< The vertex where the side starts.
+  QPointF control1; ///< The end of the handle that leaves the start.
+  QPointF control2; ///< The end of the handle that comes into the end.
+  QPointF end;     ///< The next vertex.
+
+  /// Returns true when the side is a straight line: neither vertex has a handle along it.
+  bool isStraight() const { return control1 == start && control2 == end; }
+
+  /// Returns the point of the side at t, from 0 at its start to 1 at its end.
+  QPointF at(qreal t) const;
+};
+
+/**
+ * Returns side i of a free shape, from vertex i to the next one, the last to the first.
+ * handlesIn and handlesOut give, for each vertex, the handles that come into it and leave it, as
+ * offsets from it; an empty list, or a shorter one, counts as no handles.
+ */
+PathSide pathSide(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                  const QVector<QPointF>& handlesOut, int i);
+
+/// A curved side is cut in straight segments no longer than this, in output pixels...
+const qreal PATH_SEGMENT_LENGTH = 4;
+/// ...and in no more than this number of segments.
+const int MAX_SIDE_SEGMENTS = 64;
+
+/**
+ * Returns the outline of a free shape as straight segments: each vertex, and between two of
+ * them, if the side is curved, points of the curve no more than maxSegmentLength apart. A straight
+ * side adds no point.
+ */
+QPolygonF flattenPath(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                      const QVector<QPointF>& handlesOut, qreal maxSegmentLength = PATH_SEGMENT_LENGTH);
+
+/// A side cut in two without changing the curve (see splitPathSide()).
+struct PathSplit
+{
+  QPointF point;     ///< The new vertex.
+  QPointF handleIn;  ///< Its handle coming in, as an offset from it.
+  QPointF handleOut; ///< Its handle leaving, as an offset from it.
+  QPointF startOut;  ///< The new handle that leaves the start of the side.
+  QPointF endIn;     ///< The new handle that comes into the end of the side.
+};
+
+/**
+ * Cuts side i at t, from 0 at its start to 1 at its end, without changing its curve. On a
+ * straight side, the new vertex is a corner and the ends keep their handles.
+ */
+PathSplit splitPathSide(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                        const QVector<QPointF>& handlesOut, int i, qreal t);
+
+/**
+ * Returns the side of a free shape nearest to point, if it is less than radius away, or -1.
+ * When t is given, it receives where on that side, from 0 to 1; when foot is given, the point of
+ * the side nearest to point.
+ */
+int nearestPathSide(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                    const QVector<QPointF>& handlesOut, const QPointF& point, qreal radius,
+                    qreal* t = nullptr, QPointF* foot = nullptr);
+
+/**
+ * Returns the handle that leaves a vertex made smooth between two neighbours: parallel to the line
+ * from the previous neighbour to the next one, a sixth of its length. The handle coming in is its
+ * opposite.
+ */
+QPointF smoothHandle(const QPointF& previous, const QPointF& next);
+
+/**
  * Returns the vertices that show a free shape: the triangles of its outline, each point
  * reading the texture at its image by @a outputToInput.
  *
