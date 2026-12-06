@@ -360,8 +360,8 @@ public slots:
    */
   bool deleteGroup(uid groupId, bool withLayers);
 
-  /// Clone/duplicate a mapping
-  void duplicateLayer(uid mappingId);
+  /// Clone/duplicate a mapping; returns the id of the copy.
+  uid duplicateLayer(uid mappingId);
 
   /// Deletes/removes a source and all associated mappigns.
   void deleteSource(uid sourceId, bool replace = false);
@@ -1025,6 +1025,9 @@ private:
   void askToDeleteGroup(uid groupId);
   /// Does what a drop in the list asks, as one step to undo.
   void placeDroppedLayers(const QVector<uid>& layerIds, uid groupId, int index);
+  /// Duplicates the layers dropped with the copy key, and puts the copies at the place of the
+  /// drop (see LayerTreeModel::layersCopyRequested()), as one step to undo.
+  void copyDroppedLayers(const QVector<uid>& layerIds, uid groupId, int index);
   void moveDroppedGroup(uid groupId, int index);
   void moveDroppedLayer(uid layerId, int row);
   /// Changes the stack as one step to undo, named text. Returns false when nothing changed.

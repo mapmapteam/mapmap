@@ -787,6 +787,23 @@ void MainWindow::placeDroppedLayers(const QVector<uid>& layerIds, uid groupId, i
   });
 }
 
+void MainWindow::copyDroppedLayers(const QVector<uid>& layerIds, uid groupId, int index)
+{
+  if (layerIds.isEmpty() || refuseInPerformanceMode())
+    return;
+  undoStack->beginMacro(layerIds.size() == 1 ? tr("Duplicate layer") : tr("Duplicate layers"));
+  QVector<uid> copies;
+  for (uid layerId : layerIds)
+    if (!mappingManager->getLayerById(layerId).isNull())
+      copies << duplicateLayer(layerId);
+  // Each copy is a new place at the top of the stack, which moves the places below.
+  const int place = groupId == NULL_UID ? index + int(copies.size()) : index;
+  changeStack(tr("Move layer"), [this, &copies, groupId, place]() {
+    return mappingManager->placeLayers(copies, groupId, place);
+  });
+  undoStack->endMacro();
+}
+
 void MainWindow::moveDroppedLayer(uid layerId, int row)
 {
   // As Raise and Lower, a layer dragged to another row is one step to undo.
@@ -2727,7 +2744,7 @@ void MainWindow::deleteLayer(uid layerId)
   }
 }
 
-void MainWindow::duplicateLayer(uid layerId)
+uid MainWindow::duplicateLayer(uid layerId)
 {
   // Clone current Mapping.
   Layer::ptr clonedMappingPtr(mappingManager->getLayerById(layerId)->clone());
@@ -2737,6 +2754,7 @@ void MainWindow::duplicateLayer(uid layerId)
 
   // Lets the undo-stack handle Undo/Redo the duplication of mapping item.
   undoStack->push(new DuplicateLayerCommand(this, cloneId));
+  return cloneId;
 }
 
 uid MainWindow::addEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId, int index)
@@ -2850,6 +2868,8 @@ void MainWindow::createLayout()
   layerList->setDragEnabled(true);
   layerList->setAcceptDrops(true);
   layerList->setDropIndicatorShown(true);
+  // A drag moves; the copy key (Ctrl, or Option on macOS) copies.
+  layerList->setDefaultDropAction(Qt::MoveAction);
   layerList->setEditTriggers(QAbstractItemView::DoubleClicked);
   layerList->setMinimumHeight(MAPPING_LIST_MINIMUM_HEIGHT);
   layerList->setContentsMargins(0, 0, 0, 0);
@@ -6128,6 +6148,7 @@ void MainWindow::connectProjectWidgets()
   connect(layerItemDelegate, &LayerItemDelegate::itemRemoved, this, &MainWindow::deleteLayerFromList);
   connect(layerItemDelegate, &LayerItemDelegate::groupRemoved, this, &MainWindow::askToDeleteGroup);
   connect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
+  connect(layerListModel, &LayerTreeModel::layersCopyRequested, this, &MainWindow::copyDroppedLayers);
   connect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
   connect(layerList->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateGroupActions);
 
@@ -6157,6 +6178,7 @@ void MainWindow::disconnectProjectWidgets()
   disconnect(layerItemDelegate, &LayerItemDelegate::itemRemoved, this, &MainWindow::deleteLayerFromList);
   disconnect(layerItemDelegate, &LayerItemDelegate::groupRemoved, this, &MainWindow::askToDeleteGroup);
   disconnect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
+  disconnect(layerListModel, &LayerTreeModel::layersCopyRequested, this, &MainWindow::copyDroppedLayers);
   disconnect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
   disconnect(layerList->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateGroupActions);
 

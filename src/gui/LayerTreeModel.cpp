@@ -261,7 +261,8 @@ Qt::ItemFlags LayerTreeModel::flags(const QModelIndex &index) const
 
 Qt::DropActions LayerTreeModel::supportedDropActions() const
 {
-  return Qt::MoveAction;
+  // Moved by default (see the default drop action of the view); copied with the copy key.
+  return Qt::MoveAction | Qt::CopyAction;
 }
 
 #define MIMETYPE QLatin1String("mapping/model.item.list")
@@ -341,8 +342,11 @@ bool LayerTreeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
       return false;
   }
 
-  // A group goes between the rows of the top level, alone: a group holds no group.
+  // A group goes between the rows of the top level, alone: a group holds no group. A group
+  // is not copied.
   if (!groups.isEmpty()) {
+    if (action == Qt::CopyAction)
+      return false;
     if (groups.size() > 1 || !layers.isEmpty() || parent.isValid())
       return false;
     const int gap = row < 0 ? int(_rows.size()) : qMin(row, int(_rows.size()));
@@ -374,6 +378,12 @@ bool LayerTreeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
   } else {
     // Among the rows under a layer, its effects.
     return false;
+  }
+
+  // Copies go where the layers would go; the layers stay where they are.
+  if (action == Qt::CopyAction) {
+    emit layersCopyRequested(layers, groupId, index);
+    return true;
   }
 
   // One layer in no group, moved at the top level: its row among all the layers, as the stack

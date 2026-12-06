@@ -799,6 +799,64 @@ void TestLayerTree::dragMovesGroups()
   QCOMPARE(placed.count(), 0);
 }
 
+void TestLayerTree::copyDropAsksForCopies()
+{
+  ThreeLayers t;
+  QSignalSpy copied(&t.model, &LayerTreeModel::layersCopyRequested);
+  QSignalSpy moved(&t.model, &LayerTreeModel::layerMoveRequested);
+  QSignalSpy placed(&t.model, &LayerTreeModel::layersPlaceRequested);
+  QVERIFY(t.model.supportedDropActions() & Qt::CopyAction);
+  auto drop = [&t](const QModelIndexList& rows, int row, const QModelIndex& parent) {
+    QMimeData* data = t.model.mimeData(rows);
+    const bool dropped = t.model.dropMimeData(data, Qt::CopyAction, row, -1, parent);
+    delete data;
+    return dropped;
+  };
+
+  // The top layer copied to the bottom: the place among the rows as they are; nothing moves.
+  QVERIFY(drop({ t.model.index(0, MM::IconAndNameColum) }, 3, QModelIndex()));
+  QCOMPARE(copied.count(), 1);
+  QCOMPARE(copied.at(0).at(0).value<QVector<uid>>(), QVector<uid>({ t.id(2) }));
+  QCOMPARE(copied.at(0).at(1).toInt(), NULL_UID);
+  QCOMPARE(copied.at(0).at(2).toInt(), 3);
+  QCOMPARE(moved.count(), 0);
+  QCOMPARE(placed.count(), 0);
+  QCOMPARE(layerNames(t.model), QStringList({ "Layer 3", "Layer 2", "Layer 1" }));
+
+  // Where the main window puts the copy: each copy first goes to the top of the stack, which
+  // moves the places below by one.
+  Layer::ptr copy(t.layers.at(2)->clone());
+  t.manager.addLayer(copy);
+  QVERIFY(t.manager.placeLayers({ copy->getId() }, NULL_UID, 3 + 1));
+  // Index 0 is the top of the stack: the copy is at the bottom, the original at the top.
+  QCOMPARE(t.manager.getLayerIndex(copy->getId()), 3);
+  QCOMPARE(t.manager.getLayerIndex(t.id(2)), 0);
+}
+
+void TestLayerTree::copyDropRefusesGroups()
+{
+  ThreeLayers t;
+  QObject::disconnect(&t.model, nullptr, &t.manager, nullptr);
+  QObject::disconnect(&t.manager, nullptr, &t.model, nullptr);
+  groupTwo(t);
+  QSignalSpy copied(&t.model, &LayerTreeModel::layersCopyRequested);
+  QSignalSpy moved(&t.model, &LayerTreeModel::groupMoveRequested);
+  const QModelIndex group = t.model.groupIndex(TOYS);
+  QMimeData* data = t.model.mimeData({ group });
+  QVERIFY(!t.model.dropMimeData(data, Qt::CopyAction, 0, -1, QModelIndex()));
+  delete data;
+  QCOMPARE(copied.count(), 0);
+  QCOMPARE(moved.count(), 0);
+
+  // A layer copied into the group: at its place among the layers of the group.
+  data = t.model.mimeData({ t.model.layerIndex(t.id(2), MM::IconAndNameColum) });
+  QVERIFY(t.model.dropMimeData(data, Qt::CopyAction, 1, -1, group));
+  delete data;
+  QCOMPARE(copied.count(), 1);
+  QCOMPARE(copied.at(0).at(1).toInt(), TOYS);
+  QCOMPARE(copied.at(0).at(2).toInt(), 1);
+}
+
 void TestLayerTree::delegateClicksOnGroupButtons()
 {
   ThreeLayers t;
