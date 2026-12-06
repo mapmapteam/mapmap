@@ -21,6 +21,7 @@
 #define SHAPE_GEOMETRY_H_
 
 #include <QPointF>
+#include <QPolygonF>
 #include <QRectF>
 #include <QTransform>
 #include <QVector>
@@ -125,6 +126,39 @@ void appendQuad(const QRectF& textureRect, const QuadCorners& quad, QVector<Text
 QVector<TexturedVertex> ellipse(const QRectF& textureRect, const QTransform& outputToInput,
                                 const QTransform& fromUnitCircle, const QPointF& center,
                                 const QTransform& sceneToItem, int nTriangles);
+
+/**
+ * Returns triangles that fill a closed outline, three points per triangle, in the
+ * coordinates of the outline. Everything the outline surrounds is filled by the non-zero
+ * winding rule (Qt::WindingFill): its sides may cross, and a loop drawn twice in the same
+ * direction stays filled, while a loop drawn back in the other direction makes a hole.
+ *
+ * The outline is cut in horizontal bands at the height of each vertex and of each crossing
+ * of two sides; in each band, the filled parts are trapezoids, cut in two triangles. Aligned
+ * or repeated vertices are allowed. An outline of fewer than three vertices, or without
+ * area, gives no triangle.
+ */
+QVector<QPointF> fillTriangles(const QPolygonF& outline);
+
+/**
+ * Returns the affine transform that brings the points @a from closest to the points
+ * @a to, by least squares: exact when the two lists are an affine image of each other.
+ * Only the first points of the longer list are used. When @a from has fewer than three
+ * points, or all on a line, the transform is the translation between their centres.
+ */
+QTransform fitAffine(const QVector<QPointF>& from, const QVector<QPointF>& to);
+
+/**
+ * Returns the vertices that show a free shape: the triangles of its outline, each point
+ * reading the texture at its image by @a outputToInput.
+ *
+ * @param textureRect the place of the texture in the source view
+ * @param triangles the triangles of the output outline, as fillTriangles() gives them, in scene coordinates
+ * @param outputToInput from the output outline to the input outline (see fitAffine())
+ * @param sceneToItem from scene coordinates to the coordinates of the graphics item
+ */
+QVector<TexturedVertex> path(const QRectF& textureRect, const QVector<QPointF>& triangles,
+                             const QTransform& outputToInput, const QTransform& sceneToItem);
 
 } // namespace ShapeGeometry
 
