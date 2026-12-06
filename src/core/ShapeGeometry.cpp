@@ -376,6 +376,124 @@ int nearestSide(const QVector<QPointF>& outline, const QPointF& point, qreal rad
   return nearest;
 }
 
+namespace {
+/// Points of each side tried when looking for the one nearest to the pointer.
+const int NEAREST_SAMPLES = 64;
+/// A smooth vertex gets handles of this part of the distance between its neighbours.
+const qreal SMOOTH_HANDLE_PART = 1.0 / 6;
+/// The shortest segment a curve is cut in, whatever is asked.
+const qreal MIN_SEGMENT_LENGTH = 1e-3;
+
+QPointF lerp(const QPointF& a, const QPointF& b, qreal t)
+{
+  return a + t * (b - a);
+}
+
+QPointF handleAt(const QVector<QPointF>& handles, int i)
+{
+  return (i < handles.size()) ? handles.at(i) : QPointF();
+}
+}
+
+QPointF PathSide::at(qreal t) const
+{
+  const qreal u = 1 - t;
+  return u * u * u * start + 3 * u * u * t * control1 + 3 * u * t * t * control2 + t * t * t * end;
+}
+
+PathSide pathSide(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                  const QVector<QPointF>& handlesOut, int i)
+{
+  const int n = vertices.size();
+  const int next = (i + 1) % n;
+  return PathSide { vertices.at(i), vertices.at(i) + handleAt(handlesOut, i),
+                    vertices.at(next) + handleAt(handlesIn, next), vertices.at(next) };
+}
+
+QPolygonF flattenPath(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                      const QVector<QPointF>& handlesOut, qreal maxSegmentLength)
+{
+  QPolygonF outline;
+  const int n = vertices.size();
+  for (int i = 0; i < n; i++)
+  {
+    outline << vertices.at(i);
+    const PathSide side = pathSide(vertices, handlesIn, handlesOut, i);
+    if (side.isStraight() || n < 2)
+      continue;
+    // The curve is never longer than the lines through its control points.
+    const qreal length = QLineF(side.start, side.control1).length() + QLineF(side.control1, side.control2).length()
+                         + QLineF(side.control2, side.end).length();
+    const int segments = std::clamp(int(std::ceil(length / qMax(maxSegmentLength, MIN_SEGMENT_LENGTH))),
+                                    1, MAX_SIDE_SEGMENTS);
+    for (int k = 1; k < segments; k++)
+      outline << side.at(qreal(k) / segments);
+  }
+  return outline;
+}
+
+PathSplit splitPathSide(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                        const QVector<QPointF>& handlesOut, int i, qreal t)
+{
+  const int next = (i + 1) % vertices.size();
+  const PathSide side = pathSide(vertices, handlesIn, handlesOut, i);
+  if (side.isStraight())
+    return PathSplit { lerp(side.start, side.end, t), QPointF(), QPointF(),
+                       handleAt(handlesOut, i), handleAt(handlesIn, next) };
+
+  // De Casteljau: the two halves of the curve, each a curve of its own.
+  const QPointF a = lerp(side.start, side.control1, t);
+  const QPointF b = lerp(side.control1, side.control2, t);
+  const QPointF c = lerp(side.control2, side.end, t);
+  const QPointF ab = lerp(a, b, t);
+  const QPointF bc = lerp(b, c, t);
+  const QPointF point = lerp(ab, bc, t);
+  return PathSplit { point, ab - point, bc - point, a - side.start, c - side.end };
+}
+
+int nearestPathSide(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                    const QVector<QPointF>& handlesOut, const QPointF& point, qreal radius,
+                    qreal* t, QPointF* foot)
+{
+  int nearest = -1;
+  qreal nearestDistance = radius;
+  const int n = vertices.size();
+  for (int i = 0; i < n && n >= 2; i++)
+  {
+    const PathSide side = pathSide(vertices, handlesIn, handlesOut, i);
+    // Each piece of the side between two samples, as a straight line.
+    const int samples = side.isStraight() ? 1 : NEAREST_SAMPLES;
+    QPointF previous = side.start;
+    for (int k = 1; k <= samples; k++)
+    {
+      const QPointF current = side.at(qreal(k) / samples);
+      const QPointF piece = current - previous;
+      const qreal lengthSquared = QPointF::dotProduct(piece, piece);
+      const qreal along = (lengthSquared > 0)
+                          ? std::clamp(QPointF::dotProduct(point - previous, piece) / lengthSquared, qreal(0), qreal(1))
+                          : 0;
+      const QPointF onPiece = previous + along * piece;
+      const qreal distance = QLineF(point, onPiece).length();
+      if (distance < nearestDistance)
+      {
+        nearest = i;
+        nearestDistance = distance;
+        if (t)
+          *t = (k - 1 + along) / samples;
+        if (foot)
+          *foot = onPiece;
+      }
+      previous = current;
+    }
+  }
+  return nearest;
+}
+
+QPointF smoothHandle(const QPointF& previous, const QPointF& next)
+{
+  return SMOOTH_HANDLE_PART * (next - previous);
+}
+
 QVector<QPointF> fitOutlineInRect(const QVector<QPointF>& outline, const QRectF& frame)
 {
   const QRectF bounds = QPolygonF(outline).boundingRect();
