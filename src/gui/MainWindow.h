@@ -251,6 +251,14 @@ public slots:
   void addTriangle();
   void addEllipse();
 
+  /**
+   * Adds a layer of free shapes on the current source: its output outline goes through the
+   * given vertices, and its input outline is the same drawing, the largest that fits in the
+   * image of the source, in its middle. Returns false, and adds nothing, without a current
+   * source or with fewer than three vertices.
+   */
+  bool addFreeShape(const QVector<QPointF>& vertices);
+
   // CRUD.
 
   /// Clears all mappings and sources, and the history of what can be undone.
