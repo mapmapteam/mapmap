@@ -47,6 +47,8 @@ private slots:
   void removingLayerOfGroupKeepsTheGroup();
   void dragCountsTheLayersOfGroups();
   void dragMovesGroups();
+  void copyDropAsksForCopies();
+  void copyDropRefusesGroups();
   void delegateClicksOnGroupButtons();
   void soloOfLayerTurnsOffAtFirstClick();
   void layerRowShowsItsBlendMode();

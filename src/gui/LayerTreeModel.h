@@ -201,6 +201,13 @@ signals:
    */
   void layersPlaceRequested(const QVector<uid>& layerIds, uid groupId, int index);
 
+  /**
+   * Requests copies of the layers dragged by the view with the copy action (Ctrl, or Option on
+   * macOS), put in this order where layersPlaceRequested() would put the layers themselves;
+   * index counts the rows as they are before the copies are made.
+   */
+  void layersCopyRequested(const QVector<uid>& layerIds, uid groupId, int index);
+
   /// Requests to move the group dragged by the view to a row of the top level, counted before
   /// it leaves its own: see MappingManager::moveGroup().
   void groupMoveRequested(uid groupId, int index);
