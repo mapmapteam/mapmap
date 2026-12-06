@@ -23,6 +23,7 @@
 #include <QTemporaryDir>
 
 #include "Ellipse.h"
+#include "Path.h"
 #include "Generators.h"
 #include "MappingManager.h"
 #include "MetaObjectRegistry.h"
@@ -381,6 +382,32 @@ void TestProjectRoundTrip::rejectsNonProjectJson()
 
   QVERIFY(!readProject(manager, "{\"version\": \"0.6\", \"sources\": [], \"layers\": []}", &error));
   QVERIFY2(error.contains("0.6"), qPrintable(error));
+}
+
+void TestProjectRoundTrip::readsTheCurvesOfFreeShapes()
+{
+  {
+    MappingManager manager;
+    QVERIFY(readProject(manager, readFixture(fixturesDir() + "/path-curves-image.mmp")));
+    QCOMPARE(manager.nLayers(), 1);
+    const Layer::ptr layer = manager.getLayer(0);
+    const Path* output = qobject_cast<const Path*>(layer->getShape().data());
+    const Path* input = qobject_cast<const Path*>(layer->getInputShape().data());
+    QVERIFY(output && input);
+    QCOMPARE(output->handleIn(0), QPointF(64, 0));
+    QCOMPARE(output->handleOut(1), QPointF(64, 64));
+    QVERIFY(!output->isSmooth(2));
+    // The outline in the source keeps its own handles, an image of those of the output.
+    QCOMPARE(input->handleOut(0), QPointF(0, 1));
+    QCOMPARE(input->handleIn(1), QPointF(-1, -1));
+  }
+
+  // Without the list, as in a project of straight free shapes, every vertex is a corner. Each
+  // project is read once the other is gone: both have a source of id 1.
+  MappingManager straight;
+  QVERIFY(readProject(straight, readFixture(fixturesDir() + "/path-image.mmp")));
+  QCOMPARE(straight.nLayers(), 1);
+  QVERIFY(!qobject_cast<const Path*>(straight.getLayer(0)->getShape().data())->hasCurves());
 }
 
 void TestProjectRoundTrip::validatesBeforeReplacingProject()
@@ -777,6 +804,50 @@ void TestProjectRoundTrip::skipsUnusableLayers()
     names << manager.getLayer(i)->getName();
   names.sort();
   QCOMPARE(names, QStringList() << "color-quad" << "texture-triangle");
+}
+
+void TestProjectRoundTrip::readsFreeShapes()
+{
+  // A free shape whose two outlines have as many vertices is read as it is; one whose
+  // outlines differ gets its input outline drawn again from the output one, in the image;
+  // one of two vertices is skipped. A colour layer of an earlier version cannot have one.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "sources": [
+      { "type": "mapmap:color-generator", "id": 1, "name": "red", "color": "#ff0000", "resolution": 256 }
+    ],
+    "layers": [
+      { "type": "mapmap:texture-layer", "id": 1, "name": "matching", "source_id": 1,
+        "destination": { "type": "mapmap:path", "vertices": [[0,0],[40,0],[40,40],[0,40],[20,20]] },
+        "source":      { "type": "mapmap:path", "vertices": [[0,0],[4,0],[4,4],[0,4],[2,2]] } },
+      { "type": "mapmap:texture-layer", "id": 2, "name": "mismatched", "source_id": 1,
+        "destination": { "type": "mapmap:path", "vertices": [[0,0],[200,0],[200,100],[0,100]] },
+        "source":      { "type": "mapmap:path", "vertices": [[0,0],[4,0],[4,4]] } },
+      { "type": "mapmap:texture-layer", "id": 3, "name": "too-few", "source_id": 1,
+        "destination": { "type": "mapmap:path", "vertices": [[0,0],[40,0]] },
+        "source":      { "type": "mapmap:path", "vertices": [[0,0],[4,0]] } }
+    ]
+  })";
+
+  MappingManager manager;
+  QString error;
+  QVERIFY2(readProject(manager, project, &error), qPrintable(error));
+  QCOMPARE(manager.nLayers(), 2);
+
+  Layer::ptr matching = manager.getLayerById(1);
+  QVERIFY(matching);
+  QCOMPARE(matching->getType(), MShape::Path);
+  QCOMPARE(matching->getInputShape()->getVertex(4), QPointF(2, 2));
+
+  // The output outline is twice as wide as high: in the image of 256 × 256 pixels, its
+  // input outline is 256 wide and 128 high, in the middle.
+  Layer::ptr mismatched = manager.getLayerById(2);
+  QVERIFY(mismatched);
+  QCOMPARE(mismatched->getInputShape()->nVertices(), 4);
+  QCOMPARE(mismatched->getInputShape()->getVertex(0), QPointF(0, 64));
+  QCOMPARE(mismatched->getInputShape()->getVertex(2), QPointF(256, 192));
+
+  QVERIFY(manager.getLayerById(3).isNull());
 }
 
 void TestProjectRoundTrip::derivesEllipseCenter()

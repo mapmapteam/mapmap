@@ -47,7 +47,8 @@ struct HandleAnchor {
 /**
  * Returns the anchor of the handle of a shape, in the shape's
  * coordinates: the middle of side 1-2 (quad), of the last column (mesh), of
- * side 2-1 (triangle), or vertex 2 (ellipse, along pointing to vertex 3).
+ * side 2-1 (triangle), vertex 2 (ellipse, along pointing to vertex 3), or the
+ * side whose middle is furthest to the right (free shape, never in mirror).
  */
 HandleAnchor handleAnchor(const MShape& shape);
 

@@ -16,8 +16,11 @@
 #include "Triangle.h"
 #include "Ellipse.h"
 #include "Mesh.h"
+#include "Path.h"
 #include "ShapeHandles.h"
+#include "PathDrawing.h"
 
+#include <algorithm>
 #include <cmath>
 
 using namespace mmp;
@@ -702,4 +705,277 @@ void TestShape::mirroredShapesAreDetected()
   // Upside down is a mirror too.
   Quad flipped(QPointF(0, 20), QPointF(40, 20), QPointF(40, 0), QPointF(0, 0));
   QVERIFY(handleAnchor(flipped).isMirrored());
+}
+
+// A free shape in the form of an L, six vertices, counter-clockwise on screen.
+static Path makeLShape()
+{
+  return Path({ QPointF(0, 0), QPointF(0, 30), QPointF(20, 30),
+                QPointF(20, 20), QPointF(10, 20), QPointF(10, 0) });
+}
+
+void TestShape::pathKeepsCrossingVertices()
+{
+  // A square whose first vertex is dragged across the opposite side: a polygon would hold
+  // it back, a free shape lets the sides cross.
+  Path path({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(0, 10) });
+  QCOMPARE(path.getType(), MShape::Path);
+  path.setVertex(0, QPointF(20, 20));
+  QCOMPARE(path.getVertex(0), QPointF(20, 20));
+}
+
+void TestShape::pathIncludesEveryFilledPart()
+{
+  Path l = makeLShape();
+  QVERIFY(l.includesPoint(QPointF(5, 5)));
+  QVERIFY(l.includesPoint(QPointF(15, 25)));
+  QVERIFY(!l.includesPoint(QPointF(15, 5)));
+
+  // A bow tie: the outline crosses itself once, and both loops are filled.
+  Path bowTie({ QPointF(0, 0), QPointF(20, 20), QPointF(20, 0), QPointF(0, 20) });
+  QVERIFY(bowTie.includesPoint(QPointF(2, 10)));
+  QVERIFY(bowTie.includesPoint(QPointF(18, 10)));
+  QVERIFY(!bowTie.includesPoint(QPointF(10, 2)));
+
+  // A loop drawn twice in the same direction stays filled (non-zero rule).
+  Path twice({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(0, 10),
+               QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(0, 10) });
+  QVERIFY(twice.includesPoint(QPointF(5, 5)));
+}
+
+void TestShape::pathInsertsAndRemovesVertices()
+{
+  Path path({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 10) });
+  QVERIFY(path.insertVertex(3, QPointF(0, 10)));
+  QCOMPARE(path.nVertices(), 4);
+  QCOMPARE(path.getVertex(3), QPointF(0, 10));
+  QVERIFY(path.insertVertex(1, QPointF(5, -5)));
+  QCOMPARE(path.getVertex(1), QPointF(5, -5));
+  QCOMPARE(path.getVertex(2), QPointF(10, 0));
+  QVERIFY(!path.insertVertex(-1, QPointF()));
+  QVERIFY(!path.insertVertex(6, QPointF()));
+
+  QVERIFY(path.removeVertex(1));
+  QCOMPARE(path.getVertex(1), QPointF(10, 0));
+  QVERIFY(!path.removeVertex(4));
+  QVERIFY(path.removeVertex(3));
+  // Three vertices are the fewest.
+  QVERIFY(!path.removeVertex(0));
+  QCOMPARE(path.nVertices(), Path::MIN_VERTICES);
+}
+
+void TestShape::pathHandleIsNeverMirrored()
+{
+  Path l = makeLShape();
+  // The side whose middle is furthest to the right: from (20, 30) to (20, 20).
+  QVERIFY(nearPoint(handleAnchor(l).point, QPointF(20, 25)));
+  QVERIFY(nearPoint(handleAnchor(l).outward, QPointF(1, 0)));
+  QVERIFY(!handleAnchor(l).isMirrored());
+
+  // The same outline given in the other direction.
+  QVector<QPointF> reversed = l.getVertices();
+  std::reverse(reversed.begin(), reversed.end());
+  Path other(reversed);
+  QVERIFY(nearPoint(handleAnchor(other).point, QPointF(20, 25)));
+  QVERIFY(!handleAnchor(other).isMirrored());
+}
+
+/// Makes a square of side 100 at the origin, whose top side bulges up by its first two vertices.
+static void makeBulgingSquare(Path& path)
+{
+  path.setVertices({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100) });
+  path.setHandles(0, QPointF(), QPointF(30, -40));
+  path.setHandles(1, QPointF(-30, -40), QPointF());
+}
+
+void TestShape::pathHandlesFollowTheVertices()
+{
+  Path path;
+  makeBulgingSquare(path);
+  QVERIFY(path.hasCurves());
+  QVERIFY(path.isSmooth(0));
+  QVERIFY(!path.isSmooth(2));
+
+  // A vertex inserted or removed takes its handles along; the others keep theirs.
+  QVERIFY(path.insertVertex(1, QPointF(50, -30), QPointF(-20, 0), QPointF(20, 0)));
+  QCOMPARE(path.handleOut(0), QPointF(30, -40));
+  QCOMPARE(path.handleIn(1), QPointF(-20, 0));
+  QCOMPARE(path.handleIn(2), QPointF(-30, -40));
+  QVERIFY(path.removeVertex(1));
+  QCOMPARE(path.handleIn(1), QPointF(-30, -40));
+
+  // Another number of vertices makes every vertex a corner; the same number keeps the handles.
+  path.setVertices({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100) });
+  QVERIFY(path.hasCurves());
+  path.setVertices({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100) });
+  QVERIFY(!path.hasCurves());
+
+  // A copy keeps the curves.
+  Path original;
+  makeBulgingSquare(original);
+  QScopedPointer<MShape> copy(original.clone());
+  QCOMPARE(static_cast<Path*>(copy.data())->handleOut(0), QPointF(30, -40));
+}
+
+void TestShape::pathHandlesTurnWithTheShape()
+{
+  Path path;
+  makeBulgingSquare(path);
+  QTransform turn;
+  turn.translate(500, 0);
+  turn.rotate(90);
+  path.applyTransform(turn);
+  // The handles turn, and do not move with the shape.
+  QVERIFY(QLineF(path.handleOut(0), turn.map(QPointF(30, -40)) - turn.map(QPointF())).length() < 1e-9);
+
+  Path flipped;
+  makeBulgingSquare(flipped);
+  flipped.applyTransform(flipped.flipTransform(MShape::Vertical));
+  QVERIFY(QLineF(flipped.handleOut(0), QPointF(30, 40)).length() < 1e-9);
+}
+
+void TestShape::pathCurveCountsInBoundsAndClicks()
+{
+  Path path;
+  makeBulgingSquare(path);
+  // The bulge rises 30 above the top side: three quarters of the handles' 40.
+  const QRectF bounds = path.getBoundingRect();
+  QVERIFY(std::fabs(bounds.top() + 30) < 0.5);
+  QCOMPARE(bounds.bottom(), qreal(100));
+  QVERIFY(path.includesPoint(QPointF(50, -20)));
+  QVERIFY(!path.includesPoint(QPointF(50, -40)));
+  QVERIFY(path.toPainterPath().contains(QPointF(50, -20)));
+}
+
+void TestShape::pathHandlesAreReadAndWritten()
+{
+  Path path;
+  makeBulgingSquare(path);
+  QJsonObject obj;
+  path.write(obj);
+  QCOMPARE(obj["handles"].toArray().size(), 4);
+  Path read;
+  read.read(obj);
+  QCOMPARE(read.handleOut(0), QPointF(30, -40));
+  QCOMPARE(read.handleIn(1), QPointF(-30, -40));
+  QVERIFY(!read.isSmooth(3));
+
+  // A shape with straight sides has no list of handles, as before curves.
+  Path square({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100) });
+  QJsonObject straight;
+  square.write(straight);
+  QVERIFY(!straight.contains("handles"));
+}
+
+void TestShape::drawingAddsAndRemovesPoints()
+{
+  PathDrawing drawing;
+  QVERIFY(!drawing.removeLast());
+  drawing.add(QPointF(0, 0));
+  drawing.add(QPointF(10, 0));
+  QVERIFY(!drawing.canFinish());
+  drawing.add(QPointF(10, 10));
+  QVERIFY(drawing.canFinish());
+  QCOMPARE(drawing.points(), (QVector<QPointF>{ {0, 0}, {10, 0}, {10, 10} }));
+
+  QVERIFY(drawing.removeLast());
+  QCOMPARE(drawing.count(), 2);
+  QVERIFY(!drawing.canFinish());
+
+  // No point is refused, even on another one or across a side.
+  drawing.add(QPointF(10, 0));
+  drawing.add(QPointF(5, -5));
+  QCOMPARE(drawing.count(), 4);
+}
+
+void TestShape::drawingKeepsSidesAtSteps_data()
+{
+  QTest::addColumn<QPointF>("pointer");
+  QTest::addColumn<QPointF>("expected");
+
+  // From a last point at (100, 100).
+  QTest::newRow("nearly across") << QPointF(200, 110) << QPointF(200, 100);
+  QTest::newRow("nearly down") << QPointF(95, 160) << QPointF(100, 160);
+  QTest::newRow("nearly up") << QPointF(104, 20) << QPointF(100, 20);
+  QTest::newRow("nearly to the left") << QPointF(30, 97) << QPointF(30, 100);
+  QTest::newRow("near 45 degrees") << QPointF(150, 60) << QPointF(145, 55);
+  QTest::newRow("on the last point") << QPointF(100, 100) << QPointF(100, 100);
+}
+
+void TestShape::drawingKeepsSidesAtSteps()
+{
+  QFETCH(QPointF, pointer);
+  QFETCH(QPointF, expected);
+
+  PathDrawing drawing;
+  // Before any point, the pointer is the point, held or not.
+  QCOMPARE(drawing.nextPoint(pointer, true), pointer);
+
+  drawing.add(QPointF(100, 100));
+  QCOMPARE(drawing.nextPoint(pointer, false), pointer);
+  const QPointF point = drawing.nextPoint(pointer, true);
+  QVERIFY2(QLineF(point, expected).length() < 1e-9,
+           qPrintable(QString("(%1, %2)").arg(point.x()).arg(point.y())));
+}
+
+void TestShape::drawingDragMakesASmoothPoint()
+{
+  PathDrawing drawing;
+  drawing.add(QPointF(0, 0));
+  drawing.add(QPointF(100, 0));
+  QCOMPARE(drawing.handlesOut(), QVector<QPointF>({ QPointF(), QPointF() }));
+
+  // Dragging from the last point gives it two opposite handles.
+  drawing.setLastHandle(QPointF(20, 30));
+  QCOMPARE(drawing.handlesOut().last(), QPointF(20, 30));
+  QCOMPARE(drawing.handlesIn().last(), QPointF(-20, -30));
+  QCOMPARE(drawing.handlesOut().first(), QPointF());
+
+  // A point removed takes its handles along.
+  QVERIFY(drawing.removeLast());
+  QCOMPARE(drawing.handlesOut().size(), 1);
+
+  // With Shift, a handle holds at 45 degrees.
+  QCOMPARE(PathDrawing::alongStep(QPointF(10, 10), QPointF(30, 12)), QPointF(30, 10));
+}
+
+void TestShape::drawingClosesOnTheFirstPoint()
+{
+  const qreal radius = 5;
+  PathDrawing drawing;
+  QVERIFY(!drawing.closesAt(QPointF(0, 0), radius));
+  drawing.add(QPointF(0, 0));
+  drawing.add(QPointF(100, 0));
+  // Two points make no shape: a click on the first one is a point like any other.
+  QVERIFY(!drawing.closesAt(QPointF(1, 1), radius));
+  drawing.add(QPointF(100, 100));
+  QVERIFY(drawing.closesAt(QPointF(1, 1), radius));
+  QVERIFY(!drawing.closesAt(QPointF(6, 0), radius));
+  // Only the first point closes.
+  QVERIFY(!drawing.closesAt(QPointF(100, 1), radius));
+}
+
+void TestShape::drawingGivesTheAngleOfTheSide_data()
+{
+  QTest::addColumn<QPointF>("point");
+  QTest::addColumn<qreal>("angle");
+
+  // From a last point at (0, 0); the y of the screen goes down.
+  QTest::newRow("right") << QPointF(10, 0) << qreal(0);
+  QTest::newRow("up") << QPointF(0, -10) << qreal(90);
+  QTest::newRow("up and right") << QPointF(10, -10) << qreal(45);
+  QTest::newRow("left") << QPointF(-10, 0) << qreal(180);
+  QTest::newRow("down") << QPointF(0, 10) << qreal(270);
+  QTest::newRow("on the point") << QPointF(0, 0) << qreal(0);
+}
+
+void TestShape::drawingGivesTheAngleOfTheSide()
+{
+  QFETCH(QPointF, point);
+  QFETCH(qreal, angle);
+
+  PathDrawing drawing;
+  QCOMPARE(drawing.sideAngle(point), qreal(0));
+  drawing.add(QPointF(0, 0));
+  QVERIFY(qAbs(drawing.sideAngle(point) - angle) < 1e-9);
 }

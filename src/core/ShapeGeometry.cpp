@@ -19,7 +19,9 @@
 
 #include "ShapeGeometry.h"
 
+#include <QLineF>
 #include <QtMath>
+#include <algorithm>
 #include <cmath>
 
 namespace mmp {
@@ -90,6 +92,44 @@ void splitCorners(const QPointF corners[QuadCorners::N_CORNERS], QPointF sub[N_S
   for (int i = 0; i < N_SUB_QUADS; i++)
     for (int j = 0; j < QuadCorners::N_CORNERS; j++)
       sub[i][j] = quads[i][j];
+}
+
+/// Below this height, a band of fillTriangles() holds nothing worth drawing.
+const qreal MIN_BAND_HEIGHT = 1e-9;
+
+/// Below this area, a triangle of fillTriangles() is left out.
+const qreal MIN_TRIANGLE_AREA = 1e-9;
+
+/// Below this determinant, the points given to fitAffine() are taken as aligned.
+const qreal MIN_FIT_DETERMINANT = 1e-9;
+
+/// A side of an outline that is not horizontal, from its upper end to its lower end.
+struct BandSide
+{
+  QPointF top;
+  QPointF bottom;
+  /// +1 when the outline goes down along this side, -1 when it goes up.
+  int winding;
+
+  /// Returns the abscissa of the side at height y.
+  qreal xAt(qreal y) const
+  {
+    return top.x() + (y - top.y()) * (bottom.x() - top.x()) / (bottom.y() - top.y());
+  }
+};
+
+/// Twice the signed area of the triangle a, b, c.
+qreal doubleArea(const QPointF& a, const QPointF& b, const QPointF& c)
+{
+  return (b.x() - a.x()) * (c.y() - a.y()) - (c.x() - a.x()) * (b.y() - a.y());
+}
+
+/// Appends the triangle a, b, c unless it has no area.
+void appendTriangle(const QPointF& a, const QPointF& b, const QPointF& c, QVector<QPointF>& triangles)
+{
+  if (std::fabs(doubleArea(a, b, c)) / 2 < MIN_TRIANGLE_AREA)
+    return;
+  triangles << a << b << c;
 }
 
 } // namespace
@@ -187,6 +227,271 @@ QVector<TexturedVertex> ellipse(const QRectF& textureRect, const QTransform& out
     vertices.append(next);
     previous = next;
   }
+  return vertices;
+}
+
+QVector<QPointF> fillTriangles(const QPolygonF& outline)
+{
+  QVector<QPointF> triangles;
+  const int n = outline.size();
+  if (n < N_TRIANGLE_VERTICES)
+    return triangles;
+
+  // The sides that are not horizontal: a horizontal side never changes the winding number.
+  QVector<BandSide> sides;
+  QVector<QLineF> lines;
+  QVector<qreal> heights;
+  for (int i = 0; i < n; i++)
+  {
+    const QPointF& p = outline.at(i);
+    const QPointF& q = outline.at((i + 1) % n);
+    heights << p.y();
+    if (p.y() == q.y())
+      continue;
+    sides << (p.y() < q.y() ? BandSide { p, q, 1 } : BandSide { q, p, -1 });
+    lines << QLineF(p, q);
+  }
+
+  // Sides only cross at the edges of the bands.
+  for (int i = 0; i < lines.size(); i++)
+  {
+    for (int j = i + 1; j < lines.size(); j++)
+    {
+      QPointF crossing;
+      if (lines.at(i).intersects(lines.at(j), &crossing) == QLineF::BoundedIntersection)
+        heights << crossing.y();
+    }
+  }
+  std::sort(heights.begin(), heights.end());
+  heights.erase(std::unique(heights.begin(), heights.end()), heights.end());
+
+  // In each band, the sides that cross it, from left to right: the parts where the winding
+  // number is not zero are filled.
+  struct Crossing { qreal top; qreal bottom; qreal middle; int winding; };
+  QVector<Crossing> crossings;
+  for (int band = 0; band + 1 < heights.size(); band++)
+  {
+    const qreal y0 = heights.at(band);
+    const qreal y1 = heights.at(band + 1);
+    if (y1 - y0 < MIN_BAND_HEIGHT)
+      continue;
+    const qreal middle = (y0 + y1) / 2;
+
+    crossings.clear();
+    for (const BandSide& side : sides)
+    {
+      if (side.top.y() <= middle && side.bottom.y() >= middle)
+        crossings << Crossing { side.xAt(y0), side.xAt(y1), side.xAt(middle), side.winding };
+    }
+    std::sort(crossings.begin(), crossings.end(),
+              [](const Crossing& a, const Crossing& b) { return a.middle < b.middle; });
+
+    int winding = 0;
+    const Crossing* left = nullptr;
+    for (const Crossing& crossing : crossings)
+    {
+      const bool wasFilled = (winding != 0);
+      winding += crossing.winding;
+      if (!wasFilled && winding != 0)
+        left = &crossing;
+      else if (wasFilled && winding == 0 && left)
+      {
+        const QPointF a(left->top, y0);
+        const QPointF b(crossing.top, y0);
+        const QPointF c(crossing.bottom, y1);
+        const QPointF d(left->bottom, y1);
+        appendTriangle(a, b, c, triangles);
+        appendTriangle(a, c, d, triangles);
+      }
+    }
+  }
+  return triangles;
+}
+
+QTransform fitAffine(const QVector<QPointF>& from, const QVector<QPointF>& to)
+{
+  const int n = qMin(from.size(), to.size());
+  if (n == 0)
+    return QTransform();
+
+  // Normal equations of the least squares: (sum of [x y 1]^T [x y 1]) times the column of
+  // the transform equals the sum of [x y 1]^T times the coordinate it gives.
+  qreal sxx = 0, sxy = 0, syy = 0, sx = 0, sy = 0;
+  qreal sxu = 0, syu = 0, su = 0, sxv = 0, syv = 0, sv = 0;
+  for (int i = 0; i < n; i++)
+  {
+    const qreal x = from.at(i).x(), y = from.at(i).y();
+    const qreal u = to.at(i).x(),   v = to.at(i).y();
+    sxx += x * x; sxy += x * y; syy += y * y; sx += x; sy += y;
+    sxu += x * u; syu += y * u; su += u;
+    sxv += x * v; syv += y * v; sv += v;
+  }
+
+  const QTransform normal(sxx, sxy, sx,
+                          sxy, syy, sy,
+                          sx,  sy,  n);
+  const qreal scale = qMax<qreal>(1, sxx + syy);
+  if (n < N_TRIANGLE_VERTICES || std::fabs(normal.determinant()) < MIN_FIT_DETERMINANT * scale * scale * n)
+    return QTransform::fromTranslate((su - sx) / n, (sv - sy) / n);
+
+  const QTransform inverse = normal.inverted();
+  // The inverse is symmetric: row i times the right-hand side gives the i-th coefficient.
+  auto solve = [&inverse](qreal bx, qreal by, qreal b1, qreal out[3]) {
+    out[0] = inverse.m11() * bx + inverse.m12() * by + inverse.m13() * b1;
+    out[1] = inverse.m21() * bx + inverse.m22() * by + inverse.m23() * b1;
+    out[2] = inverse.m31() * bx + inverse.m32() * by + inverse.m33() * b1;
+  };
+  qreal u[3], v[3];
+  solve(sxu, syu, su, u);
+  solve(sxv, syv, sv, v);
+  // QTransform maps (x, y) to (m11 x + m21 y + m31, m12 x + m22 y + m32).
+  return QTransform(u[0], v[0], u[1], v[1], u[2], v[2]);
+}
+
+namespace {
+/// Points of each side tried when looking for the one nearest to the pointer.
+const int NEAREST_SAMPLES = 64;
+/// A smooth vertex gets handles of this part of the distance between its neighbours.
+const qreal SMOOTH_HANDLE_PART = 1.0 / 6;
+/// The shortest segment a curve is cut in, whatever is asked.
+const qreal MIN_SEGMENT_LENGTH = 1e-3;
+
+QPointF lerp(const QPointF& a, const QPointF& b, qreal t)
+{
+  return a + t * (b - a);
+}
+
+QPointF handleAt(const QVector<QPointF>& handles, int i)
+{
+  return (i < handles.size()) ? handles.at(i) : QPointF();
+}
+}
+
+QPointF PathSide::at(qreal t) const
+{
+  const qreal u = 1 - t;
+  return u * u * u * start + 3 * u * u * t * control1 + 3 * u * t * t * control2 + t * t * t * end;
+}
+
+PathSide pathSide(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                  const QVector<QPointF>& handlesOut, int i)
+{
+  const int n = vertices.size();
+  const int next = (i + 1) % n;
+  return PathSide { vertices.at(i), vertices.at(i) + handleAt(handlesOut, i),
+                    vertices.at(next) + handleAt(handlesIn, next), vertices.at(next) };
+}
+
+QPolygonF flattenPath(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                      const QVector<QPointF>& handlesOut, qreal maxSegmentLength)
+{
+  QPolygonF outline;
+  const int n = vertices.size();
+  for (int i = 0; i < n; i++)
+  {
+    outline << vertices.at(i);
+    const PathSide side = pathSide(vertices, handlesIn, handlesOut, i);
+    if (side.isStraight() || n < 2)
+      continue;
+    // The curve is never longer than the lines through its control points.
+    const qreal length = QLineF(side.start, side.control1).length() + QLineF(side.control1, side.control2).length()
+                         + QLineF(side.control2, side.end).length();
+    const int segments = std::clamp(int(std::ceil(length / qMax(maxSegmentLength, MIN_SEGMENT_LENGTH))),
+                                    1, MAX_SIDE_SEGMENTS);
+    for (int k = 1; k < segments; k++)
+      outline << side.at(qreal(k) / segments);
+  }
+  return outline;
+}
+
+PathSplit splitPathSide(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                        const QVector<QPointF>& handlesOut, int i, qreal t)
+{
+  const int next = (i + 1) % vertices.size();
+  const PathSide side = pathSide(vertices, handlesIn, handlesOut, i);
+  if (side.isStraight())
+    return PathSplit { lerp(side.start, side.end, t), QPointF(), QPointF(),
+                       handleAt(handlesOut, i), handleAt(handlesIn, next) };
+
+  // De Casteljau: the two halves of the curve, each a curve of its own.
+  const QPointF a = lerp(side.start, side.control1, t);
+  const QPointF b = lerp(side.control1, side.control2, t);
+  const QPointF c = lerp(side.control2, side.end, t);
+  const QPointF ab = lerp(a, b, t);
+  const QPointF bc = lerp(b, c, t);
+  const QPointF point = lerp(ab, bc, t);
+  return PathSplit { point, ab - point, bc - point, a - side.start, c - side.end };
+}
+
+int nearestPathSide(const QVector<QPointF>& vertices, const QVector<QPointF>& handlesIn,
+                    const QVector<QPointF>& handlesOut, const QPointF& point, qreal radius,
+                    qreal* t, QPointF* foot)
+{
+  int nearest = -1;
+  qreal nearestDistance = radius;
+  const int n = vertices.size();
+  for (int i = 0; i < n && n >= 2; i++)
+  {
+    const PathSide side = pathSide(vertices, handlesIn, handlesOut, i);
+    // Each piece of the side between two samples, as a straight line.
+    const int samples = side.isStraight() ? 1 : NEAREST_SAMPLES;
+    QPointF previous = side.start;
+    for (int k = 1; k <= samples; k++)
+    {
+      const QPointF current = side.at(qreal(k) / samples);
+      const QPointF piece = current - previous;
+      const qreal lengthSquared = QPointF::dotProduct(piece, piece);
+      const qreal along = (lengthSquared > 0)
+                          ? std::clamp(QPointF::dotProduct(point - previous, piece) / lengthSquared, qreal(0), qreal(1))
+                          : 0;
+      const QPointF onPiece = previous + along * piece;
+      const qreal distance = QLineF(point, onPiece).length();
+      if (distance < nearestDistance)
+      {
+        nearest = i;
+        nearestDistance = distance;
+        if (t)
+          *t = (k - 1 + along) / samples;
+        if (foot)
+          *foot = onPiece;
+      }
+      previous = current;
+    }
+  }
+  return nearest;
+}
+
+QPointF smoothHandle(const QPointF& previous, const QPointF& next)
+{
+  return SMOOTH_HANDLE_PART * (next - previous);
+}
+
+QVector<QPointF> fitOutlineInRect(const QVector<QPointF>& outline, const QRectF& frame)
+{
+  const QRectF bounds = QPolygonF(outline).boundingRect();
+  qreal scale = 1;
+  if (bounds.width() > 0 && bounds.height() > 0)
+    scale = qMin(frame.width() / bounds.width(), frame.height() / bounds.height());
+
+  QTransform transform;
+  transform.translate(frame.center().x(), frame.center().y());
+  transform.scale(scale, scale);
+  transform.translate(-bounds.center().x(), -bounds.center().y());
+
+  QVector<QPointF> fitted;
+  fitted.reserve(outline.size());
+  for (const QPointF& point : outline)
+    fitted << transform.map(point);
+  return fitted;
+}
+
+QVector<TexturedVertex> path(const QRectF& textureRect, const QVector<QPointF>& triangles,
+                             const QTransform& outputToInput, const QTransform& sceneToItem)
+{
+  QVector<TexturedVertex> vertices;
+  vertices.reserve(triangles.size());
+  for (const QPointF& point : triangles)
+    vertices.append(makeVertex(textureRect, outputToInput.map(point), sceneToItem.map(point)));
   return vertices;
 }
 

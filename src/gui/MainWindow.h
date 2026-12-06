@@ -61,6 +61,7 @@
 #include "EffectInspector.h"
 
 #include "SourceGui.h"
+#include "FreeShapeTool.h"
 #include "HandleModeKeys.h"
 #include "LearnMode.h"
 #include "LinkKeys.h"
@@ -250,6 +251,43 @@ public slots:
   void addMesh();
   void addTriangle();
   void addEllipse();
+
+  /**
+   * Adds a layer of free shapes on the current source: its output outline goes through the
+   * given vertices, curved by their handles, and its input outline is the same drawing, the
+   * largest that fits in the image of the source, in its middle. Returns false, and adds nothing,
+   * without a current source or with fewer than three vertices.
+   */
+  bool addFreeShape(const PathData& data);
+
+  /// Shows the Media tab of a layer the user just made.
+  void showNewLayerMedia(uid layerId);
+
+  /**
+   * Adds a vertex to the free shape of the layer on its side from vertex side to the next one, at
+   * t, from 0 at its start to 1 at its end, without changing its curve, as a step of the undo
+   * history. Returns false for a layer that is not a free shape.
+   */
+  bool insertFreeShapePoint(uid layerId, int side, qreal t);
+
+  /**
+   * Makes a corner of the free shape of the layer smooth, and a smooth vertex a corner, as a step
+   * of the undo history. Returns false for a layer that is not a free shape.
+   */
+  bool toggleFreeShapePoint(uid layerId, int index);
+
+  /**
+   * Gives a vertex of the free shape of the layer other handles, as offsets from it, as a step of
+   * the undo history. The steps of one drag merge, until the one given as its last.
+   */
+  bool setFreeShapeHandles(uid layerId, int index, const QPointF& handleIn, const QPointF& handleOut,
+                           bool lastOfDrag);
+
+  /**
+   * Removes a vertex of the free shape of the layer, as a step of the undo history. Returns false,
+   * and changes nothing, for a layer that is not a free shape or one of three vertices.
+   */
+  bool removeFreeShapePoint(uid layerId, int index);
 
   // CRUD.
 
@@ -475,9 +513,6 @@ private:
   /// Reads how the output was shown when MapMap quit, once this window is shown.
   void _restoreOutputMode();
 
-  /// Shows the Media tab of a layer the user just made.
-  void showNewLayerMedia(uid layerId);
-
   // Creation of view elements.
   void createLayout();
   void createActions();
@@ -549,6 +584,9 @@ public:
   /// The keys that restrict the handle of the current shape to rotating or scaling.
   HandleModeKeys* handleModeKeys() const { return _handleModeKeys; }
 
+  /// Draws free shapes in the output editor, one click per point (owned by the window).
+  FreeShapeTool* freeShapeTool() const { return _freeShapeTool; }
+
   /// What learning shows and which setting is chosen (owned by the window).
   LearnMode* learnMode() const { return _learnMode; }
 
@@ -571,6 +609,16 @@ private:
   // Follows R and S for the handles of the shapes (owned by the window).
   HandleModeKeys* _handleModeKeys = nullptr;
 
+  // Draws free shapes (owned by the window).
+  FreeShapeTool* _freeShapeTool = nullptr;
+
+  // Shows that a free shape is being drawn, or that it no longer is: the button, the banner and
+  // the cursor of the output editor.
+  void showFreeShapeDrawing(bool drawing);
+
+  // Starts drawing a free shape when checked, and finishes it when unchecked.
+  void triggerFreeShapeDrawing(bool checked);
+
   // The state of learning, which the inspectors and the list of layers show.
   LearnMode* _learnMode = nullptr;
 
@@ -589,6 +637,10 @@ private:
 
   // The text of the banner: what to do next.
   QLabel* learnBannerText = nullptr;
+
+  // The banner across the top of the window while a free shape is drawn: the gestures, and a
+  // button to finish.
+  QWidget* drawBanner = nullptr;
 
   // Goes into performance mode and back (see MappingManager::isPerformanceMode()).
   QAction* performanceModeAction = nullptr;
@@ -830,6 +882,12 @@ private:
   QAction *addMeshAction;
   QAction *addTriangleAction;
   QAction *addEllipseAction;
+  // Checked while a free shape is drawn.
+  QAction *addFreeShapeAction;
+  // In the menu of a vertex of a free shape: removes it.
+  QAction *removePointAction;
+  // The separator under it.
+  QAction *removePointSeparator;
 
   QAction *playAction;
   QAction *pauseAction;

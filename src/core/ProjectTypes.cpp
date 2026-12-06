@@ -38,6 +38,7 @@ const QString ProjectTypes::QUAD            = QStringLiteral("mapmap:quad");
 const QString ProjectTypes::MESH            = QStringLiteral("mapmap:mesh");
 const QString ProjectTypes::TRIANGLE        = QStringLiteral("mapmap:triangle");
 const QString ProjectTypes::ELLIPSE         = QStringLiteral("mapmap:ellipse");
+const QString ProjectTypes::PATH            = QStringLiteral("mapmap:path");
 
 bool ProjectTypes::isValidId(const QString& id)
 {

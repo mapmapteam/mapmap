@@ -186,6 +186,71 @@ void PolygonControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas
 }
 
 
+QList<int> PathControlPainter::verticesWithShownHandles(int nVertices, int selectedVertex)
+{
+  QList<int> vertices;
+  if (selectedVertex < 0 || selectedVertex >= nVertices)
+    return vertices;
+  for (int offset : { -1, 0, 1 })
+  {
+    const int vertex = (selectedVertex + offset + nVertices) % nVertices;
+    if (!vertices.contains(vertex))
+      vertices << vertex;
+  }
+  return vertices;
+}
+
+void PathControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas, bool selected)
+{
+  const Path* path = static_cast<const Path*>(getShape().data());
+  painter->setPen(getRescaledShapeStroke(canvas, selected));
+  painter->setBrush(Qt::NoBrush);
+  painter->drawPath(path->toPainterPath());
+}
+
+void PathControlPainter::_paintVertices(QPainter *painter, MapperGLCanvas* canvas, const QList<int>& selectedVertices,
+                                        int linkedVertex)
+{
+  if (canvas->isOutput())
+  {
+    // The handles first, so that their lines pass under the vertices.
+    Path* path = static_cast<Path*>(getShape().data());
+    if (!MapperGLCanvas::isShapeLocked(path) && !selectedVertices.isEmpty())
+    {
+      const qreal zoomFactor = canvas->getZoomFactor();
+      const qreal radius = CURVE_HANDLE_RADIUS / zoomFactor;
+      QColor lineColor = MM::CONTROL_COLOR;
+      lineColor.setAlpha(CURVE_HANDLE_LINE_ALPHA);
+      painter->save();
+      for (int vertex : verticesWithShownHandles(path->nVertices(), selectedVertices.first()))
+      {
+        for (const QPointF& handle : { path->handleIn(vertex), path->handleOut(vertex) })
+        {
+          if (handle.isNull())
+            continue;
+          const QPointF end = path->getVertex(vertex) + handle;
+          painter->setPen(QPen(lineColor, CURVE_HANDLE_LINE_WIDTH / zoomFactor));
+          painter->setBrush(Qt::NoBrush);
+          painter->drawLine(path->getVertex(vertex), end);
+          painter->setPen(Qt::NoPen);
+          painter->setBrush(MM::CONTROL_COLOR);
+          painter->drawEllipse(end, radius, radius);
+        }
+      }
+      painter->restore();
+    }
+    PolygonControlPainter::_paintVertices(painter, canvas, selectedVertices, linkedVertex);
+    return;
+  }
+  const qreal radius = SOURCE_DOT_RADIUS / canvas->getZoomFactor();
+  painter->save();
+  painter->setPen(Qt::NoPen);
+  painter->setBrush(MapperGLCanvas::isShapeLocked(getShape().data()) ? MM::CONTROL_LOCKED_COLOR : MM::CONTROL_COLOR);
+  for (const QPointF& vertex : getShape()->getVertices())
+    painter->drawEllipse(vertex, radius, radius);
+  painter->restore();
+}
+
 void EllipseControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas, bool selected)
 {
   Ellipse* ellipse = static_cast<Ellipse*>(getShape().data());

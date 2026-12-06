@@ -57,10 +57,11 @@ void AddSourceCommand::redo()
   }
 }
 
-AddLayerCommand::AddLayerCommand(MainWindow *mainWindow, uid layerId, QUndoCommand *parent):
+AddLayerCommand::AddLayerCommand(MainWindow *mainWindow, uid layerId, bool shown, QUndoCommand *parent):
   QUndoCommand(parent),
   _mainWindow(mainWindow),
-  _layerId(layerId)
+  _layerId(layerId),
+  _shown(shown)
 {
   setText(QObject::tr("Add layer"));
 }
@@ -73,6 +74,11 @@ void AddLayerCommand::undo()
 
 void AddLayerCommand::redo()
 {
+  if (_shown)
+  {
+    _shown = false;
+    return;
+  }
   if (!_layer.isNull())
   {
     uid storedId = _mainWindow->getMappingManager().putLayerBack(_layer);
@@ -85,7 +91,7 @@ void AddLayerCommand::redo()
 }
 
 DuplicateLayerCommand::DuplicateLayerCommand(MainWindow *mainWindow, uid cloneId, QUndoCommand *parent):
-  AddLayerCommand(mainWindow, cloneId, parent)
+  AddLayerCommand(mainWindow, cloneId, false, parent)
 {
   setText(QObject::tr("Duplicate layer"));
 }
@@ -527,6 +533,74 @@ RemoveEffectCommand::RemoveEffectCommand(MainWindow *mainWindow, LinkTarget::Ele
   EffectPlacementCommand(mainWindow, element, elementId, effect, index, parent)
 {
   setText(QObject::tr("Remove effect %1").arg(effect->effectName()));
+}
+
+
+EditFreeShapeCommand::EditFreeShapeCommand(MainWindow* mainWindow, uid layerId, const PathData& output,
+                                           const QString& text, int mergeId, bool lastOfGesture,
+                                           QUndoCommand* parent)
+  : QUndoCommand(text, parent),
+    _mainWindow(mainWindow),
+    _layerId(layerId),
+    _mergeId(mergeId),
+    _lastOfGesture(lastOfGesture),
+    _outputAfter(output)
+{
+  Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
+  Path* outputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getShape().data());
+  Path* inputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getInputShape().data());
+  if (outputPath && inputPath)
+  {
+    _outputBefore = outputPath->pathData();
+    _inputBefore = inputPath->pathData();
+  }
+}
+
+void EditFreeShapeCommand::undo()
+{
+  _apply(_outputBefore, _inputBefore);
+}
+
+void EditFreeShapeCommand::redo()
+{
+  _apply(_outputAfter, _inputAfter);
+  if (_inputAfter.vertices.isEmpty())
+  {
+    Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
+    Path* inputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getInputShape().data());
+    if (inputPath)
+      _inputAfter = inputPath->pathData();
+  }
+}
+
+bool EditFreeShapeCommand::mergeWith(const QUndoCommand* other)
+{
+  const EditFreeShapeCommand* next = static_cast<const EditFreeShapeCommand*>(other);
+  if (_mergeId < 0 || _lastOfGesture || next->_layerId != _layerId)
+    return false;
+  // This command keeps the outlines from before the gesture, and takes those after the next one.
+  _outputAfter = next->_outputAfter;
+  _inputAfter = next->_inputAfter;
+  _lastOfGesture = next->_lastOfGesture;
+  return true;
+}
+
+void EditFreeShapeCommand::_apply(const PathData& output, const PathData& input)
+{
+  Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
+  Path* outputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getShape().data());
+  Path* inputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getInputShape().data());
+  if (!outputPath || !inputPath || output.vertices.isEmpty())
+    return;
+  // The outline in the source follows the output; then it is set as it was, if it is known.
+  outputPath->setPathData(output);
+  outputPath->build();
+  if (!input.vertices.isEmpty())
+  {
+    inputPath->setPathData(input);
+    inputPath->build();
+  }
+  _mainWindow->updateCanvases();
 }
 
 }

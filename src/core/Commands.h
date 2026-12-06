@@ -28,6 +28,7 @@
 #include "Link.h"
 #include "ShapeHandles.h"
 #include "MappingManager.h"
+#include "Path.h"
 
 namespace mmp {
 
@@ -67,7 +68,11 @@ private:
 class AddLayerCommand : public QUndoCommand
 {
 public:
-  explicit AddLayerCommand(MainWindow *mainWindow, uid layerId, QUndoCommand *parent = 0);
+  /**
+   * Adds the layer to the window, unless shown is true: the layer was already shown, while it
+   * was drawn, and the command only puts it in the undo history.
+   */
+  explicit AddLayerCommand(MainWindow *mainWindow, uid layerId, bool shown = false, QUndoCommand *parent = 0);
 
   void undo() Q_DECL_OVERRIDE;
   void redo() Q_DECL_OVERRIDE;
@@ -76,6 +81,8 @@ private:
   MainWindow *_mainWindow;
   Layer::ptr _layer;
   uid _layerId;
+  // True until the first redo when the layer was already shown.
+  bool _shown;
 };
 
 class DuplicateLayerCommand : public AddLayerCommand
@@ -401,6 +408,44 @@ public:
 
   void undo() Q_DECL_OVERRIDE { _put(); }
   void redo() Q_DECL_OVERRIDE { _take(); }
+};
+
+/**
+ * Gives the output outline of a free shape other vertices or handles: a point added, removed, made
+ * a corner or smooth, a handle dragged. Its outline in the source follows, so that the image does
+ * not slide. Undo puts both outlines back as they were, and Redo as this command left them.
+ *
+ * A command with a merge id merges with the next one of the same id on the same layer, until one
+ * is given as the last of its gesture: a drag is one step of the undo history.
+ */
+class EditFreeShapeCommand : public QUndoCommand
+{
+public:
+  /// Merge id of the drags of a handle.
+  static const int DRAG_HANDLE_ID = 1000;
+
+  EditFreeShapeCommand(MainWindow* mainWindow, uid layerId, const PathData& output,
+                       const QString& text, int mergeId = -1, bool lastOfGesture = true,
+                       QUndoCommand* parent = 0);
+
+  void undo() override;
+  void redo() override;
+  int id() const override { return _mergeId; }
+  bool mergeWith(const QUndoCommand* other) override;
+
+private:
+  /// Sets both outlines of the layer: the output first, then the outline in the source.
+  void _apply(const PathData& output, const PathData& input);
+
+  MainWindow* _mainWindow;
+  uid _layerId;
+  int _mergeId;
+  bool _lastOfGesture;
+  PathData _outputBefore;
+  PathData _inputBefore;
+  PathData _outputAfter;
+  // Empty until a redo lets the outline in the source follow.
+  PathData _inputAfter;
 };
 
 }

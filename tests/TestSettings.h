@@ -64,6 +64,9 @@ private slots:
   void replacingShapeRemountsTree();
   void meshGridsOfTextureLayerFollowEachOther();
   void readingKeepsDifferentMeshGrids();
+  void inputPathFollowsOutputPath();
+  void inputPathMovesOnlyAsAWhole();
+  void inputPathDoesNotDriftAfterManyEdits();
   void writesNativeScalarSettings();
   void readToleratesNonTextValues();
   void unknownKeysSurviveRoundTrip();

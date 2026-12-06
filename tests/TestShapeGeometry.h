@@ -31,6 +31,20 @@ private slots:
   void ellipseIsAFanOfTriangles();
   void ellipseOnItselfShowsTextureAsItIs();
   void ellipseFollowsPerspective();
+  void fillTrianglesCoverTheOutline_data();
+  void fillTrianglesCoverTheOutline();
+  void fillTrianglesStayInsideTheOutline();
+  void fillTrianglesOfNothing();
+  void fitAffineIsExactOnAnAffineImage();
+  void fitAffineOfAlignedPointsTranslates();
+  void pathReadsTheImageOfEachPoint();
+  void outlineFitsInTheMiddleOfAFrame();
+  void nearestSideIsFoundWithinTheRadius();
+  void roundPathHasTheAreaOfADisc();
+  void straightSideAddsNoPoint();
+  void splitKeepsTheCurve();
+  void nearestPathSideFollowsTheCurve();
+  void smoothHandleIsParallelToTheNeighbours();
 };
 
 #endif /* TEST_SHAPE_GEOMETRY_H_ */

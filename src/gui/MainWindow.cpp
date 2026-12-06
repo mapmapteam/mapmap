@@ -35,6 +35,8 @@
 #include "SettingFormat.h"
 #include "AddSourceActions.h"
 #include "SourceTypes.h"
+#include "Path.h"
+#include "ShapeGeometry.h"
 
 #include <algorithm>
 
@@ -239,6 +241,11 @@ MainWindow::MainWindow()
   connect(_keyLinkFilter, &KeyLinkFilter::removeRequested, this, &MainWindow::removeLearnedKey);
   connect(_keyLinkFilter, &KeyLinkFilter::learningCancelled, _learnMode, &LearnMode::stop);
 
+  // Installed after the learned keys, so that it sees the keys first while a shape is drawn.
+  _freeShapeTool = new FreeShapeTool(this);
+  connect(_freeShapeTool, &FreeShapeTool::activeChanged, this, &MainWindow::showFreeShapeDrawing);
+  connect(_freeShapeTool, &FreeShapeTool::pointsChanged, this, &MainWindow::updateCanvases);
+
   // The list of the links, opened from the Window menu.
   _linksWindow = new LinksWindow(mappingManager, this);
 
@@ -380,6 +387,7 @@ void MainWindow::handleSourceItemSelectionChanged()
   addMeshAction->setEnabled(sourceItemSelected);
   addTriangleAction->setEnabled(sourceItemSelected);
   addEllipseAction->setEnabled(sourceItemSelected);
+  addFreeShapeAction->setEnabled(sourceItemSelected);
   deleteSourceAction->setEnabled(sourceItemSelected);
   renameSourceAction->setEnabled(sourceItemSelected);
 
@@ -1792,6 +1800,131 @@ void MainWindow::addEllipse()
   showNewLayerMedia(layerId);
 }
 
+namespace {
+/// Returns the free shape of the layer, or null.
+Path* freeShapeOf(const Layer::ptr& layer)
+{
+  return layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getShape().data());
+}
+}
+
+bool MainWindow::insertFreeShapePoint(uid layerId, int side, qreal t)
+{
+  Path* path = freeShapeOf(mappingManager->getLayerById(layerId));
+  if (!path || side < 0 || side >= path->nVertices())
+    return false;
+  PathData data = path->pathData();
+  const int next = (side + 1) % data.vertices.size();
+  const ShapeGeometry::PathSplit split = ShapeGeometry::splitPathSide(data.vertices, data.handlesIn,
+                                                                      data.handlesOut, side, t);
+  data.handlesOut[side] = split.startOut;
+  data.handlesIn[next] = split.endIn;
+  data.vertices.insert(side + 1, split.point);
+  data.handlesIn.insert(side + 1, split.handleIn);
+  data.handlesOut.insert(side + 1, split.handleOut);
+  undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Add point")));
+  return true;
+}
+
+bool MainWindow::removeFreeShapePoint(uid layerId, int index)
+{
+  Path* path = freeShapeOf(mappingManager->getLayerById(layerId));
+  if (!path || index < 0 || index >= path->nVertices() || path->nVertices() <= Path::MIN_VERTICES)
+    return false;
+  PathData data = path->pathData();
+  data.vertices.remove(index);
+  data.handlesIn.remove(index);
+  data.handlesOut.remove(index);
+  undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Remove point")));
+  return true;
+}
+
+bool MainWindow::toggleFreeShapePoint(uid layerId, int index)
+{
+  Path* path = freeShapeOf(mappingManager->getLayerById(layerId));
+  if (!path || index < 0 || index >= path->nVertices())
+    return false;
+  PathData data = path->pathData();
+  const int n = data.vertices.size();
+  if (path->isSmooth(index))
+  {
+    data.handlesIn[index] = QPointF();
+    data.handlesOut[index] = QPointF();
+    undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Make corner")));
+  }
+  else
+  {
+    const QPointF handle = ShapeGeometry::smoothHandle(data.vertices.at((index + n - 1) % n),
+                                                       data.vertices.at((index + 1) % n));
+    data.handlesIn[index] = -handle;
+    data.handlesOut[index] = handle;
+    undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Make smooth")));
+  }
+  return true;
+}
+
+bool MainWindow::setFreeShapeHandles(uid layerId, int index, const QPointF& handleIn,
+                                     const QPointF& handleOut, bool lastOfDrag)
+{
+  Path* path = freeShapeOf(mappingManager->getLayerById(layerId));
+  if (!path || index < 0 || index >= path->nVertices())
+    return false;
+  PathData data = path->pathData();
+  data.handlesIn[index] = handleIn;
+  data.handlesOut[index] = handleOut;
+  undoStack->push(new EditFreeShapeCommand(this, layerId, data, tr("Move handle"),
+                                           EditFreeShapeCommand::DRAG_HANDLE_ID, lastOfDrag));
+  return true;
+}
+
+void MainWindow::triggerFreeShapeDrawing(bool checked)
+{
+  if (!checked)
+    _freeShapeTool->finish();
+  else if (!_freeShapeTool->start())
+    showFreeShapeDrawing(false);
+}
+
+void MainWindow::showFreeShapeDrawing(bool drawing)
+{
+  {
+    QSignalBlocker blocker(addFreeShapeAction);
+    addFreeShapeAction->setChecked(drawing);
+  }
+  drawBanner->setVisible(drawing);
+  // A cross shows where the next point goes.
+  if (drawing)
+  {
+    destinationCanvas->viewport()->setCursor(Qt::CrossCursor);
+    destinationCanvas->setFocus();
+  }
+  else
+    destinationCanvas->viewport()->unsetCursor();
+  updateCanvases();
+}
+
+bool MainWindow::addFreeShape(const PathData& data)
+{
+  if (getCurrentSourceId() == NULL_UID || data.vertices.size() < Path::MIN_VERTICES)
+    return false;
+
+  Source::ptr source = getMappingManager().getSourceById(getCurrentSourceId());
+  QSharedPointer<Texture> texture = qSharedPointerDynamicCast<Texture>(source);
+  if (texture.isNull())
+    return false;
+
+  Path* output = new Path();
+  output->setPathData(data);
+  Path* input = new Path();
+  input->setPathData(Path::fitInRect(output->pathData(), texture->getRect()));
+  Layer::ptr layer(new TextureLayer(source, MShape::ptr(output), MShape::ptr(input)));
+  uint layerId = mappingManager->addLayer(layer);
+
+  undoStack->push(new AddLayerCommand(this, layerId));
+  showNewLayerMedia(layerId);
+  return true;
+}
+
 void MainWindow::about()
 {
   // Stop video playback to avoid lags. XXX Hack
@@ -2957,6 +3090,28 @@ void MainWindow::createLayout()
   bannerLayout->addWidget(stopLearning);
   learnBanner->setVisible(false);
 
+  // While a free shape is drawn, a banner of the same look says so and gives the gestures.
+  drawBanner = new QWidget;
+  drawBanner->setObjectName(QStringLiteral("drawBanner"));
+  drawBanner->setAttribute(Qt::WA_StyledBackground);
+  drawBanner->setStyleSheet(learnBanner->styleSheet().replace(QStringLiteral("#learnBanner"),
+                                                              QStringLiteral("#drawBanner")));
+  QHBoxLayout* drawBannerLayout = new QHBoxLayout(drawBanner);
+  drawBannerLayout->setContentsMargins(LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2,
+                                       LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2);
+  QLabel* drawBannerText = new QLabel(tr("Drawing a free shape in the output editor: click for a corner, drag for a "
+                                         "curve, Shift for steps of 45°. Backspace removes the last point; "
+                                         "Return, Escape, a double click or a click on the first point finishes."),
+                                      drawBanner);
+  drawBannerText->setWordWrap(true);
+  drawBannerLayout->addWidget(drawBannerText, 1);
+  QToolButton* finishDrawing = new QToolButton(drawBanner);
+  finishDrawing->setText(tr("Finish"));
+  finishDrawing->setToolTip(tr("Finish the shape (Return or Escape)"));
+  connect(finishDrawing, &QToolButton::clicked, _freeShapeTool, &FreeShapeTool::finish);
+  drawBannerLayout->addWidget(finishDrawing);
+  drawBanner->setVisible(false);
+
   // The banner across the top of the window in performance mode, red whatever the theme.
   performanceBanner = new QWidget;
   performanceBanner->setObjectName(QStringLiteral("performanceBanner"));
@@ -2978,6 +3133,7 @@ void MainWindow::createLayout()
   centralLayout->setSpacing(0);
   centralLayout->addWidget(performanceBanner);
   centralLayout->addWidget(learnBanner);
+  centralLayout->addWidget(drawBanner);
   centralLayout->addWidget(mainSplitter, 1);
 
   // Final setups.
@@ -3377,6 +3533,16 @@ void MainWindow::createActions()
   connect(addEllipseAction, &QAction::triggered, this, &MainWindow::addEllipse);
   addEllipseAction->setEnabled(false);
 
+  // Add free shape: stays pressed while the shape is drawn, one click per point.
+  addFreeShapeAction = new QAction(tr("Add &Free Shape Layer"), this);
+  addFreeShapeAction->setIcon(QIcon(":/add-path"));
+  addFreeShapeAction->setToolTip(tr("Add free shape layer: click its points in the output editor"));
+  addFreeShapeAction->setIconVisibleInMenu(false);
+  addFreeShapeAction->setCheckable(true);
+  addAction(addFreeShapeAction);
+  connect(addFreeShapeAction, &QAction::toggled, this, &MainWindow::triggerFreeShapeDrawing);
+  addFreeShapeAction->setEnabled(false);
+
   // Play.
   const QKeySequence PLAY_PAUSE_KEY_SEQUENCE = Qt::CTRL | Qt::SHIFT | Qt::Key_P;
   playAction = new QAction(tr("Play"), this);
@@ -3758,7 +3924,7 @@ void MainWindow::createActions()
   editCommandsGroup = new QActionGroup(this);
   editCommandsGroup->setExclusionPolicy(QActionGroup::ExclusionPolicy::None);
   for (QAction* action : { importMediaAction, AddCameraAction, addGeneratorAction,
-                           _importLayerMediaAction, addMeshAction, addTriangleAction, addEllipseAction,
+                           _importLayerMediaAction, addMeshAction, addTriangleAction, addEllipseAction, addFreeShapeAction,
                            duplicateLayerAction, deleteLayerAction, deleteSourceAction,
                            layerRotate90CWAction, layerRotate90CCWAction, layerRotate180Action,
                            layerHorizontalFlipAction, layerVerticalFlipAction, outputResolutionAction,
@@ -3966,6 +4132,11 @@ void MainWindow::createLayerContextMenu()
   layerContextMenu = new QMenu(this);
   layerContextMenu->installEventFilter(this);
 
+  // First in the menu of a vertex of a free shape; hidden elsewhere.
+  removePointAction = layerContextMenu->addAction(tr("Remove Point"));
+  removePointAction->setToolTip(tr("Remove this point of the free shape; it keeps three at least"));
+  removePointSeparator = layerContextMenu->addSeparator();
+
   // Add different Action
   layerContextMenu->addAction(duplicateLayerAction);
   layerContextMenu->addAction(deleteLayerAction);
@@ -4059,6 +4230,7 @@ void MainWindow::createToolBars()
   mainToolBar->addAction(addMeshAction);
   mainToolBar->addAction(addTriangleAction);
   mainToolBar->addAction(addEllipseAction);
+  mainToolBar->addAction(addFreeShapeAction);
   mainToolBar->addSeparator();
 
   // Highlighted in red in performance mode, outlined while learning (see showPerformanceButton()).
@@ -4812,6 +4984,12 @@ void MainWindow::addLayerItem(uid layerId)
     defaultName = QString("Ellipse %1").arg(layerId);
     icon = QIcon(":/shape-ellipse");
     mapper = LayerGui::ptr(new EllipseTextureLayerGui(textureLayer));
+  }
+  else if (shapeType == ShapeType::Path)
+  {
+    defaultName = QString("Free Shape %1").arg(layerId);
+    icon = QIcon(":/shape-path");
+    mapper = LayerGui::ptr(new PathTextureLayerGui(textureLayer));
   }
   // There is no editor for other shapes: ProjectReader refuses such layers.
 
@@ -5903,6 +6081,20 @@ void MainWindow::showLayerContextMenu(const QPoint &point)
   layerSoloAction->setChecked(hasLayer && layer->isSolo());
   _changeLayerMediaMenu->setEnabled(hasLayer);
 
+  // A right click on a vertex of a free shape offers to remove it.
+  MapperGLCanvas* canvas = qobject_cast<MapperGLCanvas*>(sender());
+  const int vertex = canvas ? canvas->contextVertex() : -1;
+  const bool onVertex = hasLayer && vertex >= 0 && layer->getShape()->getType() == MShape::Path;
+  removePointAction->setVisible(onVertex);
+  removePointSeparator->setVisible(onVertex);
+  removePointAction->setEnabled(onVertex && layer->getShape()->nVertices() > Path::MIN_VERTICES
+                                && !mappingManager->isPerformanceMode());
+  removePointAction->disconnect();
+  if (onVertex)
+    connect(removePointAction, &QAction::triggered, this, [this, layerId, vertex] {
+      removeFreeShapePoint(layerId, vertex);
+    });
+
   // The row of an effect has its own menu; that of a layer adds or replaces its effect.
   if (sender() == layerItemDelegate) {
     const QModelIndex index = layerList->indexAt(point);
@@ -6113,6 +6305,9 @@ QIcon MainWindow::createImageIcon(const QString& filename) {
 
 void MainWindow::setCurrentSource(int uid)
 {
+  // A free shape is drawn on one source: choosing another one ends it.
+  if (_freeShapeTool->isActive() && uid != currentSourceId)
+    _freeShapeTool->finish();
   if (uid == NULL_UID)
     removeCurrentSource();
   else {
@@ -6149,6 +6344,7 @@ void MainWindow::setCurrentLayer(int uid)
 }
 
 void MainWindow::removeCurrentSource() {
+  _freeShapeTool->finish();
   _hasCurrentSource = false;
   currentSourceId = NULL_UID;
   sourceList->clearSelection();
@@ -6364,6 +6560,9 @@ void MainWindow::triggerPerformanceMode(bool checked)
 
 void MainWindow::showPerformanceMode(bool performance)
 {
+  // Nothing is drawn in performance mode: the shape drawn so far is kept.
+  if (performance)
+    _freeShapeTool->finish();
   {
     QSignalBlocker blocker(performanceModeAction);
     performanceModeAction->setChecked(performance);

@@ -69,7 +69,7 @@ public:
   };
 
   enum ShapeType {
-    Mesh, Triangle, Ellipse, Quad
+    Mesh, Triangle, Ellipse, Quad, Path
   };
 
   typedef QSharedPointer<MShape> ptr;
@@ -129,7 +129,7 @@ public:
 	virtual void scale(qreal scaling);
 
   /// Returns the bounding rectangle of all vertices.
-  QRectF getBoundingRect() const;
+  virtual QRectF getBoundingRect() const;
 
   /**
    * Returns the transform that flips this shape in place.

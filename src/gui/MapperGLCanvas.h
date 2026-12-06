@@ -97,6 +97,9 @@ public:
   void setActiveVertexIndex(int activeVertex) { _activeVertex = activeVertex; }
 
   bool shapeGrabbed() const { return _shapeGrabbed; }
+
+  /// The vertex of a free shape the last right click fell on, for its menu, or a negative number.
+  int contextVertex() const { return _contextVertex; }
   bool vertexGrabbed() const { return _vertexGrabbed; }
 
   /**
@@ -311,6 +314,57 @@ protected:
   // Makes the scene rectangle cover the content rectangle and all shapes,
   // so that the scroll bars reach all of them, at the given view scale.
   virtual void _updateSceneRect(qreal scale);
+
+  // Returns true while a free shape is drawn in this editor: the output editor of the window.
+  bool _isDrawingHere() const;
+
+  // Places a point of the free shape being drawn at the pointer, kept at a multiple of 45
+  // degrees from the last point with constrained (Shift), or finishes the shape on its first point.
+  void _placeDrawnPoint(const QPointF& pointer, bool constrained);
+
+  // Draws what the layer of the free shape being drawn does not: its points under three, the
+  // first point, marked, the sides to come in dashes and, with Shift, the angle of the next side.
+  void _drawFreeShapeDrawing(QPainter* painter);
+
+  // Where the pointer is over this editor while a free shape is drawn.
+  std::optional<QPointF> _drawingPointer;
+
+  // While the button stays down after placing a point of the free shape being drawn: the point,
+  // whose handles follow the pointer once it goes farther than the drag distance.
+  std::optional<QPointF> _drawnPointDrag;
+  bool _drawnPointDragged = false;
+
+  // The vertex of a free shape the last right click fell on, or -1.
+  int _contextVertex = -1;
+
+  // Returns the current shape when it is a free shape that can be changed here, in the output.
+  MShape::ptr _editableFreeShape();
+
+  // Finds the end of a shown handle of the editable free shape under the pointer: returns its
+  // vertex, or -1, and tells whether it is the handle that leaves the vertex.
+  int _curveHandleAt(const QPoint& viewPosition, bool* isOut);
+
+  // Moves the grabbed handle to the pointer: with keepAlone (Alt), or when the vertex is a cusp,
+  // the opposite handle stays; otherwise it stays opposite, keeping its length. With constrained
+  // (Shift), the handle goes along a multiple of 45 degrees.
+  void _dragCurveHandle(const QPointF& pointer, bool keepAlone, bool constrained, bool lastOfDrag);
+
+  // How far from opposite two handles may be, as the sine of their angle, and still be opposite.
+  static constexpr qreal CUSP_TOLERANCE = 1e-3;
+
+  // The vertex of the handle being dragged, or -1, which of its two handles, and whether it moved.
+  int _curveHandleVertex = -1;
+  bool _curveHandleIsOut = false;
+  bool _curveHandleMoved = false;
+  // Whether the vertex was a cusp when its handle was grabbed: its handles are not opposite.
+  bool _curveHandleCusp = false;
+  // The length of the opposite handle when the handle was grabbed.
+  qreal _oppositeHandleLength = 0;
+
+  // The label of the angle of the next side, in screen pixels.
+  static constexpr int   ANGLE_LABEL_FONT_SIZE = 11;
+  static constexpr qreal ANGLE_LABEL_OFFSET = 14;
+  static constexpr qreal ANGLE_LABEL_PADDING = 3;
 
   // Content outline and its label, in screen pixels.
   static constexpr qreal CONTENT_OUTLINE_WIDTH  = 2;

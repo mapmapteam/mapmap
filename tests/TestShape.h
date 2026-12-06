@@ -63,6 +63,21 @@ private slots:
   void imageFlipKeepsOutline();
   void imageRotateKeepsOutline();
   void imageOrientationsAreAllDistinct();
+  void pathKeepsCrossingVertices();
+  void pathIncludesEveryFilledPart();
+  void pathInsertsAndRemovesVertices();
+  void pathHandleIsNeverMirrored();
+  void pathHandlesFollowTheVertices();
+  void pathHandlesTurnWithTheShape();
+  void pathCurveCountsInBoundsAndClicks();
+  void pathHandlesAreReadAndWritten();
+  void drawingAddsAndRemovesPoints();
+  void drawingKeepsSidesAtSteps_data();
+  void drawingKeepsSidesAtSteps();
+  void drawingClosesOnTheFirstPoint();
+  void drawingDragMakesASmoothPoint();
+  void drawingGivesTheAngleOfTheSide_data();
+  void drawingGivesTheAngleOfTheSide();
 };
 
 #endif /* TEST_SHAPE_H_ */

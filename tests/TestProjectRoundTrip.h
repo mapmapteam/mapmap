@@ -32,6 +32,7 @@ private slots:
   void roundTrip();
 
   void writesStableBeta2Project();
+  void readsTheCurvesOfFreeShapes();
   void convertsColorSources_data();
   void convertsColorSources();
   void rejectsLegacyXml();
@@ -50,6 +51,7 @@ private slots:
   void prefersNewKeysOverFormerKeys();
   void skipsUnusableLayers();
   void derivesEllipseCenter();
+  void readsFreeShapes();
   void keepsOutputResolution();
   void skipsInvalidOutputResolution();
   void keepsLinks();

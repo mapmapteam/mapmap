@@ -77,6 +77,7 @@ QString LayerGui::kindOf(const Layer::ptr& layer)
   case MShape::Triangle: return tr("Triangle");
   case MShape::Ellipse:  return tr("Ellipse");
   case MShape::Quad:     return tr("Quad");
+  case MShape::Path:     return tr("Free Shape");
   }
   return QString();
 }
@@ -136,6 +137,13 @@ MeshTextureLayerGui::MeshTextureLayerGui(QSharedPointer<TextureLayer> mapping)
 {
   _graphicsItem.reset(new MeshTextureGraphicsItem(_layer, true));
   _inputGraphicsItem.reset(new MeshTextureGraphicsItem(_layer, false));
+}
+
+PathTextureLayerGui::PathTextureLayerGui(QSharedPointer<TextureLayer> mapping)
+  : PolygonTextureLayerGui(mapping)
+{
+  _graphicsItem.reset(new PathTextureGraphicsItem(_layer, true));
+  _inputGraphicsItem.reset(new PathTextureGraphicsItem(_layer, false));
 }
 
 EllipseTextureLayerGui::EllipseTextureLayerGui(QSharedPointer<TextureLayer> mapping)

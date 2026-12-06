@@ -15,6 +15,8 @@
 #include "ShapeGeometry.h"
 #include "Ellipse.h"
 #include <QPolygonF>
+#include <QLineF>
+#include <algorithm>
 #include <cmath>
 
 using namespace mmp;
@@ -263,4 +265,335 @@ void TestShapeGeometry::ellipseFollowsPerspective()
   for (const TexturedVertex& v : vertices)
     QVERIFY(near(texturePoint(v), normalized(outputToInput.map(position(v)))));
   QVERIFY(near(texturePoint(vertices[0]), normalized(input.getCenter())));
+}
+
+namespace {
+
+/// Sum of the areas of triangles given three points each.
+qreal totalArea(const QVector<QPointF>& triangles)
+{
+  qreal area = 0;
+  for (int i = 0; i + 2 < triangles.size(); i += 3)
+  {
+    const QPointF& a = triangles.at(i);
+    const QPointF& b = triangles.at(i + 1);
+    const QPointF& c = triangles.at(i + 2);
+    area += std::fabs((b.x() - a.x()) * (c.y() - a.y()) - (c.x() - a.x()) * (b.y() - a.y())) / 2;
+  }
+  return area;
+}
+
+/// The outline of an L, six vertices.
+QPolygonF lOutline()
+{
+  return QPolygonF({ QPointF(0, 0), QPointF(0, 30), QPointF(20, 30),
+                     QPointF(20, 20), QPointF(10, 20), QPointF(10, 0) });
+}
+
+/// Returns the outline with its vertices in the other order.
+QPolygonF reversed(const QPolygonF& outline)
+{
+  QPolygonF result(outline);
+  std::reverse(result.begin(), result.end());
+  return result;
+}
+
+} // namespace
+
+void TestShapeGeometry::fillTrianglesCoverTheOutline_data()
+{
+  QTest::addColumn<QPolygonF>("outline");
+  QTest::addColumn<qreal>("area");
+
+  const QPolygonF square({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(0, 10) });
+  QTest::newRow("square") << square << qreal(100);
+  QTest::newRow("square, other direction") << reversed(square) << qreal(100);
+  QTest::newRow("triangle") << QPolygonF({ QPointF(0, 0), QPointF(10, 0), QPointF(0, 10) }) << qreal(50);
+  QTest::newRow("concave L") << lOutline() << qreal(400);
+  QTest::newRow("concave L, other direction") << reversed(lOutline()) << qreal(400);
+  // The outline crosses itself once, making two triangles that meet at (10, 10).
+  QTest::newRow("bow tie") << QPolygonF({ QPointF(0, 0), QPointF(20, 20), QPointF(20, 0), QPointF(0, 20) })
+                           << qreal(200);
+  // A square drawn twice in the same direction: filled once.
+  QTest::newRow("loop drawn twice")
+      << QPolygonF({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(0, 10),
+                     QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(0, 10) })
+      << qreal(100);
+  // Around a 30 × 30 square, then back around a 10 × 10 square in the other direction,
+  // along the same bridge: a hole by the non-zero rule.
+  QTest::newRow("hole")
+      << QPolygonF({ QPointF(0, 0), QPointF(30, 0), QPointF(30, 30), QPointF(0, 30), QPointF(0, 0),
+                     QPointF(10, 10), QPointF(10, 20), QPointF(20, 20), QPointF(20, 10), QPointF(10, 10) })
+      << qreal(800);
+  // Aligned and repeated vertices, as snapping makes them.
+  QTest::newRow("aligned and repeated vertices")
+      << QPolygonF({ QPointF(0, 0), QPointF(5, 0), QPointF(5, 0), QPointF(10, 0),
+                     QPointF(10, 10), QPointF(10, 10), QPointF(0, 10) })
+      << qreal(100);
+  // An L drawn in another order: its last side crosses the others.
+  QTest::newRow("L in another order")
+      << QPolygonF({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 20), QPointF(20, 20),
+                     QPointF(20, 30), QPointF(0, 30) })
+      << qreal(400);
+  // A star of five points, each side crossing two others: the non-zero rule fills its
+  // centre too, as Illustrator does.
+  QPolygonF star;
+  const qreal radius = 100;
+  const int nPoints = 5;
+  for (int i = 0; i < nPoints; i++)
+  {
+    const qreal angle = -M_PI / 2 + i * 4 * M_PI / nPoints;
+    star << QPointF(radius * std::cos(angle), radius * std::sin(angle));
+  }
+  // The area of a regular pentagram, filled entirely: the pentagon of its centre and the
+  // five triangles of its points.
+  const qreal innerRadius = radius * std::cos(2 * M_PI / nPoints) / std::cos(M_PI / nPoints);
+  const qreal starArea = nPoints * radius * innerRadius * std::sin(M_PI / nPoints);
+  QTest::newRow("star") << star << starArea;
+}
+
+void TestShapeGeometry::fillTrianglesCoverTheOutline()
+{
+  QFETCH(QPolygonF, outline);
+  QFETCH(qreal, area);
+
+  const QVector<QPointF> triangles = ShapeGeometry::fillTriangles(outline);
+  QCOMPARE(triangles.size() % 3, 0);
+  QVERIFY2(std::fabs(totalArea(triangles) - area) < 1e-6 * qMax<qreal>(1, area),
+           qPrintable(QString("area %1 instead of %2").arg(totalArea(triangles)).arg(area)));
+}
+
+void TestShapeGeometry::fillTrianglesStayInsideTheOutline()
+{
+  // The centre of each triangle is in the filled part, never in the notch of the L.
+  const QPolygonF outline = lOutline();
+  const QVector<QPointF> triangles = ShapeGeometry::fillTriangles(outline);
+  QVERIFY(!triangles.isEmpty());
+  for (int i = 0; i < triangles.size(); i += 3)
+  {
+    const QPointF centre = (triangles.at(i) + triangles.at(i + 1) + triangles.at(i + 2)) / 3;
+    QVERIFY(outline.containsPoint(centre, Qt::WindingFill));
+  }
+}
+
+void TestShapeGeometry::fillTrianglesOfNothing()
+{
+  QVERIFY(ShapeGeometry::fillTriangles(QPolygonF()).isEmpty());
+  QVERIFY(ShapeGeometry::fillTriangles(QPolygonF({ QPointF(0, 0), QPointF(1, 1) })).isEmpty());
+  // Three points on a line, and a loop that goes back along itself.
+  QVERIFY(ShapeGeometry::fillTriangles(QPolygonF({ QPointF(0, 0), QPointF(5, 5), QPointF(10, 10) })).isEmpty());
+  QCOMPARE(totalArea(ShapeGeometry::fillTriangles(
+             QPolygonF({ QPointF(0, 0), QPointF(10, 0), QPointF(10, 10), QPointF(10, 0) }))), qreal(0));
+}
+
+void TestShapeGeometry::fitAffineIsExactOnAnAffineImage()
+{
+  QTransform transform;
+  transform.translate(40, -7);
+  transform.rotate(30);
+  transform.scale(2.5, -0.5);
+  const QVector<QPointF> from = lOutline();
+  QVector<QPointF> to;
+  for (const QPointF& p : from)
+    to << transform.map(p);
+
+  const QTransform fitted = ShapeGeometry::fitAffine(from, to);
+  for (const QPointF& p : from)
+    QVERIFY(QLineF(fitted.map(p), transform.map(p)).length() < 1e-6);
+  // Away from the points too.
+  QVERIFY(QLineF(fitted.map(QPointF(500, -300)), transform.map(QPointF(500, -300))).length() < 1e-6);
+}
+
+void TestShapeGeometry::fitAffineOfAlignedPointsTranslates()
+{
+  const QVector<QPointF> from { QPointF(0, 0), QPointF(5, 5), QPointF(10, 10) };
+  const QVector<QPointF> to { QPointF(3, 1), QPointF(8, 6), QPointF(13, 11) };
+  const QTransform fitted = ShapeGeometry::fitAffine(from, to);
+  QCOMPARE(fitted.map(QPointF(5, 5)), QPointF(8, 6));
+  QVERIFY(ShapeGeometry::fitAffine({}, {}).isIdentity());
+}
+
+void TestShapeGeometry::pathReadsTheImageOfEachPoint()
+{
+  // The input outline is the output outline moved and halved: every point reads the
+  // texture at its image.
+  QTransform outputToInput;
+  outputToInput.translate(200, 100);
+  outputToInput.scale(0.5, 0.5);
+  QTransform sceneToItem = QTransform::fromTranslate(-10, -20);
+  const QVector<QPointF> triangles = ShapeGeometry::fillTriangles(lOutline());
+
+  const QVector<TexturedVertex> vertices = ShapeGeometry::path(TEXTURE_RECT, triangles, outputToInput, sceneToItem);
+  QCOMPARE(vertices.size(), triangles.size());
+  for (int i = 0; i < vertices.size(); i++)
+  {
+    const QPointF item = sceneToItem.map(triangles.at(i));
+    QVERIFY(std::fabs(vertices.at(i).x - item.x()) < EPSILON);
+    QVERIFY(std::fabs(vertices.at(i).y - item.y()) < EPSILON);
+    const QPointF input = outputToInput.map(triangles.at(i));
+    const QPointF expected((input.x() - TEXTURE_RECT.x()) / TEXTURE_RECT.width(),
+                           (input.y() - TEXTURE_RECT.y()) / TEXTURE_RECT.height());
+    QVERIFY(QLineF(texturePoint(vertices.at(i)), expected).length() < EPSILON);
+  }
+}
+
+void TestShapeGeometry::outlineFitsInTheMiddleOfAFrame()
+{
+  // The L is 20 wide and 30 high: in a frame of 400 × 200, it is 200 high, in the middle.
+  const QVector<QPointF> fitted = ShapeGeometry::fitOutlineInRect(lOutline(), TEXTURE_RECT);
+  const QRectF bounds = QPolygonF(fitted).boundingRect();
+  QVERIFY(QLineF(bounds.center(), TEXTURE_RECT.center()).length() < EPSILON);
+  QVERIFY(std::fabs(bounds.height() - TEXTURE_RECT.height()) < EPSILON);
+  QVERIFY(std::fabs(bounds.width() - TEXTURE_RECT.height() * 20 / 30) < EPSILON);
+
+  // An outline without height only goes to the middle.
+  const QVector<QPointF> flat { QPointF(0, 0), QPointF(10, 0), QPointF(20, 0) };
+  const QVector<QPointF> centred = ShapeGeometry::fitOutlineInRect(flat, TEXTURE_RECT);
+  QVERIFY(QLineF(centred.at(1), TEXTURE_RECT.center()).length() < EPSILON);
+  QVERIFY(std::fabs(centred.at(2).x() - centred.at(0).x() - 20) < EPSILON);
+}
+
+void TestShapeGeometry::nearestSideIsFoundWithinTheRadius()
+{
+  // A square of 100, its last side going up the left.
+  const QVector<QPointF> square { {0, 0}, {100, 0}, {100, 100}, {0, 100} };
+  const qreal radius = 5;
+  QPointF foot;
+
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(50, 3), radius, nullptr, &foot), 0);
+  QCOMPARE(foot, QPointF(50, 0));
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(102, 40), radius, nullptr, &foot), 1);
+  QCOMPARE(foot, QPointF(100, 40));
+  // The side that closes the outline counts.
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(-4, 70), radius, nullptr, &foot), 3);
+  QCOMPARE(foot, QPointF(0, 70));
+  // In the middle, and beyond the end of a side, nothing.
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(50, 50), radius), -1);
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(110, -4), radius), -1);
+  // Near a corner, the nearer of its two sides.
+  QCOMPARE(ShapeGeometry::nearestPathSide(square, {}, {}, QPointF(98, 1), radius), 0);
+  QCOMPARE(ShapeGeometry::nearestPathSide(QVector<QPointF>(), {}, {}, QPointF(0, 0), radius), -1);
+}
+
+namespace {
+/// The length of the handles of four curves that draw a circle, as a part of its radius.
+const qreal CIRCLE_HANDLE = 0.5522847498;
+
+/// A circle of the given radius around the origin, by four smooth vertices.
+void circlePath(qreal radius, QVector<QPointF>& vertices, QVector<QPointF>& handlesIn, QVector<QPointF>& handlesOut)
+{
+  const qreal k = CIRCLE_HANDLE * radius;
+  vertices = { {radius, 0}, {0, radius}, {-radius, 0}, {0, -radius} };
+  handlesOut = { {0, k}, {-k, 0}, {0, -k}, {k, 0} };
+  handlesIn = { {0, -k}, {k, 0}, {0, k}, {-k, 0} };
+}
+
+qreal polygonArea(const QPolygonF& polygon)
+{
+  qreal twice = 0;
+  for (int i = 0; i < polygon.size(); i++)
+  {
+    const QPointF& a = polygon.at(i);
+    const QPointF& b = polygon.at((i + 1) % polygon.size());
+    twice += a.x() * b.y() - b.x() * a.y();
+  }
+  return std::fabs(twice) / 2;
+}
+}
+
+void TestShapeGeometry::roundPathHasTheAreaOfADisc()
+{
+  const qreal radius = 300;
+  QVector<QPointF> vertices, handlesIn, handlesOut;
+  circlePath(radius, vertices, handlesIn, handlesOut);
+
+  const QPolygonF outline = ShapeGeometry::flattenPath(vertices, handlesIn, handlesOut);
+  const qreal disc = M_PI * radius * radius;
+  QVERIFY2(std::fabs(polygonArea(outline) - disc) < 0.005 * disc,
+           qPrintable(QString("area %1 for %2").arg(polygonArea(outline)).arg(disc)));
+  // The segments never leave the circle by more than a tenth of a pixel, at their ends or in their
+  // middle.
+  for (int i = 0; i < outline.size(); i++)
+  {
+    const QPointF a = outline.at(i);
+    const QPointF middle = (a + outline.at((i + 1) % outline.size())) / 2;
+    QVERIFY(std::fabs(QLineF(QPointF(), a).length() - radius) < 0.1);
+    QVERIFY(std::fabs(QLineF(QPointF(), middle).length() - radius) < 0.1);
+  }
+
+  // Its triangles fill the same area.
+  qreal filled = 0;
+  const QVector<QPointF> triangles = ShapeGeometry::fillTriangles(outline);
+  for (int i = 0; i + 2 < triangles.size(); i += 3)
+    filled += polygonArea(QPolygonF({ triangles.at(i), triangles.at(i + 1), triangles.at(i + 2) }));
+  QVERIFY(std::fabs(filled - polygonArea(outline)) < 1e-6 * disc);
+}
+
+void TestShapeGeometry::straightSideAddsNoPoint()
+{
+  // A square whose top side only is curved: the outline keeps its three other corners only.
+  const QVector<QPointF> square { {0, 0}, {100, 0}, {100, 100}, {0, 100} };
+  QCOMPARE(ShapeGeometry::flattenPath(square, {}, {}), QPolygonF(square));
+
+  const QVector<QPointF> handlesOut { {30, -30}, {}, {}, {} };
+  const QPolygonF outline = ShapeGeometry::flattenPath(square, {}, handlesOut);
+  QVERIFY(outline.size() > square.size());
+  QCOMPARE(outline.at(0), square.at(0));
+  QCOMPARE(outline.at(outline.size() - 3), square.at(1));
+  QCOMPARE(outline.at(outline.size() - 2), square.at(2));
+  QCOMPARE(outline.at(outline.size() - 1), square.at(3));
+}
+
+void TestShapeGeometry::splitKeepsTheCurve()
+{
+  QVector<QPointF> vertices, handlesIn, handlesOut;
+  circlePath(100, vertices, handlesIn, handlesOut);
+
+  const qreal t = 0.3;
+  const ShapeGeometry::PathSide before = ShapeGeometry::pathSide(vertices, handlesIn, handlesOut, 0);
+  const ShapeGeometry::PathSplit split = ShapeGeometry::splitPathSide(vertices, handlesIn, handlesOut, 0, t);
+  QVERIFY(QLineF(split.point, before.at(t)).length() < 1e-9);
+
+  // The two halves draw the same curve as the side.
+  vertices.insert(1, split.point);
+  handlesIn.insert(1, split.handleIn);
+  handlesOut.insert(1, split.handleOut);
+  handlesOut[0] = split.startOut;
+  handlesIn[2] = split.endIn;
+  const ShapeGeometry::PathSide first = ShapeGeometry::pathSide(vertices, handlesIn, handlesOut, 0);
+  const ShapeGeometry::PathSide second = ShapeGeometry::pathSide(vertices, handlesIn, handlesOut, 1);
+  for (qreal u : { 0.1, 0.5, 0.9 })
+  {
+    QVERIFY(QLineF(first.at(u), before.at(u * t)).length() < 1e-9);
+    QVERIFY(QLineF(second.at(u), before.at(t + u * (1 - t))).length() < 1e-9);
+  }
+
+  // A straight side gets a corner, its ends keep their handles.
+  const QVector<QPointF> square { {0, 0}, {100, 0}, {100, 100}, {0, 100} };
+  const ShapeGeometry::PathSplit straight = ShapeGeometry::splitPathSide(square, {}, {}, 1, 0.25);
+  QCOMPARE(straight.point, QPointF(100, 25));
+  QCOMPARE(straight.handleIn, QPointF());
+  QCOMPARE(straight.handleOut, QPointF());
+}
+
+void TestShapeGeometry::nearestPathSideFollowsTheCurve()
+{
+  QVector<QPointF> vertices, handlesIn, handlesOut;
+  circlePath(100, vertices, handlesIn, handlesOut);
+
+  // On the bulge of the first quarter, far from the straight line between its ends.
+  const QPointF onCurve(100 * std::cos(M_PI / 4), 100 * std::sin(M_PI / 4));
+  qreal t = -1;
+  QPointF foot;
+  QCOMPARE(ShapeGeometry::nearestPathSide(vertices, handlesIn, handlesOut, onCurve + QPointF(2, 2), 5, &t, &foot), 0);
+  QVERIFY(std::fabs(t - 0.5) < 0.02);
+  QVERIFY(QLineF(foot, onCurve).length() < 0.5);
+  // The middle of the straight line between the ends is far from the curve.
+  QCOMPARE(ShapeGeometry::nearestPathSide(vertices, handlesIn, handlesOut, QPointF(50, 50), 5), -1);
+}
+
+void TestShapeGeometry::smoothHandleIsParallelToTheNeighbours()
+{
+  QCOMPARE(ShapeGeometry::smoothHandle(QPointF(0, 0), QPointF(60, 0)), QPointF(10, 0));
+  QCOMPARE(ShapeGeometry::smoothHandle(QPointF(0, 60), QPointF(0, 0)), QPointF(0, -10));
 }
