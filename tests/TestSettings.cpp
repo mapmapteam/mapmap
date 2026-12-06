@@ -25,6 +25,7 @@
 #include "Generators.h"
 #include "Layer.h"
 #include "Mesh.h"
+#include "Path.h"
 #include "MetaObjectRegistry.h"
 #include "Setting.h"
 #include "SettingJson.h"
@@ -1822,4 +1823,119 @@ void TestSettings::inactiveSettingStaysWritable()
   QVERIFY(colorC->isActive());
   QCOMPARE(listener.structureChanges, 0);
   QVERIFY(colorC->isAvailable());
+}
+
+namespace {
+
+/// The outline of an L, in the output.
+QVector<QPointF> lOutputOutline()
+{
+  return { QPointF(100, 100), QPointF(100, 400), QPointF(300, 400),
+           QPointF(300, 300), QPointF(200, 300), QPointF(200, 100) };
+}
+
+/// The input outline of the L: the output one halved and moved, as a layer shows it.
+QTransform lOutputToInput()
+{
+  QTransform transform;
+  transform.translate(10, 20);
+  transform.scale(0.5, 0.5);
+  return transform;
+}
+
+/// Returns a texture layer of free shapes in the form of an L.
+QSharedPointer<TextureLayer> makePathLayer()
+{
+  const QVector<QPointF> output = lOutputOutline();
+  QVector<QPointF> input;
+  for (const QPointF& vertex : output)
+    input << lOutputToInput().map(vertex);
+  Source::ptr image(new Image);
+  return QSharedPointer<TextureLayer>(new TextureLayer(image, MShape::ptr(new Path(output)),
+                                                       MShape::ptr(new Path(input))));
+}
+
+/// Whether every vertex of the input outline is the image of the output one.
+bool inputIsImageOfOutput(const Layer& layer, const QTransform& outputToInput, qreal tolerance = 1e-6)
+{
+  const MShape::ptr output = layer.getShape();
+  const MShape::ptr input = layer.getInputShape();
+  if (output->nVertices() != input->nVertices())
+    return false;
+  for (int i = 0; i < output->nVertices(); i++)
+  {
+    if (QLineF(outputToInput.map(output->getVertex(i)), input->getVertex(i)).length() > tolerance)
+      return false;
+  }
+  return true;
+}
+
+} // namespace
+
+void TestSettings::inputPathFollowsOutputPath()
+{
+  QSharedPointer<TextureLayer> layer = makePathLayer();
+  Path* output = static_cast<Path*>(layer->getShape().data());
+
+  // A vertex moved by its setting, as OSC moves it.
+  QVERIFY(layer->settings()->find("output/vertices/2")->setValue(QPointF(350, 450)));
+  QCOMPARE(layer->getInputShape()->getVertex(2), lOutputToInput().map(QPointF(350, 450)));
+  QVERIFY(inputIsImageOfOutput(*layer, lOutputToInput()));
+
+  // A vertex added, then removed: the input outline has as many vertices.
+  QVERIFY(output->insertVertex(1, QPointF(50, 250)));
+  QCOMPARE(layer->getInputShape()->nVertices(), 7);
+  QVERIFY(inputIsImageOfOutput(*layer, lOutputToInput()));
+  QVERIFY(output->removeVertex(4));
+  QCOMPARE(layer->getInputShape()->nVertices(), 6);
+  QVERIFY(inputIsImageOfOutput(*layer, lOutputToInput()));
+
+  // The whole output outline turned: the image turns with it.
+  QTransform turn;
+  turn.rotate(30);
+  output->applyTransform(turn);
+  QVERIFY(inputIsImageOfOutput(*layer, lOutputToInput()));
+}
+
+void TestSettings::inputPathMovesOnlyAsAWhole()
+{
+  QSharedPointer<TextureLayer> layer = makePathLayer();
+  MShape::ptr input = layer->getInputShape();
+  const QVector<QPointF> before = input->getVertices();
+
+  // A vertex of the input outline does not move alone.
+  QVERIFY(layer->settings()->find("input/vertices/0")->setValue(QPointF(0, 0)));
+  QCOMPARE(input->getVertices(), before);
+  input->setVertex(3, QPointF(999, 999));
+  QCOMPARE(input->getVertices(), before);
+
+  // The whole input outline moved and turned: the output stays, and the input follows it
+  // from then on by the new transform.
+  QTransform move;
+  move.translate(5, -3);
+  move.rotate(90);
+  input->applyTransform(move);
+  const QTransform outputToInput = lOutputToInput() * move;
+  QCOMPARE(layer->getShape()->getVertices(), lOutputOutline());
+  QVERIFY(inputIsImageOfOutput(*layer, outputToInput));
+  QVERIFY(layer->settings()->find("output/vertices/1")->setValue(QPointF(80, 420)));
+  QVERIFY(inputIsImageOfOutput(*layer, outputToInput));
+}
+
+void TestSettings::inputPathDoesNotDriftAfterManyEdits()
+{
+  QSharedPointer<TextureLayer> layer = makePathLayer();
+  MShape::ptr output = layer->getShape();
+
+  // A hundred moves of the output vertices, each one back and forth.
+  const int nEdits = 100;
+  for (int i = 0; i < nEdits; i++)
+  {
+    const int index = i % output->nVertices();
+    const QPointF vertex = output->getVertex(index);
+    output->setVertex(index, vertex + QPointF(i % 7 + 0.3, -(i % 5) - 0.7));
+    output->setVertex(index, vertex);
+  }
+  QCOMPARE(output->getVertices(), lOutputOutline());
+  QVERIFY(inputIsImageOfOutput(*layer, lOutputToInput(), 1e-9));
 }
