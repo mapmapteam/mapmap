@@ -436,3 +436,19 @@ void TestShapeGeometry::pathReadsTheImageOfEachPoint()
     QVERIFY(QLineF(texturePoint(vertices.at(i)), expected).length() < EPSILON);
   }
 }
+
+void TestShapeGeometry::outlineFitsInTheMiddleOfAFrame()
+{
+  // The L is 20 wide and 30 high: in a frame of 400 × 200, it is 200 high, in the middle.
+  const QVector<QPointF> fitted = ShapeGeometry::fitOutlineInRect(lOutline(), TEXTURE_RECT);
+  const QRectF bounds = QPolygonF(fitted).boundingRect();
+  QVERIFY(QLineF(bounds.center(), TEXTURE_RECT.center()).length() < EPSILON);
+  QVERIFY(std::fabs(bounds.height() - TEXTURE_RECT.height()) < EPSILON);
+  QVERIFY(std::fabs(bounds.width() - TEXTURE_RECT.height() * 20 / 30) < EPSILON);
+
+  // An outline without height only goes to the middle.
+  const QVector<QPointF> flat { QPointF(0, 0), QPointF(10, 0), QPointF(20, 0) };
+  const QVector<QPointF> centred = ShapeGeometry::fitOutlineInRect(flat, TEXTURE_RECT);
+  QVERIFY(QLineF(centred.at(1), TEXTURE_RECT.center()).length() < EPSILON);
+  QVERIFY(std::fabs(centred.at(2).x() - centred.at(0).x() - 20) < EPSILON);
+}

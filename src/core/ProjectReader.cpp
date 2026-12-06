@@ -24,6 +24,7 @@
 #include "PendingSource.h"
 #include "SourceTypes.h"
 #include "Shapes.h"
+#include "ShapeGeometry.h"
 #include "Util.h"
 #include <QDir>
 #include <QFileInfo>
@@ -416,11 +417,12 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
 QString ProjectReader::unusableLayerReason(const Layer::ptr& layer)
 {
   // The interface has an editor for these shapes only (see
-  // MainWindow::addLayerItem): a triangle, a mesh or an ellipse.
+  // MainWindow::addLayerItem): a triangle, a mesh, an ellipse or a free shape.
   auto isSupported = [](const MShape::ptr& shape) {
     return shape->getType() == MShape::Triangle
         || shape->getType() == MShape::Mesh
-        || shape->getType() == MShape::Ellipse;
+        || shape->getType() == MShape::Ellipse
+        || shape->getType() == MShape::Path;
   };
 
   if (layer->getSource().isNull())
@@ -431,6 +433,8 @@ QString ProjectReader::unusableLayerReason(const Layer::ptr& layer)
     return "its destination shape is missing or of an unknown type";
   if (!isSupported(output))
     return QString("its destination shape is of an unsupported type (%1)").arg(output->metaObject()->className());
+  if (output->getType() == MShape::Path && output->nVertices() < Path::MIN_VERTICES)
+    return QString("its free shape has %1 vertices, fewer than %2").arg(output->nVertices()).arg(Path::MIN_VERTICES);
 
   if (layer->hasInputShape())
   {
@@ -483,10 +487,31 @@ void ProjectReader::giveInputShapeToColorLayer(const Layer::ptr& layer)
   case MShape::Ellipse:
     input.reset(Util::createEllipseForRect(frame));
     break;
+  case MShape::Path:
+    input.reset(new Path(ShapeGeometry::fitOutlineInRect(output->getVertices(), frame)));
+    break;
   default:
     return; // unusableLayerReason() says why.
   }
   layer->setInputShape(input);
+}
+
+void ProjectReader::matchInputPath(const Layer::ptr& layer)
+{
+  const MShape::ptr output = layer->getShape();
+  const MShape::ptr input = layer->getInputShape();
+  QSharedPointer<Texture> texture = qSharedPointerDynamicCast<Texture>(layer->getSource());
+  if (output.isNull() || input.isNull() || texture.isNull() ||
+      output->getType() != MShape::Path || input->getType() != MShape::Path ||
+      input->nVertices() == output->nVertices())
+    return;
+
+  qWarning() << "Layer" << layer->getId() << "has a free shape of" << output->nVertices()
+             << "vertices in the output and" << input->nVertices()
+             << "in its source: the outline in its source is drawn again from the one in the output.";
+  MShape::ptr matched(new Path(ShapeGeometry::fitOutlineInRect(output->getVertices(), texture->getRect())));
+  matched->setLocked(input->isLocked());
+  layer->setInputShape(matched);
 }
 
 Layer::ptr ProjectReader::parseLayer(const QJsonObject& obj)
@@ -537,6 +562,7 @@ Layer::ptr ProjectReader::parseLayer(const QJsonObject& obj)
     layer->read(obj);
     if (legacyColorLayer)
       giveInputShapeToColorLayer(layer);
+    matchInputPath(layer);
 
     // A hand-written or damaged file can describe a layer MapMap cannot show.
     // Skip it with a warning, like an unsupported source, rather than crash

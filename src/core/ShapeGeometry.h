@@ -149,6 +149,13 @@ QVector<QPointF> fillTriangles(const QPolygonF& outline);
 QTransform fitAffine(const QVector<QPointF>& from, const QVector<QPointF>& to);
 
 /**
+ * Returns the outline moved and scaled, without changing its proportions, to be the
+ * largest that fits in @a frame, in its centre. An outline without width or height keeps
+ * its size and only goes to the centre.
+ */
+QVector<QPointF> fitOutlineInRect(const QVector<QPointF>& outline, const QRectF& frame);
+
+/**
  * Returns the vertices that show a free shape: the triangles of its outline, each point
  * reading the texture at its image by @a outputToInput.
  *

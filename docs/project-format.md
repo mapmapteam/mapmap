@@ -88,6 +88,20 @@ A type names what an element is, not how the code builds it: the Checker generat
 
 Read `type`; when it is absent, read `className`, the key of earlier versions, and follow the names of the table. Write only `type`. A project saved with this version opens empty in MapMap 1.0.0-beta.1, which only reads `className`: its sources and layers are skipped with a warning. A type that MapMap does not know, such as `acme:ondes`, is kept and written back as it was read (see above). An input of a shader cannot be named `type` or `className`.
 
+### Free shapes
+
+A layer may be drawn with a free shape, of type `mapmap:path`: a closed outline of three vertices or more, with straight sides, given under `vertices` like the other shapes. Its sides may cross; everything the outline surrounds is filled by the non-zero winding rule, as `Qt::WindingFill` and drawing software do.
+
+```json
+"destination": {
+    "locked": false,
+    "type": "mapmap:path",
+    "vertices": [[100, 50], [100, 178], [228, 178], [228, 114], [164, 114], [164, 50]]
+}
+```
+
+The `source` of the layer is a free shape too, with as many vertices: the same outline, moved, turned or scaled as a whole, which picks the part of the image the layer shows. The image is cut by the outline, never distorted. When the two outlines do not have as many vertices, the one of the `source` is drawn again from the one of the `destination`, the largest that fits in the image, in its middle, with a warning; when the outline of the `source` is not an affine image of the other, it is put on the nearest one. A free shape of fewer than three vertices is skipped with its layer, with a warning. An earlier version of MapMap skips a layer of free shapes, with a warning.
+
 ### Native scalar types
 
 Write a numeric setting such as `opacity` as a number and a boolean setting such as `visible` as a boolean. Use the setting declaration to choose the type. A text setting whose value is `"001"` or `"false"` is still text. Read both representations of legacy numeric and boolean settings. The XML converter writes the same scalar types when importing a MapMap 0.4 to 0.6 project.
