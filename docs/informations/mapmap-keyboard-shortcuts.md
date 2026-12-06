@@ -61,6 +61,16 @@
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> | Play/Pause |
 | <kbd>Ctrl</kbd> + <kbd>R</kbd> | Rewind/Reset |
 
+| Free shapes | |
+| --- | --- |
+| Add Free Shape, in the toolbar | Draw a free shape: click its points in the output editor |
+| Click | Place a point |
+| <kbd>Shift</kbd> + click | Place the point across, up and down or at 45° from the last one |
+| <kbd>Backspace</kbd> | Remove the last point while drawing, or the selected point after |
+| <kbd>Return</kbd>, <kbd>Escape</kbd>, double-click, or click the first point | Finish and keep the shape |
+| Double-click a side | Add a point there |
+| Right-click a point | Remove Point; a free shape keeps three points at least |
+
 | Learning | |
 | --- | --- |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> | Keyboard learn: click a control outlined in blue, then press a key |
