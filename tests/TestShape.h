@@ -67,6 +67,12 @@ private slots:
   void pathIncludesEveryFilledPart();
   void pathInsertsAndRemovesVertices();
   void pathHandleIsNeverMirrored();
+  void drawingAddsAndRemovesPoints();
+  void drawingKeepsSidesAtSteps_data();
+  void drawingKeepsSidesAtSteps();
+  void drawingClosesOnTheFirstPoint();
+  void drawingGivesTheAngleOfTheSide_data();
+  void drawingGivesTheAngleOfTheSide();
 };
 
 #endif /* TEST_SHAPE_H_ */

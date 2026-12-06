@@ -18,6 +18,7 @@
 #include "Mesh.h"
 #include "Path.h"
 #include "ShapeHandles.h"
+#include "PathDrawing.h"
 
 #include <algorithm>
 #include <cmath>
@@ -777,4 +778,96 @@ void TestShape::pathHandleIsNeverMirrored()
   Path other(reversed);
   QVERIFY(nearPoint(handleAnchor(other).point, QPointF(20, 25)));
   QVERIFY(!handleAnchor(other).isMirrored());
+}
+
+void TestShape::drawingAddsAndRemovesPoints()
+{
+  PathDrawing drawing;
+  QVERIFY(!drawing.removeLast());
+  drawing.add(QPointF(0, 0));
+  drawing.add(QPointF(10, 0));
+  QVERIFY(!drawing.canFinish());
+  drawing.add(QPointF(10, 10));
+  QVERIFY(drawing.canFinish());
+  QCOMPARE(drawing.points(), (QVector<QPointF>{ {0, 0}, {10, 0}, {10, 10} }));
+
+  QVERIFY(drawing.removeLast());
+  QCOMPARE(drawing.count(), 2);
+  QVERIFY(!drawing.canFinish());
+
+  // No point is refused, even on another one or across a side.
+  drawing.add(QPointF(10, 0));
+  drawing.add(QPointF(5, -5));
+  QCOMPARE(drawing.count(), 4);
+}
+
+void TestShape::drawingKeepsSidesAtSteps_data()
+{
+  QTest::addColumn<QPointF>("pointer");
+  QTest::addColumn<QPointF>("expected");
+
+  // From a last point at (100, 100).
+  QTest::newRow("nearly across") << QPointF(200, 110) << QPointF(200, 100);
+  QTest::newRow("nearly down") << QPointF(95, 160) << QPointF(100, 160);
+  QTest::newRow("nearly up") << QPointF(104, 20) << QPointF(100, 20);
+  QTest::newRow("nearly to the left") << QPointF(30, 97) << QPointF(30, 100);
+  QTest::newRow("near 45 degrees") << QPointF(150, 60) << QPointF(145, 55);
+  QTest::newRow("on the last point") << QPointF(100, 100) << QPointF(100, 100);
+}
+
+void TestShape::drawingKeepsSidesAtSteps()
+{
+  QFETCH(QPointF, pointer);
+  QFETCH(QPointF, expected);
+
+  PathDrawing drawing;
+  // Before any point, the pointer is the point, held or not.
+  QCOMPARE(drawing.nextPoint(pointer, true), pointer);
+
+  drawing.add(QPointF(100, 100));
+  QCOMPARE(drawing.nextPoint(pointer, false), pointer);
+  const QPointF point = drawing.nextPoint(pointer, true);
+  QVERIFY2(QLineF(point, expected).length() < 1e-9,
+           qPrintable(QString("(%1, %2)").arg(point.x()).arg(point.y())));
+}
+
+void TestShape::drawingClosesOnTheFirstPoint()
+{
+  const qreal radius = 5;
+  PathDrawing drawing;
+  QVERIFY(!drawing.closesAt(QPointF(0, 0), radius));
+  drawing.add(QPointF(0, 0));
+  drawing.add(QPointF(100, 0));
+  // Two points make no shape: a click on the first one is a point like any other.
+  QVERIFY(!drawing.closesAt(QPointF(1, 1), radius));
+  drawing.add(QPointF(100, 100));
+  QVERIFY(drawing.closesAt(QPointF(1, 1), radius));
+  QVERIFY(!drawing.closesAt(QPointF(6, 0), radius));
+  // Only the first point closes.
+  QVERIFY(!drawing.closesAt(QPointF(100, 1), radius));
+}
+
+void TestShape::drawingGivesTheAngleOfTheSide_data()
+{
+  QTest::addColumn<QPointF>("point");
+  QTest::addColumn<qreal>("angle");
+
+  // From a last point at (0, 0); the y of the screen goes down.
+  QTest::newRow("right") << QPointF(10, 0) << qreal(0);
+  QTest::newRow("up") << QPointF(0, -10) << qreal(90);
+  QTest::newRow("up and right") << QPointF(10, -10) << qreal(45);
+  QTest::newRow("left") << QPointF(-10, 0) << qreal(180);
+  QTest::newRow("down") << QPointF(0, 10) << qreal(270);
+  QTest::newRow("on the point") << QPointF(0, 0) << qreal(0);
+}
+
+void TestShape::drawingGivesTheAngleOfTheSide()
+{
+  QFETCH(QPointF, point);
+  QFETCH(qreal, angle);
+
+  PathDrawing drawing;
+  QCOMPARE(drawing.sideAngle(point), qreal(0));
+  drawing.add(QPointF(0, 0));
+  QVERIFY(qAbs(drawing.sideAngle(point) - angle) < 1e-9);
 }
