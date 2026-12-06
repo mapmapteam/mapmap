@@ -3835,12 +3835,12 @@ Trotzdem überschreiben?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1811"/>
         <source>Add point</source>
-        <translation type="unfinished"></translation>
+        <translation>Punkt hinzufügen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1824"/>
         <source>Remove point</source>
-        <translation type="unfinished"></translation>
+        <translation>Punkt entfernen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1922"/>
@@ -3972,17 +3972,17 @@ Trotzdem überschreiben?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3048"/>
         <source>Drawing a free shape: click its points in the output editor, Shift for straight sides. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Freie Form zeichnen: Setzen Sie die Punkte per Klick im Ausgabe-Editor, Umschalt für gerade Seiten. Rücktaste entfernt den letzten Punkt; Eingabe, Esc, ein Doppelklick oder ein Klick auf den ersten Punkt schließt ab.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3055"/>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Fertig</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3056"/>
         <source>Finish the shape (Return or Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Form abschließen (Eingabe oder Esc)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3194"/>
@@ -4286,12 +4286,12 @@ Trotzdem überschreiben?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3483"/>
         <source>Add &amp;Free Shape Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Freiformebene hinzufügen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3485"/>
         <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Freiformebene hinzufügen: Punkte per Klick im Ausgabe-Editor setzen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3494"/>
@@ -4449,12 +4449,12 @@ Trotzdem überschreiben?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4082"/>
         <source>Remove Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Punkt entfernen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4083"/>
         <source>Remove this point of the free shape; it keeps three at least</source>
-        <translation type="unfinished"></translation>
+        <translation>Diesen Punkt der freien Form entfernen; sie behält mindestens drei</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4270"/>
@@ -5052,7 +5052,7 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="295"/>
         <source>%1°</source>
-        <translation type="unfinished"></translation>
+        <translation>%1°</translation>
     </message>
 </context>
 <context>

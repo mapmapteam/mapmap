@@ -3835,12 +3835,12 @@ Salvar sobre ele mesmo assim?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1811"/>
         <source>Add point</source>
-        <translation type="unfinished"></translation>
+        <translation>Adicionar ponto</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1824"/>
         <source>Remove point</source>
-        <translation type="unfinished"></translation>
+        <translation>Remover ponto</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1922"/>
@@ -3972,17 +3972,17 @@ Salvar sobre ele mesmo assim?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3048"/>
         <source>Drawing a free shape: click its points in the output editor, Shift for straight sides. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Desenhando uma forma livre: clique no editor de saída para colocar cada ponto, Shift para lados retos. Backspace remove o último ponto; Enter, Esc, um clique duplo ou um clique no primeiro ponto termina.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3055"/>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Concluir</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3056"/>
         <source>Finish the shape (Return or Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Concluir a forma (Enter ou Esc)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3194"/>
@@ -4286,12 +4286,12 @@ Salvar sobre ele mesmo assim?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3483"/>
         <source>Add &amp;Free Shape Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Adicionar camada de &amp;forma livre</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3485"/>
         <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Adicionar camada de forma livre: clique no editor de saída para colocar seus pontos</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3494"/>
@@ -4449,12 +4449,12 @@ Salvar sobre ele mesmo assim?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4082"/>
         <source>Remove Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Remover ponto</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4083"/>
         <source>Remove this point of the free shape; it keeps three at least</source>
-        <translation type="unfinished"></translation>
+        <translation>Remover este ponto da forma livre; ela mantém pelo menos três</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4270"/>
@@ -5052,7 +5052,7 @@ O arquivo original não foi encontrado. Localize-o, por favor.</translation>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="295"/>
         <source>%1°</source>
-        <translation type="unfinished"></translation>
+        <translation>%1°</translation>
     </message>
 </context>
 <context>

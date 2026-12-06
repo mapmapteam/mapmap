@@ -3748,12 +3748,12 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1811"/>
         <source>Add point</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить точку</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1824"/>
         <source>Remove point</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить точку</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1922"/>
@@ -3917,17 +3917,17 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3048"/>
         <source>Drawing a free shape: click its points in the output editor, Shift for straight sides. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Рисование произвольной формы: ставьте точки щелчками в редакторе выхода, Shift — для прямых сторон. Backspace удаляет последнюю точку; Enter, Escape, двойной щелчок или щелчок по первой точке завершают.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3055"/>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Готово</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3056"/>
         <source>Finish the shape (Return or Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Завершить форму (Enter или Escape)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3107"/>
@@ -4301,12 +4301,12 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3483"/>
         <source>Add &amp;Free Shape Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить слой произвольной &amp;формы</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3485"/>
         <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить слой произвольной формы: ставьте точки щелчками в редакторе выхода</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3494"/>
@@ -4696,12 +4696,12 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4082"/>
         <source>Remove Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить точку</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4083"/>
         <source>Remove this point of the free shape; it keeps three at least</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить эту точку произвольной формы; остаётся не меньше трёх</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4101"/>
@@ -5064,7 +5064,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="295"/>
         <source>%1°</source>
-        <translation type="unfinished"></translation>
+        <translation>%1°</translation>
     </message>
 </context>
 <context>

@@ -3621,12 +3621,12 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1811"/>
         <source>Add point</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un point</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1824"/>
         <source>Remove point</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer un point</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2781"/>
@@ -3643,17 +3643,17 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3048"/>
         <source>Drawing a free shape: click its points in the output editor, Shift for straight sides. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dessin d&apos;une forme libre&#xa0;: placez ses points d&apos;un clic dans l&apos;éditeur de sortie, Maj pour des côtés droits. Retour arrière retire le dernier point&#xa0;; Entrée, Échap, un double-clic ou un clic sur le premier point termine.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3055"/>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminer</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3056"/>
         <source>Finish the shape (Return or Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminer la forme (Entrée ou Échap)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3107"/>
@@ -3783,12 +3783,12 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3483"/>
         <source>Add &amp;Free Shape Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un calque &amp;forme libre</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3485"/>
         <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un calque forme libre&#xa0;: placez ses points d&apos;un clic dans l&apos;éditeur de sortie</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3494"/>
@@ -3975,12 +3975,12 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4082"/>
         <source>Remove Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer le point</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4083"/>
         <source>Remove this point of the free shape; it keeps three at least</source>
-        <translation type="unfinished"></translation>
+        <translation>Retirer ce point de la forme libre&#xa0;; elle en garde trois au moins</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4162"/>
@@ -5057,7 +5057,7 @@ Elles sont conservées avec leurs calques, qui affichent une image «&#xa0;manqu
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="295"/>
         <source>%1°</source>
-        <translation type="unfinished"></translation>
+        <translation>%1°</translation>
     </message>
 </context>
 <context>
