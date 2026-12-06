@@ -63,6 +63,12 @@ public:
   /// Places a point, in the coordinates of the output.
   void addPoint(const QPointF& point);
 
+  /**
+   * Gives the last point placed a handle leaving it, as an offset from it, and the opposite one
+   * coming in: it becomes smooth, and its two sides curve.
+   */
+  void setLastHandle(const QPointF& handleOut);
+
   /// Removes the last point placed; under three points, the layer goes too.
   void removeLastPoint();
 

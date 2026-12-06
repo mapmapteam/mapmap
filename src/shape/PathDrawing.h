@@ -48,8 +48,21 @@ public:
   /// The number of points placed.
   int count() const { return _points.size(); }
 
-  /// Places a point after the others, where given.
+  /// The handle that leaves each point, as an offset from it; null for a corner. The handle that
+  /// comes into a point is its opposite.
+  const QVector<QPointF>& handlesOut() const { return _handlesOut; }
+
+  /// The handle that comes into each point, as an offset from it: the opposite of the one leaving.
+  QVector<QPointF> handlesIn() const;
+
+  /// Places a point after the others, where given, as a corner.
   void add(const QPointF& point);
+
+  /**
+   * Gives the last point placed a handle leaving it, as an offset from it, and the opposite one
+   * coming in: dragging from a point makes it smooth. A null handle makes it a corner again.
+   */
+  void setLastHandle(const QPointF& handleOut);
 
   /// Removes the last point placed. Returns false, and changes nothing, without any point.
   bool removeLast();
@@ -79,6 +92,7 @@ public:
 
 private:
   QVector<QPointF> _points;
+  QVector<QPointF> _handlesOut;
 };
 
 }
