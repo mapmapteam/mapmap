@@ -118,6 +118,32 @@ HandleAnchor handleAnchor(const MShape& shape)
                             _normalized(bottom - center, FALLBACK_ALONG) };
     }
     break;
+
+  case MShape::Path:
+  {
+    // The side whose middle is furthest to the right: a free shape has no corner that
+    // stays the right side of its image.
+    const int n = shape.nVertices();
+    int rightmost = -1;
+    qreal rightmostX = 0;
+    for (int i = 0; i < n; i++)
+    {
+      const qreal middleX = (shape.getVertex(i).x() + shape.getVertex((i + 1) % n).x()) / 2;
+      if (rightmost < 0 || middleX > rightmostX)
+      {
+        rightmost = i;
+        rightmostX = middleX;
+      }
+    }
+    if (rightmost < 0)
+      break;
+    polyline << shape.getVertex(rightmost) << shape.getVertex((rightmost + 1) % n);
+    // The order of the vertices of a free shape says nothing of its image: the handle never
+    // shows it in mirror.
+    HandleAnchor anchor = _polylineMiddle(polyline, center, FALLBACK_OUTWARD);
+    anchor.along = QPointF(-anchor.outward.y(), anchor.outward.x());
+    return anchor;
+  }
   }
 
   return _polylineMiddle(polyline, center, FALLBACK_OUTWARD);

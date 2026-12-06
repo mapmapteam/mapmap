@@ -41,6 +41,7 @@ void MetaObjectRegistry::addBuiltinTypes()
   add<Mesh>(ProjectTypes::MESH);
   add<MM_PREPEND_NAMESPACE(Ellipse)>(ProjectTypes::ELLIPSE);
   add<Triangle>(ProjectTypes::TRIANGLE);
+  add<Path>(ProjectTypes::PATH);
 }
 
 }

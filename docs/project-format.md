@@ -84,6 +84,7 @@ A type names what an element is, not how the code builds it: the Checker generat
 | `mapmap:mesh` | `Mesh` |
 | `mapmap:triangle` | `Triangle` |
 | `mapmap:ellipse` | `Ellipse` |
+| `mapmap:path` | none: the free shape is new in this version |
 
 Read `type`; when it is absent, read `className`, the key of earlier versions, and follow the names of the table. Write only `type`. A project saved with this version opens empty in MapMap 1.0.0-beta.1, which only reads `className`: its sources and layers are skipped with a warning. A type that MapMap does not know, such as `acme:ondes`, is kept and written back as it was read (see above). An input of a shader cannot be named `type` or `className`.
 

@@ -77,6 +77,7 @@ QString LayerGui::kindOf(const Layer::ptr& layer)
   case MShape::Triangle: return tr("Triangle");
   case MShape::Ellipse:  return tr("Ellipse");
   case MShape::Quad:     return tr("Quad");
+  case MShape::Path:     return tr("Free Shape");
   }
   return QString();
 }

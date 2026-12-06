@@ -59,6 +59,8 @@ public:
   static const QString TRIANGLE;
   /// An ellipse.
   static const QString ELLIPSE;
+  /// A free shape: a closed outline of any number of vertices.
+  static const QString PATH;
 
   /**
    * Returns true for "<provider>:<name>": a provider and a name, neither empty, of lower-case
