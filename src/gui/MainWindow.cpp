@@ -1226,13 +1226,20 @@ void MainWindow::sourceIconChanged(uid id)
     sourceItem->setIcon(0, source->getIcon());
 }
 
+void MainWindow::closeDiscardingChanges()
+{
+  _closingDiscardingChanges = true;
+  if (!close())
+    _closingDiscardingChanges = false;
+}
+
 void MainWindow::closeEvent(QCloseEvent *event)
 {
   // Stop video playback to avoid lags. XXX Hack
   pause(false);
 
-  // Popup dialog allowing the user to save before closing.
-  if (okToContinue())
+  // Popup dialog allowing the user to save before closing, unless the changes are dropped.
+  if (_closingDiscardingChanges || okToContinue())
   {
     // Save settings
     writeSettings();

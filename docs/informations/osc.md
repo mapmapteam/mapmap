@@ -132,7 +132,8 @@ Set all layers that begin with "mesh-" followed by a single digit to solo mode:
 Pause: `/mapmap/pause`  
 Play: `/mapmap/play`  
 Rewind/reset: `/mapmap/rewind`  
-Quit: `/mapmap/quit`
+Quit: `/mapmap/quit`, ignored when the project has unsaved changes
+Quit without saving: `/mapmap/quit ,i 1`
 
 ## Project
 
@@ -165,4 +166,6 @@ the network** in *Preferences > OSC Setup* — only on a trusted show network.
 
 The `/mapmap/quit` command is ignored unless **Allow OSC to quit the
 application** is enabled in the same panel, so a remote sender cannot close
-the app during a show.
+the app during a show. MapMap never asks to save when OSC quits it: with
+unsaved changes, `/mapmap/quit` is ignored, with a warning in the log, and
+`/mapmap/quit ,i 1` quits and loses them.

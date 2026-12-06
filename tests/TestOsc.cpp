@@ -42,6 +42,27 @@ void TestOsc::parsesGlobalTransport()
   QCOMPARE(typeOf(parseOscAction("/mapmap/quit",   {})), int(OscAction::Quit));
 }
 
+void TestOsc::parsesQuitWithoutSaving()
+{
+  // Without an argument, quit keeps the changes: MapMap ignores it when there are some.
+  QVERIFY(!parseOscAction("/mapmap/quit", {}).value.toBool());
+
+  // An argument says whether to quit without saving, as a boolean setting reads it.
+  const OscAction discard = parseOscAction("/mapmap/quit", { 1 });
+  QCOMPARE(typeOf(discard), int(OscAction::Quit));
+  QVERIFY(discard.value.toBool());
+  QVERIFY(parseOscAction("/mapmap/quit", { 127 }).value.toBool());
+  QVERIFY(parseOscAction("/mapmap/quit", { QString("true") }).value.toBool());
+
+  const OscAction keep = parseOscAction("/mapmap/quit", { 0 });
+  QCOMPARE(typeOf(keep), int(OscAction::Quit));
+  QVERIFY(!keep.value.toBool());
+
+  // Anything else is refused rather than read as a choice.
+  QCOMPARE(typeOf(parseOscAction("/mapmap/quit", { QString("maybe") })), int(OscAction::Invalid));
+  QCOMPARE(typeOf(parseOscAction("/mapmap/quit", { 1, 1 })), int(OscAction::Invalid));
+}
+
 void TestOsc::parsesSourceTransport()
 {
   OscAction play = parseOscAction("/mapmap/source/play", { 3 });

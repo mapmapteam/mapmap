@@ -19,6 +19,7 @@
  */
 
 #include "OscAction.h"
+#include "Setting.h"
 
 #include <QStringList>
 
@@ -354,7 +355,20 @@ OscAction parseOscAction(const QString& address, const QVariantList& args)
     if (head == QLatin1String("play"))   { OscAction a; a.type = OscAction::PlayAll;   return a; }
     if (head == QLatin1String("pause"))  { OscAction a; a.type = OscAction::PauseAll;  return a; }
     if (head == QLatin1String("rewind")) { OscAction a; a.type = OscAction::RewindAll; return a; }
-    if (head == QLatin1String("quit"))   { OscAction a; a.type = OscAction::Quit;      return a; }
+  }
+
+  // Quit, with an optional argument: true to quit without saving the changes.
+  if (rest.size() == 1 && head == QLatin1String("quit"))
+  {
+    bool discardChanges = false;
+    if (args.size() > 1)
+      return invalid("quit takes at most one argument, true to quit without saving");
+    if (args.size() == 1 && !parseBoolean(args.at(0), &discardChanges))
+      return invalid("quit takes true or false, not: " + args.at(0).toString());
+    OscAction a;
+    a.type = OscAction::Quit;
+    a.value = discardChanges;
+    return a;
   }
 
   // A segment of digits after "source", "layer" or "group" is an id: the path form.

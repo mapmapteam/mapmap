@@ -24,6 +24,7 @@ class TestOsc: public QObject
 private slots:
   void rejectsNonMapMapAddress();
   void parsesGlobalTransport();
+  void parsesQuitWithoutSaving();
   void parsesSourceTransport();
   void parsesSourceProperty();
   void parsesSourceByNamePattern();
