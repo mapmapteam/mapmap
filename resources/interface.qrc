@@ -15,6 +15,7 @@
         <file alias="add-mesh">images/shapes/add_quad.png</file>
         <file alias="add-triangle">images/shapes/add_triangle.png</file>
         <file alias="add-ellipse">images/shapes/add_circle.png</file>
+        <file alias="add-path">images/shapes/add_path.svg</file>
         <file alias="play">images/icons/play_w.png</file>
         <file alias="rewind">images/icons/rewind_w.png</file>
         <file alias="shape-mesh">images/shapes/add_quad.png</file>

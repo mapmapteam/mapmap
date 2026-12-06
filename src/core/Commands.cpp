@@ -57,10 +57,11 @@ void AddSourceCommand::redo()
   }
 }
 
-AddLayerCommand::AddLayerCommand(MainWindow *mainWindow, uid layerId, QUndoCommand *parent):
+AddLayerCommand::AddLayerCommand(MainWindow *mainWindow, uid layerId, bool shown, QUndoCommand *parent):
   QUndoCommand(parent),
   _mainWindow(mainWindow),
-  _layerId(layerId)
+  _layerId(layerId),
+  _shown(shown)
 {
   setText(QObject::tr("Add layer"));
 }
@@ -73,6 +74,11 @@ void AddLayerCommand::undo()
 
 void AddLayerCommand::redo()
 {
+  if (_shown)
+  {
+    _shown = false;
+    return;
+  }
   if (!_layer.isNull())
   {
     uid storedId = _mainWindow->getMappingManager().putLayerBack(_layer);
@@ -85,7 +91,7 @@ void AddLayerCommand::redo()
 }
 
 DuplicateLayerCommand::DuplicateLayerCommand(MainWindow *mainWindow, uid cloneId, QUndoCommand *parent):
-  AddLayerCommand(mainWindow, cloneId, parent)
+  AddLayerCommand(mainWindow, cloneId, false, parent)
 {
   setText(QObject::tr("Duplicate layer"));
 }
