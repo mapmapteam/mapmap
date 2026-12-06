@@ -312,6 +312,25 @@ protected:
   // so that the scroll bars reach all of them, at the given view scale.
   virtual void _updateSceneRect(qreal scale);
 
+  // Returns true while a free shape is drawn in this editor: the output editor of the window.
+  bool _isDrawingHere() const;
+
+  // Places a point of the free shape being drawn at the pointer, kept at a multiple of 45
+  // degrees from the last point with constrained (Shift), or finishes the shape on its first point.
+  void _placeDrawnPoint(const QPointF& pointer, bool constrained);
+
+  // Draws what the layer of the free shape being drawn does not: its points under three, the
+  // first point, marked, the sides to come in dashes and, with Shift, the angle of the next side.
+  void _drawFreeShapeDrawing(QPainter* painter);
+
+  // Where the pointer is over this editor while a free shape is drawn.
+  std::optional<QPointF> _drawingPointer;
+
+  // The label of the angle of the next side, in screen pixels.
+  static constexpr int   ANGLE_LABEL_FONT_SIZE = 11;
+  static constexpr qreal ANGLE_LABEL_OFFSET = 14;
+  static constexpr qreal ANGLE_LABEL_PADDING = 3;
+
   // Content outline and its label, in screen pixels.
   static constexpr qreal CONTENT_OUTLINE_WIDTH  = 2;
   static constexpr qreal CONTENT_OUTLINE_GAP    = 3;

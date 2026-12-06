@@ -242,6 +242,11 @@ MainWindow::MainWindow()
   connect(_keyLinkFilter, &KeyLinkFilter::removeRequested, this, &MainWindow::removeLearnedKey);
   connect(_keyLinkFilter, &KeyLinkFilter::learningCancelled, _learnMode, &LearnMode::stop);
 
+  // Installed after the learned keys, so that it sees the keys first while a shape is drawn.
+  _freeShapeTool = new FreeShapeTool(this);
+  connect(_freeShapeTool, &FreeShapeTool::activeChanged, this, &MainWindow::showFreeShapeDrawing);
+  connect(_freeShapeTool, &FreeShapeTool::pointsChanged, this, &MainWindow::updateCanvases);
+
   // The list of the links, opened from the Window menu.
   _linksWindow = new LinksWindow(mappingManager, this);
 
@@ -383,6 +388,7 @@ void MainWindow::handleSourceItemSelectionChanged()
   addMeshAction->setEnabled(sourceItemSelected);
   addTriangleAction->setEnabled(sourceItemSelected);
   addEllipseAction->setEnabled(sourceItemSelected);
+  addFreeShapeAction->setEnabled(sourceItemSelected);
   deleteSourceAction->setEnabled(sourceItemSelected);
   renameSourceAction->setEnabled(sourceItemSelected);
 
@@ -2020,6 +2026,32 @@ void MainWindow::addEllipse()
   showNewLayerMedia(layerId);
 }
 
+void MainWindow::triggerFreeShapeDrawing(bool checked)
+{
+  if (!checked)
+    _freeShapeTool->finish();
+  else if (!_freeShapeTool->start())
+    showFreeShapeDrawing(false);
+}
+
+void MainWindow::showFreeShapeDrawing(bool drawing)
+{
+  {
+    QSignalBlocker blocker(addFreeShapeAction);
+    addFreeShapeAction->setChecked(drawing);
+  }
+  drawBanner->setVisible(drawing);
+  // A cross shows where the next point goes.
+  if (drawing)
+  {
+    destinationCanvas->viewport()->setCursor(Qt::CrossCursor);
+    destinationCanvas->setFocus();
+  }
+  else
+    destinationCanvas->viewport()->unsetCursor();
+  updateCanvases();
+}
+
 bool MainWindow::addFreeShape(const QVector<QPointF>& vertices)
 {
   if (getCurrentSourceId() == NULL_UID || vertices.size() < Path::MIN_VERTICES)
@@ -3232,6 +3264,28 @@ void MainWindow::createLayout()
   bannerLayout->addWidget(stopLearning);
   learnBanner->setVisible(false);
 
+  // While a free shape is drawn, a banner of the same look says so and gives the gestures.
+  drawBanner = new QWidget;
+  drawBanner->setObjectName(QStringLiteral("drawBanner"));
+  drawBanner->setAttribute(Qt::WA_StyledBackground);
+  drawBanner->setStyleSheet(learnBanner->styleSheet().replace(QStringLiteral("#learnBanner"),
+                                                              QStringLiteral("#drawBanner")));
+  QHBoxLayout* drawBannerLayout = new QHBoxLayout(drawBanner);
+  drawBannerLayout->setContentsMargins(LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2,
+                                       LEARN_BANNER_MARGIN, LEARN_BANNER_MARGIN / 2);
+  QLabel* drawBannerText = new QLabel(tr("Drawing a free shape: click its points in the output editor, "
+                                         "Shift for straight sides. Backspace removes the last point; Return, "
+                                         "Escape, a double click or a click on the first point finishes."),
+                                      drawBanner);
+  drawBannerText->setWordWrap(true);
+  drawBannerLayout->addWidget(drawBannerText, 1);
+  QToolButton* finishDrawing = new QToolButton(drawBanner);
+  finishDrawing->setText(tr("Finish"));
+  finishDrawing->setToolTip(tr("Finish the shape (Return or Escape)"));
+  connect(finishDrawing, &QToolButton::clicked, _freeShapeTool, &FreeShapeTool::finish);
+  drawBannerLayout->addWidget(finishDrawing);
+  drawBanner->setVisible(false);
+
   // The banner across the top of the window in performance mode, red whatever the theme.
   performanceBanner = new QWidget;
   performanceBanner->setObjectName(QStringLiteral("performanceBanner"));
@@ -3253,6 +3307,7 @@ void MainWindow::createLayout()
   centralLayout->setSpacing(0);
   centralLayout->addWidget(performanceBanner);
   centralLayout->addWidget(learnBanner);
+  centralLayout->addWidget(drawBanner);
   centralLayout->addWidget(mainSplitter, 1);
 
   // Final setups.
@@ -3684,6 +3739,16 @@ void MainWindow::createActions()
   connect(addEllipseAction, &QAction::triggered, this, &MainWindow::addEllipse);
   addEllipseAction->setEnabled(false);
 
+  // Add free shape: stays pressed while the shape is drawn, one click per point.
+  addFreeShapeAction = new QAction(tr("Add &Free Shape Layer"), this);
+  addFreeShapeAction->setIcon(QIcon(":/add-path"));
+  addFreeShapeAction->setToolTip(tr("Add free shape layer: click its points in the output editor"));
+  addFreeShapeAction->setIconVisibleInMenu(false);
+  addFreeShapeAction->setCheckable(true);
+  addAction(addFreeShapeAction);
+  connect(addFreeShapeAction, &QAction::toggled, this, &MainWindow::triggerFreeShapeDrawing);
+  addFreeShapeAction->setEnabled(false);
+
   // Play.
   const QKeySequence PLAY_PAUSE_KEY_SEQUENCE = Qt::CTRL | Qt::SHIFT | Qt::Key_P;
   playAction = new QAction(tr("Play"), this);
@@ -4065,7 +4130,7 @@ void MainWindow::createActions()
   editCommandsGroup = new QActionGroup(this);
   editCommandsGroup->setExclusionPolicy(QActionGroup::ExclusionPolicy::None);
   for (QAction* action : { importMediaAction, AddCameraAction, addGeneratorAction,
-                           _importLayerMediaAction, addMeshAction, addTriangleAction, addEllipseAction,
+                           _importLayerMediaAction, addMeshAction, addTriangleAction, addEllipseAction, addFreeShapeAction,
                            duplicateLayerAction, deleteLayerAction, deleteSourceAction,
                            layerRotate90CWAction, layerRotate90CCWAction, layerRotate180Action,
                            layerHorizontalFlipAction, layerVerticalFlipAction, outputResolutionAction,
@@ -4378,6 +4443,7 @@ void MainWindow::createToolBars()
   mainToolBar->addAction(addMeshAction);
   mainToolBar->addAction(addTriangleAction);
   mainToolBar->addAction(addEllipseAction);
+  mainToolBar->addAction(addFreeShapeAction);
   mainToolBar->addSeparator();
 
   // Highlighted in red in performance mode, outlined while learning (see showPerformanceButton()).
@@ -6446,6 +6512,9 @@ QIcon MainWindow::createImageIcon(const QString& filename) {
 
 void MainWindow::setCurrentSource(int uid)
 {
+  // A free shape is drawn on one source: choosing another one ends it.
+  if (_freeShapeTool->isActive() && uid != currentSourceId)
+    _freeShapeTool->finish();
   if (uid == NULL_UID)
     removeCurrentSource();
   else {
@@ -6482,6 +6551,7 @@ void MainWindow::setCurrentLayer(int uid)
 }
 
 void MainWindow::removeCurrentSource() {
+  _freeShapeTool->finish();
   _hasCurrentSource = false;
   currentSourceId = NULL_UID;
   sourceList->clearSelection();
@@ -6697,6 +6767,9 @@ void MainWindow::triggerPerformanceMode(bool checked)
 
 void MainWindow::showPerformanceMode(bool performance)
 {
+  // Nothing is drawn in performance mode: the shape drawn so far is kept.
+  if (performance)
+    _freeShapeTool->finish();
   {
     QSignalBlocker blocker(performanceModeAction);
     performanceModeAction->setChecked(performance);

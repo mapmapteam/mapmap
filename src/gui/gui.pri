@@ -6,6 +6,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/AddSourceActions.h \
     $$PWD/ConsoleWindow.h \
     $$PWD/GuiForward.h \
+    $$PWD/FreeShapeTool.h \
     $$PWD/HandleModeKeys.h \
     $$PWD/LearnMode.h \
     $$PWD/LinkKeys.h \
@@ -45,6 +46,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/AutoMappingDialog.cpp \
     $$PWD/AddSourceActions.cpp \
     $$PWD/ConsoleWindow.cpp \
+    $$PWD/FreeShapeTool.cpp \
     $$PWD/HandleModeKeys.cpp \
     $$PWD/LearnMode.cpp \
     $$PWD/LinkKeys.cpp \
