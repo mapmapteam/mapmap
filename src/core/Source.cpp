@@ -104,11 +104,11 @@ Texture::~Texture()
 
 void Texture::updateShown()
 {
-  Effect* effect = activeEffect();
+  const QList<Effect*> effects = activeEffects();
   // Asked before update(), which may take the change, as a generator drawing its image.
   const bool sourceChanged = needsRedraw();
   update();
-  if (!effect || !effect->canDrawOnSource())
+  if (effects.isEmpty())
   {
     _showingEffect = false;
     return;
@@ -128,7 +128,7 @@ void Texture::updateShown()
 
   _effectDue = false;
   _effectFrame = frame;
-  _showingEffect = _effectImage->render(*this, *effect);
+  _showingEffect = _effectImage->render(*this, effects);
 }
 
 void Texture::bindShown()
@@ -159,6 +159,16 @@ bool Texture::shownIsBottomUp() const
 int Texture::effectRenderCount() const
 {
   return _effectImage ? _effectImage->renderCount() : 0;
+}
+
+int Texture::effectPassCount() const
+{
+  return _effectImage ? _effectImage->passCount() : 0;
+}
+
+int Texture::effectTextureCount() const
+{
+  return _effectImage ? int(_effectImage->textureIds().size()) : 0;
 }
 
 void Texture::update()
@@ -279,6 +289,11 @@ void Source::setPlayRequested(bool requested)
 Source::~Source()
 {
   allocator.free(getId());
+}
+
+bool Source::canDrawEffect(const Effect& effect) const
+{
+  return effect.canDrawOnSource();
 }
 
 Image::Image(int id)

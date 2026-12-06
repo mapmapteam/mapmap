@@ -145,6 +145,10 @@ public:
   /// Returns the input (source) shape (if this mapping has one) or a null pointer if not.
   virtual MShape::ptr getInputShape() const { return _inputShape; }
 
+  /// A layer draws the effects that do not need the position on the screen (see
+  /// Effect::canDrawOnLayer()).
+  bool canDrawEffect(const Effect& effect) const override;
+
   virtual void setSolo(bool solo);
   virtual void setVisible(bool visible);
 

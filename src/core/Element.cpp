@@ -171,10 +171,6 @@ void Element::_readEffects(const QJsonObject& obj)
     Effect::ptr effect(Effect::fromJson(effects.at(i).toObject()));
     if (effect.isNull())
       continue;
-    if (!_effects.isEmpty())
-      qWarning().noquote() << QStringLiteral("Element %1: the effect %2 is kept but does nothing: "
-                                             "this version draws one effect per source or layer.")
-                              .arg(getId()).arg(effect->getId());
     insertEffect(int(_effects.size()), effect);
   }
 }
@@ -187,12 +183,16 @@ Effect::ptr Element::effectById(uid effectId) const
   return Effect::ptr();
 }
 
-Effect* Element::activeEffect() const
+QList<Effect*> Element::activeEffects() const
 {
-  // At no mix, the image is the same without drawing the effect.
-  if (_effects.isEmpty() || !_effects.first()->isEnabled() || _effects.first()->mix() <= 0.0)
-    return nullptr;
-  return _effects.first().data();
+  QList<Effect*> active;
+  for (const Effect::ptr& effect : _effects)
+  {
+    // At no mix, the image is the same without drawing the effect.
+    if (effect->isEnabled() && effect->mix() > 0.0 && canDrawEffect(*effect))
+      active.append(effect.data());
+  }
+  return active;
 }
 
 void Element::insertEffect(int index, const Effect::ptr& effect)

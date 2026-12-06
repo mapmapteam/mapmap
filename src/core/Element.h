@@ -45,8 +45,7 @@ class Effect;
  *
  * An element keeps a list of effects (see Effect). The settings of each one are shown under
  * "effect/<id of the effect>", in a group the panel leaves out of the pages of the element.
- * In this version only the first effect acts (see activeEffect()); the others are kept and
- * written back.
+ * The effects apply one after the other, in the order of the list (see activeEffects()).
  */
 class Element : public Serializable, public SettingListener
 {
@@ -86,8 +85,15 @@ public:
   /// Returns the effect with this id, or a null pointer.
   QSharedPointer<Effect> effectById(uid effectId) const;
 
-  /// Returns the effect that acts: the first one, when it is enabled; nullptr otherwise.
-  Effect* activeEffect() const;
+  /**
+   * Returns the effects that act, in the order they apply: those that are enabled, mixed
+   * above zero and that this element can draw (see canDrawEffect()). The first one reads the
+   * image of the element, each next one the image the previous one gave.
+   */
+  QList<Effect*> activeEffects() const;
+
+  /// Returns true when this element can draw the effect; no element can by default.
+  virtual bool canDrawEffect(const Effect& effect) const { Q_UNUSED(effect); return false; }
 
   /**
    * Puts an effect at index in the list, kept within the list, and shows its settings under

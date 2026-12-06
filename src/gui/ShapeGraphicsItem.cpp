@@ -193,7 +193,7 @@ void TextureGraphicsItem::_drawTriangles(const QVector<TexturedVertex>& vertices
   Layer::ptr layer = getLayer();
   if (isOutput() && layer)
   {
-    effect.effect = layer->activeEffect();
+    effect.effect = layer->activeEffects().value(0, nullptr);
     MShape::ptr inputShape = layer->getInputShape();
     if (effect.effect && inputShape)
     {

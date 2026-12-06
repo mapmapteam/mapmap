@@ -1102,17 +1102,16 @@ void TestProjectRoundTrip::keepsVideoMuteOnly()
 void TestProjectRoundTrip::keepsEffects()
 {
   // An effect on the source; on the layer, one turned off and one of an unknown type, which
-  // is kept but does nothing.
+  // is kept but cannot be drawn.
   const QByteArray original = readFixture(fixturesDir() + "/effects.mmp");
   QVERIFY(!original.isEmpty());
   MappingManager manager;
   QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Keeping the effect of type example.shaders:glow.fs"));
-  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("the effect 3 is kept but does nothing"));
   QVERIFY(readProject(manager, original));
 
   const Source::ptr source = manager.getSource(0);
   QCOMPARE(source->effects().size(), 1);
-  QVERIFY(source->activeEffect());
+  QCOMPARE(source->activeEffects().size(), 1);
   QCOMPARE(source->settings()->find("effect/1/saturation")->value().toDouble(), 0.25);
   QCOMPARE(source->settings()->find("effect/1/mix")->value().toDouble(), 0.5);
   // Saved before Color Adjustment had levels: they are neutral.
@@ -1122,7 +1121,7 @@ void TestProjectRoundTrip::keepsEffects()
   const Layer::ptr layer = manager.getLayer(0);
   QCOMPARE(layer->effects().size(), 2);
   QVERIFY(!layer->effects().at(0)->isEnabled());
-  QVERIFY(!layer->activeEffect());
+  QVERIFY(layer->activeEffects().isEmpty());
   QCOMPARE(layer->settings()->find("effect/2/hue")->value().toDouble(), 90.0);
   QCOMPARE(layer->settings()->find("effect/2/gamma")->value().toDouble(), 1.5);
   QCOMPARE(layer->settings()->find("effect/2/red")->value().toDouble(), 0.5);
