@@ -260,9 +260,15 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
   if (name == "rewind")  { _mainWindow->rewind();  return textResult("Rewound to start."); }
   if (name == "quit")
   {
-    // Defer so we can still send the HTTP response (and not block on a dialog).
-    QMetaObject::invokeMethod(_mainWindow, "close", Qt::QueuedConnection);
-    return textResult("Quitting MapMap.");
+    // Nobody may be there to answer the question to save: never ask it.
+    const bool discardChanges = args.value("discard_changes").toBool(false);
+    if (!discardChanges && _mainWindow->isWindowModified())
+      return textResult("The project has unsaved changes: save it with save_project, "
+                        "or call quit with discard_changes set to true to lose them.", true);
+    // Defer so we can still send the HTTP response.
+    QMetaObject::invokeMethod(_mainWindow, discardChanges ? "closeDiscardingChanges" : "close",
+                              Qt::QueuedConnection);
+    return textResult(discardChanges ? "Quitting MapMap without saving." : "Quitting MapMap.");
   }
   if (name == "clear_project") { _mainWindow->clearProject(); return textResult("Project cleared."); }
   if (name == "load_project")
@@ -709,7 +715,14 @@ QJsonArray McpServer::toolDefinitions() const
                     "set its 'playing' setting to false with set_property.", QJsonObject(), QJsonArray()));
   tools.append(tool("rewind", "Rewind all sources to the start. To move one video to a moment, "
                     "set its 'position' setting (in seconds) with set_property.", QJsonObject(), QJsonArray()));
-  tools.append(tool("quit", "Quit the MapMap application.", QJsonObject(), QJsonArray()));
+  tools.append(tool("quit",
+                    "Quit the MapMap application. Refused when the project has unsaved changes, "
+                    "unless discard_changes is true: save it first with save_project.",
+                    QJsonObject{
+                      {"discard_changes", prop("boolean", "True to quit without saving the changes, "
+                                                          "which are lost. False by default.")}
+                    },
+                    QJsonArray()));
   tools.append(tool("clear_project", "Clear all sources and layers from the project.",
                     QJsonObject(), QJsonArray()));
 

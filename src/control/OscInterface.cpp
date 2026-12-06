@@ -249,10 +249,26 @@ bool OscInterface::applyAction(MainWindow &main_window, const OscAction& action)
 
   // Global transport.
   case OscAction::Quit:
-    if (main_window.isOscQuitAllowed()) { main_window.close(); return true; }
-    qWarning() << "Ignoring OSC /mapmap/quit: remote quit is disabled "
-                  "(enable it in Preferences > OSC Setup).";
-    return false;
+    if (!main_window.isOscQuitAllowed())
+    {
+      qWarning() << "Ignoring OSC /mapmap/quit: remote quit is disabled "
+                    "(enable it in Preferences > OSC Setup).";
+      return false;
+    }
+    // Nobody may be there to answer the question to save: never ask it.
+    if (action.value.toBool())
+    {
+      main_window.closeDiscardingChanges();
+      return true;
+    }
+    if (main_window.isWindowModified())
+    {
+      qWarning() << "Ignoring OSC /mapmap/quit: the project has unsaved changes. "
+                    "Save it first, or send /mapmap/quit 1 to quit without saving.";
+      return false;
+    }
+    main_window.close();
+    return true;
   case OscAction::PlayAll:   main_window.play();   return true;
   case OscAction::PauseAll:  main_window.pause();  return true;
   case OscAction::RewindAll: main_window.rewind(); return true;

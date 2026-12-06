@@ -43,7 +43,7 @@ struct OscAction {
     Invalid,
 
     // Global transport.
-    Quit,
+    Quit,            ///< Quit; value is true to quit without saving the changes.
     PlayAll,
     PauseAll,
     RewindAll,

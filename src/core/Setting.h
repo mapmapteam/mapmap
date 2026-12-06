@@ -599,6 +599,12 @@ private:
   QString _rowBadgeInPanel;
 };
 
+/**
+ * Reads a Boolean: true or false, any finite number (0 is false), or the texts "true",
+ * "false", "1" and "0" in any case. Returns false when the value is none of these.
+ */
+bool parseBoolean(const QVariant& value, bool* result);
+
 } // namespace mmp
 
 #endif /* SETTING_H_ */

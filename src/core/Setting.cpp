@@ -70,6 +70,24 @@ const int SINGLE_ARGUMENT_COUNT = 1;
 const double BOOLEAN_FALSE_NUMBER = 0.0;
 
 /**
+ * Returns true when a number is within the range of the type it is stored as, so that
+ * converting it to that type is defined.
+ */
+bool fitsValueType(double number, QMetaType::Type valueType)
+{
+  switch (valueType) {
+  case QMetaType::Int:
+    return number >= std::numeric_limits<int>::lowest() && number <= std::numeric_limits<int>::max();
+  case QMetaType::Float:
+    return std::fabs(number) <= std::numeric_limits<float>::max();
+  default:
+    return true;
+  }
+}
+
+} // namespace
+
+/**
  * Reads a Boolean: true or false, any finite number (0 is false), or the texts "true",
  * "false", "1" and "0" in any case. Returns false when the value is none of these.
  */
@@ -101,24 +119,6 @@ bool parseBoolean(const QVariant& value, bool* result)
   }
   return false;
 }
-
-/**
- * Returns true when a number is within the range of the type it is stored as, so that
- * converting it to that type is defined.
- */
-bool fitsValueType(double number, QMetaType::Type valueType)
-{
-  switch (valueType) {
-  case QMetaType::Int:
-    return number >= std::numeric_limits<int>::lowest() && number <= std::numeric_limits<int>::max();
-  case QMetaType::Float:
-    return std::fabs(number) <= std::numeric_limits<float>::max();
-  default:
-    return true;
-  }
-}
-
-} // namespace
 
 // ---------------------------------------------------------------------------
 // SettingInfo

@@ -256,6 +256,9 @@ public slots:
   /// Clears all mappings and sources, and the history of what can be undone.
   bool clearProject();
 
+  /// Closes MapMap without asking to save the changes of the project, which are lost.
+  void closeDiscardingChanges();
+
   /// Marks the project as modified (eg. by an undoable command).
   void windowModified();
 
@@ -1055,6 +1058,8 @@ private:
   bool _testSignalOpenedOutput = false;
   // True when the command line said how to show the output: the settings do not.
   bool _outputModeGivenAtLaunch = false;
+  // True while closing without asking to save the changes (closeDiscardingChanges()).
+  bool _closingDiscardingChanges = false;
   // True once the mode of the output was read from the settings, when this window was first shown.
   bool _outputModeRestored = false;
 
