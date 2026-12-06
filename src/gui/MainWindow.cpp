@@ -876,6 +876,8 @@ void MainWindow::followEffects(Element* element)
 void MainWindow::handleElementEffectsChanged(uid elementId)
 {
   updateEffectRows(dynamic_cast<Layer*>(sender()) ? LinkTarget::LayerElement : LinkTarget::SourceElement, elementId);
+  // An undo or MCP may have taken the selected effect away.
+  updateEffectActions();
 }
 
 void MainWindow::handleElementSettingChanged(uid elementId, const QString& path, const QVariant& value)
@@ -979,6 +981,15 @@ void MainWindow::updateEffectActions()
   removeEffectAction->setEnabled(hasEffect);
   removeEffectAction->setShortcut(hasEffect ? QKeySequence(QKeySequence::Delete) : QKeySequence());
   deleteLayerAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(QKeySequence::Delete));
+  // Enabled at the top and the bottom of the list too, where they do nothing, as Raise and
+  // Lower for a layer: a disabled action would let the key reach the list, which would select
+  // another row.
+  moveEffectUpAction->setEnabled(hasEffect);
+  moveEffectDownAction->setEnabled(hasEffect);
+  moveEffectUpAction->setShortcut(hasEffect ? QKeySequence(Qt::Key_PageUp) : QKeySequence());
+  moveEffectDownAction->setShortcut(hasEffect ? QKeySequence(Qt::Key_PageDown) : QKeySequence());
+  layerRaiseAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(Qt::Key_PageUp));
+  layerLowerAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(Qt::Key_PageDown));
 
   // The effect selected last is kept while the row of its element is selected, as a right
   // click on that row selects it before the menu opens.
@@ -1016,6 +1027,33 @@ void MainWindow::removeSelectedEffect()
   uid elementId, effectId;
   if (selectedEffect(&element, &elementId, &effectId))
     removeEffect(element, elementId, effectId);
+}
+
+void MainWindow::moveSelectedEffectUp()
+{
+  moveSelectedEffect(-1);
+}
+
+void MainWindow::moveSelectedEffectDown()
+{
+  moveSelectedEffect(1);
+}
+
+void MainWindow::moveSelectedEffect(int offset)
+{
+  LinkTarget::ElementKind element;
+  uid elementId, effectId;
+  if (!selectedEffect(&element, &elementId, &effectId))
+    return;
+  const Element::ptr owner = effectOwner(element, elementId);
+  if (owner.isNull())
+    return;
+  const int rank = int(owner->effects().indexOf(owner->effectById(effectId)));
+  if (rank < 0 || !moveEffect(element, elementId, effectId, rank + offset))
+    return;
+  // The rows were made again: the moved one is selected, wherever it is now.
+  selectEffectRow(element, elementId, effectId);
+  updateEffectActions();
 }
 
 void MainWindow::selectEffectRow(LinkTarget::ElementKind element, uid elementId, uid effectId)
@@ -3214,6 +3252,21 @@ void MainWindow::createActions()
   addAction(removeEffectAction);
   connect(removeEffectAction, &QAction::triggered, this, &MainWindow::removeSelectedEffect);
 
+  // Move the effect whose row is selected; they have Page Up and Page Down only meanwhile.
+  moveEffectUpAction = new QAction(tr("Move Up"), this);
+  moveEffectUpAction->setToolTip(tr("Move the selected effect up: it applies earlier"));
+  moveEffectUpAction->setIconVisibleInMenu(false);
+  moveEffectUpAction->setEnabled(false);
+  addAction(moveEffectUpAction);
+  connect(moveEffectUpAction, &QAction::triggered, this, &MainWindow::moveSelectedEffectUp);
+
+  moveEffectDownAction = new QAction(tr("Move Down"), this);
+  moveEffectDownAction->setToolTip(tr("Move the selected effect down: it applies later"));
+  moveEffectDownAction->setIconVisibleInMenu(false);
+  moveEffectDownAction->setEnabled(false);
+  addAction(moveEffectDownAction);
+  connect(moveEffectDownAction, &QAction::triggered, this, &MainWindow::moveSelectedEffectDown);
+
   // Rename mapping.
   renameLayerAction = new QAction(tr("Rename Layer"), this);
   renameLayerAction->setShortcut(Qt::Key_F2);
@@ -4026,6 +4079,9 @@ void MainWindow::createLayerContextMenu()
   // The menu of the row of an effect, in both lists.
   _effectRowMenu = new QMenu(this);
   _effectRowTypesMenu = _effectRowMenu->addMenu(tr("Replace Effect"));
+  _effectRowMenu->addAction(moveEffectUpAction);
+  _effectRowMenu->addAction(moveEffectDownAction);
+  _effectRowMenu->addSeparator();
   _effectRowMenu->addAction(removeEffectAction);
 
   // Create menu for source list
