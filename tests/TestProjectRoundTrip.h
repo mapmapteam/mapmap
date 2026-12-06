@@ -32,6 +32,7 @@ private slots:
   void roundTrip();
 
   void writesStableBeta2Project();
+  void readsTheCurvesOfFreeShapes();
   void convertsColorSources_data();
   void convertsColorSources();
   void rejectsLegacyXml();

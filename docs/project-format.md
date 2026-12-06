@@ -90,7 +90,18 @@ Read `type`; when it is absent, read `className`, the key of earlier versions, a
 
 ### Free shapes
 
-A layer may be drawn with a free shape, of type `mapmap:path`: a closed outline of three vertices or more, with straight sides, given under `vertices` like the other shapes. Its sides may cross; everything the outline surrounds is filled by the non-zero winding rule, as `Qt::WindingFill` and drawing software do.
+A layer may be drawn with a free shape, of type `mapmap:path`: a closed outline of three vertices or more, given under `vertices` like the other shapes. Its sides may cross; everything the outline surrounds is filled by the non-zero winding rule, as `Qt::WindingFill` and drawing software do.
+
+A side may be curved. The optional `handles` list gives, for each vertex in the order of `vertices`, its two handles as offsets from it, in the units of the vertices: `[in x, in y, out x, out y]`, the handle that comes into the vertex, then the one that leaves it. Side i, from vertex i to the next one, is the cubic Bézier curve through the vertex, the end of its handle that leaves, the end of the handle that comes into the next vertex, and that vertex. A vertex whose two handles are `[0, 0]` is a corner, and a side between two such vertices is straight. The list is written only when a vertex has a handle: a free shape with straight sides only has none, and reads as before. A list that does not have one entry per vertex is ignored, with a warning: every vertex is then a corner.
+
+```json
+"destination": {
+    "locked": false,
+    "type": "mapmap:path",
+    "vertices": [[100, 50], [100, 178], [228, 178], [228, 114], [164, 114], [164, 50]],
+    "handles": [[64, 0, 0, 64], [-64, -64, 64, 64], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+}
+```
 
 ```json
 "destination": {
@@ -100,7 +111,7 @@ A layer may be drawn with a free shape, of type `mapmap:path`: a closed outline 
 }
 ```
 
-The `source` of the layer is a free shape too, with as many vertices: the same outline, moved, turned or scaled as a whole, which picks the part of the image the layer shows. The image is cut by the outline, never distorted. When the two outlines do not have as many vertices, the one of the `source` is drawn again from the one of the `destination`, the largest that fits in the image, in its middle, with a warning; when the outline of the `source` is not an affine image of the other, it is put on the nearest one. A free shape of fewer than three vertices is skipped with its layer, with a warning. An earlier version of MapMap skips a layer of free shapes, with a warning.
+The `source` of the layer is a free shape too, with as many vertices: the same outline, curves included, moved, turned or scaled as a whole, which picks the part of the image the layer shows; its handles are those of the `destination` turned and scaled the same way. The image is cut by the outline, never distorted. When the two outlines do not have as many vertices, the one of the `source` is drawn again from the one of the `destination`, the largest that fits in the image, in its middle, with a warning; when the outline of the `source` is not an affine image of the other, it is put on the nearest one. A free shape of fewer than three vertices is skipped with its layer, with a warning. An earlier version of MapMap skips a layer of free shapes, with a warning.
 
 ### Native scalar types
 
