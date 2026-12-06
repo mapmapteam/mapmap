@@ -452,3 +452,25 @@ void TestShapeGeometry::outlineFitsInTheMiddleOfAFrame()
   QVERIFY(QLineF(centred.at(1), TEXTURE_RECT.center()).length() < EPSILON);
   QVERIFY(std::fabs(centred.at(2).x() - centred.at(0).x() - 20) < EPSILON);
 }
+
+void TestShapeGeometry::nearestSideIsFoundWithinTheRadius()
+{
+  // A square of 100, its last side going up the left.
+  const QVector<QPointF> square { {0, 0}, {100, 0}, {100, 100}, {0, 100} };
+  const qreal radius = 5;
+  QPointF foot;
+
+  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(50, 3), radius, &foot), 0);
+  QCOMPARE(foot, QPointF(50, 0));
+  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(102, 40), radius, &foot), 1);
+  QCOMPARE(foot, QPointF(100, 40));
+  // The side that closes the outline counts.
+  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(-4, 70), radius, &foot), 3);
+  QCOMPARE(foot, QPointF(0, 70));
+  // In the middle, and beyond the end of a side, nothing.
+  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(50, 50), radius), -1);
+  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(110, -4), radius), -1);
+  // Near a corner, the nearer of its two sides.
+  QCOMPARE(ShapeGeometry::nearestSide(square, QPointF(98, 1), radius), 0);
+  QCOMPARE(ShapeGeometry::nearestSide(QVector<QPointF>(), QPointF(0, 0), radius), -1);
+}

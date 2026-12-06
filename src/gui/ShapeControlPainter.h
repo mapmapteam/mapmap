@@ -88,6 +88,24 @@ public:
   virtual void paintShape(QPainter *painter, MapperGLCanvas* canvas, bool selected=true);
 };
 
+/**
+ * Control painter for free shapes. In the source, the outline moves only as a whole: its vertices
+ * are small dots, which cannot be grabbed one at a time.
+ */
+class PathControlPainter : public PolygonControlPainter
+{
+public:
+  PathControlPainter(ShapeGraphicsItem* shapeItem) : PolygonControlPainter(shapeItem) {}
+  virtual ~PathControlPainter() {}
+
+  /// The radius of the dots of the outline in the source, in screen pixels.
+  static constexpr qreal SOURCE_DOT_RADIUS = 2.5;
+
+protected:
+  void _paintVertices(QPainter *painter, MapperGLCanvas* canvas, const QList<int>& selectedVertices = QList<int>(),
+                      int linkedVertex = -1) override;
+};
+
 /// Control painter for ellipses.
 class EllipseControlPainter : public ShapeControlPainter
 {

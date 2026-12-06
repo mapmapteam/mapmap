@@ -535,4 +535,52 @@ RemoveEffectCommand::RemoveEffectCommand(MainWindow *mainWindow, LinkTarget::Ele
   setText(QObject::tr("Remove effect %1").arg(effect->effectName()));
 }
 
+
+EditFreeShapeCommand::EditFreeShapeCommand(MainWindow* mainWindow, uid layerId, const QVector<QPointF>& output,
+                                           const QString& text, QUndoCommand* parent)
+  : QUndoCommand(text, parent),
+    _mainWindow(mainWindow),
+    _layerId(layerId),
+    _outputAfter(output)
+{
+  Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
+  if (!layer.isNull())
+  {
+    _outputBefore = layer->getShape()->getVertices();
+    _inputBefore = layer->getInputShape()->getVertices();
+  }
+}
+
+void EditFreeShapeCommand::undo()
+{
+  _apply(_outputBefore, _inputBefore);
+}
+
+void EditFreeShapeCommand::redo()
+{
+  _apply(_outputAfter, _inputAfter);
+  if (_inputAfter.isEmpty())
+  {
+    Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
+    if (!layer.isNull())
+      _inputAfter = layer->getInputShape()->getVertices();
+  }
+}
+
+void EditFreeShapeCommand::_apply(const QVector<QPointF>& output, const QVector<QPointF>& input)
+{
+  Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
+  if (layer.isNull() || output.isEmpty())
+    return;
+  // The outline in the source follows the output; then it is set as it was, if it is known.
+  layer->getShape()->setVertices(output);
+  layer->getShape()->build();
+  if (!input.isEmpty())
+  {
+    layer->getInputShape()->setVertices(input);
+    layer->getInputShape()->build();
+  }
+  _mainWindow->updateCanvases();
+}
+
 }

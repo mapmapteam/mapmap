@@ -1800,6 +1800,31 @@ void MainWindow::addEllipse()
   showNewLayerMedia(layerId);
 }
 
+bool MainWindow::insertFreeShapePoint(uid layerId, int index, const QPointF& point)
+{
+  Layer::ptr layer = mappingManager->getLayerById(layerId);
+  if (layer.isNull() || layer->getShape()->getType() != MShape::Path
+      || index < 0 || index > layer->getShape()->nVertices())
+    return false;
+  QVector<QPointF> vertices = layer->getShape()->getVertices();
+  vertices.insert(index, point);
+  undoStack->push(new EditFreeShapeCommand(this, layerId, vertices, tr("Add point")));
+  return true;
+}
+
+bool MainWindow::removeFreeShapePoint(uid layerId, int index)
+{
+  Layer::ptr layer = mappingManager->getLayerById(layerId);
+  if (layer.isNull() || layer->getShape()->getType() != MShape::Path
+      || index < 0 || index >= layer->getShape()->nVertices()
+      || layer->getShape()->nVertices() <= Path::MIN_VERTICES)
+    return false;
+  QVector<QPointF> vertices = layer->getShape()->getVertices();
+  vertices.remove(index);
+  undoStack->push(new EditFreeShapeCommand(this, layerId, vertices, tr("Remove point")));
+  return true;
+}
+
 void MainWindow::triggerFreeShapeDrawing(bool checked)
 {
   if (!checked)
@@ -4053,6 +4078,11 @@ void MainWindow::createLayerContextMenu()
   layerContextMenu = new QMenu(this);
   layerContextMenu->installEventFilter(this);
 
+  // First in the menu of a vertex of a free shape; hidden elsewhere.
+  removePointAction = layerContextMenu->addAction(tr("Remove Point"));
+  removePointAction->setToolTip(tr("Remove this point of the free shape; it keeps three at least"));
+  removePointSeparator = layerContextMenu->addSeparator();
+
   // Add different Action
   layerContextMenu->addAction(duplicateLayerAction);
   layerContextMenu->addAction(deleteLayerAction);
@@ -5996,6 +6026,20 @@ void MainWindow::showLayerContextMenu(const QPoint &point)
   layerHideAction->setChecked(hasLayer && !layer->isVisible());
   layerSoloAction->setChecked(hasLayer && layer->isSolo());
   _changeLayerMediaMenu->setEnabled(hasLayer);
+
+  // A right click on a vertex of a free shape offers to remove it.
+  MapperGLCanvas* canvas = qobject_cast<MapperGLCanvas*>(sender());
+  const int vertex = canvas ? canvas->contextVertex() : -1;
+  const bool onVertex = hasLayer && vertex >= 0 && layer->getShape()->getType() == MShape::Path;
+  removePointAction->setVisible(onVertex);
+  removePointSeparator->setVisible(onVertex);
+  removePointAction->setEnabled(onVertex && layer->getShape()->nVertices() > Path::MIN_VERTICES
+                                && !mappingManager->isPerformanceMode());
+  removePointAction->disconnect();
+  if (onVertex)
+    connect(removePointAction, &QAction::triggered, this, [this, layerId, vertex] {
+      removeFreeShapePoint(layerId, vertex);
+    });
 
   // The row of an effect has its own menu; that of a layer adds or replaces its effect.
   if (sender() == layerItemDelegate) {

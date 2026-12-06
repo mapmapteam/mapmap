@@ -39,6 +39,7 @@ private slots:
   void fitAffineOfAlignedPointsTranslates();
   void pathReadsTheImageOfEachPoint();
   void outlineFitsInTheMiddleOfAFrame();
+  void nearestSideIsFoundWithinTheRadius();
 };
 
 #endif /* TEST_SHAPE_GEOMETRY_H_ */

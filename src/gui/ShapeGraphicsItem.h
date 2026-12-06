@@ -218,7 +218,7 @@ private:
 class PathTextureGraphicsItem : public PolygonTextureGraphicsItem
 {
 public:
-  PathTextureGraphicsItem(Layer::ptr mapping, bool output=true) : PolygonTextureGraphicsItem(mapping, output) {}
+  PathTextureGraphicsItem(Layer::ptr mapping, bool output=true);
   virtual ~PathTextureGraphicsItem(){}
 
   /// The outline, filled by the non-zero rule, so that a click in any filled part selects it.
