@@ -3627,17 +3627,17 @@ No camera available in your system</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1853"/>
         <source>Make corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Make corner</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1861"/>
         <source>Make smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>Make smooth</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1875"/>
         <source>Move handle</source>
-        <translation type="unfinished"></translation>
+        <translation>Move handle</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2835"/>
@@ -3649,7 +3649,7 @@ No camera available in your system</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3102"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3161"/>

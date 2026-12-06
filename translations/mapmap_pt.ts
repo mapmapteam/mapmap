@@ -4578,22 +4578,22 @@ Bloqueado no modo ao vivo: %2 volta ao modo de edição.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1853"/>
         <source>Make corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Converter em canto</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1861"/>
         <source>Make smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>Converter em curva</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1875"/>
         <source>Move handle</source>
-        <translation type="unfinished"></translation>
+        <translation>Mover alça</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3102"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Desenhando uma forma livre no editor de saída: clique para um canto, arraste para uma curva, Shift para passos de 45°. Backspace remove o último ponto; Enter, Esc, um clique duplo ou um clique no primeiro ponto termina.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3454"/>

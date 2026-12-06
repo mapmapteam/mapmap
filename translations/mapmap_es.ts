@@ -3626,17 +3626,17 @@ No hay ninguna cámara disponible en el sistema.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1853"/>
         <source>Make corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Convertir en esquina</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1861"/>
         <source>Make smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>Convertir en curva</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1875"/>
         <source>Move handle</source>
-        <translation type="unfinished"></translation>
+        <translation>Mover manejador</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1976"/>
@@ -3770,7 +3770,7 @@ No hay ninguna cámara disponible en el sistema.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3102"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dibujando una forma libre en el editor de salida: clic para una esquina, arrastre para una curva, Mayús para pasos de 45°. Retroceso quita el último punto; Intro, Esc, un doble clic o un clic en el primer punto termina.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3161"/>

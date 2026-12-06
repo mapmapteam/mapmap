@@ -3788,17 +3788,17 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1853"/>
         <source>Make corner</source>
-        <translation type="unfinished"></translation>
+        <translation>تحويل إلى نقطة زاوية</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1861"/>
         <source>Make smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>تحويل إلى نقطة منحنية</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1875"/>
         <source>Move handle</source>
-        <translation type="unfinished"></translation>
+        <translation>نقل المقبض</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1976"/>
@@ -3962,7 +3962,7 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3102"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>رسم شكل حر في محرر الإخراج: انقر لزاوية، واسحب لمنحنى، وShift لخطوات من 45°. Backspace يزيل آخر نقطة؛ Enter أو Escape أو نقرة مزدوجة أو نقرة على النقطة الأولى تُنهي الرسم.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3109"/>

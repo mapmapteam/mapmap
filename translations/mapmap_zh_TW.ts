@@ -4633,22 +4633,22 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1853"/>
         <source>Make corner</source>
-        <translation type="unfinished"></translation>
+        <translation>轉為角點</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1861"/>
         <source>Make smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>轉為平滑點</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1875"/>
         <source>Move handle</source>
-        <translation type="unfinished"></translation>
+        <translation>移動控制把手</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3102"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在輸出編輯器中繪製自由形狀：點選放置角點，拖曳放置曲線點，按住 Shift 以 45° 為間隔。Backspace 刪除最後一個點；Enter、Esc、按兩下或點選第一個點即完成。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3359"/>
