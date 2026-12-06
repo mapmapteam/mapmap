@@ -384,7 +384,7 @@ InspectorRow::InspectorRow(const QString& label, const QList<SettingControl*>& c
     }
   }
 
-  // The sentence saying what the setting does, on the label and the controls.
+  // The sentence saying what the setting does, on the row and its label.
   QStringList descriptions;
   for (SettingControl* control : _controls) {
     if (Setting* setting = control->setting()) {
@@ -393,8 +393,7 @@ InspectorRow::InspectorRow(const QString& label, const QList<SettingControl*>& c
     }
   }
   _description = descriptions.join(QChar('\n'));
-  if (!_description.isEmpty())
-    setToolTip(_description);
+  _showToolTip();
   updateEnabled();
 
   // While learning, the controls one can link are outlined, and a click chooses one. The
@@ -445,6 +444,9 @@ void InspectorRow::_showToolTip()
     tip << _lockReason;
   tip << _linkLines;
   setToolTip(tip.join(QChar('\n')));
+  // The label has a tooltip of its own, its whole name, for when it is too narrow to show it:
+  // it says the rest too, so that hovering the name tells what hovering the control does.
+  _label->setToolTip((QStringList(_label->text()) << tip).join(QChar('\n')));
 }
 
 QMenu* InspectorRow::createLinkMenu(QWidget* parent)

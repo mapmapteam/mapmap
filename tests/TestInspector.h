@@ -82,6 +82,7 @@ private slots:
   void editInThePageRelightsARow();
   void groupIsPaleWhenAllItsRowsAre();
   void inactiveRowSaysWhy();
+  void labelSaysWhyToo();
   void pickerKeepsHueOfGrey();
   void noHorizontalScrollAtReferenceWidth();
   void rowShowsItsKey();
