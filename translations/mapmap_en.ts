@@ -4091,12 +4091,12 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2037"/>
         <source>Add point</source>
-        <translation type="unfinished"></translation>
+        <translation>Add point</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2050"/>
         <source>Remove point</source>
-        <translation type="unfinished"></translation>
+        <translation>Remove point</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2148"/>
@@ -4228,17 +4228,17 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3301"/>
         <source>Drawing a free shape: click its points in the output editor, Shift for straight sides. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Drawing a free shape: click its points in the output editor, Shift for straight sides. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3308"/>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Finish</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3309"/>
         <source>Finish the shape (Return or Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>Finish the shape (Return or Escape)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3447"/>
@@ -4537,12 +4537,12 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3768"/>
         <source>Add &amp;Free Shape Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Add &amp;Free Shape Layer</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3770"/>
         <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Add free shape layer: click its points in the output editor</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3802"/>
@@ -4798,12 +4798,12 @@ Save over it anyway?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4369"/>
         <source>Remove Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Remove Point</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4370"/>
         <source>Remove this point of the free shape; it keeps three at least</source>
-        <translation type="unfinished"></translation>
+        <translation>Remove this point of the free shape; it keeps three at least</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4396"/>
@@ -5146,7 +5146,7 @@ Locked in performance mode: %2 goes back to edit mode.</translation>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="295"/>
         <source>%1°</source>
-        <translation type="unfinished"></translation>
+        <translation>%1°</translation>
     </message>
 </context>
 <context>
