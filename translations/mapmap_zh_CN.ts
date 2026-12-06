@@ -250,163 +250,208 @@
 <context>
     <name>IsfShader</name>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="203"/>
+        <location filename="../src/core/IsfShader.cpp" line="211"/>
         <source>The file %1 cannot be read.</source>
         <translation>无法读取文件 %1。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="222"/>
+        <location filename="../src/core/IsfShader.cpp" line="230"/>
         <source>%1 does not start with an ISF header.</source>
         <translation>%1 不是以 ISF 文件头开始的。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="228"/>
+        <location filename="../src/core/IsfShader.cpp" line="236"/>
         <source>The ISF header of %1 is not closed.</source>
         <translation>%1 的 ISF 文件头没有闭合。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="235"/>
+        <location filename="../src/core/IsfShader.cpp" line="243"/>
         <source>The ISF header of %1 is not a JSON object: %2.</source>
         <translation>%1 的 ISF 文件头不是 JSON 对象：%2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="250"/>
+        <location filename="../src/core/IsfShader.cpp" line="258"/>
         <source>%1: the key %2 is ignored.</source>
         <translation>%1：已忽略键 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="261"/>
+        <location filename="../src/core/IsfShader.cpp" line="269"/>
         <source>%1 has %2 passes: MapMap reads shaders of one pass only.</source>
         <translation>%1 有 %2 个渲染通道：MapMap 只读取单通道的着色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="263"/>
+        <location filename="../src/core/IsfShader.cpp" line="271"/>
         <source>%1 draws its pass into an image: MapMap does not read such passes yet.</source>
         <translation>%1 将其渲染通道绘制到图像中：MapMap 尚不能读取此类通道。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="266"/>
+        <location filename="../src/core/IsfShader.cpp" line="274"/>
         <source>%1 keeps images from one frame to the next: MapMap does not read such shaders yet.</source>
         <translation>%1 会在帧与帧之间保留图像：MapMap 尚不能读取此类着色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="269"/>
+        <location filename="../src/core/IsfShader.cpp" line="277"/>
         <source>%1 imports images: MapMap does not read such shaders yet.</source>
         <translation>%1 会导入图像：MapMap 尚不能读取此类着色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="290"/>
+        <location filename="../src/core/IsfShader.cpp" line="302"/>
         <source>%1: GROUPS is not a list: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="299"/>
+        <location filename="../src/core/IsfShader.cpp" line="311"/>
         <source>%1: the key %2 of group %3 is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="308"/>
+        <location filename="../src/core/IsfShader.cpp" line="320"/>
         <source>%1: group %2 of GROUPS names no group of the inputs: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="340"/>
+        <location filename="../src/core/IsfShader.cpp" line="368"/>
+        <source>%1: the ACTIVE_IF of %2 is not an object: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="380"/>
+        <source>%1: the ACTIVE_IF of %2 names no input %3: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="385"/>
+        <source>%1: the ACTIVE_IF of %2 depends on %3, which it holds or is: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="404"/>
+        <source>%1: the ACTIVE_IF of %2 depends on %3, a colour, a point or an event: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="413"/>
+        <source>%1: the ACTIVE_IF of %2 gives %3 a value other than true or false: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="432"/>
+        <source>%1: the ACTIVE_IF of %2 gives %3 a value that is none of its options: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="444"/>
+        <source>%1: the ACTIVE_IF of %2 gives %3 no bounds (MIN, MAX, ABOVE or BELOW): it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="453"/>
+        <source>%1: the ACTIVE_IF of %2 gives %3 a bound %4 that is not MIN, MAX, ABOVE or BELOW followed by a number: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="495"/>
+        <source>%1: the ACTIVE_IF of %2 asks of %3 a value it can never have: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="527"/>
         <source>%1: input %2 has no valid NAME.</source>
         <translation>%1：输入 %2 没有有效的 NAME。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="347"/>
+        <location filename="../src/core/IsfShader.cpp" line="534"/>
         <source>%1: the image input %2 is refused: MapMap gives an effect one image, named %3.</source>
         <translation>%1：已拒绝图像输入 %2：MapMap 只给效果提供一张图像，名为 %3。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="350"/>
-        <location filename="../src/core/IsfShader.cpp" line="362"/>
+        <location filename="../src/core/IsfShader.cpp" line="537"/>
+        <location filename="../src/core/IsfShader.cpp" line="549"/>
         <source>%1: two inputs are named %2.</source>
         <translation>%1：有两个输入都名为 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="356"/>
+        <location filename="../src/core/IsfShader.cpp" line="543"/>
         <source>%1: the name %2 is reserved.</source>
         <translation>%1：名称 %2 是保留名称。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="367"/>
+        <location filename="../src/core/IsfShader.cpp" line="554"/>
         <source>%1: the key %2 of the input %3 is ignored.</source>
         <translation>%1：已忽略输入 %3 的键 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="451"/>
+        <location filename="../src/core/IsfShader.cpp" line="638"/>
         <source>%1: inputs of type %2 are not read by MapMap.</source>
         <translation>%1：MapMap 不读取 %2 类型的输入。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="451"/>
+        <location filename="../src/core/IsfShader.cpp" line="638"/>
         <source>(none)</source>
         <translation>（无）</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="482"/>
+        <location filename="../src/core/IsfShader.cpp" line="671"/>
         <source>%1: the unit %2 of the input %3 is ignored.</source>
         <translation>%1：已忽略输入 %3 的单位 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="504"/>
+        <location filename="../src/core/IsfShader.cpp" line="693"/>
         <source>%1: generator %2 has no valid NAME.</source>
         <translation>%1：生成器 %2 没有有效的 NAME。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="510"/>
+        <location filename="../src/core/IsfShader.cpp" line="699"/>
         <source>%1: the generator %2 has the name of an input.</source>
         <translation>%1：生成器 %2 与某个输入同名。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="519"/>
+        <location filename="../src/core/IsfShader.cpp" line="708"/>
         <source>%1: generators of type %2 are not read: %3 stays at 0.</source>
         <translation>%1：不读取 %2 类型的生成器：%3 保持为 0。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="538"/>
+        <location filename="../src/core/IsfShader.cpp" line="727"/>
         <source>%1: the generator %2 names an input that does not exist: %3.</source>
         <translation>%1：生成器 %2 引用了不存在的输入：%3。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="564"/>
+        <location filename="../src/core/IsfShader.cpp" line="753"/>
         <source>%1: the generator %2 gives its speed twice: %3 is ignored.</source>
         <translation>%1：生成器 %2 两次给出速度：已忽略 %3。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="585"/>
+        <location filename="../src/core/IsfShader.cpp" line="774"/>
         <source>%1: the animator %2 has a shape MapMap does not draw, %3: it stays at 0.</source>
         <translation>%1：动画器 %2 使用了 MapMap 不绘制的波形 %3：它保持为 0。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="593"/>
+        <location filename="../src/core/IsfShader.cpp" line="782"/>
         <source>%1: the parameter %2 of the generator %3 is ignored.</source>
         <translation>%1：已忽略生成器 %3 的参数 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="605"/>
+        <location filename="../src/core/IsfShader.cpp" line="794"/>
         <source>%1: its #version line is ignored: MapMap compiles shaders in GLSL 1.20.</source>
         <translation>%1：已忽略其 #version 行：MapMap 以 GLSL 1.20 编译着色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="620"/>
+        <location filename="../src/core/IsfShader.cpp" line="809"/>
         <source>%1 is an effect that reads the time: MapMap does not animate effects yet.</source>
         <translation>%1 是读取时间的效果：MapMap 尚不支持效果动画。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="622"/>
+        <location filename="../src/core/IsfShader.cpp" line="811"/>
         <source>%1 is an effect with GENERATORS: MapMap does not animate effects yet.</source>
         <translation>%1 是带有 GENERATORS 的效果：MapMap 尚不支持效果动画。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="626"/>
+        <location filename="../src/core/IsfShader.cpp" line="815"/>
         <source>%1 is an effect with the event input %2: MapMap does not animate effects yet.</source>
         <translation>%1 是带有事件输入 %2 的效果：MapMap 尚不支持效果动画。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="629"/>
+        <location filename="../src/core/IsfShader.cpp" line="818"/>
         <source>%1: the name %2 is reserved: names starting with %3 are MapMap&apos;s.</source>
         <translation>%1：名称 %2 是保留名称：以 %3 开头的名称归 MapMap 使用。</translation>
     </message>
@@ -578,42 +623,42 @@
         <translation>删除图层</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="431"/>
+        <location filename="../src/core/Layer.cpp" line="502"/>
         <source>Problem at creation of shape.</source>
         <translation>形状问题.</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="444"/>
+        <location filename="../src/core/Layer.cpp" line="515"/>
         <source>Unable to create shape of type &apos;%1&apos;.</source>
         <translation>无法创建类型为“%1”的形状。</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="77"/>
+        <location filename="../src/core/ProjectReader.cpp" line="78"/>
         <source>unknown</source>
         <translation>未知</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="78"/>
+        <location filename="../src/core/ProjectReader.cpp" line="79"/>
         <source>This project was saved in the old XML format by MapMap %1. This version of MapMap (%2) only opens JSON projects.</source>
         <translation>此项目由 MapMap %1 以旧的 XML 格式保存。此版本的 MapMap（%2）只能打开 JSON 项目。</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="83"/>
+        <location filename="../src/core/ProjectReader.cpp" line="84"/>
         <source>Parse error at offset %1: %2</source>
         <translation>在偏移量 %1 处解析出错：%2</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="92"/>
+        <location filename="../src/core/ProjectReader.cpp" line="93"/>
         <source>The contents of this file does not look like a MapMap project.</source>
         <translation>此文件的内容不像是 MapMap 项目。</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="95"/>
+        <location filename="../src/core/ProjectReader.cpp" line="96"/>
         <source>The version of MapMap %1 used to save this file is not readable by this MapMap version %2.</source>
         <translation>此文件由 MapMap %1 保存，此版本的 MapMap（%2）无法读取。</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="110"/>
+        <location filename="../src/core/ProjectReader.cpp" line="111"/>
         <source>The project field &apos;%1&apos; must be an array.</source>
         <translation>项目字段“%1”必须是数组。</translation>
     </message>
@@ -791,6 +836,63 @@
         <location filename="../src/gui/LinkKeys.cpp" line="77"/>
         <source>the keys of the interface</source>
         <translation>界面按键</translation>
+    </message>
+</context>
+<context>
+    <name>SettingFormat</name>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="238"/>
+        <source>%1, %2</source>
+        <comment>A list of choices</comment>
+        <translation type="unfinished">%1，%2</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="239"/>
+        <source>%1 or %2</source>
+        <comment>The last of a list of choices</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="246"/>
+        <source>on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="246"/>
+        <source>off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="268"/>
+        <source>at least %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="270"/>
+        <source>above %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="272"/>
+        <source>at most %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="274"/>
+        <source>below %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="277"/>
+        <source>%1 and %2</source>
+        <comment>Two bounds of a value</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="293"/>
+        <source>Used when %1 is %2.</source>
+        <comment>Why a setting is greyed: the name of another setting and its value</comment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2632,12 +2734,12 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ChoiceControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="807"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="809"/>
         <source>%1 (missing)</source>
         <translation>%1（缺失）</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="811"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="813"/>
         <source>(none)</source>
         <translation>（无）</translation>
     </message>
@@ -2645,7 +2747,7 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ColorControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="1269"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="1276"/>
         <source>Show the colour picker</source>
         <translation>显示取色器</translation>
     </message>
@@ -3085,7 +3187,7 @@ Locked in performance mode</source>
 <context>
     <name>mmp::InspectorPage</name>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="908"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="986"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
@@ -3093,47 +3195,47 @@ Locked in performance mode</source>
 <context>
     <name>mmp::InspectorRow</name>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="391"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="424"/>
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="396"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="429"/>
         <source>%1, %2</source>
         <translation>%1，%2</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="426"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="468"/>
         <source>Learn Keys to Move It</source>
         <translation>学习移动它的按键</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="429"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="471"/>
         <source>Learn MIDI Controls to Move It</source>
         <translation>学习移动它的 MIDI 控件</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="434"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="476"/>
         <source>Remove the Links That Move It</source>
         <translation>移除移动它的关联</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="452"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="494"/>
         <source>Learn a Key</source>
         <translation>学习按键</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="453"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="495"/>
         <source>Remove the Key</source>
         <translation>移除按键</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="459"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="501"/>
         <source>Learn a MIDI Control</source>
         <translation>学习 MIDI 控件</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="460"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="502"/>
         <source>Remove the MIDI Control</source>
         <translation>移除 MIDI 控件</translation>
     </message>
@@ -3141,52 +3243,52 @@ Locked in performance mode</source>
 <context>
     <name>mmp::Layer</name>
     <message>
-        <location filename="../src/core/Layer.cpp" line="65"/>
+        <location filename="../src/core/Layer.cpp" line="72"/>
         <source>Blend Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="68"/>
+        <location filename="../src/core/Layer.cpp" line="75"/>
         <source>How this layer mixes with what is drawn under it, in the output.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="83"/>
+        <location filename="../src/core/Layer.cpp" line="90"/>
         <source>Solo</source>
         <translation>独显</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="85"/>
+        <location filename="../src/core/Layer.cpp" line="92"/>
         <source>Whether this layer is in solo: while a layer is in solo, only the layers in solo are shown.</source>
         <translation>此图层是否独显：只要有图层处于独显状态，就只显示独显的图层。</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="89"/>
+        <location filename="../src/core/Layer.cpp" line="96"/>
         <source>Visible</source>
         <translation>可见</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="92"/>
+        <location filename="../src/core/Layer.cpp" line="99"/>
         <source>Whether this layer is shown.</source>
         <translation>是否显示此图层。</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="98"/>
+        <location filename="../src/core/Layer.cpp" line="105"/>
         <source>Depth</source>
         <translation>深度</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="101"/>
+        <location filename="../src/core/Layer.cpp" line="108"/>
         <source>The position of this layer in the stack of layers, from 0 at the top. A layer of a group stays in its group.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="129"/>
+        <location filename="../src/core/Layer.cpp" line="136"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="134"/>
+        <location filename="../src/core/Layer.cpp" line="141"/>
         <source>The group of this layer, or 0 when it is in none. Putting a layer in a group moves it next to the other layers of the group.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3195,22 +3297,22 @@ Locked in performance mode</source>
         <translation type="vanished">此图层在图层堆叠中的位置。</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="111"/>
+        <location filename="../src/core/Layer.cpp" line="118"/>
         <source>Has input shape</source>
         <translation>使用输入形状</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="113"/>
+        <location filename="../src/core/Layer.cpp" line="120"/>
         <source>Whether this layer picks the region of its source it shows with an input shape.</source>
         <translation>此图层是否用输入形状选取其来源中要显示的区域。</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="117"/>
+        <location filename="../src/core/Layer.cpp" line="124"/>
         <source>Source</source>
         <translation>来源</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="123"/>
+        <location filename="../src/core/Layer.cpp" line="130"/>
         <source>The source shown in this layer.</source>
         <translation>此图层显示的来源。</translation>
     </message>
@@ -3258,7 +3360,12 @@ Locked in performance mode</source>
         <translation>四边形</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerGui.cpp" line="105"/>
+        <location filename="../src/gui/LayerGui.cpp" line="80"/>
+        <source>Free Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/LayerGui.cpp" line="106"/>
         <source>Used by %1 layers: changing it changes them all.</source>
         <translation>被 %1 个图层使用：更改它会同时更改所有这些图层。</translation>
     </message>
@@ -3266,80 +3373,80 @@ Locked in performance mode</source>
 <context>
     <name>mmp::LayerItemDelegate</name>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="578"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="584"/>
         <source>Solo layer</source>
         <translation>独显图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="438"/>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="579"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="444"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="585"/>
         <source>Lock layer</source>
         <translation>锁定图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="448"/>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="580"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="454"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="586"/>
         <source>Duplicate layer</source>
         <translation>复制图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="458"/>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="581"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="464"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="587"/>
         <source>Delete layer</source>
         <translation>删除图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="552"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="558"/>
         <source>Turn the effect on or off</source>
         <translation>开启或关闭效果</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="553"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="559"/>
         <source>Remove the effect</source>
         <translation>移除效果</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="555"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="561"/>
         <source>Available once a layer can have several effects</source>
         <translation>待图层支持多个效果后可用</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="562"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="568"/>
         <source>Show or hide the layers of the group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="563"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="569"/>
         <source>Solo group: show only its layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="564"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="570"/>
         <source>Lock the layers of the group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="565"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="571"/>
         <source>Delete the group and its layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="567"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="573"/>
         <source>Not available for a group yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="572"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="578"/>
         <source>Show or hide the layer</source>
         <translation>显示或隐藏图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="575"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="581"/>
         <source>Blend mode: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/LayerItemDelegate.cpp" line="584"/>
+        <location filename="../src/gui/LayerItemDelegate.cpp" line="590"/>
         <source>Locked in performance mode</source>
         <translation type="unfinished">演出模式下已锁定</translation>
     </message>
@@ -3447,1438 +3554,1438 @@ Locked in performance mode</source>
 <context>
     <name>mmp::MainWindow</name>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1383"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1389"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1404"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1410"/>
         <source>Open project</source>
         <translation>开放</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1385"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1391"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1436"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1442"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1406"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1412"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1457"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1463"/>
         <source>MapMap files (*.%1)</source>
         <translation>MapMap 档案 (* %1)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1435"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1441"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1456"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1462"/>
         <source>Save project</source>
         <translation>储存档案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1472"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1480"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1493"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1501"/>
         <source>Import media source file</source>
         <translation>汇入档案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1474"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1482"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1495"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1503"/>
         <source>Media files (%1 %2);;All files (*)</source>
         <translation>媒体文件 (%1 %2);;All files (*)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1520"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1541"/>
         <source>Camera device</source>
         <translation>相机设备</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1521"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1542"/>
         <source>Select camera</source>
         <translation>选择相机</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1535"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1550"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1556"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1571"/>
         <source>No camera available</source>
         <translation>没有可用的相机</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1535"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1550"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1556"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1571"/>
         <source>You can not use this feature!
 No camera available in your system</source>
         <translation>无法使用此功能！
 系统中没有可用的相机</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1585"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1606"/>
         <source>Syphon source added</source>
         <translation>已添加 Syphon 来源</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2683"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2965"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4282"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2724"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3006"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4323"/>
         <source>MapMap</source>
         <translation>MapMap</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2986"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3027"/>
         <source>&amp;New</source>
         <translation>&amp;新档案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2989"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3030"/>
         <source>Create a new project</source>
         <translation>开新档案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2996"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3037"/>
         <source>&amp;Open…</source>
         <translation>&amp;开放…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2999"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3040"/>
         <source>Open an existing project</source>
         <translation>开现有的方案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3006"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3047"/>
         <source>&amp;Save</source>
         <translation>&amp;储存档案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3009"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3050"/>
         <source>Save the project</source>
         <translation>储存档案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3016"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3057"/>
         <source>Save &amp;As…</source>
         <translation>&amp;储存至…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3019"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3060"/>
         <source>Save the project as…</source>
         <translation>储存至…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3047"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3088"/>
         <source>No Recents Videos</source>
         <translation>没有最近的影片</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3052"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3093"/>
         <source>&amp;Import Media File…</source>
         <translation>&amp;汇入媒体文件…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3055"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3096"/>
         <source>Import a video or image file…</source>
         <translation>导入影片或图像…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3062"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3103"/>
         <source>Open &amp;Camera Device…</source>
         <translation>打开 &amp;相机设备…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3066"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3107"/>
         <source>Choose your camera device…</source>
         <translation>选择相机设备…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3091"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3132"/>
         <source>E&amp;xit</source>
         <translation>退&amp;出</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3093"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3134"/>
         <source>Exit the application</source>
         <translation>退出应用程序</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3100"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3141"/>
         <source>&amp;Undo</source>
         <translation>复原</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3107"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3148"/>
         <source>&amp;Redo</source>
         <translation>重做</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3114"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3155"/>
         <source>&amp;About MapMap</source>
         <translation>&amp;关于 MapMap</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3115"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3156"/>
         <source>Show the application&apos;s About box</source>
         <translation>显示 &apos;关于&apos; 框</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3317"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3358"/>
         <source>&amp;Preferences…</source>
         <translation>&amp;偏好…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3320"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3361"/>
         <source>Configure preferences…</source>
         <translation>配置偏好…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3363"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3366"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3404"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3407"/>
         <source>Play</source>
         <translation>播放</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3375"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3378"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3416"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3419"/>
         <source>Pause</source>
         <translation>暂停</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3449"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3490"/>
         <source>&amp;Display Controls</source>
         <translation>&amp;显示控制</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3452"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3493"/>
         <source>Display canvas controls</source>
         <translation>显示画布控制</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3478"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3519"/>
         <source>&amp;Sticky Vertices</source>
         <translation>&amp;磁性的顶点</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3481"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3522"/>
         <source>Enable sticky vertices</source>
         <translation>启用磁性的顶点</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3515"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3556"/>
         <source>Show &amp;Test Signal</source>
         <translation>显示&amp;测试信号</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3518"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3559"/>
         <source>Show Test signal</source>
         <translation>显示测试信号</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3547"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3588"/>
         <source>Display &amp;Undo History</source>
         <translation>显示&amp;撤消历史</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3557"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3598"/>
         <source>Open Conso&amp;le</source>
         <translation>打开&amp;控制台</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3598"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3639"/>
         <source>Display &amp;Zoom Toolbar</source>
         <translation>显示&amp;缩放工具栏</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3608"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3649"/>
         <source>&amp;Menu Bar</source>
         <translation>&amp;选单列</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3615"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3656"/>
         <source>Main Layout</source>
         <translation>基本设计</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3619"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3660"/>
         <source>Switch to the Main layout.</source>
         <translation>切换到基本设计.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2684"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2725"/>
         <source>Remove this source and all its associated layers?</source>
         <translation>移除此来源及其所有相关图层？</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2807"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2848"/>
         <source>Input Editor</source>
         <translation>输入编辑器</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2823"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2864"/>
         <source>Output Editor</source>
         <translation>输出编辑器</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2872"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2913"/>
         <source>Library</source>
         <translation>媒体库</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2873"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2914"/>
         <source>Layers</source>
         <translation>图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="171"/>
+        <location filename="../src/gui/MainWindow.cpp" line="173"/>
         <source>Cue %1</source>
         <translation>提示点 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="172"/>
+        <location filename="../src/gui/MainWindow.cpp" line="174"/>
         <source>Cue %1 — %2</source>
         <translation>提示点 %1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="177"/>
+        <location filename="../src/gui/MainWindow.cpp" line="179"/>
         <source>%1 set at %2</source>
         <translation>%1 设于 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="229"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6372"/>
+        <location filename="../src/gui/MainWindow.cpp" line="231"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6422"/>
         <source>Locked in performance mode</source>
         <translation type="unfinished">演出模式下已锁定</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="229"/>
+        <location filename="../src/gui/MainWindow.cpp" line="231"/>
         <source>Locked with the layer</source>
         <translation type="unfinished">随图层锁定</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="597"/>
-        <location filename="../src/gui/MainWindow.cpp" line="598"/>
-        <location filename="../src/gui/MainWindow.cpp" line="602"/>
+        <location filename="../src/gui/MainWindow.cpp" line="599"/>
+        <location filename="../src/gui/MainWindow.cpp" line="600"/>
+        <location filename="../src/gui/MainWindow.cpp" line="604"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="733"/>
+        <location filename="../src/gui/MainWindow.cpp" line="735"/>
         <source>Group layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="752"/>
+        <location filename="../src/gui/MainWindow.cpp" line="754"/>
         <source>Ungroup layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="763"/>
+        <location filename="../src/gui/MainWindow.cpp" line="765"/>
         <source>New group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="776"/>
+        <location filename="../src/gui/MainWindow.cpp" line="778"/>
         <source>Delete group</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="777"/>
+        <location filename="../src/gui/MainWindow.cpp" line="779"/>
         <source>Delete the group &quot;%1&quot; and its %n layer(s)?</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="785"/>
-        <location filename="../src/gui/MainWindow.cpp" line="793"/>
+        <location filename="../src/gui/MainWindow.cpp" line="787"/>
+        <location filename="../src/gui/MainWindow.cpp" line="795"/>
         <source>Move layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="785"/>
+        <location filename="../src/gui/MainWindow.cpp" line="787"/>
         <source>Move layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="798"/>
+        <location filename="../src/gui/MainWindow.cpp" line="800"/>
         <source>Move group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="912"/>
+        <location filename="../src/gui/MainWindow.cpp" line="926"/>
         <source>Used by %1 layers: changing it changes them all.</source>
         <translation>被 %1 个图层使用：更改它会同时更改所有这些图层。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="929"/>
+        <location filename="../src/gui/MainWindow.cpp" line="943"/>
         <source>Replace effect</source>
         <translation>替换效果</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1011"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3961"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1025"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4002"/>
         <source>Replace Effect</source>
         <translation>替换效果</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1011"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3956"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4013"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1025"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3997"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4054"/>
         <source>Add Effect</source>
         <translation>添加效果</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1419"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1440"/>
         <source>Save over a project of a later version?</source>
         <translation>要覆盖更新版本的项目吗？</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1420"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1441"/>
         <source>%1 was saved by a later version of MapMap, in the format %2. This version keeps what it does not know, but the later version may not open the project as it was.
 Save over it anyway?</source>
         <translation>%1 由更新版本的 MapMap 以格式 %2 保存。此版本会保留它不认识的内容，但更新的版本可能无法按原样打开该项目。
 仍要覆盖保存吗？</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1824"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1865"/>
         <source>Learning MIDI for %1: press a pad for &quot;%2&quot;, or turn a knob to move it both ways. Escape stops, Delete removes the MIDI controls of the point.</source>
         <translation>正在为 %1 学习 MIDI：按一个打击垫用于“%2”，或转动旋钮以双向移动。Escape 键停止，Delete 键移除该点的 MIDI 控件。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1827"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1868"/>
         <source>Learning keys for %1: press a key for &quot;%2&quot;. Escape stops, Delete removes the keys of the point.</source>
         <translation>正在为 %1 学习按键：按一个键用于“%2”。Escape 键停止，Delete 键移除该点的按键。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1830"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1871"/>
         <source>Learning MIDI: move a control or press a pad for %1. Delete removes its MIDI control.</source>
         <translation>正在学习 MIDI：为 %1 拨动一个控件或按一个打击垫。Delete 键移除其 MIDI 控件。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1833"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1874"/>
         <source>Learning MIDI: click a control outlined in blue, then move a control of the MIDI device. The MIDI controls already learned act.</source>
         <translation>正在学习 MIDI：点击一个蓝框标出的控件，然后拨动 MIDI 设备上的一个控件。已学习的 MIDI 控件仍然有效。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1836"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1877"/>
         <source>Learning keys: press a key for %1. Delete removes its key.</source>
         <translation>正在学习按键：为 %1 按一个键。Delete 键移除其按键。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1838"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1879"/>
         <source>Learning keys: click a control outlined in blue, then press a key. Learned keys do not act until learning stops (Escape).</source>
         <translation>正在学习按键：点击一个蓝框标出的控件，然后按一个键。已学习的按键在停止学习（Escape）之前不起作用。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1844"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2060"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1885"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2101"/>
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1846"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1887"/>
         <source>Move a MIDI control for %1. Delete removes its MIDI control, Escape stops learning.</source>
         <translation>为 %1 拨动一个 MIDI 控件。Delete 键移除其 MIDI 控件，Escape 键停止学习。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1849"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1890"/>
         <source>MIDI learn: click a control outlined in blue, then move a control of the MIDI device. Escape stops learning.</source>
         <translation>MIDI 学习：点击一个蓝框标出的控件，然后拨动 MIDI 设备上的一个控件。Escape 键停止学习。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1852"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1893"/>
         <source>Press a key for %1. Delete removes its key, Escape stops learning.</source>
         <translation>为 %1 按一个键。Delete 键移除其按键，Escape 键停止学习。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1854"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1895"/>
         <source>Keyboard learn: click a control outlined in blue, then press a key. Escape stops learning.</source>
         <translation>键盘学习：点击一个蓝框标出的控件，然后按一个键。Escape 键停止学习。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1907"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1948"/>
         <source>Learning MIDI: move a control of the MIDI device, not a key. Edit &gt; Keyboard Learn learns keys.</source>
         <translation>正在学习 MIDI：请拨动 MIDI 设备上的控件，而不是按键。学习按键请用“编辑 &gt; 键盘学习”。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1916"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1957"/>
         <source>%1 drives %2. Press Escape to stop learning: %1 then acts.</source>
         <translation>%1 控制 %2。按 Escape 键停止学习后，%1 即生效。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1919"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1960"/>
         <source>Click a control outlined in blue first, then press %1.</source>
         <translation>请先点击一个蓝框标出的控件，再按 %1。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1927"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1968"/>
         <source>%1 is already the shortcut of %2: choose another key.</source>
         <translation>%1 已是“%2”的快捷键：请选择其他按键。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1942"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2003"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1983"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2044"/>
         <source>%1 → %2</source>
         <translation>%1 → %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1943"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1984"/>
         <source>%1 → %2: %3</source>
         <translation>%1 → %2：%3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1964"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2005"/>
         <source>MIDI control removed from %1</source>
         <translation>已从 %1 移除 MIDI 控件</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1965"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2006"/>
         <source>Key removed from %1</source>
         <translation>已从 %1 移除按键</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2018"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2059"/>
         <source>Click a control outlined in blue first, then move %1.</source>
         <translation>请先点击一个蓝框标出的控件，再拨动 %1。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2067"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2108"/>
         <source>Input Editor: %1%</source>
         <translation>输入编辑器：%1%</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2068"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2109"/>
         <source>Output Editor: %1%</source>
         <translation>输出编辑器：%1%</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2885"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2926"/>
         <source>Cues</source>
         <translation>提示点</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2935"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2976"/>
         <source>Stop Learning</source>
         <translation>停止学习</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2936"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2977"/>
         <source>Stop learning (Escape)</source>
         <translation>停止学习（Escape）</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3073"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3785"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3114"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3826"/>
         <source>Add &amp;Generator</source>
         <translation>添加生成器(&amp;G)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3075"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3116"/>
         <source>Add a generator</source>
         <translation>添加生成器</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3080"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3121"/>
         <source>Add &amp;Syphon Source…</source>
         <translation>添加 &amp;Syphon 来源…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3083"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3124"/>
         <source>Receive live video from another application via Syphon…</source>
         <translation>通过 Syphon 接收其他应用程序的实时视频…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3122"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3163"/>
         <source>Duplicate Layer</source>
         <translation>复制图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3124"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3165"/>
         <source>Duplicate layer item</source>
         <translation>复制图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3132"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3173"/>
         <source>Delete Layer</source>
         <translation>删除图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3134"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3175"/>
         <source>Delete layer item</source>
         <translation>删除图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3142"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3183"/>
         <source>Remove Effect</source>
         <translation>移除效果</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3143"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3184"/>
         <source>Remove the selected effect</source>
         <translation>移除所选效果</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3151"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3192"/>
         <source>Rename Layer</source>
         <translation>重命名图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3153"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3194"/>
         <source>Rename layer item</source>
         <translation>重命名图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3161"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3202"/>
         <source>Lock Layer</source>
         <translation>锁定图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3162"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3203"/>
         <source>Lock layer item</source>
         <translation>锁定图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3172"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3213"/>
         <source>Hide Layer</source>
         <translation>隐藏图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3173"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3214"/>
         <source>Hide layer item</source>
         <translation>隐藏图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3183"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3224"/>
         <source>Solo Layer</source>
         <translation>独显图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3196"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3237"/>
         <source>Rotate 90° clockwise. In the input view, rotates the image inside the layer.</source>
         <translation>顺时针旋转 90°。在输入视图中，旋转图层内的图像。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3203"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3244"/>
         <source>Rotate 90° CCW</source>
         <translation>逆时针旋转 90°</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3205"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3246"/>
         <source>Rotate 90° counterclockwise. In the input view, rotates the image inside the layer.</source>
         <translation>逆时针旋转 90°。在输入视图中，旋转图层内的图像。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3213"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3254"/>
         <source>Rotate 180°. In the input view, rotates the image inside the layer.</source>
         <translation>旋转 180°。在输入视图中，旋转图层内的图像。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3220"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3261"/>
         <source>Flip Horizontally</source>
         <translation>水平翻转</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3222"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3263"/>
         <source>Flip horizontally. In the input view, flips the image inside the layer.</source>
         <translation>水平翻转。在输入视图中，翻转图层内的图像。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3229"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3270"/>
         <source>Flip Vertically</source>
         <translation>垂直翻转</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3231"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3272"/>
         <source>Flip vertically. In the input view, flips the image inside the layer.</source>
         <translation>垂直翻转。在输入视图中，翻转图层内的图像。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3270"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3311"/>
         <source>Group</source>
         <comment>The command: put the selected layers in a group</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3272"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3313"/>
         <source>Put the selected layers in a new group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3277"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3318"/>
         <source>Ungroup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3284"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3325"/>
         <source>New Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3285"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3326"/>
         <source>Add a group without layers, to drag layers into</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3290"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3331"/>
         <source>Delete Source</source>
         <translation>删除来源</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3292"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3333"/>
         <source>Delete source item</source>
         <translation>删除来源</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3300"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3341"/>
         <source>Rename Source</source>
         <translation>重命名来源</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3302"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3343"/>
         <source>Rename source item</source>
         <translation>重命名来源</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3310"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3351"/>
         <source>Import New Media</source>
         <translation>导入新媒体</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3311"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3352"/>
         <source>Import new media file if not exists on the list</source>
         <translation>导入列表中没有的新媒体文件</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3329"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3370"/>
         <source>Add &amp;Mesh Layer</source>
         <translation>添加网格图层(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3332"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3373"/>
         <source>Add mesh layer</source>
         <translation>添加网格图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3340"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3381"/>
         <source>Add &amp;Triangle Layer</source>
         <translation>添加三角形图层(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3343"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3384"/>
         <source>Add triangle layer</source>
         <translation>添加三角形图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3351"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3392"/>
         <source>Add &amp;Ellipse Layer</source>
         <translation>添加椭圆图层(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3354"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3395"/>
         <source>Add ellipse layer</source>
         <translation>添加椭圆图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3386"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3389"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3427"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3430"/>
         <source>Restart</source>
         <translation>重新开始</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3396"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3437"/>
         <source>&amp;Hide Output</source>
         <translation>隐藏输出(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3400"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3441"/>
         <source>Output in a &amp;Window</source>
         <translation>在窗口中输出(&amp;W)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3407"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3448"/>
         <source>Output &amp;Fills a Screen</source>
         <translation>输出占满屏幕(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3421"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3462"/>
         <source>Output</source>
         <translation>输出</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3423"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3464"/>
         <source>Output Fills a Screen (%1). The arrow chooses how and where the output is shown.</source>
         <translation>输出占满屏幕（%1）。箭头用于选择输出的显示方式和位置。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3463"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3504"/>
         <source>&amp;Display Controls of Layers of a Source</source>
         <translation>显示同一来源的图层控件(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3466"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3507"/>
         <source>Display all canvas controls related to current source</source>
         <translation>显示与当前来源相关的所有画布控件</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3490"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3531"/>
         <source>&amp;Keyboard Learn</source>
         <translation>键盘学习(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3492"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3533"/>
         <source>Link keys of the keyboard to settings: click a control, then press a key</source>
         <translation>将键盘按键关联到设置项：点击一个控件，然后按一个键</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3498"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3539"/>
         <source>&amp;MIDI Learn</source>
         <translation>MIDI 学习(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3500"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3541"/>
         <source>Link controls and notes of a MIDI device to settings: click a control, then move a MIDI control</source>
         <translation>将 MIDI 设备的控件和音符关联到设置项：点击一个控件，然后拨动一个 MIDI 控件</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3506"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3547"/>
         <source>Learned K&amp;eys Active</source>
         <translation>已学按键生效(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3508"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3549"/>
         <source>Turn the learned keys off while typing for something else, and on again</source>
         <translation>在为其他用途打字时关闭已学习的按键，之后再重新开启</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3568"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3609"/>
         <source>&amp;Links</source>
         <translation>关联(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3569"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3610"/>
         <source>List the keys linked to settings</source>
         <translation>列出关联到设置项的按键</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3578"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3619"/>
         <source>&amp;Auto-Mapping…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3579"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3620"/>
         <source>Film stripes projected on the scene, to see it from the projector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3583"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3624"/>
         <source>&amp;Show Auto-Mapping Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3584"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3625"/>
         <source>Show the scene seen from the projector under the shapes of the output</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3591"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3632"/>
         <source>&amp;Clear Auto-Mapping Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3592"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3633"/>
         <source>Forget the scene seen from the projector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3623"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3664"/>
         <source>Input editor Layout</source>
         <translation>输入编辑器布局</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3626"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3667"/>
         <source>Switch to the Input editor Layout.</source>
         <translation>切换到输入编辑器布局。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3630"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3671"/>
         <source>Output Editor Layout</source>
         <translation>输出编辑器布局</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3633"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3674"/>
         <source>Switch to the Output Editors Layout.</source>
         <translation>切换到输出编辑器布局。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3643"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3684"/>
         <source>Editor</source>
         <translation>编辑器</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3645"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3686"/>
         <source>Show the editor and hide the bottom section</source>
         <translation>显示编辑器并隐藏底部区域</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3646"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3687"/>
         <source>Bottom Section</source>
         <translation>底部区域</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3648"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3689"/>
         <source>Show the bottom section, such as the cues, and hide the editor</source>
         <translation>显示底部区域（如提示点）并隐藏编辑器</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3649"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3690"/>
         <source>Editor and Bottom Section</source>
         <translation>编辑器和底部区域</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3651"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3692"/>
         <source>Show the editor, and the bottom section under it</source>
         <translation>显示编辑器，并在其下方显示底部区域</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3664"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3666"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3705"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3707"/>
         <source>Zoom In</source>
         <translation>放大</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3672"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3674"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3713"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3715"/>
         <source>Zoom Out</source>
         <translation>缩小</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3723"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3764"/>
         <source>&amp;Performance Mode</source>
         <translation type="unfinished">演出模式(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3728"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3769"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
         <translation type="unfinished">演出模式 (%1)：演出时形状锁定，不能添加或删除任何内容</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3872"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3913"/>
         <source>&amp;Output</source>
         <translation>输出(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3893"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3934"/>
         <source>&amp;Tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4133"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4174"/>
         <source>Performance Mode</source>
         <translation type="unfinished">演出模式</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4319"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4360"/>
         <source>Cannot read %1:
 %2</source>
         <translation>无法读取 %1：
 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4346"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4387"/>
         <source>Project of a later version</source>
         <translation>更新版本的项目</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4347"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4388"/>
         <source>This project was saved by a later version of MapMap, in the format %1; this version writes %2. What this version does not know is kept, but may not work as the later version intended.</source>
         <translation>此项目由更新版本的 MapMap 以格式 %1 保存；此版本写入的格式为 %2。此版本不认识的内容会被保留，但可能无法按更新版本的预期工作。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4352"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4393"/>
         <source>Project opened with missing entries</source>
         <translation>项目已打开，但缺少部分条目</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4353"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4394"/>
         <source>MapMap skipped these project entries:
 %1</source>
         <translation>MapMap 跳过了以下项目条目：
 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4357"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4398"/>
         <source>Sources this version cannot open</source>
         <translation>此版本无法打开的来源</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4358"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4399"/>
         <source>This project has sources of types this version of MapMap cannot open: %1.
 They are kept with their layers, which show a &quot;missing&quot; image, and saved as they are.</source>
         <translation>此项目包含此版本的 MapMap 无法打开的来源类型：%1。
 它们会连同其图层一起保留（图层显示“缺失”图像），并按原样保存。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4452"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4493"/>
         <source>%1 — Performance</source>
         <translation type="unfinished">%1 — 演出</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4960"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5010"/>
         <source>Group %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5271"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5342"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5321"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5392"/>
         <source>Face %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5293"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5343"/>
         <source>Auto-Mapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5451"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5501"/>
         <source>%1 - disconnected</source>
         <translation>%1 - 已断开</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5520"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5570"/>
         <source>Output Fills a Screen</source>
         <translation>输出占满屏幕</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5521"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5571"/>
         <source>The output will cover this screen. Press Esc to bring MapMap back.</source>
         <translation>输出将覆盖此屏幕。按 Esc 键返回 MapMap。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5523"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5573"/>
         <source>Cover the Screen</source>
         <translation>覆盖屏幕</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5525"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5575"/>
         <source>Don&apos;t ask again</source>
         <translation>不再询问</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6358"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6408"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
         <translation type="unfinished">%1
 演出模式下已锁定：%2 返回编辑模式。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6377"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6427"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
         <translation type="unfinished">演出模式：形状已锁定。%1 返回编辑模式。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6381"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6431"/>
         <source>Performance mode: shapes are locked</source>
         <translation type="unfinished">演出模式：形状已锁定</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6382"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6432"/>
         <source>Edit mode: shapes can be changed</source>
         <translation type="unfinished">编辑模式：可以更改形状</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6416"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6466"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
         <translation type="unfinished">演出模式下已锁定：%1 返回编辑模式。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3698"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3739"/>
         <source>Report an issue</source>
         <translation>回报问题</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3184"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3225"/>
         <source>Solo layer item</source>
         <translation>独显图层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3194"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3235"/>
         <source>Rotate 90° CW</source>
         <translation>顺时针旋转 90°</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3212"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3253"/>
         <source>Rotate 180°</source>
         <translation>旋转 180°</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3237"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3239"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3278"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3280"/>
         <source>Raise</source>
         <translation>上移</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3245"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3247"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3286"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3288"/>
         <source>Lower</source>
         <translation>下移</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3253"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3294"/>
         <source>Raise to Top</source>
         <translation>移到最上层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3255"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3296"/>
         <source>Raise to top</source>
         <translation>移到最上层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3261"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3302"/>
         <source>Lower to Bottom</source>
         <translation>移到最下层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3263"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3304"/>
         <source>Lower to bottom</source>
         <translation>移到最下层</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3279"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3320"/>
         <source>Take the layers out of the group, and remove the group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3531"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3572"/>
         <source>&amp;Publish Syphon Output</source>
         <translation>发布 Syphon 输出(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3532"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3573"/>
         <source>Publish the output composition as a Syphon server other apps can receive</source>
         <translation>将输出画面发布为 Syphon 服务器，供其他应用程序接收</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3679"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3720"/>
         <source>Actual Pixels (1:1)</source>
         <translation>实际像素（1:1）</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3681"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3722"/>
         <source>Show one image pixel per screen pixel</source>
         <translation>每个屏幕像素显示一个图像像素</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3686"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3727"/>
         <source>Fit To View (100%)</source>
         <translation>适合视图（100%）</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3687"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3728"/>
         <source>Show the whole image or output frame</source>
         <translation>显示整幅图像或整个输出画面</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3692"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3733"/>
         <source>Output &amp;Resolution...</source>
         <translation>输出分辨率(&amp;R)...</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3693"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3734"/>
         <source>Choose the size of the output frame</source>
         <translation>选择输出画面的尺寸</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3701"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3742"/>
         <source>Professional services &amp;&amp; custom development…</source>
         <translation>专业服务与定制开发…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3702"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3743"/>
         <source>Hire Art Plus Code for video mapping installations, custom features, integration and training</source>
         <translation>聘请 Art Plus Code 提供视频映射装置、定制功能、系统集成和培训</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3705"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3746"/>
         <source>Support the project (donate)…</source>
         <translation>支持本项目（捐款）…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3706"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3747"/>
         <source>Help fund MapMap&apos;s ongoing development</source>
         <translation>帮助资助 MapMap 的持续开发</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3709"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3750"/>
         <source>Documentation</source>
         <translation>文件</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3712"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3753"/>
         <source>Submit feedback via email</source>
         <translation>电子邮件反馈</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3715"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3756"/>
         <source>&amp;Keyboard shortcuts</source>
         <translation>键盘快捷键(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3719"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3760"/>
         <source>Welcome to %1…</source>
         <translation>欢迎使用 %1…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3776"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3817"/>
         <source>&amp;File</source>
         <translation>&amp;档案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3797"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3838"/>
         <source>Open Recents Projects</source>
         <translation>开最近的方案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3804"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3845"/>
         <source>Open Recents Videos</source>
         <translation>开最近的影片</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3815"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3856"/>
         <source>&amp;Edit</source>
         <translation>&amp;编辑</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3863"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3904"/>
         <source>&amp;View</source>
         <translation>&amp;视图</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3899"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3940"/>
         <source>&amp;Window</source>
         <translation>&amp;视窗</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3928"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3969"/>
         <source>&amp;Help</source>
         <translation>&amp;协助</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3965"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4006"/>
         <source>Change Layer Source</source>
         <translation>更改图层来源</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4026"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4067"/>
         <source>&amp;Toolbar</source>
         <translation>&amp;工具列</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4159"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4200"/>
         <source>The learned keys act again.</source>
         <translation>已学习的按键重新生效。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4160"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4201"/>
         <source>The learned keys are off: they do nothing until turned on again.</source>
         <translation>已学习的按键已关闭：重新开启前它们不起作用。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4172"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4213"/>
         <source>Learned keys: on</source>
         <translation>已学按键：开</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4172"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4213"/>
         <source>Learned keys: off</source>
         <translation>已学按键：关</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4173"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4214"/>
         <source>Edit &gt; Learned Keys Active (%1) turns them on and off.</source>
         <translation>用“编辑 &gt; 已学按键生效”（%1）开启或关闭它们。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4283"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4324"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
         <translation>文档已被修改。
 是否保存更改？</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4305"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4318"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4346"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4359"/>
         <source>Error reading mapping project file</source>
         <translation>读取文件错误</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4306"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4605"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4347"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4646"/>
         <source>Cannot read file %1:
 %2.</source>
         <translation>无法读取文件 %1：
 %2。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4370"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4411"/>
         <source>File loaded</source>
         <translation>文件加载</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="4372"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4374"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4413"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4415"/>
         <source>File loaded: %n link(s) active</source>
         <translation>
             <numerusform>文件已加载：%n 个关联生效</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="4375"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4416"/>
         <source>, %n kept but not usable here</source>
         <translation>
             <numerusform>，%n 个已保留但在此无法使用</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4389"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4404"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4430"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4445"/>
         <source>Error saving mapping project</source>
         <translation>无法保存</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4390"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4431"/>
         <source>Cannot write file %1:
 %2.</source>
         <translation>无法写入文件 %1：
 %2。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4405"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4446"/>
         <source>Cannot rename temporary file to %1.</source>
         <translation>无法将临时文件重命名为 %1。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4412"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4453"/>
         <source>File saved</source>
         <translation>文件已保存</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4428"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4448"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4469"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4489"/>
         <source>Untitled</source>
         <translation>无名</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4449"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4490"/>
         <source>%1[*] - %2</source>
         <translation>%1[*] - %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4449"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4604"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4490"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4645"/>
         <source>MapMap Project</source>
         <translation>MapMap 方案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4476"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4508"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4533"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4517"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4549"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4574"/>
         <source>&amp;%1 %2</source>
         <translation>&amp;%1 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4493"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4534"/>
         <source>Clear List</source>
         <translation>清除的列表</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4496"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4537"/>
         <source>No Recents Projects</source>
         <translation>没有最近的方案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4663"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4704"/>
         <source>%1 added</source>
         <translation>已添加 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5038"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5088"/>
         <source>Output %1 × %2</source>
         <translation>输出 %1 × %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5039"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5089"/>
         <source>Output Editor (%1 × %2)</source>
         <translation>输出编辑器（%1 × %2）</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5048"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5098"/>
         <source>Output Resolution</source>
         <translation>输出分辨率</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5050"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5100"/>
         <source>Size of the output frame, usually the resolution of the projector. The output window scales it to fill the output screen.</source>
         <translation>输出画面的尺寸，通常为投影机的分辨率。输出窗口会缩放画面以填满输出屏幕。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5055"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5105"/>
         <source>Scale the shapes to keep them in place in the frame</source>
         <translation>缩放形状，使其在画面中保持原位</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5079"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5129"/>
         <source>%1 %2 × %3</source>
         <translation>%1 %2 × %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5385"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5435"/>
         <source>The output screen %1 is disconnected: the output is hidden until it comes back.</source>
         <translation>输出屏幕 %1 已断开：在其重新连接之前隐藏输出。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5388"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5438"/>
         <source>The output screen %1 is back.</source>
         <translation>输出屏幕 %1 已重新连接。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5429"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5479"/>
         <source>%1 - %2x%3</source>
         <translation>%1 - %2x%3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5434"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5484"/>
         <source> - Primary</source>
         <translation> - Primary</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4637"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4678"/>
         <source>File imported</source>
         <translation>文件汇入</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5625"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5675"/>
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5626"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5676"/>
         <source>The following file is not supported: %1</source>
         <translation>无法打开文件: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5653"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5703"/>
         <source>Cannot load movie</source>
         <translation>无法加载视频</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5654"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5704"/>
         <source>Unable to use file %1.
 The original file is not found. Please locate.</source>
         <translation>无法使用文件 %1。
 找不到原始文件，请指定其位置。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5661"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5669"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5711"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5719"/>
         <source>Locate file %1</source>
         <translation>定位文件 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5663"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5671"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5713"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5721"/>
         <source>%1 files (%2)</source>
         <translation>%1 档案 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5853"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5903"/>
         <source>Undo history</source>
         <translation>撤消历史</translation>
     </message>
@@ -5493,7 +5600,7 @@ The original file is not found. Please locate.</source>
 <context>
     <name>mmp::TextControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="886"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="893"/>
         <source>Choose a file</source>
         <translation>选择文件</translation>
     </message>
