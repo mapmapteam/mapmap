@@ -590,18 +590,23 @@ void MoveEffectCommand::_move(int index)
     _mainWindow->updateCanvases();
 }
 
-EditFreeShapeCommand::EditFreeShapeCommand(MainWindow* mainWindow, uid layerId, const QVector<QPointF>& output,
-                                           const QString& text, QUndoCommand* parent)
+EditFreeShapeCommand::EditFreeShapeCommand(MainWindow* mainWindow, uid layerId, const PathData& output,
+                                           const QString& text, int mergeId, bool lastOfGesture,
+                                           QUndoCommand* parent)
   : QUndoCommand(text, parent),
     _mainWindow(mainWindow),
     _layerId(layerId),
+    _mergeId(mergeId),
+    _lastOfGesture(lastOfGesture),
     _outputAfter(output)
 {
   Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
-  if (!layer.isNull())
+  Path* outputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getShape().data());
+  Path* inputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getInputShape().data());
+  if (outputPath && inputPath)
   {
-    _outputBefore = layer->getShape()->getVertices();
-    _inputBefore = layer->getInputShape()->getVertices();
+    _outputBefore = outputPath->pathData();
+    _inputBefore = inputPath->pathData();
   }
 }
 
@@ -613,26 +618,41 @@ void EditFreeShapeCommand::undo()
 void EditFreeShapeCommand::redo()
 {
   _apply(_outputAfter, _inputAfter);
-  if (_inputAfter.isEmpty())
+  if (_inputAfter.vertices.isEmpty())
   {
     Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
-    if (!layer.isNull())
-      _inputAfter = layer->getInputShape()->getVertices();
+    Path* inputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getInputShape().data());
+    if (inputPath)
+      _inputAfter = inputPath->pathData();
   }
 }
 
-void EditFreeShapeCommand::_apply(const QVector<QPointF>& output, const QVector<QPointF>& input)
+bool EditFreeShapeCommand::mergeWith(const QUndoCommand* other)
+{
+  const EditFreeShapeCommand* next = static_cast<const EditFreeShapeCommand*>(other);
+  if (_mergeId < 0 || _lastOfGesture || next->_layerId != _layerId)
+    return false;
+  // This command keeps the outlines from before the gesture, and takes those after the next one.
+  _outputAfter = next->_outputAfter;
+  _inputAfter = next->_inputAfter;
+  _lastOfGesture = next->_lastOfGesture;
+  return true;
+}
+
+void EditFreeShapeCommand::_apply(const PathData& output, const PathData& input)
 {
   Layer::ptr layer = _mainWindow->getMappingManager().getLayerById(_layerId);
-  if (layer.isNull() || output.isEmpty())
+  Path* outputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getShape().data());
+  Path* inputPath = layer.isNull() ? nullptr : qobject_cast<Path*>(layer->getInputShape().data());
+  if (!outputPath || !inputPath || output.vertices.isEmpty())
     return;
   // The outline in the source follows the output; then it is set as it was, if it is known.
-  layer->getShape()->setVertices(output);
-  layer->getShape()->build();
-  if (!input.isEmpty())
+  outputPath->setPathData(output);
+  outputPath->build();
+  if (!input.vertices.isEmpty())
   {
-    layer->getInputShape()->setVertices(input);
-    layer->getInputShape()->build();
+    inputPath->setPathData(input);
+    inputPath->build();
   }
   _mainWindow->updateCanvases();
 }

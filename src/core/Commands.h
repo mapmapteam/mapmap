@@ -28,6 +28,7 @@
 #include "Link.h"
 #include "ShapeHandles.h"
 #include "MappingManager.h"
+#include "Path.h"
 
 namespace mmp {
 
@@ -464,30 +465,41 @@ private:
 };
 
 /**
- * Gives the output outline of a free shape other vertices: one added or removed. Its outline in
- * the source follows, so that the image does not slide. Undo puts both outlines back as they
- * were, and Redo as this command left them.
+ * Gives the output outline of a free shape other vertices or handles: a point added, removed, made
+ * a corner or smooth, a handle dragged. Its outline in the source follows, so that the image does
+ * not slide. Undo puts both outlines back as they were, and Redo as this command left them.
+ *
+ * A command with a merge id merges with the next one of the same id on the same layer, until one
+ * is given as the last of its gesture: a drag is one step of the undo history.
  */
 class EditFreeShapeCommand : public QUndoCommand
 {
 public:
-  EditFreeShapeCommand(MainWindow* mainWindow, uid layerId, const QVector<QPointF>& output,
-                       const QString& text, QUndoCommand* parent = 0);
+  /// Merge id of the drags of a handle.
+  static const int DRAG_HANDLE_ID = 1000;
+
+  EditFreeShapeCommand(MainWindow* mainWindow, uid layerId, const PathData& output,
+                       const QString& text, int mergeId = -1, bool lastOfGesture = true,
+                       QUndoCommand* parent = 0);
 
   void undo() override;
   void redo() override;
+  int id() const override { return _mergeId; }
+  bool mergeWith(const QUndoCommand* other) override;
 
 private:
   /// Sets both outlines of the layer: the output first, then the outline in the source.
-  void _apply(const QVector<QPointF>& output, const QVector<QPointF>& input);
+  void _apply(const PathData& output, const PathData& input);
 
   MainWindow* _mainWindow;
   uid _layerId;
-  QVector<QPointF> _outputBefore;
-  QVector<QPointF> _inputBefore;
-  QVector<QPointF> _outputAfter;
-  // Empty until the first redo, which lets the outline in the source follow.
-  QVector<QPointF> _inputAfter;
+  int _mergeId;
+  bool _lastOfGesture;
+  PathData _outputBefore;
+  PathData _inputBefore;
+  PathData _outputAfter;
+  // Empty until a redo lets the outline in the source follow.
+  PathData _inputAfter;
 };
 
 }

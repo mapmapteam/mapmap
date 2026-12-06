@@ -335,6 +335,27 @@ protected:
   // Returns the current shape when it is a free shape that can be changed here, in the output.
   MShape::ptr _editableFreeShape();
 
+  // Finds the end of a shown handle of the editable free shape under the pointer: returns its
+  // vertex, or -1, and tells whether it is the handle that leaves the vertex.
+  int _curveHandleAt(const QPoint& viewPosition, bool* isOut);
+
+  // Moves the grabbed handle to the pointer: with keepAlone (Alt), or when the vertex is a cusp,
+  // the opposite handle stays; otherwise it stays opposite, keeping its length. With constrained
+  // (Shift), the handle goes along a multiple of 45 degrees.
+  void _dragCurveHandle(const QPointF& pointer, bool keepAlone, bool constrained, bool lastOfDrag);
+
+  // How far from opposite two handles may be, as the sine of their angle, and still be opposite.
+  static constexpr qreal CUSP_TOLERANCE = 1e-3;
+
+  // The vertex of the handle being dragged, or -1, which of its two handles, and whether it moved.
+  int _curveHandleVertex = -1;
+  bool _curveHandleIsOut = false;
+  bool _curveHandleMoved = false;
+  // Whether the vertex was a cusp when its handle was grabbed: its handles are not opposite.
+  bool _curveHandleCusp = false;
+  // The length of the opposite handle when the handle was grabbed.
+  qreal _oppositeHandleLength = 0;
+
   // The label of the angle of the next side, in screen pixels.
   static constexpr int   ANGLE_LABEL_FONT_SIZE = 11;
   static constexpr qreal ANGLE_LABEL_OFFSET = 14;

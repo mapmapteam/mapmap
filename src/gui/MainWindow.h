@@ -265,10 +265,24 @@ public slots:
   void showNewLayerMedia(uid layerId);
 
   /**
-   * Adds a vertex to the free shape of the layer, before the vertex at index, where given in the
-   * output, as a step of the undo history. Returns false for a layer that is not a free shape.
+   * Adds a vertex to the free shape of the layer on its side from vertex side to the next one, at
+   * t, from 0 at its start to 1 at its end, without changing its curve, as a step of the undo
+   * history. Returns false for a layer that is not a free shape.
    */
-  bool insertFreeShapePoint(uid layerId, int index, const QPointF& point);
+  bool insertFreeShapePoint(uid layerId, int side, qreal t);
+
+  /**
+   * Makes a corner of the free shape of the layer smooth, and a smooth vertex a corner, as a step
+   * of the undo history. Returns false for a layer that is not a free shape.
+   */
+  bool toggleFreeShapePoint(uid layerId, int index);
+
+  /**
+   * Gives a vertex of the free shape of the layer other handles, as offsets from it, as a step of
+   * the undo history. The steps of one drag merge, until the one given as its last.
+   */
+  bool setFreeShapeHandles(uid layerId, int index, const QPointF& handleIn, const QPointF& handleOut,
+                           bool lastOfDrag);
 
   /**
    * Removes a vertex of the free shape of the layer, as a step of the undo history. Returns false,

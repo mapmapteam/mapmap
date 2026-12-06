@@ -89,8 +89,9 @@ public:
 };
 
 /**
- * Control painter for free shapes. In the source, the outline moves only as a whole: its vertices
- * are small dots, which cannot be grabbed one at a time.
+ * Control painter for free shapes: the outline with its curves and, in the output, the handles of
+ * the selected vertex and of its two neighbours. In the source, the outline moves only as a whole:
+ * its vertices are small dots, which cannot be grabbed one at a time.
  */
 class PathControlPainter : public PolygonControlPainter
 {
@@ -100,6 +101,24 @@ public:
 
   /// The radius of the dots of the outline in the source, in screen pixels.
   static constexpr qreal SOURCE_DOT_RADIUS = 2.5;
+
+  /// The radius of the disc at the end of a handle, in screen pixels.
+  static constexpr qreal CURVE_HANDLE_RADIUS = 4.5;
+
+  /// How far from the end of a handle a press grabs it, in screen pixels.
+  static constexpr qreal CURVE_HANDLE_GRAB_RADIUS = 8;
+
+  /// The line from a vertex to the end of its handle: its width in screen pixels, its opacity.
+  static constexpr qreal CURVE_HANDLE_LINE_WIDTH = 1;
+  static constexpr int   CURVE_HANDLE_LINE_ALPHA = 178;
+
+  /**
+   * Returns the vertices whose handles show: the selected one and its two neighbours, none
+   * without a selected vertex.
+   */
+  static QList<int> verticesWithShownHandles(int nVertices, int selectedVertex);
+
+  void paintShape(QPainter *painter, MapperGLCanvas* canvas, bool selected=true) override;
 
 protected:
   void _paintVertices(QPainter *painter, MapperGLCanvas* canvas, const QList<int>& selectedVertices = QList<int>(),
