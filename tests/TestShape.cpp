@@ -918,6 +918,27 @@ void TestShape::drawingKeepsSidesAtSteps()
            qPrintable(QString("(%1, %2)").arg(point.x()).arg(point.y())));
 }
 
+void TestShape::drawingDragMakesASmoothPoint()
+{
+  PathDrawing drawing;
+  drawing.add(QPointF(0, 0));
+  drawing.add(QPointF(100, 0));
+  QCOMPARE(drawing.handlesOut(), QVector<QPointF>({ QPointF(), QPointF() }));
+
+  // Dragging from the last point gives it two opposite handles.
+  drawing.setLastHandle(QPointF(20, 30));
+  QCOMPARE(drawing.handlesOut().last(), QPointF(20, 30));
+  QCOMPARE(drawing.handlesIn().last(), QPointF(-20, -30));
+  QCOMPARE(drawing.handlesOut().first(), QPointF());
+
+  // A point removed takes its handles along.
+  QVERIFY(drawing.removeLast());
+  QCOMPARE(drawing.handlesOut().size(), 1);
+
+  // With Shift, a handle holds at 45 degrees.
+  QCOMPARE(PathDrawing::alongStep(QPointF(10, 10), QPointF(30, 12)), QPointF(30, 10));
+}
+
 void TestShape::drawingClosesOnTheFirstPoint()
 {
   const qreal radius = 5;

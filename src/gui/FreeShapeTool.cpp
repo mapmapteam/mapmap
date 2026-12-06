@@ -66,6 +66,15 @@ void FreeShapeTool::addPoint(const QPointF& point)
   emit pointsChanged();
 }
 
+void FreeShapeTool::setLastHandle(const QPointF& handleOut)
+{
+  if (!_active || _drawing.count() == 0)
+    return;
+  _drawing.setLastHandle(handleOut);
+  _updateLayer();
+  emit pointsChanged();
+}
+
 void FreeShapeTool::removeLastPoint()
 {
   if (!_active || !_drawing.removeLast())
@@ -112,11 +121,28 @@ void FreeShapeTool::_updateLayer()
     return;
   }
 
-  const QVector<QPointF> output = _drawing.points();
-  const QVector<QPointF> input = ShapeGeometry::fitOutlineInRect(output, texture->getRect());
+  // The outline in the source: the same drawing, curves included, the largest that fits in the
+  // image, in its middle. Its handles, offsets, only scale.
+  const PathData output { _drawing.points(), _drawing.handlesIn(), _drawing.handlesOut() };
+  const QPolygonF outline = ShapeGeometry::flattenPath(output.vertices, output.handlesIn, output.handlesOut);
+  const QTransform fit = ShapeGeometry::fitAffine(
+        outline, ShapeGeometry::fitOutlineInRect(outline, texture->getRect()));
+  const QTransform fitHandles(fit.m11(), fit.m12(), fit.m21(), fit.m22(), 0, 0);
+  PathData input;
+  for (int i = 0; i < output.vertices.size(); i++)
+  {
+    input.vertices << fit.map(output.vertices.at(i));
+    input.handlesIn << fitHandles.map(output.handlesIn.at(i));
+    input.handlesOut << fitHandles.map(output.handlesOut.at(i));
+  }
+
   if (layer.isNull())
   {
-    Layer::ptr newLayer(new TextureLayer(source, MShape::ptr(new Path(output)), MShape::ptr(new Path(input))));
+    Path* outputPath = new Path();
+    outputPath->setPathData(output);
+    Path* inputPath = new Path();
+    inputPath->setPathData(input);
+    Layer::ptr newLayer(new TextureLayer(source, MShape::ptr(outputPath), MShape::ptr(inputPath)));
     _layerId = manager.addLayer(newLayer);
     _window->addLayerItem(_layerId);
     _window->showNewLayerMedia(_layerId);
@@ -124,10 +150,14 @@ void FreeShapeTool::_updateLayer()
   }
 
   // The output first: the outline in the source then follows, and is set as wanted after.
-  layer->getShape()->setVertices(output);
-  layer->getShape()->build();
-  layer->getInputShape()->setVertices(input);
-  layer->getInputShape()->build();
+  Path* outputPath = qobject_cast<Path*>(layer->getShape().data());
+  Path* inputPath = qobject_cast<Path*>(layer->getInputShape().data());
+  if (!outputPath || !inputPath)
+    return;
+  outputPath->setPathData(output);
+  outputPath->build();
+  inputPath->setPathData(input);
+  inputPath->build();
   _window->updateCanvases();
 }
 

@@ -33,9 +33,25 @@ namespace {
 const qreal FULL_TURN_DEGREES = 360;
 }
 
+QVector<QPointF> PathDrawing::handlesIn() const
+{
+  QVector<QPointF> handles;
+  handles.reserve(_handlesOut.size());
+  for (const QPointF& handle : _handlesOut)
+    handles << -handle;
+  return handles;
+}
+
 void PathDrawing::add(const QPointF& point)
 {
   _points.append(point);
+  _handlesOut.append(QPointF());
+}
+
+void PathDrawing::setLastHandle(const QPointF& handleOut)
+{
+  if (!_handlesOut.isEmpty())
+    _handlesOut.last() = handleOut;
 }
 
 bool PathDrawing::removeLast()
@@ -43,6 +59,7 @@ bool PathDrawing::removeLast()
   if (_points.isEmpty())
     return false;
   _points.removeLast();
+  _handlesOut.removeLast();
   return true;
 }
 
