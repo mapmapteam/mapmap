@@ -2129,9 +2129,9 @@ void MainWindow::showFreeShapeDrawing(bool drawing)
   updateCanvases();
 }
 
-bool MainWindow::addFreeShape(const QVector<QPointF>& vertices)
+bool MainWindow::addFreeShape(const PathData& data)
 {
-  if (getCurrentSourceId() == NULL_UID || vertices.size() < Path::MIN_VERTICES)
+  if (getCurrentSourceId() == NULL_UID || data.vertices.size() < Path::MIN_VERTICES)
     return false;
 
   Source::ptr source = getMappingManager().getSourceById(getCurrentSourceId());
@@ -2139,9 +2139,11 @@ bool MainWindow::addFreeShape(const QVector<QPointF>& vertices)
   if (texture.isNull())
     return false;
 
-  MShape::ptr output(new Path(vertices));
-  MShape::ptr input(new Path(ShapeGeometry::fitOutlineInRect(vertices, texture->getRect())));
-  Layer::ptr layer(new TextureLayer(source, output, input));
+  Path* output = new Path();
+  output->setPathData(data);
+  Path* input = new Path();
+  input->setPathData(Path::fitInRect(output->pathData(), texture->getRect()));
+  Layer::ptr layer(new TextureLayer(source, MShape::ptr(output), MShape::ptr(input)));
   uint layerId = mappingManager->addLayer(layer);
 
   undoStack->push(new AddLayerCommand(this, layerId));
