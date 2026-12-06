@@ -3995,12 +3995,12 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2037"/>
         <source>Add point</source>
-        <translation type="unfinished"></translation>
+        <translation>添加点</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2050"/>
         <source>Remove point</source>
-        <translation type="unfinished"></translation>
+        <translation>删除点</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2148"/>
@@ -4132,17 +4132,17 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3301"/>
         <source>Drawing a free shape: click its points in the output editor, Shift for straight sides. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在绘制自由形状：在输出编辑器中点击放置各点，按住 Shift 绘制水平、垂直或 45° 的边。Backspace 删除最后一个点；Enter、Escape、双击或点击第一个点完成绘制。</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3308"/>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>完成</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3309"/>
         <source>Finish the shape (Return or Escape)</source>
-        <translation type="unfinished"></translation>
+        <translation>完成形状（Enter 或 Escape）</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3447"/>
@@ -4394,12 +4394,12 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3768"/>
         <source>Add &amp;Free Shape Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>添加自由形状图层(&amp;F)</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3770"/>
         <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="unfinished"></translation>
+        <translation>添加自由形状图层：在输出编辑器中点击放置其各点</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3802"/>
@@ -4597,12 +4597,12 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4369"/>
         <source>Remove Point</source>
-        <translation type="unfinished"></translation>
+        <translation>删除点</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4370"/>
         <source>Remove this point of the free shape; it keeps three at least</source>
-        <translation type="unfinished"></translation>
+        <translation>删除自由形状的此点；至少保留三个点</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4567"/>
@@ -5133,7 +5133,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="295"/>
         <source>%1°</source>
-        <translation type="unfinished"></translation>
+        <translation>%1°</translation>
     </message>
 </context>
 <context>
