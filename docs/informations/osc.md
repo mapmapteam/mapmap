@@ -69,6 +69,8 @@ Flip the image inside the shape, without moving it: `/mapmap/layer/flip/source/h
 Rotate the image inside the shape, without moving it: `/mapmap/layer/rotate/source/cw ,i <id>` (or `/ccw`, `/180`)  
 Put a layer in a group, or take it out of its group with 0: `/mapmap/layer/group ,ii <id> <group id>`
 
+The points of a free shape move by the same addresses, whatever their number. Its outline in the source moves only as a whole: moving one of its points by itself puts it back, and moving the shape, flipping it or rotating it moves the whole outline. Moving a point of its output shape never makes the image slide in it.
+
 A layer put in a group moves next to the other layers of the group, on top of them. Taken out of its group, it goes just above the group. Moving a layer of a group, by its depth or with the MCP tool `move_layer`, keeps it in its group; a layer in no group moves over a whole group, never into it.
 
 ## Groups
