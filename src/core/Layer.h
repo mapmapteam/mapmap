@@ -82,6 +82,14 @@ private:
   /// Set while one mesh takes the grid of the other, so that its notification is not sent back.
   bool _keepingMeshGridsEqual;
 
+  /// When both shapes are free shapes: the affine transform from the output outline to the
+  /// input outline. The input outline is always this image of the output outline.
+  QTransform _pathOutputToInput;
+
+  /// Set while the input outline is moved to follow the output one, so that its
+  /// notification is not taken for a move of the input outline.
+  bool _keepingPathsEqual;
+
   /// The group of the layer, or a null pointer. Set by the MappingManager.
   Group::ptr _group;
 
@@ -243,6 +251,24 @@ protected:
   /// Gives the other mesh the grid of the mesh whose grid setting changed at path, when
   /// both shapes are meshes.
   void _keepMeshGridsEqual(const QString& path);
+
+  /**
+   * Keeps the two outlines of a free shape the same drawing, when the shape settings at path
+   * changed. The output outline is free, and the input one follows it by the transform that
+   * linked them before: the image does not slide in the shape when a vertex of the output
+   * is moved, added or removed. The input outline only moves as a whole: a vertex of it
+   * moved alone goes back in place, and the transform is fitted again to the new input
+   * outline when it changes as a whole.
+   */
+  void _keepPathsEqual(const QString& path);
+
+  /// Fits the transform from the output outline to the input outline again, and puts the
+  /// input outline exactly on the image of the output outline, when both shapes are free
+  /// shapes with as many vertices.
+  void _fitPathTransform();
+
+  /// Puts the input outline of a free shape on the image of the output outline.
+  void _followOutputPath();
 
   void _readShape(const QJsonObject& obj, bool isOutput);
   void _writeShape(QJsonObject& obj, bool isOutput);

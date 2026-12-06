@@ -23,6 +23,10 @@
 #include "Layer.h"
 #include "Ellipse.h"
 #include "Mesh.h"
+#include "Path.h"
+#include "ShapeGeometry.h"
+
+#include <QLineF>
 
 namespace mmp {
 
@@ -32,6 +36,8 @@ static const QString OUTPUT_SHAPE_SETTINGS = "output";
 static const QString INPUT_SHAPE_SETTINGS = "input";
 /// Ids of the grid settings of a mesh.
 static const QStringList MESH_GRID_SETTINGS = { ProjectLabels::N_COLUMNS, ProjectLabels::N_ROWS };
+/// A vertex of the input outline of a free shape this close to its place, in pixels, is in place.
+static const qreal PATH_FOLLOW_TOLERANCE = 1e-6;
 
 UidAllocator Layer::allocator;
 Layer::SourceResolver Layer::_sourceResolver;
@@ -49,7 +55,8 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, uid id)
 Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid id)
   : Element(id, &allocator),
     _source(source), _shape(shape), _inputShape(inputShape),
-    _isSolo(false), _isVisible(true), _blendMode(BlendMode::Normal), _keepingMeshGridsEqual(false)
+    _isSolo(false), _isVisible(true), _blendMode(BlendMode::Normal), _keepingMeshGridsEqual(false),
+    _keepingPathsEqual(false)
 {
   // Default.
   _depth = getId();
@@ -190,12 +197,76 @@ void Layer::_mountShapes()
     root->mount(OUTPUT_SHAPE_SETTINGS, _shape->settings());
   if (!_inputShape.isNull())
     root->mount(INPUT_SHAPE_SETTINGS, _inputShape->settings());
+  _fitPathTransform();
 }
 
 void Layer::settingValueChanged(const QString& path, const QVariant& value)
 {
   Element::settingValueChanged(path, value);
   _keepMeshGridsEqual(path);
+  _keepPathsEqual(path);
+}
+
+void Layer::_keepPathsEqual(const QString& path)
+{
+  if (_keepingPathsEqual)
+    return;
+  if (!qobject_cast<Path*>(_shape.data()) || !qobject_cast<Path*>(_inputShape.data()))
+    return;
+
+  static const QString VERTICES = QStringLiteral("vertices");
+  const int separator = path.indexOf('/');
+  if (separator < 0)
+    return;
+  const QString group = path.left(separator);
+  const QString setting = path.mid(separator + 1);
+  const bool wholeList = (setting == VERTICES);
+  if (!wholeList && !setting.startsWith(VERTICES + '/'))
+    return;
+
+  if (group == OUTPUT_SHAPE_SETTINGS)
+    _followOutputPath();
+  else if (group == INPUT_SHAPE_SETTINGS)
+  {
+    if (wholeList && _inputShape->nVertices() == _shape->nVertices())
+      _fitPathTransform();
+    else
+      _followOutputPath();
+  }
+}
+
+void Layer::_fitPathTransform()
+{
+  if (!qobject_cast<Path*>(_shape.data()) || !qobject_cast<Path*>(_inputShape.data()))
+    return;
+  if (_inputShape->nVertices() != _shape->nVertices())
+    return;
+  _pathOutputToInput = ShapeGeometry::fitAffine(_shape->getVertices(), _inputShape->getVertices());
+  _followOutputPath();
+}
+
+void Layer::_followOutputPath()
+{
+  QVector<QPointF> input;
+  input.reserve(_shape->nVertices());
+  for (const QPointF& vertex : _shape->getVertices())
+    input << _pathOutputToInput.map(vertex);
+  // An outline already in place, give or take rounding, is left as it is: a project that is
+  // opened and saved again keeps its bytes.
+  const QVector<QPointF>& current = _inputShape->getVertices();
+  if (input.size() == current.size())
+  {
+    bool inPlace = true;
+    for (int i = 0; i < input.size() && inPlace; i++)
+      inPlace = QLineF(input.at(i), current.at(i)).length() <= PATH_FOLLOW_TOLERANCE;
+    if (inPlace)
+      return;
+  }
+
+  // The input outline notifies its own change; it is not taken for a move of its own.
+  _keepingPathsEqual = true;
+  _inputShape->setVertices(input);
+  _keepingPathsEqual = false;
 }
 
 void Layer::_keepMeshGridsEqual(const QString& path)
