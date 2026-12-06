@@ -20,6 +20,7 @@
         <file alias="shape-mesh">images/shapes/add_quad.png</file>
         <file alias="shape-triangle">images/shapes/add_triangle.png</file>
         <file alias="shape-ellipse">images/shapes/add_circle.png</file>
+        <file alias="shape-path">images/shapes/add_path.svg</file>
         <file alias="shape-polygon">images/shapes/add_circle.png</file>
         <file alias="mapmap-title">images/logo/logomapmap.png</file>
         <file alias="mapmap-title-light">images/logo/logomapmap-light.png</file>

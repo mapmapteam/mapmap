@@ -5110,6 +5110,12 @@ void MainWindow::addLayerItem(uid layerId)
     icon = QIcon(":/shape-ellipse");
     mapper = LayerGui::ptr(new EllipseTextureLayerGui(textureLayer));
   }
+  else if (shapeType == ShapeType::Path)
+  {
+    defaultName = QString("Free Shape %1").arg(layerId);
+    icon = QIcon(":/shape-path");
+    mapper = LayerGui::ptr(new PathTextureLayerGui(textureLayer));
+  }
   // There is no editor for other shapes: ProjectReader refuses such layers.
 
   if (mapper.isNull())
