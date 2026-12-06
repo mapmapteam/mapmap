@@ -25,7 +25,9 @@
 #define LAYER_H_
 
 #include <QtGlobal>
+#include <QRectF>
 #include <functional>
+#include <memory>
 
 #include "BlendMode.h"
 #include "Shape.h"
@@ -41,6 +43,8 @@
 #include "ProjectLabels.h"
 
 namespace mmp {
+
+class EffectStackImage;
 
 // TODO: replace by ProjectAttribute
 //#include "ProjectWriter.h"
@@ -95,6 +99,17 @@ private:
   /// "depth", written by OSC or MCP). Unset while the layer is read from a project file.
   std::function<bool(int)> _depthMover;
 
+  /// The image of all the effects of the layer but the last one, made the first time it is
+  /// drawn (see updateEffectImage()).
+  std::unique_ptr<EffectStackImage> _effectImage;
+  /// True when an effect or their order changed since the image was drawn.
+  bool _effectDue;
+  /// The part of the source the image was drawn from, and the version of its image then.
+  QRectF _effectPart;
+  quint64 _effectSourceVersion;
+  /// The source the image was drawn from; only compared, never followed.
+  const Texture* _effectSource;
+
   friend class MappingManager;
 
 protected:
@@ -148,6 +163,37 @@ public:
   /// A layer draws the effects that do not need the position on the screen (see
   /// Effect::canDrawOnLayer()).
   bool canDrawEffect(const Effect& effect) const override;
+
+  /**
+   * Draws, when it is due, the image of all the effects of the layer but the last one, which
+   * is drawn with the shape and reads this image. The image is the part of the image that
+   * source shows (Texture::bindShown()) with those effects, at the size of the part rounded up
+   * by steps, so that tiny moves of the input shape do not make its texture again.
+   *
+   * It is due when the image the source shows may have changed (Texture::shownVersion()), when
+   * an effect or their order changed, or when the part changed: drawn by the first output view
+   * that paints a frame, read by the others. MUST be called with a current GL context, after
+   * Texture::updateShown(). Leaves texture unit 0 unbound.
+   *
+   * @param effects the effects drawn into the image, in order
+   * @param part the part of the image of the source, in texture coordinates (see
+   *        EffectRenderer::layerPart())
+   * @param partSize the size of the part, in pixels of the source: RENDERSIZE for the effects
+   * @return false when none of the effects can be drawn
+   */
+  bool updateEffectImage(Texture& source, const QList<Effect*>& effects, const QRectF& part, const QSizeF& partSize);
+
+  /// Binds the image of updateEffectImage() to texture unit 0; its first row is the bottom.
+  void bindEffectImage();
+
+  /// Returns how many times the image of the effects was drawn.
+  int effectRenderCount() const;
+
+  /// Returns the size of the image of the effects, empty before it is drawn.
+  QSize effectImageSize() const;
+
+  /// Returns how many textures the image of the effects made.
+  int effectTextureCount() const;
 
   virtual void setSolo(bool solo);
   virtual void setVisible(bool visible);

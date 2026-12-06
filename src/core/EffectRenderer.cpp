@@ -23,6 +23,8 @@
 #include "Effect.h"
 #include "IsfShader.h"
 #include "IsfUniforms.h"
+#include "Layer.h"
+#include "ShapeRenderer.h"
 #include "Source.h"
 #include "YuvTexture.h"
 
@@ -327,6 +329,55 @@ QRectF EffectRenderer::layerPart(const QRectF& inputBounds, const QRectF& textur
                 qMax(MIN_PART_SIDE, inputBounds.height() / textureRect.height()));
 }
 
+QVector<TexturedVertex> EffectRenderer::verticesInPart(const QVector<TexturedVertex>& vertices, const QRectF& part)
+{
+  QVector<TexturedVertex> moved = vertices;
+  for (TexturedVertex& vertex : moved)
+  {
+    // Homogeneous coordinates: the offset is multiplied by q, so that the division by q per
+    // pixel gives the same perspective.
+    vertex.s = float((vertex.s - part.x() * vertex.q) / part.width());
+    vertex.t = float((vertex.t - part.y() * vertex.q) / part.height());
+  }
+  return moved;
+}
+
+bool EffectRenderer::drawLayerTriangles(Layer& layer, Texture& source, const QVector<TexturedVertex>& vertices,
+                                        const QMatrix4x4& matrix, float opacity)
+{
+  LayerEffectDrawing effect;
+  QList<Effect*> effects;
+  if (MShape::ptr inputShape = layer.getInputShape())
+  {
+    effects = layer.activeEffects();
+    const QRectF bounds = inputShape->getBoundingRect();
+    effect.part = layerPart(bounds, source.getRect());
+    effect.size = bounds.size();
+  }
+  const BlendMode blend = layer.getBlendMode();
+
+  if (effects.size() > 1)
+  {
+    if (layer.updateEffectImage(source, effects.mid(0, effects.size() - 1), effect.part, effect.size))
+    {
+      layer.bindEffectImage();
+      effect.effect = effects.last();
+      const QRectF part = effect.part;
+      effect.part = QRectF(0, 0, 1, 1);
+      // An image drawn by OpenGL, of the part only.
+      const bool drawn = ShapeRenderer::drawTriangles(verticesInPart(vertices, part), matrix, opacity,
+                                                      nullptr, true, &effect, blend);
+      source.bindShown();
+      return drawn;
+    }
+    // None of the others can be drawn: the last one alone, on the image of the source.
+    source.bindShown();
+  }
+  effect.effect = effects.isEmpty() ? nullptr : effects.last();
+  return ShapeRenderer::drawTriangles(vertices, matrix, opacity, source.shownYuv(), source.shownIsBottomUp(),
+                                      effect.effect ? &effect : nullptr, blend);
+}
+
 bool EffectRenderer::readsSeamless(const IsfShader& shader)
 {
   return shader.code().contains(QLatin1String(SEAMLESS_READ));
@@ -382,13 +433,13 @@ QOpenGLShaderProgram* sourceProgram(GroupResources* resources, const Effect& eff
   return program;
 }
 
-/// Draws one effect over the whole target, reading the image bound to its units.
-void drawSourcePass(GroupResources* resources, QOpenGLShaderProgram* program, const Effect& effect,
-                    const YuvTexture* yuv, bool bottomUp, const QSize& size)
+/// Draws one effect over the whole target, reading a part of the image bound to its units.
+void drawPass(GroupResources* resources, QOpenGLShaderProgram* program, const Effect& effect,
+              const YuvTexture* yuv, bool bottomUp, const QRectF& part, const QSizeF& renderSize)
 {
   const EffectRenderer::SeamlessReading seamless(&effect, yuv);
   program->bind();
-  EffectRenderer::setUniforms(program, effect, yuv, bottomUp, QRectF(0, 0, 1, 1), QSizeF(size), 1.0f);
+  EffectRenderer::setUniforms(program, effect, yuv, bottomUp, part, renderSize, 1.0f);
   resources->fullTarget->bind();
   program->enableAttributeArray(EffectRenderer::POSITION_LOCATION);
   program->setAttributeBuffer(EffectRenderer::POSITION_LOCATION, GL_FLOAT, 0, POSITION_SIZE);
@@ -400,29 +451,50 @@ void drawSourcePass(GroupResources* resources, QOpenGLShaderProgram* program, co
 
 } // namespace
 
-SourceEffectImage::SourceEffectImage()
+EffectInput EffectInput::of(Texture& source)
+{
+  EffectInput input;
+  input.bind = [&source]() { source.bind(); };
+  input.release = [&source]() { source.release(); };
+  input.yuv = [&source]() { return source.boundYuv(); };
+  input.bottomUp = source.isBottomUp();
+  return input;
+}
+
+EffectInput EffectInput::shown(Texture& source, const QRectF& part)
+{
+  EffectInput input;
+  input.bind = [&source]() { source.bindShown(); };
+  input.release = [&source]() { source.releaseShown(); };
+  input.yuv = [&source]() { return source.shownYuv(); };
+  input.bottomUp = source.shownIsBottomUp();
+  input.part = part;
+  return input;
+}
+
+EffectStackImage::EffectStackImage()
   : _renderCount(0),
     _passCount(0)
 {
 }
 
-bool SourceEffectImage::render(Texture& source, const QList<Effect*>& effects)
+bool EffectStackImage::render(const EffectInput& input, const QList<Effect*>& effects, const QSize& size,
+                              const QSizeF& renderSize)
 {
   GroupResources* resources = currentResources();
-  const QSize size(source.getWidth(), source.getHeight());
   if (effects.isEmpty() || !resources || !resources->fullTarget->isCreated() || size.isEmpty())
     return false;
 
   // Uploads a new frame if there is one: the first pass reads the planes of a video, the
   // others an image drawn by OpenGL.
-  source.bind();
-  const bool sourceIsYuv = source.boundYuv() != nullptr;
-  source.release();
+  input.bind();
+  const bool inputIsYuv = input.yuv() != nullptr;
+  input.release();
 
   // The effects whose shader builds, each with the program of its pass.
   QList<QPair<const Effect*, QOpenGLShaderProgram*>> passes;
   for (const Effect* effect : effects)
-    if (QOpenGLShaderProgram* program = sourceProgram(resources, *effect, passes.isEmpty() && sourceIsYuv))
+    if (QOpenGLShaderProgram* program = sourceProgram(resources, *effect, passes.isEmpty() && inputIsYuv))
       passes.append(qMakePair(effect, program));
   if (passes.isEmpty())
     return false;
@@ -432,20 +504,20 @@ bool SourceEffectImage::render(Texture& source, const QList<Effect*>& effects)
     const Effect& effect = *passes.at(i).first;
     QOpenGLShaderProgram* program = passes.at(i).second;
     // Each pass reads the front texture of the working image and draws into the other one,
-    // or, for the last pass, into the image the shapes read.
+    // or, for the last pass, into the image read afterwards.
     IntermediateImage& target = (i == passes.size() - 1) ? _image : _work;
     const bool rendered = target.render(size, [&]() {
       if (i == 0)
       {
-        source.bind();
-        drawSourcePass(resources, program, effect, source.boundYuv(), source.isBottomUp(), size);
-        source.release();
+        input.bind();
+        drawPass(resources, program, effect, input.yuv(), input.bottomUp, input.part, renderSize);
+        input.release();
       }
       else
       {
         _work.bind();
-        // An image drawn by OpenGL: its first row is the bottom.
-        drawSourcePass(resources, program, effect, nullptr, true, size);
+        // An image drawn by OpenGL, of the part only: its first row is the bottom.
+        drawPass(resources, program, effect, nullptr, true, QRectF(0, 0, 1, 1), renderSize);
       }
     });
     if (!rendered)

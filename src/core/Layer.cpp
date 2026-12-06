@@ -21,7 +21,11 @@
  */
 
 #include "Layer.h"
+
+#include <cmath>
+
 #include "Effect.h"
+#include "EffectRenderer.h"
 #include "Ellipse.h"
 #include "Mesh.h"
 
@@ -50,7 +54,8 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, uid id)
 Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid id)
   : Element(id, &allocator),
     _source(source), _shape(shape), _inputShape(inputShape),
-    _isSolo(false), _isVisible(true), _blendMode(BlendMode::Normal), _keepingMeshGridsEqual(false)
+    _isSolo(false), _isVisible(true), _blendMode(BlendMode::Normal), _keepingMeshGridsEqual(false),
+    _effectDue(true), _effectSourceVersion(0), _effectSource(nullptr)
 {
   // Default.
   _depth = getId();
@@ -138,6 +143,13 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid 
              [this](const QVariant& value) { return _groupAssigner && _groupAssigner(value.toInt()); });
 
   _mountShapes();
+
+  // The image of the effects is drawn again when an effect or their order changes.
+  connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
+    if (path.startsWith(QLatin1String(ProjectLabels::EFFECT) + QLatin1Char('/')))
+      _effectDue = true;
+  });
+  connect(this, &Element::effectsChanged, this, [this](uid) { _effectDue = true; });
 }
 
 void Layer::_assignShapeRole(const MShape::ptr& shape, bool isOutput)
@@ -153,6 +165,10 @@ Layer::~Layer() {
   settings()->setListener(nullptr);
   QObject::disconnect(_groupConnection);
   _unmountShapes();
+  // No context may be current: the textures are freed later (see Texture::orphanTexture()).
+  if (_effectImage)
+    for (GLuint id : _effectImage->textureIds())
+      Texture::orphanTexture(id);
 
   allocator.free(getId());
 }
@@ -160,6 +176,63 @@ Layer::~Layer() {
 bool Layer::canDrawEffect(const Effect& effect) const
 {
   return effect.canDrawOnLayer();
+}
+
+namespace {
+
+/// The step by which the image of the effects of a layer grows or shrinks, in pixels.
+const int EFFECT_IMAGE_SIZE_STEP = 16;
+
+/// Returns a length in pixels rounded up to the next step, at least one step.
+int effectImageSide(qreal length)
+{
+  const int steps = qMax(1, int(std::ceil(length / EFFECT_IMAGE_SIZE_STEP)));
+  return steps * EFFECT_IMAGE_SIZE_STEP;
+}
+
+} // namespace
+
+bool Layer::updateEffectImage(Texture& source, const QList<Effect*>& effects, const QRectF& part,
+                              const QSizeF& partSize)
+{
+  if (!_effectImage)
+    _effectImage.reset(new EffectStackImage);
+  const bool due = _effectDue || part != _effectPart || &source != _effectSource ||
+                   source.shownVersion() != _effectSourceVersion || _effectImage->renderCount() == 0;
+  if (!due)
+    return true;
+
+  _effectDue = false;
+  _effectPart = part;
+  _effectSource = &source;
+  _effectSourceVersion = source.shownVersion();
+  const QSize size(effectImageSide(partSize.width()), effectImageSide(partSize.height()));
+  if (_effectImage->render(EffectInput::shown(source, part), effects, size, partSize))
+    return true;
+  // Drawn again next time, in case the effects can be drawn then.
+  _effectDue = true;
+  return false;
+}
+
+void Layer::bindEffectImage()
+{
+  if (_effectImage)
+    _effectImage->bind();
+}
+
+int Layer::effectRenderCount() const
+{
+  return _effectImage ? _effectImage->renderCount() : 0;
+}
+
+QSize Layer::effectImageSize() const
+{
+  return _effectImage ? _effectImage->size() : QSize();
+}
+
+int Layer::effectTextureCount() const
+{
+  return _effectImage ? int(_effectImage->textureIds().size()) : 0;
 }
 
 void Layer::setShape(MShape::ptr s)

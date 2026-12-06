@@ -188,26 +188,15 @@ void TextureGraphicsItem::_drawTriangles(const QVector<TexturedVertex>& vertices
   if (!texture)
     return;
 
-  // The effect of the layer is drawn with its shape, in the output views only.
-  LayerEffectDrawing effect;
+  // The effects and the blend mode of the layer, in the output views only: the view of the
+  // source shows the layer as it is.
   Layer::ptr layer = getLayer();
   if (isOutput() && layer)
   {
-    effect.effect = layer->activeEffects().value(0, nullptr);
-    MShape::ptr inputShape = layer->getInputShape();
-    if (effect.effect && inputShape)
-    {
-      const QRectF bounds = inputShape->getBoundingRect();
-      effect.part = EffectRenderer::layerPart(bounds, texture->getRect());
-      effect.size = bounds.size();
-    }
-    else
-      effect.effect = nullptr;
+    EffectRenderer::drawLayerTriangles(*layer, *texture, vertices, _viewMatrix, _opacity);
+    return;
   }
-  // The blend mode too: the view of the source shows the layer as it is.
-  const BlendMode blend = (isOutput() && layer) ? layer->getBlendMode() : BlendMode::Normal;
-  ShapeRenderer::drawTriangles(vertices, _viewMatrix, _opacity, texture->shownYuv(), texture->shownIsBottomUp(),
-                               effect.effect ? &effect : nullptr, blend);
+  ShapeRenderer::drawTriangles(vertices, _viewMatrix, _opacity, texture->shownYuv(), texture->shownIsBottomUp());
 }
 
 void TextureGraphicsItem::_postPaint(QPainter* painter,

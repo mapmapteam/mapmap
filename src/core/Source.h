@@ -160,7 +160,7 @@ private:
  * This video texture is actually an OpenGL texture.
  */
 class YuvTexture;
-class SourceEffectImage;
+class EffectStackImage;
 
 class Texture : public Source
 {
@@ -190,11 +190,10 @@ public:
   /// current GL context (the renderer calls it at the start of painting).
   static void deleteOrphanedTextures();
 
-protected:
-  /// Queues a texture id for deferred deletion (see issue #229).
+  /// Queues a texture id for deferred deletion (see issue #229): for the objects destroyed
+  /// when no GL context is current, such as the image of the effects of a layer.
   static void orphanTexture(GLuint id);
 
-public:
   void update() override;
 
   GLuint getTextureId() const { return textureId; }
@@ -268,6 +267,13 @@ public:
   /// Returns how many textures the image of the effects made.
   int effectTextureCount() const;
 
+  /**
+   * Returns a number that grows when the image the shapes show may have changed: a new image
+   * of the source, at most once per frame, or a new image of its effects. The images drawn
+   * from it, such as that of the effects of a layer, are drawn again when it grows.
+   */
+  quint64 shownVersion() const { return _shownVersion; }
+
 protected:
   /// Uploads the current RGB pixels. The caller holds the mutex and detected a new frame.
   void _uploadBitsLocked();
@@ -320,13 +326,17 @@ private:
   int _uploadedHeight;
 
   /// The image of the effect of the source, made the first time it is drawn.
-  std::unique_ptr<SourceEffectImage> _effectImage;
+  std::unique_ptr<EffectStackImage> _effectImage;
   /// True when the effect changed since its image was drawn.
   bool _effectDue;
   /// The frame in which the image of the effect was drawn last.
   quint64 _effectFrame;
   /// True when the shapes show the image of the effect.
   bool _showingEffect;
+  /// Grows when the image the shapes show may have changed (see shownVersion()).
+  quint64 _shownVersion;
+  /// The frame in which _shownVersion grew last for a new image of the source.
+  quint64 _shownVersionFrame;
 };
 
 /**
