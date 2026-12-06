@@ -730,15 +730,21 @@ private:
   bool selectedEffect(LinkTarget::ElementKind* element, uid* elementId, uid* effectId) const;
 
   /// Gives the Delete key to Remove Effect while the row of an effect is selected, to Delete
-  /// Layer otherwise.
+  /// Layer otherwise, and remembers the effect selected (see effectInsertRank()).
   void updateEffectActions();
+
+  /**
+   * Returns the rank where Add Effect puts a new effect in a source or a layer: just after its
+   * effect selected last, while that effect or its element stays selected; at the end otherwise.
+   */
+  int effectInsertRank(LinkTarget::ElementKind element, uid elementId) const;
 
   /// Selects the row of an effect, which shows its page.
   void selectEffectRow(LinkTarget::ElementKind element, uid elementId, uid effectId);
 
   /// Fills a menu with the types of effects, to add one to a source or a layer, or to replace
   /// the one it has; its title says which.
-  void fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId);
+  void fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId, bool replace);
 
   /// Adds to a menu the action that adds an effect of a type, or replaces the effect with it.
   void addEffectTypeAction(QMenu* menu, const EffectTypeInfo* type, LinkTarget::ElementKind element, uid elementId,
@@ -781,12 +787,19 @@ private:
   QMenu *destinationMenu;
 
   QMenu *_changeLayerMediaMenu;
-  /// "Add Effect", or "Replace Effect" when the place has one: the types of effects.
+  /// "Add Effect": the types of effects.
   QMenu *_layerEffectTypesMenu;
   QMenu *_sourceEffectTypesMenu;
   /// The menu of the row of an effect.
   QMenu *_effectRowMenu;
   QMenu *_effectRowTypesMenu;
+  /// The effect whose row was selected last, kept while the row of its element is selected;
+  /// elementId is NULL_UID when there is none.
+  struct {
+    LinkTarget::ElementKind element;
+    uid elementId;
+    uid effectId;
+  } _lastSelectedEffect = { LinkTarget::LayerElement, NULL_UID, NULL_UID };
   QAction *_importLayerMediaAction;
 
   // Toolbar.
