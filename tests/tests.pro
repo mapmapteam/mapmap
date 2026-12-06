@@ -72,6 +72,7 @@ HEADERS += \
     $$SHAPE/Mesh.h \
     $$SHAPE/Ellipse.h \
     $$SHAPE/Path.h \
+    $$SHAPE/PathDrawing.h \
     $$SHAPE/Shapes.h \
     $$SHAPE/ShapeHandles.h \
     $$GUI/AddSourceActions.h \
@@ -173,6 +174,7 @@ SOURCES += \
     $$SHAPE/Mesh.cpp \
     $$SHAPE/Ellipse.cpp \
     $$SHAPE/Path.cpp \
+    $$SHAPE/PathDrawing.cpp \
     $$SHAPE/ShapeHandles.cpp \
     $$GUI/AddSourceActions.cpp \
     $$GUI/HandleModeKeys.cpp \
