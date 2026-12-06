@@ -38,6 +38,7 @@ private slots:
   void fitAffineIsExactOnAnAffineImage();
   void fitAffineOfAlignedPointsTranslates();
   void pathReadsTheImageOfEachPoint();
+  void outlineFitsInTheMiddleOfAFrame();
 };
 
 #endif /* TEST_SHAPE_GEOMETRY_H_ */

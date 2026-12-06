@@ -92,6 +92,11 @@ private:
     /// that covers the image of its colour generator. A quad becomes a mesh of four corners.
     static void giveInputShapeToColorLayer(const Layer::ptr& layer);
 
+    /// Draws the input outline of a free shape again from its output outline, the largest
+    /// that fits in the image of its source, when the two outlines do not have as many
+    /// vertices; with a warning.
+    static void matchInputPath(const Layer::ptr& layer);
+
     /// Returns why a freshly read layer cannot be shown (missing source,
     /// missing or unsupported shape), or an empty string if it is usable.
     static QString unusableLayerReason(const Layer::ptr& layer);

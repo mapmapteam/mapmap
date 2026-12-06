@@ -348,6 +348,25 @@ QTransform fitAffine(const QVector<QPointF>& from, const QVector<QPointF>& to)
   return QTransform(u[0], v[0], u[1], v[1], u[2], v[2]);
 }
 
+QVector<QPointF> fitOutlineInRect(const QVector<QPointF>& outline, const QRectF& frame)
+{
+  const QRectF bounds = QPolygonF(outline).boundingRect();
+  qreal scale = 1;
+  if (bounds.width() > 0 && bounds.height() > 0)
+    scale = qMin(frame.width() / bounds.width(), frame.height() / bounds.height());
+
+  QTransform transform;
+  transform.translate(frame.center().x(), frame.center().y());
+  transform.scale(scale, scale);
+  transform.translate(-bounds.center().x(), -bounds.center().y());
+
+  QVector<QPointF> fitted;
+  fitted.reserve(outline.size());
+  for (const QPointF& point : outline)
+    fitted << transform.map(point);
+  return fitted;
+}
+
 QVector<TexturedVertex> path(const QRectF& textureRect, const QVector<QPointF>& triangles,
                              const QTransform& outputToInput, const QTransform& sceneToItem)
 {
