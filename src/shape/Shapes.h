@@ -25,6 +25,7 @@
 #include "Quad.h"
 #include "Ellipse.h"
 #include "Mesh.h"
+#include "Path.h"
 #include "Triangle.h"
 
 #endif /* SHAPES_H_ */

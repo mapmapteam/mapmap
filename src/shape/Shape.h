@@ -69,7 +69,7 @@ public:
   };
 
   enum ShapeType {
-    Mesh, Triangle, Ellipse, Quad
+    Mesh, Triangle, Ellipse, Quad, Path
   };
 
   typedef QSharedPointer<MShape> ptr;
