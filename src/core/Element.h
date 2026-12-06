@@ -99,6 +99,13 @@ public:
   /// pointer when the element has no effect of this id. index receives where it was.
   QSharedPointer<Effect> takeEffect(uid effectId, int* index = nullptr);
 
+  /**
+   * Moves the effect with this id to index in the list, kept within the list. Its id, its
+   * settings and the links to them stay the same. Returns false, and changes nothing, when the
+   * element has no effect of this id or the effect is already there.
+   */
+  bool moveEffect(uid effectId, int index);
+
   /// Adds a copy of each effect of other, with new ids, after the effects of this element.
   void copyEffectsFrom(const Element& other);
 
@@ -115,7 +122,7 @@ signals:
   /// Emitted when a setting was added or removed, a list resized or a setting made (un)available.
   void settingsStructureChanged(uid id);
 
-  /// Emitted when an effect was added to or taken from the list.
+  /// Emitted when an effect was added to, taken from or moved within the list.
   void effectsChanged(uid id);
 
 protected:

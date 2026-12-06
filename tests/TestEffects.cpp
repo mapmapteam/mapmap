@@ -716,6 +716,46 @@ void TestEffects::takeAndInsertKeepTheId()
   QVERIFY(source.takeEffect(NULL_UID).isNull());
 }
 
+void TestEffects::moveKeepsTheIdSettingsAndLinks()
+{
+  MappingManager manager;
+  Source::ptr source(new ColorGenerator(QColor(Qt::red)));
+  manager.addSource(source);
+  Effect::ptr first(new IsfEffect(settingsShader()));
+  Effect::ptr second(new IsfEffect(settingsShader()));
+  Effect::ptr third(new IsfEffect(settingsShader()));
+  source->insertEffect(0, first);
+  source->insertEffect(1, second);
+  source->insertEffect(2, third);
+  QVERIFY(first->settings()->find("amount")->setValue(0.25));
+
+  // A key on a setting of the first effect: its path names the effect, not its rank.
+  Link link;
+  link.trigger = LinkTrigger::forKey("M");
+  link.target = LinkTarget::of(LinkTarget::SourceElement, source->getId(),
+                               QString("effect/%1/amount").arg(first->getId()));
+  QVERIFY(manager.links().add(link));
+
+  QSignalSpy changes(source.data(), &Element::effectsChanged);
+  QVERIFY(source->moveEffect(first->getId(), 2));
+  QCOMPARE(changes.count(), 1);
+  QCOMPARE(source->effects(), (QList<Effect::ptr>{second, third, first}));
+  QCOMPARE(source->settings()->find(QString("effect/%1/amount").arg(first->getId()))->value().toDouble(), 0.25);
+  QCOMPARE(manager.linkTargetSetting(link.target), first->settings()->find("amount"));
+
+  // A rank beyond the list is brought back into it.
+  QVERIFY(source->moveEffect(first->getId(), -5));
+  QCOMPARE(source->effects(), (QList<Effect::ptr>{first, second, third}));
+  QVERIFY(source->moveEffect(first->getId(), 99));
+  QCOMPARE(source->effects().last(), first);
+
+  // Already there, or not in the list: nothing changes.
+  changes.clear();
+  QVERIFY(!source->moveEffect(first->getId(), 2));
+  QVERIFY(!source->moveEffect(NULL_UID, 0));
+  QCOMPARE(changes.count(), 0);
+}
+
 void TestEffects::onlyTheFirstEnabledEffectActs()
 {
   ColorGenerator source{QColor(Qt::red)};
