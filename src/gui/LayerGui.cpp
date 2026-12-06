@@ -139,6 +139,13 @@ MeshTextureLayerGui::MeshTextureLayerGui(QSharedPointer<TextureLayer> mapping)
   _inputGraphicsItem.reset(new MeshTextureGraphicsItem(_layer, false));
 }
 
+PathTextureLayerGui::PathTextureLayerGui(QSharedPointer<TextureLayer> mapping)
+  : PolygonTextureLayerGui(mapping)
+{
+  _graphicsItem.reset(new PathTextureGraphicsItem(_layer, true));
+  _inputGraphicsItem.reset(new PathTextureGraphicsItem(_layer, false));
+}
+
 EllipseTextureLayerGui::EllipseTextureLayerGui(QSharedPointer<TextureLayer> mapping)
 : PolygonTextureLayerGui(mapping)
 {

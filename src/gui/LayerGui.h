@@ -165,6 +165,16 @@ public:
   virtual ~MeshTextureLayerGui() {}
 };
 
+/// Editor of a layer whose shapes are free shapes.
+class PathTextureLayerGui : public PolygonTextureLayerGui
+{
+  Q_OBJECT
+
+public:
+  PathTextureLayerGui(QSharedPointer<TextureLayer> mapping);
+  virtual ~PathTextureLayerGui() {}
+};
+
 class EllipseTextureLayerGui : public PolygonTextureLayerGui {
   Q_OBJECT
 

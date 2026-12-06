@@ -209,6 +209,37 @@ private:
   bool _gridsDiffered;
 };
 
+/**
+ * Graphics item for textured free shapes. The output outline is filled with triangles by
+ * the non-zero winding rule, each point reading the texture at its image in the input
+ * outline. The triangles are kept as long as the outlines, the texture and the place of
+ * the item do not change.
+ */
+class PathTextureGraphicsItem : public PolygonTextureGraphicsItem
+{
+public:
+  PathTextureGraphicsItem(Layer::ptr mapping, bool output=true) : PolygonTextureGraphicsItem(mapping, output) {}
+  virtual ~PathTextureGraphicsItem(){}
+
+  /// The outline, filled by the non-zero rule, so that a click in any filled part selects it.
+  virtual QPainterPath shape() const;
+
+  virtual void _doDrawOutput(QPainter* painter);
+
+private:
+  /// The outlines, the texture and the place of the item when _vertices was built.
+  QVector<QPointF> _cachedOutput;
+  QVector<QPointF> _cachedInput;
+  QRectF _cachedTextureRect;
+  QTransform _cachedSceneToItem;
+
+  /// The triangles of the output outline, in scene coordinates, for _cachedOutput.
+  QVector<QPointF> _triangles;
+
+  /// The vertices sent to the graphics card.
+  QVector<TexturedVertex> _vertices;
+};
+
 /// Graphics item for textured mesh.
 class EllipseTextureGraphicsItem : public TextureGraphicsItem
 {
