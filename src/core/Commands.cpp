@@ -529,4 +529,31 @@ RemoveEffectCommand::RemoveEffectCommand(MainWindow *mainWindow, LinkTarget::Ele
   setText(QObject::tr("Remove effect %1").arg(effect->effectName()));
 }
 
+MoveEffectCommand::MoveEffectCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
+                                     const Effect::ptr& effect, int to, QUndoCommand *parent) :
+  QUndoCommand(parent),
+  _mainWindow(mainWindow),
+  _element(element),
+  _elementId(elementId),
+  _effectId(effect->getId()),
+  _from(0),
+  _to(to)
+{
+  setText(QObject::tr("Move effect %1").arg(effect->effectName()));
+  Element::ptr owner = _mainWindow->getMappingManager().linkTargetElement(LinkTarget::of(_element, _elementId, QString()));
+  if (owner.isNull())
+    return;
+  _from = int(owner->effects().indexOf(effect));
+  _to = qBound(0, to, int(owner->effects().size()) - 1);
+}
+
+void MoveEffectCommand::_move(int index)
+{
+  Element::ptr owner = _mainWindow->getMappingManager().linkTargetElement(LinkTarget::of(_element, _elementId, QString()));
+  if (owner.isNull())
+    return;
+  if (owner->moveEffect(_effectId, index))
+    _mainWindow->updateCanvases();
+}
+
 }

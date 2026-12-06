@@ -237,6 +237,22 @@ Effect::ptr Element::takeEffect(uid effectId, int* index)
   return Effect::ptr();
 }
 
+bool Element::moveEffect(uid effectId, int index)
+{
+  for (int from = 0; from < _effects.size(); from++)
+  {
+    if (_effects.at(from)->getId() != effectId)
+      continue;
+    const int to = qBound(0, index, int(_effects.size()) - 1);
+    if (to == from)
+      return false;
+    _effects.move(from, to);
+    emit effectsChanged(getId());
+    return true;
+  }
+  return false;
+}
+
 void Element::copyEffectsFrom(const Element& other)
 {
   for (const Effect::ptr& effect : other.effects())

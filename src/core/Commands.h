@@ -403,6 +403,29 @@ public:
   void redo() Q_DECL_OVERRIDE { _take(); }
 };
 
+/// Moves an effect within the list of a source or a layer; its links follow it.
+class MoveEffectCommand : public QUndoCommand
+{
+public:
+  /// The effect must be in the list of the element; @a to is kept within the list.
+  MoveEffectCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
+                    const Effect::ptr& effect, int to, QUndoCommand *parent = 0);
+
+  void undo() Q_DECL_OVERRIDE { _move(_from); }
+  void redo() Q_DECL_OVERRIDE { _move(_to); }
+
+private:
+  /// Moves the effect to index in the list of its element.
+  void _move(int index);
+
+  MainWindow *_mainWindow;
+  LinkTarget::ElementKind _element;
+  uid _elementId;
+  uid _effectId;
+  int _from;
+  int _to;
+};
+
 }
 
 #endif /* COMMANDS_H_ */

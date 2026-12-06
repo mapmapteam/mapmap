@@ -39,6 +39,7 @@ private slots:
   void mixDosesEveryEffect();
   void mixIsAReservedName();
   void takeAndInsertKeepTheId();
+  void moveKeepsTheIdSettingsAndLinks();
   void onlyTheFirstEnabledEffectActs();
   void cloneOfLayerCopiesItsEffect();
   void effectLinksAreTakenWithTheirEffect();
