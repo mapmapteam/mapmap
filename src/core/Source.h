@@ -98,6 +98,9 @@ public:
    */
   virtual bool needsRedraw() const { return false; }
 
+  /// A source draws the effects that have a shader (see Effect::canDrawOnSource()).
+  bool canDrawEffect(const Effect& effect) const override;
+
   /// Starts playback.
   virtual void play() {
     _doPlay();
@@ -233,11 +236,11 @@ public:
   virtual bool isBottomUp() const { return false; }
 
   /**
-   * Calls update(), then, when the source has an effect that acts (see
-   * Element::activeEffect()), draws the image of the effect if it is due: when the image of
-   * the source may have changed, at most once per frame (see FrameCounter), or when the
-   * effect changed. Called where shapes are drawn, instead of update(). MUST be called with
-   * a current GL context.
+   * Calls update(), then, when the source has effects that act (see
+   * Element::activeEffects()), draws the image of its effects if it is due: when the image of
+   * the source may have changed, at most once per frame (see FrameCounter), or when an
+   * effect or their order changed. Called where shapes are drawn, instead of update(). MUST
+   * be called with a current GL context.
    */
   void updateShown();
 
@@ -256,8 +259,14 @@ public:
   /// True when the first row of the image that bindShown() bound is the bottom of the image.
   bool shownIsBottomUp() const;
 
-  /// Returns how many times the image of the effect was drawn.
+  /// Returns how many times the image of the effects was drawn.
   int effectRenderCount() const;
+
+  /// Returns how many passes the effects drew, one per effect that acted each time.
+  int effectPassCount() const;
+
+  /// Returns how many textures the image of the effects made.
+  int effectTextureCount() const;
 
 protected:
   /// Uploads the current RGB pixels. The caller holds the mutex and detected a new frame.

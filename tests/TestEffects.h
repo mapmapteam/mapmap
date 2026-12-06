@@ -40,7 +40,7 @@ private slots:
   void mixIsAReservedName();
   void takeAndInsertKeepTheId();
   void moveKeepsTheIdSettingsAndLinks();
-  void onlyTheFirstEnabledEffectActs();
+  void everyEnabledEffectActsInOrder();
   void cloneOfLayerCopiesItsEffect();
   void effectLinksAreTakenWithTheirEffect();
 
@@ -65,6 +65,10 @@ private slots:
   void sourceEffectIsDrawnOncePerFrame();
   void sourceEffectOffShowsTheSource();
   void sourceEffectAtNoMixIsNotDrawn();
+  void sourceEffectsApplyInOrder();
+  void sourceEffectsKeepTheImageUpright();
+  void sourceEffectOffInTheStackDrawsNoPass();
+  void sourceStackDoesNotGrowItsMemory();
   void colorAdjustmentSetsLevelsAndChannels();
   void shippedEffectsAtNoMixShowTheImage_data();
   void shippedEffectsAtNoMixShowTheImage();

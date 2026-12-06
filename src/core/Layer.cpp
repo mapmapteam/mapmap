@@ -21,6 +21,7 @@
  */
 
 #include "Layer.h"
+#include "Effect.h"
 #include "Ellipse.h"
 #include "Mesh.h"
 
@@ -154,6 +155,11 @@ Layer::~Layer() {
   _unmountShapes();
 
   allocator.free(getId());
+}
+
+bool Layer::canDrawEffect(const Effect& effect) const
+{
+  return effect.canDrawOnLayer();
 }
 
 void Layer::setShape(MShape::ptr s)

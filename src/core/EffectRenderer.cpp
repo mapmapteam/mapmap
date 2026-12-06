@@ -361,55 +361,99 @@ EffectRenderer::SeamlessReading::~SeamlessReading()
   gl->glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, _anisotropy);
 }
 
+namespace {
+
+/// Returns the program of an effect on a source, built on first use; null when its shader
+/// does not build.
+QOpenGLShaderProgram* sourceProgram(GroupResources* resources, const Effect& effect, bool yuv)
+{
+  const IsfShader* shader = effect.shader();
+  if (!shader)
+    return nullptr;
+  const QString key = EffectRenderer::programKey(*shader, EffectRenderer::OnSource, yuv);
+  auto found = resources->programs.constFind(key);
+  if (found != resources->programs.constEnd())
+    return found.value();
+  QOpenGLShaderProgram* program =
+      EffectRenderer::buildProgram(EffectRenderer::sourceVertexShader(),
+                                   EffectRenderer::fragmentShader(*shader, EffectRenderer::OnSource, yuv),
+                                   effect.effectName());
+  resources->programs.insert(key, program);
+  return program;
+}
+
+/// Draws one effect over the whole target, reading the image bound to its units.
+void drawSourcePass(GroupResources* resources, QOpenGLShaderProgram* program, const Effect& effect,
+                    const YuvTexture* yuv, bool bottomUp, const QSize& size)
+{
+  const EffectRenderer::SeamlessReading seamless(&effect, yuv);
+  program->bind();
+  EffectRenderer::setUniforms(program, effect, yuv, bottomUp, QRectF(0, 0, 1, 1), QSizeF(size), 1.0f);
+  resources->fullTarget->bind();
+  program->enableAttributeArray(EffectRenderer::POSITION_LOCATION);
+  program->setAttributeBuffer(EffectRenderer::POSITION_LOCATION, GL_FLOAT, 0, POSITION_SIZE);
+  QOpenGLContext::currentContext()->functions()->glDrawArrays(GL_TRIANGLES, 0, N_FULL_TARGET_VERTICES);
+  program->disableAttributeArray(EffectRenderer::POSITION_LOCATION);
+  resources->fullTarget->release();
+  program->release();
+}
+
+} // namespace
+
 SourceEffectImage::SourceEffectImage()
-  : _renderCount(0)
+  : _renderCount(0),
+    _passCount(0)
 {
 }
 
-bool SourceEffectImage::render(Texture& source, const Effect& effect)
+bool SourceEffectImage::render(Texture& source, const QList<Effect*>& effects)
 {
-  const IsfShader* shader = effect.shader();
   GroupResources* resources = currentResources();
   const QSize size(source.getWidth(), source.getHeight());
-  if (!shader || !resources || !resources->fullTarget->isCreated() || size.isEmpty())
+  if (effects.isEmpty() || !resources || !resources->fullTarget->isCreated() || size.isEmpty())
     return false;
 
-  bool drawn = false;
-  const bool rendered = _image.render(size, [&]() {
-    // Uploads a new frame if there is one; a video is converted from its planes here.
-    source.bind();
-    const YuvTexture* yuv = source.boundYuv();
-    const QString key = EffectRenderer::programKey(*shader, EffectRenderer::OnSource, yuv != nullptr);
-    auto found = resources->programs.constFind(key);
-    QOpenGLShaderProgram* program = nullptr;
-    if (found != resources->programs.constEnd())
-      program = found.value();
-    else
-    {
-      program = EffectRenderer::buildProgram(EffectRenderer::sourceVertexShader(),
-                                             EffectRenderer::fragmentShader(*shader, EffectRenderer::OnSource, yuv != nullptr),
-                                             effect.effectName());
-      resources->programs.insert(key, program);
-    }
-    if (program)
-    {
-      const EffectRenderer::SeamlessReading seamless(&effect, yuv);
-      program->bind();
-      EffectRenderer::setUniforms(program, effect, yuv, source.isBottomUp(), QRectF(0, 0, 1, 1), QSizeF(size), 1.0f);
-      resources->fullTarget->bind();
-      program->enableAttributeArray(EffectRenderer::POSITION_LOCATION);
-      program->setAttributeBuffer(EffectRenderer::POSITION_LOCATION, GL_FLOAT, 0, POSITION_SIZE);
-      QOpenGLContext::currentContext()->functions()->glDrawArrays(GL_TRIANGLES, 0, N_FULL_TARGET_VERTICES);
-      program->disableAttributeArray(EffectRenderer::POSITION_LOCATION);
-      resources->fullTarget->release();
-      program->release();
-      drawn = true;
-    }
-    source.release();
-  });
-  if (rendered && drawn)
-    _renderCount++;
-  return rendered && drawn;
+  // Uploads a new frame if there is one: the first pass reads the planes of a video, the
+  // others an image drawn by OpenGL.
+  source.bind();
+  const bool sourceIsYuv = source.boundYuv() != nullptr;
+  source.release();
+
+  // The effects whose shader builds, each with the program of its pass.
+  QList<QPair<const Effect*, QOpenGLShaderProgram*>> passes;
+  for (const Effect* effect : effects)
+    if (QOpenGLShaderProgram* program = sourceProgram(resources, *effect, passes.isEmpty() && sourceIsYuv))
+      passes.append(qMakePair(effect, program));
+  if (passes.isEmpty())
+    return false;
+
+  for (int i = 0; i < passes.size(); i++)
+  {
+    const Effect& effect = *passes.at(i).first;
+    QOpenGLShaderProgram* program = passes.at(i).second;
+    // Each pass reads the front texture of the working image and draws into the other one,
+    // or, for the last pass, into the image the shapes read.
+    IntermediateImage& target = (i == passes.size() - 1) ? _image : _work;
+    const bool rendered = target.render(size, [&]() {
+      if (i == 0)
+      {
+        source.bind();
+        drawSourcePass(resources, program, effect, source.boundYuv(), source.isBottomUp(), size);
+        source.release();
+      }
+      else
+      {
+        _work.bind();
+        // An image drawn by OpenGL: its first row is the bottom.
+        drawSourcePass(resources, program, effect, nullptr, true, size);
+      }
+    });
+    if (!rendered)
+      return false;
+    _passCount++;
+  }
+  _renderCount++;
+  return true;
 }
 
 } // namespace mmp

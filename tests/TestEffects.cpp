@@ -82,6 +82,20 @@ const char* const IDENTITY_BODY = "void main() { gl_FragColor = IMG_THIS_PIXEL(i
 const char* const INVERT_BODY =
   "void main() { vec4 c = IMG_THIS_PIXEL(inputImage); gl_FragColor = vec4(1.0 - c.rgb, c.a); }\n";
 
+/// Moves the colours one channel along: red becomes blue, green red, blue green.
+const char* const ROTATE_BODY = "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage).gbra; }\n";
+
+/// Keeps only the red of the image.
+const char* const KEEP_RED_BODY =
+  "void main() { vec4 c = IMG_THIS_PIXEL(inputImage); gl_FragColor = vec4(c.r, 0.0, 0.0, c.a); }\n";
+
+/// Reads the image mirrored from left to right.
+const char* const FLIP_X_BODY =
+  "void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, vec2(1.0 - isf_FragNormCoord.x, isf_FragNormCoord.y)); }\n";
+
+/// Half of a colour of eight bits, as a mix of 0.5 gives it.
+const int HALF = 127;
+
 /// The colours of the 2 × 2 texture, from the top left, row by row.
 const QColor TEXELS[] = { QColor(255, 0, 0), QColor(0, 255, 0), QColor(0, 0, 255), QColor(255, 255, 255) };
 
@@ -677,9 +691,9 @@ void TestEffects::mixDosesEveryEffect()
   QCOMPARE(effect->mix(), 1.0);
 
   // At no mix the image is the same: the effect does not act.
-  QCOMPARE(source.activeEffect(), effect.data());
+  QCOMPARE(source.activeEffects(), QList<Effect*>{effect.data()});
   effect->setMix(0.0);
-  QVERIFY(!source.activeEffect());
+  QVERIFY(source.activeEffects().isEmpty());
 }
 
 void TestEffects::mixIsAReservedName()
@@ -756,20 +770,34 @@ void TestEffects::moveKeepsTheIdSettingsAndLinks()
   QCOMPARE(changes.count(), 0);
 }
 
-void TestEffects::onlyTheFirstEnabledEffectActs()
+void TestEffects::everyEnabledEffectActsInOrder()
 {
   ColorGenerator source{QColor(Qt::red)};
-  QVERIFY(!source.activeEffect());
+  QVERIFY(source.activeEffects().isEmpty());
   Effect::ptr first(new IsfEffect(settingsShader()));
   Effect::ptr second(new IsfEffect(settingsShader()));
+  Effect::ptr third(new IsfEffect(settingsShader()));
   source.insertEffect(0, first);
   source.insertEffect(1, second);
-  QCOMPARE(source.activeEffect(), first.data());
+  source.insertEffect(2, third);
+  QCOMPARE(source.activeEffects(), (QList<Effect*>{first.data(), second.data(), third.data()}));
 
-  // Turned off, it leaves the image as it is; the second one still does nothing.
-  QVERIFY(source.settings()->find(QString("effect/%1/enabled").arg(first->getId()))->setValue(false));
-  QVERIFY(!first->isEnabled());
-  QVERIFY(!source.activeEffect());
+  // Turned off or at no mix, an effect is left out; the others keep their order.
+  QVERIFY(source.settings()->find(QString("effect/%1/enabled").arg(second->getId()))->setValue(false));
+  QCOMPARE(source.activeEffects(), (QList<Effect*>{first.data(), third.data()}));
+  first->setMix(0.0);
+  QCOMPARE(source.activeEffects(), QList<Effect*>{third.data()});
+
+  // Moved, they act in their new order.
+  first->setMix(1.0);
+  QVERIFY(source.moveEffect(third->getId(), 0));
+  QCOMPARE(source.activeEffects(), (QList<Effect*>{third.data(), first.data()}));
+
+  // An effect of a type this version does not know cannot be drawn.
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Keeping the effect"));
+  Effect::ptr pending(Effect::fromJson(QJsonObject { { "className", "test.missing:blur.fs" } }));
+  source.insertEffect(0, pending);
+  QCOMPARE(source.activeEffects().size(), 2);
 }
 
 void TestEffects::cloneOfLayerCopiesItsEffect()
@@ -888,10 +916,6 @@ void TestEffects::damagedEffectsAreSkipped_data()
   QTest::newRow("no type") << QJsonValue(QJsonArray { QJsonObject { { "id", 5 } } }) << 0 << "without a type";
   QTest::newRow("no id") << QJsonValue(QJsonArray { QJsonObject { { "className", COLOR_ADJUSTMENT } } })
                          << 1 << "given a new one";
-  QTest::newRow("second effect")
-      << QJsonValue(QJsonArray { QJsonObject { { "className", COLOR_ADJUSTMENT } },
-                                 QJsonObject { { "className", COLOR_ADJUSTMENT } } })
-      << 2 << "does nothing";
 }
 
 void TestEffects::damagedEffectsAreSkipped()
@@ -1204,6 +1228,141 @@ void TestEffects::sourceEffectAtNoMixIsNotDrawn()
   red.updateShown();
   QCOMPARE(red.effectRenderCount(), 1);
   CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
+}
+
+void TestEffects::sourceEffectsApplyInOrder()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Red moved along gives blue, of which no red is kept: black. The other way, red stays red,
+  // then becomes blue.
+  ColorGenerator red{QColor(Qt::red)};
+  red.setResolution(SIZE);
+  Effect::ptr rotate(new IsfEffect(effectShader(ROTATE_BODY)));
+  Effect::ptr keepRed(new IsfEffect(effectShader(KEEP_RED_BODY)));
+  red.insertEffect(0, rotate);
+  red.insertEffect(1, keepRed);
+  FrameCounter::advance();
+  red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 1);
+  QCOMPARE(red.effectPassCount(), 2);
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+
+  // Moved: drawn again in the same frame, in the new order.
+  QVERIFY(red.moveEffect(keepRed->getId(), 0));
+  red.updateShown();
+  QCOMPARE(red.effectRenderCount(), 2);
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+
+  // The mix of the second mixes with what the first gave, not with the source: half of blue.
+  QVERIFY(red.moveEffect(keepRed->getId(), 1));
+  keepRed->setMix(0.5);
+  red.updateShown();
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(0, 0, HALF));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestEffects::sourceEffectsKeepTheImageUpright()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  IsfGenerator source(IsfGenerator::ShaderPtr(
+      new IsfShader(IsfShader::fromText(POSITION_GENERATOR, "test.effects:position.fs", "position.fs"))));
+  source.setResolution(SIZE);
+  Effect::ptr flip(new IsfEffect(effectShader(FLIP_X_BODY)));
+  Effect::ptr identity(new IsfEffect(effectShader(IDENTITY_BODY)));
+  source.insertEffect(0, flip);
+  source.insertEffect(1, identity);
+  FrameCounter::advance();
+  source.updateShown();
+
+  // Mirrored from left to right once, through the working image, and not upside down.
+  const QImage image = shownImage(source).convertToFormat(QImage::Format_ARGB32);
+  const double pixel = 1.0 / SIZE;
+  CHECK_POINT(image, 0, 0, QPointF(1.0 - pixel / 2, pixel / 2));
+  CHECK_POINT(image, SIZE - 1, SIZE - 1, QPointF(pixel / 2, 1.0 - pixel / 2));
+
+  // Twice: as it was.
+  Effect::ptr again(new IsfEffect(effectShader(FLIP_X_BODY)));
+  source.insertEffect(2, again);
+  source.updateShown();
+  const QImage twice = shownImage(source).convertToFormat(QImage::Format_ARGB32);
+  CHECK_POINT(twice, 0, 0, QPointF(pixel / 2, pixel / 2));
+  CHECK_POINT(twice, SIZE - 1, SIZE - 1, QPointF(1.0 - pixel / 2, 1.0 - pixel / 2));
+}
+
+void TestEffects::sourceEffectOffInTheStackDrawsNoPass()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  ColorGenerator red{QColor(Qt::red)};
+  red.setResolution(SIZE);
+  Effect::ptr rotate(new IsfEffect(effectShader(ROTATE_BODY)));
+  Effect::ptr keepRed(new IsfEffect(effectShader(KEEP_RED_BODY)));
+  Effect::ptr again(new IsfEffect(effectShader(ROTATE_BODY)));
+  red.insertEffect(0, rotate);
+  red.insertEffect(1, keepRed);
+  red.insertEffect(2, again);
+
+  // The one in the middle off, then at no mix: two passes, red moved along twice gives green.
+  keepRed->setEnabled(false);
+  FrameCounter::advance();
+  red.updateShown();
+  QCOMPARE(red.effectPassCount(), 2);
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(0, FULL, 0));
+  keepRed->setEnabled(true);
+  keepRed->setMix(0.0);
+  red.updateShown();
+  QCOMPARE(red.effectPassCount(), 4);
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(0, FULL, 0));
+
+  // A shader that does not build is left out too, with a warning.
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("cannot be drawn: its shader does not build"));
+  Effect::ptr broken(new IsfEffect(effectShader("void main() { gl_FragColor = nothing; }\n")));
+  red.insertEffect(1, broken);
+  red.updateShown();
+  QCOMPARE(red.effectPassCount(), 6);
+  CHECK_PIXEL(shownImage(red), SIZE / 2, SIZE / 2, QColor(0, FULL, 0));
+}
+
+void TestEffects::sourceStackDoesNotGrowItsMemory()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  ColorGenerator red{QColor(Qt::red)};
+  red.setResolution(SIZE);
+  for (int i = 0; i < 2; i++)
+    red.insertEffect(i, Effect::ptr(new IsfEffect(effectShader(ROTATE_BODY))));
+  // A few frames of a changing colour, so that every texture that takes turns is drawn into.
+  const int frames = 3;
+  int step = 0;
+  for (int frame = 0; frame < frames; frame++, step++)
+  {
+    QVERIFY(red.settings()->find("color")->setValue(step % 2 ? QColor(Qt::red) : QColor(Qt::green)));
+    FrameCounter::advance();
+    red.updateShown();
+  }
+  const int withTwo = red.effectTextureCount();
+  QVERIFY(withTwo > 0);
+
+  for (int i = 2; i < 4; i++)
+    red.insertEffect(i, Effect::ptr(new IsfEffect(effectShader(ROTATE_BODY))));
+  for (int frame = 0; frame < frames; frame++, step++)
+  {
+    QVERIFY(red.settings()->find("color")->setValue(step % 2 ? QColor(Qt::red) : QColor(Qt::green)));
+    FrameCounter::advance();
+    red.updateShown();
+  }
+  QCOMPARE(red.effectTextureCount(), withTwo);
+  QCOMPARE(red.effectRenderCount(), 2 * frames);
 }
 
 void TestEffects::colorAdjustmentSetsLevelsAndChannels()

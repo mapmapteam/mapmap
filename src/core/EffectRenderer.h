@@ -20,6 +20,7 @@
 #ifndef EFFECTRENDERER_H_
 #define EFFECTRENDERER_H_
 
+#include <QList>
 #include <QRectF>
 #include <QSizeF>
 #include <QString>
@@ -149,8 +150,13 @@ private:
 } // namespace EffectRenderer
 
 /**
- * The image of a source with its effect: an intermediate image of the size of the source,
+ * The image of a source with its effects: an intermediate image of the size of the source,
  * drawn by the first view that paints a frame (see Texture::updateShown()).
+ *
+ * Each effect is one pass over the whole image. The first one reads the source, each next
+ * one the image of the previous pass, and the last one draws into the image the shapes read.
+ * The passes in between take turns between the two textures of a single working image, so
+ * that the memory does not grow with the number of effects.
  */
 class SourceEffectImage
 {
@@ -158,11 +164,12 @@ public:
   SourceEffectImage();
 
   /**
-   * Binds the image of source (Texture::bind()) and draws effect over it into this image,
-   * in the current context. Returns false, with a warning, when the effect cannot be drawn:
-   * the shapes then read the source as it is.
+   * Binds the image of source (Texture::bind()) and draws the effects over it, in order,
+   * into this image, in the current context. An effect whose shader does not build is left
+   * out, with a warning. Returns false when no effect can be drawn: the shapes then read the
+   * source as it is.
    */
-  bool render(Texture& source, const Effect& effect);
+  bool render(Texture& source, const QList<Effect*>& effects);
 
   /// Binds the last image drawn to texture unit 0 (see IntermediateImage::bind()).
   void bind() { _image.bind(); }
@@ -170,12 +177,21 @@ public:
   /// Returns how many times the image was drawn.
   int renderCount() const { return _renderCount; }
 
+  /// Returns how many passes were drawn, one per effect each time the image was drawn.
+  int passCount() const { return _passCount; }
+
   /// Returns the textures made so far, so that their owner can free them.
-  QVector<GLuint> textureIds() const { return _image.textureIds(); }
+  QVector<GLuint> textureIds() const { return _image.textureIds() + _work.textureIds(); }
 
 private:
+  /// The image the shapes read: the result of the last pass.
   IntermediateImage _image;
+
+  /// The results of the passes before the last one.
+  IntermediateImage _work;
+
   int _renderCount;
+  int _passCount;
 };
 
 } // namespace mmp
