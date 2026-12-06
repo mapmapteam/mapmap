@@ -262,6 +262,47 @@ void TriangleTextureGraphicsItem::_doDrawOutput(QPainter* painter)
   }
 }
 
+QPainterPath PathTextureGraphicsItem::shape() const
+{
+  QPainterPath path = PolygonTextureGraphicsItem::shape();
+  path.setFillRule(Qt::WindingFill);
+  return path;
+}
+
+void PathTextureGraphicsItem::_doDrawOutput(QPainter* painter)
+{
+  Q_UNUSED(painter);
+  if (!isOutput())
+    return;
+
+  MShape::ptr inputShape = _inputShape.toStrongRef();
+  MShape::ptr outputShape = getShape();
+  QSharedPointer<Texture> texture = _getTexture();
+  if (!inputShape || !outputShape || !texture)
+    return;
+
+  const QVector<QPointF>& output = outputShape->getVertices();
+  const QVector<QPointF>& input = inputShape->getVertices();
+  const QRectF textureRect = texture->getRect();
+  const QTransform sceneToItem = sceneTransform().inverted();
+
+  const bool outputChanged = (output != _cachedOutput);
+  if (outputChanged)
+  {
+    _triangles = ShapeGeometry::fillTriangles(QPolygonF(output));
+    _cachedOutput = output;
+  }
+  if (outputChanged || input != _cachedInput || textureRect != _cachedTextureRect ||
+      sceneToItem != _cachedSceneToItem)
+  {
+    _vertices = ShapeGeometry::path(textureRect, _triangles, ShapeGeometry::fitAffine(output, input), sceneToItem);
+    _cachedInput = input;
+    _cachedTextureRect = textureRect;
+    _cachedSceneToItem = sceneToItem;
+  }
+  _drawTriangles(_vertices);
+}
+
 PolygonTextureGraphicsItem::PolygonTextureGraphicsItem(Layer::ptr mapping, bool output) : TextureGraphicsItem(mapping, output) {
   _controlPainter.reset(new PolygonControlPainter(this));
 }
