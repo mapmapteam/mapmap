@@ -499,7 +499,7 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     result["effect_types"] = types;
     return jsonResult(result);
   }
-  if (name == "add_effect" || name == "remove_effect")
+  if (name == "add_effect" || name == "remove_effect" || name == "move_effect")
   {
     const QString kind = args.value("kind").toString();
     const int id = static_cast<int>(args.value("id").toInteger(0));
@@ -515,15 +515,28 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
       const QString type = args.value("type").toString();
       if (!EffectTypeRegistry::instance().find(type))
         return textResult(QString("Unknown effect type '%1': see list_effect_types.").arg(type), true);
-      // One effect acts per place in this version: a second one would do nothing.
-      if (!element->effects().isEmpty())
-        return textResult(QString("The %1 %2 already has an effect: remove it first.").arg(kind).arg(id), true);
-      const uid effectId = _mainWindow->addEffect(elementKind, id, type);
+      // At the end by default; a rank outside the list is brought back into it.
+      const int index = args.contains("index") ? static_cast<int>(args.value("index").toInteger(0)) : INT_MAX;
+      const uid effectId = _mainWindow->addEffect(elementKind, id, type, index);
       if (effectId == NULL_UID) return textResult("Failed to add the effect.", true);
       return jsonResult(effectSummary(element->effectById(effectId).data()));
     }
 
     const int effectId = static_cast<int>(args.value("effect_id").toInteger(0));
+    if (name == "move_effect")
+    {
+      if (!args.contains("index"))
+        return textResult("'index' is required: the rank to move the effect to, from 0 at the top.", true);
+      const int index = static_cast<int>(args.value("index").toInteger(0));
+      if (!_mainWindow->moveEffect(elementKind, id, effectId, index))
+        return textResult(QString("The %1 %2 has no effect with id %3.").arg(kind).arg(id).arg(effectId), true);
+      QJsonArray order;
+      for (const Effect::ptr& effect : element->effects())
+        order.append(static_cast<qint64>(effect->getId()));
+      QJsonObject result;
+      result["effects"] = order;
+      return jsonResult(result);
+    }
     if (!_mainWindow->removeEffect(elementKind, id, effectId))
       return textResult(QString("The %1 %2 has no effect with id %3.").arg(kind).arg(id).arg(effectId), true);
     return textResult(QString("Removed effect %1 from %2 %3.").arg(effectId).arg(kind).arg(id));
@@ -835,12 +848,14 @@ QJsonArray McpServer::toolDefinitions() const
                     QJsonObject(), QJsonArray()));
   tools.append(tool("add_effect",
                     "Put an effect on a source (all its shapes change) or on a layer (only its shape changes). "
-                    "One effect per source or layer. Returns the effect: its settings are set with set_property "
-                    "at its path, such as effect/3/saturation.",
+                    "The effects of a source or a layer apply one after the other, from the top of their list: "
+                    "each reads the image the one above gave. Returns the effect: its settings are set with "
+                    "set_property at its path, such as effect/3/saturation.",
                     QJsonObject{
                       {"kind", prop("string", "\"source\" or \"layer\".")},
                       {"id", prop("integer", "Element id.")},
-                      {"type", prop("string", "Effect type, from list_effect_types.")}
+                      {"type", prop("string", "Effect type, from list_effect_types.")},
+                      {"index", prop("integer", "Rank in the list, from 0 at the top; at the end when left out.")}
                     },
                     QJsonArray{"kind", "id", "type"}));
   tools.append(tool("remove_effect",
@@ -851,6 +866,16 @@ QJsonArray McpServer::toolDefinitions() const
                       {"effect_id", prop("integer", "Effect id, from get_source or get_layer.")}
                     },
                     QJsonArray{"kind", "id", "effect_id"}));
+  tools.append(tool("move_effect",
+                    "Move an effect of a source or a layer to another rank of its list; its settings and the "
+                    "links to them follow it. Returns the ids of the effects, in their new order.",
+                    QJsonObject{
+                      {"kind", prop("string", "\"source\" or \"layer\".")},
+                      {"id", prop("integer", "Element id.")},
+                      {"effect_id", prop("integer", "Effect id, from get_source or get_layer.")},
+                      {"index", prop("integer", "The new rank, from 0 at the top; kept within the list.")}
+                    },
+                    QJsonArray{"kind", "id", "effect_id", "index"}));
 
   tools.append(tool("get_state",
                     "Get overall state: playing, fps, counts, current selection, and performance (true in performance mode).",

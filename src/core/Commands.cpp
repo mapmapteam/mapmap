@@ -516,8 +516,8 @@ void SetOutputVerticesCommand::_apply(const QVector<QPointF>& vertices)
 }
 
 AddEffectCommand::AddEffectCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
-                                   const Effect::ptr& effect, QUndoCommand *parent) :
-  EffectPlacementCommand(mainWindow, element, elementId, effect, INT_MAX, parent)
+                                   const Effect::ptr& effect, int index, QUndoCommand *parent) :
+  EffectPlacementCommand(mainWindow, element, elementId, effect, index, parent)
 {
   setText(QObject::tr("Add effect %1").arg(effect->effectName()));
 }

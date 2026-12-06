@@ -380,12 +380,13 @@ private:
   QVector<QPointF> _after;
 };
 
-/// Adds an effect at the end of the list of a source or a layer.
+/// Adds an effect to the list of a source or a layer, at the end unless told otherwise.
 class AddEffectCommand : public EffectPlacementCommand
 {
 public:
+  /// @a index is kept within the list.
   AddEffectCommand(MainWindow *mainWindow, LinkTarget::ElementKind element, uid elementId,
-                   const Effect::ptr& effect, QUndoCommand *parent = 0);
+                   const Effect::ptr& effect, int index = INT_MAX, QUndoCommand *parent = 0);
 
   void undo() Q_DECL_OVERRIDE { _take(); }
   void redo() Q_DECL_OVERRIDE { _put(); }

@@ -101,7 +101,7 @@ The blend modes of a layer, in order: `normal`, `multiply`, `screen`, `add`, `ov
 
 The shapes of a layer are under `output` and `input`; their points are numbered from 0.
 
-The settings of an effect put on a source or a layer are under `effect/<id of the effect>`; the MCP tools `get_source` and `get_layer` give the ids of the effects. Adding or removing an effect by OSC is not possible yet.
+The settings of an effect put on a source or a layer are under `effect/<id of the effect>`; the MCP tools `get_source` and `get_layer` give the ids of the effects, in the order they apply. The address of a setting names the effect, not its rank: it stays the same when the effects are moved. Adding, removing or moving an effect by OSC is not possible yet.
 
 Lower the saturation of effect 4 of source 2: `/mapmap/source/2/effect/4/saturation ,f 0.2`  
 Turn off effect 7 of layer 3: `/mapmap/layer/3/effect/7/enabled ,i 0`
