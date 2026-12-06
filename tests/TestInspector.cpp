@@ -1403,3 +1403,20 @@ void TestInspector::inactiveRowSaysWhy()
   page.refresh("three_colors");
   QCOMPARE(page.row("color_c")->toolTip(), QString("The third colour."));
 }
+
+void TestInspector::labelSaysWhyToo()
+{
+  SettingGroup root;
+  Setting* threeColors = root.addSetting(SettingInfo::boolean("three_colors", "Three Colors"));
+  root.addSetting(SettingInfo::color("color_c", "Color C").description("The third colour.")
+                  .activeIf({ whileOn("three_colors") }));
+  InspectorPage page(&root, "test");
+  // The name comes first, for a label too narrow to show it whole.
+  QCOMPARE(page.row("color_c")->label()->toolTip(),
+           QString("Color C\nThe third colour.\nUsed when Three Colors is on."));
+
+  threeColors->setValue(true);
+  page.refresh("three_colors");
+  QCOMPARE(page.row("color_c")->label()->toolTip(), QString("Color C\nThe third colour."));
+  QCOMPARE(page.row("three_colors")->label()->toolTip(), QString("Three Colors"));
+}
