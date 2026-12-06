@@ -156,6 +156,13 @@ QTransform fitAffine(const QVector<QPointF>& from, const QVector<QPointF>& to);
 QVector<QPointF> fitOutlineInRect(const QVector<QPointF>& outline, const QRectF& frame);
 
 /**
+ * Returns the side of the closed outline nearest to point, if it is less than radius away, or
+ * -1: side i joins vertex i to the next one, the last vertex to the first. When foot is given, it
+ * receives the point of that side nearest to point.
+ */
+int nearestSide(const QVector<QPointF>& outline, const QPointF& point, qreal radius, QPointF* foot = nullptr);
+
+/**
  * Returns the vertices that show a free shape: the triangles of its outline, each point
  * reading the texture at its image by @a outputToInput.
  *

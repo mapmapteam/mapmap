@@ -186,6 +186,23 @@ void PolygonControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas
 }
 
 
+void PathControlPainter::_paintVertices(QPainter *painter, MapperGLCanvas* canvas, const QList<int>& selectedVertices,
+                                        int linkedVertex)
+{
+  if (canvas->isOutput())
+  {
+    PolygonControlPainter::_paintVertices(painter, canvas, selectedVertices, linkedVertex);
+    return;
+  }
+  const qreal radius = SOURCE_DOT_RADIUS / canvas->getZoomFactor();
+  painter->save();
+  painter->setPen(Qt::NoPen);
+  painter->setBrush(MapperGLCanvas::isShapeLocked(getShape().data()) ? MM::CONTROL_LOCKED_COLOR : MM::CONTROL_COLOR);
+  for (const QPointF& vertex : getShape()->getVertices())
+    painter->drawEllipse(vertex, radius, radius);
+  painter->restore();
+}
+
 void EllipseControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas, bool selected)
 {
   Ellipse* ellipse = static_cast<Ellipse*>(getShape().data());
