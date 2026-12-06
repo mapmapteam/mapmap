@@ -3386,7 +3386,7 @@ Im Performance-Modus gesperrt</translation>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="80"/>
         <source>Free Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Freie Form</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="106"/>

@@ -3387,7 +3387,7 @@ Locked in performance mode</translation>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="80"/>
         <source>Free Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Free Shape</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="106"/>
