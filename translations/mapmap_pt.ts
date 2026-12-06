@@ -3370,7 +3370,7 @@ Bloqueado no modo ao vivo</translation>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="80"/>
         <source>Free Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Forma livre</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="106"/>

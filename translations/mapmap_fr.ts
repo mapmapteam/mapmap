@@ -3375,7 +3375,7 @@ Verrouillé en mode performance</translation>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="80"/>
         <source>Free Shape</source>
-        <translation type="unfinished"></translation>
+        <translation>Forme libre</translation>
     </message>
     <message>
         <location filename="../src/gui/LayerGui.cpp" line="106"/>
