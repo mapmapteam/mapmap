@@ -67,6 +67,21 @@ bool Path::removeVertex(int index)
   return true;
 }
 
+PathData Path::fitInRect(const PathData& data, const QRectF& frame)
+{
+  const QPolygonF outline = ShapeGeometry::flattenPath(data.vertices, data.handlesIn, data.handlesOut);
+  const QTransform fit = ShapeGeometry::fitAffine(outline, ShapeGeometry::fitOutlineInRect(outline, frame));
+  const QTransform scale(fit.m11(), fit.m12(), fit.m21(), fit.m22(), 0, 0);
+  PathData fitted;
+  for (int i = 0; i < data.vertices.size(); i++)
+  {
+    fitted.vertices << fit.map(data.vertices.at(i));
+    fitted.handlesIn << scale.map(data.handlesIn.value(i));
+    fitted.handlesOut << scale.map(data.handlesOut.value(i));
+  }
+  return fitted;
+}
+
 QPolygonF Path::toPolygon() const
 {
   return ShapeGeometry::flattenPath(vertices, _handlesIn, _handlesOut);
