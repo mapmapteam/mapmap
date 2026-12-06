@@ -48,7 +48,7 @@ The effect reads its image with the functions of ISF, which MapMap gives it:
 | `IMG_PIXEL(inputImage, coord)` | the image at `coord`, in pixels of `RENDERSIZE` |
 | `IMG_SIZE(inputImage)` | `RENDERSIZE` |
 
-On a layer, a reading outside its part gives the image of the source there; outside the source, transparent, whatever the source.
+A reading outside the image the effect is given gives transparent, whatever the source: on a source, outside the source; on a layer, outside the part the layer shows, even where the source goes on. The shipped effects that move the image say what they show beyond its edges.
 
 Every effect has two settings that MapMap adds, before those of its file: `enabled`, which turns it on or off, and `mix`, which doses it from 0 % (the image as it is) to 100 % (the effect alone, the default). MapMap mixes the image and what the effect gives as colours multiplied by their alpha, so that an effect that makes the image transparent, as a key, leaves no dark fringe. At 0 % the effect is not drawn.
 

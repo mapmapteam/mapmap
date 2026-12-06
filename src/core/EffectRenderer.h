@@ -60,9 +60,9 @@ class YuvTexture;
  *   the layer shows, the rectangle around its input shape, and RENDERSIZE is the size of that
  *   part in pixels.
  *
- * Reading outside the source gives transparent, whatever the source; reading outside the
- * part of a layer gives the image of the source there. The preamble names what it adds
- * with the prefix "mm_" (see IsfShader::RESERVED_PREFIX).
+ * Reading outside the image an effect is given gives transparent, whatever the source and at
+ * every rank of a stack: outside the source, and outside the part of a layer. The preamble
+ * names what it adds with the prefix "mm_" (see IsfShader::RESERVED_PREFIX).
  */
 namespace EffectRenderer {
 

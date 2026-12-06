@@ -117,7 +117,9 @@ const char* const YUV_SAMPLER =
   "}\n"
   "vec4 mm_sample(vec2 tc) { return mm_sample(tc, 0.0); }\n";
 
-// Transparent outside the source, whatever it is: the planes of a video repeat their border.
+// Transparent outside the image the effect is given, at every rank of a stack: outside the part
+// a layer shows (normCoord outside 0 to 1), and outside the source, whatever it is, since the
+// planes of a video repeat their border.
 //
 // mm_readSeamless() reads at normCoord, but chooses the copy of the image as if reading at
 // smoothCoord, the same position without its jumps. Where an effect jumps from one place of
@@ -134,7 +136,7 @@ const char* const READ_FUNCTIONS =
   "}\n"
   "vec4 mm_read(vec2 normCoord) {\n"
   "  vec2 tc = mm_texCoord(normCoord);\n"
-  "  if (mm_outside(tc)) return vec4(0.0);\n"
+  "  if (mm_outside(normCoord) || mm_outside(tc)) return vec4(0.0);\n"
   "  if (mm_bottomUp) tc.y = 1.0 - tc.y;\n"
   "  return mm_sample(tc);\n"
   "}\n"
@@ -145,7 +147,7 @@ const char* const READ_FUNCTIONS =
   "vec4 mm_readSeamless(vec2 normCoord, vec2 smoothCoord) {\n"
   "  float bias = min(0.0, log2(mm_pixelSize(smoothCoord) / mm_pixelSize(normCoord)));\n"
   "  vec2 tc = mm_texCoord(normCoord);\n"
-  "  if (mm_outside(tc)) return vec4(0.0);\n"
+  "  if (mm_outside(normCoord) || mm_outside(tc)) return vec4(0.0);\n"
   "  if (mm_bottomUp) tc.y = 1.0 - tc.y;\n"
   "  return mm_sample(tc, bias);\n"
   "}\n"
