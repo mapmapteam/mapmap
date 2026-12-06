@@ -25,6 +25,7 @@
 
 #include <cmath>
 
+#include <QPainterPath>
 #include <QtMath>
 
 namespace mmp {
@@ -43,6 +44,16 @@ const qreal ROTATE_GLYPH_SPAN_DEGREES = 270;
 
 // QPainter::drawArc() counts angles in sixteenths of a degree.
 const int QT_ANGLE_UNITS_PER_DEGREE = 16;
+
+// Pictogram of the lock, in fractions of the radius of its badge, around the
+// center of the badge (y downward): a body and a shackle above it.
+const qreal LOCK_BODY_HALF_WIDTH = 0.4;
+const qreal LOCK_BODY_TOP = 0;
+const qreal LOCK_BODY_HEIGHT = 0.5;
+const qreal LOCK_BODY_CORNER_RADIUS = 0.08;
+const qreal LOCK_SHACKLE_RADIUS = 0.24;
+const qreal LOCK_SHACKLE_CENTER_Y = -0.24;
+const qreal HALF_TURN_DEGREES = 180;
 
 /// Draws the two sides of an arrow head whose tip points along direction (of length 1), in radii.
 void _drawArrowHead(QPainter* painter, const QPointF& tip, const QPointF& direction)
@@ -94,6 +105,11 @@ MShape::ptr ShapeControlPainter::getShape() const { return _shapeItem->getShape(
 void ShapeControlPainter::paint(QPainter *painter, MapperGLCanvas* canvas, const QList<int>& selectedVertices,
                                 int linkedVertex)
 {
+  if (MapperGLCanvas::isShapeLocked(getShape().data()))
+  {
+    _paintLocked(painter, canvas);
+    return;
+  }
   paintShape(painter, canvas);
   // Handles first, so that their lines pass under the vertices.
   _paintHandles(painter, canvas);
@@ -146,11 +162,51 @@ void ShapeControlPainter::_paintHandles(QPainter *painter, MapperGLCanvas* canva
   painter->restore();
 }
 
+void ShapeControlPainter::_paintLocked(QPainter *painter, MapperGLCanvas* canvas)
+{
+  // The dark edge first, then the white line over it.
+  _drawingHalo = true;
+  paintShape(painter, canvas);
+  _drawingHalo = false;
+  paintShape(painter, canvas);
+  _paintLockBadge(painter, canvas, lockBadgePosition(outline()));
+}
+
+void ShapeControlPainter::_paintLockBadge(QPainter *painter, MapperGLCanvas* canvas, const QPointF& center)
+{
+  const qreal zoomFactor = canvas->getZoomFactor();
+  const qreal radius = MM::LOCK_BADGE_RADIUS / zoomFactor;
+
+  painter->save();
+  painter->setPen(Qt::NoPen);
+  painter->setBrush(MM::LOCK_BADGE_COLOR);
+  painter->drawEllipse(center, radius, radius);
+
+  painter->setPen(QPen(MM::CONTROL_COLOR, MM::LOCK_GLYPH_STROKE_WIDTH / zoomFactor,
+                       Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  painter->setBrush(Qt::NoBrush);
+  const QRectF body(center.x() - LOCK_BODY_HALF_WIDTH * radius, center.y() + LOCK_BODY_TOP * radius,
+                    2 * LOCK_BODY_HALF_WIDTH * radius, LOCK_BODY_HEIGHT * radius);
+  painter->drawRoundedRect(body, LOCK_BODY_CORNER_RADIUS * radius, LOCK_BODY_CORNER_RADIUS * radius);
+
+  // The shackle: up from the body on the left, half a turn over the top, down on the right.
+  const qreal shackleRadius = LOCK_SHACKLE_RADIUS * radius;
+  const QPointF shackleCenter(center.x(), center.y() + LOCK_SHACKLE_CENTER_Y * radius);
+  QPainterPath shackle;
+  shackle.moveTo(shackleCenter.x() - shackleRadius, body.top());
+  shackle.lineTo(shackleCenter.x() - shackleRadius, shackleCenter.y());
+  shackle.arcTo(QRectF(shackleCenter.x() - shackleRadius, shackleCenter.y() - shackleRadius,
+                       2 * shackleRadius, 2 * shackleRadius), HALF_TURN_DEGREES, -HALF_TURN_DEGREES);
+  shackle.lineTo(shackleCenter.x() + shackleRadius, body.top());
+  painter->drawPath(shackle);
+  painter->restore();
+}
+
 void ShapeControlPainter::_paintVertices(QPainter *painter, MapperGLCanvas* canvas, const QList<int>& selectedVertices,
                                          int linkedVertex)
 {
   qreal zoomFactor = canvas->getZoomFactor();
-  qreal selectRadius = (MapperGLCanvas::isShapeLocked(getShape().data()) ? MM::VERTEX_LOCKED_RADIUS : MM::VERTEX_SELECT_RADIUS) / zoomFactor;
+  qreal selectRadius = MM::VERTEX_SELECT_RADIUS / zoomFactor;
   qreal strokeWidth  = MM::VERTEX_SELECT_STROKE_WIDTH / zoomFactor;
 
   for (int i=0; i<getShape()->nVertices(); i++)
@@ -158,18 +214,18 @@ void ShapeControlPainter::_paintVertices(QPainter *painter, MapperGLCanvas* canv
     const Util::VertexMark mark = selectedVertices.contains(i) ? Util::VertexMark::Selected
                                 : (i == linkedVertex)          ? Util::VertexMark::Linked
                                                                : Util::VertexMark::None;
-    Util::drawControlsVertex(painter, getShape()->getVertex(i), mark, MapperGLCanvas::isShapeLocked(getShape().data()), selectRadius, strokeWidth);
+    Util::drawControlsVertex(painter, getShape()->getVertex(i), mark, selectRadius, strokeWidth);
   }
 }
 
 QPen ShapeControlPainter::getRescaledShapeStroke(MapperGLCanvas* canvas, bool selected, bool innerStroke)
 {
-  const QBrush& brush =
-  (selected ?
-                          (MapperGLCanvas::isShapeLocked(getShape().data()) ? QBrush(MM::CONTROL_LOCKED_COLOR) : QBrush(MM::CONTROL_COLOR)) :
-                          QBrush(MM::CONTROL_COLOR_NON_SELECTED));
-  return QPen(brush,
-              (innerStroke ? MM::SHAPE_INNER_STROKE_WIDTH : MM::SHAPE_STROKE_WIDTH) / canvas->getZoomFactor());
+  const qreal width = innerStroke ? MM::SHAPE_INNER_STROKE_WIDTH : MM::SHAPE_STROKE_WIDTH;
+  if (_drawingHalo)
+    return QPen(MM::OUTLINE_SHADOW_COLOR, (width + 2 * MM::SHAPE_HALO_WIDTH) / canvas->getZoomFactor(),
+                Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+  const QBrush brush(selected ? MM::CONTROL_COLOR : MM::CONTROL_COLOR_NON_SELECTED);
+  return QPen(brush, width / canvas->getZoomFactor());
 }
 
 void PolygonControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas, bool selected)
@@ -185,6 +241,11 @@ void PolygonControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas
   painter->drawPolygon(poly->toPolygon());
 }
 
+
+QPolygonF PolygonControlPainter::outline() const
+{
+  return static_cast<Polygon*>(getShape().data())->toPolygon();
+}
 
 void EllipseControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas, bool selected)
 {
@@ -202,6 +263,11 @@ void EllipseControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas
   // Draw ellipse contour.
   painter->setPen(getRescaledShapeStroke(canvas, selected));
   painter->drawPolygon(ellipse->toPolygon());
+}
+
+QPolygonF EllipseControlPainter::outline() const
+{
+  return static_cast<Ellipse*>(getShape().data())->toPolygon();
 }
 
 void MeshControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas, bool selected)
@@ -223,6 +289,11 @@ void MeshControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas, b
   // Draw outer quad.
   painter->setPen(getRescaledShapeStroke(canvas, selected));
   painter->drawPolygon(_shapeItem->mapFromScene(mesh->toPolygon()));
+}
+
+QPolygonF MeshControlPainter::outline() const
+{
+  return _shapeItem->mapFromScene(static_cast<Mesh*>(getShape().data())->toPolygon());
 }
 
 void ShapeControlPainter::_drawScaleGlyph(QPainter* painter)

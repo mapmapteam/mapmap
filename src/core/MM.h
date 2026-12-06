@@ -139,13 +139,20 @@ public:
   static const QColor FOUND_OUTLINE_COLOR;
   static const QColor GUIDE_OUTLINE_COLOR;
   static const QColor OUTLINE_SHADOW_COLOR;
-  static const QColor CONTROL_LOCKED_COLOR;
   static const QBrush VERTEX_BACKGROUND;
   static const QBrush VERTEX_SELECTED_BACKGROUND;
-  static const QBrush VERTEX_LOCKED_BACKGROUND;
 
   static const qreal SHAPE_STROKE_WIDTH;
   static const qreal SHAPE_INNER_STROKE_WIDTH;
+  /// Width of the dark edge on each side of the outline of a locked shape,
+  /// so that it shows on a light video as on a dark one.
+  static const qreal SHAPE_HALO_WIDTH;
+
+  // The lock drawn on a locked shape, in the middle of its top: a white
+  // pictogram on a dark round badge (in pixels of the view).
+  static const qreal LOCK_BADGE_RADIUS;
+  static const QColor LOCK_BADGE_COLOR;
+  static const qreal LOCK_GLYPH_STROKE_WIDTH;
   static const QPen  SHAPE_STROKE;
   static const QPen  SHAPE_INNER_STROKE;
 
@@ -155,7 +162,6 @@ public:
   /// Radius of the dot in the vertex that goes with the one selected in the
   /// other editor, as a part of the radius of the vertex.
   static const qreal VERTEX_LINKED_DOT_SCALE;
-  static const qreal VERTEX_LOCKED_RADIUS;
   static const qreal VERTEX_SELECT_STROKE_WIDTH;
 
   // Scale and rotation handles of the current shape (in pixels of the view).
