@@ -95,7 +95,7 @@ Changing these types causes a one-time diff. For example, 36 lines in the existi
 
 ### Effects
 
-A source or a layer may have an `effects` array: the effects put on it, in order. It is written only when there is at least one effect, so a project without effects keeps the same bytes. In this version only the first effect acts, when it is enabled; the others are kept and written back, with a warning.
+A source or a layer may have an `effects` array: the effects put on it, in order. It is written only when there is at least one effect, so a project without effects keeps the same bytes. The effects act in this order: each reads the image the one before gave. One that is turned off, at a mix of 0 or of a type this version does not know is passed over, and kept.
 
 ```json
 "effects": [
