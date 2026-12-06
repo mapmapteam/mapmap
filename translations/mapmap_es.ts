@@ -312,47 +312,47 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="368"/>
         <source>%1: the ACTIVE_IF of %2 is not an object: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el campo ACTIVE_IF de %2 no es un objeto: se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="380"/>
         <source>%1: the ACTIVE_IF of %2 names no input %3: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el campo ACTIVE_IF de %2 nombra %3, que no es ninguna entrada: se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="385"/>
         <source>%1: the ACTIVE_IF of %2 depends on %3, which it holds or is: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el campo ACTIVE_IF de %2 depende de %3, que contiene o que es: se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="404"/>
         <source>%1: the ACTIVE_IF of %2 depends on %3, a colour, a point or an event: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el campo ACTIVE_IF de %2 depende de %3, un color, un punto o un evento: se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="413"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a value other than true or false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el campo ACTIVE_IF de %2 da a %3 un valor distinto de true o false: se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="432"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a value that is none of its options: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el campo ACTIVE_IF de %2 da a %3 un valor que no es ninguna de sus opciones: se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="444"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 no bounds (MIN, MAX, ABOVE or BELOW): it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el campo ACTIVE_IF de %2 no da ningún límite a %3 (MIN, MAX, ABOVE o BELOW): se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="453"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a bound %4 that is not MIN, MAX, ABOVE or BELOW followed by a number: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el campo ACTIVE_IF de %2 da a %3 un límite %4 que no es MIN, MAX, ABOVE o BELOW seguido de un número: se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="495"/>
         <source>%1: the ACTIVE_IF of %2 asks of %3 a value it can never have: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el campo ACTIVE_IF de %2 pide a %3 un valor que nunca puede tener: se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="527"/>
@@ -844,55 +844,55 @@
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="238"/>
         <source>%1, %2</source>
         <comment>A list of choices</comment>
-        <translation type="unfinished">%1, %2</translation>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="239"/>
         <source>%1 or %2</source>
         <comment>The last of a list of choices</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 o %2</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="246"/>
         <source>on</source>
-        <translation type="unfinished"></translation>
+        <translation>activado</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="246"/>
         <source>off</source>
-        <translation type="unfinished"></translation>
+        <translation>desactivado</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="268"/>
         <source>at least %1</source>
-        <translation type="unfinished"></translation>
+        <translation>al menos %1</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="270"/>
         <source>above %1</source>
-        <translation type="unfinished"></translation>
+        <translation>más de %1</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="272"/>
         <source>at most %1</source>
-        <translation type="unfinished"></translation>
+        <translation>como máximo %1</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="274"/>
         <source>below %1</source>
-        <translation type="unfinished"></translation>
+        <translation>menos de %1</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="277"/>
         <source>%1 and %2</source>
         <comment>Two bounds of a value</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 y %2</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/SettingFormat.cpp" line="293"/>
         <source>Used when %1 is %2.</source>
         <comment>Why a setting is greyed: the name of another setting and its value</comment>
-        <translation type="unfinished"></translation>
+        <translation>Se usa con %1: %2.</translation>
     </message>
 </context>
 <context>
