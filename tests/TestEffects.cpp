@@ -93,6 +93,10 @@ const char* const KEEP_RED_BODY =
 const char* const FLIP_X_BODY =
   "void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, vec2(1.0 - isf_FragNormCoord.x, isf_FragNormCoord.y)); }\n";
 
+/// Reads the image one whole width to the left, outside what it is given.
+const char* const LEFT_BODY =
+  "void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, isf_FragNormCoord - vec2(1.0, 0.0)); }\n";
+
 /// Half of a colour of eight bits, as a mix of 0.5 gives it.
 const int HALF = 127;
 
@@ -1037,7 +1041,7 @@ void TestEffects::layerEffectFollowsThePerspective()
   CHECK_PIXEL(image, SIZE / 2, SIZE / 2, QColor(FULL / 2, FULL / 2, 0));
 }
 
-void TestEffects::layerEffectReadsTheSourceAndTransparentOutside()
+void TestEffects::layerEffectReadsTransparentBeyondItsPart()
 {
   OffscreenContext gl;
   if (!gl.ok)
@@ -1048,20 +1052,58 @@ void TestEffects::layerEffectReadsTheSourceAndTransparentOutside()
   LayerEffectDrawing drawing = quarterEffect(&identity);
   CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[3]);
 
-  // To its left, outside the part but inside the source: the blue texel.
-  IsfEffect left(effectShader("void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, isf_FragNormCoord - vec2(1.0, 0.0)); }\n"));
-  drawing.effect = &left;
-  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[2]);
+  // In pixels, the same texel.
+  IsfEffect here(effectShader("void main() { gl_FragColor = IMG_PIXEL(inputImage, isf_FragNormCoord * IMG_SIZE(inputImage)); }\n"));
+  drawing.effect = &here;
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[3]);
 
-  // In pixels: one pixel of the part up is the green texel.
+  // To its left, outside the part but inside the source: transparent, the black below shows.
+  IsfEffect left(effectShader(LEFT_BODY));
+  drawing.effect = &left;
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+
+  // One pixel up, in pixels: transparent too.
   IsfEffect up(effectShader("void main() { gl_FragColor = IMG_PIXEL(inputImage, isf_FragNormCoord * IMG_SIZE(inputImage) + vec2(0.0, 1.0)); }\n"));
   drawing.effect = &up;
-  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, TEXELS[1]);
+  CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
 
-  // To its right, outside the source: transparent, the black below shows.
+  // To its right, outside the source: transparent.
   IsfEffect right(effectShader("void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, isf_FragNormCoord + vec2(1.0, 0.0)); }\n"));
   drawing.effect = &right;
   CHECK_PIXEL(draw(quarterVertices(), &drawing), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+}
+
+void TestEffects::layerEffectsReadTransparentBeyondThePartAtEveryRank()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // A red source, of which the layer shows the middle.
+  QSharedPointer<ColorGenerator> red(new ColorGenerator(QColor(Qt::red)));
+  red->setResolution(SIZE);
+  const QRectF bounds(SIZE / 4, SIZE / 4, SIZE / 2, SIZE / 2);
+  TextureLayer layer(red, makeQuad(), makeQuad(bounds));
+  Effect::ptr left(new IsfEffect(effectShader(LEFT_BODY)));
+  Effect::ptr identity(new IsfEffect(effectShader(IDENTITY_BODY)));
+  layer.insertEffect(0, left);
+  layer.insertEffect(1, identity);
+  FrameCounter::advance();
+  red->updateShown();
+  const QVector<TexturedVertex> vertices = partVertices(EffectRenderer::layerPart(bounds, red->getRect()));
+
+  // First, in the image of the effects: the red around the part is not read.
+  CHECK_PIXEL(drawLayer(layer, *red, vertices), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+  QCOMPARE(layer.effectRenderCount(), 1);
+
+  // Last, drawn with the shape: the same.
+  QVERIFY(layer.moveEffect(left->getId(), 1));
+  CHECK_PIXEL(drawLayer(layer, *red, vertices), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+
+  // Both inside: red.
+  layer.takeEffect(left->getId());
+  layer.insertEffect(1, Effect::ptr(new IsfEffect(effectShader(IDENTITY_BODY))));
+  CHECK_PIXEL(drawLayer(layer, *red, vertices), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
 }
 
 void TestEffects::layerEffectAlphaThenOpacity()

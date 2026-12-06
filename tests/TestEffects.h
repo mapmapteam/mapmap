@@ -55,7 +55,8 @@ private slots:
   void layerPartIsTheBoundsOfTheInputShape();
   void layerEffectPositionCoversThePart();
   void layerEffectFollowsThePerspective();
-  void layerEffectReadsTheSourceAndTransparentOutside();
+  void layerEffectReadsTransparentBeyondItsPart();
+  void layerEffectsReadTransparentBeyondThePartAtEveryRank();
   void layerEffectAlphaThenOpacity();
   void layerEffectThenBlendMode();
   void layerEffectMixesWithTheImage();
