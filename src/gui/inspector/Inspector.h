@@ -129,8 +129,8 @@ private:
   /// Shows the triggers linked to the settings of the row: the button and the tooltip.
   void _showLinks();
 
-  /// Shows in the tooltip what the settings do, why they do not count or cannot be changed
-  /// for now, and the triggers linked to them.
+  /// Shows in the tooltip of the row, and of its label after its name, what the settings do,
+  /// why they do not count or cannot be changed for now, and the triggers linked to them.
   void _showToolTip();
 
   InspectorRowLabel* _label;
