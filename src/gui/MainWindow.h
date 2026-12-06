@@ -62,6 +62,7 @@
 #include "EffectInspector.h"
 
 #include "SourceGui.h"
+#include "FreeShapeTool.h"
 #include "HandleModeKeys.h"
 #include "LearnMode.h"
 #include "LinkKeys.h"
@@ -259,6 +260,9 @@ public slots:
    * source or with fewer than three vertices.
    */
   bool addFreeShape(const QVector<QPointF>& vertices);
+
+  /// Shows the Media tab of a layer the user just made.
+  void showNewLayerMedia(uid layerId);
 
   // CRUD.
 
@@ -503,9 +507,6 @@ private:
   /// Reads how the output was shown when MapMap quit, once this window is shown.
   void _restoreOutputMode();
 
-  /// Shows the Media tab of a layer the user just made.
-  void showNewLayerMedia(uid layerId);
-
   // Creation of view elements.
   void createLayout();
   void createActions();
@@ -577,6 +578,9 @@ public:
   /// The keys that restrict the handle of the current shape to rotating or scaling.
   HandleModeKeys* handleModeKeys() const { return _handleModeKeys; }
 
+  /// Draws free shapes in the output editor, one click per point (owned by the window).
+  FreeShapeTool* freeShapeTool() const { return _freeShapeTool; }
+
   /// What learning shows and which setting is chosen (owned by the window).
   LearnMode* learnMode() const { return _learnMode; }
 
@@ -599,6 +603,16 @@ private:
   // Follows R and S for the handles of the shapes (owned by the window).
   HandleModeKeys* _handleModeKeys = nullptr;
 
+  // Draws free shapes (owned by the window).
+  FreeShapeTool* _freeShapeTool = nullptr;
+
+  // Shows that a free shape is being drawn, or that it no longer is: the button, the banner and
+  // the cursor of the output editor.
+  void showFreeShapeDrawing(bool drawing);
+
+  // Starts drawing a free shape when checked, and finishes it when unchecked.
+  void triggerFreeShapeDrawing(bool checked);
+
   // The state of learning, which the inspectors and the list of layers show.
   LearnMode* _learnMode = nullptr;
 
@@ -617,6 +631,10 @@ private:
 
   // The text of the banner: what to do next.
   QLabel* learnBannerText = nullptr;
+
+  // The banner across the top of the window while a free shape is drawn: the gestures, and a
+  // button to finish.
+  QWidget* drawBanner = nullptr;
 
   // Goes into performance mode and back (see MappingManager::isPerformanceMode()).
   QAction* performanceModeAction = nullptr;
@@ -904,6 +922,8 @@ private:
   QAction *addMeshAction;
   QAction *addTriangleAction;
   QAction *addEllipseAction;
+  // Checked while a free shape is drawn.
+  QAction *addFreeShapeAction;
 
   QAction *playAction;
   QAction *pauseAction;

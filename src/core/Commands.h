@@ -67,7 +67,11 @@ private:
 class AddLayerCommand : public QUndoCommand
 {
 public:
-  explicit AddLayerCommand(MainWindow *mainWindow, uid layerId, QUndoCommand *parent = 0);
+  /**
+   * Adds the layer to the window, unless shown is true: the layer was already shown, while it
+   * was drawn, and the command only puts it in the undo history.
+   */
+  explicit AddLayerCommand(MainWindow *mainWindow, uid layerId, bool shown = false, QUndoCommand *parent = 0);
 
   void undo() Q_DECL_OVERRIDE;
   void redo() Q_DECL_OVERRIDE;
@@ -76,6 +80,8 @@ private:
   MainWindow *_mainWindow;
   Layer::ptr _layer;
   uid _layerId;
+  // True until the first redo when the layer was already shown.
+  bool _shown;
 };
 
 class DuplicateLayerCommand : public AddLayerCommand

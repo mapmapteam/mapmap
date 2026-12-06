@@ -218,6 +218,96 @@ void MapperGLCanvas::drawForeground(QPainter *painter , const QRectF &rect)
 
     }
   }
+
+  // Above the controls of the layer being drawn.
+  if (_isDrawingHere())
+    _drawFreeShapeDrawing(painter);
+}
+
+bool MapperGLCanvas::_isDrawingHere() const
+{
+  return _mainWindow->freeShapeTool() && _mainWindow->freeShapeTool()->isActive()
+         && _mainWindow->getDestinationCanvas() == this;
+}
+
+void MapperGLCanvas::_placeDrawnPoint(const QPointF& pointer, bool constrained)
+{
+  FreeShapeTool* tool = _mainWindow->freeShapeTool();
+  if (tool->drawing().closesAt(pointer, MM::VERTEX_SELECT_RADIUS / getZoomFactor()))
+  {
+    tool->finish();
+    return;
+  }
+  // Shift keeps the side straight: the point is not stuck to another one meanwhile.
+  QPointF point = tool->drawing().nextPoint(pointer, constrained);
+  if (!constrained && _mainWindow->isStickyVertices())
+    _snapVertex(&point);
+  tool->addPoint(point);
+}
+
+void MapperGLCanvas::_drawFreeShapeDrawing(QPainter* painter)
+{
+  const PathDrawing& drawing = _mainWindow->freeShapeTool()->drawing();
+  if (drawing.count() == 0)
+    return;
+
+  const QVector<QPointF>& points = drawing.points();
+  const qreal zoomFactor = getZoomFactor();
+  const qreal radius = MM::VERTEX_SELECT_RADIUS / zoomFactor;
+  const qreal strokeWidth = MM::VERTEX_SELECT_STROKE_WIDTH / zoomFactor;
+  QPen pen(MM::CONTROL_COLOR, MM::SHAPE_STROKE_WIDTH / zoomFactor);
+
+  painter->save();
+  painter->setRenderHint(QPainter::Antialiasing);
+  painter->setBrush(Qt::NoBrush);
+
+  // Under three points there is no layer yet to draw the sides placed.
+  if (!drawing.canFinish())
+  {
+    painter->setPen(pen);
+    painter->drawPolyline(points.constData(), points.size());
+  }
+
+  // The sides to come, in dashes: to the next point, and back from it to the first.
+  const bool constrained = QApplication::keyboardModifiers() & Qt::ShiftModifier;
+  QPointF next;
+  if (_drawingPointer)
+  {
+    next = drawing.nextPoint(*_drawingPointer, constrained);
+    pen.setStyle(Qt::DashLine);
+    painter->setPen(pen);
+    painter->drawLine(points.last(), next);
+    if (drawing.count() >= 2)
+      painter->drawLine(next, points.first());
+  }
+
+  // The points, under three; the layer shows its own above. The first one is marked: a click
+  // on it finishes the shape.
+  if (!drawing.canFinish())
+    for (int i = 1; i < points.size(); i++)
+      Util::drawControlsVertex(painter, points.at(i), Util::VertexMark::None, false, radius, strokeWidth);
+  Util::drawControlsVertex(painter, points.first(), Util::VertexMark::Linked, false, radius, strokeWidth);
+
+  // With Shift, the angle of the next side beside the pointer, in screen pixels.
+  if (_drawingPointer && constrained)
+  {
+    const QString label = tr("%1°").arg(qRound(drawing.sideAngle(next)));
+    painter->resetTransform();
+    QFont font = painter->font();
+    font.setPixelSize(ANGLE_LABEL_FONT_SIZE);
+    painter->setFont(font);
+    const QFontMetricsF metrics(font);
+    QRectF box = metrics.boundingRect(label).adjusted(-ANGLE_LABEL_PADDING, -ANGLE_LABEL_PADDING,
+                                                      ANGLE_LABEL_PADDING, ANGLE_LABEL_PADDING);
+    box.moveTopLeft(mapFromScene(next) + QPointF(ANGLE_LABEL_OFFSET, ANGLE_LABEL_OFFSET));
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(MM::OUTLINE_SHADOW_COLOR);
+    painter->drawRoundedRect(box, ANGLE_LABEL_PADDING, ANGLE_LABEL_PADDING);
+    painter->setPen(MM::CONTROL_COLOR);
+    painter->drawText(box, Qt::AlignCenter, label);
+  }
+
+  painter->restore();
 }
 
 void MapperGLCanvas::applyZoomToView()
@@ -555,6 +645,14 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
   //    QGraphicsView::mousePressEvent(&fakeEvent);
   //  }
 
+  // While a free shape is drawn, a click places a point, and nothing else is chosen.
+  if (_isDrawingHere())
+  {
+    if (event->button() == Qt::LeftButton)
+      _placeDrawnPoint(pos, event->modifiers() & Qt::ShiftModifier);
+    return;
+  }
+
   // Other buttons do nothing while a handle is dragged. A left press during a
   // drag means its release was lost (the input view does not follow the mouse
   // without a button): end that drag, then handle the press as usual.
@@ -697,6 +795,14 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
 
 void MapperGLCanvas::mouseDoubleClickEvent(QMouseEvent* event)
 {
+  // The first click of the two placed a point; the second finishes the free shape.
+  if (_isDrawingHere())
+  {
+    if (event->button() == Qt::LeftButton)
+      _mainWindow->freeShapeTool()->finish();
+    return;
+  }
+
   // Qt turns the second of two quick presses into a double click: on the
   // handle, it is a press like any other (a second click goes to the next
   // mode, a press followed by a move drags).
@@ -776,6 +882,19 @@ void MapperGLCanvas::mouseReleaseEvent(QMouseEvent* event)
 void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
 {
   QPointF scenePos = mapToScene(event->pos());
+
+  // While a free shape is drawn, the next side follows the pointer; only the middle button
+  // scrolls, since Shift keeps the side straight.
+  if (_isDrawingHere())
+  {
+    _drawingPointer = scenePos;
+    if (event->buttons() & Qt::MiddleButton)
+      _scrollBy(_lastMousePosition - event->pos());
+    _lastMousePosition = event->pos();
+    viewport()->update();
+    _mainWindow->updateMouseCoordinates();
+    return;
+  }
 
   // Handle drag: Ctrl for fine motion, Shift for steps.
   if (_handleDrag)
@@ -905,6 +1024,12 @@ void MapperGLCanvas::_endHandleDrag(bool commit)
 void MapperGLCanvas::leaveEvent(QEvent* event)
 {
   QGraphicsView::leaveEvent(event);
+  // The side to come follows the pointer only over the editor.
+  if (_drawingPointer)
+  {
+    _drawingPointer.reset();
+    viewport()->update();
+  }
   if (isOutput())
     _mainWindow->updateMouseCoordinates();
 }
@@ -929,6 +1054,9 @@ void MapperGLCanvas::keyReleaseEvent(QKeyEvent* event)
   // Releasing Shift during a handle drag removes the steps at once.
   if (_handleDrag && _handleMoved && event->key() == Qt::Key_Shift)
     _updateHandleDrag(false);
+  // While a free shape is drawn, the next side is no longer kept straight.
+  if (_isDrawingHere() && event->key() == Qt::Key_Shift)
+    viewport()->update();
   QGraphicsView::keyReleaseEvent(event);
 }
 
@@ -942,6 +1070,13 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
   {
     // (The modifiers of a modifier key's own event differ between systems.)
     _updateHandleDrag(true);
+    return;
+  }
+
+  // While a free shape is drawn, Shift keeps the next side straight at once.
+  if (_isDrawingHere() && event->key() == Qt::Key_Shift)
+  {
+    viewport()->update();
     return;
   }
 
