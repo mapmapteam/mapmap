@@ -779,6 +779,50 @@ void TestProjectRoundTrip::skipsUnusableLayers()
   QCOMPARE(names, QStringList() << "color-quad" << "texture-triangle");
 }
 
+void TestProjectRoundTrip::readsFreeShapes()
+{
+  // A free shape whose two outlines have as many vertices is read as it is; one whose
+  // outlines differ gets its input outline drawn again from the output one, in the image;
+  // one of two vertices is skipped. A colour layer of an earlier version cannot have one.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "sources": [
+      { "type": "mapmap:color-generator", "id": 1, "name": "red", "color": "#ff0000", "resolution": 256 }
+    ],
+    "layers": [
+      { "type": "mapmap:texture-layer", "id": 1, "name": "matching", "source_id": 1,
+        "destination": { "type": "mapmap:path", "vertices": [[0,0],[40,0],[40,40],[0,40],[20,20]] },
+        "source":      { "type": "mapmap:path", "vertices": [[0,0],[4,0],[4,4],[0,4],[2,2]] } },
+      { "type": "mapmap:texture-layer", "id": 2, "name": "mismatched", "source_id": 1,
+        "destination": { "type": "mapmap:path", "vertices": [[0,0],[200,0],[200,100],[0,100]] },
+        "source":      { "type": "mapmap:path", "vertices": [[0,0],[4,0],[4,4]] } },
+      { "type": "mapmap:texture-layer", "id": 3, "name": "too-few", "source_id": 1,
+        "destination": { "type": "mapmap:path", "vertices": [[0,0],[40,0]] },
+        "source":      { "type": "mapmap:path", "vertices": [[0,0],[4,0]] } }
+    ]
+  })";
+
+  MappingManager manager;
+  QString error;
+  QVERIFY2(readProject(manager, project, &error), qPrintable(error));
+  QCOMPARE(manager.nLayers(), 2);
+
+  Layer::ptr matching = manager.getLayerById(1);
+  QVERIFY(matching);
+  QCOMPARE(matching->getType(), MShape::Path);
+  QCOMPARE(matching->getInputShape()->getVertex(4), QPointF(2, 2));
+
+  // The output outline is twice as wide as high: in the image of 256 × 256 pixels, its
+  // input outline is 256 wide and 128 high, in the middle.
+  Layer::ptr mismatched = manager.getLayerById(2);
+  QVERIFY(mismatched);
+  QCOMPARE(mismatched->getInputShape()->nVertices(), 4);
+  QCOMPARE(mismatched->getInputShape()->getVertex(0), QPointF(0, 64));
+  QCOMPARE(mismatched->getInputShape()->getVertex(2), QPointF(256, 192));
+
+  QVERIFY(manager.getLayerById(3).isNull());
+}
+
 void TestProjectRoundTrip::derivesEllipseCenter()
 {
   // The center control point of an ellipse is derived from its four other

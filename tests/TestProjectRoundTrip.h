@@ -50,6 +50,7 @@ private slots:
   void prefersNewKeysOverFormerKeys();
   void skipsUnusableLayers();
   void derivesEllipseCenter();
+  void readsFreeShapes();
   void keepsOutputResolution();
   void skipsInvalidOutputResolution();
   void keepsLinks();
