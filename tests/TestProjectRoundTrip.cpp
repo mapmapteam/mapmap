@@ -23,6 +23,7 @@
 #include <QTemporaryDir>
 
 #include "Ellipse.h"
+#include "Path.h"
 #include "Generators.h"
 #include "MappingManager.h"
 #include "MetaObjectRegistry.h"
@@ -381,6 +382,32 @@ void TestProjectRoundTrip::rejectsNonProjectJson()
 
   QVERIFY(!readProject(manager, "{\"version\": \"0.6\", \"sources\": [], \"layers\": []}", &error));
   QVERIFY2(error.contains("0.6"), qPrintable(error));
+}
+
+void TestProjectRoundTrip::readsTheCurvesOfFreeShapes()
+{
+  {
+    MappingManager manager;
+    QVERIFY(readProject(manager, readFixture(fixturesDir() + "/path-curves-image.mmp")));
+    QCOMPARE(manager.nLayers(), 1);
+    const Layer::ptr layer = manager.getLayer(0);
+    const Path* output = qobject_cast<const Path*>(layer->getShape().data());
+    const Path* input = qobject_cast<const Path*>(layer->getInputShape().data());
+    QVERIFY(output && input);
+    QCOMPARE(output->handleIn(0), QPointF(64, 0));
+    QCOMPARE(output->handleOut(1), QPointF(64, 64));
+    QVERIFY(!output->isSmooth(2));
+    // The outline in the source keeps its own handles, an image of those of the output.
+    QCOMPARE(input->handleOut(0), QPointF(0, 1));
+    QCOMPARE(input->handleIn(1), QPointF(-1, -1));
+  }
+
+  // Without the list, as in a project of straight free shapes, every vertex is a corner. Each
+  // project is read once the other is gone: both have a source of id 1.
+  MappingManager straight;
+  QVERIFY(readProject(straight, readFixture(fixturesDir() + "/path-image.mmp")));
+  QCOMPARE(straight.nLayers(), 1);
+  QVERIFY(!qobject_cast<const Path*>(straight.getLayer(0)->getShape().data())->hasCurves());
 }
 
 void TestProjectRoundTrip::validatesBeforeReplacingProject()
