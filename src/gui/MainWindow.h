@@ -388,11 +388,11 @@ public slots:
   void setEffectEnabled(LinkTarget::ElementKind element, uid elementId, uid effectId, bool on);
 
   /**
-   * Puts an effect of a type on a source or a layer in place of the one it has, as one command
-   * that can be undone, or adds it when it has none. Returns the id of the new effect, or
-   * NULL_UID.
+   * Puts an effect of a type in place of an effect of a source or a layer, at its rank, as one
+   * command that can be undone. Returns the id of the new effect, or NULL_UID when there is no
+   * such effect or the type is unknown.
    */
-  uid replaceEffect(LinkTarget::ElementKind element, uid elementId, const QString& typeId);
+  uid replaceEffect(LinkTarget::ElementKind element, uid elementId, uid effectId, const QString& typeId);
 
   /// Removes the effect whose row is selected in the list shown.
   void removeSelectedEffect();
@@ -742,13 +742,18 @@ private:
   /// Selects the row of an effect, which shows its page.
   void selectEffectRow(LinkTarget::ElementKind element, uid elementId, uid effectId);
 
-  /// Fills a menu with the types of effects, to add one to a source or a layer, or to replace
-  /// the one it has; its title says which.
-  void fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId, bool replace);
+  /**
+   * Fills a menu with the types of effects, to add one to a source or a layer (see
+   * effectInsertRank()), or, when replacedEffectId is given, to replace that effect; its title
+   * says which.
+   */
+  void fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind element, uid elementId,
+                           uid replacedEffectId = NULL_UID);
 
-  /// Adds to a menu the action that adds an effect of a type, or replaces the effect with it.
+  /// Adds to a menu the action that adds an effect of a type, or puts it in place of the effect
+  /// replacedEffectId when it is given.
   void addEffectTypeAction(QMenu* menu, const EffectTypeInfo* type, LinkTarget::ElementKind element, uid elementId,
-                           bool replace);
+                           uid replacedEffectId);
 
   /// Returns the source or the layer that an effect page or a row stands for, or null.
   Element::ptr effectOwner(LinkTarget::ElementKind element, uid elementId) const;
