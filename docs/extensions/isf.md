@@ -37,7 +37,7 @@ MapMap compiles shaders in GLSL 1.20, which every platform it runs on accepts, t
 A file with one input of type `image` named `inputImage` is an effect, not a generator: it is not offered in File > Add Generator. MapMap gives it the image of a source or of a layer. The same file serves both places, each with its own settings:
 
 - **On a source**, the effect changes the image of the source, so all the shapes that use it, and the source view. It is drawn over the whole image, into an image of the same size, once per frame at most: when the image of the source may have changed, or when a setting of an effect or their order changed. Several effects are drawn one after the other, one pass each, taking turns between two images, so that the memory does not grow with their number. `isf_FragNormCoord` goes from (0, 0) at the bottom left of the image to (1, 1) at the top right, and `RENDERSIZE` is the size of the image in pixels.
-- **On a layer**, the effect changes only the shape of that layer, in the output views, and is drawn with the shape, in the same shader, perspective included. `isf_FragNormCoord` goes from (0, 0) to (1, 1) across the part of the image the layer shows: the rectangle around its input shape. `RENDERSIZE` is the size of that part, in pixels of the source. With several effects, all but the last are first drawn into an image of that part, at its size rounded up to 16 pixels, once per frame at most, as on a source; the last one is drawn with the shape and reads that image. The effects may change the transparency; the opacity and the blend mode of the layer apply after them.
+- **On a layer**, the effect changes only the shape of that layer, in the output views, and is drawn with the shape, in the same shader, perspective included. `isf_FragNormCoord` goes from (0, 0) to (1, 1) across the part of the image the layer shows: the rectangle around its input shape. `RENDERSIZE` is the size of that part, in pixels of the source. With several effects, all but the last are first drawn into an image of that part, at its size rounded up to 16 pixels, once per frame at most, as on a source; the last one is drawn with the shape and reads that image. When one of them reads around the part (`EXTENT`, below), that image covers the whole source, at its size, the part at its place. The effects may change the transparency; the opacity and the blend mode of the layer apply after them.
 
 The effect reads its image with the functions of ISF, which MapMap gives it:
 
@@ -48,7 +48,7 @@ The effect reads its image with the functions of ISF, which MapMap gives it:
 | `IMG_PIXEL(inputImage, coord)` | the image at `coord`, in pixels of `RENDERSIZE` |
 | `IMG_SIZE(inputImage)` | `RENDERSIZE` |
 
-A reading outside the image the effect is given gives transparent, whatever the source: on a source, outside the source; on a layer, outside the part the layer shows, even where the source goes on. The shipped effects that move the image say what they show beyond its edges.
+A reading outside the image the effect is given gives transparent, whatever the source: on a source, outside the source; on a layer, outside the part the layer shows, even where the source goes on. A file can ask for something else, with the keys `GL_TEXTURE_WRAP` and `EXTENT` of its image input (see below). The shipped effects that move the image say what they show beyond its edges themselves, without these keys.
 
 Every effect has two settings that MapMap adds, before those of its file: `enabled`, which turns it on or off, and `mix`, which doses it from 0 % (the image as it is) to 100 % (the effect alone, the default). MapMap mixes the image and what the effect gives as colours multiplied by their alpha, so that an effect that makes the image transparent, as a key, leaves no dark fringe. At 0 % the effect is not drawn.
 
@@ -129,6 +129,38 @@ gl_FragColor = IMG_NORM_PIXEL_SEAMLESS(inputImage, fract(grid), grid);
 
 Read close to the edges of the image, where the image is shrunk, a smoothed copy also takes in what is beyond them: keep the position from the edges by as many pixels as the image is shrunk. While an effect reads this way, its image is read without anisotropic filtering, which keeps lines sharp in shapes seen in perspective, but would leave a seam: it reads several points spread along the jump. The images without smaller copies, such as videos, have no seam to fear. Other ISF software does not know this function: an effect that uses it is for MapMap only.
 
+### What an effect reads beyond its edges, from MadMapper
+
+The key `GL_TEXTURE_WRAP` of the image input says what an effect reads beyond the edges of its image. MadMapper gives it, with its first three values, to the textures that its materials import:
+
+| Value | Beyond the edges |
+|---|---|
+| `CLAMP_TO_EDGE` | the nearest edge, stretched |
+| `REPEAT` | the image repeated |
+| `MIRRORED_REPEAT` | the image repeated in a mirror |
+| `CLAMP_TO_BORDER` | transparent, as without the key; MapMap's own, the name OpenGL gives this case |
+
+```json
+{ "NAME": "inputImage", "TYPE": "image", "GL_TEXTURE_WRAP": "MIRRORED_REPEAT" }
+```
+
+The edges are those of the image the effect is given: the source on a source, the part the layer shows on a layer. MapMap reads the positions so with its read functions, not with a setting of the texture: the image of an effect can be a part of a texture, or the three planes of a video. The image repeated jumps from one edge to the other between two pixels: MapMap reads it as `IMG_NORM_PIXEL_SEAMLESS` does (below), without seam. An unknown value is ignored, with a warning in the log.
+
+### The whole source around a layer, MapMap's own
+
+On a layer, an effect is given the part the layer shows: what it reads beyond is transparent, or what `GL_TEXTURE_WRAP` says. An effect that needs what is around the part, as one that moves the image and should show the rest of the video at its edges, says so with the key `EXTENT` of its image input:
+
+```json
+{ "NAME": "inputImage", "TYPE": "image", "EXTENT": "source" }
+```
+
+- Its positions do not change: `isf_FragNormCoord` and `RENDERSIZE` still describe the part the layer shows. Only what it reads beyond the part changes: the source there, and beyond the edges of the source what `GL_TEXTURE_WRAP` says.
+- Alone on its layer, it is drawn with the shape and reads the source: it costs no image, as before.
+- With other effects on the layer, as soon as one of them, on and above 0 %, asks for it, the image of the effects of the layer covers the whole source, at its size, and not only the part. The effects that do not ask for it leave what is outside the part as it is, and keep finding at the edges of the part what their `GL_TEXTURE_WRAP` says.
+- On a source, the key changes nothing: the effect is given the whole source already.
+
+`"part"`, the default, gives the part only. An unknown value is ignored, with a warning in the log. Other ISF software ignores both keys, and a file without them works the same at every rank of a stack: it is the case of the files that come from elsewhere.
+
 ### How a setting is shown, MapMap's own
 
 | Key | Meaning |
@@ -187,4 +219,4 @@ The texts of the shipped shaders (their names, labels, groups, descriptions and 
 
 ## Not yet
 
-Adding shaders of one's own, several effects on one place, animated effects, several passes, presets, settings that hide others, and the materials of MadMapper come with later work.
+Adding shaders of one's own, animated effects, several passes, presets, settings that hide others, and the materials of MadMapper come with later work.
