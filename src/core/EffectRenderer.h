@@ -58,7 +58,8 @@ class YuvTexture;
  *   ShapeRenderer), and the others before it into an image of the part (see
  *   drawLayerTriangles()): the position of each goes from 0 to 1 across the part of the image
  *   the layer shows, the rectangle around its input shape, and RENDERSIZE is the size of that
- *   part in pixels.
+ *   part in pixels. When an effect of the layer reads around the part (EXTENT "source", see
+ *   IsfShader::extent()), that image covers the whole source instead, the part at its place.
  *
  * Reading outside the image an effect is given gives what its GL_TEXTURE_WRAP says (see
  * IsfShader::textureWrap()), transparent by default, at every rank of a stack: outside the part
@@ -228,9 +229,14 @@ public:
    *
    * @param size the size of this image, in pixels
    * @param renderSize the size of the part read, in pixels: RENDERSIZE for every effect
+   * @param wholeImage false for an image of the part read only; true for an image of the whole
+   *        image of the input, where the part keeps its place and its positions: outside it, an
+   *        effect leaves the image as it is, unless it reads around the part (see
+   *        Effect::readsAroundThePart())
    * @return false when no effect can be drawn: the image is then not changed
    */
-  bool render(const EffectInput& input, const QList<Effect*>& effects, const QSize& size, const QSizeF& renderSize);
+  bool render(const EffectInput& input, const QList<Effect*>& effects, const QSize& size, const QSizeF& renderSize,
+              bool wholeImage = false);
 
   /// Binds the last image drawn to texture unit 0 (see IntermediateImage::bind()).
   void bind() { _image.bind(); }

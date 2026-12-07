@@ -62,6 +62,10 @@ private slots:
   void layerEffectsReadTransparentBeyondThePartAtEveryRank();
   void effectReadsBeyondItsEdgesAsItsWrapSays();
   void everyWrapBuilds();
+  void layerEffectReadsTheSourceAroundItsPart();
+  void layerEffectsReadTheSourceAroundThePartAtEveryRank();
+  void othersLeaveTheSourceAroundThePartAsItIs();
+  void extentChangesNothingOnASource();
   void layerEffectAlphaThenOpacity();
   void layerEffectThenBlendMode();
   void layerEffectMixesWithTheImage();

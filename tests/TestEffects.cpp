@@ -1336,6 +1336,156 @@ void TestEffects::effectReadsBeyondItsEdgesAsItsWrapSays()
   CHECK_POINT(repeated.onSource, lastBeforeJump + 1, row, QPointF(0.5 / SIZE, y));
 }
 
+namespace {
+
+/// Returns POSITION_GENERATOR as a source of the side of the images drawn into.
+QSharedPointer<IsfGenerator> positionGenerator()
+{
+  QSharedPointer<IsfGenerator> source(new IsfGenerator(IsfGenerator::ShaderPtr(
+      new IsfShader(IsfShader::fromText(POSITION_GENERATOR, "test.effects:position.fs", "position.fs")))));
+  source->setResolution(SIZE);
+  return source;
+}
+
+/// The keys of an effect that reads around the part of its layer.
+const char* const AROUND_KEYS = R"(, "EXTENT": "source")";
+
+/// The rectangle around the input shape of the layers of the tests of EXTENT: the middle of
+/// the source, a quarter of it.
+const QRectF MIDDLE(SIZE / 4, SIZE / 4, SIZE / 2, SIZE / 2);
+
+/// A column of the image drawn into, three quarters of the way from the left; one a quarter of
+/// the way; and the middle row.
+const int RIGHT_COLUMN = 3 * SIZE / 4;
+const int LEFT_COLUMN = SIZE / 4;
+const int MIDDLE_ROW = SIZE / 2;
+
+/// Returns the position of the source that a layer showing MIDDLE reads at a pixel of the image
+/// drawn into, for an effect that reads its position moved by shift.
+QPointF readAroundMiddle(int column, int row, double shift)
+{
+  const QRectF part(0.25, 0.25, 0.5, 0.5);
+  return QPointF(part.x() + part.width() * ((column + 0.5) / SIZE - shift),
+                 part.y() + part.height() * ((row + 0.5) / SIZE));
+}
+
+} // namespace
+
+void TestEffects::layerEffectReadsTheSourceAroundItsPart()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  QSharedPointer<IsfGenerator> source = positionGenerator();
+  TextureLayer layer(source, makeQuad(), makeQuad(MIDDLE));
+  const QVector<TexturedVertex> vertices = partVertices(EffectRenderer::layerPart(MIDDLE, source->getRect()));
+  FrameCounter::advance();
+
+  // A whole width of the part to the left, without the key: transparent, the black below.
+  Effect::ptr plain(new IsfEffect(imageKeysShader(LEFT_BODY, QByteArray())));
+  layer.insertEffect(0, plain);
+  CHECK_PIXEL(drawLayer(layer, *source, vertices), RIGHT_COLUMN, MIDDLE_ROW, QColor(0, 0, 0));
+
+  // With the key: the source there, at the positions of the part. Alone on its layer, it
+  // reads the source with the shape: no image.
+  layer.takeEffect(plain->getId());
+  Effect::ptr around(new IsfEffect(imageKeysShader(LEFT_BODY, AROUND_KEYS)));
+  layer.insertEffect(0, around);
+  QImage image = drawLayer(layer, *source, vertices);
+  CHECK_POINT(image, RIGHT_COLUMN, MIDDLE_ROW, readAroundMiddle(RIGHT_COLUMN, MIDDLE_ROW, 1.0));
+  QCOMPARE(layer.effectRenderCount(), 0);
+  // Beyond the source, transparent...
+  QVERIFY(readAroundMiddle(LEFT_COLUMN, MIDDLE_ROW, 1.0).x() < 0);
+  CHECK_PIXEL(image, LEFT_COLUMN, MIDDLE_ROW, QColor(0, 0, 0));
+
+  // ...or what GL_TEXTURE_WRAP says, beyond the edges of the source.
+  layer.takeEffect(around->getId());
+  layer.insertEffect(0, Effect::ptr(new IsfEffect(
+      imageKeysShader(LEFT_BODY, QByteArray(AROUND_KEYS) + R"(, "GL_TEXTURE_WRAP": "CLAMP_TO_EDGE")"))));
+  image = drawLayer(layer, *source, vertices);
+  CHECK_POINT(image, LEFT_COLUMN, MIDDLE_ROW, QPointF(0, readAroundMiddle(LEFT_COLUMN, MIDDLE_ROW, 1.0).y()));
+}
+
+void TestEffects::layerEffectsReadTheSourceAroundThePartAtEveryRank()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  QSharedPointer<IsfGenerator> source = positionGenerator();
+  TextureLayer layer(source, makeQuad(), makeQuad(MIDDLE));
+  const QVector<TexturedVertex> vertices = partVertices(EffectRenderer::layerPart(MIDDLE, source->getRect()));
+  Effect::ptr around(new IsfEffect(imageKeysShader(LEFT_BODY, AROUND_KEYS)));
+  layer.insertEffect(0, Effect::ptr(new IsfEffect(effectShader(IDENTITY_BODY))));
+  layer.insertEffect(1, around);
+  FrameCounter::advance();
+
+  // Last, drawn with the shape: it reads the image of the first effect, which covers the whole
+  // source, at its size.
+  QImage image = drawLayer(layer, *source, vertices);
+  CHECK_POINT(image, RIGHT_COLUMN, MIDDLE_ROW, readAroundMiddle(RIGHT_COLUMN, MIDDLE_ROW, 1.0));
+  CHECK_PIXEL(image, LEFT_COLUMN, MIDDLE_ROW, QColor(0, 0, 0));
+  QCOMPARE(layer.effectRenderCount(), 1);
+  QCOMPARE(layer.effectImageSize(), QSize(SIZE, SIZE));
+
+  // First, in the image of the effects: the same.
+  QVERIFY(layer.moveEffect(around->getId(), 0));
+  image = drawLayer(layer, *source, vertices);
+  CHECK_POINT(image, RIGHT_COLUMN, MIDDLE_ROW, readAroundMiddle(RIGHT_COLUMN, MIDDLE_ROW, 1.0));
+  CHECK_PIXEL(image, LEFT_COLUMN, MIDDLE_ROW, QColor(0, 0, 0));
+  QCOMPARE(layer.effectImageSize(), QSize(SIZE, SIZE));
+}
+
+void TestEffects::othersLeaveTheSourceAroundThePartAsItIs()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  QSharedPointer<IsfGenerator> source = positionGenerator();
+  TextureLayer layer(source, makeQuad(), makeQuad(MIDDLE));
+  const QVector<TexturedVertex> vertices = partVertices(EffectRenderer::layerPart(MIDDLE, source->getRect()));
+  Effect::ptr invert(new IsfEffect(effectShader(INVERT_BODY)));
+  Effect::ptr around(new IsfEffect(imageKeysShader(HALF_LEFT_BODY, AROUND_KEYS)));
+  layer.insertEffect(0, invert);
+  layer.insertEffect(1, around);
+  FrameCounter::advance();
+
+  // Half a width of the part to the left: from the right, inside the part, inverted; from the
+  // left, outside it, as it is.
+  QImage image = drawLayer(layer, *source, vertices);
+  const QPointF inside = readAroundMiddle(RIGHT_COLUMN, MIDDLE_ROW, 0.5);
+  QVERIFY(inside.x() > 0.25);
+  CHECK_PIXEL(image, RIGHT_COLUMN, MIDDLE_ROW,
+              QColor::fromRgbF(float(1.0 - inside.x()), float(1.0 - inside.y()), 1.0f));
+  const QPointF outside = readAroundMiddle(LEFT_COLUMN, MIDDLE_ROW, 0.5);
+  QVERIFY(outside.x() < 0.25);
+  CHECK_POINT(image, LEFT_COLUMN, MIDDLE_ROW, outside);
+
+  // The other way round, all that the layer shows is inverted.
+  QVERIFY(layer.moveEffect(around->getId(), 0));
+  image = drawLayer(layer, *source, vertices);
+  CHECK_PIXEL(image, LEFT_COLUMN, MIDDLE_ROW,
+              QColor::fromRgbF(float(1.0 - outside.x()), float(1.0 - outside.y()), 1.0f));
+
+  // Without an effect that reads around the part, the image is that of the part only.
+  layer.takeEffect(around->getId());
+  layer.insertEffect(1, Effect::ptr(new IsfEffect(effectShader(IDENTITY_BODY))));
+  drawLayer(layer, *source, vertices);
+  QCOMPARE(layer.effectImageSize(), QSize(SIZE / 2, SIZE / 2));
+}
+
+void TestEffects::extentChangesNothingOnASource()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  const QImage plain =
+      positionImages(Effect::ptr(new IsfEffect(imageKeysShader(HALF_LEFT_BODY, QByteArray())))).onSource;
+  const QImage around =
+      positionImages(Effect::ptr(new IsfEffect(imageKeysShader(HALF_LEFT_BODY, AROUND_KEYS)))).onSource;
+  for (int column : { LEFT_COLUMN, RIGHT_COLUMN })
+    QCOMPARE(around.pixelColor(column, MIDDLE_ROW), plain.pixelColor(column, MIDDLE_ROW));
+}
+
 void TestEffects::everyWrapBuilds()
 {
   OffscreenContext gl;

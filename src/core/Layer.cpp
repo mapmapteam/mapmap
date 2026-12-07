@@ -61,7 +61,8 @@ Layer::Layer(Source::ptr source, MShape::ptr shape, MShape::ptr inputShape, uid 
   : Element(id, &allocator),
     _source(source), _shape(shape), _inputShape(inputShape),
     _isSolo(false), _isVisible(true), _blendMode(BlendMode::Normal), _keepingMeshGridsEqual(false),
-    _keepingPathsEqual(false), _effectDue(true), _effectSourceVersion(0), _effectSource(nullptr)
+    _keepingPathsEqual(false), _effectDue(true), _effectSourceVersion(0), _effectSource(nullptr),
+    _effectWholeSource(false)
 {
   // Default.
   _depth = getId();
@@ -199,12 +200,13 @@ int effectImageSide(qreal length)
 } // namespace
 
 bool Layer::updateEffectImage(Texture& source, const QList<Effect*>& effects, const QRectF& part,
-                              const QSizeF& partSize)
+                              const QSizeF& partSize, bool wholeSource)
 {
   if (!_effectImage)
     _effectImage.reset(new EffectStackImage);
   const bool due = _effectDue || part != _effectPart || &source != _effectSource ||
-                   source.shownVersion() != _effectSourceVersion || _effectImage->renderCount() == 0;
+                   source.shownVersion() != _effectSourceVersion || wholeSource != _effectWholeSource ||
+                   _effectImage->renderCount() == 0;
   if (!due)
     return true;
 
@@ -212,8 +214,10 @@ bool Layer::updateEffectImage(Texture& source, const QList<Effect*>& effects, co
   _effectPart = part;
   _effectSource = &source;
   _effectSourceVersion = source.shownVersion();
-  const QSize size(effectImageSide(partSize.width()), effectImageSide(partSize.height()));
-  if (_effectImage->render(EffectInput::shown(source, part), effects, size, partSize))
+  _effectWholeSource = wholeSource;
+  const QSizeF covered = wholeSource ? source.getRect().size() : partSize;
+  const QSize size(effectImageSide(covered.width()), effectImageSide(covered.height()));
+  if (_effectImage->render(EffectInput::shown(source, part), effects, size, partSize, wholeSource))
     return true;
   // Drawn again next time, in case the effects can be drawn then.
   _effectDue = true;
