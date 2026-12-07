@@ -453,6 +453,60 @@ void TestIsfShader::notesTheReadingOfTheScreenPosition()
   QVERIFY(shader.readsFragCoord());
 }
 
+void TestIsfShader::readsWhatAnEffectReads_data()
+{
+  QTest::addColumn<QByteArray>("keys");
+  QTest::addColumn<int>("wrap");
+  QTest::addColumn<int>("extent");
+  QTest::newRow("no key") << QByteArray() << int(IsfShader::ClampToBorder) << int(IsfShader::PartExtent);
+  QTest::newRow("transparent") << QByteArray(R"(, "GL_TEXTURE_WRAP": "CLAMP_TO_BORDER")")
+                               << int(IsfShader::ClampToBorder) << int(IsfShader::PartExtent);
+  QTest::newRow("edge") << QByteArray(R"(, "GL_TEXTURE_WRAP": "CLAMP_TO_EDGE")")
+                        << int(IsfShader::ClampToEdge) << int(IsfShader::PartExtent);
+  QTest::newRow("repeat") << QByteArray(R"(, "GL_TEXTURE_WRAP": "REPEAT")")
+                          << int(IsfShader::Repeat) << int(IsfShader::PartExtent);
+  QTest::newRow("mirrored repeat") << QByteArray(R"(, "GL_TEXTURE_WRAP": "MIRRORED_REPEAT")")
+                                   << int(IsfShader::MirroredRepeat) << int(IsfShader::PartExtent);
+  QTest::newRow("part") << QByteArray(R"(, "EXTENT": "part")") << int(IsfShader::ClampToBorder)
+                        << int(IsfShader::PartExtent);
+  QTest::newRow("source and repeat") << QByteArray(R"(, "EXTENT": "source", "GL_TEXTURE_WRAP": "REPEAT")")
+                                     << int(IsfShader::Repeat) << int(IsfShader::SourceExtent);
+}
+
+void TestIsfShader::readsWhatAnEffectReads()
+{
+  QFETCH(QByteArray, keys);
+  QFETCH(int, wrap);
+  QFETCH(int, extent);
+  const IsfShader shader = shaderOf(R"({ "INPUTS": [ { "NAME": "inputImage", "TYPE": "image")" + keys + " } ] }",
+                                    "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QVERIFY2(shader.warnings().isEmpty(), qPrintable(shader.warnings().join("\n")));
+  QCOMPARE(int(shader.textureWrap()), wrap);
+  QCOMPARE(int(shader.extent()), extent);
+}
+
+void TestIsfShader::ignoresUnknownImageKeys()
+{
+  // An unknown value, a value of the wrong case, a value that is not a text, an unknown key:
+  // each ignored with a warning, and the effect still works as without them.
+  const IsfShader shader = shaderOf(R"({ "INPUTS": [ { "NAME": "inputImage", "TYPE": "image",
+      "GL_TEXTURE_WRAP": "CLAMP", "EXTENT": "Source", "FILTER": "LINEAR" } ] })",
+                                    "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QCOMPARE(shader.warnings().size(), 3);
+  QCOMPARE(int(shader.textureWrap()), int(IsfShader::ClampToBorder));
+  QCOMPARE(int(shader.extent()), int(IsfShader::PartExtent));
+  QVERIFY(shader.warnings().join("\n").contains("FILTER"));
+  QVERIFY(shader.warnings().join("\n").contains("CLAMP"));
+
+  const IsfShader number = shaderOf(R"({ "INPUTS": [ { "NAME": "inputImage", "TYPE": "image", "EXTENT": 1 } ] })",
+                                    "void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n");
+  QVERIFY2(number.isValid(), qPrintable(number.error()));
+  QCOMPARE(number.warnings().size(), 1);
+  QCOMPARE(int(number.extent()), int(IsfShader::PartExtent));
+}
+
 namespace {
 
 /// Inputs of every kind, which the conditions of the tests read.

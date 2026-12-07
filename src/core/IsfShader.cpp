@@ -66,6 +66,21 @@ const char* const INPUT_KEYS[] = {
   "DESCRIPTION", "UNIT", "STEP", "SLIDER_MIN", "SLIDER_MAX", "ACTIVE_IF"
 };
 
+/// Keys of the image input of an effect.
+const char* const IMAGE_INPUT_KEYS[] = { "NAME", "TYPE", "LABEL", "GL_TEXTURE_WRAP", "EXTENT" };
+
+/// Key of the image input saying what an effect reads beyond the edges of its image.
+const char* const TEXTURE_WRAP_KEY = "GL_TEXTURE_WRAP";
+
+/// Values of TEXTURE_WRAP_KEY, in the order of IsfShader::TextureWrap.
+const char* const TEXTURE_WRAP_VALUES[] = { "CLAMP_TO_BORDER", "CLAMP_TO_EDGE", "REPEAT", "MIRRORED_REPEAT" };
+
+/// Key of the image input saying what an effect on a layer is given.
+const char* const EXTENT_KEY = "EXTENT";
+
+/// Values of EXTENT_KEY, in the order of IsfShader::Extent.
+const char* const EXTENT_VALUES[] = { "part", "source" };
+
 /// Key of an input or of an entry of GROUPS saying when it counts.
 const char* const ACTIVE_IF_KEY = "ACTIVE_IF";
 
@@ -107,6 +122,16 @@ bool isOneOf(const QString& name, const char* const (&names)[N])
     if (name == QLatin1String(known))
       return true;
   return false;
+}
+
+/// Returns the index of name in a list, or -1.
+template<size_t N>
+int indexIn(const QString& name, const char* const (&names)[N])
+{
+  for (size_t i = 0; i < N; i++)
+    if (name == QLatin1String(names[i]))
+      return int(i);
+  return -1;
 }
 
 /// Returns true when name can be the name of a GLSL uniform.
@@ -499,6 +524,32 @@ bool IsfShader::_readCondition(const QJsonValue& value, const QString& owner, co
   return true;
 }
 
+void IsfShader::_readImageKeys(const QJsonObject& object, const QString& name)
+{
+  for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+    if (!isOneOf(it.key(), IMAGE_INPUT_KEYS))
+      _warn(tr("%1: the key %2 of the input %3 is ignored.").arg(_fileName, it.key(), name));
+
+  // Returns the index of the value of a key among its values; -1, with a warning, for an
+  // unknown one; -2 without the key.
+  auto valueOf = [&](const char* key, int index) {
+    const QJsonValue value = object.value(QLatin1String(key));
+    if (value.isUndefined())
+      return -2;
+    if (index < 0)
+      _warn(tr("%1: the value %2 of %3 is not known: it is ignored.")
+            .arg(_fileName, value.toVariant().toString(), QLatin1String(key)));
+    return index;
+  };
+  const int wrap = valueOf(TEXTURE_WRAP_KEY, indexIn(object.value(QLatin1String(TEXTURE_WRAP_KEY)).toString(),
+                                                      TEXTURE_WRAP_VALUES));
+  if (wrap >= 0)
+    _textureWrap = TextureWrap(wrap);
+  const int extent = valueOf(EXTENT_KEY, indexIn(object.value(QLatin1String(EXTENT_KEY)).toString(), EXTENT_VALUES));
+  if (extent >= 0)
+    _extent = Extent(extent);
+}
+
 QString IsfShader::_groupOf(QString* label)
 {
   // "Group/Label", as MadMapper; deeper levels stay in the group's label.
@@ -535,6 +586,8 @@ void IsfShader::_readInput(const QJsonObject& object, int index)
               .arg(_fileName, name, QLatin1String(EFFECT_IMAGE_INPUT)));
     else if (_isEffect)
       _refuse(tr("%1: two inputs are named %2.").arg(_fileName, name));
+    else
+      _readImageKeys(object, name);
     _isEffect = true;
     return;
   }
