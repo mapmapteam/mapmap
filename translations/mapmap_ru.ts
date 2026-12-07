@@ -4418,13 +4418,9 @@ No camera available in your system</source>
         <translation>Добавить слой произвольной &amp;формы</translation>
     </message>
     <message>
-        <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="vanished">Добавить слой произвольной формы: ставьте точки щелчками в редакторе выхода</translation>
-    </message>
-    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3858"/>
         <source>Add free shape layer: click its points in the output editor or the output window</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить слой произвольной формы: ставьте точки щелчками в редакторе выхода или в окне выхода</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3870"/>
@@ -5187,7 +5183,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>Точки произвольной формы перемещаются в редакторе выхода. Здесь перемещается вся форма целиком.</translation>
     </message>
 </context>
 <context>

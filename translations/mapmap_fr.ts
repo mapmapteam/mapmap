@@ -3838,10 +3838,6 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
         <translation>Ajouter un calque &amp;forme libre</translation>
     </message>
     <message>
-        <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="vanished">Ajouter un calque forme libre&#xa0;: placez ses points d&apos;un clic dans l&apos;éditeur de sortie</translation>
-    </message>
-    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3870"/>
         <location filename="../src/gui/MainWindow.cpp" line="3873"/>
         <source>Play</source>
@@ -4641,7 +4637,7 @@ L&apos;écraser quand même?</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3858"/>
         <source>Add free shape layer: click its points in the output editor or the output window</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un calque forme libre&#xa0;: placez ses points d&apos;un clic dans l&apos;éditeur de sortie ou la fenêtre de sortie</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3997"/>
@@ -5180,7 +5176,7 @@ Elles sont conservées avec leurs calques, qui affichent une image «&#xa0;manqu
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les points d&apos;une forme libre se déplacent dans l&apos;éditeur de sortie. Ici, c&apos;est la forme entière qui se déplace.</translation>
     </message>
 </context>
 <context>

@@ -4383,10 +4383,6 @@ Salvar sobre ele mesmo assim?</translation>
         <translation>Adicionar camada de &amp;forma livre</translation>
     </message>
     <message>
-        <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="vanished">Adicionar camada de forma livre: clique no editor de saída para colocar seus pontos</translation>
-    </message>
-    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3870"/>
         <location filename="../src/gui/MainWindow.cpp" line="3873"/>
         <source>Play</source>
@@ -4701,7 +4697,7 @@ Bloqueado no modo ao vivo: %2 volta ao modo de edição.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3858"/>
         <source>Add free shape layer: click its points in the output editor or the output window</source>
-        <translation type="unfinished"></translation>
+        <translation>Adicionar camada de forma livre: clique no editor de saída ou na janela de saída para colocar seus pontos</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3959"/>
@@ -5175,7 +5171,7 @@ O arquivo original não foi encontrado. Localize-o, por favor.</translation>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>Os pontos de uma forma livre são movidos no editor de saída. Aqui, a forma inteira se move.</translation>
     </message>
 </context>
 <context>

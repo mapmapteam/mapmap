@@ -4448,13 +4448,9 @@ No camera available in your system</source>
         <translation>إضافة طبقة شكل حر(&amp;F)</translation>
     </message>
     <message>
-        <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="vanished">إضافة طبقة شكل حر: انقر لوضع نقاطها في محرر الإخراج</translation>
-    </message>
-    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3858"/>
         <source>Add free shape layer: click its points in the output editor or the output window</source>
-        <translation type="unfinished"></translation>
+        <translation>إضافة طبقة شكل حر: انقر لوضع نقاطها في محرر الإخراج أو نافذة الإخراج</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3870"/>
@@ -5223,7 +5219,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>تُحرَّك نقاط الشكل الحر في محرر الإخراج. هنا يتحرك الشكل كله.</translation>
     </message>
 </context>
 <context>

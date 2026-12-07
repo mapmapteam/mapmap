@@ -4383,10 +4383,6 @@ Trotzdem überschreiben?</translation>
         <translation>&amp;Freiformebene hinzufügen</translation>
     </message>
     <message>
-        <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="vanished">Freiformebene hinzufügen: Punkte per Klick im Ausgabe-Editor setzen</translation>
-    </message>
-    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3870"/>
         <location filename="../src/gui/MainWindow.cpp" line="3873"/>
         <source>Play</source>
@@ -4701,7 +4697,7 @@ Im Performance-Modus gesperrt: %2 wechselt zurück in den Bearbeitungsmodus.</tr
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3858"/>
         <source>Add free shape layer: click its points in the output editor or the output window</source>
-        <translation type="unfinished"></translation>
+        <translation>Freiformebene hinzufügen: Punkte per Klick im Ausgabe-Editor oder im Ausgabefenster setzen</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3959"/>
@@ -5175,7 +5171,7 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Punkte einer freien Form werden im Ausgabe-Editor verschoben. Hier wird die ganze Form verschoben.</translation>
     </message>
 </context>
 <context>
