@@ -230,8 +230,8 @@ void MapperGLCanvas::drawForeground(QPainter *painter , const QRectF &rect)
 
 bool MapperGLCanvas::_isDrawingHere() const
 {
-  return _mainWindow->freeShapeTool() && _mainWindow->freeShapeTool()->isActive()
-         && _mainWindow->getDestinationCanvas() == this;
+  // The output editor, and the output window, where the real surface shows.
+  return _mainWindow->freeShapeTool() && _mainWindow->freeShapeTool()->isActive() && isOutput();
 }
 
 void MapperGLCanvas::_placeDrawnPoint(const QPointF& pointer, bool constrained)
