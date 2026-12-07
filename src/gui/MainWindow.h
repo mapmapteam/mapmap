@@ -636,6 +636,12 @@ private:
   // the cursor of the output editor.
   void showFreeShapeDrawing(bool drawing);
 
+  // Undoes the last command of the history, or, while a free shape is drawn, its last point.
+  void undo();
+
+  // Gives Undo and Redo the state of the history, or that of the free shape being drawn.
+  void updateUndoActions();
+
   // Starts drawing a free shape when checked, and finishes it when unchecked.
   void triggerFreeShapeDrawing(bool checked);
 
