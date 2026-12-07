@@ -32,6 +32,7 @@
 
 #include <QApplication>
 #include <QScopeGuard>
+#include <QStatusBar>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QOpenGLWidget>
@@ -794,6 +795,11 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
 
     // Check for vertex selection first. In the source, a free shape moves only as a whole.
     const bool wholeOnly = !isOutput() && selectedShape && selectedShape->getType() == MShape::Path;
+    // Say so when a point is pressed: it is what one tries first.
+    if (wholeOnly && (event->buttons() & Qt::LeftButton) && _vertexAt(event->pos()) >= 0)
+      _mainWindow->statusBar()->showMessage(
+            tr("The points of a free shape are moved in the output editor. Here, the whole shape moves."),
+            FREE_SHAPE_HINT_MS);
     if ((event->buttons() & Qt::LeftButton) && !wholeOnly)
     {
       if (selectedShape)

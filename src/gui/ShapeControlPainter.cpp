@@ -203,7 +203,11 @@ QList<int> PathControlPainter::verticesWithShownHandles(int nVertices, int selec
 void PathControlPainter::paintShape(QPainter *painter, MapperGLCanvas* canvas, bool selected)
 {
   const Path* path = static_cast<const Path*>(getShape().data());
-  painter->setPen(getRescaledShapeStroke(canvas, selected));
+  // In the source, dashed: the outline follows the output, it is not drawn here.
+  QPen pen = getRescaledShapeStroke(canvas, selected);
+  if (!canvas->isOutput())
+    pen.setStyle(Qt::DashLine);
+  painter->setPen(pen);
   painter->setBrush(Qt::NoBrush);
   painter->drawPath(path->toPainterPath());
 }
@@ -242,10 +246,13 @@ void PathControlPainter::_paintVertices(QPainter *painter, MapperGLCanvas* canva
     PolygonControlPainter::_paintVertices(painter, canvas, selectedVertices, linkedVertex);
     return;
   }
-  const qreal radius = SOURCE_DOT_RADIUS / canvas->getZoomFactor();
+  // In the source, small rings: unlike the vertices of the other shapes, they cannot be grabbed.
+  const qreal zoomFactor = canvas->getZoomFactor();
+  const qreal radius = SOURCE_DOT_RADIUS / zoomFactor;
   painter->save();
-  painter->setPen(Qt::NoPen);
-  painter->setBrush(MapperGLCanvas::isShapeLocked(getShape().data()) ? MM::CONTROL_LOCKED_COLOR : MM::CONTROL_COLOR);
+  painter->setPen(QPen(MapperGLCanvas::isShapeLocked(getShape().data()) ? MM::CONTROL_LOCKED_COLOR : MM::CONTROL_COLOR,
+                       SOURCE_RING_WIDTH / zoomFactor));
+  painter->setBrush(Qt::NoBrush);
   for (const QPointF& vertex : getShape()->getVertices())
     painter->drawEllipse(vertex, radius, radius);
   painter->restore();
