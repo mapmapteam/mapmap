@@ -83,7 +83,7 @@
 | Double-click a side | Add a point there, without changing the curve |
 | Double-click a point | Make a corner smooth, or a smooth point a corner |
 | Drag a handle | Change the curve; the opposite handle stays aligned |
-| <kbd>Alt</kbd> + drag a handle | Move this handle alone: the point becomes a cusp |
+| <kbd>Alt</kbd> or <kbd>Ctrl</kbd> + drag a handle | Move this handle alone: the point becomes a cusp |
 | <kbd>Shift</kbd> + drag a handle | Hold it across, up and down or at 45° |
 | Right-click a point | Remove Point; a free shape keeps three points at least |
 
