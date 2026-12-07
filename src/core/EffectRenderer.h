@@ -60,9 +60,10 @@ class YuvTexture;
  *   the layer shows, the rectangle around its input shape, and RENDERSIZE is the size of that
  *   part in pixels.
  *
- * Reading outside the image an effect is given gives transparent, whatever the source and at
- * every rank of a stack: outside the source, and outside the part of a layer. The preamble
- * names what it adds with the prefix "mm_" (see IsfShader::RESERVED_PREFIX).
+ * Reading outside the image an effect is given gives what its GL_TEXTURE_WRAP says (see
+ * IsfShader::textureWrap()), transparent by default, at every rank of a stack: outside the part
+ * of a layer, and on a source outside the source. Outside the source, a layer reads transparent.
+ * The preamble names what it adds with the prefix "mm_" (see IsfShader::RESERVED_PREFIX).
  */
 namespace EffectRenderer {
 
@@ -150,12 +151,13 @@ QVector<TexturedVertex> verticesInPart(const QVector<TexturedVertex>& vertices, 
 bool drawLayerTriangles(Layer& layer, Texture& source, const QVector<TexturedVertex>& vertices,
                         const QMatrix4x4& matrix, float opacity);
 
-/// Returns true when the code of a shader reads with IMG_NORM_PIXEL_SEAMLESS.
+/// Returns true when a shader reads its image with jumps that the read functions make seamless:
+/// with IMG_NORM_PIXEL_SEAMLESS, or repeated by its GL_TEXTURE_WRAP.
 bool readsSeamless(const IsfShader& shader);
 
 /**
  * Turns off, for its life, the anisotropic filtering of the image bound to RGBA_UNIT, when an
- * effect reads it with IMG_NORM_PIXEL_SEAMLESS, then gives it back. That filtering reads
+ * effect reads it seamlessly (see readsSeamless()), then gives it back. That filtering reads
  * several points spread along the jump of the position between two neighbouring pixels, which
  * the bias of the seamless read cannot shorten: a seam would remain. The images that have it
  * are those with smaller copies (see IntermediateImage::bind()); the planes of a video have
