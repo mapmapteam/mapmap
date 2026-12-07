@@ -767,43 +767,69 @@ void TestShape::pathInsertsAndRemovesVertices()
 void TestShape::pathHandleIsNeverMirrored()
 {
   Path l = makeLShape();
-  // The side whose middle is furthest to the right: from (20, 30) to (20, 20).
-  QVERIFY(nearPoint(handleAnchor(l).point, QPointF(20, 25)));
-  QVERIFY(nearPoint(handleAnchor(l).outward, QPointF(1, 0)));
+  // Its side from the second vertex to the third: from (0, 30) to (20, 30), at the bottom.
+  QVERIFY(nearPoint(handleAnchor(l).point, QPointF(10, 30)));
+  QVERIFY(nearPoint(handleAnchor(l).outward, QPointF(0, 1)));
   QVERIFY(!handleAnchor(l).isMirrored());
 
-  // The same outline given in the other direction.
+  // The same outline given in the other direction: the handle is on another side, and is not
+  // in mirror either.
   QVector<QPointF> reversed = l.getVertices();
   std::reverse(reversed.begin(), reversed.end());
   Path other(reversed);
-  QVERIFY(nearPoint(handleAnchor(other).point, QPointF(20, 25)));
+  QVERIFY(nearPoint(handleAnchor(other).point, QPointF(15, 20)));
   QVERIFY(!handleAnchor(other).isMirrored());
 }
 
-/// Makes a square of side 100 at the origin, whose top side bulges up by its first two vertices.
 void TestShape::pathHandleSitsOnTheCurve()
 {
-  // A square whose right side bulges out to x = 130 at its middle.
+  // A square whose right side, from the second vertex to the third, bulges out to x = 130 at
+  // its middle.
   Path path({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100) });
   path.setHandles(1, QPointF(), QPointF(40, 30));
   path.setHandles(2, QPointF(40, -30), QPointF());
-  QCOMPARE(pathHandleSide(path), 1);
   QVERIFY(nearPoint(handleAnchor(path).point, QPointF(130, 50)));
   QVERIFY(nearPoint(handleAnchor(path).outward, QPointF(1, 0)));
-
-  // Another side may be asked for: the left one, straight.
-  QVERIFY(nearPoint(handleAnchor(path, 3).point, QPointF(0, 50)));
-  QVERIFY(nearPoint(handleAnchor(path, 3).outward, QPointF(-1, 0)));
-  QVERIFY(nearPoint(handlePosition(path, 20, 3), QPointF(-20, 50)));
-
-  // Turned, the bulge is no longer on the right; asked for, it still carries the handle.
-  const QTransform turn = QTransform().translate(50, 50).rotate(100).translate(-50, -50);
-  path.applyTransform(turn);
-  QVERIFY(pathHandleSide(path) != 1);
-  QVERIFY(nearPoint(handleAnchor(path, 1).point, turn.map(QPointF(130, 50))));
-  QVERIFY(nearPoint(handleAnchor(path, 1).outward, QTransform().rotate(100).map(QPointF(1, 0))));
+  QVERIFY(nearPoint(handlePosition(path, 20), QPointF(150, 50)));
 }
 
+void TestShape::pathHandleKeepsItsSide()
+{
+  Path path({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100) });
+  path.setHandles(1, QPointF(), QPointF(40, 30));
+  path.setHandles(2, QPointF(40, -30), QPointF());
+
+  // Turned, the bulge is no longer on the right: it still carries the handle, in the editor
+  // where the shape is turned and in the other one, which only follows.
+  const QTransform turn = QTransform().translate(50, 50).rotate(100).translate(-50, -50);
+  path.applyTransform(turn);
+  QVERIFY(nearPoint(handleAnchor(path).point, turn.map(QPointF(130, 50))));
+  QVERIFY(nearPoint(handleAnchor(path).outward, QTransform().rotate(100).map(QPointF(1, 0))));
+
+  // Turned back and made twice as large.
+  path.applyTransform(turn.inverted());
+  path.applyTransform(QTransform::fromScale(2, 2));
+  QVERIFY(nearPoint(handleAnchor(path).point, QPointF(260, 100)));
+
+  // A vertex of another side dragged far to the right does not take the handle.
+  path.setVertex(3, QPointF(900, 200));
+  QVERIFY(nearPoint(handleAnchor(path).point, QPointF(260, 100)));
+}
+
+void TestShape::pathHandlePointsOutOfTheShape()
+{
+  // The L given clockwise: its side from the second vertex to the third, from (10, 20) to
+  // (20, 20), is in its hollow, and the middle of the shape is above it. The handle goes
+  // up, into the hollow, not down across the foot of the L.
+  QVector<QPointF> reversed = makeLShape().getVertices();
+  std::reverse(reversed.begin(), reversed.end());
+  Path l(reversed);
+  QVERIFY(l.getCenter().y() < 20);
+  QVERIFY(nearPoint(handleAnchor(l).point, QPointF(15, 20)));
+  QVERIFY(nearPoint(handleAnchor(l).outward, QPointF(0, -1)));
+}
+
+/// Makes a square of side 100 at the origin, whose top side bulges up by its first two vertices.
 static void makeBulgingSquare(Path& path)
 {
   path.setVertices({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100) });

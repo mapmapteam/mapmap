@@ -752,9 +752,6 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
       _pressMode = _mainWindow->handleModeKeys()->mode();
       _handleShape = shape;
       _handleMoved = false;
-      // The side that carries the handle now carries it until the release, however it turns.
-      const Path* path = qobject_cast<const Path*>(shape.data());
-      _handlePathSide = path ? pathHandleSide(*path) : -1;
       _handleDrag->setStepped(event->modifiers() & Qt::ShiftModifier);
       _mainWindow->handleModeKeys()->setDragActive(true);
       return;
@@ -1227,8 +1224,7 @@ bool MapperGLCanvas::_isOnHandle(const QPoint& viewPosition)
   if (!shape || isShapeLocked(shape.data()) || !MainWindow::window()->displayControls())
     return false;
 
-  const QPointF handleInView = mapFromScene(handlePosition(*shape, MM::HANDLE_DISTANCE / getZoomFactor(),
-                                                           handlePathSide()));
+  const QPointF handleInView = mapFromScene(handlePosition(*shape, MM::HANDLE_DISTANCE / getZoomFactor()));
   return distSq(QPointF(viewPosition), handleInView) < sq(MM::VERTEX_SELECT_RADIUS);
 }
 
@@ -1258,7 +1254,6 @@ void MapperGLCanvas::_endHandleDrag(bool commit)
                                                 _handleDrag->transform()));
   _handleDrag.reset();
   _handleShape.clear();
-  _handlePathSide = -1;
   _mainWindow->handleModeKeys()->setDragActive(false);
   _handleMoved = false;
 }

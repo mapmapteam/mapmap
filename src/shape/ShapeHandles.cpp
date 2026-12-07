@@ -20,6 +20,7 @@
 #include "ShapeHandles.h"
 
 #include <QLineF>
+#include <QPainterPath>
 #include <QPolygonF>
 #include <QtMath>
 
@@ -43,6 +44,9 @@ const QPointF FALLBACK_ALONG(0, 1);
 const qreal TANGENT_STEP = 1e-3;
 /// Under this length, that direction is lost: the chord gives it instead.
 const qreal MIN_TANGENT_LENGTH = 1e-9;
+/// How far from a side a point is taken to tell which side of it the shape fills, as a part
+/// of the size of the shape.
+const qreal FILL_PROBE_RATIO = 1e-3;
 
 /// Returns v scaled to a length of 1, or fallback when v has no length.
 QPointF _normalized(const QPointF& v, const QPointF& fallback)
@@ -90,25 +94,7 @@ HandleAnchor _polylineMiddle(const QPolygonF& polyline, const QPointF& center, c
 
 }
 
-int pathHandleSide(const Path& path)
-{
-  // A free shape has no corner that stays the right side of its image.
-  const int n = path.nVertices();
-  int rightmost = -1;
-  qreal rightmostX = 0;
-  for (int i = 0; i < n; i++)
-  {
-    const qreal middleX = ShapeGeometry::pathSide(path.getVertices(), path.handlesIn(), path.handlesOut(), i).at(0.5).x();
-    if (rightmost < 0 || middleX > rightmostX)
-    {
-      rightmost = i;
-      rightmostX = middleX;
-    }
-  }
-  return rightmost;
-}
-
-HandleAnchor handleAnchor(const MShape& shape, int pathSide)
+HandleAnchor handleAnchor(const MShape& shape)
 {
   const QPointF center = shape.getCenter();
 
@@ -147,21 +133,30 @@ HandleAnchor handleAnchor(const MShape& shape, int pathSide)
   case MShape::Path:
   {
     const Path& path = static_cast<const Path&>(shape);
-    const int side = (pathSide >= 0 && pathSide < path.nVertices()) ? pathSide : pathHandleSide(path);
-    if (side < 0)
+    if (path.nVertices() <= PATH_HANDLE_SIDE)
       break;
-    // On the curve itself, across it: the handle stays attached to the outline.
-    const ShapeGeometry::PathSide curve = ShapeGeometry::pathSide(path.getVertices(), path.handlesIn(), path.handlesOut(), side);
+    // On the curve itself, across it: the handle stays attached to the outline. Always the
+    // same side: chosen by where it is on screen, it would change while the shape turns.
+    const ShapeGeometry::PathSide curve = ShapeGeometry::pathSide(path.getVertices(), path.handlesIn(), path.handlesOut(),
+                                                                  PATH_HANDLE_SIDE);
     const QPointF point = curve.at(0.5);
     QPointF tangent = curve.at(0.5 + TANGENT_STEP) - curve.at(0.5 - TANGENT_STEP);
     if (QLineF(QPointF(), tangent).length() < MIN_TANGENT_LENGTH)
       tangent = curve.end - curve.start;
-    QPointF normal(tangent.y(), -tangent.x());
-    if (QPointF::dotProduct(normal, point - center) < 0)
-      normal = -normal;
+    QPointF normal = _normalized(QPointF(tangent.y(), -tangent.x()), QPointF());
     if (normal.isNull())
-      normal = point - center;
-    HandleAnchor anchor { point, _normalized(normal, FALLBACK_OUTWARD), FALLBACK_ALONG };
+      normal = _normalized(point - center, FALLBACK_OUTWARD);
+
+    // Out of what the shape fills: a side in a hollow of the shape faces its middle. When both
+    // sides of the outline are filled, or neither, away from the middle.
+    const QPainterPath outline = path.toPainterPath();
+    const QRectF bounds = outline.boundingRect();
+    const qreal probe = FILL_PROBE_RATIO * std::max(bounds.width(), bounds.height());
+    const bool filledAhead = outline.contains(point + probe * normal);
+    const bool filledBehind = outline.contains(point - probe * normal);
+    if (filledAhead != filledBehind ? filledAhead : QPointF::dotProduct(normal, point - center) < 0)
+      normal = -normal;
+    HandleAnchor anchor { point, normal, FALLBACK_ALONG };
     // The order of the vertices of a free shape says nothing of its image: the handle never
     // shows it in mirror.
     anchor.along = QPointF(-anchor.outward.y(), anchor.outward.x());
@@ -180,9 +175,9 @@ bool HandleAnchor::isMirrored() const
   return QPointF::dotProduct(down, along) < 0;
 }
 
-QPointF handlePosition(const MShape& shape, qreal distance, int pathSide)
+QPointF handlePosition(const MShape& shape, qreal distance)
 {
-  const HandleAnchor anchor = handleAnchor(shape, pathSide);
+  const HandleAnchor anchor = handleAnchor(shape);
   return anchor.point + distance * anchor.outward;
 }
 

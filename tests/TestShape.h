@@ -68,6 +68,8 @@ private slots:
   void pathInsertsAndRemovesVertices();
   void pathHandleIsNeverMirrored();
   void pathHandleSitsOnTheCurve();
+  void pathHandleKeepsItsSide();
+  void pathHandlePointsOutOfTheShape();
   void pathHandlesFollowTheVertices();
   void pathHandlesTurnWithTheShape();
   void pathCurveCountsInBoundsAndClicks();
