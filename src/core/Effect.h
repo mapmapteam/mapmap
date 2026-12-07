@@ -81,6 +81,10 @@ public:
   /// of the pixel on the screen, which says nothing of the image there.
   bool canDrawOnLayer() const { return shader() != nullptr && !shader()->readsFragCoord(); }
 
+  /// Returns true when the effect, on a layer, reads the source around the part the layer
+  /// shows (EXTENT "source", see IsfShader::extent()).
+  bool readsAroundThePart() const { return shader() != nullptr && shader()->extent() == IsfShader::SourceExtent; }
+
   /// Returns a copy of the effect with a new id and the same settings.
   virtual Effect* clone() const = 0;
 

@@ -120,7 +120,10 @@ const char* const YUV_SAMPLER =
 // Beyond the edges of the image the effect is given, what its GL_TEXTURE_WRAP says (MM_WRAP, the
 // value of IsfShader::TextureWrap, defined before): transparent by default, at every rank of a
 // stack, outside the part a layer shows (normCoord outside 0 to 1). Outside the source, whatever
-// it is, transparent, since the planes of a video repeat their border.
+// it is, transparent, since the planes of a video repeat their border. With EXTENT "source"
+// (MM_EXTENT_SOURCE), the image is the whole source, or the whole image of a stack drawn over
+// it: beyond the part, the effect reads the image there, and GL_TEXTURE_WRAP acts beyond the
+// edges of the source. On a source, the part is the whole image: it changes nothing.
 //
 // mm_wrap() brings a position back inside the image, from 0 to 1, or returns false where the
 // effect reads transparent. A position brought back stays half a pixel inside, so that the
@@ -153,13 +156,21 @@ const char* const READ_FUNCTIONS =
   "  return true;\n"
   "#endif\n"
   "}\n"
-  // p: the position brought back inside, from 0 to 1; tc: where it is in the image bound.
+  // tc: where the effect reads in the image bound; p: the same place in positions of the part,
+  // for mm_bias().
   "bool mm_locate(vec2 normCoord, out vec2 p, out vec2 tc) {\n"
+  "#if MM_EXTENT_SOURCE\n"
+  "  tc = mm_texCoord(normCoord);\n"
+  "  bool inside = mm_wrap(tc, 0.5 * mm_rect.zw / RENDERSIZE);\n"
+  "  p = (tc - mm_rect.xy) / mm_rect.zw;\n"
+  "  if (!inside) return false;\n"
+  "#else\n"
   "  p = normCoord;\n"
   "  tc = vec2(0.0);\n"
   "  if (!mm_wrap(p, 0.5 / RENDERSIZE)) return false;\n"
   "  tc = mm_texCoord(p);\n"
   "  if (mm_outside(tc)) return false;\n"
+  "#endif\n"
   "  if (mm_bottomUp) tc.y = 1.0 - tc.y;\n"
   "  return true;\n"
   "}\n"
@@ -207,14 +218,38 @@ const char* const MIX_FUNCTION =
   "  gl_FragColor = mixed.a > 0.0 ? vec4(mixed.rgb / mixed.a, mixed.a) : vec4(0.0);\n"
   "}\n";
 
-const char* const SOURCE_VARYINGS = "varying vec2 mm_normCoord;\n";
+// mm_target is the part of the image read that the image drawn covers, in texture coordinates
+// from the top left; mm_targetIsPart is true when it is mm_rect, the part.
+const char* const SOURCE_VARYINGS =
+  "varying vec2 mm_normCoord;\n"
+  "uniform vec4 mm_target;\n"
+  "uniform bool mm_targetIsPart;\n";
 const char* const LAYER_VARYINGS = "varying vec3 vTexCoord;\n";
 
+// Over an image that covers more than the part (the image of the effects of a layer around which
+// an effect reads the source, see EffectStackImage::render()), the position is still that of
+// the part. Outside the part, an effect without EXTENT "source" leaves the image as it is: it
+// is read before the branch, so that the graphics card chooses its copy everywhere alike.
 const char* const SOURCE_MAIN =
   "void main() {\n"
-  "  isf_FragNormCoord = mm_normCoord;\n"
+  "  if (mm_targetIsPart) {\n"
+  "    isf_FragNormCoord = mm_normCoord;\n"
+  "  } else {\n"
+  "    vec2 tc = mm_target.xy + vec2(mm_normCoord.x, 1.0 - mm_normCoord.y) * mm_target.zw;\n"
+  "    vec2 local = (tc - mm_rect.xy) / mm_rect.zw;\n"
+  "    isf_FragNormCoord = vec2(local.x, 1.0 - local.y);\n"
+  "#if !MM_EXTENT_SOURCE\n"
+  "    if (mm_bottomUp) tc.y = 1.0 - tc.y;\n"
+  "    vec4 around = mm_sample(tc);\n"
+  "    if (mm_outside(isf_FragNormCoord)) {\n"
+  "      gl_FragColor = vec4(around.rgb, around.a * mm_opacity);\n"
+  "      return;\n"
+  "    }\n"
+  "#endif\n"
+  "  }\n"
+  "  vec2 mm_here = isf_FragNormCoord;\n"
   "  mm_effectMain();\n"
-  "  mm_applyMix(mm_normCoord);\n"
+  "  mm_applyMix(mm_here);\n"
   "  gl_FragColor.a *= mm_opacity;\n"
   "}\n";
 
@@ -296,6 +331,7 @@ QString EffectRenderer::fragmentShader(const IsfShader& shader, Place place, boo
 
   QString text = QString::fromLatin1(COMMON_HEADER);
   text += QStringLiteral("#define MM_WRAP %1\n").arg(int(shader.textureWrap()));
+  text += QStringLiteral("#define MM_EXTENT_SOURCE %1\n").arg(shader.extent() == IsfShader::SourceExtent ? 1 : 0);
   text += QLatin1String(place == OnSource ? SOURCE_VARYINGS : LAYER_VARYINGS);
   text += QLatin1String(yuv ? YUV_SAMPLER : RGBA_SAMPLER);
   text += QLatin1String(READ_FUNCTIONS);
@@ -313,10 +349,11 @@ QString EffectRenderer::fragmentShader(const IsfShader& shader, Place place, boo
 QString EffectRenderer::programKey(const IsfShader& shader, Place place, bool yuv, bool blend)
 {
   // Two versions of a file, such as one edited while MapMap runs, are two programs.
-  return QStringLiteral("%1#%2#%3#%4#wrap%5%6").arg(shader.id(), shader.hash())
+  return QStringLiteral("%1#%2#%3#%4#wrap%5#extent%6%7").arg(shader.id(), shader.hash())
       .arg(place == OnSource ? QStringLiteral("source") : QStringLiteral("layer"))
       .arg(yuv ? QStringLiteral("yuv") : QStringLiteral("rgba"))
       .arg(int(shader.textureWrap()))
+      .arg(int(shader.extent()))
       .arg(blend && place == OnLayer ? QStringLiteral("#blend") : QString());
 }
 
@@ -399,10 +436,20 @@ bool EffectRenderer::drawLayerTriangles(Layer& layer, Texture& source, const QVe
 
   if (effects.size() > 1)
   {
-    if (layer.updateEffectImage(source, effects.mid(0, effects.size() - 1), effect.part, effect.size))
+    bool wholeSource = false;
+    for (const Effect* each : std::as_const(effects))
+      wholeSource = wholeSource || each->readsAroundThePart();
+    if (layer.updateEffectImage(source, effects.mid(0, effects.size() - 1), effect.part, effect.size, wholeSource))
     {
       layer.bindEffectImage();
       effect.effect = effects.last();
+      if (wholeSource)
+      {
+        // An image drawn by OpenGL, of the whole source: the part keeps its place in it.
+        const bool drawn = ShapeRenderer::drawTriangles(vertices, matrix, opacity, nullptr, true, &effect, blend);
+        source.bindShown();
+        return drawn;
+      }
       const QRectF part = effect.part;
       effect.part = QRectF(0, 0, 1, 1);
       // An image drawn by OpenGL, of the part only.
@@ -474,13 +521,18 @@ QOpenGLShaderProgram* sourceProgram(GroupResources* resources, const Effect& eff
   return program;
 }
 
-/// Draws one effect over the whole target, reading a part of the image bound to its units.
+/// Draws one effect over the whole target, reading a part of the image bound to its units. The
+/// target covers the rectangle target of that image, in texture coordinates: the part, or more.
 void drawPass(GroupResources* resources, QOpenGLShaderProgram* program, const Effect& effect,
-              const YuvTexture* yuv, bool bottomUp, const QRectF& part, const QSizeF& renderSize)
+              const YuvTexture* yuv, bool bottomUp, const QRectF& part, const QRectF& target,
+              const QSizeF& renderSize)
 {
   const EffectRenderer::SeamlessReading seamless(&effect, yuv);
   program->bind();
   EffectRenderer::setUniforms(program, effect, yuv, bottomUp, part, renderSize, 1.0f);
+  program->setUniformValue("mm_target", GLfloat(target.x()), GLfloat(target.y()), GLfloat(target.width()),
+                           GLfloat(target.height()));
+  program->setUniformValue("mm_targetIsPart", GLint(target == part));
   resources->fullTarget->bind();
   program->enableAttributeArray(EffectRenderer::POSITION_LOCATION);
   program->setAttributeBuffer(EffectRenderer::POSITION_LOCATION, GL_FLOAT, 0, POSITION_SIZE);
@@ -520,7 +572,7 @@ EffectStackImage::EffectStackImage()
 }
 
 bool EffectStackImage::render(const EffectInput& input, const QList<Effect*>& effects, const QSize& size,
-                              const QSizeF& renderSize)
+                              const QSizeF& renderSize, bool wholeImage)
 {
   GroupResources* resources = currentResources();
   if (effects.isEmpty() || !resources || !resources->fullTarget->isCreated() || size.isEmpty())
@@ -540,6 +592,11 @@ bool EffectStackImage::render(const EffectInput& input, const QList<Effect*>& ef
   if (passes.isEmpty())
     return false;
 
+  // What the image covers: the part, or the whole image of the input; the part keeps its place.
+  const QRectF whole(0, 0, 1, 1);
+  const QRectF covered = wholeImage ? whole : input.part;
+  // Where the part is in the image of a pass, which the next one reads.
+  const QRectF partInImage = wholeImage ? input.part : whole;
   for (int i = 0; i < passes.size(); i++)
   {
     const Effect& effect = *passes.at(i).first;
@@ -551,14 +608,14 @@ bool EffectStackImage::render(const EffectInput& input, const QList<Effect*>& ef
       if (i == 0)
       {
         input.bind();
-        drawPass(resources, program, effect, input.yuv(), input.bottomUp, input.part, renderSize);
+        drawPass(resources, program, effect, input.yuv(), input.bottomUp, input.part, covered, renderSize);
         input.release();
       }
       else
       {
         _work.bind();
-        // An image drawn by OpenGL, of the part only: its first row is the bottom.
-        drawPass(resources, program, effect, nullptr, true, QRectF(0, 0, 1, 1), renderSize);
+        // An image drawn by OpenGL, which covers the target: its first row is the bottom.
+        drawPass(resources, program, effect, nullptr, true, partInImage, whole, renderSize);
       }
     });
     if (!rendered)

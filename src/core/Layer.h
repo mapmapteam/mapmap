@@ -120,6 +120,8 @@ private:
   quint64 _effectSourceVersion;
   /// The source the image was drawn from; only compared, never followed.
   const Texture* _effectSource;
+  /// True when the image covers the whole source, not only the part.
+  bool _effectWholeSource;
 
   friend class MappingManager;
 
@@ -179,7 +181,9 @@ public:
    * Draws, when it is due, the image of all the effects of the layer but the last one, which
    * is drawn with the shape and reads this image. The image is the part of the image that
    * source shows (Texture::bindShown()) with those effects, at the size of the part rounded up
-   * by steps, so that tiny moves of the input shape do not make its texture again.
+   * by steps, so that tiny moves of the input shape do not make its texture again. When
+   * wholeSource is true, it is the whole image of the source, at its size rounded up by the
+   * same steps, the part at its place (see EffectStackImage::render()).
    *
    * It is due when the image the source shows may have changed (Texture::shownVersion()), when
    * an effect or their order changed, or when the part changed: drawn by the first output view
@@ -190,9 +194,12 @@ public:
    * @param part the part of the image of the source, in texture coordinates (see
    *        EffectRenderer::layerPart())
    * @param partSize the size of the part, in pixels of the source: RENDERSIZE for the effects
+   * @param wholeSource true when an effect of the layer reads around the part (see
+   *        Effect::readsAroundThePart())
    * @return false when none of the effects can be drawn
    */
-  bool updateEffectImage(Texture& source, const QList<Effect*>& effects, const QRectF& part, const QSizeF& partSize);
+  bool updateEffectImage(Texture& source, const QList<Effect*>& effects, const QRectF& part, const QSizeF& partSize,
+                         bool wholeSource = false);
 
   /// Binds the image of updateEffectImage() to texture unit 0; its first row is the bottom.
   void bindEffectImage();
