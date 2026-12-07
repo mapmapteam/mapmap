@@ -246,6 +246,7 @@ MainWindow::MainWindow()
   _freeShapeTool = new FreeShapeTool(this);
   connect(_freeShapeTool, &FreeShapeTool::activeChanged, this, &MainWindow::showFreeShapeDrawing);
   connect(_freeShapeTool, &FreeShapeTool::pointsChanged, this, &MainWindow::updateCanvases);
+  connect(_freeShapeTool, &FreeShapeTool::pointsChanged, this, &MainWindow::updateUndoActions);
 
   // The list of the links, opened from the Window menu.
   _linksWindow = new LinksWindow(mappingManager, this);
@@ -2118,6 +2119,7 @@ void MainWindow::showFreeShapeDrawing(bool drawing)
     addFreeShapeAction->setChecked(drawing);
   }
   drawBanner->setVisible(drawing);
+  updateUndoActions();
   // A cross shows where the next point goes.
   if (drawing)
   {
@@ -2127,6 +2129,32 @@ void MainWindow::showFreeShapeDrawing(bool drawing)
   else
     destinationCanvas->viewport()->unsetCursor();
   updateCanvases();
+}
+
+void MainWindow::undo()
+{
+  if (_freeShapeTool && _freeShapeTool->isActive())
+    _freeShapeTool->removeLastPoint();
+  else
+    undoStack->undo();
+}
+
+void MainWindow::updateUndoActions()
+{
+  // The drawing enters the history only once finished: until then, Undo takes back a point,
+  // and Redo has nothing to give back.
+  if (_freeShapeTool && _freeShapeTool->isActive())
+  {
+    undoAction->setEnabled(_freeShapeTool->drawing().count() > 0);
+    undoAction->setText(tr("&Undo") + ' ' + tr("Add point"));
+    redoAction->setEnabled(false);
+    return;
+  }
+  // As the history writes them.
+  undoAction->setEnabled(undoStack->canUndo());
+  undoAction->setText(undoStack->canUndo() ? tr("&Undo") + ' ' + undoStack->undoText() : tr("&Undo"));
+  redoAction->setEnabled(undoStack->canRedo());
+  redoAction->setText(undoStack->canRedo() ? tr("&Redo") + ' ' + undoStack->redoText() : tr("&Redo"));
 }
 
 bool MainWindow::addFreeShape(const PathData& data)
@@ -3530,6 +3558,9 @@ void MainWindow::createActions()
   undoAction->setIconVisibleInMenu(false);
   undoAction->setShortcutContext(Qt::ApplicationShortcut);
   addAction(undoAction);
+  // While a free shape is drawn, Undo removes its last point.
+  disconnect(undoAction, &QAction::triggered, undoStack, &QUndoStack::undo);
+  connect(undoAction, &QAction::triggered, this, &MainWindow::undo);
 
   //Redo action
   redoAction = undoStack->createRedoAction(this, tr("&Redo"));
