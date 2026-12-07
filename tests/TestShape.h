@@ -67,6 +67,7 @@ private slots:
   void pathIncludesEveryFilledPart();
   void pathInsertsAndRemovesVertices();
   void pathHandleIsNeverMirrored();
+  void pathHandleSitsOnTheCurve();
   void pathHandlesFollowTheVertices();
   void pathHandlesTurnWithTheShape();
   void pathCurveCountsInBoundsAndClicks();

@@ -781,6 +781,29 @@ void TestShape::pathHandleIsNeverMirrored()
 }
 
 /// Makes a square of side 100 at the origin, whose top side bulges up by its first two vertices.
+void TestShape::pathHandleSitsOnTheCurve()
+{
+  // A square whose right side bulges out to x = 130 at its middle.
+  Path path({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100) });
+  path.setHandles(1, QPointF(), QPointF(40, 30));
+  path.setHandles(2, QPointF(40, -30), QPointF());
+  QCOMPARE(pathHandleSide(path), 1);
+  QVERIFY(nearPoint(handleAnchor(path).point, QPointF(130, 50)));
+  QVERIFY(nearPoint(handleAnchor(path).outward, QPointF(1, 0)));
+
+  // Another side may be asked for: the left one, straight.
+  QVERIFY(nearPoint(handleAnchor(path, 3).point, QPointF(0, 50)));
+  QVERIFY(nearPoint(handleAnchor(path, 3).outward, QPointF(-1, 0)));
+  QVERIFY(nearPoint(handlePosition(path, 20, 3), QPointF(-20, 50)));
+
+  // Turned, the bulge is no longer on the right; asked for, it still carries the handle.
+  const QTransform turn = QTransform().translate(50, 50).rotate(100).translate(-50, -50);
+  path.applyTransform(turn);
+  QVERIFY(pathHandleSide(path) != 1);
+  QVERIFY(nearPoint(handleAnchor(path, 1).point, turn.map(QPointF(130, 50))));
+  QVERIFY(nearPoint(handleAnchor(path, 1).outward, QTransform().rotate(100).map(QPointF(1, 0))));
+}
+
 static void makeBulgingSquare(Path& path)
 {
   path.setVertices({ QPointF(0, 0), QPointF(100, 0), QPointF(100, 100), QPointF(0, 100) });

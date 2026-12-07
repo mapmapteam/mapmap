@@ -27,6 +27,8 @@
 #include <cmath>
 
 #include "Mesh.h"
+#include "Path.h"
+#include "ShapeGeometry.h"
 
 namespace mmp {
 
@@ -36,6 +38,11 @@ namespace {
 const QPointF FALLBACK_OUTWARD(1, 0);
 /// ...and the image is then taken as upright: its side goes down.
 const QPointF FALLBACK_ALONG(0, 1);
+
+/// The direction of a curved side at its middle: from a little before it to a little after.
+const qreal TANGENT_STEP = 1e-3;
+/// Under this length, that direction is lost: the chord gives it instead.
+const qreal MIN_TANGENT_LENGTH = 1e-9;
 
 /// Returns v scaled to a length of 1, or fallback when v has no length.
 QPointF _normalized(const QPointF& v, const QPointF& fallback)
@@ -83,7 +90,25 @@ HandleAnchor _polylineMiddle(const QPolygonF& polyline, const QPointF& center, c
 
 }
 
-HandleAnchor handleAnchor(const MShape& shape)
+int pathHandleSide(const Path& path)
+{
+  // A free shape has no corner that stays the right side of its image.
+  const int n = path.nVertices();
+  int rightmost = -1;
+  qreal rightmostX = 0;
+  for (int i = 0; i < n; i++)
+  {
+    const qreal middleX = ShapeGeometry::pathSide(path.getVertices(), path.handlesIn(), path.handlesOut(), i).at(0.5).x();
+    if (rightmost < 0 || middleX > rightmostX)
+    {
+      rightmost = i;
+      rightmostX = middleX;
+    }
+  }
+  return rightmost;
+}
+
+HandleAnchor handleAnchor(const MShape& shape, int pathSide)
 {
   const QPointF center = shape.getCenter();
 
@@ -121,26 +146,24 @@ HandleAnchor handleAnchor(const MShape& shape)
 
   case MShape::Path:
   {
-    // The side whose middle is furthest to the right: a free shape has no corner that
-    // stays the right side of its image.
-    const int n = shape.nVertices();
-    int rightmost = -1;
-    qreal rightmostX = 0;
-    for (int i = 0; i < n; i++)
-    {
-      const qreal middleX = (shape.getVertex(i).x() + shape.getVertex((i + 1) % n).x()) / 2;
-      if (rightmost < 0 || middleX > rightmostX)
-      {
-        rightmost = i;
-        rightmostX = middleX;
-      }
-    }
-    if (rightmost < 0)
+    const Path& path = static_cast<const Path&>(shape);
+    const int side = (pathSide >= 0 && pathSide < path.nVertices()) ? pathSide : pathHandleSide(path);
+    if (side < 0)
       break;
-    polyline << shape.getVertex(rightmost) << shape.getVertex((rightmost + 1) % n);
+    // On the curve itself, across it: the handle stays attached to the outline.
+    const ShapeGeometry::PathSide curve = ShapeGeometry::pathSide(path.getVertices(), path.handlesIn(), path.handlesOut(), side);
+    const QPointF point = curve.at(0.5);
+    QPointF tangent = curve.at(0.5 + TANGENT_STEP) - curve.at(0.5 - TANGENT_STEP);
+    if (QLineF(QPointF(), tangent).length() < MIN_TANGENT_LENGTH)
+      tangent = curve.end - curve.start;
+    QPointF normal(tangent.y(), -tangent.x());
+    if (QPointF::dotProduct(normal, point - center) < 0)
+      normal = -normal;
+    if (normal.isNull())
+      normal = point - center;
+    HandleAnchor anchor { point, _normalized(normal, FALLBACK_OUTWARD), FALLBACK_ALONG };
     // The order of the vertices of a free shape says nothing of its image: the handle never
     // shows it in mirror.
-    HandleAnchor anchor = _polylineMiddle(polyline, center, FALLBACK_OUTWARD);
     anchor.along = QPointF(-anchor.outward.y(), anchor.outward.x());
     return anchor;
   }
@@ -157,9 +180,9 @@ bool HandleAnchor::isMirrored() const
   return QPointF::dotProduct(down, along) < 0;
 }
 
-QPointF handlePosition(const MShape& shape, qreal distance)
+QPointF handlePosition(const MShape& shape, qreal distance, int pathSide)
 {
-  const HandleAnchor anchor = handleAnchor(shape);
+  const HandleAnchor anchor = handleAnchor(shape, pathSide);
   return anchor.point + distance * anchor.outward;
 }
 

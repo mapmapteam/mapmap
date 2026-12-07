@@ -44,16 +44,25 @@ struct HandleAnchor {
   bool isMirrored() const;
 };
 
+class Path;
+
+/**
+ * Returns the side of a free shape that carries its handle: the one whose middle, on its curve,
+ * is furthest to the right. Returns -1 for a shape without sides.
+ */
+int pathHandleSide(const Path& path);
+
 /**
  * Returns the anchor of the handle of a shape, in the shape's
  * coordinates: the middle of side 1-2 (quad), of the last column (mesh), of
  * side 2-1 (triangle), vertex 2 (ellipse, along pointing to vertex 3), or the
- * side whose middle is furthest to the right (free shape, never in mirror).
+ * middle, on its curve, of side pathSide of a free shape (never in mirror).
+ * A pathSide of -1, or out of the shape, gives the side of pathHandleSide().
  */
-HandleAnchor handleAnchor(const MShape& shape);
+HandleAnchor handleAnchor(const MShape& shape, int pathSide = -1);
 
 /// Returns the center of the handle's icon, distance away from the shape.
-QPointF handlePosition(const MShape& shape, qreal distance);
+QPointF handlePosition(const MShape& shape, qreal distance, int pathSide = -1);
 
 /// What a drag on a handle changes: rotation and scale at once, or only one of them.
 enum class HandleMode { Free, Rotate, Scale };
