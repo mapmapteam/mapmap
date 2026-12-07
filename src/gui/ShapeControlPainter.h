@@ -99,8 +99,9 @@ public:
   PathControlPainter(ShapeGraphicsItem* shapeItem) : PolygonControlPainter(shapeItem) {}
   virtual ~PathControlPainter() {}
 
-  /// The radius of the dots of the outline in the source, in screen pixels.
-  static constexpr qreal SOURCE_DOT_RADIUS = 2.5;
+  /// The radius of the rings of the outline in the source, and their width, in screen pixels.
+  static constexpr qreal SOURCE_DOT_RADIUS = 3;
+  static constexpr qreal SOURCE_RING_WIDTH = 1;
 
   /// The radius of the disc at the end of a handle, in screen pixels.
   static constexpr qreal CURVE_HANDLE_RADIUS = 4.5;

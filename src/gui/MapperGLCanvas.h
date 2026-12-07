@@ -337,6 +337,9 @@ protected:
   // The vertex of a free shape the last right click fell on, or -1.
   int _contextVertex = -1;
 
+  // How long the status bar says where the points of a free shape are moved, in milliseconds.
+  static constexpr int FREE_SHAPE_HINT_MS = 5000;
+
   // Returns the current shape when it is a free shape that can be changed here, in the output.
   MShape::ptr _editableFreeShape();
 
