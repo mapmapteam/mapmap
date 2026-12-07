@@ -100,6 +100,10 @@ public:
 
   /// The vertex of a free shape the last right click fell on, for its menu, or a negative number.
   int contextVertex() const { return _contextVertex; }
+
+  /// The side of the free shape whose handle is dragged: it keeps the handle for the whole
+  /// gesture. -1 without such a drag.
+  int handlePathSide() const { return _handleDrag ? _handlePathSide : -1; }
   bool vertexGrabbed() const { return _vertexGrabbed; }
 
   /**
@@ -255,6 +259,8 @@ private:
   QWeakPointer<MShape> _handleShape;
   // If the current handle drag has moved the shape.
   bool _handleMoved;
+  // The side of a free shape that carries the handle during its drag, -1 otherwise.
+  int _handlePathSide = -1;
 
   // Wheel movement not yet turned into a zoom step (in 1/8 of a degree,
   // 120 per notch); see wheelEvent().

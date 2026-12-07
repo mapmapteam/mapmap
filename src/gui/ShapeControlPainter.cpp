@@ -108,8 +108,8 @@ void ShapeControlPainter::_paintHandles(QPainter *painter, MapperGLCanvas* canva
 
   const qreal zoomFactor = canvas->getZoomFactor();
   const qreal radius = MM::HANDLE_RADIUS / zoomFactor;
-  const HandleAnchor anchor = handleAnchor(*shape);
-  const QPointF center = handlePosition(*shape, MM::HANDLE_DISTANCE / zoomFactor);
+  const HandleAnchor anchor = handleAnchor(*shape, canvas->handlePathSide());
+  const QPointF center = handlePosition(*shape, MM::HANDLE_DISTANCE / zoomFactor, canvas->handlePathSide());
 
   painter->save();
 
