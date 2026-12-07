@@ -60,6 +60,8 @@ private slots:
   void layerEffectFollowsThePerspective();
   void layerEffectReadsTransparentBeyondItsPart();
   void layerEffectsReadTransparentBeyondThePartAtEveryRank();
+  void effectReadsBeyondItsEdgesAsItsWrapSays();
+  void everyWrapBuilds();
   void layerEffectAlphaThenOpacity();
   void layerEffectThenBlendMode();
   void layerEffectMixesWithTheImage();

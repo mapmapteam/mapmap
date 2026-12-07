@@ -34,6 +34,7 @@
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
 #include <QOpenGLFunctions>
+#include <QOpenGLShaderProgram>
 #include <QTemporaryDir>
 #include <QtMath>
 
@@ -97,6 +98,26 @@ const char* const FLIP_X_BODY =
 const char* const LEFT_BODY =
   "void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, isf_FragNormCoord - vec2(1.0, 0.0)); }\n";
 
+/// Reads the image half a width to the left.
+const char* const HALF_LEFT_BODY =
+  "void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, isf_FragNormCoord - vec2(0.5, 0.0)); }\n";
+
+/// A vertex shader as that of the shapes (see ShapeRenderer), for the programs of effects on
+/// layers.
+const char* const LAYER_VERTEX_SHADER =
+  "#version 120\n"
+  "attribute vec2 position;\n"
+  "attribute vec3 texCoord;\n"
+  "uniform mat4 matrix;\n"
+  "varying vec3 vTexCoord;\n"
+  "void main() {\n"
+  "  gl_Position = matrix * vec4(position, 0.0, 1.0);\n"
+  "  vTexCoord = texCoord;\n"
+  "}\n";
+
+/// The values of GL_TEXTURE_WRAP, in the order of IsfShader::TextureWrap.
+const char* const WRAP_NAMES[] = { "CLAMP_TO_BORDER", "CLAMP_TO_EDGE", "REPEAT", "MIRRORED_REPEAT" };
+
 /// Half of a colour of eight bits, as a mix of 0.5 gives it.
 const int HALF = 127;
 
@@ -109,6 +130,36 @@ IsfEffect::ShaderPtr effectShader(const QByteArray& body, const QByteArray& extr
   const QByteArray text = "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\" }" + extraInputs +
                           " ] }*/\n" + body;
   return IsfEffect::ShaderPtr(new IsfShader(IsfShader::fromText(text, TEST_ID, "effect.fs")));
+}
+
+/// Returns the shader of an effect whose image input has more keys, given as JSON members
+/// that each start with a comma.
+IsfEffect::ShaderPtr imageKeysShader(const QByteArray& body, const QByteArray& imageKeys)
+{
+  const QByteArray text = "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\"" + imageKeys +
+                          " } ] }*/\n" + body;
+  return IsfEffect::ShaderPtr(new IsfShader(IsfShader::fromText(text, TEST_ID, "effect.fs")));
+}
+
+/// Returns where a position from 0 to 1 of an image is read, as GL_TEXTURE_WRAP says, or -1
+/// where it reads transparent. Half a pixel is left aside: within the tolerance of the tests.
+double wrappedPosition(double position, IsfShader::TextureWrap wrap)
+{
+  switch (wrap)
+  {
+  case IsfShader::ClampToBorder:
+    return (position < 0 || position > 1) ? -1 : position;
+  case IsfShader::ClampToEdge:
+    return qBound(0.0, position, 1.0);
+  case IsfShader::Repeat:
+    return position - std::floor(position);
+  case IsfShader::MirroredRepeat:
+  {
+    const double inTwo = position - 2 * std::floor(position / 2);
+    return 1 - qAbs(inTwo - 1);
+  }
+  }
+  return -1;
 }
 
 /// An effect with two settings, a number and a point.
@@ -1230,6 +1281,90 @@ void TestEffects::layerEffectsReadTransparentBeyondThePartAtEveryRank()
   layer.takeEffect(left->getId());
   layer.insertEffect(1, Effect::ptr(new IsfEffect(effectShader(IDENTITY_BODY))));
   CHECK_PIXEL(drawLayer(layer, *red, vertices), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
+}
+
+void TestEffects::effectReadsBeyondItsEdgesAsItsWrapSays()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // A quarter of the image drawn into from the left, and its middle row.
+  const int column = SIZE / 4;
+  const int row = SIZE / 2;
+  const double x = (column + 0.5) / SIZE;
+  const double y = (row + 0.5) / SIZE;
+  // The layer shows the right half of the source.
+  const QRectF part(0.5, 0, 0.5, 1);
+
+  for (int wrap = IsfShader::ClampToBorder; wrap <= IsfShader::MirroredRepeat; wrap++)
+  {
+    const QByteArray keys = QByteArray(R"(, "GL_TEXTURE_WRAP": ")") + WRAP_NAMES[wrap] + "\"";
+    // Half a width and a whole width to the left: the four values read differently.
+    for (const auto& reading : { qMakePair(HALF_LEFT_BODY, 0.5), qMakePair(LEFT_BODY, 1.0) })
+    {
+      const QString where = QString("%1, %2 to the left").arg(WRAP_NAMES[wrap]).arg(reading.second);
+      const EffectImages images = positionImages(Effect::ptr(new IsfEffect(imageKeysShader(reading.first, keys))), part);
+      QVERIFY2(!images.onSource.isNull() && !images.onLayer.isNull(), qPrintable(where));
+      // Not named read: CHECK_POINT names its own variable so.
+      const double position = wrappedPosition(x - reading.second, IsfShader::TextureWrap(wrap));
+      if (position < 0)
+      {
+        // Transparent: nothing on the source, the black below on the layer.
+        QVERIFY2(images.onSource.pixelColor(column, row).alpha() <= TOLERANCE, qPrintable(where));
+        CHECK_PIXEL(images.onLayer, column, row, QColor(0, 0, 0));
+      }
+      else
+      {
+        CHECK_POINT(images.onSource, column, row, QPointF(position, y));
+        // On the layer, within its part: never the left half of the source.
+        CHECK_POINT(images.onLayer, column, row, QPointF(part.x() + part.width() * position, y));
+      }
+    }
+  }
+
+  // The image repeated jumps from its right edge to its left edge between the pixels 32 and 33,
+  // which the graphics card draws together. Read plainly, the jump would read the smallest copy
+  // of the image of the generator there: a grey, half transparent seam.
+  const int lastBeforeJump = 32;
+  const EffectImages repeated = positionImages(Effect::ptr(new IsfEffect(imageKeysShader(
+      "void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, isf_FragNormCoord - vec2(33.0 / 64.0, 0.0)); }\n",
+      R"(, "GL_TEXTURE_WRAP": "REPEAT")"))));
+  QCOMPARE(SIZE, 64);
+  CHECK_OPAQUE(repeated.onSource);
+  CHECK_POINT(repeated.onSource, lastBeforeJump, row, QPointF(1.0 - 0.5 / SIZE, y));
+  CHECK_POINT(repeated.onSource, lastBeforeJump + 1, row, QPointF(0.5 / SIZE, y));
+}
+
+void TestEffects::everyWrapBuilds()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  for (int wrap = IsfShader::ClampToBorder; wrap <= IsfShader::MirroredRepeat; wrap++)
+  {
+    const IsfEffect::ShaderPtr shader =
+        imageKeysShader(HALF_LEFT_BODY, QByteArray(R"(, "GL_TEXTURE_WRAP": ")") + WRAP_NAMES[wrap] + "\"");
+    QVERIFY2(shader->isValid(), qPrintable(shader->error()));
+    // On a source and on a layer, of an RGBA image and of the planes of a video: each a program
+    // of its own.
+    QSet<QString> keys;
+    for (EffectRenderer::Place place : { EffectRenderer::OnSource, EffectRenderer::OnLayer })
+      for (bool yuv : { false, true })
+      {
+        const QString vertex = place == EffectRenderer::OnSource ? EffectRenderer::sourceVertexShader()
+                                                                 : QString::fromLatin1(LAYER_VERTEX_SHADER);
+        QScopedPointer<QOpenGLShaderProgram> program(
+            EffectRenderer::buildProgram(vertex, EffectRenderer::fragmentShader(*shader, place, yuv), "wrap"));
+        QVERIFY2(program, WRAP_NAMES[wrap]);
+        keys.insert(EffectRenderer::programKey(*shader, place, yuv));
+      }
+    QCOMPARE(keys.size(), 4);
+  }
+  const IsfEffect::ShaderPtr border = imageKeysShader(HALF_LEFT_BODY, QByteArray());
+  const IsfEffect::ShaderPtr repeat = imageKeysShader(HALF_LEFT_BODY, R"(, "GL_TEXTURE_WRAP": "REPEAT")");
+  QVERIFY(EffectRenderer::programKey(*border, EffectRenderer::OnSource, false) !=
+          EffectRenderer::programKey(*repeat, EffectRenderer::OnSource, false));
 }
 
 void TestEffects::layerEffectAlphaThenOpacity()

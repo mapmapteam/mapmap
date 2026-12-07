@@ -117,16 +117,22 @@ const char* const YUV_SAMPLER =
   "}\n"
   "vec4 mm_sample(vec2 tc) { return mm_sample(tc, 0.0); }\n";
 
-// Transparent outside the image the effect is given, at every rank of a stack: outside the part
-// a layer shows (normCoord outside 0 to 1), and outside the source, whatever it is, since the
-// planes of a video repeat their border.
+// Beyond the edges of the image the effect is given, what its GL_TEXTURE_WRAP says (MM_WRAP, the
+// value of IsfShader::TextureWrap, defined before): transparent by default, at every rank of a
+// stack, outside the part a layer shows (normCoord outside 0 to 1). Outside the source, whatever
+// it is, transparent, since the planes of a video repeat their border.
+//
+// mm_wrap() brings a position back inside the image, from 0 to 1, or returns false where the
+// effect reads transparent. A position brought back stays half a pixel inside, so that the
+// graphics card mixes in nothing beyond the edge: on a layer, the image around the part.
 //
 // mm_readSeamless() reads at normCoord, but chooses the copy of the image as if reading at
 // smoothCoord, the same position without its jumps. Where an effect jumps from one place of
 // the image to another between two neighbouring pixels, as between two tiles, the graphics card
 // takes the jump for a very shrunk image and reads its smallest copy: a grey seam. The bias
 // gives back the copy that the size of the pixels on smoothCoord calls for. It only ever makes
-// the copy sharper.
+// the copy sharper. The image repeated by REPEAT jumps at its edges: mm_read() reads it in the
+// same way, with normCoord as the position without jumps.
 const char* const READ_FUNCTIONS =
   "vec2 mm_texCoord(vec2 normCoord) {\n"
   "  return mm_rect.xy + vec2(normCoord.x, 1.0 - normCoord.y) * mm_rect.zw;\n"
@@ -134,22 +140,53 @@ const char* const READ_FUNCTIONS =
   "bool mm_outside(vec2 tc) {\n"
   "  return tc.x < 0.0 || tc.y < 0.0 || tc.x > 1.0 || tc.y > 1.0;\n"
   "}\n"
-  "vec4 mm_read(vec2 normCoord) {\n"
-  "  vec2 tc = mm_texCoord(normCoord);\n"
-  "  if (mm_outside(normCoord) || mm_outside(tc)) return vec4(0.0);\n"
+  "bool mm_wrap(inout vec2 p, vec2 halfPixel) {\n"
+  "#if MM_WRAP == 0\n"
+  "  return !mm_outside(p);\n"
+  "#else\n"
+  "#if MM_WRAP == 2\n"
+  "  p = fract(p);\n"
+  "#elif MM_WRAP == 3\n"
+  "  p = 1.0 - abs(mod(p, 2.0) - 1.0);\n"
+  "#endif\n"
+  "  p = clamp(p, halfPixel, 1.0 - halfPixel);\n"
+  "  return true;\n"
+  "#endif\n"
+  "}\n"
+  // p: the position brought back inside, from 0 to 1; tc: where it is in the image bound.
+  "bool mm_locate(vec2 normCoord, out vec2 p, out vec2 tc) {\n"
+  "  p = normCoord;\n"
+  "  tc = vec2(0.0);\n"
+  "  if (!mm_wrap(p, 0.5 / RENDERSIZE)) return false;\n"
+  "  tc = mm_texCoord(p);\n"
+  "  if (mm_outside(tc)) return false;\n"
   "  if (mm_bottomUp) tc.y = 1.0 - tc.y;\n"
-  "  return mm_sample(tc);\n"
+  "  return true;\n"
   "}\n"
   "float mm_pixelSize(vec2 normCoord) {\n"
   "  vec2 pixels = normCoord * RENDERSIZE;\n"
   "  return max(max(length(dFdx(pixels)), length(dFdy(pixels))), 1e-6);\n"
   "}\n"
+  "float mm_bias(vec2 smoothCoord, vec2 p) {\n"
+  "  return min(0.0, log2(mm_pixelSize(smoothCoord) / mm_pixelSize(p)));\n"
+  "}\n"
+  "vec4 mm_read(vec2 normCoord) {\n"
+  "  vec2 p;\n"
+  "  vec2 tc;\n"
+  "  bool inside = mm_locate(normCoord, p, tc);\n"
+  "#if MM_WRAP == 2\n"
+  "  float bias = mm_bias(normCoord, p);\n"
+  "  return inside ? mm_sample(tc, bias) : vec4(0.0);\n"
+  "#else\n"
+  "  return inside ? mm_sample(tc) : vec4(0.0);\n"
+  "#endif\n"
+  "}\n"
   "vec4 mm_readSeamless(vec2 normCoord, vec2 smoothCoord) {\n"
-  "  float bias = min(0.0, log2(mm_pixelSize(smoothCoord) / mm_pixelSize(normCoord)));\n"
-  "  vec2 tc = mm_texCoord(normCoord);\n"
-  "  if (mm_outside(normCoord) || mm_outside(tc)) return vec4(0.0);\n"
-  "  if (mm_bottomUp) tc.y = 1.0 - tc.y;\n"
-  "  return mm_sample(tc, bias);\n"
+  "  vec2 p;\n"
+  "  vec2 tc;\n"
+  "  bool inside = mm_locate(normCoord, p, tc);\n"
+  "  float bias = mm_bias(smoothCoord, p);\n"
+  "  return inside ? mm_sample(tc, bias) : vec4(0.0);\n"
   "}\n"
   "#define IMG_NORM_PIXEL(image, normCoord) mm_read(normCoord)\n"
   "#define IMG_NORM_PIXEL_SEAMLESS(image, normCoord, smoothCoord) mm_readSeamless(normCoord, smoothCoord)\n"
@@ -258,6 +295,7 @@ QString EffectRenderer::fragmentShader(const IsfShader& shader, Place place, boo
   code.replace(mainFunction, QLatin1String(EFFECT_MAIN));
 
   QString text = QString::fromLatin1(COMMON_HEADER);
+  text += QStringLiteral("#define MM_WRAP %1\n").arg(int(shader.textureWrap()));
   text += QLatin1String(place == OnSource ? SOURCE_VARYINGS : LAYER_VARYINGS);
   text += QLatin1String(yuv ? YUV_SAMPLER : RGBA_SAMPLER);
   text += QLatin1String(READ_FUNCTIONS);
@@ -275,9 +313,10 @@ QString EffectRenderer::fragmentShader(const IsfShader& shader, Place place, boo
 QString EffectRenderer::programKey(const IsfShader& shader, Place place, bool yuv, bool blend)
 {
   // Two versions of a file, such as one edited while MapMap runs, are two programs.
-  return QStringLiteral("%1#%2#%3#%4%5").arg(shader.id(), shader.hash())
+  return QStringLiteral("%1#%2#%3#%4#wrap%5%6").arg(shader.id(), shader.hash())
       .arg(place == OnSource ? QStringLiteral("source") : QStringLiteral("layer"))
       .arg(yuv ? QStringLiteral("yuv") : QStringLiteral("rgba"))
+      .arg(int(shader.textureWrap()))
       .arg(blend && place == OnLayer ? QStringLiteral("#blend") : QString());
 }
 
@@ -382,7 +421,7 @@ bool EffectRenderer::drawLayerTriangles(Layer& layer, Texture& source, const QVe
 
 bool EffectRenderer::readsSeamless(const IsfShader& shader)
 {
-  return shader.code().contains(QLatin1String(SEAMLESS_READ));
+  return shader.code().contains(QLatin1String(SEAMLESS_READ)) || shader.textureWrap() == IsfShader::Repeat;
 }
 
 EffectRenderer::SeamlessReading::SeamlessReading(const Effect* effect, const YuvTexture* yuv)
