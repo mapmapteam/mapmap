@@ -4408,13 +4408,9 @@ No camera available in your system</source>
         <translation>मुक्त आकृति लेयर जोड़ें(&amp;F)</translation>
     </message>
     <message>
-        <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="vanished">मुक्त आकृति लेयर जोड़ें: आउटपुट एडिटर में क्लिक करके उसके बिंदु रखें</translation>
-    </message>
-    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3858"/>
         <source>Add free shape layer: click its points in the output editor or the output window</source>
-        <translation type="unfinished"></translation>
+        <translation>मुक्त आकृति लेयर जोड़ें: आउटपुट एडिटर या आउटपुट विंडो में क्लिक करके उसके बिंदु रखें</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3870"/>
@@ -5175,7 +5171,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>मुक्त आकृति के बिंदु आउटपुट एडिटर में खिसकाए जाते हैं। यहाँ पूरी आकृति खिसकती है।</translation>
     </message>
 </context>
 <context>

@@ -4398,10 +4398,6 @@ Save over it anyway?</source>
         <translation>新增自由形狀圖層(&amp;F)</translation>
     </message>
     <message>
-        <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="vanished">新增自由形狀圖層：在輸出編輯器中點選放置各點</translation>
-    </message>
-    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3893"/>
         <location filename="../src/gui/MainWindow.cpp" line="3896"/>
         <source>Restart</source>
@@ -4803,7 +4799,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3858"/>
         <source>Add free shape layer: click its points in the output editor or the output window</source>
-        <translation type="unfinished"></translation>
+        <translation>新增自由形狀圖層：在輸出編輯器或輸出視窗中點選放置各點</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4038"/>
@@ -5163,7 +5159,7 @@ The original file is not found. Please locate.</source>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>自由形狀的各點在輸出編輯器中移動。在這裡，整個形狀一起移動。</translation>
     </message>
 </context>
 <context>

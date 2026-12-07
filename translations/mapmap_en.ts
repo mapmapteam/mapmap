@@ -3785,7 +3785,7 @@ No camera available in your system</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3858"/>
         <source>Add free shape layer: click its points in the output editor or the output window</source>
-        <translation type="unfinished"></translation>
+        <translation>Add free shape layer: click its points in the output editor or the output window</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3870"/>
@@ -4566,10 +4566,6 @@ Save over it anyway?</translation>
         <translation>Add &amp;Free Shape Layer</translation>
     </message>
     <message>
-        <source>Add free shape layer: click its points in the output editor</source>
-        <translation type="vanished">Add free shape layer: click its points in the output editor</translation>
-    </message>
-    <message>
         <location filename="../src/gui/MainWindow.cpp" line="3893"/>
         <location filename="../src/gui/MainWindow.cpp" line="3896"/>
         <source>Restart</source>
@@ -5176,7 +5172,7 @@ Locked in performance mode: %2 goes back to edit mode.</translation>
     <message>
         <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
-        <translation type="unfinished"></translation>
+        <translation>The points of a free shape are moved in the output editor. Here, the whole shape moves.</translation>
     </message>
 </context>
 <context>
