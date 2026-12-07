@@ -79,6 +79,7 @@
 | <kbd>Shift</kbd> + click | Place the point across, up and down or at 45° from the last one |
 | <kbd>Shift</kbd> + drag | Hold the handles across, up and down or at 45° |
 | <kbd>Backspace</kbd> | Remove the last point while drawing, or the selected point after |
+| <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Remove the last point while drawing; after, the whole shape is one step of Undo |
 | <kbd>Return</kbd>, <kbd>Escape</kbd>, double-click, or click the first point | Finish and keep the shape |
 | Double-click a side | Add a point there, without changing the curve |
 | Double-click a point | Make a corner smooth, or a smooth point a corner |
