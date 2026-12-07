@@ -621,7 +621,7 @@
         <location filename="../src/core/Commands.cpp" line="542"/>
         <location filename="../src/core/Commands.cpp" line="563"/>
         <source>Move effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacer l&apos;effet %1</translation>
     </message>
     <message>
         <location filename="../src/core/Commands.cpp" line="202"/>
@@ -846,12 +846,12 @@
     <message>
         <location filename="../src/core/Effect.cpp" line="167"/>
         <source>The clipboard holds no effects.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le presse-papiers ne contient aucun effet.</translation>
     </message>
     <message>
         <location filename="../src/core/Effect.cpp" line="190"/>
         <source>The clipboard holds no effects that MapMap knows.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le presse-papiers ne contient aucun effet connu de MapMap.</translation>
     </message>
 </context>
 <context>
@@ -3739,37 +3739,37 @@ Aucune caméra n&apos;est disponible sur ce système.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3423"/>
         <source>Move Up</source>
-        <translation type="unfinished"></translation>
+        <translation>Monter</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3424"/>
         <source>Move the selected effect up: it applies earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>Monter l&apos;effet sélectionné : il s&apos;applique plus tôt</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3432"/>
         <source>Copy the selected effect, or the effects of the selected source or layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Copier l&apos;effet sélectionné, ou les effets de la source ou du calque sélectionnés</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3439"/>
         <source>Paste Effects</source>
-        <translation type="unfinished"></translation>
+        <translation>Coller les effets</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3440"/>
         <source>Add the copied effects to the selected source or layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter les effets copiés à la source ou au calque sélectionnés</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3447"/>
         <source>Move Down</source>
-        <translation type="unfinished"></translation>
+        <translation>Descendre</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3448"/>
         <source>Move the selected effect down: it applies later</source>
-        <translation type="unfinished"></translation>
+        <translation>Descendre l&apos;effet sélectionné : il s&apos;applique plus tard</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3576"/>
@@ -4249,7 +4249,7 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
         <location filename="../src/gui/MainWindow.cpp" line="802"/>
         <location filename="../src/gui/MainWindow.cpp" line="861"/>
         <source>Move layer</source>
-        <translation type="unfinished">Déplacer le calque</translation>
+        <translation>Déplacer le calque</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="786"/>
@@ -4259,17 +4259,17 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="795"/>
         <source>Duplicate layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Dupliquer un calque</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="795"/>
         <source>Duplicate layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Dupliquer des calques</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="841"/>
         <source>Copy effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Copier l&apos;effet %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="866"/>
@@ -4289,28 +4289,28 @@ Le fichier original est introuvable. Prière de le localiser.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1067"/>
         <source>Copy Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Copier l&apos;effet</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1067"/>
         <location filename="../src/gui/MainWindow.cpp" line="3431"/>
         <source>Copy Effects</source>
-        <translation type="unfinished"></translation>
+        <translation>Copier les effets</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1150"/>
         <source>The copied effects cannot be drawn there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les effets copiés ne peuvent pas être dessinés ici.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1159"/>
         <source>Paste effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Coller l&apos;effet %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1160"/>
         <source>Paste effects</source>
-        <translation type="unfinished"></translation>
+        <translation>Coller des effets</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1248"/>
