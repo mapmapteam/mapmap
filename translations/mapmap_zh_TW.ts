@@ -250,208 +250,214 @@
 <context>
     <name>IsfShader</name>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="211"/>
+        <location filename="../src/core/IsfShader.cpp" line="236"/>
         <source>The file %1 cannot be read.</source>
         <translation>無法讀取檔案 %1。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="230"/>
+        <location filename="../src/core/IsfShader.cpp" line="255"/>
         <source>%1 does not start with an ISF header.</source>
         <translation>%1 的開頭不是 ISF 標頭。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="236"/>
+        <location filename="../src/core/IsfShader.cpp" line="261"/>
         <source>The ISF header of %1 is not closed.</source>
         <translation>%1 的 ISF 標頭沒有結束。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="243"/>
+        <location filename="../src/core/IsfShader.cpp" line="268"/>
         <source>The ISF header of %1 is not a JSON object: %2.</source>
         <translation>%1 的 ISF 標頭不是 JSON 物件：%2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="258"/>
+        <location filename="../src/core/IsfShader.cpp" line="283"/>
         <source>%1: the key %2 is ignored.</source>
         <translation>%1：忽略鍵 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="269"/>
+        <location filename="../src/core/IsfShader.cpp" line="294"/>
         <source>%1 has %2 passes: MapMap reads shaders of one pass only.</source>
         <translation>%1 有 %2 個階段：MapMap 只讀取單一階段的著色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="271"/>
+        <location filename="../src/core/IsfShader.cpp" line="296"/>
         <source>%1 draws its pass into an image: MapMap does not read such passes yet.</source>
         <translation>%1 將其階段繪製到影像中：MapMap 尚不支援這種階段。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="274"/>
+        <location filename="../src/core/IsfShader.cpp" line="299"/>
         <source>%1 keeps images from one frame to the next: MapMap does not read such shaders yet.</source>
         <translation>%1 會在影格之間保留影像：MapMap 尚不支援這種著色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="277"/>
+        <location filename="../src/core/IsfShader.cpp" line="302"/>
         <source>%1 imports images: MapMap does not read such shaders yet.</source>
         <translation>%1 會匯入影像：MapMap 尚不支援這種著色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="302"/>
+        <location filename="../src/core/IsfShader.cpp" line="327"/>
         <source>%1: GROUPS is not a list: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="311"/>
+        <location filename="../src/core/IsfShader.cpp" line="336"/>
         <source>%1: the key %2 of group %3 is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="320"/>
+        <location filename="../src/core/IsfShader.cpp" line="345"/>
         <source>%1: group %2 of GROUPS names no group of the inputs: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="368"/>
+        <location filename="../src/core/IsfShader.cpp" line="393"/>
         <source>%1: the ACTIVE_IF of %2 is not an object: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="380"/>
+        <location filename="../src/core/IsfShader.cpp" line="405"/>
         <source>%1: the ACTIVE_IF of %2 names no input %3: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="385"/>
+        <location filename="../src/core/IsfShader.cpp" line="410"/>
         <source>%1: the ACTIVE_IF of %2 depends on %3, which it holds or is: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="404"/>
+        <location filename="../src/core/IsfShader.cpp" line="429"/>
         <source>%1: the ACTIVE_IF of %2 depends on %3, a colour, a point or an event: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="413"/>
+        <location filename="../src/core/IsfShader.cpp" line="438"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a value other than true or false: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="432"/>
+        <location filename="../src/core/IsfShader.cpp" line="457"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a value that is none of its options: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="444"/>
+        <location filename="../src/core/IsfShader.cpp" line="469"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 no bounds (MIN, MAX, ABOVE or BELOW): it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="453"/>
+        <location filename="../src/core/IsfShader.cpp" line="478"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a bound %4 that is not MIN, MAX, ABOVE or BELOW followed by a number: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="495"/>
+        <location filename="../src/core/IsfShader.cpp" line="520"/>
         <source>%1: the ACTIVE_IF of %2 asks of %3 a value it can never have: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="527"/>
+        <location filename="../src/core/IsfShader.cpp" line="540"/>
+        <source>%1: the value %2 of %3 is not known: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="578"/>
         <source>%1: input %2 has no valid NAME.</source>
         <translation>%1：輸入 %2 沒有有效的 NAME。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="534"/>
+        <location filename="../src/core/IsfShader.cpp" line="585"/>
         <source>%1: the image input %2 is refused: MapMap gives an effect one image, named %3.</source>
         <translation>%1：拒絕影像輸入 %2：MapMap 只給效果一個影像，名為 %3。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="537"/>
-        <location filename="../src/core/IsfShader.cpp" line="549"/>
+        <location filename="../src/core/IsfShader.cpp" line="588"/>
+        <location filename="../src/core/IsfShader.cpp" line="602"/>
         <source>%1: two inputs are named %2.</source>
         <translation>%1：有兩個輸入都名為 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="543"/>
+        <location filename="../src/core/IsfShader.cpp" line="596"/>
         <source>%1: the name %2 is reserved.</source>
         <translation>%1：名稱 %2 為保留名稱。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="554"/>
+        <location filename="../src/core/IsfShader.cpp" line="531"/>
+        <location filename="../src/core/IsfShader.cpp" line="607"/>
         <source>%1: the key %2 of the input %3 is ignored.</source>
         <translation>%1：忽略輸入 %3 的鍵 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="638"/>
+        <location filename="../src/core/IsfShader.cpp" line="691"/>
         <source>%1: inputs of type %2 are not read by MapMap.</source>
         <translation>%1：MapMap 不讀取類型為 %2 的輸入。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="638"/>
+        <location filename="../src/core/IsfShader.cpp" line="691"/>
         <source>(none)</source>
         <translation>（無）</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="671"/>
+        <location filename="../src/core/IsfShader.cpp" line="724"/>
         <source>%1: the unit %2 of the input %3 is ignored.</source>
         <translation>%1：忽略輸入 %3 的單位 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="693"/>
+        <location filename="../src/core/IsfShader.cpp" line="746"/>
         <source>%1: generator %2 has no valid NAME.</source>
         <translation>%1：產生器 %2 沒有有效的 NAME。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="699"/>
+        <location filename="../src/core/IsfShader.cpp" line="752"/>
         <source>%1: the generator %2 has the name of an input.</source>
         <translation>%1：產生器 %2 與某個輸入同名。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="708"/>
+        <location filename="../src/core/IsfShader.cpp" line="761"/>
         <source>%1: generators of type %2 are not read: %3 stays at 0.</source>
         <translation>%1：不讀取類型為 %2 的產生器：%3 維持為 0。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="727"/>
+        <location filename="../src/core/IsfShader.cpp" line="780"/>
         <source>%1: the generator %2 names an input that does not exist: %3.</source>
         <translation>%1：產生器 %2 指向不存在的輸入：%3。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="753"/>
+        <location filename="../src/core/IsfShader.cpp" line="806"/>
         <source>%1: the generator %2 gives its speed twice: %3 is ignored.</source>
         <translation>%1：產生器 %2 指定了兩次速度：忽略 %3。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="774"/>
+        <location filename="../src/core/IsfShader.cpp" line="827"/>
         <source>%1: the animator %2 has a shape MapMap does not draw, %3: it stays at 0.</source>
         <translation>%1：動畫器 %2 的波形 %3 是 MapMap 無法繪製的：維持為 0。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="782"/>
+        <location filename="../src/core/IsfShader.cpp" line="835"/>
         <source>%1: the parameter %2 of the generator %3 is ignored.</source>
         <translation>%1：忽略產生器 %3 的參數 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="794"/>
+        <location filename="../src/core/IsfShader.cpp" line="847"/>
         <source>%1: its #version line is ignored: MapMap compiles shaders in GLSL 1.20.</source>
         <translation>%1：忽略其 #version 行：MapMap 以 GLSL 1.20 編譯著色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="809"/>
+        <location filename="../src/core/IsfShader.cpp" line="862"/>
         <source>%1 is an effect that reads the time: MapMap does not animate effects yet.</source>
         <translation>%1 是會讀取時間的效果：MapMap 尚不支援效果動畫。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="811"/>
+        <location filename="../src/core/IsfShader.cpp" line="864"/>
         <source>%1 is an effect with GENERATORS: MapMap does not animate effects yet.</source>
         <translation>%1 是含有 GENERATORS 的效果：MapMap 尚不支援效果動畫。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="815"/>
+        <location filename="../src/core/IsfShader.cpp" line="868"/>
         <source>%1 is an effect with the event input %2: MapMap does not animate effects yet.</source>
         <translation>%1 是含有事件輸入 %2 的效果：MapMap 尚不支援效果動畫。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="818"/>
+        <location filename="../src/core/IsfShader.cpp" line="871"/>
         <source>%1: the name %2 is reserved: names starting with %3 are MapMap&apos;s.</source>
         <translation>%1：名稱 %2 為保留名稱：以 %3 開頭的名稱屬於 MapMap。</translation>
     </message>
@@ -493,22 +499,22 @@
         <translation>新增圖層</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="157"/>
+        <location filename="../src/core/Commands.cpp" line="174"/>
         <source>Move vertex</source>
         <translation>移動頂點</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="208"/>
+        <location filename="../src/core/Commands.cpp" line="225"/>
         <source>Rotate shape</source>
         <translation>旋轉形狀</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="209"/>
+        <location filename="../src/core/Commands.cpp" line="226"/>
         <source>Scale shape</source>
         <translation>縮放形狀</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="210"/>
+        <location filename="../src/core/Commands.cpp" line="227"/>
         <source>Rotate and scale shape</source>
         <translation>旋轉並縮放形狀</translation>
     </message>
@@ -533,108 +539,108 @@
         <translation>圖層移到最下層</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="321"/>
+        <location filename="../src/core/Commands.cpp" line="337"/>
         <source>Delete group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="367"/>
+        <location filename="../src/core/Commands.cpp" line="383"/>
         <source>Flip Horizontally</source>
         <translation>水平翻轉</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="367"/>
+        <location filename="../src/core/Commands.cpp" line="383"/>
         <source>Flip Image Horizontally</source>
         <translation>水平翻轉影像</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="369"/>
+        <location filename="../src/core/Commands.cpp" line="385"/>
         <source>Flip Vertically</source>
         <translation>垂直翻轉</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="369"/>
+        <location filename="../src/core/Commands.cpp" line="385"/>
         <source>Flip Image Vertically</source>
         <translation>垂直翻轉影像</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="394"/>
+        <location filename="../src/core/Commands.cpp" line="409"/>
         <source>Rotate 90° CW</source>
         <translation>順時針旋轉 90°</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="394"/>
+        <location filename="../src/core/Commands.cpp" line="409"/>
         <source>Rotate Image 90° CW</source>
         <translation>影像順時針旋轉 90°</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="396"/>
+        <location filename="../src/core/Commands.cpp" line="411"/>
         <source>Rotate 90° CCW</source>
         <translation>逆時針旋轉 90°</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="396"/>
+        <location filename="../src/core/Commands.cpp" line="411"/>
         <source>Rotate Image 90° CCW</source>
         <translation>影像逆時針旋轉 90°</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="398"/>
+        <location filename="../src/core/Commands.cpp" line="413"/>
         <source>Rotate 180°</source>
         <translation>旋轉 180°</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="398"/>
+        <location filename="../src/core/Commands.cpp" line="413"/>
         <source>Rotate Image 180°</source>
         <translation>影像旋轉 180°</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="423"/>
+        <location filename="../src/core/Commands.cpp" line="437"/>
         <source>Change output resolution</source>
         <translation>變更輸出解析度</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="507"/>
+        <location filename="../src/core/Commands.cpp" line="521"/>
         <source>Move layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="528"/>
+        <location filename="../src/core/Commands.cpp" line="542"/>
         <source>Add effect %1</source>
         <translation>新增效果 %1</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="535"/>
+        <location filename="../src/core/Commands.cpp" line="549"/>
         <source>Remove effect %1</source>
         <translation>移除效果 %1</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="548"/>
-        <location filename="../src/core/Commands.cpp" line="569"/>
+        <location filename="../src/core/Commands.cpp" line="562"/>
+        <location filename="../src/core/Commands.cpp" line="583"/>
         <source>Move effect %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="242"/>
+        <location filename="../src/core/Commands.cpp" line="258"/>
         <source>Move shape</source>
         <translation>移動形狀</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="272"/>
+        <location filename="../src/core/Commands.cpp" line="288"/>
         <source>Remove media</source>
         <translation>移除媒體</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="314"/>
+        <location filename="../src/core/Commands.cpp" line="330"/>
         <source>Delete layer</source>
         <translation>刪除圖層</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="603"/>
+        <location filename="../src/core/Layer.cpp" line="614"/>
         <source>Problem at creation of shape.</source>
         <translation>建立形狀時發生問題。</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="616"/>
+        <location filename="../src/core/Layer.cpp" line="627"/>
         <source>Unable to create shape of type &apos;%1&apos;.</source>
         <translation>無法建立類型為「%1」的形狀。</translation>
     </message>
@@ -3259,52 +3265,52 @@ Locked in performance mode</source>
 <context>
     <name>mmp::Layer</name>
     <message>
-        <location filename="../src/core/Layer.cpp" line="77"/>
+        <location filename="../src/core/Layer.cpp" line="78"/>
         <source>Blend Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="80"/>
+        <location filename="../src/core/Layer.cpp" line="81"/>
         <source>How this layer mixes with what is drawn under it, in the output.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="95"/>
+        <location filename="../src/core/Layer.cpp" line="96"/>
         <source>Solo</source>
         <translation>獨顯</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="97"/>
+        <location filename="../src/core/Layer.cpp" line="98"/>
         <source>Whether this layer is in solo: while a layer is in solo, only the layers in solo are shown.</source>
         <translation>此圖層是否獨顯：有圖層獨顯時，只顯示獨顯的圖層。</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="101"/>
+        <location filename="../src/core/Layer.cpp" line="102"/>
         <source>Visible</source>
         <translation>可見</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="104"/>
+        <location filename="../src/core/Layer.cpp" line="105"/>
         <source>Whether this layer is shown.</source>
         <translation>是否顯示此圖層。</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="110"/>
+        <location filename="../src/core/Layer.cpp" line="111"/>
         <source>Depth</source>
         <translation>深度</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="113"/>
+        <location filename="../src/core/Layer.cpp" line="114"/>
         <source>The position of this layer in the stack of layers, from 0 at the top. A layer of a group stays in its group.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="141"/>
+        <location filename="../src/core/Layer.cpp" line="142"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="146"/>
+        <location filename="../src/core/Layer.cpp" line="147"/>
         <source>The group of this layer, or 0 when it is in none. Putting a layer in a group moves it next to the other layers of the group.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3313,22 +3319,22 @@ Locked in performance mode</source>
         <translation type="vanished">此圖層在圖層堆疊中的位置。</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="123"/>
+        <location filename="../src/core/Layer.cpp" line="124"/>
         <source>Has input shape</source>
         <translation>有輸入形狀</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="125"/>
+        <location filename="../src/core/Layer.cpp" line="126"/>
         <source>Whether this layer picks the region of its source it shows with an input shape.</source>
         <translation>此圖層是否以輸入形狀選取要顯示的來源區域。</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="129"/>
+        <location filename="../src/core/Layer.cpp" line="130"/>
         <source>Source</source>
         <translation>來源</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="135"/>
+        <location filename="../src/core/Layer.cpp" line="136"/>
         <source>The source shown in this layer.</source>
         <translation>此圖層顯示的來源。</translation>
     </message>
@@ -3715,13 +3721,11 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2152"/>
         <location filename="../src/gui/MainWindow.cpp" line="2158"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2158"/>
         <location filename="../src/gui/MainWindow.cpp" line="3559"/>
         <source>&amp;Undo</source>
         <translation>復原(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2160"/>
         <location filename="../src/gui/MainWindow.cpp" line="2160"/>
         <location filename="../src/gui/MainWindow.cpp" line="3569"/>
         <source>&amp;Redo</source>
@@ -5157,7 +5161,7 @@ The original file is not found. Please locate.</source>
         <translation>%1°</translation>
     </message>
     <message>
-        <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
+        <location filename="../src/gui/MapperGLCanvas.cpp" line="807"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
         <translation>自由形狀的各點在輸出編輯器中移動。在這裡，整個形狀一起移動。</translation>
     </message>

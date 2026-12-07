@@ -250,208 +250,214 @@
 <context>
     <name>IsfShader</name>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="211"/>
+        <location filename="../src/core/IsfShader.cpp" line="236"/>
         <source>The file %1 cannot be read.</source>
         <translation>फ़ाइल %1 पढ़ी नहीं जा सकती।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="230"/>
+        <location filename="../src/core/IsfShader.cpp" line="255"/>
         <source>%1 does not start with an ISF header.</source>
         <translation>%1 ISF हेडर से शुरू नहीं होती।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="236"/>
+        <location filename="../src/core/IsfShader.cpp" line="261"/>
         <source>The ISF header of %1 is not closed.</source>
         <translation>%1 का ISF हेडर बंद नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="243"/>
+        <location filename="../src/core/IsfShader.cpp" line="268"/>
         <source>The ISF header of %1 is not a JSON object: %2.</source>
         <translation>%1 का ISF हेडर JSON ऑब्जेक्ट नहीं है: %2।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="258"/>
+        <location filename="../src/core/IsfShader.cpp" line="283"/>
         <source>%1: the key %2 is ignored.</source>
         <translation>%1: कुंजी %2 को अनदेखा किया गया।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="269"/>
+        <location filename="../src/core/IsfShader.cpp" line="294"/>
         <source>%1 has %2 passes: MapMap reads shaders of one pass only.</source>
         <translation>%1 में %2 पास हैं: MapMap केवल एक पास वाले शेडर पढ़ता है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="271"/>
+        <location filename="../src/core/IsfShader.cpp" line="296"/>
         <source>%1 draws its pass into an image: MapMap does not read such passes yet.</source>
         <translation>%1 अपना पास एक इमेज में बनाता है: MapMap अभी ऐसे पास नहीं पढ़ता।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="274"/>
+        <location filename="../src/core/IsfShader.cpp" line="299"/>
         <source>%1 keeps images from one frame to the next: MapMap does not read such shaders yet.</source>
         <translation>%1 इमेज को एक फ़्रेम से अगले फ़्रेम तक रखता है: MapMap अभी ऐसे शेडर नहीं पढ़ता।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="277"/>
+        <location filename="../src/core/IsfShader.cpp" line="302"/>
         <source>%1 imports images: MapMap does not read such shaders yet.</source>
         <translation>%1 इमेज आयात करता है: MapMap अभी ऐसे शेडर नहीं पढ़ता।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="302"/>
+        <location filename="../src/core/IsfShader.cpp" line="327"/>
         <source>%1: GROUPS is not a list: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="311"/>
+        <location filename="../src/core/IsfShader.cpp" line="336"/>
         <source>%1: the key %2 of group %3 is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="320"/>
+        <location filename="../src/core/IsfShader.cpp" line="345"/>
         <source>%1: group %2 of GROUPS names no group of the inputs: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="368"/>
+        <location filename="../src/core/IsfShader.cpp" line="393"/>
         <source>%1: the ACTIVE_IF of %2 is not an object: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="380"/>
+        <location filename="../src/core/IsfShader.cpp" line="405"/>
         <source>%1: the ACTIVE_IF of %2 names no input %3: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="385"/>
+        <location filename="../src/core/IsfShader.cpp" line="410"/>
         <source>%1: the ACTIVE_IF of %2 depends on %3, which it holds or is: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="404"/>
+        <location filename="../src/core/IsfShader.cpp" line="429"/>
         <source>%1: the ACTIVE_IF of %2 depends on %3, a colour, a point or an event: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="413"/>
+        <location filename="../src/core/IsfShader.cpp" line="438"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a value other than true or false: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="432"/>
+        <location filename="../src/core/IsfShader.cpp" line="457"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a value that is none of its options: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="444"/>
+        <location filename="../src/core/IsfShader.cpp" line="469"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 no bounds (MIN, MAX, ABOVE or BELOW): it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="453"/>
+        <location filename="../src/core/IsfShader.cpp" line="478"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a bound %4 that is not MIN, MAX, ABOVE or BELOW followed by a number: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="495"/>
+        <location filename="../src/core/IsfShader.cpp" line="520"/>
         <source>%1: the ACTIVE_IF of %2 asks of %3 a value it can never have: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="527"/>
+        <location filename="../src/core/IsfShader.cpp" line="540"/>
+        <source>%1: the value %2 of %3 is not known: it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="578"/>
         <source>%1: input %2 has no valid NAME.</source>
         <translation>%1: इनपुट %2 का कोई मान्य NAME नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="534"/>
+        <location filename="../src/core/IsfShader.cpp" line="585"/>
         <source>%1: the image input %2 is refused: MapMap gives an effect one image, named %3.</source>
         <translation>%1: इमेज इनपुट %2 अस्वीकार किया गया: MapMap इफ़ेक्ट को एक ही इमेज देता है, जिसका नाम %3 है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="537"/>
-        <location filename="../src/core/IsfShader.cpp" line="549"/>
+        <location filename="../src/core/IsfShader.cpp" line="588"/>
+        <location filename="../src/core/IsfShader.cpp" line="602"/>
         <source>%1: two inputs are named %2.</source>
         <translation>%1: दो इनपुट का नाम %2 है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="543"/>
+        <location filename="../src/core/IsfShader.cpp" line="596"/>
         <source>%1: the name %2 is reserved.</source>
         <translation>%1: नाम %2 आरक्षित है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="554"/>
+        <location filename="../src/core/IsfShader.cpp" line="531"/>
+        <location filename="../src/core/IsfShader.cpp" line="607"/>
         <source>%1: the key %2 of the input %3 is ignored.</source>
         <translation>%1: इनपुट %3 की कुंजी %2 को अनदेखा किया गया।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="638"/>
+        <location filename="../src/core/IsfShader.cpp" line="691"/>
         <source>%1: inputs of type %2 are not read by MapMap.</source>
         <translation>%1: %2 प्रकार के इनपुट MapMap नहीं पढ़ता।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="638"/>
+        <location filename="../src/core/IsfShader.cpp" line="691"/>
         <source>(none)</source>
         <translation>(कोई नहीं)</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="671"/>
+        <location filename="../src/core/IsfShader.cpp" line="724"/>
         <source>%1: the unit %2 of the input %3 is ignored.</source>
         <translation>%1: इनपुट %3 की इकाई %2 को अनदेखा किया गया।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="693"/>
+        <location filename="../src/core/IsfShader.cpp" line="746"/>
         <source>%1: generator %2 has no valid NAME.</source>
         <translation>%1: जनरेटर %2 का कोई मान्य NAME नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="699"/>
+        <location filename="../src/core/IsfShader.cpp" line="752"/>
         <source>%1: the generator %2 has the name of an input.</source>
         <translation>%1: जनरेटर %2 का नाम किसी इनपुट का नाम है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="708"/>
+        <location filename="../src/core/IsfShader.cpp" line="761"/>
         <source>%1: generators of type %2 are not read: %3 stays at 0.</source>
         <translation>%1: %2 प्रकार के जनरेटर नहीं पढ़े जाते: %3 0 पर रहता है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="727"/>
+        <location filename="../src/core/IsfShader.cpp" line="780"/>
         <source>%1: the generator %2 names an input that does not exist: %3.</source>
         <translation>%1: जनरेटर %2 ऐसे इनपुट का नाम लेता है जो मौजूद नहीं है: %3।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="753"/>
+        <location filename="../src/core/IsfShader.cpp" line="806"/>
         <source>%1: the generator %2 gives its speed twice: %3 is ignored.</source>
         <translation>%1: जनरेटर %2 अपनी गति दो बार देता है: %3 को अनदेखा किया गया।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="774"/>
+        <location filename="../src/core/IsfShader.cpp" line="827"/>
         <source>%1: the animator %2 has a shape MapMap does not draw, %3: it stays at 0.</source>
         <translation>%1: एनिमेटर %2 का आकार %3 है, जिसे MapMap नहीं बनाता: यह 0 पर रहता है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="782"/>
+        <location filename="../src/core/IsfShader.cpp" line="835"/>
         <source>%1: the parameter %2 of the generator %3 is ignored.</source>
         <translation>%1: जनरेटर %3 के पैरामीटर %2 को अनदेखा किया गया।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="794"/>
+        <location filename="../src/core/IsfShader.cpp" line="847"/>
         <source>%1: its #version line is ignored: MapMap compiles shaders in GLSL 1.20.</source>
         <translation>%1: इसकी #version पंक्ति को अनदेखा किया गया: MapMap शेडर को GLSL 1.20 में कंपाइल करता है।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="809"/>
+        <location filename="../src/core/IsfShader.cpp" line="862"/>
         <source>%1 is an effect that reads the time: MapMap does not animate effects yet.</source>
         <translation>%1 एक इफ़ेक्ट है जो समय पढ़ता है: MapMap अभी इफ़ेक्ट को एनिमेट नहीं करता।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="811"/>
+        <location filename="../src/core/IsfShader.cpp" line="864"/>
         <source>%1 is an effect with GENERATORS: MapMap does not animate effects yet.</source>
         <translation>%1 GENERATORS वाला इफ़ेक्ट है: MapMap अभी इफ़ेक्ट को एनिमेट नहीं करता।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="815"/>
+        <location filename="../src/core/IsfShader.cpp" line="868"/>
         <source>%1 is an effect with the event input %2: MapMap does not animate effects yet.</source>
         <translation>%1 इवेंट इनपुट %2 वाला इफ़ेक्ट है: MapMap अभी इफ़ेक्ट को एनिमेट नहीं करता।</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="818"/>
+        <location filename="../src/core/IsfShader.cpp" line="871"/>
         <source>%1: the name %2 is reserved: names starting with %3 are MapMap&apos;s.</source>
         <translation>%1: नाम %2 आरक्षित है: %3 से शुरू होने वाले नाम MapMap के हैं।</translation>
     </message>
@@ -493,37 +499,37 @@
         <translation>लेयर डुप्लिकेट करें</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="157"/>
+        <location filename="../src/core/Commands.cpp" line="174"/>
         <source>Move vertex</source>
         <translation>वर्टेक्स खिसकाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="208"/>
+        <location filename="../src/core/Commands.cpp" line="225"/>
         <source>Rotate shape</source>
         <translation>आकृति घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="209"/>
+        <location filename="../src/core/Commands.cpp" line="226"/>
         <source>Scale shape</source>
         <translation>आकृति स्केल करें</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="210"/>
+        <location filename="../src/core/Commands.cpp" line="227"/>
         <source>Rotate and scale shape</source>
         <translation>आकृति घुमाएँ और स्केल करें</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="242"/>
+        <location filename="../src/core/Commands.cpp" line="258"/>
         <source>Move shape</source>
         <translation>आकृति खिसकाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="272"/>
+        <location filename="../src/core/Commands.cpp" line="288"/>
         <source>Remove media</source>
         <translation>मीडिया हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="314"/>
+        <location filename="../src/core/Commands.cpp" line="330"/>
         <source>Delete layer</source>
         <translation>लेयर हटाएँ</translation>
     </message>
@@ -548,93 +554,93 @@
         <translation>लेयर सबसे नीचे ले जाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="321"/>
+        <location filename="../src/core/Commands.cpp" line="337"/>
         <source>Delete group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="367"/>
+        <location filename="../src/core/Commands.cpp" line="383"/>
         <source>Flip Image Horizontally</source>
         <translation>इमेज क्षैतिज पलटें</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="367"/>
+        <location filename="../src/core/Commands.cpp" line="383"/>
         <source>Flip Horizontally</source>
         <translation>क्षैतिज पलटें</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="369"/>
+        <location filename="../src/core/Commands.cpp" line="385"/>
         <source>Flip Image Vertically</source>
         <translation>इमेज लंबवत पलटें</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="369"/>
+        <location filename="../src/core/Commands.cpp" line="385"/>
         <source>Flip Vertically</source>
         <translation>लंबवत पलटें</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="394"/>
+        <location filename="../src/core/Commands.cpp" line="409"/>
         <source>Rotate Image 90° CW</source>
         <translation>इमेज 90° दक्षिणावर्त घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="394"/>
+        <location filename="../src/core/Commands.cpp" line="409"/>
         <source>Rotate 90° CW</source>
         <translation>90° दक्षिणावर्त घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="396"/>
+        <location filename="../src/core/Commands.cpp" line="411"/>
         <source>Rotate Image 90° CCW</source>
         <translation>इमेज 90° वामावर्त घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="396"/>
+        <location filename="../src/core/Commands.cpp" line="411"/>
         <source>Rotate 90° CCW</source>
         <translation>90° वामावर्त घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="398"/>
+        <location filename="../src/core/Commands.cpp" line="413"/>
         <source>Rotate Image 180°</source>
         <translation>इमेज 180° घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="398"/>
+        <location filename="../src/core/Commands.cpp" line="413"/>
         <source>Rotate 180°</source>
         <translation>180° घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="423"/>
+        <location filename="../src/core/Commands.cpp" line="437"/>
         <source>Change output resolution</source>
         <translation>आउटपुट रिज़ॉल्यूशन बदलें</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="507"/>
+        <location filename="../src/core/Commands.cpp" line="521"/>
         <source>Move layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="528"/>
+        <location filename="../src/core/Commands.cpp" line="542"/>
         <source>Add effect %1</source>
         <translation>इफ़ेक्ट %1 जोड़ें</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="535"/>
+        <location filename="../src/core/Commands.cpp" line="549"/>
         <source>Remove effect %1</source>
         <translation>इफ़ेक्ट %1 हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/Commands.cpp" line="548"/>
-        <location filename="../src/core/Commands.cpp" line="569"/>
+        <location filename="../src/core/Commands.cpp" line="562"/>
+        <location filename="../src/core/Commands.cpp" line="583"/>
         <source>Move effect %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="603"/>
+        <location filename="../src/core/Layer.cpp" line="614"/>
         <source>Problem at creation of shape.</source>
         <translation>आकृति बनाने में समस्या।</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="616"/>
+        <location filename="../src/core/Layer.cpp" line="627"/>
         <source>Unable to create shape of type &apos;%1&apos;.</source>
         <translation>&apos;%1&apos; प्रकार की आकृति नहीं बनाई जा सकी।</translation>
     </message>
@@ -3267,52 +3273,52 @@ Locked in performance mode</source>
 <context>
     <name>mmp::Layer</name>
     <message>
-        <location filename="../src/core/Layer.cpp" line="77"/>
+        <location filename="../src/core/Layer.cpp" line="78"/>
         <source>Blend Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="80"/>
+        <location filename="../src/core/Layer.cpp" line="81"/>
         <source>How this layer mixes with what is drawn under it, in the output.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="95"/>
+        <location filename="../src/core/Layer.cpp" line="96"/>
         <source>Solo</source>
         <translation>सोलो</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="97"/>
+        <location filename="../src/core/Layer.cpp" line="98"/>
         <source>Whether this layer is in solo: while a layer is in solo, only the layers in solo are shown.</source>
         <translation>यह लेयर सोलो में है या नहीं: जब कोई लेयर सोलो में हो, तो केवल सोलो वाली लेयर दिखती हैं।</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="101"/>
+        <location filename="../src/core/Layer.cpp" line="102"/>
         <source>Visible</source>
         <translation>दृश्यमान</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="104"/>
+        <location filename="../src/core/Layer.cpp" line="105"/>
         <source>Whether this layer is shown.</source>
         <translation>यह लेयर दिखाई जाती है या नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="110"/>
+        <location filename="../src/core/Layer.cpp" line="111"/>
         <source>Depth</source>
         <translation>गहराई</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="113"/>
+        <location filename="../src/core/Layer.cpp" line="114"/>
         <source>The position of this layer in the stack of layers, from 0 at the top. A layer of a group stays in its group.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="141"/>
+        <location filename="../src/core/Layer.cpp" line="142"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="146"/>
+        <location filename="../src/core/Layer.cpp" line="147"/>
         <source>The group of this layer, or 0 when it is in none. Putting a layer in a group moves it next to the other layers of the group.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3321,22 +3327,22 @@ Locked in performance mode</source>
         <translation type="vanished">लेयर के ढेर में इस लेयर की स्थिति।</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="123"/>
+        <location filename="../src/core/Layer.cpp" line="124"/>
         <source>Has input shape</source>
         <translation>इनपुट आकृति है</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="125"/>
+        <location filename="../src/core/Layer.cpp" line="126"/>
         <source>Whether this layer picks the region of its source it shows with an input shape.</source>
         <translation>यह लेयर अपने सोर्स का दिखाया जाने वाला हिस्सा इनपुट आकृति से चुनती है या नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="129"/>
+        <location filename="../src/core/Layer.cpp" line="130"/>
         <source>Source</source>
         <translation>सोर्स</translation>
     </message>
     <message>
-        <location filename="../src/core/Layer.cpp" line="135"/>
+        <location filename="../src/core/Layer.cpp" line="136"/>
         <source>The source shown in this layer.</source>
         <translation>इस लेयर में दिखाया गया सोर्स।</translation>
     </message>
@@ -4092,13 +4098,11 @@ No camera available in your system</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="2152"/>
         <location filename="../src/gui/MainWindow.cpp" line="2158"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2158"/>
         <location filename="../src/gui/MainWindow.cpp" line="3559"/>
         <source>&amp;Undo</source>
         <translation>पूर्ववत करें(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2160"/>
         <location filename="../src/gui/MainWindow.cpp" line="2160"/>
         <location filename="../src/gui/MainWindow.cpp" line="3569"/>
         <source>&amp;Redo</source>
@@ -5169,7 +5173,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
         <translation>%1°</translation>
     </message>
     <message>
-        <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
+        <location filename="../src/gui/MapperGLCanvas.cpp" line="807"/>
         <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
         <translation>मुक्त आकृति के बिंदु आउटपुट एडिटर में खिसकाए जाते हैं। यहाँ पूरी आकृति खिसकती है।</translation>
     </message>
