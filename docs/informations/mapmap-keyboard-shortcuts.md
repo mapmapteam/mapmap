@@ -34,6 +34,16 @@
 | <kbd>End</kbd> | Lower layer to bottom |
 | <kbd>Ctrl</kbd> + <kbd>G</kbd> | Put the selected layers in a new group |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> | Ungroup: the layers stay, the group goes |
+| <kbd>Ctrl</kbd> while dragging a layer | Duplicate it at the place of the drop (<kbd>Option</kbd> on macOS) |
+
+| Effects | |
+| --- | --- |
+| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Move the selected effect up or down: it applies earlier or later |
+| <kbd>Delete</kbd> | Remove the selected effect |
+| <kbd>Ctrl</kbd> + <kbd>C</kbd> | Copy the selected effect, or all the effects of the selected source or layer |
+| <kbd>Ctrl</kbd> + <kbd>V</kbd> | Paste the copied effects after the selected effect, or at the end |
+| Drag an effect | Move it among the effects of its source or layer, or onto another one, in either list |
+| <kbd>Ctrl</kbd> while dragging an effect | Copy it, without its links (<kbd>Option</kbd> on macOS) |
 
 | View | |
 | --- | --- |
