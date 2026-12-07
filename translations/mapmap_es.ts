@@ -626,7 +626,7 @@
         <location filename="../src/core/Commands.cpp" line="542"/>
         <location filename="../src/core/Commands.cpp" line="563"/>
         <source>Move effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Mover el efecto %1</translation>
     </message>
     <message>
         <location filename="../src/core/Layer.cpp" line="510"/>
@@ -846,12 +846,12 @@
     <message>
         <location filename="../src/core/Effect.cpp" line="167"/>
         <source>The clipboard holds no effects.</source>
-        <translation type="unfinished"></translation>
+        <translation>El portapapeles no contiene efectos.</translation>
     </message>
     <message>
         <location filename="../src/core/Effect.cpp" line="190"/>
         <source>The clipboard holds no effects that MapMap knows.</source>
-        <translation type="unfinished"></translation>
+        <translation>El portapapeles no contiene ningún efecto que MapMap conozca.</translation>
     </message>
 </context>
 <context>
@@ -4088,17 +4088,17 @@ No hay ninguna cámara disponible en el sistema.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="795"/>
         <source>Duplicate layer</source>
-        <translation type="unfinished">Duplicar capa</translation>
+        <translation>Duplicar capa</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="795"/>
         <source>Duplicate layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Duplicar capas</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="841"/>
         <source>Copy effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar el efecto %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="866"/>
@@ -4118,28 +4118,28 @@ No hay ninguna cámara disponible en el sistema.</translation>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1067"/>
         <source>Copy Effect</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar efecto</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1067"/>
         <location filename="../src/gui/MainWindow.cpp" line="3431"/>
         <source>Copy Effects</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar efectos</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1150"/>
         <source>The copied effects cannot be drawn there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Los efectos copiados no se pueden dibujar ahí.</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1159"/>
         <source>Paste effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Pegar el efecto %1</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1160"/>
         <source>Paste effects</source>
-        <translation type="unfinished"></translation>
+        <translation>Pegar efectos</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="1248"/>
@@ -4224,37 +4224,37 @@ Save over it anyway?</source>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3423"/>
         <source>Move Up</source>
-        <translation type="unfinished"></translation>
+        <translation>Subir</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3424"/>
         <source>Move the selected effect up: it applies earlier</source>
-        <translation type="unfinished"></translation>
+        <translation>Subir el efecto seleccionado: se aplica antes</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3432"/>
         <source>Copy the selected effect, or the effects of the selected source or layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar el efecto seleccionado, o los efectos de la fuente o la capa seleccionada</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3439"/>
         <source>Paste Effects</source>
-        <translation type="unfinished"></translation>
+        <translation>Pegar efectos</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3440"/>
         <source>Add the copied effects to the selected source or layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir los efectos copiados a la fuente o la capa seleccionada</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3447"/>
         <source>Move Down</source>
-        <translation type="unfinished"></translation>
+        <translation>Bajar</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3448"/>
         <source>Move the selected effect down: it applies later</source>
-        <translation type="unfinished"></translation>
+        <translation>Bajar el efecto seleccionado: se aplica después</translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="3455"/>
