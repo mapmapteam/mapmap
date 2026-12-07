@@ -42,6 +42,7 @@ private slots:
   void moveKeepsTheIdSettingsAndLinks();
   void newEffectGoesAfterTheSelectedOne();
   void effectMovedToAnotherElementKeepsItsLinks();
+  void copiedEffectsArePastedWithNewIds();
   void everyEnabledEffectActsInOrder();
   void cloneOfLayerCopiesItsEffect();
   void effectLinksAreTakenWithTheirEffect();

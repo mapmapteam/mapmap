@@ -25,6 +25,7 @@
 
 #include <QDebug>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QPointF>
 
 namespace mmp {
@@ -139,6 +140,55 @@ Effect* Effect::fromJson(const QJsonObject& obj)
   }
   effect->read(obj);
   return effect;
+}
+
+QString Effect::effectsToText(const QList<Effect::ptr>& effects)
+{
+  QJsonArray array;
+  for (const Effect::ptr& effect : effects)
+  {
+    QJsonObject obj;
+    effect->write(obj);
+    obj.remove(ProjectLabels::ID);
+    array.append(obj);
+  }
+  QJsonObject root;
+  root[ProjectLabels::EFFECTS] = array;
+  return QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Indented));
+}
+
+QList<Effect::ptr> Effect::effectsFromText(const QString& text, QString* reason)
+{
+  QList<Effect::ptr> effects;
+  QJsonParseError error;
+  const QJsonDocument document = QJsonDocument::fromJson(text.toUtf8(), &error);
+  if (!document.isObject() || !document.object().value(ProjectLabels::EFFECTS).isArray())
+  {
+    *reason = QObject::tr("The clipboard holds no effects.");
+    return effects;
+  }
+  const QJsonArray array = document.object().value(ProjectLabels::EFFECTS).toArray();
+  for (qsizetype i = 0; i < array.size(); i++)
+  {
+    if (!array.at(i).isObject())
+    {
+      qWarning().noquote() << QStringLiteral("Pasting: skipping effects[%1], which is not an object").arg(i);
+      continue;
+    }
+    // A pasted effect is a new one: it never takes the id of another.
+    QJsonObject obj = array.at(i).toObject();
+    obj.remove(ProjectLabels::ID);
+    const QString type = ProjectTypes::typeOf(obj);
+    if (!EffectTypeRegistry::instance().find(type))
+    {
+      qWarning().noquote() << QStringLiteral("Pasting: skipping effects[%1], of type \"%2\", which this version does not know").arg(i).arg(type);
+      continue;
+    }
+    effects.append(Effect::ptr(Effect::fromJson(obj)));
+  }
+  if (effects.isEmpty())
+    *reason = QObject::tr("The clipboard holds no effects that MapMap knows.");
+  return effects;
 }
 
 IsfEffect::IsfEffect(const ShaderPtr& shader, uid id)

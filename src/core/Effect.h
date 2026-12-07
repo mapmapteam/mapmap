@@ -92,6 +92,19 @@ public:
    */
   static Effect* fromJson(const QJsonObject& obj);
 
+  /**
+   * Returns effects as the text put in the clipboard: a JSON object whose array "effects" is
+   * written as in a project file, without the ids, which pasted effects do not keep.
+   */
+  static QString effectsToText(const QList<QSharedPointer<Effect>>& effects);
+
+  /**
+   * Reads effects from a text written by effectsToText(), or by hand: each one with a new id.
+   * An entry that cannot be read, or whose type this version does not know, is skipped with
+   * a warning. Returns no effect, with the reason, when the text holds none.
+   */
+  static QList<QSharedPointer<Effect>> effectsFromText(const QString& text, QString* reason);
+
   /// Writes the settings, then the id.
   void write(QJsonObject& obj) override;
 
