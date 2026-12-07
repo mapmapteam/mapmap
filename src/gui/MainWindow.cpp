@@ -2128,6 +2128,9 @@ void MainWindow::showFreeShapeDrawing(bool drawing)
   }
   else
     destinationCanvas->viewport()->unsetCursor();
+  // It may be drawn on the output window too, full screen, where the real surface shows.
+  if (outputWindow)
+    outputWindow->getCanvas()->showFreeShapeDrawing(drawing);
   updateCanvases();
 }
 
@@ -3852,9 +3855,12 @@ void MainWindow::createActions()
   // Add free shape: stays pressed while the shape is drawn, one click per point.
   addFreeShapeAction = new QAction(tr("Add &Free Shape Layer"), this);
   addFreeShapeAction->setIcon(QIcon(":/add-path"));
-  addFreeShapeAction->setToolTip(tr("Add free shape layer: click its points in the output editor"));
+  addFreeShapeAction->setToolTip(tr("Add free shape layer: click its points in the output editor or the output window"));
   addFreeShapeAction->setIconVisibleInMenu(false);
   addFreeShapeAction->setCheckable(true);
+  addFreeShapeAction->setShortcut(Qt::CTRL | Qt::Key_B);
+  // Also from the output window, full screen.
+  addFreeShapeAction->setShortcutContext(Qt::ApplicationShortcut);
   addAction(addFreeShapeAction);
   connect(addFreeShapeAction, &QAction::toggled, this, &MainWindow::triggerFreeShapeDrawing);
   addFreeShapeAction->setEnabled(false);

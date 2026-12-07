@@ -79,6 +79,12 @@ public:
   bool isSyphonOutputEnabled() const;
   void setSyphonServerName(const QString& name);
 
+  /**
+   * Shows that a free shape is being drawn, or that it no longer is: while it is, the points and
+   * the cursor of the drawing stay shown, even when the mouse is idle.
+   */
+  void showFreeShapeDrawing(bool drawing);
+
 private:
   void _drawClassicTestSignal(QPainter* painter);
   void _drawPALTestCard(QPainter *painter);

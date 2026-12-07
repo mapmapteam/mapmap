@@ -73,7 +73,7 @@
 
 | Free shapes | |
 | --- | --- |
-| Add Free Shape, in the toolbar | Draw a free shape: click its points in the output editor |
+| <kbd>Ctrl</kbd> + <kbd>B</kbd>, or Add Free Shape in the toolbar | Draw a free shape: click its points in the output editor, or in the output window, full screen |
 | Click | Place a corner |
 | Click and drag | Place a smooth point: its two handles follow the pointer, and its sides curve |
 | <kbd>Shift</kbd> + click | Place the point across, up and down or at 45° from the last one |

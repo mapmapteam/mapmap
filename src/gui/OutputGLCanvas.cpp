@@ -333,18 +333,35 @@ void OutputGLCanvas::_showEditing()
     return;
 
   _editingIsVisible = true;
-  // Use the cursor of the window again.
-  viewport()->unsetCursor();
+  // Use the cursor of the window again, or the cross where the next point of a free shape goes.
+  if (_isDrawingHere())
+    viewport()->setCursor(Qt::CrossCursor);
+  else
+    viewport()->unsetCursor();
 #ifdef Q_OS_MACOS
   setMacCursorHiddenUntilMouseMoves(false);
 #endif
   viewport()->update();
 }
 
+void OutputGLCanvas::showFreeShapeDrawing(bool drawing)
+{
+  if (drawing)
+  {
+    _editingIsVisible = false;
+    _showEditing();
+    return;
+  }
+  if (_editingIsVisible)
+    viewport()->unsetCursor();
+  _idleTimer.start();
+  viewport()->update();
+}
+
 void OutputGLCanvas::_hideEditing()
 {
-  // The user may be holding a vertex or a shape still.
-  if (QApplication::mouseButtons() != Qt::NoButton)
+  // The user may be holding a vertex or a shape still, or thinking where the next point goes.
+  if (QApplication::mouseButtons() != Qt::NoButton || _isDrawingHere())
   {
     _idleTimer.start();
     return;

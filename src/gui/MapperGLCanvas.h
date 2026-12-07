@@ -321,7 +321,7 @@ protected:
   // so that the scroll bars reach all of them, at the given view scale.
   virtual void _updateSceneRect(qreal scale);
 
-  // Returns true while a free shape is drawn in this editor: the output editor of the window.
+  // Returns true while a free shape is drawn in this editor: the output editor, or the output window.
   bool _isDrawingHere() const;
 
   // Places a point of the free shape being drawn at the pointer, kept at a multiple of 45
