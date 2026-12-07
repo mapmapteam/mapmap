@@ -87,6 +87,8 @@ HEADERS += \
     $$GUI/PanelsShown.h \
     $$GUI/SourceItemDelegate.h \
     $$GUI/SourceListItem.h \
+    $$GUI/SourceTreeWidget.h \
+    $$GUI/EffectDrag.h \
     $$GUI/OutputScreen.h \
     $$CONTROL/OscAction.h \
     $$CONTROL/RemoteSettingWrite.h \
@@ -185,6 +187,8 @@ SOURCES += \
     $$GUI/CuePanel.cpp \
     $$GUI/SourceItemDelegate.cpp \
     $$GUI/SourceListItem.cpp \
+    $$GUI/SourceTreeWidget.cpp \
+    $$GUI/EffectDrag.cpp \
     $$GUI/OutputScreen.cpp \
     $$CONTROL/OscAction.cpp \
     $$CONTROL/RemoteSettingWrite.cpp \

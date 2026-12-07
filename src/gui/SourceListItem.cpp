@@ -50,7 +50,7 @@ QTreeWidgetItem* makeEffectListItem(uid effectId, const QIcon& icon, const QStri
   item->setData(SOURCE_COLUMN, SourceEffectRole, true);
   item->setData(SOURCE_COLUMN, SourceEffectSwitchRole, switchSetting);
   item->setData(SOURCE_COLUMN, SourceEffectEnabledRole, enabled);
-  item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+  item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled);
   return item;
 }
 

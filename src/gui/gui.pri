@@ -19,6 +19,8 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/EffectInspector.h \
     $$PWD/SourceItemDelegate.h \
     $$PWD/SourceListItem.h \
+    $$PWD/SourceTreeWidget.h \
+    $$PWD/EffectDrag.h \
     $$PWD/OutputGLCanvas.h \
     $$PWD/OutputGLWindow.h \
     $$PWD/OutputResolutionEditor.h \
@@ -56,6 +58,8 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/EffectInspector.cpp \
     $$PWD/SourceItemDelegate.cpp \
     $$PWD/SourceListItem.cpp \
+    $$PWD/SourceTreeWidget.cpp \
+    $$PWD/EffectDrag.cpp \
     $$PWD/OutputGLCanvas.cpp \
     $$PWD/OutputGLWindow.cpp \
     $$PWD/OutputResolutionEditor.cpp \

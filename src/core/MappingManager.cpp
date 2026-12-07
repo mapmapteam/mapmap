@@ -22,6 +22,8 @@
 
 #include "MappingManager.h"
 
+#include "Effect.h"
+
 #include <QSet>
 #include <iostream>
 
@@ -497,6 +499,36 @@ QList<Link> MappingManager::takeEffectLinks(LinkTarget::ElementKind element, uid
       i++;
   }
   return taken;
+}
+
+bool MappingManager::moveEffectTo(LinkTarget::ElementKind from, uid fromId, uid effectId,
+                                  LinkTarget::ElementKind to, uid toId, int index, int* fromIndex)
+{
+  const Element::ptr source = linkTargetElement(LinkTarget::of(from, fromId, QString()));
+  const Element::ptr target = linkTargetElement(LinkTarget::of(to, toId, QString()));
+  if (source.isNull() || target.isNull() || source->effectById(effectId).isNull())
+    return false;
+  if (source == target)
+  {
+    if (fromIndex)
+      *fromIndex = int(source->effects().indexOf(source->effectById(effectId)));
+    return source->moveEffect(effectId, index);
+  }
+
+  int rank = -1;
+  const Effect::ptr effect = source->takeEffect(effectId, &rank);
+  if (fromIndex)
+    *fromIndex = rank;
+  // The links name the element and the effect: the effect keeps its id, the element changes.
+  QList<Link> links = takeEffectLinks(from, fromId, effectId);
+  target->insertEffect(index, effect);
+  for (Link& link : links)
+  {
+    link.target.element = to;
+    link.target.id = toId;
+    _links->add(link);
+  }
+  return true;
 }
 
 QVector<Group::ptr> MappingManager::getGroups() const

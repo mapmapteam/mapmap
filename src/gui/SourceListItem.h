@@ -47,8 +47,8 @@ const int SourceEffectEnabledRole = Qt::UserRole + 3;
 
 /**
  * Makes the row of an effect, to put under the row of its source: an icon, a name, and an eye
- * and a cross painted by SourceItemDelegate. It stays under its source: it is neither dragged
- * nor a place to drop.
+ * and a cross painted by SourceItemDelegate. It is dragged (see SourceTreeWidget), but is not
+ * a place to drop: an effect goes above or below it.
  */
 QTreeWidgetItem* makeEffectListItem(uid effectId, const QIcon& icon, const QString& name,
                                     bool enabled, const QString& switchSetting);

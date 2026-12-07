@@ -243,6 +243,25 @@ public:
    */
   QList<Link> takeEffectLinks(LinkTarget::ElementKind element, uid elementId, uid effectId);
 
+  /**
+   * Moves an effect from a source or a layer to index in the effects of another one, or of
+   * the same one. It keeps its id and its settings, and the links to its settings follow it.
+   * Whether the effect can be drawn at its new place is not checked: it is kept there, and
+   * passed over, when it cannot (see Element::activeEffects()).
+   *
+   * @param from the kind of the element that has the effect
+   * @param fromId the id of that element
+   * @param effectId the id of the effect
+   * @param to the kind of the element that receives it
+   * @param toId the id of that element
+   * @param index its rank there, kept within the list
+   * @param fromIndex receives its rank in the element it left, when not null
+   * @return false, changing nothing, when an element or the effect does not exist, or when
+   *         the effect is already there
+   */
+  bool moveEffectTo(LinkTarget::ElementKind from, uid fromId, uid effectId,
+                    LinkTarget::ElementKind to, uid toId, int index, int* fromIndex = nullptr);
+
   /// Returns the list of mappings associated with given source.
   QMap<uid, Layer::ptr> getSourceLayers(const Source::ptr source) const;
 

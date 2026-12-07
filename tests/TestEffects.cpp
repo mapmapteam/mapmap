@@ -802,6 +802,67 @@ void TestEffects::moveKeepsTheIdSettingsAndLinks()
   QCOMPARE(changes.count(), 0);
 }
 
+void TestEffects::effectMovedToAnotherElementKeepsItsLinks()
+{
+  MappingManager manager;
+  Source::ptr source(new ColorGenerator(QColor(Qt::red)));
+  manager.addSource(source);
+  MShape::ptr quad(new Quad(QPointF(0, 0), QPointF(1, 0), QPointF(1, 1), QPointF(0, 1)));
+  Layer::ptr layer(new TextureLayer(source, quad, MShape::ptr(quad->clone())));
+  manager.addLayer(layer);
+  Effect::ptr moved(new IsfEffect(settingsShader()));
+  Effect::ptr staying(new IsfEffect(settingsShader()));
+  Effect::ptr onLayer(new IsfEffect(settingsShader()));
+  source->insertEffect(0, moved);
+  source->insertEffect(1, staying);
+  layer->insertEffect(0, onLayer);
+  QVERIFY(moved->settings()->find("amount")->setValue(0.25));
+
+  // A key on a setting of the moved effect, another on the one that stays.
+  const QString movedPath = QString("effect/%1/amount").arg(moved->getId());
+  Link movedLink;
+  movedLink.trigger = LinkTrigger::forKey("M");
+  movedLink.target = LinkTarget::of(LinkTarget::SourceElement, source->getId(), movedPath);
+  QVERIFY(manager.links().add(movedLink));
+  Link stayingLink;
+  stayingLink.trigger = LinkTrigger::forKey("N");
+  stayingLink.target = LinkTarget::of(LinkTarget::SourceElement, source->getId(),
+                                      QString("effect/%1/amount").arg(staying->getId()));
+  QVERIFY(manager.links().add(stayingLink));
+
+  // To the layer, after its effect: same id, same settings, the link follows.
+  int fromIndex = -1;
+  QVERIFY(manager.moveEffectTo(LinkTarget::SourceElement, source->getId(), moved->getId(),
+                               LinkTarget::LayerElement, layer->getId(), 1, &fromIndex));
+  QCOMPARE(fromIndex, 0);
+  QCOMPARE(source->effects(), (QList<Effect::ptr>{staying}));
+  QCOMPARE(layer->effects(), (QList<Effect::ptr>{onLayer, moved}));
+  QVERIFY(!source->settings()->find(movedPath));
+  QCOMPARE(layer->settings()->find(movedPath)->value().toDouble(), 0.25);
+  const LinkTarget followed = LinkTarget::of(LinkTarget::LayerElement, layer->getId(), movedPath);
+  QCOMPARE(manager.links().count(), 2);
+  QCOMPARE(manager.links().indexOf(followed, LinkTrigger::Key) >= 0, true);
+  QCOMPARE(manager.linkTargetSetting(followed), moved->settings()->find("amount"));
+  QCOMPARE(manager.links().indexOf(stayingLink.target, LinkTrigger::Key) >= 0, true);
+
+  // And back, at its rank: what undoing it does.
+  QVERIFY(manager.moveEffectTo(LinkTarget::LayerElement, layer->getId(), moved->getId(),
+                               LinkTarget::SourceElement, source->getId(), fromIndex));
+  QCOMPARE(source->effects(), (QList<Effect::ptr>{moved, staying}));
+  QCOMPARE(layer->effects(), (QList<Effect::ptr>{onLayer}));
+  QCOMPARE(manager.linkTargetSetting(movedLink.target), moved->settings()->find("amount"));
+
+  // Within the same element, a move in its list; unknown effect or element: nothing.
+  QVERIFY(manager.moveEffectTo(LinkTarget::SourceElement, source->getId(), moved->getId(),
+                               LinkTarget::SourceElement, source->getId(), 1));
+  QCOMPARE(source->effects(), (QList<Effect::ptr>{staying, moved}));
+  QVERIFY(!manager.moveEffectTo(LinkTarget::SourceElement, source->getId(), onLayer->getId(),
+                                LinkTarget::LayerElement, layer->getId(), 0));
+  QVERIFY(!manager.moveEffectTo(LinkTarget::SourceElement, source->getId(), moved->getId(),
+                                LinkTarget::LayerElement, layer->getId() + 1000, 0));
+  QCOMPARE(source->effects(), (QList<Effect::ptr>{staying, moved}));
+}
+
 void TestEffects::newEffectGoesAfterTheSelectedOne()
 {
   Source::ptr source(new ColorGenerator(QColor(Qt::red)));

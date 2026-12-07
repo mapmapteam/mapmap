@@ -32,6 +32,7 @@
 
 #include "MM.h"
 #include "Layer.h"
+#include "EffectDrag.h"
 
 namespace mmp {
 
@@ -127,8 +128,34 @@ public:
 
   QStringList mimeTypes() const override;
   QMimeData *mimeData(const QModelIndexList &indexes) const override;
+  bool canDropMimeData(const QMimeData *data, Qt::DropAction action,
+                       int row, int column, const QModelIndex &parent) const override;
   bool dropMimeData(const QMimeData *data, Qt::DropAction action,
                         int row, int column, const QModelIndex &parent) override;
+
+  /// Sets what tells whether a dragged effect may go to a layer; without one, it may.
+  void setEffectDropFilter(const EffectDropFilter &filter) { _effectDropFilter = filter; }
+
+  /**
+   * Sets which rows take a drop: during the drag of an effect, a layer takes it onto its row
+   * or between its effects, and nothing goes between the layers; else, layers go between the
+   * rows and into groups. Called when a drag enters a view of the model (see eventFilter()).
+   */
+  void setEffectDragged(bool dragged) { _effectDragged = dragged; }
+
+  /**
+   * Sets the row pressed last in a view of the model. When several effect rows are selected,
+   * as when the copy key, which also adds to the selection, is held from the press, the drag
+   * carries the effect of the row pressed.
+   */
+  void setPressedRow(const QModelIndex &index) { _pressedRow = index; }
+
+  /**
+   * Installed on the viewport of a view of the model, tells the model what a drag that enters
+   * the view carries, before the view asks where it can go (see setEffectDragged()), and
+   * which row was pressed last (see setPressedRow()).
+   */
+  bool eventFilter(QObject *watched, QEvent *event) override;
 
   bool setData(const QModelIndex &index, const QVariant &value, int role) override;
 
@@ -208,6 +235,13 @@ signals:
    */
   void layersCopyRequested(const QVector<uid>& layerIds, uid groupId, int index);
 
+  /**
+   * Asks to put a dragged effect at rank in the effects of a layer; rank counts the rows as
+   * they are before the effect leaves its own. With copy (the copy key), a copy goes there
+   * and the effect stays where it is.
+   */
+  void effectDropRequested(const mmp::EffectDrag& drag, uid layerId, int rank, bool copy);
+
   /// Requests to move the group dragged by the view to a row of the top level, counted before
   /// it leaves its own: see MappingManager::moveGroup().
   void groupMoveRequested(uid groupId, int index);
@@ -246,6 +280,10 @@ private:
   /// Returns the layer a child row is under, or nullptr.
   const LayerItem* _parentItem(const QModelIndex &index) const;
 
+  /// Returns, in layerId and rank, where an effect dropped at row under parent goes; false
+  /// when it goes nowhere.
+  bool _effectDropPlace(int row, const QModelIndex &parent, uid *layerId, int *rank) const;
+
   /// Finds a layer: its top row, and its row in its group or -1. Returns false when unknown.
   bool _locate(uid layerId, int* topRow, int* groupRow) const;
 
@@ -259,6 +297,15 @@ private:
   void _rowChanged(const QModelIndex &index);
 
   QList<TopRow> _rows;
+
+  /// Whether the drag in a view of the model carries an effect.
+  bool _effectDragged = false;
+
+  /// The row pressed last in a view of the model.
+  QPersistentModelIndex _pressedRow;
+
+  /// Tells whether a dragged effect may go to a layer.
+  EffectDropFilter _effectDropFilter;
   QHash<uid, GroupRow> _groupRows;
 };
 

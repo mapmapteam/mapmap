@@ -20,6 +20,9 @@
  */
 
 #include "LayerTreeModel.h"
+#include <QAbstractItemView>
+#include <QDragEnterEvent>
+#include <QMouseEvent>
 #include <QIODevice>
 #include <algorithm>
 
@@ -234,18 +237,22 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
 
 Qt::ItemFlags LayerTreeModel::flags(const QModelIndex &index) const
 {
-  // Rows are dropped between the rows of the top level.
+  // Rows are dropped between the rows of the top level; an effect never is.
   if (!index.isValid())
-    return Qt::ItemIsDropEnabled;
+    return _effectDragged ? Qt::NoItemFlags : Qt::ItemIsDropEnabled;
 
-  // A child row can be selected; what else it allows comes with what it stands for.
+  // A child row, an effect, is selected and dragged. An effect goes above or below it.
   if (rowKind(index) == RowKind::Child)
-    return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
+    return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled;
+
+  // During the drag of an effect, a layer takes it onto its row; a group does not.
+  const Qt::ItemFlags effectDrop = _effectDragged ? Qt::ItemIsDropEnabled : Qt::NoItemFlags;
+  const Qt::ItemFlags layerDrop = _effectDragged ? Qt::NoItemFlags : Qt::ItemIsDropEnabled;
 
   // A group is renamed, switched and dragged as a layer. It takes layers dropped onto it,
   // which the view shows with a frame, or between its rows.
   if (rowKind(index) == RowKind::Group) {
-    const Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled;
+    const Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled | layerDrop;
     if (index.column() == MM::IconAndNameColum)
       return flags | Qt::ItemIsEditable;
     return flags | Qt::ItemIsUserCheckable;
@@ -254,9 +261,9 @@ Qt::ItemFlags LayerTreeModel::flags(const QModelIndex &index) const
   // A layer takes no drop onto it: the view shows a line, above or below it, rather than a
   // frame, which means "into a group".
   if (index.column() == MM::IconAndNameColum)
-    return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable | Qt::ItemIsDragEnabled;
+    return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable | Qt::ItemIsDragEnabled | effectDrop;
 
-  return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable | Qt::ItemIsDragEnabled;
+  return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable | Qt::ItemIsDragEnabled | effectDrop;
 }
 
 Qt::DropActions LayerTreeModel::supportedDropActions() const
@@ -276,12 +283,32 @@ const qint32 DRAGGED_GROUP = 1;
 QStringList LayerTreeModel::mimeTypes() const
 {
   QStringList types;
-  types << MIMETYPE;
+  types << MIMETYPE << EffectDrag::MIME_TYPE;
   return types;
 }
 
 QMimeData *LayerTreeModel::mimeData(const QModelIndexList &indexes) const
 {
+  // Effect rows, alone: the effect of the row pressed, else of the first one. The list of
+  // sources takes it too.
+  QModelIndex effectRow;
+  bool otherRows = false;
+  for (const QModelIndex& index : indexes) {
+    if (!index.isValid())
+      continue;
+    if (rowKind(index) != RowKind::Child)
+      otherRows = true;
+    else if (!effectRow.isValid() || index.siblingAtColumn(0) == QModelIndex(_pressedRow).siblingAtColumn(0))
+      effectRow = index;
+  }
+  if (effectRow.isValid() && !otherRows) {
+    EffectDrag drag;
+    drag.element = LinkTarget::LayerElement;
+    drag.elementId = layerIdOf(effectRow);
+    drag.effectId = rowId(effectRow);
+    return drag.toMimeData();
+  }
+
   QMimeData *mimeData = QAbstractItemModel::mimeData(indexes);
   QByteArray encodeData;
   QDataStream stream(&encodeData, QIODevice::WriteOnly);
@@ -316,8 +343,55 @@ QMimeData *LayerTreeModel::mimeData(const QModelIndexList &indexes) const
   return mimeData;
 }
 
+bool LayerTreeModel::_effectDropPlace(int row, const QModelIndex &parent, uid *layerId, int *rank) const
+{
+  // Onto a layer, after its effects; or between them.
+  if (!parent.isValid() || rowKind(parent) != RowKind::Layer)
+    return false;
+  *layerId = layerIdOf(parent);
+  *rank = row < 0 ? rowCount(parent.siblingAtColumn(0)) : row;
+  return true;
+}
+
+bool LayerTreeModel::canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const
+{
+  EffectDrag drag;
+  if (!EffectDrag::fromMimeData(data, &drag))
+    return QAbstractItemModel::canDropMimeData(data, action, row, column, parent);
+  uid layerId;
+  int rank;
+  return (action & supportedDropActions()) && _effectDropPlace(row, parent, &layerId, &rank)
+         && (!_effectDropFilter || _effectDropFilter(drag, LinkTarget::LayerElement, layerId));
+}
+
+bool LayerTreeModel::eventFilter(QObject *watched, QEvent *event)
+{
+  if (event->type() == QEvent::DragEnter) {
+    EffectDrag drag;
+    setEffectDragged(EffectDrag::fromMimeData(static_cast<QDragEnterEvent*>(event)->mimeData(), &drag));
+  }
+  else if (event->type() == QEvent::MouseButtonPress) {
+    const QAbstractItemView* view = qobject_cast<const QAbstractItemView*>(watched->parent());
+    if (view && view->model() == this)
+      setPressedRow(view->indexAt(static_cast<QMouseEvent*>(event)->position().toPoint()));
+  }
+  return QAbstractItemModel::eventFilter(watched, event);
+}
+
 bool LayerTreeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent)
 {
+  EffectDrag drag;
+  if (EffectDrag::fromMimeData(data, &drag)) {
+    if (action == Qt::IgnoreAction)
+      return true;
+    uid layerId;
+    int rank;
+    if (!canDropMimeData(data, action, row, column, parent) || !_effectDropPlace(row, parent, &layerId, &rank))
+      return false;
+    emit effectDropRequested(drag, layerId, rank, action == Qt::CopyAction);
+    return true;
+  }
+
   Q_UNUSED(column);
   if (!data->hasFormat(MIMETYPE))
     return false;

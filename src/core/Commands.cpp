@@ -547,6 +547,34 @@ MoveEffectCommand::MoveEffectCommand(MainWindow *mainWindow, LinkTarget::Element
   _to = qBound(0, to, int(owner->effects().size()) - 1);
 }
 
+MoveEffectToCommand::MoveEffectToCommand(MainWindow *mainWindow, LinkTarget::ElementKind from, uid fromId,
+                                         const Effect::ptr& effect, LinkTarget::ElementKind to, uid toId,
+                                         int index, QUndoCommand *parent) :
+  QUndoCommand(parent),
+  _mainWindow(mainWindow),
+  _from(from),
+  _fromId(fromId),
+  _effectId(effect->getId()),
+  _to(to),
+  _toId(toId),
+  _index(index),
+  _fromIndex(0)
+{
+  setText(QObject::tr("Move effect %1").arg(effect->effectName()));
+}
+
+void MoveEffectToCommand::redo()
+{
+  if (_mainWindow->getMappingManager().moveEffectTo(_from, _fromId, _effectId, _to, _toId, _index, &_fromIndex))
+    _mainWindow->updateCanvases();
+}
+
+void MoveEffectToCommand::undo()
+{
+  if (_mainWindow->getMappingManager().moveEffectTo(_to, _toId, _effectId, _from, _fromId, _fromIndex))
+    _mainWindow->updateCanvases();
+}
+
 void MoveEffectCommand::_move(int index)
 {
   Element::ptr owner = _mainWindow->getMappingManager().linkTargetElement(LinkTarget::of(_element, _elementId, QString()));

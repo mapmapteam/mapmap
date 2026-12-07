@@ -427,6 +427,36 @@ private:
   int _to;
 };
 
+/// Moves an effect from a source or a layer to another one; its links follow it.
+class MoveEffectToCommand : public QUndoCommand
+{
+public:
+  /**
+   * @param from the kind of the element that has the effect
+   * @param fromId the id of that element
+   * @param effect the effect, in the list of that element
+   * @param to the kind of the element that receives it
+   * @param toId the id of that element
+   * @param index its rank there, kept within the list
+   */
+  MoveEffectToCommand(MainWindow *mainWindow, LinkTarget::ElementKind from, uid fromId,
+                      const Effect::ptr& effect, LinkTarget::ElementKind to, uid toId, int index,
+                      QUndoCommand *parent = 0);
+
+  void undo() Q_DECL_OVERRIDE;
+  void redo() Q_DECL_OVERRIDE;
+
+private:
+  MainWindow *_mainWindow;
+  LinkTarget::ElementKind _from;
+  uid _fromId;
+  uid _effectId;
+  LinkTarget::ElementKind _to;
+  uid _toId;
+  int _index;
+  int _fromIndex;
+};
+
 }
 
 #endif /* COMMANDS_H_ */
