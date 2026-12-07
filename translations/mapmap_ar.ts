@@ -3631,7 +3631,7 @@ Locked in performance mode</source>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="232"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6898"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6935"/>
         <source>Locked in performance mode</source>
         <translation type="unfinished">مقفل في وضع العرض</translation>
     </message>
@@ -3641,34 +3641,34 @@ Locked in performance mode</source>
         <translation type="unfinished">مقفل مع الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="606"/>
         <location filename="../src/gui/MainWindow.cpp" line="607"/>
-        <location filename="../src/gui/MainWindow.cpp" line="611"/>
+        <location filename="../src/gui/MainWindow.cpp" line="608"/>
+        <location filename="../src/gui/MainWindow.cpp" line="612"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="742"/>
+        <location filename="../src/gui/MainWindow.cpp" line="743"/>
         <source>Group layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="761"/>
+        <location filename="../src/gui/MainWindow.cpp" line="762"/>
         <source>Ungroup layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="772"/>
+        <location filename="../src/gui/MainWindow.cpp" line="773"/>
         <source>New group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="785"/>
+        <location filename="../src/gui/MainWindow.cpp" line="786"/>
         <source>Delete group</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="786"/>
+        <location filename="../src/gui/MainWindow.cpp" line="787"/>
         <source>Delete the group &quot;%1&quot; and its %n layer(s)?</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -3680,1277 +3680,1287 @@ Locked in performance mode</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="794"/>
-        <location filename="../src/gui/MainWindow.cpp" line="810"/>
-        <location filename="../src/gui/MainWindow.cpp" line="869"/>
+        <location filename="../src/gui/MainWindow.cpp" line="795"/>
+        <location filename="../src/gui/MainWindow.cpp" line="811"/>
+        <location filename="../src/gui/MainWindow.cpp" line="870"/>
         <source>Move layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="794"/>
+        <location filename="../src/gui/MainWindow.cpp" line="795"/>
         <source>Move layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="803"/>
+        <location filename="../src/gui/MainWindow.cpp" line="804"/>
         <source>Duplicate layer</source>
         <translation type="unfinished">تكرار الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="803"/>
+        <location filename="../src/gui/MainWindow.cpp" line="804"/>
         <source>Duplicate layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="849"/>
+        <location filename="../src/gui/MainWindow.cpp" line="850"/>
         <source>Copy effect %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="874"/>
+        <location filename="../src/gui/MainWindow.cpp" line="875"/>
         <source>Move group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1002"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1003"/>
         <source>Used by %1 layers: changing it changes them all.</source>
         <translation>تستخدمه %1 من الطبقات: تغييره يغيّرها كلها.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1021"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1022"/>
         <source>Replace effect</source>
         <translation>استبدال التأثير</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1075"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1076"/>
         <source>Copy Effect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1075"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3587"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1076"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3621"/>
         <source>Copy Effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1158"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1159"/>
         <source>The copied effects cannot be drawn there.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1167"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1168"/>
         <source>Paste effect %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1168"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1169"/>
         <source>Paste effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1256"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4440"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1257"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4477"/>
         <source>Replace Effect</source>
         <translation>استبدال التأثير</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1256"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4433"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4498"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1257"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4470"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4535"/>
         <source>Add Effect</source>
         <translation>إضافة تأثير</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1636"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1642"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1637"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1643"/>
         <source>Open project</source>
         <translation>فتح مشروع</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1638"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1644"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1689"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1695"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1639"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1645"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1690"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1696"/>
         <source>MapMap files (*.%1)</source>
         <translation>ملفات MapMap (*.%1)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1672"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1673"/>
         <source>Save over a project of a later version?</source>
         <translation>الحفظ فوق مشروع من إصدار أحدث؟</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1673"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1674"/>
         <source>%1 was saved by a later version of MapMap, in the format %2. This version keeps what it does not know, but the later version may not open the project as it was.
 Save over it anyway?</source>
         <translation>حُفظ %1 بإصدار أحدث من MapMap، بالصيغة %2. يحتفظ هذا الإصدار بما لا يعرفه، لكن قد لا يفتح الإصدار الأحدث المشروع كما كان.
 هل تريد الحفظ فوقه على أي حال؟</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1688"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1694"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1689"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1695"/>
         <source>Save project</source>
         <translation>حفظ المشروع</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1725"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1733"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1726"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1734"/>
         <source>Import media source file</source>
         <translation>استيراد ملف مصدر وسائط</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1727"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1735"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1728"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1736"/>
         <source>Media files (%1 %2);;All files (*)</source>
         <translation>ملفات الوسائط (%1 %2);;كل الملفات (*)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1773"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1774"/>
         <source>Camera device</source>
         <translation>جهاز الكاميرا</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1774"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1775"/>
         <source>Select camera</source>
         <translation>اختيار كاميرا</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1788"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1803"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1789"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1804"/>
         <source>No camera available</source>
         <translation>لا توجد كاميرا متاحة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1788"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1803"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1789"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1804"/>
         <source>You can not use this feature!
 No camera available in your system</source>
         <translation>لا يمكنك استخدام هذه الميزة!
 لا توجد كاميرا متاحة في نظامك</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1838"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1839"/>
         <source>Syphon source added</source>
         <translation>تمت إضافة مصدر Syphon</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2051"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2052"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2152"/>
         <source>Add point</source>
         <translation>إضافة نقطة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2064"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2065"/>
         <source>Remove point</source>
         <translation>إزالة نقطة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2079"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2080"/>
         <source>Make corner</source>
         <translation>تحويل إلى نقطة زاوية</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2087"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2088"/>
         <source>Make smooth</source>
         <translation>تحويل إلى نقطة منحنية</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2101"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2102"/>
         <source>Move handle</source>
         <translation>نقل المقبض</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2202"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2233"/>
         <source>Learning MIDI for %1: press a pad for &quot;%2&quot;, or turn a knob to move it both ways. Escape stops, Delete removes the MIDI controls of the point.</source>
         <translation>تعلّم MIDI لـ %1: اضغط لوحة لـ «%2»، أو أدر زرًا دوارًا لتحريكه في الاتجاهين. Escape للإيقاف، وDelete لإزالة عناصر تحكم MIDI الخاصة بالنقطة.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2205"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2236"/>
         <source>Learning keys for %1: press a key for &quot;%2&quot;. Escape stops, Delete removes the keys of the point.</source>
         <translation>تعلّم المفاتيح لـ %1: اضغط مفتاحًا لـ «%2». Escape للإيقاف، وDelete لإزالة مفاتيح النقطة.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2208"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2239"/>
         <source>Learning MIDI: move a control or press a pad for %1. Delete removes its MIDI control.</source>
         <translation>تعلّم MIDI: حرّك عنصر تحكم أو اضغط لوحة لـ %1. Delete لإزالة عنصر تحكم MIDI الخاص به.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2211"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2242"/>
         <source>Learning MIDI: click a control outlined in blue, then move a control of the MIDI device. The MIDI controls already learned act.</source>
         <translation>تعلّم MIDI: انقر عنصر تحكم محاطًا بالأزرق، ثم حرّك عنصر تحكم في جهاز MIDI. عناصر تحكم MIDI المتعلَّمة سابقًا تعمل.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2214"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2245"/>
         <source>Learning keys: press a key for %1. Delete removes its key.</source>
         <translation>تعلّم المفاتيح: اضغط مفتاحًا لـ %1. Delete لإزالة مفتاحه.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2216"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2247"/>
         <source>Learning keys: click a control outlined in blue, then press a key. Learned keys do not act until learning stops (Escape).</source>
         <translation>تعلّم المفاتيح: انقر عنصر تحكم محاطًا بالأزرق، ثم اضغط مفتاحًا. لا تعمل المفاتيح المتعلَّمة حتى يتوقف التعلّم (Escape).</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2222"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2438"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2253"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2469"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2224"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2255"/>
         <source>Move a MIDI control for %1. Delete removes its MIDI control, Escape stops learning.</source>
         <translation>حرّك عنصر تحكم MIDI لـ %1. Delete لإزالة عنصر تحكم MIDI الخاص به، وEscape لإيقاف التعلّم.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2227"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2258"/>
         <source>MIDI learn: click a control outlined in blue, then move a control of the MIDI device. Escape stops learning.</source>
         <translation>تعلّم MIDI: انقر عنصر تحكم محاطًا بالأزرق، ثم حرّك عنصر تحكم في جهاز MIDI. Escape لإيقاف التعلّم.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2230"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2261"/>
         <source>Press a key for %1. Delete removes its key, Escape stops learning.</source>
         <translation>اضغط مفتاحًا لـ %1. Delete لإزالة مفتاحه، وEscape لإيقاف التعلّم.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2232"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2263"/>
         <source>Keyboard learn: click a control outlined in blue, then press a key. Escape stops learning.</source>
         <translation>تعلّم لوحة المفاتيح: انقر عنصر تحكم محاطًا بالأزرق، ثم اضغط مفتاحًا. Escape لإيقاف التعلّم.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2285"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2316"/>
         <source>Learning MIDI: move a control of the MIDI device, not a key. Edit &gt; Keyboard Learn learns keys.</source>
         <translation>تعلّم MIDI: حرّك عنصر تحكم في جهاز MIDI، لا مفتاحًا. لتعلّم المفاتيح: تحرير &gt; تعلّم لوحة المفاتيح.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2294"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2325"/>
         <source>%1 drives %2. Press Escape to stop learning: %1 then acts.</source>
         <translation>%1 يتحكم في %2. اضغط Escape لإيقاف التعلّم: عندها يعمل %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2297"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2328"/>
         <source>Click a control outlined in blue first, then press %1.</source>
         <translation>انقر أولًا عنصر تحكم محاطًا بالأزرق، ثم اضغط %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2305"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2336"/>
         <source>%1 is already the shortcut of %2: choose another key.</source>
         <translation>%1 هو بالفعل اختصار %2: اختر مفتاحًا آخر.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2320"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2381"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2351"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2412"/>
         <source>%1 → %2</source>
         <translation>%1 → %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2321"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2352"/>
         <source>%1 → %2: %3</source>
         <translation>%1 → %2: %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2342"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2373"/>
         <source>MIDI control removed from %1</source>
         <translation>أُزيل عنصر تحكم MIDI من %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2343"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2374"/>
         <source>Key removed from %1</source>
         <translation>أُزيل المفتاح من %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2396"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2427"/>
         <source>Click a control outlined in blue first, then move %1.</source>
         <translation>انقر أولًا عنصر تحكم محاطًا بالأزرق، ثم حرّك %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2445"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2476"/>
         <source>Input Editor: %1%</source>
         <translation>محرر الإدخال: %1%</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2446"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2477"/>
         <source>Output Editor: %1%</source>
         <translation>محرر الإخراج: %1%</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3077"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3393"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4770"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3108"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3424"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4807"/>
         <source>MapMap</source>
         <translation>MapMap</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3078"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3109"/>
         <source>Remove this source and all its associated layers?</source>
         <translation>إزالة هذا المصدر وكل الطبقات المرتبطة به؟</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3209"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3240"/>
         <source>Input Editor</source>
         <translation>محرر الإدخال</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3225"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3256"/>
         <source>Output Editor</source>
         <translation>محرر الإخراج</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3277"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3308"/>
         <source>Library</source>
         <translation>المكتبة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3278"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3309"/>
         <source>Layers</source>
         <translation>الطبقات</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3290"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3321"/>
         <source>Cues</source>
         <translation>العلامات</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3340"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3371"/>
         <source>Stop Learning</source>
         <translation>إيقاف التعلّم</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3341"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3372"/>
         <source>Stop learning (Escape)</source>
         <translation>إيقاف التعلّم (Escape)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3355"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3386"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
         <translation>رسم شكل حر في محرر الإخراج: انقر لزاوية، واسحب لمنحنى، وShift لخطوات من 45°. Backspace يزيل آخر نقطة؛ Enter أو Escape أو نقرة مزدوجة أو نقرة على النقطة الأولى تُنهي الرسم.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3362"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3393"/>
         <source>Finish</source>
         <translation>إنهاء</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3363"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3394"/>
         <source>Finish the shape (Return or Escape)</source>
         <translation>إنهاء الشكل (Enter أو Escape)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3414"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3445"/>
         <source>&amp;New</source>
         <translation>جديد(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3417"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3448"/>
         <source>Create a new project</source>
         <translation>إنشاء مشروع جديد</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3424"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3455"/>
         <source>&amp;Open…</source>
         <translation>فتح(&amp;O)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3427"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3458"/>
         <source>Open an existing project</source>
         <translation>فتح مشروع موجود</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3434"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3465"/>
         <source>&amp;Save</source>
         <translation>حفظ(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3437"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3468"/>
         <source>Save the project</source>
         <translation>حفظ المشروع</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3444"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3475"/>
         <source>Save &amp;As…</source>
         <translation>حفظ باسم(&amp;A)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3447"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3478"/>
         <source>Save the project as…</source>
         <translation>حفظ المشروع باسم…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3475"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3506"/>
         <source>No Recents Videos</source>
         <translation>لا توجد مقاطع فيديو حديثة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3480"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3511"/>
         <source>&amp;Import Media File…</source>
         <translation>استيراد ملف وسائط(&amp;I)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3483"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3514"/>
         <source>Import a video or image file…</source>
         <translation>استيراد ملف فيديو أو صورة…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3490"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3521"/>
         <source>Open &amp;Camera Device…</source>
         <translation>فتح جهاز كاميرا(&amp;C)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3494"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3525"/>
         <source>Choose your camera device…</source>
         <translation>اختر جهاز الكاميرا…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3501"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4255"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3532"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4292"/>
         <source>Add &amp;Generator</source>
         <translation>إضافة مولِّد(&amp;G)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3503"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3534"/>
         <source>Add a generator</source>
         <translation>إضافة مولِّد</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3508"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3539"/>
         <source>Add &amp;Syphon Source…</source>
         <translation>إضافة مصدر Syphon(&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3511"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3542"/>
         <source>Receive live video from another application via Syphon…</source>
         <translation>استقبال فيديو مباشر من تطبيق آخر عبر Syphon…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3519"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3550"/>
         <source>E&amp;xit</source>
         <translation>إنهاء(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3521"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3552"/>
         <source>Exit the application</source>
         <translation>إنهاء التطبيق</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3528"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2152"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2158"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2158"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3559"/>
         <source>&amp;Undo</source>
         <translation>تراجع(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3535"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2160"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2160"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3569"/>
         <source>&amp;Redo</source>
         <translation>إعادة(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3542"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3576"/>
         <source>&amp;About MapMap</source>
         <translation>حول MapMap(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3543"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3577"/>
         <source>Show the application&apos;s About box</source>
         <translation>إظهار نافذة «حول» الخاصة بالتطبيق</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3550"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3584"/>
         <source>Duplicate Layer</source>
         <translation>تكرار الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3552"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3586"/>
         <source>Duplicate layer item</source>
         <translation>تكرار عنصر الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3560"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3594"/>
         <source>Delete Layer</source>
         <translation>حذف الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3562"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3596"/>
         <source>Delete layer item</source>
         <translation>حذف عنصر الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3570"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3604"/>
         <source>Remove Effect</source>
         <translation>إزالة التأثير</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3571"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3605"/>
         <source>Remove the selected effect</source>
         <translation>إزالة التأثير المحدد</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3579"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3613"/>
         <source>Move Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3580"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3614"/>
         <source>Move the selected effect up: it applies earlier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3588"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3622"/>
         <source>Copy the selected effect, or the effects of the selected source or layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3595"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3629"/>
         <source>Paste Effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3596"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3630"/>
         <source>Add the copied effects to the selected source or layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3603"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3637"/>
         <source>Move Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3604"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3638"/>
         <source>Move the selected effect down: it applies later</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3611"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3645"/>
         <source>Rename Layer</source>
         <translation>إعادة تسمية الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3613"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3647"/>
         <source>Rename layer item</source>
         <translation>إعادة تسمية عنصر الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3621"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3655"/>
         <source>Lock Layer</source>
         <translation>قفل الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3622"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3656"/>
         <source>Lock layer item</source>
         <translation>قفل عنصر الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3632"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3666"/>
         <source>Hide Layer</source>
         <translation>إخفاء الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3633"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3667"/>
         <source>Hide layer item</source>
         <translation>إخفاء عنصر الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3643"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3677"/>
         <source>Solo Layer</source>
         <translation>إفراد الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3644"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3678"/>
         <source>Solo layer item</source>
         <translation>إفراد عنصر الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3654"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3688"/>
         <source>Rotate 90° CW</source>
         <translation>تدوير 90° يمينًا</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3656"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3690"/>
         <source>Rotate 90° clockwise. In the input view, rotates the image inside the layer.</source>
         <translation>تدوير 90° مع عقارب الساعة. في عرض الإدخال، يدير الصورة داخل الطبقة.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3663"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3697"/>
         <source>Rotate 90° CCW</source>
         <translation>تدوير 90° يسارًا</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3665"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3699"/>
         <source>Rotate 90° counterclockwise. In the input view, rotates the image inside the layer.</source>
         <translation>تدوير 90° عكس عقارب الساعة. في عرض الإدخال، يدير الصورة داخل الطبقة.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3672"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3706"/>
         <source>Rotate 180°</source>
         <translation>تدوير 180°</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3673"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3707"/>
         <source>Rotate 180°. In the input view, rotates the image inside the layer.</source>
         <translation>تدوير 180°. في عرض الإدخال، يدير الصورة داخل الطبقة.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3680"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3714"/>
         <source>Flip Horizontally</source>
         <translation>قلب أفقي</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3682"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3716"/>
         <source>Flip horizontally. In the input view, flips the image inside the layer.</source>
         <translation>قلب أفقي. في عرض الإدخال، يقلب الصورة داخل الطبقة.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3689"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3723"/>
         <source>Flip Vertically</source>
         <translation>قلب عمودي</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3691"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3725"/>
         <source>Flip vertically. In the input view, flips the image inside the layer.</source>
         <translation>قلب عمودي. في عرض الإدخال، يقلب الصورة داخل الطبقة.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3697"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3699"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3731"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3733"/>
         <source>Raise</source>
         <translation>رفع</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3705"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3707"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3739"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3741"/>
         <source>Lower</source>
         <translation>خفض</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3713"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3747"/>
         <source>Raise to Top</source>
         <translation>رفع إلى الأعلى</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3715"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3749"/>
         <source>Raise to top</source>
         <translation>رفع إلى الأعلى</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3721"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3755"/>
         <source>Lower to Bottom</source>
         <translation>خفض إلى الأسفل</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3723"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3757"/>
         <source>Lower to bottom</source>
         <translation>خفض إلى الأسفل</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3730"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3764"/>
         <source>Group</source>
         <comment>The command: put the selected layers in a group</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3732"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3766"/>
         <source>Put the selected layers in a new group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3737"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3771"/>
         <source>Ungroup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3739"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3773"/>
         <source>Take the layers out of the group, and remove the group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3744"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3778"/>
         <source>New Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3745"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3779"/>
         <source>Add a group without layers, to drag layers into</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3750"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3784"/>
         <source>Delete Source</source>
         <translation>حذف المصدر</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3752"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3786"/>
         <source>Delete source item</source>
         <translation>حذف عنصر المصدر</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3760"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3794"/>
         <source>Rename Source</source>
         <translation>إعادة تسمية المصدر</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3762"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3796"/>
         <source>Rename source item</source>
         <translation>إعادة تسمية عنصر المصدر</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3770"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3804"/>
         <source>Import New Media</source>
         <translation>استيراد وسائط جديدة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3771"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3805"/>
         <source>Import new media file if not exists on the list</source>
         <translation>استيراد ملف وسائط جديد إن لم يكن في القائمة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3777"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3811"/>
         <source>&amp;Preferences…</source>
         <translation>التفضيلات(&amp;P)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3780"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3814"/>
         <source>Configure preferences…</source>
         <translation>ضبط التفضيلات…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3789"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3823"/>
         <source>Add &amp;Mesh Layer</source>
         <translation>إضافة طبقة شبكة(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3792"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3826"/>
         <source>Add mesh layer</source>
         <translation>إضافة طبقة شبكة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3800"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3834"/>
         <source>Add &amp;Triangle Layer</source>
         <translation>إضافة طبقة مثلث(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3803"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3837"/>
         <source>Add triangle layer</source>
         <translation>إضافة طبقة مثلث</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3811"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3845"/>
         <source>Add &amp;Ellipse Layer</source>
         <translation>إضافة طبقة قطع ناقص(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3814"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3848"/>
         <source>Add ellipse layer</source>
         <translation>إضافة طبقة قطع ناقص</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3822"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3856"/>
         <source>Add &amp;Free Shape Layer</source>
         <translation>إضافة طبقة شكل حر(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3824"/>
         <source>Add free shape layer: click its points in the output editor</source>
-        <translation>إضافة طبقة شكل حر: انقر لوضع نقاطها في محرر الإخراج</translation>
+        <translation type="vanished">إضافة طبقة شكل حر: انقر لوضع نقاطها في محرر الإخراج</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3833"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3836"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3858"/>
+        <source>Add free shape layer: click its points in the output editor or the output window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="3870"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3873"/>
         <source>Play</source>
         <translation>تشغيل</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3845"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3848"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3882"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3885"/>
         <source>Pause</source>
         <translation>إيقاف مؤقت</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3856"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3859"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3893"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3896"/>
         <source>Restart</source>
         <translation>إعادة التشغيل</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3866"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3903"/>
         <source>&amp;Hide Output</source>
         <translation>إخفاء الإخراج(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3870"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3907"/>
         <source>Output in a &amp;Window</source>
         <translation>الإخراج في نافذة(&amp;W)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3877"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3914"/>
         <source>Output &amp;Fills a Screen</source>
         <translation>الإخراج يملأ شاشة(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3891"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3928"/>
         <source>Output</source>
         <translation>الإخراج</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3893"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3930"/>
         <source>Output Fills a Screen (%1). The arrow chooses how and where the output is shown.</source>
         <translation>الإخراج يملأ شاشة (%1). يحدد السهم كيف وأين يُعرض الإخراج.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3919"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3956"/>
         <source>&amp;Display Controls</source>
         <translation>عرض أدوات التحكم(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3922"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3959"/>
         <source>Display canvas controls</source>
         <translation>عرض أدوات التحكم في مساحة الرسم</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3933"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3970"/>
         <source>&amp;Display Controls of Layers of a Source</source>
         <translation>عرض أدوات تحكم طبقات المصدر(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3936"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3973"/>
         <source>Display all canvas controls related to current source</source>
         <translation>عرض كل أدوات التحكم في مساحة الرسم المرتبطة بالمصدر الحالي</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3948"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3985"/>
         <source>&amp;Sticky Vertices</source>
         <translation>رؤوس لاصقة(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3951"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3988"/>
         <source>Enable sticky vertices</source>
         <translation>تفعيل الرؤوس اللاصقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3960"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3997"/>
         <source>&amp;Keyboard Learn</source>
         <translation>تعلّم لوحة المفاتيح(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3962"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3999"/>
         <source>Link keys of the keyboard to settings: click a control, then press a key</source>
         <translation>ربط مفاتيح لوحة المفاتيح بالإعدادات: انقر عنصر تحكم، ثم اضغط مفتاحًا</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3968"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4005"/>
         <source>&amp;MIDI Learn</source>
         <translation>تعلّم MIDI(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3970"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4007"/>
         <source>Link controls and notes of a MIDI device to settings: click a control, then move a MIDI control</source>
         <translation>ربط عناصر تحكم جهاز MIDI ونوتاته بالإعدادات: انقر عنصر تحكم، ثم حرّك عنصر تحكم MIDI</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3976"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4013"/>
         <source>Learned K&amp;eys Active</source>
         <translation>المفاتيح المتعلَّمة مفعّلة(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3978"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4015"/>
         <source>Turn the learned keys off while typing for something else, and on again</source>
         <translation>إيقاف المفاتيح المتعلَّمة أثناء الكتابة لغرض آخر، ثم إعادة تشغيلها</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3985"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4022"/>
         <source>Show &amp;Test Signal</source>
         <translation>إظهار إشارة الاختبار(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3988"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4025"/>
         <source>Show Test signal</source>
         <translation>إظهار إشارة الاختبار</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4001"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4038"/>
         <source>&amp;Publish Syphon Output</source>
         <translation>نشر الإخراج عبر Syphon(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4002"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4039"/>
         <source>Publish the output composition as a Syphon server other apps can receive</source>
         <translation>نشر تركيبة الإخراج كخادم Syphon يمكن للتطبيقات الأخرى استقباله</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4017"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4054"/>
         <source>Display &amp;Undo History</source>
         <translation>عرض سجل التراجع(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4027"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4064"/>
         <source>Open Conso&amp;le</source>
         <translation>فتح الطرفية(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4038"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4075"/>
         <source>&amp;Links</source>
         <translation>الروابط(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4039"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4076"/>
         <source>List the keys linked to settings</source>
         <translation>عرض المفاتيح المربوطة بالإعدادات</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4048"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4085"/>
         <source>&amp;Auto-Mapping…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4049"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4086"/>
         <source>Film stripes projected on the scene, to see it from the projector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4053"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4090"/>
         <source>&amp;Show Auto-Mapping Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4054"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4091"/>
         <source>Show the scene seen from the projector under the shapes of the output</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4061"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4098"/>
         <source>&amp;Clear Auto-Mapping Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4062"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4099"/>
         <source>Forget the scene seen from the projector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4068"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4105"/>
         <source>Display &amp;Zoom Toolbar</source>
         <translation>عرض شريط التكبير(&amp;Z)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4078"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4115"/>
         <source>&amp;Menu Bar</source>
         <translation>شريط القوائم(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4085"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4122"/>
         <source>Main Layout</source>
         <translation>التخطيط الرئيسي</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4089"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4126"/>
         <source>Switch to the Main layout.</source>
         <translation>التبديل إلى التخطيط الرئيسي.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4093"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4130"/>
         <source>Input editor Layout</source>
         <translation>تخطيط محرر الإدخال</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4096"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4133"/>
         <source>Switch to the Input editor Layout.</source>
         <translation>التبديل إلى تخطيط محرر الإدخال.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4100"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4137"/>
         <source>Output Editor Layout</source>
         <translation>تخطيط محرر الإخراج</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4103"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4140"/>
         <source>Switch to the Output Editors Layout.</source>
         <translation>التبديل إلى تخطيط محرر الإخراج.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4113"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4150"/>
         <source>Editor</source>
         <translation>المحرر</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4115"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4152"/>
         <source>Show the editor and hide the bottom section</source>
         <translation>إظهار المحرر وإخفاء القسم السفلي</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4116"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4153"/>
         <source>Bottom Section</source>
         <translation>القسم السفلي</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4118"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4155"/>
         <source>Show the bottom section, such as the cues, and hide the editor</source>
         <translation>إظهار القسم السفلي، مثل العلامات، وإخفاء المحرر</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4119"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4156"/>
         <source>Editor and Bottom Section</source>
         <translation>المحرر والقسم السفلي</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4121"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4158"/>
         <source>Show the editor, and the bottom section under it</source>
         <translation>إظهار المحرر، والقسم السفلي تحته</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4134"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4136"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4171"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4173"/>
         <source>Zoom In</source>
         <translation>تكبير</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4142"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4144"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4179"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4181"/>
         <source>Zoom Out</source>
         <translation>تصغير</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4149"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4186"/>
         <source>Actual Pixels (1:1)</source>
         <translation>البكسلات الفعلية (1:1)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4151"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4188"/>
         <source>Show one image pixel per screen pixel</source>
         <translation>عرض بكسل واحد من الصورة لكل بكسل من الشاشة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4156"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4193"/>
         <source>Fit To View (100%)</source>
         <translation>ملاءمة العرض (100%)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4157"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4194"/>
         <source>Show the whole image or output frame</source>
         <translation>عرض الصورة كاملة أو إطار الإخراج كاملًا</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4162"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4199"/>
         <source>Output &amp;Resolution...</source>
         <translation>دقة الإخراج(&amp;R)...</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4163"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4200"/>
         <source>Choose the size of the output frame</source>
         <translation>اختيار حجم إطار الإخراج</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4168"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4205"/>
         <source>Report an issue</source>
         <translation>الإبلاغ عن مشكلة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4171"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4208"/>
         <source>Professional services &amp;&amp; custom development…</source>
         <translation>خدمات احترافية وتطوير حسب الطلب…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4172"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4209"/>
         <source>Hire Art Plus Code for video mapping installations, custom features, integration and training</source>
         <translation>استأجر Art Plus Code لتركيبات إسقاط الفيديو والميزات المخصصة والتكامل والتدريب</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4175"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4212"/>
         <source>Support the project (donate)…</source>
         <translation>ادعم المشروع (تبرّع)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4176"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4213"/>
         <source>Help fund MapMap&apos;s ongoing development</source>
         <translation>ساعد في تمويل التطوير المستمر لـ MapMap</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4179"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4216"/>
         <source>Documentation</source>
         <translation>التوثيق</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4182"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4219"/>
         <source>Submit feedback via email</source>
         <translation>إرسال ملاحظات عبر البريد الإلكتروني</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4185"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4222"/>
         <source>&amp;Keyboard shortcuts</source>
         <translation>اختصارات لوحة المفاتيح(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4189"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4226"/>
         <source>Welcome to %1…</source>
         <translation>مرحبًا بك في %1…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4193"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4230"/>
         <source>&amp;Performance Mode</source>
         <translation type="unfinished">وضع العرض(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4198"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4235"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
         <translation type="unfinished">وضع العرض (%1): تقديم العرض مع قفل الأشكال، دون إضافة أو حذف أي شيء</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4246"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4283"/>
         <source>&amp;File</source>
         <translation>ملف(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4267"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4304"/>
         <source>Open Recents Projects</source>
         <translation>فتح المشاريع الحديثة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4274"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4311"/>
         <source>Open Recents Videos</source>
         <translation>فتح مقاطع الفيديو الحديثة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4285"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4322"/>
         <source>&amp;Edit</source>
         <translation>تحرير(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4335"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4372"/>
         <source>&amp;View</source>
         <translation>عرض(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4344"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4381"/>
         <source>&amp;Output</source>
         <translation>الإخراج(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4365"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4402"/>
         <source>&amp;Tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4371"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4408"/>
         <source>&amp;Window</source>
         <translation>نافذة(&amp;W)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4400"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4437"/>
         <source>&amp;Help</source>
         <translation>مساعدة(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4423"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4460"/>
         <source>Remove Point</source>
         <translation>إزالة النقطة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4424"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4461"/>
         <source>Remove this point of the free shape; it keeps three at least</source>
         <translation>إزالة هذه النقطة من الشكل الحر؛ تبقى ثلاث نقاط على الأقل</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4450"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4487"/>
         <source>Change Layer Source</source>
         <translation>تغيير مصدر الطبقة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4513"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4550"/>
         <source>&amp;Toolbar</source>
         <translation>شريط الأدوات(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4621"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4658"/>
         <source>Performance Mode</source>
         <translation type="unfinished">وضع العرض</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4647"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4684"/>
         <source>The learned keys act again.</source>
         <translation>المفاتيح المتعلَّمة تعمل من جديد.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4648"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4685"/>
         <source>The learned keys are off: they do nothing until turned on again.</source>
         <translation>المفاتيح المتعلَّمة متوقفة: لا تفعل شيئًا حتى يُعاد تشغيلها.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4660"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4697"/>
         <source>Learned keys: on</source>
         <translation>المفاتيح المتعلَّمة: مفعّلة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4660"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4697"/>
         <source>Learned keys: off</source>
         <translation>المفاتيح المتعلَّمة: متوقفة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4661"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4698"/>
         <source>Edit &gt; Learned Keys Active (%1) turns them on and off.</source>
         <translation>تحرير &gt; المفاتيح المتعلَّمة مفعّلة (%1) يشغّلها ويوقفها.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4771"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4808"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
         <translation>تم تعديل المستند.
 هل تريد حفظ التغييرات؟</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4793"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4806"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4830"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4843"/>
         <source>Error reading mapping project file</source>
         <translation>خطأ في قراءة ملف مشروع الإسقاط</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4794"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5093"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4831"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5130"/>
         <source>Cannot read file %1:
 %2.</source>
         <translation>تتعذّر قراءة الملف %1:
 %2.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4807"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4844"/>
         <source>Cannot read %1:
 %2</source>
         <translation>تتعذّر قراءة %1:
 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4834"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4871"/>
         <source>Project of a later version</source>
         <translation>مشروع من إصدار أحدث</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4835"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4872"/>
         <source>This project was saved by a later version of MapMap, in the format %1; this version writes %2. What this version does not know is kept, but may not work as the later version intended.</source>
         <translation>حُفظ هذا المشروع بإصدار أحدث من MapMap، بالصيغة %1؛ وهذا الإصدار يكتب %2. ما لا يعرفه هذا الإصدار يُحتفظ به، لكنه قد لا يعمل كما أراد الإصدار الأحدث.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4840"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4877"/>
         <source>Project opened with missing entries</source>
         <translation>فُتح المشروع مع إدخالات مفقودة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4841"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4878"/>
         <source>MapMap skipped these project entries:
 %1</source>
         <translation>تخطّى MapMap إدخالات المشروع هذه:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4845"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4882"/>
         <source>Sources this version cannot open</source>
         <translation>مصادر لا يستطيع هذا الإصدار فتحها</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4846"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4883"/>
         <source>This project has sources of types this version of MapMap cannot open: %1.
 They are kept with their layers, which show a &quot;missing&quot; image, and saved as they are.</source>
         <translation>يحتوي هذا المشروع على مصادر من أنواع لا يستطيع هذا الإصدار من MapMap فتحها: %1.
 يُحتفظ بها مع طبقاتها، التي تعرض صورة «مفقود»، وتُحفظ كما هي.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4858"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4895"/>
         <source>File loaded</source>
         <translation>تم تحميل الملف</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="4860"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4862"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4897"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4899"/>
         <source>File loaded: %n link(s) active</source>
         <translation>
             <numerusform>تم تحميل الملف: %n رابط نشط</numerusform>
@@ -4962,7 +4972,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="4863"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4900"/>
         <source>, %n kept but not usable here</source>
         <translation>
             <numerusform>، %n منها محفوظة دون استخدام هنا</numerusform>
@@ -4974,231 +4984,231 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4877"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4892"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4914"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4929"/>
         <source>Error saving mapping project</source>
         <translation>خطأ في حفظ مشروع الإسقاط</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4878"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4915"/>
         <source>Cannot write file %1:
 %2.</source>
         <translation>تتعذّر كتابة الملف %1:
 %2.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4893"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4930"/>
         <source>Cannot rename temporary file to %1.</source>
         <translation>تعذّرت إعادة تسمية الملف المؤقت إلى %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4900"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4937"/>
         <source>File saved</source>
         <translation>تم حفظ الملف</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4916"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4936"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4953"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4973"/>
         <source>Untitled</source>
         <translation>بلا عنوان</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4937"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4974"/>
         <source>%1[*] - %2</source>
         <translation>%1[*] - %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4937"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5092"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4974"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5129"/>
         <source>MapMap Project</source>
         <translation>مشروع MapMap</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4940"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4977"/>
         <source>%1 — Performance</source>
         <translation type="unfinished">%1 — العرض</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4964"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4996"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5021"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5001"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5033"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5058"/>
         <source>&amp;%1 %2</source>
         <translation>&amp;%1 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4981"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5018"/>
         <source>Clear List</source>
         <translation>مسح القائمة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4984"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5021"/>
         <source>No Recents Projects</source>
         <translation>لا توجد مشاريع حديثة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5125"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5162"/>
         <source>File imported</source>
         <translation>تم استيراد الملف</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5151"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5188"/>
         <source>%1 added</source>
         <translation>تمت إضافة %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5457"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5494"/>
         <source>Group %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5535"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5572"/>
         <source>Output %1 × %2</source>
         <translation>الإخراج %1 × %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5536"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5573"/>
         <source>Output Editor (%1 × %2)</source>
         <translation>محرر الإخراج (%1 × %2)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5545"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5582"/>
         <source>Output Resolution</source>
         <translation>دقة الإخراج</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5547"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5584"/>
         <source>Size of the output frame, usually the resolution of the projector. The output window scales it to fill the output screen.</source>
         <translation>حجم إطار الإخراج، وهو عادةً دقة جهاز العرض. تحجّمه نافذة الإخراج لتملأ شاشة الإخراج.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5552"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5589"/>
         <source>Scale the shapes to keep them in place in the frame</source>
         <translation>تحجيم الأشكال لإبقائها في مكانها داخل الإطار</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5576"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5613"/>
         <source>%1 %2 × %3</source>
         <translation>%1 %2 × %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5768"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5839"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5805"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5876"/>
         <source>Face %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5790"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5827"/>
         <source>Auto-Mapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5882"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5919"/>
         <source>The output screen %1 is disconnected: the output is hidden until it comes back.</source>
         <translation>شاشة الإخراج %1 مفصولة: يبقى الإخراج مخفيًا حتى تعود.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5885"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5922"/>
         <source>The output screen %1 is back.</source>
         <translation>عادت شاشة الإخراج %1.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5926"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5963"/>
         <source>%1 - %2x%3</source>
         <translation>%1 - %2x%3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5931"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5968"/>
         <source> - Primary</source>
         <translation> - الرئيسية</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5948"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5985"/>
         <source>%1 - disconnected</source>
         <translation>%1 - مفصولة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6017"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6054"/>
         <source>Output Fills a Screen</source>
         <translation>الإخراج يملأ شاشة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6018"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6055"/>
         <source>The output will cover this screen. Press Esc to bring MapMap back.</source>
         <translation>سيغطي الإخراج هذه الشاشة. اضغط Esc لإعادة MapMap.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6020"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6057"/>
         <source>Cover the Screen</source>
         <translation>تغطية الشاشة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6022"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6059"/>
         <source>Don&apos;t ask again</source>
         <translation>لا تسأل مجددًا</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6122"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6159"/>
         <source>Warning</source>
         <translation>تحذير</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6123"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6160"/>
         <source>The following file is not supported: %1</source>
         <translation>الملف التالي غير مدعوم: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6150"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6187"/>
         <source>Cannot load movie</source>
         <translation>تعذّر تحميل الفيديو</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6151"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6188"/>
         <source>Unable to use file %1.
 The original file is not found. Please locate.</source>
         <translation>تعذّر استخدام الملف %1.
 لم يُعثر على الملف الأصلي. يُرجى تحديد موقعه.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6158"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6166"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6195"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6203"/>
         <source>Locate file %1</source>
         <translation>تحديد موقع الملف %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6160"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6168"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6197"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6205"/>
         <source>%1 files (%2)</source>
         <translation>ملفات %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6350"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6387"/>
         <source>Undo history</source>
         <translation>سجل التراجع</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6884"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6921"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
         <translation type="unfinished">%1
 مقفل في وضع العرض: يعيد %2 إلى وضع التحرير.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6903"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6940"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
         <translation type="unfinished">وضع العرض: الأشكال مقفلة. يعيد %1 إلى وضع التحرير.</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6907"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6944"/>
         <source>Performance mode: shapes are locked</source>
         <translation type="unfinished">وضع العرض: الأشكال مقفلة</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6908"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6945"/>
         <source>Edit mode: shapes can be changed</source>
         <translation type="unfinished">وضع التحرير: يمكن تغيير الأشكال</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6942"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6979"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
         <translation type="unfinished">مقفل في وضع العرض: يعيد %1 إلى وضع التحرير.</translation>
     </message>
@@ -5206,9 +5216,14 @@ Locked in performance mode: %2 goes back to edit mode.</source>
 <context>
     <name>mmp::MapperGLCanvas</name>
     <message>
-        <location filename="../src/gui/MapperGLCanvas.cpp" line="339"/>
+        <location filename="../src/gui/MapperGLCanvas.cpp" line="340"/>
         <source>%1°</source>
         <translation>%1°</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MapperGLCanvas.cpp" line="810"/>
+        <source>The points of a free shape are moved in the output editor. Here, the whole shape moves.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
