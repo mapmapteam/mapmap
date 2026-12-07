@@ -41,6 +41,9 @@ private slots:
   void refusesWhatEffectsDoNotRead_data();
   void refusesWhatEffectsDoNotRead();
   void notesTheReadingOfTheScreenPosition();
+  void readsWhatAnEffectReads_data();
+  void readsWhatAnEffectReads();
+  void ignoresUnknownImageKeys();
   void readsActiveConditions();
   void readsActiveConditionsOfGroups();
   void ignoresFaultyActiveConditions_data();

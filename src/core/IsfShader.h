@@ -45,7 +45,9 @@ namespace mmp {
  * A file with one input of type image named "inputImage" is an effect (see Effect): MapMap
  * gives it the image of a source or of a layer. An effect does not animate: one that reads
  * the time, declares GENERATORS or has an event input is refused. Its inputs may not start
- * with "mm_", which names what MapMap adds to its code.
+ * with "mm_", which names what MapMap adds to its code. Its image input may say what the
+ * effect reads beyond the edges of its image ("GL_TEXTURE_WRAP") and, on a layer, whether it
+ * needs the whole source ("EXTENT"); see textureWrap() and extent().
  *
  * Inputs become settings. Besides the keys of ISF, an input may give, as MapMap reads
  * them (see docs/extensions/isf.md):
@@ -92,6 +94,22 @@ public:
 
   /// Context in which the labels and descriptions of the shipped shaders are translated.
   static const char* const TRANSLATION_CONTEXT;
+
+  /**
+   * What an effect reads beyond the edges of its image, from the key "GL_TEXTURE_WRAP" of its
+   * image input: transparent ("CLAMP_TO_BORDER", without the key), the nearest edge
+   * ("CLAMP_TO_EDGE"), the image repeated ("REPEAT") or repeated as in a mirror
+   * ("MIRRORED_REPEAT"). The first three names are those of MadMapper.
+   */
+  enum TextureWrap { ClampToBorder, ClampToEdge, Repeat, MirroredRepeat };
+
+  /**
+   * What an effect on a layer is given, from the key "EXTENT" of its image input: the part of
+   * the image the layer shows ("part", without the key), or the whole source around it
+   * ("source"). Its positions go from 0 to 1 across the part in both cases. On a source, it
+   * changes nothing.
+   */
+  enum Extent { PartExtent, SourceExtent };
 
   /// The kinds of inputs MapMap reads.
   enum InputType { Float, Long, Bool, Color, Point2D, Event };
@@ -217,6 +235,12 @@ public:
   /// effect is refused on a layer, where that position says nothing of the image.
   bool readsFragCoord() const { return _readsFragCoord; }
 
+  /// Returns what an effect reads beyond the edges of its image.
+  TextureWrap textureWrap() const { return _textureWrap; }
+
+  /// Returns what an effect on a layer is given: the part the layer shows, or the whole source.
+  Extent extent() const { return _extent; }
+
   /// Name of the image input of an effect.
   static const char* const EFFECT_IMAGE_INPUT;
 
@@ -231,6 +255,9 @@ private:
 
   void _readHeader(const QJsonObject& header);
   void _readInput(const QJsonObject& object, int index);
+
+  /// Reads the keys of the image input of an effect: GL_TEXTURE_WRAP and EXTENT.
+  void _readImageKeys(const QJsonObject& object, const QString& name);
   void _readGenerator(const QJsonObject& object, int index);
   void _readGroups(const QJsonValue& groups);
   void _readCode(const QString& code);
@@ -279,6 +306,8 @@ private:
   bool _readsTime = false;
   bool _isEffect = false;
   bool _readsFragCoord = false;
+  TextureWrap _textureWrap = ClampToBorder;
+  Extent _extent = PartExtent;
 };
 
 } // namespace mmp
