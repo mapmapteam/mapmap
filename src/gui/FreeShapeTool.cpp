@@ -38,7 +38,9 @@ FreeShapeTool::FreeShapeTool(MainWindow* window)
     _window(window),
     _active(false),
     _sourceId(NULL_UID),
-    _layerId(NULL_UID)
+    _layerId(NULL_UID),
+    _lastTimestamp(0),
+    _lastKey(0)
 {
   qApp->installEventFilter(this);
 }
@@ -159,6 +161,18 @@ bool FreeShapeTool::_isForAnotherWidget()
                    || qobject_cast<QPlainTextEdit*>(focus) || qobject_cast<QAbstractSpinBox*>(focus));
 }
 
+bool FreeShapeTool::_isHandledAlready(const QKeyEvent* event)
+{
+  // A press without a time cannot be told from another one: it is never taken for a repeat.
+  if (event->timestamp() == 0)
+    return false;
+  if (event->timestamp() == _lastTimestamp && event->key() == _lastKey)
+    return true;
+  _lastTimestamp = event->timestamp();
+  _lastKey = event->key();
+  return false;
+}
+
 bool FreeShapeTool::eventFilter(QObject* watched, QEvent* event)
 {
   if (!_active || (event->type() != QEvent::KeyPress && event->type() != QEvent::ShortcutOverride))
@@ -176,8 +190,10 @@ bool FreeShapeTool::eventFilter(QObject* watched, QEvent* event)
   if (event->type() == QEvent::ShortcutOverride)
     return true;
 
-  // The key press goes through every widget up to the window: act on its first passage only.
-  if (watched != QApplication::focusWidget() && QApplication::focusWidget())
+  // Act on the first passage of the press, wherever it is: the window gets it before the
+  // widget with the focus, and taking it there stops it. A press the system sends again,
+  // another way, has the same time.
+  if (_isHandledAlready(keyEvent))
     return true;
   if (key == Qt::Key_Backspace)
     removeLastPoint();

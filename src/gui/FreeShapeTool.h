@@ -27,6 +27,8 @@
 #include "UidAllocator.h"
 #include "PathDrawing.h"
 
+class QKeyEvent;
+
 namespace mmp {
 
 class MainWindow;
@@ -92,11 +94,17 @@ private:
   /// Returns true when the key event belongs to a field being typed in, or to a dialog.
   static bool _isForAnotherWidget();
 
+  /// Returns true when this press was handled already, on an earlier passage.
+  bool _isHandledAlready(const QKeyEvent* event);
+
   MainWindow* _window;
   PathDrawing _drawing;
   bool _active;
   uid _sourceId;
   uid _layerId;
+  // The last key press handled, to act on it once.
+  ulong _lastTimestamp;
+  int _lastKey;
 };
 
 }
