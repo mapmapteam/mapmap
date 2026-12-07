@@ -357,7 +357,7 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="540"/>
         <source>%1: the value %2 of %3 is not known: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: el valor %2 de %3 es desconocido: se ignora.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="578"/>
