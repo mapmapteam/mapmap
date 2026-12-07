@@ -644,6 +644,12 @@ void MapperGLCanvas::dropEvent(QDropEvent *event)
 }
 
 
+bool MapperGLCanvas::_movesHandleAlone(Qt::KeyboardModifiers modifiers)
+{
+  // Alt, or Ctrl (Command on macOS) where the desktop keeps Alt and a drag for itself.
+  return modifiers & (Qt::AltModifier | Qt::ControlModifier);
+}
+
 int MapperGLCanvas::_vertexAt(const QPoint& viewPosition)
 {
   MShape::ptr shape = getCurrentShape();
@@ -1034,7 +1040,7 @@ void MapperGLCanvas::mouseReleaseEvent(QMouseEvent* event)
     {
       // The last step of the drag closes it in the undo history.
       if (_curveHandleMoved)
-        _dragCurveHandle(mapToScene(event->pos()), event->modifiers() & Qt::AltModifier,
+        _dragCurveHandle(mapToScene(event->pos()), _movesHandleAlone(event->modifiers()),
                          event->modifiers() & Qt::ShiftModifier, true);
       _curveHandleVertex = -1;
     }
@@ -1117,14 +1123,14 @@ void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
     return;
   }
 
-  // A handle of a curve: Alt moves it alone, Shift holds it at 45 degrees.
+  // A handle of a curve: Alt or Ctrl moves it alone, Shift holds it at 45 degrees.
   if (_curveHandleVertex >= 0)
   {
     if (!(event->buttons() & Qt::LeftButton))
       _curveHandleVertex = -1;
     else if (_curveHandleMoved
              || (event->pos() - _mousePressedPosition).manhattanLength() >= QApplication::startDragDistance())
-      _dragCurveHandle(scenePos, event->modifiers() & Qt::AltModifier, event->modifiers() & Qt::ShiftModifier, false);
+      _dragCurveHandle(scenePos, _movesHandleAlone(event->modifiers()), event->modifiers() & Qt::ShiftModifier, false);
     _lastMousePosition = event->pos();
     _mainWindow->updateMouseCoordinates();
     return;

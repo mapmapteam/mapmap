@@ -353,7 +353,7 @@ protected:
   // vertex, or -1, and tells whether it is the handle that leaves the vertex.
   int _curveHandleAt(const QPoint& viewPosition, bool* isOut);
 
-  // Moves the grabbed handle to the pointer: with keepAlone (Alt), or when the vertex is a cusp,
+  // Moves the grabbed handle to the pointer: with keepAlone (Alt or Ctrl), or when the vertex is a cusp,
   // the opposite handle stays; otherwise it stays opposite, keeping its length. With constrained
   // (Shift), the handle goes along a multiple of 45 degrees.
   void _dragCurveHandle(const QPointF& pointer, bool keepAlone, bool constrained, bool lastOfDrag);
@@ -420,6 +420,9 @@ private:
   /// Returns the index of the vertex of the current shape nearest to a position of the view,
   /// within MM::VERTEX_SELECT_RADIUS, or -1.
   int _vertexAt(const QPoint& viewPosition);
+
+  /// Returns true when the keys held make a dragged handle of a curve move alone: a cusp.
+  static bool _movesHandleAlone(Qt::KeyboardModifiers modifiers);
 
   /// Returns true iff the shape whose handle is dragged is still the current,
   /// unlocked shape (a shortcut, OSC or MCP may change it during the drag).
