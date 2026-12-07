@@ -57,7 +57,7 @@
         <file alias="pref-controls">images/icons/controls.png</file>
         <file alias="pref-advanced">images/icons/advanced.png</file>
         <file alias="pref-interface">images/icons/interface.png</file>
-        <file alias="solo-mapping">images/icons/solo.png</file>
+        <file alias="solo-mapping">images/icons/small/solo_w.svg</file>
         <file alias="toggle-test-signal">images/icons/testsignal.png</file>
     </qresource>
 </RCC>

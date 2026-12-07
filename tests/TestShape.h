@@ -27,6 +27,7 @@ private slots:
   void frozenValueKeepsShownValue();
   void singleHandleAnchors();
   void mirroredShapesAreDetected();
+  void lockBadgeSitsOnTopOfOutline();
   void freeDragKeepsHandleUnderPointer();
   void freeDragSteps();
   void switchingModeMidDragDoesNotJump();

@@ -137,6 +137,28 @@ QPointF handlePosition(const MShape& shape, qreal distance)
   return anchor.point + distance * anchor.outward;
 }
 
+QPointF lockBadgePosition(const QPolygonF& outline)
+{
+  const QRectF bounds = outline.boundingRect();
+  const qreal x = bounds.center().x();
+  bool found = false;
+  qreal top = 0;
+  for (int i = 0; i < outline.size(); i++)
+  {
+    const QPointF a = outline[i];
+    const QPointF b = outline[(i + 1) % outline.size()];
+    // Only the edges that cross the vertical line through the middle; a
+    // vertical edge on that line is met by its neighbours.
+    if (a.x() == b.x() || (a.x() - x) * (b.x() - x) > 0)
+      continue;
+    const qreal y = a.y() + (x - a.x()) / (b.x() - a.x()) * (b.y() - a.y());
+    if (!found || y < top)
+      top = y;
+    found = true;
+  }
+  return found ? QPointF(x, top) : QPointF(x, bounds.top());
+}
+
 HandleMode nextHandleMode(HandleMode mode)
 {
   switch (mode)
