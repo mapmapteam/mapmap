@@ -401,6 +401,10 @@ public slots:
   /// Moves the effect whose row is selected one rank up, so that it applies earlier; its row
   /// stays selected.
   void moveSelectedEffectUp();
+  /// Puts in the clipboard the selected effect, or the effects of the selected source or layer.
+  void copySelectedEffects();
+  /// Adds the effects of the clipboard to the selected source or layer, as one step to undo.
+  void pasteEffects();
 
   /// Moves the effect whose row is selected one rank down, so that it applies later; its row
   /// stays selected.
@@ -747,6 +751,12 @@ private:
   void moveSelectedEffect(int offset);
 
   /**
+   * Gives the source or the layer whose row, or the row of one of its effects, is selected
+   * in the list shown; false when none is.
+   */
+  bool selectedEffectOwner(LinkTarget::ElementKind* element, uid* elementId) const;
+
+  /**
    * Puts a dragged effect at rank in the effects of a source or a layer, rank counted before
    * the effect leaves its row; with copy, puts a copy there, without links. Refused where the
    * effect cannot be drawn. Selects the effect at its new place.
@@ -855,6 +865,10 @@ private:
   /// layerRaiseAction and layerLowerAction meanwhile.
   QAction *moveEffectUpAction;
   QAction *moveEffectDownAction;
+  /// Copies the selected effect, or the effects of the selected source or layer.
+  QAction *copyEffectsAction;
+  /// Pastes the effects of the clipboard where Add Effect puts an effect.
+  QAction *pasteEffectsAction;
   QAction *renameLayerAction;
   QAction *layerSoloAction;
   QAction *layerLockedAction;

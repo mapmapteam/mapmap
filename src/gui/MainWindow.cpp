@@ -55,6 +55,7 @@
 #include <sstream>
 #include <string>
 #include <QOpenGLWidget>
+#include <QClipboard>
 #include <QGuiApplication>
 #include <QScreen>
 #include <QDialogButtonBox>
@@ -1058,6 +1059,15 @@ void MainWindow::updateEffectActions()
   layerRaiseAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(Qt::Key_PageUp));
   layerLowerAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(Qt::Key_PageDown));
 
+  // Copy one effect from its row, all of them from the row of their element.
+  LinkTarget::ElementKind ownerKind;
+  uid ownerId;
+  const bool hasOwner = selectedEffectOwner(&ownerKind, &ownerId);
+  const Element::ptr owner = hasOwner ? effectOwner(ownerKind, ownerId) : Element::ptr();
+  copyEffectsAction->setText(hasEffect ? tr("Copy Effect") : tr("Copy Effects"));
+  copyEffectsAction->setEnabled(hasEffect || (!owner.isNull() && !owner->effects().isEmpty()));
+  pasteEffectsAction->setEnabled(!owner.isNull());
+
   // The effect selected last is kept while the row of its element is selected, as a right
   // click on that row selects it before the menu opens.
   if (hasEffect) {
@@ -1076,6 +1086,84 @@ void MainWindow::updateEffectActions()
   }
   if (!ownerSelected)
     _lastSelectedEffect.elementId = NULL_UID;
+}
+
+bool MainWindow::selectedEffectOwner(LinkTarget::ElementKind* element, uid* elementId) const
+{
+  if (contentTab->currentWidget() == layerSplitter) {
+    const QModelIndex index = layerList->currentIndex();
+    const LayerTreeModel::RowKind kind = layerListModel->rowKind(index);
+    if (!index.isValid() || (kind != LayerTreeModel::RowKind::Layer && kind != LayerTreeModel::RowKind::Child))
+      return false;
+    *element = LinkTarget::LayerElement;
+    *elementId = layerListModel->layerIdOf(index);
+    return true;
+  }
+  if (contentTab->currentWidget() == sourceSplitter) {
+    const QTreeWidgetItem* item = sourceList->currentItem();
+    if (!item)
+      return false;
+    *element = LinkTarget::SourceElement;
+    *elementId = getItemId(*item);
+    return true;
+  }
+  return false;
+}
+
+void MainWindow::copySelectedEffects()
+{
+  LinkTarget::ElementKind element;
+  uid elementId, effectId;
+  QList<Effect::ptr> effects;
+  if (selectedEffect(&element, &elementId, &effectId)) {
+    const Element::ptr owner = effectOwner(element, elementId);
+    if (!owner.isNull() && !owner->effectById(effectId).isNull())
+      effects << owner->effectById(effectId);
+  }
+  else if (selectedEffectOwner(&element, &elementId)) {
+    const Element::ptr owner = effectOwner(element, elementId);
+    if (!owner.isNull())
+      effects = owner->effects();
+  }
+  if (effects.isEmpty())
+    return;
+  QGuiApplication::clipboard()->setText(Effect::effectsToText(effects));
+}
+
+void MainWindow::pasteEffects()
+{
+  LinkTarget::ElementKind element;
+  uid elementId;
+  if (!selectedEffectOwner(&element, &elementId))
+    return;
+  const Element::ptr owner = effectOwner(element, elementId);
+  if (owner.isNull())
+    return;
+  QString reason;
+  QList<Effect::ptr> effects = Effect::effectsFromText(QGuiApplication::clipboard()->text(), &reason);
+  // Those the element cannot draw stay out, as when they are dragged.
+  for (int i = int(effects.size()) - 1; i >= 0; i--) {
+    if (!owner->canDrawEffect(*effects.at(i))) {
+      qWarning().noquote() << QStringLiteral("Pasting: the effect %1 cannot be drawn there, and is left out").arg(effects.at(i)->effectName());
+      effects.removeAt(i);
+      if (effects.isEmpty())
+        reason = tr("The copied effects cannot be drawn there.");
+    }
+  }
+  if (effects.isEmpty()) {
+    qWarning().noquote() << reason;
+    statusBar()->showMessage(reason, STATUS_MESSAGE_MS);
+    return;
+  }
+  const int rank = effectInsertRank(element, elementId);
+  undoStack->beginMacro(effects.size() == 1 ? tr("Paste effect %1").arg(effects.first()->effectName())
+                                            : tr("Paste effects"));
+  for (int i = 0; i < effects.size(); i++)
+    undoStack->push(new AddEffectCommand(this, element, elementId, effects.at(i),
+                                         rank == INT_MAX ? INT_MAX : rank + i));
+  undoStack->endMacro();
+  selectEffectRow(element, elementId, effects.last()->getId());
+  updateEffectActions();
 }
 
 int MainWindow::effectInsertRank(LinkTarget::ElementKind element, uid elementId) const
@@ -3339,6 +3427,23 @@ void MainWindow::createActions()
   addAction(moveEffectUpAction);
   connect(moveEffectUpAction, &QAction::triggered, this, &MainWindow::moveSelectedEffectUp);
 
+  // Copy and paste effects, as text in the clipboard.
+  copyEffectsAction = new QAction(tr("Copy Effects"), this);
+  copyEffectsAction->setToolTip(tr("Copy the selected effect, or the effects of the selected source or layer"));
+  copyEffectsAction->setShortcut(QKeySequence::Copy);
+  copyEffectsAction->setIconVisibleInMenu(false);
+  copyEffectsAction->setEnabled(false);
+  addAction(copyEffectsAction);
+  connect(copyEffectsAction, &QAction::triggered, this, &MainWindow::copySelectedEffects);
+
+  pasteEffectsAction = new QAction(tr("Paste Effects"), this);
+  pasteEffectsAction->setToolTip(tr("Add the copied effects to the selected source or layer"));
+  pasteEffectsAction->setShortcut(QKeySequence::Paste);
+  pasteEffectsAction->setIconVisibleInMenu(false);
+  pasteEffectsAction->setEnabled(false);
+  addAction(pasteEffectsAction);
+  connect(pasteEffectsAction, &QAction::triggered, this, &MainWindow::pasteEffects);
+
   moveEffectDownAction = new QAction(tr("Move Down"), this);
   moveEffectDownAction->setToolTip(tr("Move the selected effect down: it applies later"));
   moveEffectDownAction->setIconVisibleInMenu(false);
@@ -4025,6 +4130,8 @@ void MainWindow::createMenus()
   editMenu->addAction(deleteLayerAction);
   editMenu->addAction(renameLayerAction);
   editMenu->addAction(removeEffectAction);
+  editMenu->addAction(copyEffectsAction);
+  editMenu->addAction(pasteEffectsAction);
   editMenu->addSeparator();
   editMenu->addAction(layerRaiseAction);
   editMenu->addAction(layerLowerAction);
@@ -4153,6 +4260,8 @@ void MainWindow::createLayerContextMenu()
   // Add a little separator
   layerContextMenu->addSeparator();
   _layerEffectTypesMenu = layerContextMenu->addMenu(tr("Add Effect"));
+  layerContextMenu->addAction(copyEffectsAction);
+  layerContextMenu->addAction(pasteEffectsAction);
   layerContextMenu->addSeparator();
 
   // The menu of the row of an effect, in both lists.
@@ -4160,6 +4269,9 @@ void MainWindow::createLayerContextMenu()
   _effectRowTypesMenu = _effectRowMenu->addMenu(tr("Replace Effect"));
   _effectRowMenu->addAction(moveEffectUpAction);
   _effectRowMenu->addAction(moveEffectDownAction);
+  _effectRowMenu->addSeparator();
+  _effectRowMenu->addAction(copyEffectsAction);
+  _effectRowMenu->addAction(pasteEffectsAction);
   _effectRowMenu->addSeparator();
   _effectRowMenu->addAction(removeEffectAction);
 
@@ -4213,6 +4325,8 @@ void MainWindow::createSourceContextMenu()
   sourceContextMenu->addAction(renameSourceAction);
   sourceContextMenu->addSeparator();
   _sourceEffectTypesMenu = sourceContextMenu->addMenu(tr("Add Effect"));
+  sourceContextMenu->addAction(copyEffectsAction);
+  sourceContextMenu->addAction(pasteEffectsAction);
 
   // Define Context policy
   sourceList->setContextMenuPolicy(Qt::CustomContextMenu);

@@ -863,6 +863,51 @@ void TestEffects::effectMovedToAnotherElementKeepsItsLinks()
   QCOMPARE(source->effects(), (QList<Effect::ptr>{staying, moved}));
 }
 
+void TestEffects::copiedEffectsArePastedWithNewIds()
+{
+  Effect::ptr invert(EffectTypeRegistry::instance().create(INVERT, NULL_UID));
+  Effect::ptr colorize(EffectTypeRegistry::instance().create(COLORIZE, NULL_UID));
+  QVERIFY(!invert.isNull() && !colorize.isNull());
+  QVERIFY(invert->settings()->find("threshold")->setValue(0.3));
+  invert->setMix(0.5);
+  colorize->setEnabled(false);
+
+  // The text names no id: a pasted effect is a new one.
+  const QString text = Effect::effectsToText({ invert, colorize });
+  QVERIFY(!text.contains(QString("\"%1\"").arg(QLatin1String(ProjectLabels::ID))));
+  QString reason;
+  const QList<Effect::ptr> pasted = Effect::effectsFromText(text, &reason);
+  QCOMPARE(pasted.size(), 2);
+  QVERIFY(reason.isEmpty());
+  QCOMPARE(pasted.at(0)->typeName(), QString(INVERT));
+  QVERIFY(pasted.at(0)->getId() != invert->getId());
+  QCOMPARE(pasted.at(0)->settings()->find("threshold")->value().toDouble(), 0.3);
+  QCOMPARE(pasted.at(0)->mix(), 0.5);
+  QCOMPARE(pasted.at(1)->typeName(), QString(COLORIZE));
+  QVERIFY(!pasted.at(1)->isEnabled());
+  // Pasted twice: new ids again.
+  const QList<Effect::ptr> again = Effect::effectsFromText(text, &reason);
+  QCOMPARE(again.size(), 2);
+  QVERIFY(again.at(0)->getId() != pasted.at(0)->getId());
+
+  // Any other text: nothing, with the reason.
+  QVERIFY(Effect::effectsFromText("some words", &reason).isEmpty());
+  QVERIFY(!reason.isEmpty());
+  reason.clear();
+  QVERIFY(Effect::effectsFromText("{\"effects\": 3}", &reason).isEmpty());
+  QVERIFY(!reason.isEmpty());
+  // An entry that cannot be read, or of a type unknown here, is skipped; an id is not kept.
+  reason.clear();
+  const QString mixed = QString("{\"effects\": [7, {\"type\": \"other:nothing\"}, "
+                                "{\"type\": \"%1\", \"id\": %2}]}").arg(INVERT).arg(invert->getId());
+  const QList<Effect::ptr> kept = Effect::effectsFromText(mixed, &reason);
+  QCOMPARE(kept.size(), 1);
+  QVERIFY(kept.first()->getId() != invert->getId());
+  QVERIFY(reason.isEmpty());
+  QVERIFY(Effect::effectsFromText("{\"effects\": [{\"type\": \"other:nothing\"}]}", &reason).isEmpty());
+  QVERIFY(!reason.isEmpty());
+}
+
 void TestEffects::newEffectGoesAfterTheSelectedOne()
 {
   Source::ptr source(new ColorGenerator(QColor(Qt::red)));
