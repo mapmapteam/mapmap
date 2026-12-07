@@ -36,6 +36,7 @@
 #include "Shapes.h"
 #include "SourceItemDelegate.h"
 #include "SourceListItem.h"
+#include "SourceTreeWidget.h"
 
 using namespace mmp;
 
@@ -509,9 +510,9 @@ void TestLayerTree::effectItemKeepsItsIds()
   QCOMPARE(effect->text(0), QString("Color Adjustment"));
   QCOMPARE(effect->data(0, SourceEffectSwitchRole).toString(), QString(EFFECT_SWITCH));
   QCOMPARE(effect->data(0, SourceEffectEnabledRole).toBool(), false);
-  // An effect stays under its source: it is not dragged, and nothing is dropped onto it.
+  // An effect is dragged, but nothing is dropped onto it: above or below it.
   QVERIFY(effect->flags() & Qt::ItemIsSelectable);
-  QVERIFY(!(effect->flags() & Qt::ItemIsDragEnabled));
+  QVERIFY(effect->flags() & Qt::ItemIsDragEnabled);
   QVERIFY(!(effect->flags() & Qt::ItemIsDropEnabled));
   // Its switch is painted by the delegate, not as a check box.
   QVERIFY(!effect->data(0, Qt::CheckStateRole).isValid());
@@ -855,6 +856,170 @@ void TestLayerTree::copyDropRefusesGroups()
   QCOMPARE(copied.count(), 1);
   QCOMPARE(copied.at(0).at(1).toInt(), TOYS);
   QCOMPARE(copied.at(0).at(2).toInt(), 1);
+}
+
+void TestLayerTree::effectRowDragsItsEffect()
+{
+  ThreeLayers t;
+  t.model.setChildRows(t.id(1), { { 42, QIcon(), "Blur", true, EFFECT_SWITCH } });
+  const QModelIndex layer = t.model.layerIndex(t.id(1), 0);
+  const QModelIndex effect = t.model.index(0, MM::IconAndNameColum, layer);
+  QVERIFY(t.model.flags(effect) & Qt::ItemIsDragEnabled);
+  QVERIFY(t.model.mimeTypes().contains(EffectDrag::MIME_TYPE));
+
+  // Its row, in every column: the effect and its layer.
+  std::unique_ptr<QMimeData> data(t.model.mimeData({ effect.siblingAtColumn(0), effect }));
+  EffectDrag drag;
+  QVERIFY(EffectDrag::fromMimeData(data.get(), &drag));
+  QCOMPARE(drag.element, LinkTarget::LayerElement);
+  QCOMPARE(drag.elementId, t.id(1));
+  QCOMPARE(drag.effectId, 42);
+
+  // Two effects selected: the effect of the row pressed.
+  t.model.setChildRows(t.id(1), { { 42, QIcon(), "Blur", true, EFFECT_SWITCH },
+                                  { 43, QIcon(), "Mask", true, EFFECT_SWITCH } });
+  const QModelIndex second = t.model.index(1, MM::IconAndNameColum, layer);
+  t.model.setPressedRow(second.siblingAtColumn(MM::HideColumn));
+  data.reset(t.model.mimeData({ t.model.index(0, MM::IconAndNameColum, layer), second }));
+  QVERIFY(EffectDrag::fromMimeData(data.get(), &drag));
+  QCOMPARE(drag.effectId, 43);
+  const QModelIndex effect2 = t.model.index(0, MM::IconAndNameColum, layer);
+  t.model.setPressedRow(QModelIndex());
+  data.reset(t.model.mimeData({ effect2, second }));
+  QVERIFY(EffectDrag::fromMimeData(data.get(), &drag));
+  QCOMPARE(drag.effectId, 42);
+
+  // With a layer, the layers only.
+  data.reset(t.model.mimeData({ effect, t.model.layerIndex(t.id(0), MM::IconAndNameColum) }));
+  QVERIFY(!EffectDrag::fromMimeData(data.get(), &drag));
+  QVERIFY(data->hasFormat("mapping/model.item.list"));
+}
+
+void TestLayerTree::effectDropGoesToALayer()
+{
+  ThreeLayers t;
+  QObject::disconnect(&t.model, nullptr, &t.manager, nullptr);
+  QObject::disconnect(&t.manager, nullptr, &t.model, nullptr);
+  groupTwo(t);
+  t.model.setChildRows(t.id(0), { { 7, QIcon(), "Blur", true, EFFECT_SWITCH },
+                                  { 8, QIcon(), "Mask", true, EFFECT_SWITCH } });
+  QSignalSpy dropped(&t.model, &LayerTreeModel::effectDropRequested);
+  QSignalSpy placed(&t.model, &LayerTreeModel::layersPlaceRequested);
+  EffectDrag drag;
+  drag.element = LinkTarget::SourceElement;
+  drag.elementId = 5;
+  drag.effectId = 9;
+  std::unique_ptr<QMimeData> data(drag.toMimeData());
+  const QModelIndex layer = t.model.layerIndex(t.id(0), MM::IconAndNameColum);
+  const QModelIndex group = t.model.groupIndex(TOYS);
+
+  // During the drag of an effect, a layer takes it onto its row; nothing else does.
+  t.model.setEffectDragged(true);
+  QVERIFY(t.model.flags(layer) & Qt::ItemIsDropEnabled);
+  QVERIFY(!(t.model.flags(group) & Qt::ItemIsDropEnabled));
+  QVERIFY(!(t.model.flags(QModelIndex()) & Qt::ItemIsDropEnabled));
+
+  // Between its effects, at that rank; onto it, after them; copied with the copy key.
+  QVERIFY(t.model.canDropMimeData(data.get(), Qt::MoveAction, 1, 0, layer));
+  QVERIFY(t.model.dropMimeData(data.get(), Qt::MoveAction, 1, 0, layer));
+  QVERIFY(t.model.dropMimeData(data.get(), Qt::CopyAction, -1, -1, layer));
+  QCOMPARE(dropped.count(), 2);
+  QCOMPARE(dropped.at(0).at(0).value<EffectDrag>().effectId, 9);
+  QCOMPARE(dropped.at(0).at(0).value<EffectDrag>().elementId, 5);
+  QCOMPARE(dropped.at(0).at(1).toInt(), t.id(0));
+  QCOMPARE(dropped.at(0).at(2).toInt(), 1);
+  QCOMPARE(dropped.at(0).at(3).toBool(), false);
+  QCOMPARE(dropped.at(1).at(2).toInt(), 2);
+  QCOMPARE(dropped.at(1).at(3).toBool(), true);
+
+  // Between the layers, into a group, onto an effect: nowhere.
+  QVERIFY(!t.model.canDropMimeData(data.get(), Qt::MoveAction, 1, 0, QModelIndex()));
+  QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, 1, 0, QModelIndex()));
+  QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, -1, -1, group));
+  QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, -1, -1, t.model.index(0, 0, layer.siblingAtColumn(0))));
+
+  // Where it cannot be drawn: refused.
+  t.model.setEffectDropFilter([&t](const EffectDrag&, LinkTarget::ElementKind element, uid id) {
+    return element == LinkTarget::LayerElement && id != t.id(0);
+  });
+  QVERIFY(!t.model.canDropMimeData(data.get(), Qt::MoveAction, 0, 0, layer));
+  QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, 0, 0, layer));
+  QVERIFY(t.model.dropMimeData(data.get(), Qt::MoveAction, -1, -1, t.model.layerIndex(t.id(1), 0)));
+  QCOMPARE(dropped.count(), 3);
+  QCOMPARE(placed.count(), 0);
+
+  // The drag of a layer: layers go between the rows and into groups again.
+  t.model.setEffectDragged(false);
+  QVERIFY(!(t.model.flags(layer) & Qt::ItemIsDropEnabled));
+  QVERIFY(t.model.flags(group) & Qt::ItemIsDropEnabled);
+  QVERIFY(t.model.flags(QModelIndex()) & Qt::ItemIsDropEnabled);
+}
+
+void TestLayerTree::sourceListTakesDraggedEffects()
+{
+  SourceTreeWidget list;
+  QTreeWidgetItem* video = makeSourceListItem(3, QIcon(), "Video");
+  QTreeWidgetItem* image = makeSourceListItem(4, QIcon(), "Image");
+  list.addTopLevelItem(video);
+  list.addTopLevelItem(image);
+  QTreeWidgetItem* effect = makeEffectListItem(42, QIcon(), "Blur", true, EFFECT_SWITCH);
+  video->addChild(effect);
+  QSignalSpy dropped(&list, &SourceTreeWidget::effectDropRequested);
+  QVERIFY(list.mimeTypes().contains(EffectDrag::MIME_TYPE));
+
+  // An effect row drags its effect and its source; a source row, the rows of the tree.
+  std::unique_ptr<QMimeData> data(list.mimeData({ effect }));
+  EffectDrag drag;
+  QVERIFY(EffectDrag::fromMimeData(data.get(), &drag));
+  QCOMPARE(drag.element, LinkTarget::SourceElement);
+  QCOMPARE(drag.elementId, 3);
+  QCOMPARE(drag.effectId, 42);
+  std::unique_ptr<QMimeData> sourceData(list.mimeData({ image }));
+  QVERIFY(!EffectDrag::fromMimeData(sourceData.get(), &drag));
+
+  // During the drag of an effect, a source takes it, onto its row or between its effects;
+  // nothing goes between the sources.
+  list.setEffectDragged(true);
+  QVERIFY(image->flags() & Qt::ItemIsDropEnabled);
+  QVERIFY(!(effect->flags() & Qt::ItemIsDropEnabled));
+  QVERIFY(!(list.invisibleRootItem()->flags() & Qt::ItemIsDropEnabled));
+  QVERIFY(list.dropMimeData(image, 0, data.get(), Qt::CopyAction));
+  QVERIFY(list.dropMimeData(video, 1, data.get(), Qt::MoveAction));
+  QVERIFY(!list.dropMimeData(nullptr, 1, data.get(), Qt::MoveAction));
+  QVERIFY(!list.dropMimeData(effect, 0, data.get(), Qt::MoveAction));
+  // A source is never dropped through here, nor where the filter refuses an effect.
+  QVERIFY(!list.dropMimeData(nullptr, 0, sourceData.get(), Qt::MoveAction));
+  list.setEffectDropFilter([](const EffectDrag&, LinkTarget::ElementKind, uid id) { return id != 4; });
+  QVERIFY(!list.dropMimeData(image, 0, data.get(), Qt::MoveAction));
+  QCOMPARE(dropped.count(), 2);
+  QCOMPARE(dropped.at(0).at(1).toInt(), 4);
+  QCOMPARE(dropped.at(0).at(2).toInt(), 0);
+  QCOMPARE(dropped.at(0).at(3).toBool(), true);
+  QCOMPARE(dropped.at(1).at(1).toInt(), 3);
+  QCOMPARE(dropped.at(1).at(2).toInt(), 1);
+  QCOMPARE(dropped.at(1).at(3).toBool(), false);
+
+  // The drag of a source: between the sources only.
+  list.setEffectDragged(false);
+  QVERIFY(!(image->flags() & Qt::ItemIsDropEnabled));
+  QVERIFY(list.invisibleRootItem()->flags() & Qt::ItemIsDropEnabled);
+}
+
+void TestLayerTree::damagedEffectDragIsRefused()
+{
+  QMimeData data;
+  EffectDrag drag;
+  QVERIFY(!EffectDrag::fromMimeData(nullptr, &drag));
+  QVERIFY(!EffectDrag::fromMimeData(&data, &drag));
+  data.setData(EffectDrag::MIME_TYPE, QByteArray("xy"));
+  QVERIFY(!EffectDrag::fromMimeData(&data, &drag));
+  // A project, which has no effects, is not an element that has one.
+  EffectDrag project;
+  project.element = LinkTarget::ProjectElement;
+  project.elementId = 1;
+  project.effectId = 2;
+  std::unique_ptr<QMimeData> written(project.toMimeData());
+  QVERIFY(!EffectDrag::fromMimeData(written.get(), &drag));
 }
 
 void TestLayerTree::delegateClicksOnGroupButtons()

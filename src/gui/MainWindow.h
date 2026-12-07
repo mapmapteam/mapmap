@@ -56,6 +56,7 @@
 #include "Generators.h"
 #include "LayerItemDelegate.h"
 #include "LayerTreeModel.h"
+#include "SourceTreeWidget.h"
 #include "SourceListItem.h"
 #include "SourceItemDelegate.h"
 #include "EffectInspector.h"
@@ -746,6 +747,16 @@ private:
   void moveSelectedEffect(int offset);
 
   /**
+   * Puts a dragged effect at rank in the effects of a source or a layer, rank counted before
+   * the effect leaves its row; with copy, puts a copy there, without links. Refused where the
+   * effect cannot be drawn. Selects the effect at its new place.
+   */
+  void dropEffect(const EffectDrag& drag, LinkTarget::ElementKind element, uid elementId, int rank, bool copy);
+
+  /// Returns true when a dragged effect can be drawn by a source or a layer.
+  bool canDropEffect(const EffectDrag& drag, LinkTarget::ElementKind element, uid elementId) const;
+
+  /**
    * Returns the rank where Add Effect puts a new effect in a source or a layer: just after its
    * effect selected last, while that effect or its element stays selected; at the end otherwise.
    */
@@ -933,7 +944,7 @@ private:
   QTabWidget* contentTab;
 
   QSplitter* sourceSplitter;
-  QTreeWidget* sourceList;
+  SourceTreeWidget* sourceList;
   QStackedWidget* sourcePropertyPanel;
 
   QSplitter* layerSplitter;
@@ -1028,6 +1039,10 @@ private:
   /// Duplicates the layers dropped with the copy key, and puts the copies at the place of the
   /// drop (see LayerTreeModel::layersCopyRequested()), as one step to undo.
   void copyDroppedLayers(const QVector<uid>& layerIds, uid groupId, int index);
+  /// Moves an effect dropped onto a layer, or copies it with the copy key, as one step to undo.
+  void dropEffectOnLayer(const mmp::EffectDrag& drag, uid layerId, int rank, bool copy);
+  /// Moves an effect dropped onto a source, or copies it with the copy key, as one step to undo.
+  void dropEffectOnSource(const mmp::EffectDrag& drag, uid sourceId, int rank, bool copy);
   void moveDroppedGroup(uid groupId, int index);
   void moveDroppedLayer(uid layerId, int row);
   /// Changes the stack as one step to undo, named text. Returns false when nothing changed.

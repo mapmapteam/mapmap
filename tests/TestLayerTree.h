@@ -49,6 +49,10 @@ private slots:
   void dragMovesGroups();
   void copyDropAsksForCopies();
   void copyDropRefusesGroups();
+  void effectRowDragsItsEffect();
+  void effectDropGoesToALayer();
+  void sourceListTakesDraggedEffects();
+  void damagedEffectDragIsRefused();
   void delegateClicksOnGroupButtons();
   void soloOfLayerTurnsOffAtFirstClick();
   void layerRowShowsItsBlendMode();

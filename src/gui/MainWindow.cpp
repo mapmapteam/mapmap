@@ -804,6 +804,56 @@ void MainWindow::copyDroppedLayers(const QVector<uid>& layerIds, uid groupId, in
   undoStack->endMacro();
 }
 
+void MainWindow::dropEffectOnLayer(const EffectDrag& drag, uid layerId, int rank, bool copy)
+{
+  dropEffect(drag, LinkTarget::LayerElement, layerId, rank, copy);
+}
+
+void MainWindow::dropEffectOnSource(const EffectDrag& drag, uid sourceId, int rank, bool copy)
+{
+  dropEffect(drag, LinkTarget::SourceElement, sourceId, rank, copy);
+}
+
+bool MainWindow::canDropEffect(const EffectDrag& drag, LinkTarget::ElementKind element, uid elementId) const
+{
+  const Element::ptr from = effectOwner(drag.element, drag.elementId);
+  const Element::ptr to = effectOwner(element, elementId);
+  if (from.isNull() || to.isNull())
+    return false;
+  const Effect::ptr effect = from->effectById(drag.effectId);
+  return !effect.isNull() && to->canDrawEffect(*effect);
+}
+
+void MainWindow::dropEffect(const EffectDrag& drag, LinkTarget::ElementKind element, uid elementId, int rank, bool copy)
+{
+  if (!canDropEffect(drag, element, elementId))
+    return;
+  const Element::ptr from = effectOwner(drag.element, drag.elementId);
+  const Element::ptr to = effectOwner(element, elementId);
+  const Effect::ptr effect = from->effectById(drag.effectId);
+  uid placedId = effect->getId();
+  if (copy) {
+    // A copy has its own id, the same settings, and no links.
+    Effect::ptr clone(effect->clone());
+    placedId = clone->getId();
+    QUndoCommand* command = new AddEffectCommand(this, element, elementId, clone, rank);
+    command->setText(tr("Copy effect %1").arg(effect->effectName()));
+    undoStack->push(command);
+  }
+  else if (from == to) {
+    // Just above or below itself, it stays; further down, its own row no longer counts.
+    const int fromRank = int(from->effects().indexOf(effect));
+    if (rank == fromRank || rank == fromRank + 1)
+      return;
+    moveEffect(element, elementId, placedId, rank > fromRank ? rank - 1 : rank);
+  }
+  else {
+    undoStack->push(new MoveEffectToCommand(this, drag.element, drag.elementId, effect, element, elementId, rank));
+  }
+  selectEffectRow(element, elementId, placedId);
+  updateEffectActions();
+}
+
 void MainWindow::moveDroppedLayer(uid layerId, int row)
 {
   // As Raise and Lower, a layer dragged to another row is one step to undo.
@@ -2826,7 +2876,7 @@ void MainWindow::windowModified()
 void MainWindow::createLayout()
 {
   // Create source list: a tree whose rows have no child yet, which looks like a plain list.
-  sourceList = new QTreeWidget;
+  sourceList = new SourceTreeWidget;
   // Named for the stylesheet, which gives it the look of the other lists.
   sourceList->setObjectName(QStringLiteral("sourceList"));
   sourceList->setColumnCount(1);
@@ -2839,8 +2889,9 @@ void MainWindow::createLayout()
   sourceList->setIconSize(QSize(sourceIconSize, sourceIconSize));
   sourceList->setSelectionMode(QAbstractItemView::SingleSelection);
   sourceList->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
-  sourceList->setDefaultDropAction(Qt::MoveAction);
-  sourceList->setDragDropMode(QAbstractItemView::InternalMove);
+  sourceList->setEffectDropFilter([this](const EffectDrag& drag, LinkTarget::ElementKind element, uid elementId) {
+    return canDropEffect(drag, element, elementId);
+  });
   sourceList->setMinimumWidth(PAINT_LIST_MINIMUM_HEIGHT);
   // Paints the eye and the cross of the rows of effects.
   sourceItemDelegate = new SourceItemDelegate(sourceList);
@@ -2877,6 +2928,11 @@ void MainWindow::createLayout()
   layerListModel = new LayerTreeModel;
   layerItemDelegate = new LayerItemDelegate;
   layerList->setModel(layerListModel);
+  // The model learns what a drag carries before the view asks it where it may go.
+  layerList->viewport()->installEventFilter(layerListModel);
+  layerListModel->setEffectDropFilter([this](const EffectDrag& drag, LinkTarget::ElementKind element, uid elementId) {
+    return canDropEffect(drag, element, elementId);
+  });
   layerList->setItemDelegate(layerItemDelegate);
   // The eye and the cross of the rows of effects, in both lists.
   connect(layerListModel, &LayerTreeModel::childSwitchToggled, this, [this](uid layerId, uid effectId, bool on) {
@@ -2994,6 +3050,9 @@ void MainWindow::createLayout()
 
   // Content tab.
   contentTab = new QTabWidget;
+  // An effect dragged over the tab of the other list opens it, to be dropped there.
+  contentTab->tabBar()->setChangeCurrentOnDrag(true);
+  contentTab->tabBar()->setAcceptDrops(true);
   contentTab->addTab(sourceSplitter, QIcon(":/add-video"), tr("Library"));
   contentTab->addTab(layerSplitter, QIcon(":/add-mesh"), tr("Layers"));
   // Delete acts on the selected row of the list shown.
@@ -6149,6 +6208,9 @@ void MainWindow::connectProjectWidgets()
   connect(layerItemDelegate, &LayerItemDelegate::groupRemoved, this, &MainWindow::askToDeleteGroup);
   connect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
   connect(layerListModel, &LayerTreeModel::layersCopyRequested, this, &MainWindow::copyDroppedLayers);
+  // Queued: the rows are made again once the drop is over.
+  connect(layerListModel, &LayerTreeModel::effectDropRequested, this, &MainWindow::dropEffectOnLayer, Qt::QueuedConnection);
+  connect(sourceList, &SourceTreeWidget::effectDropRequested, this, &MainWindow::dropEffectOnSource, Qt::QueuedConnection);
   connect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
   connect(layerList->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateGroupActions);
 
@@ -6179,6 +6241,8 @@ void MainWindow::disconnectProjectWidgets()
   disconnect(layerItemDelegate, &LayerItemDelegate::groupRemoved, this, &MainWindow::askToDeleteGroup);
   disconnect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
   disconnect(layerListModel, &LayerTreeModel::layersCopyRequested, this, &MainWindow::copyDroppedLayers);
+  disconnect(layerListModel, &LayerTreeModel::effectDropRequested, this, &MainWindow::dropEffectOnLayer);
+  disconnect(sourceList, &SourceTreeWidget::effectDropRequested, this, &MainWindow::dropEffectOnSource);
   disconnect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
   disconnect(layerList->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateGroupActions);
 
