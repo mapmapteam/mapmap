@@ -410,6 +410,40 @@ void TestProjectRoundTrip::readsTheCurvesOfFreeShapes()
   QVERIFY(!qobject_cast<const Path*>(straight.getLayer(0)->getShape().data())->hasCurves());
 }
 
+void TestProjectRoundTrip::setsBulkFreeShapeVerticesWithoutMovingSourceForAWholeShapeMove()
+{
+  MappingManager manager;
+  QVERIFY(readProject(manager, readFixture(fixturesDir() + "/path-curves-image.mmp")));
+  const Layer::ptr layer = manager.getLayer(0);
+  Path* output = qobject_cast<Path*>(layer->getShape().data());
+  const Path* input = qobject_cast<const Path*>(layer->getInputShape().data());
+  QVERIFY(output && input);
+  const PathData before = input->pathData();
+  QVector<QPointF> points = output->getVertices();
+  const QPointF move(100, 0);
+  for (QPointF& point : points)
+    point += move;
+  output->setVerticesOrTransform(points);
+  QCOMPARE(output->getVertices(), points);
+  QCOMPARE(input->getVertices(), before.vertices);
+  QCOMPARE(input->handlesOut(), before.handlesOut);
+
+  const QPointF handle = output->handleOut(0);
+  const QTransform turnAndScale = QTransform().rotate(90).scale(2, 2);
+  for (QPointF& point : points)
+    point = turnAndScale.map(point);
+  output->setVerticesOrTransform(points);
+  QCOMPARE(output->getVertices(), points);
+  QCOMPARE(output->handleOut(0), turnAndScale.map(handle));
+  QCOMPARE(input->getVertices(), before.vertices);
+  QCOMPARE(input->handlesOut(), before.handlesOut);
+
+  points[0] += QPointF(0, 64);
+  output->setVerticesOrTransform(points);
+  QVERIFY(QLineF(input->getVertex(0), before.vertices.at(0) + QPointF(0.5, 0)).length() < 1e-6);
+  QVERIFY(QLineF(input->getVertex(1), before.vertices.at(1)).length() < 1e-6);
+}
+
 void TestProjectRoundTrip::validatesBeforeReplacingProject()
 {
   MappingManager manager;

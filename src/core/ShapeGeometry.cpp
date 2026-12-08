@@ -314,38 +314,42 @@ QTransform fitAffine(const QVector<QPointF>& from, const QVector<QPointF>& to)
   if (n == 0)
     return QTransform();
 
-  // Normal equations of the least squares: (sum of [x y 1]^T [x y 1]) times the column of
-  // the transform equals the sum of [x y 1]^T times the coordinate it gives.
-  qreal sxx = 0, sxy = 0, syy = 0, sx = 0, sy = 0;
-  qreal sxu = 0, syu = 0, su = 0, sxv = 0, syv = 0, sv = 0;
+  QPointF fromCenter, toCenter;
+  for (int i = 0; i < n; ++i)
+  {
+    fromCenter += from.at(i);
+    toCenter += to.at(i);
+  }
+  fromCenter /= n;
+  toCenter /= n;
+
+  // Solve for the linear part around the centres, so moving a shape away from the
+  // origin does not make its points appear nearly aligned.
+  qreal sxx = 0, sxy = 0, syy = 0;
+  QPointF sxTarget, syTarget;
   for (int i = 0; i < n; i++)
   {
-    const qreal x = from.at(i).x(), y = from.at(i).y();
-    const qreal u = to.at(i).x(),   v = to.at(i).y();
-    sxx += x * x; sxy += x * y; syy += y * y; sx += x; sy += y;
-    sxu += x * u; syu += y * u; su += u;
-    sxv += x * v; syv += y * v; sv += v;
+    const QPointF p = from.at(i) - fromCenter;
+    const QPointF target = to.at(i) - toCenter;
+    sxx += p.x() * p.x();
+    sxy += p.x() * p.y();
+    syy += p.y() * p.y();
+    sxTarget += p.x() * target;
+    syTarget += p.y() * target;
   }
 
-  const QTransform normal(sxx, sxy, sx,
-                          sxy, syy, sy,
-                          sx,  sy,  n);
-  const qreal scale = qMax<qreal>(1, sxx + syy);
-  if (n < N_TRIANGLE_VERTICES || std::fabs(normal.determinant()) < MIN_FIT_DETERMINANT * scale * scale * n)
-    return QTransform::fromTranslate((su - sx) / n, (sv - sy) / n);
+  const qreal determinant = sxx * syy - sxy * sxy;
+  const qreal scale = sxx + syy;
+  if (n < N_TRIANGLE_VERTICES || !(determinant > MIN_FIT_DETERMINANT * scale * scale))
+  {
+    const QPointF offset = toCenter - fromCenter;
+    return QTransform::fromTranslate(offset.x(), offset.y());
+  }
 
-  const QTransform inverse = normal.inverted();
-  // The inverse is symmetric: row i times the right-hand side gives the i-th coefficient.
-  auto solve = [&inverse](qreal bx, qreal by, qreal b1, qreal out[3]) {
-    out[0] = inverse.m11() * bx + inverse.m12() * by + inverse.m13() * b1;
-    out[1] = inverse.m21() * bx + inverse.m22() * by + inverse.m23() * b1;
-    out[2] = inverse.m31() * bx + inverse.m32() * by + inverse.m33() * b1;
-  };
-  qreal u[3], v[3];
-  solve(sxu, syu, su, u);
-  solve(sxv, syv, sv, v);
-  // QTransform maps (x, y) to (m11 x + m21 y + m31, m12 x + m22 y + m32).
-  return QTransform(u[0], v[0], u[1], v[1], u[2], v[2]);
+  const QPointF xAxis = (syy * sxTarget - sxy * syTarget) / determinant;
+  const QPointF yAxis = (sxx * syTarget - sxy * sxTarget) / determinant;
+  const QPointF offset = toCenter - fromCenter.x() * xAxis - fromCenter.y() * yAxis;
+  return QTransform(xAxis.x(), xAxis.y(), yAxis.x(), yAxis.y(), offset.x(), offset.y());
 }
 
 namespace {

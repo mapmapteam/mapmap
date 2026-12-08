@@ -87,6 +87,12 @@ public:
   /// Moves, turns, scales or flips the vertices and their handles.
   void applyTransform(const QTransform& transform) override;
 
+  /// Replaces the whole outline with the transformed original, including its handles.
+  void transformFrom(const Path& original, const QTransform& transform = QTransform());
+
+  /// Whether the current geometry notification comes from a whole-shape transform.
+  bool isTransforming() const { return _transforming; }
+
   /// Copies the vertices of the shape, and its handles if it is a free shape too.
   void copyFrom(const MShape& shape) override;
 
@@ -95,6 +101,9 @@ public:
    * corner; to keep curves, use setPath().
    */
   void setVertices(const QVector<QPointF>& vertices_) override;
+
+  /// Sets bulk coordinates, treating a common translation, rotation and scale as a transform.
+  void setVerticesOrTransform(const QVector<QPointF>& points);
 
   /**
    * Sets the vertices and their handles at once. A list of handles shorter than the vertices
@@ -170,11 +179,15 @@ protected:
   bool _isVertexShownInPanel(int index) const override;
 
 private:
+  /// Sets transformed points and maps the original handle offsets by the linear part.
+  void _setTransformedOutline(const QVector<QPointF>& points, const Path& original, const QTransform& transform);
+
   /// Gives the lists of handles one entry per vertex: null for the vertices they lack.
   void _fitHandles();
 
   QVector<QPointF> _handlesIn;
   QVector<QPointF> _handlesOut;
+  bool _transforming = false;
 };
 
 }

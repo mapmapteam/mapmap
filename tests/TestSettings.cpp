@@ -1890,11 +1890,31 @@ void TestSettings::inputPathFollowsOutputPath()
   QCOMPARE(layer->getInputShape()->nVertices(), 6);
   QVERIFY(inputIsImageOfOutput(*layer, lOutputToInput()));
 
-  // The whole output outline turned: the image turns with it.
-  QTransform turn;
-  turn.rotate(30);
-  output->applyTransform(turn);
-  QVERIFY(inputIsImageOfOutput(*layer, lOutputToInput()));
+  // Moving the entire output carries the same part of the image and keeps the source outline.
+  output->setHandles(0, QPointF(20, 10), QPointF(5, 15));
+  const auto input = qSharedPointerCast<Path>(layer->getInputShape());
+  const PathData before = input->pathData();
+  const QScopedPointer<Path> original(static_cast<Path*>(output->clone()));
+  const QTransform transform = QTransform().translate(10000, -20).rotate(30).scale(2, 2);
+  const QTransform outputToInput = transform.inverted() * lOutputToInput();
+
+  output->applyTransform(transform);
+  QCOMPARE(input->getVertices(), before.vertices);
+  QCOMPARE(input->handlesIn(), before.handlesIn);
+  QCOMPARE(input->handlesOut(), before.handlesOut);
+  QVERIFY(inputIsImageOfOutput(*layer, outputToInput));
+
+  // Undo restores the snapshot. Drag and redo transform from that same snapshot.
+  output->transformFrom(*original);
+  QCOMPARE(output->getVertices(), original->getVertices());
+  QCOMPARE(output->handlesOut(), original->handlesOut());
+  output->transformFrom(*original, transform);
+  QCOMPARE(input->getVertices(), before.vertices);
+  QCOMPARE(input->handlesOut(), before.handlesOut);
+
+  // Point edits still propagate with the updated mapping.
+  output->setVertex(0, output->getVertex(0) + QPointF(0, 64));
+  QVERIFY(inputIsImageOfOutput(*layer, outputToInput));
 }
 
 void TestSettings::inputPathMovesOnlyAsAWhole()
