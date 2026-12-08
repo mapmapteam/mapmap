@@ -58,6 +58,7 @@ private slots:
   void delegateClicksOnGroupButtons();
   void delegateClicksOnGroupEffectButtons();
   void effectRowsAreLowerThanLayerRows();
+  void longEffectNamesUseTheRoomOfTheBlendList();
   void layerOfGroupWithEffectsIsNotMarked();
   void effectIconShowsUnderALayerOnly();
   void soloOfLayerTurnsOffAtFirstClick();
