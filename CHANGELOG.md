@@ -96,6 +96,7 @@ Improvements:
 - Projects converted with the option `--output-size` of `scripts/convert-xml-project.py` take that size as their output resolution.
 - Only show the mapping in the fullscreen output when the mouse has not moved over it for three seconds: the mouse cursor, the crosshair, and the outlines and vertices of the shapes are hidden. They come back when the mouse moves.
 - Translate every text of the interface into German, Spanish, French, Portuguese and Chinese, and fix older translations: Spanish message boxes that showed another text, Simplified characters and mainland words in Traditional Chinese, the sentence about the website in the About box, which ended in English.
+- Rewrite the page of the OSC commands, in Help > About MapMap > OSC Commands: a table per kind of element, an example for each command, the two ways to give the id of an element side by side, and what to check when a message does nothing.
 
 Changes:
 
