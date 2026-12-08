@@ -100,7 +100,12 @@ public:
     FREE,
     RELEASE,
   };
-  TransformShapeCommand(MapperGLCanvas* canvas, TransformShapeOption option, QUndoCommand *parent = 0);
+  /// Whether restoring the snapshot moves the entire shape or edits its outline.
+  enum GeometryChange { WholeShape, Vertex };
+
+  /// Captures the current shape from the canvas for undoing a move or a vertex edit.
+  TransformShapeCommand(MapperGLCanvas* canvas, TransformShapeOption option, QUndoCommand *parent = 0,
+                        GeometryChange change = WholeShape);
 
   virtual void undo();
   virtual void redo();
@@ -119,6 +124,9 @@ protected:
 
   // Clone of the original shape used for undoing purposes.
   MShape::ptr _originalShape;
+
+private:
+  const GeometryChange _change;
 };
 
 /**

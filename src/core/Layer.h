@@ -309,16 +309,15 @@ protected:
    * Keeps the two outlines of a free shape the same drawing, when the shape settings at path
    * changed. The output outline is free, and the input one follows it by the transform that
    * linked them before: the image does not slide in the shape when a vertex of the output
-   * is moved, added or removed. The input outline only moves as a whole: a vertex of it
-   * moved alone goes back in place, and the transform is fitted again to the new input
-   * outline when it changes as a whole.
+   * is moved, added or removed. Moving the whole output refits the transform and leaves
+   * the input outline in place. The input outline only moves as a whole: a vertex of it
+   * moved alone goes back in place, and a whole change refits the transform.
    */
   void _keepPathsEqual(const QString& path);
 
-  /// Fits the transform from the output outline to the input outline again, and puts the
-  /// input outline exactly on the image of the output outline, when both shapes are free
-  /// shapes with as many vertices.
-  void _fitPathTransform();
+  /// Fits the transform between two free shapes with matching vertex counts. If updateInput
+  /// is true, also puts the input outline exactly on the image of the output outline.
+  void _fitPathTransform(bool updateInput = true);
 
   /// Puts the input outline of a free shape on the image of the output outline.
   void _followOutputPath();

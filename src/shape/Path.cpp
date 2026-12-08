@@ -20,6 +20,8 @@
 #include "Path.h"
 
 #include <QJsonArray>
+#include <QLineF>
+#include <QScopedValueRollback>
 #include <QtDebug>
 
 #include "ShapeGeometry.h"
@@ -29,6 +31,51 @@ namespace mmp {
 namespace {
 /// The numbers that give the handles of a vertex in a project: in x, in y, out x, out y.
 const int HANDLE_NUMBERS = 4;
+
+/// Maximum difference, in pixels, when recognizing a whole-shape move from bulk coordinates.
+const qreal TRANSFORM_TOLERANCE = 1e-6;
+
+/// Returns the linear part of a translation, rotation and uniform scale mapping the points in order.
+bool outlineTransform(const QVector<QPointF>& from, const QVector<QPointF>& to, QTransform& linear)
+{
+  if (from.size() < Path::MIN_VERTICES || from.size() != to.size())
+    return false;
+
+  // Use the longest baseline from the first vertex, even when some points coincide.
+  int farthest = 0;
+  qreal lengthSquared = 0;
+  const QPointF origin = from.first();
+  for (int i = 1; i < from.size(); ++i)
+  {
+    const QPointF offset = from.at(i) - origin;
+    const qreal distanceSquared = QPointF::dotProduct(offset, offset);
+    if (distanceSquared > lengthSquared)
+    {
+      lengthSquared = distanceSquared;
+      farthest = i;
+    }
+  }
+
+  const QPointF targetOrigin = to.first();
+  if (lengthSquared > 0)
+  {
+    const QPointF a = from.at(farthest) - origin;
+    const QPointF b = to.at(farthest) - targetOrigin;
+    const qreal parallel = QPointF::dotProduct(a, b) / lengthSquared;
+    const qreal perpendicular = (a.x() * b.y() - a.y() * b.x()) / lengthSquared;
+    linear = QTransform(parallel, perpendicular, -perpendicular, parallel, 0, 0);
+    if (!linear.isInvertible())
+      return false;
+  }
+
+  for (int i = 0; i < from.size(); ++i)
+  {
+    const QPointF mapped = linear.map(from.at(i) - origin) + targetOrigin;
+    if (!(QLineF(mapped, to.at(i)).length() <= TRANSFORM_TOLERANCE))
+      return false;
+  }
+  return true;
+}
 }
 
 bool Path::includesPoint(const QPointF& p)
@@ -113,13 +160,31 @@ QRectF Path::getBoundingRect() const
 
 void Path::applyTransform(const QTransform& transform)
 {
+  transformFrom(*this, transform);
+}
+
+void Path::transformFrom(const Path& original, const QTransform& transform)
+{
+  QVector<QPointF> points;
+  points.reserve(original.nVertices());
+  for (const QPointF& point : original.getVertices())
+    points.append(transform.map(point));
+  _setTransformedOutline(points, original, transform);
+}
+
+void Path::_setTransformedOutline(const QVector<QPointF>& points, const Path& original, const QTransform& transform)
+{
   // A handle is an offset: it turns, scales and flips, but does not move.
   const QTransform linear(transform.m11(), transform.m12(), transform.m21(), transform.m22(), 0, 0);
+  _handlesIn = original._handlesIn;
+  _handlesOut = original._handlesOut;
   for (QPointF& handle : _handlesIn)
     handle = linear.map(handle);
   for (QPointF& handle : _handlesOut)
     handle = linear.map(handle);
-  MShape::applyTransform(transform);
+
+  const QScopedValueRollback<bool> transforming(_transforming, true);
+  MShape::setVertices(points);
 }
 
 void Path::copyFrom(const MShape& shape)
@@ -139,6 +204,15 @@ void Path::setVertices(const QVector<QPointF>& vertices_)
     _handlesOut.clear();
   }
   MShape::setVertices(vertices_);
+}
+
+void Path::setVerticesOrTransform(const QVector<QPointF>& points)
+{
+  QTransform transform;
+  if (outlineTransform(vertices, points, transform))
+    _setTransformedOutline(points, *this, transform);
+  else
+    setVertices(points);
 }
 
 void Path::setPath(const QVector<QPointF>& vertices_, const QVector<QPointF>& handlesIn,

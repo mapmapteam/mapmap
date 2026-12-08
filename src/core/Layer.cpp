@@ -297,7 +297,8 @@ void Layer::_keepPathsEqual(const QString& path)
 {
   if (_keepingPathsEqual)
     return;
-  if (!qobject_cast<Path*>(_shape.data()) || !qobject_cast<Path*>(_inputShape.data()))
+  const Path* output = qobject_cast<const Path*>(_shape.data());
+  if (!output || !qobject_cast<Path*>(_inputShape.data()))
     return;
 
   static const QString VERTICES = QStringLiteral("vertices");
@@ -311,7 +312,12 @@ void Layer::_keepPathsEqual(const QString& path)
     return;
 
   if (group == OUTPUT_SHAPE_SETTINGS)
-    _followOutputPath();
+  {
+    if (output->isTransforming())
+      _fitPathTransform(false);
+    else
+      _followOutputPath();
+  }
   else if (group == INPUT_SHAPE_SETTINGS)
   {
     if (wholeList && _inputShape->nVertices() == _shape->nVertices())
@@ -321,14 +327,15 @@ void Layer::_keepPathsEqual(const QString& path)
   }
 }
 
-void Layer::_fitPathTransform()
+void Layer::_fitPathTransform(bool updateInput)
 {
   if (!qobject_cast<Path*>(_shape.data()) || !qobject_cast<Path*>(_inputShape.data()))
     return;
   if (_inputShape->nVertices() != _shape->nVertices())
     return;
   _pathOutputToInput = ShapeGeometry::fitAffine(_shape->getVertices(), _inputShape->getVertices());
-  _followOutputPath();
+  if (updateInput)
+    _followOutputPath();
 }
 
 void Layer::_followOutputPath()

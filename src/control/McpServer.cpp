@@ -487,16 +487,19 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
       return textResult("Missing or empty 'vertices' array.", true);
     MShape::ptr shape = layer->getShape();
     if (shape.isNull()) return textResult("Layer has no shape.", true);
-    // A free shape takes any number of vertices, three or more; its source outline follows.
-    if (shape->getType() == MShape::Path)
+    if (Path* path = qobject_cast<Path*>(shape.data()))
     {
       if (points.size() < Path::MIN_VERTICES)
         return textResult(QString("A free shape needs %1 vertices or more, got %2.")
                           .arg(Path::MIN_VERTICES).arg(points.size()), true);
+      path->setVerticesOrTransform(points);
     }
-    else if (points.size() != shape->nVertices())
-      return textResult(QString("Expected %1 vertices, got %2.").arg(shape->nVertices()).arg(points.size()), true);
-    shape->setVertices(points);
+    else
+    {
+      if (points.size() != shape->nVertices())
+        return textResult(QString("Expected %1 vertices, got %2.").arg(shape->nVertices()).arg(points.size()), true);
+      shape->setVertices(points);
+    }
     shape->build();
     _mainWindow->updateCanvases();
     return textResult(QString("Set %1 vertices on layer %2.").arg(points.size()).arg(id));
@@ -901,7 +904,7 @@ QJsonArray McpServer::toolDefinitions() const
                     "Set the output vertices of a layer's shape.",
                     QJsonObject{
                       {"id", prop("integer", "Layer id.")},
-                      {"vertices", QJsonObject{{"type", "array"}, {"description", "Array of {x, y} points. Count must match shape (3 for triangle, 4 for quad); a free shape (path) takes three or more, and the outline in its source follows."}}}
+                      {"vertices", QJsonObject{{"type", "array"}, {"description", "Array of {x, y} points. Count must match shape (3 for triangle, 4 for quad); a free shape (path) takes three or more. Moving, rotating or uniformly scaling the whole free shape keeps its source outline in place. Edits to its outline carry over to the source."}}}
                     },
                     QJsonArray{"id", "vertices"}));
   tools.append(tool("set_property",

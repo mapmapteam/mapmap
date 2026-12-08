@@ -96,9 +96,23 @@ DuplicateLayerCommand::DuplicateLayerCommand(MainWindow *mainWindow, uid cloneId
   setText(QObject::tr("Duplicate layer"));
 }
 
-TransformShapeCommand::TransformShapeCommand(MapperGLCanvas* canvas, TransformShapeOption option, QUndoCommand* parent)
+/// Restores a whole shape from a snapshot, optionally transforming it in the same edit.
+static void transformShapeFrom(MShape& shape, const MShape& original, const QTransform& transform = QTransform())
+{
+  if (Path* path = qobject_cast<Path*>(&shape))
+  {
+    path->transformFrom(static_cast<const Path&>(original), transform);
+    return;
+  }
+  shape.copyFrom(original);
+  if (!transform.isIdentity())
+    shape.applyTransform(transform);
+}
+
+TransformShapeCommand::TransformShapeCommand(MapperGLCanvas* canvas, TransformShapeOption option, QUndoCommand* parent,
+                                             GeometryChange change)
   : QUndoCommand(parent),
-    _canvas(canvas), _option(option) {
+    _canvas(canvas), _option(option), _change(change) {
   // Copy shape.
   _shape = canvas->getCurrentShape();
   _option = option;
@@ -113,7 +127,10 @@ void TransformShapeCommand::undo() {
   // Copy back shape.
   auto strong = _shape.toStrongRef();
   if (!strong) return;
-  strong->copyFrom(*_originalShape);
+  if (_change == WholeShape)
+    transformShapeFrom(*strong, *_originalShape);
+  else
+    strong->copyFrom(*_originalShape);
 
   // Update everything.
   _canvas->update();
@@ -149,7 +166,7 @@ bool TransformShapeCommand::mergeWith(const QUndoCommand* other) {
 
 MoveVertexCommand::MoveVertexCommand(MapperGLCanvas* canvas, TransformShapeOption option, int activeVertex, const QPointF &point,
                                      const MShape::ptr& initialShape, QUndoCommand *parent)
-  : TransformShapeCommand(canvas, option, parent),
+  : TransformShapeCommand(canvas, option, parent, Vertex),
     _movedVertex(activeVertex),
     _vertexPosition(point),
     _initialShape(initialShape)
@@ -215,9 +232,8 @@ int ScaleRotateShapeCommand::id() const { return (_option == STEP ? CMD_KEY_SCAL
 
 void ScaleRotateShapeCommand::_doTransform(MShape::ptr shape)
 {
-	// Apply to shape.
-	shape->copyFrom(*_initialShape);
-	shape->applyTransform(_transform);
+  if (shape)
+    transformShapeFrom(*shape, *_initialShape, _transform);
 }
 
 bool ScaleRotateShapeCommand::mergeWith(const QUndoCommand* other)
@@ -380,8 +396,7 @@ void FlipShapeCommand::_doTransform(MShape::ptr shape)
 {
   if (!shape || !_originalShape)
     return;
-  shape->copyFrom(*_originalShape);
-  shape->applyTransform(_transform);
+  transformShapeFrom(*shape, *_originalShape, _transform);
 }
 
 RotateShapeCommand::RotateShapeCommand(MapperGLCanvas *canvas, MShape::Rotation rotation, QUndoCommand *parent)
@@ -409,8 +424,7 @@ void RotateShapeCommand::_doTransform(MShape::ptr shape)
 {
   if (!shape || !_originalShape)
     return;
-  shape->copyFrom(*_originalShape);
-  shape->applyTransform(_transform);
+  transformShapeFrom(*shape, *_originalShape, _transform);
 }
 
 SetOutputResolutionCommand::SetOutputResolutionCommand(MainWindow *mainWindow, const QSize& resolution,

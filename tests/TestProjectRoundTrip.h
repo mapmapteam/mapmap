@@ -33,6 +33,7 @@ private slots:
 
   void writesStableBeta2Project();
   void readsTheCurvesOfFreeShapes();
+  void setsBulkFreeShapeVerticesWithoutMovingSourceForAWholeShapeMove();
   void convertsColorSources_data();
   void convertsColorSources();
   void rejectsLegacyXml();
