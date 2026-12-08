@@ -264,6 +264,9 @@ const int VIEW_MARGIN = 40;
 /// Height of a test view, in pixels: enough for three layers and a row under one.
 const int VIEW_HEIGHT = 300;
 
+/// Side of the icon given to the row of an effect, in pixels.
+const int EFFECT_ICON_SIDE = 16;
+
 /// Shows a model in a tree view with the columns of the list of layers, all rows open.
 struct LayerView {
   explicit LayerView(LayerTreeModel& model)
@@ -1308,6 +1311,31 @@ QImage paintNameCell(const LayerItemDelegate& delegate, const QModelIndex& row)
 
 }
 
+void TestLayerTree::effectRowsAreLowerThanLayerRows()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", true, EFFECT_SWITCH } });
+  t.model.setChildRows(t.id(0), { { 7, QIcon(), "Blur", true, "effect/7/enabled" } });
+  const QModelIndex group = t.model.groupIndex(TOYS, 0);
+  const QModelIndex effects = t.model.index(0, 0, group);
+  const int layerHeight = t.model.layerIndex(t.id(0)).data(Qt::SizeHintRole).toSize().height();
+  const int groupHeight = group.data(Qt::SizeHintRole).toSize().height();
+  QCOMPARE(groupHeight, layerHeight);
+
+  // The rows of effects, of a layer or of a group, and the row that holds those of a group, are
+  // lower: they do not look like layers.
+  for (const QModelIndex& row : { effects, t.model.index(0, 0, effects),
+                                  t.model.index(0, 0, t.model.layerIndex(t.id(0), 0)) }) {
+    for (int column = 0; column < t.model.columnCount(); column++) {
+      const QSize size = row.siblingAtColumn(column).data(Qt::SizeHintRole).toSize();
+      QVERIFY(size.isValid());
+      QVERIFY(size.height() < layerHeight);
+      QCOMPARE(size.width(), t.model.layerIndex(t.id(0), column).data(Qt::SizeHintRole).toSize().width());
+    }
+  }
+}
+
 void TestLayerTree::layerOfGroupWithEffectsIsNotMarked()
 {
   ThreeLayers t;
@@ -1319,6 +1347,29 @@ void TestLayerTree::layerOfGroupWithEffectsIsNotMarked()
   // layers has no mark after it.
   t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", true, EFFECT_SWITCH } });
   QCOMPARE(paintNameCell(delegate, t.model.layerIndex(t.id(0))), plain);
+}
+
+void TestLayerTree::effectIconShowsUnderALayerOnly()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  LayerItemDelegate delegate;
+  QPixmap white(EFFECT_ICON_SIDE, EFFECT_ICON_SIDE);
+  white.fill(Qt::white);
+  const QIcon icon(white);
+
+  // Under a layer, the row of an effect shows its icon.
+  t.model.setChildRows(t.id(0), { { 7, QIcon(), "Blur", true, "effect/7/enabled" } });
+  const QImage withoutIcon = paintNameCell(delegate, t.model.index(0, 0, t.model.layerIndex(t.id(0), 0)));
+  t.model.setChildRows(t.id(0), { { 7, icon, "Blur", true, "effect/7/enabled" } });
+  QVERIFY(paintNameCell(delegate, t.model.index(0, 0, t.model.layerIndex(t.id(0), 0))) != withoutIcon);
+
+  // Under the row Effects of a group, which shows it once, it does not.
+  t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", true, EFFECT_SWITCH } });
+  const QModelIndex effects = t.model.groupEffectsIndex(TOYS, 0);
+  const QImage groupWithoutIcon = paintNameCell(delegate, t.model.index(0, 0, effects));
+  t.model.setGroupChildRows(TOYS, { { 42, icon, "Colorize", true, EFFECT_SWITCH } });
+  QCOMPARE(paintNameCell(delegate, t.model.index(0, 0, effects)), groupWithoutIcon);
 }
 
 void TestLayerTree::layerRowShowsItsBlendMode()

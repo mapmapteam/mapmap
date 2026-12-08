@@ -3253,7 +3253,8 @@ void MainWindow::createLayout()
   });
   // Pimp Mapping table widget
   layerList->header()->hide();
-  layerList->setUniformRowHeights(true);
+  // The rows of effects are lower than those of layers (see LayerTreeModel).
+  layerList->setUniformRowHeights(false);
   layerList->setAllColumnsShowFocus(true);
   // A double click renames a layer; it never folds it.
   layerList->setExpandsOnDoubleClick(false);

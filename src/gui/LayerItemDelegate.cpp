@@ -34,9 +34,6 @@ namespace {
 /// Distance from the left of its cell to the eye, in pixels.
 const int HIDE_BUTTON_LEFT = 4;
 
-/// Distance from the top of a row to its buttons, in pixels.
-const int BUTTON_TOP = 12;
-
 /// Distances from the right of its cell to the left of each button, in pixels.
 const int SOLO_BUTTON_FROM_RIGHT = 118;
 
@@ -46,9 +43,6 @@ const int BLEND_LIST_WIDTH = 88;
 const int BLEND_LIST_HEIGHT = 20;
 const int BLEND_LIST_GAP = 6;
 const int BLEND_LIST_FROM_RIGHT = SOLO_BUTTON_FROM_RIGHT + BLEND_LIST_GAP + BLEND_LIST_WIDTH;
-
-/// Distance from the top of a row to the list of the blend mode: centred on the buttons.
-const int BLEND_LIST_TOP = BUTTON_TOP + (MM::MAPPING_LIST_ICON_SIZE - BLEND_LIST_HEIGHT) / 2;
 
 /// Space between the text of the list and its sides, and radius of its corners, in pixels.
 const int BLEND_LIST_PADDING = 6;
@@ -137,6 +131,89 @@ bool isGroupRow(const QModelIndex& index)
 /// Background of the row of a group, so that it stands out from those of its layers. A
 /// reference, for the reason given at LEARN_OUTLINE_COLOR.
 const QColor& GROUP_ROW_COLOR = MM::MID_GRAY;
+
+/// Left of the icon of a row of a layer or a group, from the left of its cell, and its side, in
+/// pixels.
+const int ROW_ICON_LEFT = 5;
+const int ROW_ICON_SIZE = 24;
+
+/// Side of the icon of a row of an effect, and of the row that holds the effects of a group, in
+/// pixels: smaller, as the row is lower. It has the same middle as the icon of a layer.
+const int EFFECT_ROW_ICON_SIZE = 16;
+
+/// Left of the name of a row, from the left of its cell, in pixels.
+const int ROW_TEXT_LEFT = 40;
+
+/// Left of the icon of the row of an effect under a layer, from the left of its cell, in pixels:
+/// just after the dot of the line of its stack.
+const int EFFECT_ICON_LEFT = 12;
+
+/// Left of the name of the row of an effect under a layer, after its icon, from the left of its
+/// cell, in pixels.
+const int EFFECT_ROW_TEXT_LEFT = 34;
+
+/// Left of the name of the row of an effect under the row Effects of a group, from the left of
+/// its cell, in pixels: it has no icon, as the row Effects shows it once, and the name comes just
+/// after the dot of the line of its stack.
+const int GROUP_EFFECT_ROW_TEXT_LEFT = 14;
+
+/// Left of the line that links the effects of a stack, from the left of its cell, in pixels.
+const int EFFECT_LINE_LEFT = 3;
+
+/// Opacity of the line that links the effects of a stack, and of the dot on each, from 0 to 255.
+const int EFFECT_LINE_ALPHA = 77;
+const int EFFECT_DOT_ALPHA = 153;
+
+/// Diameter of the dot on the line, at the middle of the row of each effect, in pixels.
+const int EFFECT_DOT_SIZE = 5;
+
+/// Returns whether the row of an index is that of an effect, under a layer or a group, or the
+/// row that holds the effects of a group: lower, with a smaller icon.
+bool isEffectRow(const QModelIndex& index)
+{
+  const int kind = index.data(LayerTreeModel::RowKindRole).toInt();
+  return index.isValid()
+      && (kind == int(LayerTreeModel::RowKind::Child) || kind == int(LayerTreeModel::RowKind::GroupEffects));
+}
+
+/// Returns whether a row is that of an effect under the row Effects of a group, which shows
+/// the icon of the effects once for all.
+bool isUnderGroupEffectsRow(const QModelIndex& index)
+{
+  return index.data(LayerTreeModel::RowKindRole).toInt() == int(LayerTreeModel::RowKind::Child)
+      && index.parent().data(LayerTreeModel::RowKindRole).toInt() == int(LayerTreeModel::RowKind::GroupEffects);
+}
+
+/// Returns the left of the name of a row, from the left of the cell of its name, in pixels.
+int nameLeft(const QModelIndex& index)
+{
+  if (index.data(LayerTreeModel::RowKindRole).toInt() != int(LayerTreeModel::RowKind::Child))
+    return ROW_TEXT_LEFT;
+  return isUnderGroupEffectsRow(index) ? GROUP_EFFECT_ROW_TEXT_LEFT : EFFECT_ROW_TEXT_LEFT;
+}
+
+/// Draws, in the cell of the name of the row of an effect, the line that links the effects of its
+/// stack, from the first to the last, with a dot on this one: the effects act from the top.
+void drawEffectLine(QPainter* painter, const QRect& cell, const QModelIndex& index)
+{
+  const int effects = index.model()->rowCount(index.parent());
+  const int middle = cell.center().y();
+  QColor line = MM::WHITE;
+  line.setAlpha(EFFECT_LINE_ALPHA);
+  QColor dot = MM::WHITE;
+  dot.setAlpha(EFFECT_DOT_ALPHA);
+  const int x = cell.x() + EFFECT_LINE_LEFT;
+  painter->save();
+  if (effects > 1) {
+    const int top = index.row() == 0 ? middle : cell.top();
+    const int bottom = index.row() == effects - 1 ? middle : cell.bottom() + 1;
+    painter->fillRect(QRect(x, top, 1, bottom - top), line);
+  }
+  painter->setPen(Qt::NoPen);
+  painter->setBrush(dot);
+  painter->drawEllipse(QPointF(x + 0.5, middle + 0.5), EFFECT_DOT_SIZE / 2.0, EFFECT_DOT_SIZE / 2.0);
+  painter->restore();
+}
 
 /// Returns whether the row of an index is a row under a layer with a switch, such as an
 /// effect: it has an eye, a cross, and the other buttons greyed.
@@ -244,8 +321,10 @@ int layerRowButtonColumn(LayerRowButton button)
 QRect layerRowButtonRect(LayerRowButton button, const QRect& cell)
 {
   const int right = cell.x() + cell.width();
+  // In the middle of the height of the row, which is lower for an effect.
   if (button == LayerRowButton::Blend)
-    return QRect(right - BLEND_LIST_FROM_RIGHT, cell.y() + BLEND_LIST_TOP, BLEND_LIST_WIDTH, BLEND_LIST_HEIGHT);
+    return QRect(right - BLEND_LIST_FROM_RIGHT, cell.y() + (cell.height() - BLEND_LIST_HEIGHT) / 2,
+                 BLEND_LIST_WIDTH, BLEND_LIST_HEIGHT);
   int left = 0;
   switch (button) {
   case LayerRowButton::Blend:
@@ -255,7 +334,8 @@ QRect layerRowButtonRect(LayerRowButton button, const QRect& cell)
   case LayerRowButton::Duplicate: left = right - DUPLICATE_BUTTON_FROM_RIGHT; break;
   case LayerRowButton::Delete:    left = right - DELETE_BUTTON_FROM_RIGHT; break;
   }
-  return QRect(left, cell.y() + BUTTON_TOP, MM::MAPPING_LIST_ICON_SIZE, MM::MAPPING_LIST_ICON_SIZE);
+  return QRect(left, cell.y() + (cell.height() - MM::MAPPING_LIST_ICON_SIZE) / 2,
+               MM::MAPPING_LIST_ICON_SIZE, MM::MAPPING_LIST_ICON_SIZE);
 }
 
 bool layerRowButtonAt(int column, const QRect& cell, const QPoint& position, LayerRowButton* button)
@@ -377,18 +457,37 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
 
     if (index.column() == MM::IconAndNameColum)
     {
-      // Draw Icon
-      QIcon mappingIcon = qvariant_cast<QIcon>(index.model()->data(index,
-                  Qt::DecorationRole));
-      QPixmap iconPixmap = mappingIcon.pixmap(24, 24);
-      QRect iconRect(x + 5, y, 24, rect.height());
-      QApplication::style()->drawItemPixmap(painter, iconRect,
-              Qt::AlignLeft | Qt::AlignVCenter, iconPixmap);
+      // The effects of a stack, linked by a line; under a layer, with their icon after the dot,
+      // and under the row Effects of a group, which shows it once, without. The row Effects has
+      // the icon of the effects, smaller, as the row is lower, with the same middle as that of
+      // a layer.
+      if (index.data(LayerTreeModel::RowKindRole).toInt() == int(LayerTreeModel::RowKind::Child))
+      {
+        drawEffectLine(painter, rect, index);
+        if (!isUnderGroupEffectsRow(index))
+        {
+          const QIcon effectIcon = qvariant_cast<QIcon>(index.data(Qt::DecorationRole));
+          const QRect iconRect(x + EFFECT_ICON_LEFT, y, EFFECT_ROW_ICON_SIZE, rect.height());
+          QApplication::style()->drawItemPixmap(painter, iconRect, Qt::AlignLeft | Qt::AlignVCenter,
+                  effectIcon.pixmap(EFFECT_ROW_ICON_SIZE, EFFECT_ROW_ICON_SIZE));
+        }
+      }
+      else
+      {
+        QIcon mappingIcon = qvariant_cast<QIcon>(index.model()->data(index,
+                    Qt::DecorationRole));
+        const int iconSize = isEffectRow(index) ? EFFECT_ROW_ICON_SIZE : ROW_ICON_SIZE;
+        QPixmap iconPixmap = mappingIcon.pixmap(iconSize, iconSize);
+        QRect iconRect(x + ROW_ICON_LEFT + (ROW_ICON_SIZE - iconSize) / 2, y, iconSize, rect.height());
+        QApplication::style()->drawItemPixmap(painter, iconRect,
+                Qt::AlignLeft | Qt::AlignVCenter, iconPixmap);
+      }
 
       // Draw Text: what the row shows, such as the number of layers of a folded group. The
       // name of a group is bold.
       QString mappingName = index.model()->data(index, Qt::DisplayRole).toString();
-      QRect textRect(x + 40, y, rect.width() - 40, rect.height());
+      const int left = nameLeft(index);
+      QRect textRect(x + left, y, rect.width() - left, rect.height());
       QPalette textColor = QPalette(MM::WHITE);
 
       painter->save();
@@ -401,7 +500,6 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       QApplication::style()->drawItemText(painter, textRect,
               Qt::AlignLeft | Qt::AlignVCenter,
               textColor, true, mappingName, QPalette::Window);
-
       painter->restore();
     }
 

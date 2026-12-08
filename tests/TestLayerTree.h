@@ -57,7 +57,9 @@ private slots:
   void damagedEffectDragIsRefused();
   void delegateClicksOnGroupButtons();
   void delegateClicksOnGroupEffectButtons();
+  void effectRowsAreLowerThanLayerRows();
   void layerOfGroupWithEffectsIsNotMarked();
+  void effectIconShowsUnderALayerOnly();
   void soloOfLayerTurnsOffAtFirstClick();
   void layerRowShowsItsBlendMode();
   void blendMenuListsTheModes();
