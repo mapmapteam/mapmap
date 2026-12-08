@@ -427,7 +427,7 @@ bool EffectRenderer::drawLayerTriangles(Layer& layer, Texture& source, const QVe
   QList<Effect*> effects;
   if (MShape::ptr inputShape = layer.getInputShape())
   {
-    effects = layer.activeEffects();
+    effects = layer.drawnEffects();
     const QRectF bounds = inputShape->getBoundingRect();
     effect.part = layerPart(bounds, source.getRect());
     effect.size = bounds.size();

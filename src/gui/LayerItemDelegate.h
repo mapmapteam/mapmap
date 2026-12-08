@@ -96,8 +96,8 @@ signals:
   void itemRemoved(uid itemId);
   /// Tells that the cross of a group was clicked: the group is not deleted yet.
   void groupRemoved(uid groupId);
-  /// Tells that the cross of a row under a layer, such as an effect, was clicked.
-  void childRemoved(uid layerId, uid childId);
+  /// Tells that the cross of a row under a layer or a group, such as an effect, was clicked.
+  void childRemoved(mmp::LinkTarget::ElementKind element, uid elementId, uid childId);
 
 public:
   /// Shows the name of the button under the mouse, and the key linked to it.

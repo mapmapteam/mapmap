@@ -41,6 +41,9 @@ private slots:
   void refusesWhatEffectsDoNotRead_data();
   void refusesWhatEffectsDoNotRead();
   void notesTheReadingOfTheScreenPosition();
+  void knowsWhenAnEffectReadsOnlyItsPixel_data();
+  void knowsWhenAnEffectReadsOnlyItsPixel();
+  void shippedColorEffectsReadOnlyTheirPixel();
   void readsWhatAnEffectReads_data();
   void readsWhatAnEffectReads();
   void ignoresUnknownImageKeys();

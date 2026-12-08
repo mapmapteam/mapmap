@@ -147,8 +147,21 @@ bool isSwitchRow(const QModelIndex& index)
       && !index.data(LayerTreeModel::SwitchSettingRole).toString().isEmpty();
 }
 
+/// Returns the kind of the element a row under a layer or a group is under.
+LinkTarget::ElementKind childOwnerKind(const QModelIndex& index)
+{
+  return index.data(LayerTreeModel::OwnerKindRole).value<LinkTarget::ElementKind>();
+}
+
+/// Returns the id of the element a row under a layer or a group is under.
+uid childOwnerId(const QModelIndex& index)
+{
+  return childOwnerKind(index) == LinkTarget::GroupElement ? index.data(LayerTreeModel::GroupIdRole).toInt()
+                                                           : index.data(LayerTreeModel::LayerIdRole).toInt();
+}
+
 /// Returns the setting a button of a row switches: that of its layer, or for the eye of a row
-/// under a layer, the setting the row gives; an invalid target when it switches none.
+/// under a layer or a group, the setting the row gives; an invalid target when it switches none.
 LinkTarget buttonTarget(LayerRowButton button, const QModelIndex& index)
 {
   QString setting;
@@ -161,10 +174,14 @@ LinkTarget buttonTarget(LayerRowButton button, const QModelIndex& index)
       return LinkTarget();
     return LinkTarget::of(LinkTarget::GroupElement, index.data(LayerTreeModel::GroupIdRole).toInt(), setting);
   }
+  if (isSwitchRow(index)) {
+    if (button != LayerRowButton::Hide)
+      return LinkTarget();
+    return LinkTarget::of(childOwnerKind(index), childOwnerId(index),
+                          index.data(LayerTreeModel::SwitchSettingRole).toString());
+  }
   if (isLayerRow(index))
     setting = layerRowButtonSetting(button);
-  else if (isSwitchRow(index) && button == LayerRowButton::Hide)
-    setting = index.data(LayerTreeModel::SwitchSettingRole).toString();
   if (setting.isEmpty())
     return LinkTarget();
   return LinkTarget::of(LinkTarget::LayerElement, index.data(LayerTreeModel::LayerIdRole).toInt(), setting);
@@ -384,6 +401,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
       QApplication::style()->drawItemText(painter, textRect,
               Qt::AlignLeft | Qt::AlignVCenter,
               textColor, true, mappingName, QPalette::Window);
+
       painter->restore();
     }
 
@@ -563,6 +581,9 @@ bool LayerItemDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view,
     case LayerRowButton::Blend:  return QStyledItemDelegate::helpEvent(event, view, option, index);
     default:                     lines << tr("Available once a layer can have several effects"); break;
     }
+    // An effect of a group: the row says when it acts (see LayerTreeModel).
+    if (childOwnerKind(index) == LinkTarget::GroupElement)
+      lines << index.data(Qt::ToolTipRole).toString();
   }
   else if (isGroupRow(index))
   {
@@ -647,7 +668,7 @@ bool LayerItemDelegate::editorEvent(QEvent *event, QAbstractItemModel *model,
       if (button == LayerRowButton::Hide)
         model->setData(index, !(index.data(Qt::CheckStateRole).toBool()), Qt::CheckStateRole);
       else if (button == LayerRowButton::Delete)
-        emit childRemoved(index.data(LayerTreeModel::LayerIdRole).toInt(), index.data(Qt::UserRole).toInt());
+        emit childRemoved(childOwnerKind(index), childOwnerId(index), index.data(Qt::UserRole).toInt());
       return true;
     }
     else if (mouseEvent->buttons() & Qt::LeftButton && isGroupRow(index)

@@ -30,6 +30,7 @@
 namespace mmp {
 
 class Effect;
+class Element;
 
 /**
  * Describes a kind of effect once: its type in project files, its name, and how it is made.
@@ -103,6 +104,11 @@ public:
   /// Makes an effect of the given type, or returns nullptr when the type is unknown or the
   /// effect cannot be made.
   Effect* create(const QString& id, uid effectId) const;
+
+  /// Returns whether an effect of the given type, once made, would be drawn by an element:
+  /// false when the type is unknown, or when the element would keep it without drawing it,
+  /// as a group does with an effect that reads other pixels than its own.
+  bool canDraw(const QString& id, const Element& element) const;
 
 private:
   EffectTypeRegistry() {}

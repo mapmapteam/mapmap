@@ -171,6 +171,7 @@ Layer::~Layer() {
   // A layer being destroyed notifies nobody; its shapes may outlive it.
   settings()->setListener(nullptr);
   QObject::disconnect(_groupConnection);
+  QObject::disconnect(_groupEffectsConnection);
   _unmountShapes();
   // No context may be current: the textures are freed later (see Texture::orphanTexture()).
   if (_effectImage)
@@ -183,6 +184,14 @@ Layer::~Layer() {
 bool Layer::canDrawEffect(const Effect& effect) const
 {
   return effect.canDrawOnLayer();
+}
+
+QList<Effect*> Layer::drawnEffects() const
+{
+  QList<Effect*> effects = activeEffects();
+  if (!_group.isNull())
+    effects += _group->activeEffects();
+  return effects;
 }
 
 namespace {
@@ -476,13 +485,23 @@ void Layer::_setGroup(const Group::ptr& group)
   if (group == _group)
     return;
   QObject::disconnect(_groupConnection);
+  QObject::disconnect(_groupEffectsConnection);
   _group = group;
   if (!_group.isNull())
+  {
     _groupConnection = connect(_group.data(), &Element::settingChanged, this,
                                [this](uid, const QString& path) {
                                  if (path == QLatin1String(ProjectLabels::LOCKED))
                                    _applyLockToShapes();
+                                 // The effects of the group are drawn after those of the layer.
+                                 else if (path.startsWith(QLatin1String(ProjectLabels::EFFECT) + QLatin1Char('/')))
+                                   _effectDue = true;
                                });
+    _groupEffectsConnection = connect(_group.data(), &Element::effectsChanged, this,
+                                      [this](uid) { _effectDue = true; });
+  }
+  // The effects of the old group and of the new one are not the same.
+  _effectDue = true;
   _applyLockToShapes();
   _emitPropertyChanged(ProjectLabels::GROUP_ID);
 }

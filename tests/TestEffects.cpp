@@ -2562,6 +2562,215 @@ void TestEffects::edgesDrawTheOutlines()
   CHECK_PIXEL(part, 1, middle, black);
 }
 
+void TestEffects::groupTakesOnlyColorEffects_data()
+{
+  QTest::addColumn<QString>("type");
+  QTest::addColumn<bool>("taken");
+  for (const char* type : { COLOR_ADJUSTMENT, INVERT, COLORIZE, THRESHOLD, POSTERIZE, LUMA_KEY })
+    QTest::newRow(type) << QString(type) << true;
+  for (const char* type : { KALEIDOSCOPE, MIRROR, TRANSFORM, PIXELATE, RGB_SHIFT, EDGES })
+    QTest::newRow(type) << QString(type) << false;
+}
+
+void TestEffects::groupTakesOnlyColorEffects()
+{
+  QFETCH(QString, type);
+  QFETCH(bool, taken);
+  Effect::ptr effect(EffectTypeRegistry::instance().create(type, NULL_UID));
+  QVERIFY(effect);
+  QVERIFY(effect->canDrawOnLayer());
+
+  // A group gives the same image on each of its layers: only a change of color does.
+  Group group;
+  QCOMPARE(group.canDrawEffect(*effect), taken);
+  group.insertEffect(0, effect);
+  QCOMPARE(group.activeEffects().size(), taken ? 1 : 0);
+
+  // The menus and MCP ask the registry, before the effect exists.
+  QCOMPARE(EffectTypeRegistry::instance().canDraw(type, group), taken);
+  ColorGenerator source;
+  QVERIFY(EffectTypeRegistry::instance().canDraw(type, source));
+  QVERIFY(!EffectTypeRegistry::instance().canDraw(QStringLiteral("nowhere:unknown"), source));
+}
+
+void TestEffects::groupEffectsApplyAfterThoseOfTheLayer()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  MappingManager manager;
+  QSharedPointer<ColorGenerator> red(new ColorGenerator(QColor(Qt::red)));
+  red->setResolution(SIZE);
+  manager.addSource(red);
+  Layer::ptr layer(new TextureLayer(red, makeQuad(), makeQuad()));
+  manager.addLayer(layer);
+  Group::ptr group(new Group);
+  manager.addGroup(group);
+  const QVector<TexturedVertex> whole = partVertices(QRectF(0, 0, 1, 1));
+  FrameCounter::advance();
+
+  // The layer moves red along to blue.
+  layer->insertEffect(0, Effect::ptr(new IsfEffect(effectShader(ROTATE_BODY))));
+  Effect::ptr keepRed(new IsfEffect(effectShader(KEEP_RED_BODY)));
+  group->insertEffect(0, keepRed);
+  // Out of the group, the effect of the group does not count.
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+
+  // In the group: blue, then only its red kept, black. The other way would give blue.
+  QVERIFY(manager.setLayerGroup(layer->getId(), group->getId()));
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+
+  // An effect of the group turned off counts no more.
+  keepRed->setEnabled(false);
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+  keepRed->setEnabled(true);
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+
+  // Out of the group again: blue.
+  QVERIFY(manager.setLayerGroup(layer->getId(), NULL_UID));
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestEffects::groupWithoutEffectsDrawsNoImage()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  MappingManager manager;
+  QSharedPointer<ColorGenerator> red(new ColorGenerator(QColor(Qt::red)));
+  red->setResolution(SIZE);
+  manager.addSource(red);
+  Layer::ptr layer(new TextureLayer(red, makeQuad(), makeQuad()));
+  manager.addLayer(layer);
+  Group::ptr group(new Group);
+  manager.addGroup(group);
+  QVERIFY(manager.setLayerGroup(layer->getId(), group->getId()));
+  const QVector<TexturedVertex> whole = partVertices(QRectF(0, 0, 1, 1));
+  FrameCounter::advance();
+
+  // Without effect, nor with one effect of the group alone: drawn with the shape, no image.
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(FULL, 0, 0));
+  QCOMPARE(layer->effectTextureCount(), 0);
+  group->insertEffect(0, Effect::ptr(new IsfEffect(effectShader(ROTATE_BODY))));
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+  QCOMPARE(layer->effectTextureCount(), 0);
+}
+
+void TestEffects::layerImageFollowsTheEffectsOfItsGroup()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  MappingManager manager;
+  QSharedPointer<ColorGenerator> red(new ColorGenerator(QColor(Qt::red)));
+  red->setResolution(SIZE);
+  manager.addSource(red);
+  Layer::ptr layer(new TextureLayer(red, makeQuad(), makeQuad()));
+  manager.addLayer(layer);
+  Group::ptr group(new Group);
+  manager.addGroup(group);
+  QVERIFY(manager.setLayerGroup(layer->getId(), group->getId()));
+  const QVector<TexturedVertex> whole = partVertices(QRectF(0, 0, 1, 1));
+  FrameCounter::advance();
+
+  // Red moved along to blue by the layer, then only its red kept by the group: black. The
+  // last effect, drawn with the shape, leaves the image as it is, so that the effect of the
+  // group that keeps the red is in the image of the layer.
+  layer->insertEffect(0, Effect::ptr(new IsfEffect(effectShader(ROTATE_BODY))));
+  Effect::ptr keepRed(new IsfEffect(effectShader(KEEP_RED_BODY)));
+  group->insertEffect(0, keepRed);
+  group->insertEffect(1, Effect::ptr(new IsfEffect(effectShader(IDENTITY_BODY))));
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, 0));
+  const int renders = layer->effectRenderCount();
+
+  // A setting of an effect of the group draws the image again.
+  keepRed->setMix(0.5);
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, HALF));
+  QCOMPARE(layer->effectRenderCount(), renders + 1);
+
+  // So does a change of the list of the group.
+  group->takeEffect(keepRed->getId());
+  CHECK_PIXEL(drawLayer(*layer, *red, whole), SIZE / 2, SIZE / 2, QColor(0, 0, FULL));
+  QCOMPARE(layer->effectRenderCount(), renders + 2);
+}
+
+void TestEffects::layersOfAGroupShareItsActiveEffects()
+{
+  MappingManager manager;
+  Source::ptr source(new ColorGenerator(QColor(Qt::red)));
+  manager.addSource(source);
+  Layer::ptr first(new TextureLayer(source, makeQuad(), makeQuad()));
+  Layer::ptr second(new TextureLayer(source, makeQuad(), makeQuad()));
+  manager.addLayer(first);
+  manager.addLayer(second);
+  Group::ptr group(new Group);
+  manager.addGroup(group);
+  QVERIFY(manager.setLayerGroup(first->getId(), group->getId()));
+  QVERIFY(manager.setLayerGroup(second->getId(), group->getId()));
+  Effect::ptr own(new IsfEffect(effectShader(ROTATE_BODY)));
+  Effect::ptr shared(new IsfEffect(effectShader(KEEP_RED_BODY)));
+  first->insertEffect(0, own);
+  group->insertEffect(0, shared);
+
+  // Each layer draws its own effects, then the same effect of the group, with its settings.
+  QCOMPARE(first->drawnEffects(), (QList<Effect*>{ own.data(), shared.data() }));
+  QCOMPARE(second->drawnEffects(), (QList<Effect*>{ shared.data() }));
+
+  // Dosed at zero, or turned off, it costs no pass on any of them.
+  shared->setMix(0.0);
+  QCOMPARE(first->drawnEffects(), (QList<Effect*>{ own.data() }));
+  QVERIFY(second->drawnEffects().isEmpty());
+  shared->setMix(1.0);
+  shared->setEnabled(false);
+  QVERIFY(second->drawnEffects().isEmpty());
+}
+
+void TestEffects::linksFollowTheEffectsOfGroups()
+{
+  MappingManager manager;
+  Source::ptr source(new ColorGenerator(QColor(Qt::red)));
+  manager.addSource(source);
+  Layer::ptr layer(new TextureLayer(source, makeQuad(), makeQuad()));
+  manager.addLayer(layer);
+  Group::ptr group(new Group);
+  manager.addGroup(group);
+  Effect::ptr first(new IsfEffect(settingsShader()));
+  Effect::ptr second(new IsfEffect(settingsShader()));
+  group->insertEffect(0, first);
+  group->insertEffect(1, second);
+
+  // A key on a setting of an effect of the group reaches it.
+  const QString path = QString("effect/%1/amount").arg(second->getId());
+  Link link;
+  link.trigger = LinkTrigger::forKey("M");
+  link.target = LinkTarget::of(LinkTarget::GroupElement, group->getId(), path);
+  QVERIFY(manager.links().add(link));
+  QCOMPARE(manager.linkTargetSetting(link.target), second->settings()->find("amount"));
+
+  // Moved up in the list of the group, the effect keeps its path: the link still reaches it.
+  QVERIFY(group->moveEffect(second->getId(), 0));
+  QCOMPARE(manager.linkTargetSetting(link.target), second->settings()->find("amount"));
+
+  // Moved to the layer, the link follows it; back to the group, it comes back.
+  int fromIndex = -1;
+  QVERIFY(manager.moveEffectTo(LinkTarget::GroupElement, group->getId(), second->getId(),
+                               LinkTarget::LayerElement, layer->getId(), 0, &fromIndex));
+  const LinkTarget onLayer = LinkTarget::of(LinkTarget::LayerElement, layer->getId(), path);
+  QVERIFY(manager.links().indexOf(onLayer, LinkTrigger::Key) >= 0);
+  QVERIFY(manager.moveEffectTo(LinkTarget::LayerElement, layer->getId(), second->getId(),
+                               LinkTarget::GroupElement, group->getId(), fromIndex));
+  QVERIFY(manager.links().indexOf(link.target, LinkTrigger::Key) >= 0);
+
+  // Removed, it takes its links away.
+  group->takeEffect(second->getId());
+  QCOMPARE(manager.takeEffectLinks(LinkTarget::GroupElement, group->getId(), second->getId()).size(), 1);
+  QCOMPARE(manager.links().count(), 0);
+}
+
 void TestEffects::layerEffectsApplyInOrder()
 {
   OffscreenContext gl;

@@ -399,10 +399,18 @@ void MainWindow::handleSourceItemSelectionChanged()
 
 void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
 {
-  // The row of a group shows the page of the group; no layer is current then.
-  if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Group)
+  // The row of a group shows the page of the group; no layer is current then. The row of an
+  // effect of the group shows the page of that effect, the group being current.
+  LinkTarget::ElementKind owner;
+  uid ownerId;
+  const bool groupEffect = layerListModel->rowKind(index) == LayerTreeModel::RowKind::Child
+                           && layerListModel->effectOwnerOf(index, &owner, &ownerId)
+                           && owner == LinkTarget::GroupElement;
+  if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Group || groupEffect)
   {
     setCurrentGroup(layerListModel->groupIdOf(index));
+    if (groupEffect)
+      showEffectPage(LinkTarget::GroupElement, ownerId, layerListModel->rowId(index));
     return;
   }
 
@@ -524,13 +532,22 @@ void MainWindow::updateLayerTreeDecoration()
     }
     layerList->setExpanded(top, !top.data(LayerTreeModel::CollapsedRole).toBool());
     for (int i = 0; i < layerListModel->rowCount(top); i++)
-      layerList->setExpanded(layerListModel->index(i, 0, top), true);
+      unfoldLayerRow(layerListModel->index(i, 0, top));
   }
+}
+
+void MainWindow::unfoldLayerRow(const QModelIndex& index)
+{
+  // The row of the effects of a group stays folded as it was left.
+  const bool folded = layerListModel->rowKind(index) == LayerTreeModel::RowKind::GroupEffects
+                      && index.data(LayerTreeModel::CollapsedRole).toBool();
+  layerList->setExpanded(index, !folded);
 }
 
 void MainWindow::followLayerRowFold(const QModelIndex& index, bool collapsed)
 {
-  if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Group)
+  if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Group
+      || layerListModel->rowKind(index) == LayerTreeModel::RowKind::GroupEffects)
     layerListModel->setData(index.siblingAtColumn(0), collapsed, LayerTreeModel::CollapsedRole);
 }
 
@@ -545,6 +562,9 @@ void MainWindow::syncLayerList()
     {
       row.groupId = entry.group->getId();
       layerListModel->setGroupRow(groupRowOf(entry.group));
+      // Its effects, rows before its layers.
+      followEffects(entry.group.data());
+      updateEffectRows(LinkTarget::GroupElement, row.groupId);
     }
     for (const Layer::ptr& layer : entry.layers)
       row.layerIds << layer->getId();
@@ -814,9 +834,10 @@ void MainWindow::copyDroppedLayers(const QVector<uid>& layerIds, uid groupId, in
   undoStack->endMacro();
 }
 
-void MainWindow::dropEffectOnLayer(const EffectDrag& drag, uid layerId, int rank, bool copy)
+void MainWindow::dropEffectInLayerList(const EffectDrag& drag, LinkTarget::ElementKind element, uid elementId,
+                                       int rank, bool copy)
 {
-  dropEffect(drag, LinkTarget::LayerElement, layerId, rank, copy);
+  dropEffect(drag, element, elementId, rank, copy);
 }
 
 void MainWindow::dropEffectOnSource(const EffectDrag& drag, uid sourceId, int rank, bool copy)
@@ -913,12 +934,21 @@ void MainWindow::updateEffectRows(LinkTarget::ElementKind element, uid elementId
     return;
   const QList<Effect::ptr> effects = owner->effects();
 
-  if (element == LinkTarget::LayerElement) {
+  if (element == LinkTarget::LayerElement || element == LinkTarget::GroupElement) {
     QList<LayerTreeModel::ChildRow> rows;
     for (const Effect::ptr& effect : effects)
       rows << LayerTreeModel::ChildRow{ effect->getId(), QIcon(EFFECT_ICON), effect->effectName(),
-                                        effect->isEnabled(), effectSwitchPath(effect->getId()) };
-    layerListModel->setChildRows(elementId, rows);
+                                        effect->isEnabled(), effectSwitchPath(effect->getId()),
+                                        owner->canDrawEffect(*effect) };
+    if (element == LinkTarget::GroupElement) {
+      layerListModel->setGroupChildRows(elementId, rows);
+      // The row that holds them may have just come: it shows them, unless it was folded.
+      const QModelIndex effectsRow = layerListModel->groupEffectsIndex(elementId, 0);
+      if (effectsRow.isValid())
+        unfoldLayerRow(effectsRow);
+    }
+    else
+      layerListModel->setChildRows(elementId, rows);
     return;
   }
 
@@ -952,7 +982,12 @@ void MainWindow::followEffects(Element* element)
 
 void MainWindow::handleElementEffectsChanged(uid elementId)
 {
-  updateEffectRows(dynamic_cast<Layer*>(sender()) ? LinkTarget::LayerElement : LinkTarget::SourceElement, elementId);
+  LinkTarget::ElementKind element = LinkTarget::SourceElement;
+  if (dynamic_cast<Layer*>(sender()))
+    element = LinkTarget::LayerElement;
+  else if (dynamic_cast<Group*>(sender()))
+    element = LinkTarget::GroupElement;
+  updateEffectRows(element, elementId);
   // An undo or MCP may have taken the selected effect away.
   updateEffectActions();
 }
@@ -978,7 +1013,8 @@ void MainWindow::handleElementSettingChanged(uid elementId, const QString& path,
 
 void MainWindow::showEffectPage(LinkTarget::ElementKind element, uid elementId, uid effectId)
 {
-  const bool onLayer = element == LinkTarget::LayerElement;
+  // The effects of a layer and of a group are shown in the panel of the layers.
+  const bool onLayer = element == LinkTarget::LayerElement || element == LinkTarget::GroupElement;
   EffectInspector* inspector = onLayer ? _layerEffectInspector : _sourceEffectInspector;
   QStackedWidget* panel = onLayer ? layerPropertyPanel : sourcePropertyPanel;
   const Element::ptr owner = effectOwner(element, elementId);
@@ -986,7 +1022,9 @@ void MainWindow::showEffectPage(LinkTarget::ElementKind element, uid elementId, 
   if (effectId == NULL_UID || owner.isNull() || owner->effectById(effectId).isNull()) {
     inspector->clearEffect();
     QWidget* ownPage = nullptr;
-    if (onLayer && layerGuis.contains(elementId))
+    if (element == LinkTarget::GroupElement)
+      ownPage = groupInspector(elementId);
+    else if (onLayer && layerGuis.contains(elementId))
       ownPage = layerGuis[elementId]->getPropertiesEditor();
     else if (!onLayer && sourceGuis.contains(elementId))
       ownPage = sourceGuis[elementId]->getPropertiesEditor();
@@ -1001,6 +1039,14 @@ void MainWindow::showEffectPage(LinkTarget::ElementKind element, uid elementId, 
     const int users = int(mappingManager->getSourceLayers(source).size());
     if (users > 1)
       notice = tr("Used by %1 layers: changing it changes them all.").arg(users);
+  }
+  // That of a group changes each of its layers, after the effects of the layer.
+  if (element == LinkTarget::GroupElement) {
+    const int layers = int(mappingManager->getGroupLayers(elementId).size());
+    if (layers == 1)
+      notice = tr("Changes the layer of the group, after its own effects.");
+    else if (layers > 1)
+      notice = tr("Changes the %1 layers of the group, after the effects of each.").arg(layers);
   }
   inspector->showEffect(owner.data(), element, effectId, notice);
   if (panel->indexOf(inspector) < 0)
@@ -1030,10 +1076,9 @@ bool MainWindow::selectedEffect(LinkTarget::ElementKind* element, uid* elementId
 {
   if (contentTab->currentWidget() == layerSplitter) {
     const QModelIndex index = layerList->currentIndex();
-    if (layerListModel->rowKind(index) != LayerTreeModel::RowKind::Child)
+    if (layerListModel->rowKind(index) != LayerTreeModel::RowKind::Child
+        || !layerListModel->effectOwnerOf(index, element, elementId))
       return false;
-    *element = LinkTarget::LayerElement;
-    *elementId = layerListModel->layerIdOf(index);
     *effectId = layerListModel->rowId(index);
     return true;
   }
@@ -1084,10 +1129,14 @@ void MainWindow::updateEffectActions()
     return;
   }
   bool ownerSelected = false;
-  if (_lastSelectedEffect.element == LinkTarget::LayerElement && contentTab->currentWidget() == layerSplitter) {
+  if ((_lastSelectedEffect.element == LinkTarget::LayerElement || _lastSelectedEffect.element == LinkTarget::GroupElement)
+      && contentTab->currentWidget() == layerSplitter) {
     const QModelIndex index = layerList->currentIndex();
-    ownerSelected = layerListModel->rowKind(index) == LayerTreeModel::RowKind::Layer &&
-                    layerListModel->layerIdOf(index) == _lastSelectedEffect.elementId;
+    LinkTarget::ElementKind kind;
+    uid id;
+    ownerSelected = layerListModel->rowKind(index) != LayerTreeModel::RowKind::Child
+                    && layerListModel->effectOwnerOf(index, &kind, &id)
+                    && kind == _lastSelectedEffect.element && id == _lastSelectedEffect.elementId;
   }
   else if (_lastSelectedEffect.element == LinkTarget::SourceElement && contentTab->currentWidget() == sourceSplitter) {
     const QTreeWidgetItem* item = sourceList->currentItem();
@@ -1100,13 +1149,8 @@ void MainWindow::updateEffectActions()
 bool MainWindow::selectedEffectOwner(LinkTarget::ElementKind* element, uid* elementId) const
 {
   if (contentTab->currentWidget() == layerSplitter) {
-    const QModelIndex index = layerList->currentIndex();
-    const LayerTreeModel::RowKind kind = layerListModel->rowKind(index);
-    if (!index.isValid() || (kind != LayerTreeModel::RowKind::Layer && kind != LayerTreeModel::RowKind::Child))
-      return false;
-    *element = LinkTarget::LayerElement;
-    *elementId = layerListModel->layerIdOf(index);
-    return true;
+    // A layer, a group, or the element of the row of an effect.
+    return layerListModel->effectOwnerOf(layerList->currentIndex(), element, elementId);
   }
   if (contentTab->currentWidget() == sourceSplitter) {
     const QTreeWidgetItem* item = sourceList->currentItem();
@@ -1222,13 +1266,15 @@ void MainWindow::moveSelectedEffect(int offset)
 
 void MainWindow::selectEffectRow(LinkTarget::ElementKind element, uid elementId, uid effectId)
 {
-  if (element == LinkTarget::LayerElement) {
-    const QModelIndex layer = layerListModel->layerIndex(elementId, 0);
-    if (!layer.isValid())
+  if (element == LinkTarget::LayerElement || element == LinkTarget::GroupElement) {
+    // The effects of a group are under the first row under the group.
+    const QModelIndex owner = element == LinkTarget::GroupElement ? layerListModel->groupEffectsIndex(elementId, 0)
+                                                                  : layerListModel->layerIndex(elementId, 0);
+    if (!owner.isValid())
       return;
-    for (int i = 0; i < layerListModel->rowCount(layer); i++) {
-      const QModelIndex child = layerListModel->index(i, MM::IconAndNameColum, layer);
-      if (layerListModel->rowId(child) == effectId) {
+    for (int i = 0; i < layerListModel->rowCount(owner); i++) {
+      const QModelIndex child = layerListModel->index(i, MM::IconAndNameColum, owner);
+      if (layerListModel->rowKind(child) == LayerTreeModel::RowKind::Child && layerListModel->rowId(child) == effectId) {
         contentTab->setCurrentWidget(layerSplitter);
         layerList->setCurrentIndex(child);
         return;
@@ -1266,7 +1312,11 @@ void MainWindow::fillEffectTypesMenu(QMenu* menu, LinkTarget::ElementKind elemen
       menu->addMenu(target);
     }
     for (const EffectTypeInfo* type : family.types)
-      addEffectTypeAction(target, type, element, elementId, replacedEffectId);
+      if (owner && EffectTypeRegistry::instance().canDraw(type->id, *owner))
+        addEffectTypeAction(target, type, element, elementId, replacedEffectId);
+    // A family without any effect the element draws is left out.
+    if (target != menu && target->isEmpty())
+      delete target;
   }
   menu->setToolTipsVisible(true);
 }
@@ -3187,11 +3237,13 @@ void MainWindow::createLayout()
   });
   layerList->setItemDelegate(layerItemDelegate);
   // The eye and the cross of the rows of effects, in both lists.
-  connect(layerListModel, &LayerTreeModel::childSwitchToggled, this, [this](uid layerId, uid effectId, bool on) {
-    setEffectEnabled(LinkTarget::LayerElement, layerId, effectId, on);
+  connect(layerListModel, &LayerTreeModel::childSwitchToggled, this,
+          [this](LinkTarget::ElementKind element, uid elementId, uid effectId, bool on) {
+    setEffectEnabled(element, elementId, effectId, on);
   });
-  connect(layerItemDelegate, &LayerItemDelegate::childRemoved, this, [this](uid layerId, uid effectId) {
-    removeEffect(LinkTarget::LayerElement, layerId, effectId);
+  connect(layerItemDelegate, &LayerItemDelegate::childRemoved, this,
+          [this](LinkTarget::ElementKind element, uid elementId, uid effectId) {
+    removeEffect(element, elementId, effectId);
   });
   connect(sourceItemDelegate, &SourceItemDelegate::effectSwitchToggled, this, [this](uid sourceId, uid effectId, bool on) {
     setEffectEnabled(LinkTarget::SourceElement, sourceId, effectId, on);
@@ -6429,17 +6481,32 @@ void MainWindow::showLayerContextMenu(const QPoint &point)
       removeFreeShapePoint(layerId, vertex);
     });
 
-  // The row of an effect has its own menu; that of a layer adds an effect.
+  // The row of an effect has its own menu; that of a layer or a group adds an effect.
+  LinkTarget::ElementKind effectsOf = LinkTarget::LayerElement;
+  uid effectsOfId = layerId;
   if (sender() == layerItemDelegate) {
     const QModelIndex index = layerList->indexAt(point);
-    if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Child) {
-      fillEffectTypesMenu(_effectRowTypesMenu, LinkTarget::LayerElement, layerListModel->layerIdOf(index),
-                          layerListModel->rowId(index));
+    LinkTarget::ElementKind owner;
+    uid ownerId;
+    if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Child
+        && layerListModel->effectOwnerOf(index, &owner, &ownerId)) {
+      fillEffectTypesMenu(_effectRowTypesMenu, owner, ownerId, layerListModel->rowId(index));
       _effectRowMenu->exec(layerList->viewport()->mapToGlobal(point));
       return;
     }
+    // The row that holds the effects of a group is not selected: the menu of the layers would
+    // act on another row. It offers the effects to add to the group, alone.
+    if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::GroupEffects) {
+      fillEffectTypesMenu(_layerEffectTypesMenu, LinkTarget::GroupElement, layerListModel->groupIdOf(index));
+      _layerEffectTypesMenu->exec(layerList->viewport()->mapToGlobal(point));
+      return;
+    }
+    if (layerListModel->rowKind(index) == LayerTreeModel::RowKind::Group) {
+      effectsOf = LinkTarget::GroupElement;
+      effectsOfId = layerListModel->groupIdOf(index);
+    }
   }
-  fillEffectTypesMenu(_layerEffectTypesMenu, LinkTarget::LayerElement, layerId);
+  fillEffectTypesMenu(_layerEffectTypesMenu, effectsOf, effectsOfId);
 
   if (objectSender != nullptr) {
     if (sender() == layerItemDelegate) // XXX: The item delegate is not a widget
@@ -6552,7 +6619,7 @@ void MainWindow::connectProjectWidgets()
   connect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
   connect(layerListModel, &LayerTreeModel::layersCopyRequested, this, &MainWindow::copyDroppedLayers);
   // Queued: the rows are made again once the drop is over.
-  connect(layerListModel, &LayerTreeModel::effectDropRequested, this, &MainWindow::dropEffectOnLayer, Qt::QueuedConnection);
+  connect(layerListModel, &LayerTreeModel::effectDropRequested, this, &MainWindow::dropEffectInLayerList, Qt::QueuedConnection);
   connect(sourceList, &SourceTreeWidget::effectDropRequested, this, &MainWindow::dropEffectOnSource, Qt::QueuedConnection);
   connect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
   connect(layerList->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateGroupActions);
@@ -6584,7 +6651,7 @@ void MainWindow::disconnectProjectWidgets()
   disconnect(layerItemDelegate, &LayerItemDelegate::groupRemoved, this, &MainWindow::askToDeleteGroup);
   disconnect(layerListModel, &LayerTreeModel::layersPlaceRequested, this, &MainWindow::placeDroppedLayers);
   disconnect(layerListModel, &LayerTreeModel::layersCopyRequested, this, &MainWindow::copyDroppedLayers);
-  disconnect(layerListModel, &LayerTreeModel::effectDropRequested, this, &MainWindow::dropEffectOnLayer);
+  disconnect(layerListModel, &LayerTreeModel::effectDropRequested, this, &MainWindow::dropEffectInLayerList);
   disconnect(sourceList, &SourceTreeWidget::effectDropRequested, this, &MainWindow::dropEffectOnSource);
   disconnect(layerListModel, &LayerTreeModel::groupMoveRequested, this, &MainWindow::moveDroppedGroup);
   disconnect(layerList->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateGroupActions);

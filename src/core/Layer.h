@@ -97,8 +97,11 @@ private:
   /// The group of the layer, or a null pointer. Set by the MappingManager.
   Group::ptr _group;
 
-  /// Follows the lock of the group, to lock the shapes with it.
+  /// Follows the lock of the group, to lock the shapes with it, and the settings of its
+  /// effects, to draw the image of the effects again.
   QMetaObject::Connection _groupConnection;
+  /// Follows the list of the effects of the group, to draw the image of the effects again.
+  QMetaObject::Connection _groupEffectsConnection;
 
   // Makes the outline in the source follow the handles of a free shape.
   QMetaObject::Connection _pathHandlesConnection;
@@ -176,6 +179,12 @@ public:
   /// A layer draws the effects that do not need the position on the screen (see
   /// Effect::canDrawOnLayer()).
   bool canDrawEffect(const Effect& effect) const override;
+
+  /**
+   * Returns the effects the layer is drawn with, in the order they apply: its own active
+   * effects, then those of its group (see Element::activeEffects()).
+   */
+  QList<Effect*> drawnEffects() const;
 
   /**
    * Draws, when it is due, the image of all the effects of the layer but the last one, which

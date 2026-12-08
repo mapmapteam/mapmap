@@ -1295,6 +1295,39 @@ void TestProjectRoundTrip::keepsGroups()
   QVERIFY(!written["layers"].toArray().at(2).toObject().contains("group_id"));
 }
 
+void TestProjectRoundTrip::keepsTheEffectsOfGroups()
+{
+  // A color effect on the group, and one that a group cannot draw, written by hand: kept,
+  // written back, and passed over.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "sources": [ { "type": "mapmap:color-generator", "id": 1, "color": "#ff0000" } ],
+    "layers": [
+      { "type": "mapmap:texture-layer", "id": 1, "source_id": 1, "group_id": 4,
+        "destination": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] },
+        "source": { "type": "mapmap:triangle", "vertices": [[0, 0], [10, 0], [5, 8]] } }
+    ],
+    "groups": [ { "type": "mapmap:group", "id": 4, "name": "Jouets", "effects": [
+      { "type": "mapmap.shaders:colorize.fs", "id": 3, "enabled": true, "mix": 0.5, "tone_from": 1 },
+      { "type": "mapmap.shaders:pixelate.fs", "id": 5, "enabled": true, "mix": 1 }
+    ] } ]
+  })";
+  MappingManager manager;
+  QVERIFY(readProject(manager, project));
+  const Group::ptr group = manager.getGroupById(4);
+  QVERIFY(group);
+  QCOMPARE(group->effects().size(), 2);
+  QCOMPARE(group->activeEffects().size(), 1);
+  QCOMPARE(group->settings()->find("effect/3/mix")->value().toDouble(), 0.5);
+  QCOMPARE(manager.getLayerById(1)->drawnEffects().size(), 1);
+
+  const QJsonArray effects = parse(writeProject(manager))["groups"].toArray().at(0).toObject()["effects"].toArray();
+  QCOMPARE(effects.size(), 2);
+  QCOMPARE(effects.at(0).toObject()["type"].toString(), QString("mapmap.shaders:colorize.fs"));
+  QCOMPARE(effects.at(0).toObject()["mix"].toDouble(), 0.5);
+  QCOMPARE(effects.at(1).toObject()["id"].toInt(), 5);
+}
+
 void TestProjectRoundTrip::skipsUnreadableGroups()
 {
   // A group without an id, twice the same id, a layer naming a group that does not exist:

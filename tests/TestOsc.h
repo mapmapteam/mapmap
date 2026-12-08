@@ -48,6 +48,7 @@ private slots:
   void legacyPropertyFormStillParses();
   void unchangedVideoFileIsAccepted();
   void writesEffectSetting();
+  void writesEffectSettingOfGroup();
   void parsesOutputMode();
   void parsesViewPanels();
   void parsesOutputScreen();

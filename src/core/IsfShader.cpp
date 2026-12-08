@@ -853,6 +853,12 @@ void IsfShader::_readCode(const QString& code)
 
   static const QRegularExpression fragCoord(QStringLiteral("\\bgl_FragCoord\\b"));
   _readsFragCoord = fragCoord.match(_code).hasMatch();
+
+  // Every mention of the image is a read of the pixel drawn: then no other pixel is read.
+  static const QRegularExpression imageName(QStringLiteral("\\b%1\\b").arg(QLatin1String(EFFECT_IMAGE_INPUT)));
+  static const QRegularExpression thisPixel(
+      QStringLiteral("\\bIMG_THIS_(NORM_)?PIXEL\\s*\\(\\s*%1\\s*\\)").arg(QLatin1String(EFFECT_IMAGE_INPUT)));
+  _readsOnlyItsPixel = !_readsFragCoord && _code.count(imageName) == _code.count(thisPixel);
 }
 
 void IsfShader::_checkEffect(const QJsonObject& header)

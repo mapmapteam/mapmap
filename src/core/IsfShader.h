@@ -235,6 +235,14 @@ public:
   /// effect is refused on a layer, where that position says nothing of the image.
   bool readsFragCoord() const { return _readsFragCoord; }
 
+  /**
+   * True when the code reads its image only at the pixel it draws (IMG_THIS_PIXEL or
+   * IMG_THIS_NORM_PIXEL), and not gl_FragCoord: such an effect, a change of color, gives
+   * the same image whether it is drawn on each layer of a group or on all of them at once.
+   * It may still read the position of the pixel in its image (isf_FragNormCoord).
+   */
+  bool readsOnlyItsPixel() const { return _readsOnlyItsPixel; }
+
   /// Returns what an effect reads beyond the edges of its image.
   TextureWrap textureWrap() const { return _textureWrap; }
 
@@ -306,6 +314,7 @@ private:
   bool _readsTime = false;
   bool _isEffect = false;
   bool _readsFragCoord = false;
+  bool _readsOnlyItsPixel = false;
   TextureWrap _textureWrap = ClampToBorder;
   Extent _extent = PartExtent;
 };

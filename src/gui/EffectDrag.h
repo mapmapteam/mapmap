@@ -35,7 +35,7 @@ namespace mmp {
  * to a source and back.
  */
 struct EffectDrag {
-  /// The kind of the element that has the effect: a source or a layer.
+  /// The kind of the element that has the effect: a source, a layer or a group.
   LinkTarget::ElementKind element = LinkTarget::LayerElement;
 
   /// The id of that element.
@@ -55,7 +55,7 @@ struct EffectDrag {
 };
 
 /**
- * Tells whether a dragged effect may be dropped on a source or a layer: given by the main
+ * Tells whether a dragged effect may be dropped on a source, a layer or a group: given by the main
  * window, which knows the effects and where they can be drawn.
  */
 typedef std::function<bool(const EffectDrag& drag, LinkTarget::ElementKind element, uid elementId)>

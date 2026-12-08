@@ -19,6 +19,7 @@
 
 #include "Group.h"
 
+#include "Effect.h"
 #include "ProjectLabels.h"
 
 namespace mmp {
@@ -135,6 +136,11 @@ QString Group::numberedName(const QStringList& takenNames)
     if (!takenNames.contains(name))
       return name;
   }
+}
+
+bool Group::canDrawEffect(const Effect& effect) const
+{
+  return effect.canDrawOnGroup();
 }
 
 QStringList Group::_reservedKeys() const
