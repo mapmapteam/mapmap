@@ -45,18 +45,23 @@ const quintptr UNDER_GROUP_MARK = quintptr(1) << 30;
 /// them: the id of the group, with this bit.
 const quintptr UNDER_GROUP_EFFECTS_MARK = quintptr(1) << 29;
 
-/// Height of a row, in pixels.
+/// Height of the row of a layer or of a group, in pixels.
 const int ROW_HEIGHT = 40;
 
-/// Returns the size of a cell of a column, or nothing for an unknown column.
-QVariant rowSizeHint(int column)
+/// Height of the row of an effect, and of the row that holds the effects of a group, in pixels:
+/// lower than a layer, so that a stack of effects, read from the top, does not look like layers,
+/// stacked from the bottom.
+const int EFFECT_ROW_HEIGHT = 28;
+
+/// Returns the size of a cell of a column in a row of a height, or nothing for an unknown column.
+QVariant rowSizeHint(int column, int height = ROW_HEIGHT)
 {
   if (column == MM::HideColumn)
-    return QSize(MM::MAPPING_LIST_HIDE_COLUMN, ROW_HEIGHT);
+    return QSize(MM::MAPPING_LIST_HIDE_COLUMN, height);
   if (column == MM::IconAndNameColum)
-    return QSize(MM::MAPPING_LIST_NAME_COLUMN, ROW_HEIGHT);
+    return QSize(MM::MAPPING_LIST_NAME_COLUMN, height);
   if (column == MM::GroupButtonColum)
-    return QSize(MM::MAPPING_LIST_BUTTONS_COLUMN, ROW_HEIGHT);
+    return QSize(MM::MAPPING_LIST_BUTTONS_COLUMN, height);
   return QVariant();
 }
 
@@ -172,7 +177,7 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
     case OwnerKindRole:
       return QVariant::fromValue(_groupChildAt(index) ? LinkTarget::GroupElement : LinkTarget::LayerElement);
     case Qt::SizeHintRole:
-      return rowSizeHint(index.column());
+      return rowSizeHint(index.column(), EFFECT_ROW_HEIGHT);
     case Qt::UserRole:
       return QVariant(child.id);
     case SwitchSettingRole:
@@ -203,7 +208,7 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
     case OwnerKindRole:
       return QVariant::fromValue(LinkTarget::GroupElement);
     case Qt::SizeHintRole:
-      return rowSizeHint(index.column());
+      return rowSizeHint(index.column(), EFFECT_ROW_HEIGHT);
     case Qt::UserRole:
       return QVariant(effectsGroupId);
     case CollapsedRole:
