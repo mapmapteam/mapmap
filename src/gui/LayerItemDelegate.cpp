@@ -68,8 +68,10 @@ const int DELETE_BUTTON_FROM_RIGHT = 28;
 /// so that one still sees where to click to show it again.
 const qreal OFF_EYE_OPACITY = 0.25;
 
-/// Colour of the outline of a button one can link, while learning.
-const QColor LEARN_OUTLINE_COLOR = MM::LEARN_COLOR;
+/// Colour of the outline of a button one can link, while learning. A reference, not a copy:
+/// a copy could be made before MM::LEARN_COLOR is, since the order in which the files of a
+/// program set their constants is not fixed, and it would then be black (as on Windows).
+const QColor& LEARN_OUTLINE_COLOR = MM::LEARN_COLOR;
 
 /// Opacity of the filling of the button chosen while learning, between 0 and 255.
 const int LEARN_CHOSEN_ALPHA = 70;
@@ -132,8 +134,9 @@ bool isGroupRow(const QModelIndex& index)
       && index.data(LayerTreeModel::RowKindRole).toInt() == int(LayerTreeModel::RowKind::Group);
 }
 
-/// Background of the row of a group, so that it stands out from those of its layers.
-const QColor GROUP_ROW_COLOR = MM::MID_GRAY;
+/// Background of the row of a group, so that it stands out from those of its layers. A
+/// reference, for the reason given at LEARN_OUTLINE_COLOR.
+const QColor& GROUP_ROW_COLOR = MM::MID_GRAY;
 
 /// Returns whether the row of an index is a row under a layer with a switch, such as an
 /// effect: it has an eye, a cross, and the other buttons greyed.
