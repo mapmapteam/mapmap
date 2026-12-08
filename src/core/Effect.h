@@ -81,6 +81,11 @@ public:
   /// of the pixel on the screen, which says nothing of the image there.
   bool canDrawOnLayer() const { return shader() != nullptr && !shader()->readsFragCoord(); }
 
+  /// Returns true when the effect can be drawn on a group of layers: it reads its image only
+  /// at the pixel it draws, so that it gives the same image on each layer of the group (see
+  /// IsfShader::readsOnlyItsPixel()).
+  bool canDrawOnGroup() const { return canDrawOnLayer() && shader()->readsOnlyItsPixel(); }
+
   /// Returns true when the effect, on a layer, reads the source around the part the layer
   /// shows (EXTENT "source", see IsfShader::extent()).
   bool readsAroundThePart() const { return shader() != nullptr && shader()->extent() == IsfShader::SourceExtent; }

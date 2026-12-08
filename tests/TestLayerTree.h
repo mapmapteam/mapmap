@@ -44,6 +44,7 @@ private slots:
   void foldedGroupCountsItsLayers();
   void groupRowSwitches();
   void effectRowUnderLayerOfGroup();
+  void groupEffectRowsComeBeforeItsLayers();
   void removingLayerOfGroupKeepsTheGroup();
   void dragCountsTheLayersOfGroups();
   void dragMovesGroups();
@@ -51,9 +52,12 @@ private slots:
   void copyDropRefusesGroups();
   void effectRowDragsItsEffect();
   void effectDropGoesToALayer();
+  void effectDropGoesToAGroup();
   void sourceListTakesDraggedEffects();
   void damagedEffectDragIsRefused();
   void delegateClicksOnGroupButtons();
+  void delegateClicksOnGroupEffectButtons();
+  void layerOfGroupWithEffectsIsNotMarked();
   void soloOfLayerTurnsOffAtFirstClick();
   void layerRowShowsItsBlendMode();
   void blendMenuListsTheModes();

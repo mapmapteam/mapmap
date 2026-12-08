@@ -25,6 +25,7 @@
 #include <QAbstractItemModel>
 #include <QHash>
 #include <QList>
+#include <QSet>
 #include <QVector>
 #include <QIcon>
 #include <QDebug>
@@ -43,6 +44,7 @@ typedef int uid;
  * buttons. The top of the tree follows the top of the stack of layers, the first row being
  * drawn last: a layer in no group, or a group, with its layers in rows under it. Rows can be
  * attached under a layer: they follow it when it moves and go with it when it is removed.
+ * Rows attached under a group, its effects, come before its layers.
  *
  * The rows of a layer and of a group keep what the main window gives them (name, icon, eye,
  * solo, lock); setStack() puts them in the order of the stack.
@@ -55,8 +57,9 @@ public:
   /// What a row of the tree stands for.
   enum class RowKind {
     Layer, ///< A layer of the stack: at the top of the tree, or under its group.
-    Child, ///< A row attached under a layer, such as an effect.
-    Group  ///< A group of layers, at the top of the tree, with its layers under it.
+    Child, ///< A row attached under a layer, such as an effect, or under the effects of a group.
+    Group, ///< A group of layers, at the top of the tree, with its layers under it.
+    GroupEffects ///< The first row under a group that has effects: the rows of its effects are under it.
   };
 
   /// The role that gives the kind of a row, as an int (see RowKind).
@@ -80,12 +83,17 @@ public:
   /// or that of the layer a child row is under; NULL_UID for none.
   static const int GroupIdRole = Qt::UserRole + 6;
 
-  /// Whether the row of a group is folded, its layers out of sight.
+  /// Whether the row of a group is folded, its layers out of sight; or the row of the effects of
+  /// a group, its effects out of sight.
   static const int CollapsedRole = Qt::UserRole + 7;
 
   /// The id of the blend mode of a layer row, such as "overlay" (see BlendMode.h); nothing on
   /// the other rows.
   static const int BlendRole = Qt::UserRole + 8;
+
+  /// The kind of the element a child row is under, as a LinkTarget::ElementKind: a layer, or a
+  /// group for the effects of a group; nothing on the other rows.
+  static const int OwnerKindRole = Qt::UserRole + 9;
 
   /// What the row of a group shows.
   struct GroupRow {
@@ -105,13 +113,15 @@ public:
     QVector<uid> layerIds;
   };
 
-  /// A row attached under a layer.
+  /// A row attached under a layer or a group.
   struct ChildRow {
     uid id;        ///< Id of what the row stands for.
     QIcon icon;    ///< Icon shown before the name.
     QString label; ///< Name shown in the row.
     bool enabled = true;   ///< Whether the switch of the row is on.
     QString switchSetting; ///< Setting of the layer the switch writes; empty: no switch, no buttons.
+    bool drawn = true;     ///< Whether its element draws it: not an effect kept from a project
+                           ///< that the element cannot draw.
   };
 
   LayerTreeModel(QObject *parent = nullptr);
@@ -137,9 +147,9 @@ public:
   void setEffectDropFilter(const EffectDropFilter &filter) { _effectDropFilter = filter; }
 
   /**
-   * Sets which rows take a drop: during the drag of an effect, a layer takes it onto its row
-   * or between its effects, and nothing goes between the layers; else, layers go between the
-   * rows and into groups. Called when a drag enters a view of the model (see eventFilter()).
+   * Sets which rows take a drop: during the drag of an effect, a layer or a group takes it
+   * onto its row or between its effects, and nothing goes between the layers; else, layers go
+   * between the rows and into groups. Called when a drag enters a view of the model (see eventFilter()).
    */
   void setEffectDragged(bool dragged) { _effectDragged = dragged; }
 
@@ -197,6 +207,9 @@ public:
   QModelIndex layerIndex(uid layerId, int column = MM::HideColumn) const;
   /// Returns the index of a column of the row of a group, or an invalid index.
   QModelIndex groupIndex(uid groupId, int column = MM::HideColumn) const;
+  /// Returns the index of a column of the row that holds the effects of a group, or an invalid
+  /// index when the group has no effects.
+  QModelIndex groupEffectsIndex(uid groupId, int column = MM::HideColumn) const;
 
   /// Returns what a row stands for.
   RowKind rowKind(const QModelIndex &index) const;
@@ -215,6 +228,20 @@ public:
   QList<ChildRow> childRows(uid layerId) const;
   /// Returns whether at least one row has rows under it: a layer with an effect, or a group.
   bool hasChildRows() const;
+
+  /// Replaces the rows of the effects of a group, under a row that comes before its layers
+  /// (see RowKind::GroupEffects), as setChildRows() does for a layer. That row comes with the
+  /// first effect and goes with the last. Kept for a group the list does not show yet.
+  void setGroupChildRows(uid groupId, const QList<ChildRow> &children);
+  /// Returns the rows attached under a group.
+  QList<ChildRow> groupChildRows(uid groupId) const;
+
+  /**
+   * Returns, in element and elementId, the element whose effects a row shows or holds: a
+   * layer or a group for their own rows, the element a child row is under for that row.
+   * Returns false for an invalid index.
+   */
+  bool effectOwnerOf(const QModelIndex &index, LinkTarget::ElementKind *element, uid *elementId) const;
 
 signals:
   /// Requests a new project row for the single layer, in no group, dragged by the view
@@ -236,21 +263,23 @@ signals:
   void layersCopyRequested(const QVector<uid>& layerIds, uid groupId, int index);
 
   /**
-   * Asks to put a dragged effect at rank in the effects of a layer; rank counts the rows as
-   * they are before the effect leaves its own. With copy (the copy key), a copy goes there
-   * and the effect stays where it is.
+   * Asks to put a dragged effect at rank in the effects of a layer or a group; rank counts the
+   * rows as they are before the effect leaves its own. With copy (the copy key), a copy goes
+   * there and the effect stays where it is.
    */
-  void effectDropRequested(const mmp::EffectDrag& drag, uid layerId, int rank, bool copy);
+  void effectDropRequested(const mmp::EffectDrag& drag, mmp::LinkTarget::ElementKind element, uid elementId,
+                           int rank, bool copy);
 
   /// Requests to move the group dragged by the view to a row of the top level, counted before
   /// it leaves its own: see MappingManager::moveGroup().
   void groupMoveRequested(uid groupId, int index);
 
   /**
-   * Tells that the switch of a child row was clicked: on is the value asked for. The row does
-   * not change by itself; it follows the setting through setChildRows().
+   * Tells that the switch of a child row was clicked, under a layer or a group: on is the
+   * value asked for. The row does not change by itself; it follows the setting through
+   * setChildRows() or setGroupChildRows().
    */
-  void childSwitchToggled(uid layerId, uid childId, bool on);
+  void childSwitchToggled(mmp::LinkTarget::ElementKind element, uid elementId, uid childId, bool on);
 
 private:
   struct LayerItem {
@@ -280,9 +309,36 @@ private:
   /// Returns the layer a child row is under, or nullptr.
   const LayerItem* _parentItem(const QModelIndex &index) const;
 
-  /// Returns, in layerId and rank, where an effect dropped at row under parent goes; false
-  /// when it goes nowhere.
-  bool _effectDropPlace(int row, const QModelIndex &parent, uid *layerId, int *rank) const;
+  /// Returns whether an index is the row that holds the effects of a group; groupId, if given,
+  /// receives the group.
+  bool _isGroupEffectsRow(const QModelIndex &index, uid *groupId = nullptr) const;
+
+  /// Returns the row of an effect of a group, or nullptr when the index is not one; groupId, if
+  /// given, receives the group.
+  const ChildRow* _groupChildAt(const QModelIndex &index, uid *groupId = nullptr) const;
+
+  /// Returns a row attached under a layer or a group, or nullptr.
+  const ChildRow* _childAt(const QModelIndex &index) const;
+
+  /// Returns the number of effects of a group.
+  int _groupChildCount(uid groupId) const;
+
+  /// Returns the number of rows under a group before its layers: 1, the row of its effects,
+  /// when it has some, else 0.
+  int _groupHeadRows(uid groupId) const;
+
+  /// Returns the names of the effects of a group that act on its layers, turned on and drawn,
+  /// in their order (see the tooltip of a layer).
+  QStringList _groupEffectNames(uid groupId) const;
+
+  /// Tells the views that the rows of the layers of a group changed, as their mark does when
+  /// the effects of the group change.
+  void _groupLayersChanged(uid groupId);
+
+  /// Returns, in element, elementId and rank, where an effect dropped at row under parent
+  /// goes; false when it goes nowhere.
+  bool _effectDropPlace(int row, const QModelIndex &parent, LinkTarget::ElementKind *element,
+                        uid *elementId, int *rank) const;
 
   /// Finds a layer: its top row, and its row in its group or -1. Returns false when unknown.
   bool _locate(uid layerId, int* topRow, int* groupRow) const;
@@ -307,6 +363,12 @@ private:
   /// Tells whether a dragged effect may go to a layer.
   EffectDropFilter _effectDropFilter;
   QHash<uid, GroupRow> _groupRows;
+
+  /// The rows of the effects of each group, by the id of the group.
+  QHash<uid, QList<ChildRow>> _groupChildren;
+
+  /// The groups whose row of effects is folded, as the view told; for the time of the session.
+  QSet<uid> _foldedGroupEffects;
 };
 
 }

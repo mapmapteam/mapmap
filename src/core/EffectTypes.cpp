@@ -21,6 +21,11 @@
 
 #include <algorithm>
 
+#include <QScopedPointer>
+
+#include "Effect.h"
+#include "Element.h"
+
 namespace mmp {
 
 const QStringList EffectTypeRegistry::SHIPPED_FAMILIES = { "Color", "Keying", "Geometry", "Stylize" };
@@ -123,6 +128,13 @@ Effect* EffectTypeRegistry::create(const QString& id, uid effectId) const
 {
   const EffectTypeInfo* type = find(id);
   return (type && type->create) ? type->create(effectId) : nullptr;
+}
+
+bool EffectTypeRegistry::canDraw(const QString& id, const Element& element) const
+{
+  // Made to be asked, then forgotten: its id goes back to the others.
+  QScopedPointer<Effect> probe(create(id, NULL_UID));
+  return !probe.isNull() && element.canDrawEffect(*probe);
 }
 
 } // namespace mmp

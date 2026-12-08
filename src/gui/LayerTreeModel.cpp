@@ -41,6 +41,10 @@ const quintptr TOP_ROW_INTERNAL_ID = 0;
 /// start at 1 and stay below it.
 const quintptr UNDER_GROUP_MARK = quintptr(1) << 30;
 
+/// Mark of the internal id of the rows of the effects of a group, under the row that holds
+/// them: the id of the group, with this bit.
+const quintptr UNDER_GROUP_EFFECTS_MARK = quintptr(1) << 29;
+
 /// Height of a row, in pixels.
 const int ROW_HEIGHT = 40;
 
@@ -61,9 +65,14 @@ bool isUnderGroup(quintptr internalId)
   return internalId != TOP_ROW_INTERNAL_ID && (internalId & UNDER_GROUP_MARK);
 }
 
+bool isUnderGroupEffects(quintptr internalId)
+{
+  return internalId != TOP_ROW_INTERNAL_ID && (internalId & UNDER_GROUP_EFFECTS_MARK);
+}
+
 uid groupOfInternalId(quintptr internalId)
 {
-  return uid(internalId & ~UNDER_GROUP_MARK);
+  return uid(internalId & ~(UNDER_GROUP_MARK | UNDER_GROUP_EFFECTS_MARK));
 }
 
 bool sameGroupRow(const LayerTreeModel::GroupRow& a, const LayerTreeModel::GroupRow& b)
@@ -86,6 +95,9 @@ QModelIndex LayerTreeModel::index(int row, int column, const QModelIndex &parent
     return createIndex(row, column, TOP_ROW_INTERNAL_ID);
   if (const TopRow* group = _groupAt(parent))
     return createIndex(row, column, UNDER_GROUP_MARK | quintptr(group->groupId));
+  uid groupId;
+  if (_isGroupEffectsRow(parent, &groupId))
+    return createIndex(row, column, UNDER_GROUP_EFFECTS_MARK | quintptr(groupId));
   if (const LayerItem* layer = _layerAt(parent))
     return createIndex(row, column, quintptr(layer->id));
   return QModelIndex();
@@ -99,13 +111,21 @@ QModelIndex LayerTreeModel::parent(const QModelIndex &child) const
     const int row = _topRowOfGroup(groupOfInternalId(child.internalId()));
     return row < 0 ? QModelIndex() : createIndex(row, 0, TOP_ROW_INTERNAL_ID);
   }
+  // The row of an effect of a group: under the first row under its group.
+  if (isUnderGroupEffects(child.internalId())) {
+    const uid groupId = groupOfInternalId(child.internalId());
+    if (_topRowOfGroup(groupId) < 0 || _groupHeadRows(groupId) == 0)
+      return QModelIndex();
+    return createIndex(0, 0, UNDER_GROUP_MARK | quintptr(groupId));
+  }
   // A row under a layer, which is at the top or under its group.
   int topRow, groupRow;
   if (!_locate(uid(child.internalId()), &topRow, &groupRow))
     return QModelIndex();
   if (groupRow < 0)
     return createIndex(topRow, 0, TOP_ROW_INTERNAL_ID);
-  return createIndex(groupRow, 0, UNDER_GROUP_MARK | quintptr(_rows.at(topRow).groupId));
+  const uid groupId = _rows.at(topRow).groupId;
+  return createIndex(_groupHeadRows(groupId) + groupRow, 0, UNDER_GROUP_MARK | quintptr(groupId));
 }
 
 int LayerTreeModel::rowCount(const QModelIndex &parent) const
@@ -116,7 +136,10 @@ int LayerTreeModel::rowCount(const QModelIndex &parent) const
   if (parent.column() != 0)
     return 0;
   if (const TopRow* group = _groupAt(parent))
-    return group->layers.size();
+    return _groupHeadRows(group->groupId) + group->layers.size();
+  uid groupId;
+  if (_isGroupEffectsRow(parent, &groupId))
+    return _groupChildCount(groupId);
   if (const LayerItem* layer = _layerAt(parent))
     return layer->children.size();
   return 0;
@@ -142,10 +165,12 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
   if (role == GroupIdRole)
     return QVariant(groupIdOf(index));
 
-  if (const LayerItem* layer = _parentItem(index)) {
+  if (const ChildRow* row = _childAt(index)) {
     // A child row shows a name and an icon, and a switch when it has a setting to write.
-    const ChildRow& child = layer->children.at(index.row());
+    const ChildRow& child = *row;
     switch (role) {
+    case OwnerKindRole:
+      return QVariant::fromValue(_groupChildAt(index) ? LinkTarget::GroupElement : LinkTarget::LayerElement);
     case Qt::SizeHintRole:
       return rowSizeHint(index.column());
     case Qt::UserRole:
@@ -161,6 +186,39 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
       return QVariant(child.label);
     case Qt::DecorationRole:
       return child.icon;
+    case Qt::ToolTipRole:
+      // Its row is above the layers, but it acts after their own effects.
+      if (_groupChildAt(index))
+        return tr("Acts on each layer of the group, after the effects of the layer.");
+      return QVariant();
+    default:
+      return QVariant();
+    }
+  }
+
+  uid effectsGroupId;
+  if (_isGroupEffectsRow(index, &effectsGroupId)) {
+    // It holds the effects of the group, and only says so: no switch, no buttons.
+    switch (role) {
+    case OwnerKindRole:
+      return QVariant::fromValue(LinkTarget::GroupElement);
+    case Qt::SizeHintRole:
+      return rowSizeHint(index.column());
+    case Qt::UserRole:
+      return QVariant(effectsGroupId);
+    case CollapsedRole:
+      return _foldedGroupEffects.contains(effectsGroupId);
+    case Qt::EditRole:
+      return tr("Effects");
+    case Qt::DisplayRole:
+      // Folded, it tells how many effects it hides.
+      if (_foldedGroupEffects.contains(effectsGroupId))
+        return QString("%1 (%2)").arg(tr("Effects")).arg(_groupChildCount(effectsGroupId));
+      return tr("Effects");
+    case Qt::DecorationRole:
+      return QIcon(":/effect");
+    case Qt::ToolTipRole:
+      return tr("Acts on each layer of the group, after the effects of the layer.");
     default:
       return QVariant();
     }
@@ -227,8 +285,15 @@ QVariant LayerTreeModel::data(const QModelIndex &index, int role) const
   case Qt::DecorationRole:
     return layer->icon;
 
-  case Qt::ToolTipRole:
-    return QString("ID: %1").arg(layer->id);
+  case Qt::ToolTipRole: {
+    // The effects of its group act after its own: its tooltip names them.
+    const QString id = QString("ID: %1").arg(layer->id);
+    const uid groupId = groupIdOf(index);
+    const QStringList effects = _groupEffectNames(groupId);
+    if (effects.isEmpty())
+      return id;
+    return id + QChar('\n') + tr("Then, from group %1: %2").arg(groupRow(groupId).label, effects.join(QStringLiteral(", ")));
+  }
 
   default:
     return QVariant();
@@ -245,14 +310,19 @@ Qt::ItemFlags LayerTreeModel::flags(const QModelIndex &index) const
   if (rowKind(index) == RowKind::Child)
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled;
 
-  // During the drag of an effect, a layer takes it onto its row; a group does not.
+  // The row of the effects of a group only holds them: it takes an effect, never a layer.
+  if (rowKind(index) == RowKind::GroupEffects)
+    return Qt::ItemIsEnabled | (_effectDragged ? Qt::ItemIsDropEnabled : Qt::NoItemFlags);
+
+  // During the drag of an effect, a layer or a group takes it onto its row.
   const Qt::ItemFlags effectDrop = _effectDragged ? Qt::ItemIsDropEnabled : Qt::NoItemFlags;
   const Qt::ItemFlags layerDrop = _effectDragged ? Qt::NoItemFlags : Qt::ItemIsDropEnabled;
 
   // A group is renamed, switched and dragged as a layer. It takes layers dropped onto it,
-  // which the view shows with a frame, or between its rows.
+  // which the view shows with a frame, or between its rows; and effects, as a layer.
   if (rowKind(index) == RowKind::Group) {
-    const Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled | layerDrop;
+    const Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled
+                              | (_effectDragged ? effectDrop : layerDrop);
     if (index.column() == MM::IconAndNameColum)
       return flags | Qt::ItemIsEditable;
     return flags | Qt::ItemIsUserCheckable;
@@ -303,8 +373,7 @@ QMimeData *LayerTreeModel::mimeData(const QModelIndexList &indexes) const
   }
   if (effectRow.isValid() && !otherRows) {
     EffectDrag drag;
-    drag.element = LinkTarget::LayerElement;
-    drag.elementId = layerIdOf(effectRow);
+    effectOwnerOf(effectRow, &drag.element, &drag.elementId);
     drag.effectId = rowId(effectRow);
     return drag.toMimeData();
   }
@@ -343,14 +412,38 @@ QMimeData *LayerTreeModel::mimeData(const QModelIndexList &indexes) const
   return mimeData;
 }
 
-bool LayerTreeModel::_effectDropPlace(int row, const QModelIndex &parent, uid *layerId, int *rank) const
+bool LayerTreeModel::_effectDropPlace(int row, const QModelIndex &parent, LinkTarget::ElementKind *element,
+                                      uid *elementId, int *rank) const
 {
-  // Onto a layer, after its effects; or between them.
-  if (!parent.isValid() || rowKind(parent) != RowKind::Layer)
+  if (!parent.isValid())
     return false;
-  *layerId = layerIdOf(parent);
-  *rank = row < 0 ? rowCount(parent.siblingAtColumn(0)) : row;
-  return true;
+  // Onto a layer, after its effects; or between them.
+  if (rowKind(parent) == RowKind::Layer) {
+    *element = LinkTarget::LayerElement;
+    *elementId = layerIdOf(parent);
+    *rank = row < 0 ? rowCount(parent.siblingAtColumn(0)) : row;
+    return true;
+  }
+  // Onto the row of the effects of a group, after them; or between them.
+  if (rowKind(parent) == RowKind::GroupEffects) {
+    *element = LinkTarget::GroupElement;
+    *elementId = groupIdOf(parent);
+    *rank = row < 0 ? rowCount(parent.siblingAtColumn(0)) : row;
+    return true;
+  }
+  // Onto a group, after its effects; just under it, first; just above its layers, after its
+  // effects; but not between its layers.
+  if (rowKind(parent) == RowKind::Group) {
+    const uid groupId = groupIdOf(parent);
+    const int effects = _groupChildCount(groupId);
+    if (row > _groupHeadRows(groupId))
+      return false;
+    *element = LinkTarget::GroupElement;
+    *elementId = groupId;
+    *rank = row == 0 ? 0 : effects;
+    return true;
+  }
+  return false;
 }
 
 bool LayerTreeModel::canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const
@@ -358,10 +451,11 @@ bool LayerTreeModel::canDropMimeData(const QMimeData *data, Qt::DropAction actio
   EffectDrag drag;
   if (!EffectDrag::fromMimeData(data, &drag))
     return QAbstractItemModel::canDropMimeData(data, action, row, column, parent);
-  uid layerId;
+  LinkTarget::ElementKind element;
+  uid elementId;
   int rank;
-  return (action & supportedDropActions()) && _effectDropPlace(row, parent, &layerId, &rank)
-         && (!_effectDropFilter || _effectDropFilter(drag, LinkTarget::LayerElement, layerId));
+  return (action & supportedDropActions()) && _effectDropPlace(row, parent, &element, &elementId, &rank)
+         && (!_effectDropFilter || _effectDropFilter(drag, element, elementId));
 }
 
 bool LayerTreeModel::eventFilter(QObject *watched, QEvent *event)
@@ -384,11 +478,12 @@ bool LayerTreeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
   if (EffectDrag::fromMimeData(data, &drag)) {
     if (action == Qt::IgnoreAction)
       return true;
-    uid layerId;
+    LinkTarget::ElementKind element;
+    uid elementId;
     int rank;
-    if (!canDropMimeData(data, action, row, column, parent) || !_effectDropPlace(row, parent, &layerId, &rank))
+    if (!canDropMimeData(data, action, row, column, parent) || !_effectDropPlace(row, parent, &element, &elementId, &rank))
       return false;
-    emit effectDropRequested(drag, layerId, rank, action == Qt::CopyAction);
+    emit effectDropRequested(drag, element, elementId, rank, action == Qt::CopyAction);
     return true;
   }
 
@@ -439,9 +534,9 @@ bool LayerTreeModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
   if (!parent.isValid()) {
     index = row < 0 ? int(_rows.size()) : qMin(row, int(_rows.size()));
   } else if (rowKind(parent) == RowKind::Group) {
-    // Onto the group, at the top of its layers; or between them.
+    // Onto the group, at the top of its layers; or between them, after the row of its effects.
     groupId = groupIdOf(parent);
-    index = row < 0 ? 0 : row;
+    index = row < 0 ? 0 : qMax(0, row - _groupHeadRows(groupId));
   } else if (rowKind(parent) == RowKind::Layer && row < 0) {
     // Onto a layer: at its row, in its group if it is in one.
     int topRow, groupRow;
@@ -490,13 +585,30 @@ bool LayerTreeModel::setData(const QModelIndex &index, const QVariant &value, in
   if (!index.isValid())
     return false;
 
-  // Child rows are changed by setChildRows() only; their switch asks for a change.
-  if (const LayerItem* layer = _parentItem(index)) {
-    const ChildRow& child = layer->children.at(index.row());
+  // Child rows are changed by setChildRows() and setGroupChildRows() only; their switch asks
+  // for a change.
+  if (const ChildRow* child = _childAt(index)) {
     if (role != Qt::CheckStateRole || value.typeId() != QMetaType::Bool
-        || index.column() != MM::HideColumn || child.switchSetting.isEmpty())
+        || index.column() != MM::HideColumn || child->switchSetting.isEmpty())
       return false;
-    emit childSwitchToggled(layer->id, child.id, value.toBool());
+    LinkTarget::ElementKind element;
+    uid elementId;
+    effectOwnerOf(index, &element, &elementId);
+    emit childSwitchToggled(element, elementId, child->id, value.toBool());
+    return true;
+  }
+
+  // The row of the effects of a group: folded or not, as the view tells.
+  uid effectsGroupId;
+  if (_isGroupEffectsRow(index, &effectsGroupId)) {
+    if (role != CollapsedRole || value.typeId() != QMetaType::Bool
+        || _foldedGroupEffects.contains(effectsGroupId) == value.toBool())
+      return false;
+    if (value.toBool())
+      _foldedGroupEffects.insert(effectsGroupId);
+    else
+      _foldedGroupEffects.remove(effectsGroupId);
+    _rowChanged(index);
     return true;
   }
 
@@ -702,6 +814,8 @@ void LayerTreeModel::clear()
   beginResetModel();
   _rows.clear();
   _groupRows.clear();
+  _groupChildren.clear();
+  _foldedGroupEffects.clear();
   endResetModel();
 }
 
@@ -730,13 +844,21 @@ QModelIndex LayerTreeModel::layerIndex(uid layerId, int column) const
     return QModelIndex();
   if (groupRow < 0)
     return index(topRow, column);
-  return index(groupRow, column, index(topRow, 0));
+  return index(_groupHeadRows(_rows.at(topRow).groupId) + groupRow, column, index(topRow, 0));
 }
 
 QModelIndex LayerTreeModel::groupIndex(uid groupId, int column) const
 {
   const int row = _topRowOfGroup(groupId);
   return row < 0 ? QModelIndex() : index(row, column);
+}
+
+QModelIndex LayerTreeModel::groupEffectsIndex(uid groupId, int column) const
+{
+  if (_groupHeadRows(groupId) == 0)
+    return QModelIndex();
+  const QModelIndex group = groupIndex(groupId, 0);
+  return group.isValid() ? index(0, column, group) : QModelIndex();
 }
 
 uid LayerTreeModel::getItemId(const QModelIndex &index) const
@@ -748,6 +870,8 @@ LayerTreeModel::RowKind LayerTreeModel::rowKind(const QModelIndex &index) const
 {
   if (_groupAt(index))
     return RowKind::Group;
+  if (_isGroupEffectsRow(index))
+    return RowKind::GroupEffects;
   if (_layerAt(index))
     return RowKind::Layer;
   return RowKind::Child;
@@ -775,6 +899,9 @@ uid LayerTreeModel::groupIdOf(const QModelIndex &index) const
     return NULL_UID;
   if (const TopRow* group = _groupAt(index))
     return group->groupId;
+  uid groupId;
+  if (_groupChildAt(index, &groupId) || _isGroupEffectsRow(index, &groupId))
+    return groupId;
   int topRow, groupRow;
   if (!_locate(layerIdOf(index), &topRow, &groupRow))
     return NULL_UID;
@@ -819,6 +946,74 @@ QList<LayerTreeModel::ChildRow> LayerTreeModel::childRows(uid layerId) const
   return layer ? layer->children : QList<ChildRow>();
 }
 
+void LayerTreeModel::setGroupChildRows(uid groupId, const QList<ChildRow> &children)
+{
+  const QModelIndex group = groupIndex(groupId, 0);
+  QList<ChildRow>& current = _groupChildren[groupId];
+  if (!group.isValid()) {
+    current = children;
+    return;
+  }
+
+  // The same rows with other values: changed in place, as in setChildRows().
+  bool sameRows = !children.isEmpty() && current.size() == children.size();
+  for (int i = 0; sameRows && i < children.size(); i++)
+    sameRows = current.at(i).id == children.at(i).id;
+  if (sameRows) {
+    current = children;
+    const QModelIndex effects = groupEffectsIndex(groupId, 0);
+    emit dataChanged(index(0, 0, effects), index(children.size() - 1, columnCount(effects) - 1, effects));
+    _groupLayersChanged(groupId);
+    return;
+  }
+
+  // The row that holds the effects comes with the first and goes with the last; between, the
+  // rows under it are replaced, and it tells their number again.
+  if (current.isEmpty() && !children.isEmpty()) {
+    beginInsertRows(group, 0, 0);
+    current = children;
+    endInsertRows();
+  } else if (!current.isEmpty() && children.isEmpty()) {
+    beginRemoveRows(group, 0, 0);
+    current.clear();
+    _foldedGroupEffects.remove(groupId);
+    endRemoveRows();
+  } else if (!children.isEmpty()) {
+    const QModelIndex effects = groupEffectsIndex(groupId, 0);
+    beginRemoveRows(effects, 0, current.size() - 1);
+    current.clear();
+    endRemoveRows();
+    beginInsertRows(effects, 0, children.size() - 1);
+    current = children;
+    endInsertRows();
+    _rowChanged(effects);
+  }
+  _groupLayersChanged(groupId);
+}
+
+QList<LayerTreeModel::ChildRow> LayerTreeModel::groupChildRows(uid groupId) const
+{
+  return _groupChildren.value(groupId);
+}
+
+bool LayerTreeModel::effectOwnerOf(const QModelIndex &index, LinkTarget::ElementKind *element, uid *elementId) const
+{
+  if (!index.isValid())
+    return false;
+  uid groupId;
+  if (_groupAt(index) || _groupChildAt(index, &groupId) || _isGroupEffectsRow(index)) {
+    *element = LinkTarget::GroupElement;
+    *elementId = groupIdOf(index);
+    return true;
+  }
+  const uid layerId = layerIdOf(index);
+  if (layerId == NULL_UID)
+    return false;
+  *element = LinkTarget::LayerElement;
+  *elementId = layerId;
+  return true;
+}
+
 bool LayerTreeModel::hasChildRows() const
 {
   for (const TopRow& top : _rows) {
@@ -841,10 +1036,12 @@ const LayerTreeModel::LayerItem* LayerTreeModel::_layerAt(const QModelIndex &ind
     return &_rows.at(index.row()).layers.first();
   }
   if (isUnderGroup(index.internalId())) {
-    const int topRow = _topRowOfGroup(groupOfInternalId(index.internalId()));
-    if (topRow < 0 || index.row() < 0 || index.row() >= _rows.at(topRow).layers.size())
+    const uid groupId = groupOfInternalId(index.internalId());
+    const int topRow = _topRowOfGroup(groupId);
+    const int layerRow = index.row() - _groupHeadRows(groupId);
+    if (topRow < 0 || layerRow < 0 || layerRow >= _rows.at(topRow).layers.size())
       return nullptr;
-    return &_rows.at(topRow).layers.at(index.row());
+    return &_rows.at(topRow).layers.at(layerRow);
   }
   return nullptr;
 }
@@ -864,7 +1061,8 @@ const LayerTreeModel::TopRow* LayerTreeModel::_groupAt(const QModelIndex &index)
 
 const LayerTreeModel::LayerItem* LayerTreeModel::_parentItem(const QModelIndex &index) const
 {
-  if (!index.isValid() || index.internalId() == TOP_ROW_INTERNAL_ID || isUnderGroup(index.internalId()))
+  if (!index.isValid() || index.internalId() == TOP_ROW_INTERNAL_ID || isUnderGroup(index.internalId())
+      || isUnderGroupEffects(index.internalId()))
     return nullptr;
   int topRow, groupRow;
   if (!_locate(uid(index.internalId()), &topRow, &groupRow))
@@ -873,6 +1071,71 @@ const LayerTreeModel::LayerItem* LayerTreeModel::_parentItem(const QModelIndex &
   if (index.row() < 0 || index.row() >= layer.children.size())
     return nullptr;
   return &layer;
+}
+
+bool LayerTreeModel::_isGroupEffectsRow(const QModelIndex &index, uid *groupId) const
+{
+  if (!index.isValid() || !isUnderGroup(index.internalId()))
+    return false;
+  const uid group = groupOfInternalId(index.internalId());
+  if (index.row() != 0 || _groupHeadRows(group) == 0 || _topRowOfGroup(group) < 0)
+    return false;
+  if (groupId)
+    *groupId = group;
+  return true;
+}
+
+const LayerTreeModel::ChildRow* LayerTreeModel::_groupChildAt(const QModelIndex &index, uid *groupId) const
+{
+  if (!index.isValid() || !isUnderGroupEffects(index.internalId()))
+    return nullptr;
+  const uid group = groupOfInternalId(index.internalId());
+  const auto children = _groupChildren.constFind(group);
+  if (children == _groupChildren.constEnd() || index.row() < 0 || index.row() >= children->size()
+      || _topRowOfGroup(group) < 0)
+    return nullptr;
+  if (groupId)
+    *groupId = group;
+  return &children->at(index.row());
+}
+
+const LayerTreeModel::ChildRow* LayerTreeModel::_childAt(const QModelIndex &index) const
+{
+  if (const LayerItem* layer = _parentItem(index))
+    return &layer->children.at(index.row());
+  return _groupChildAt(index);
+}
+
+QStringList LayerTreeModel::_groupEffectNames(uid groupId) const
+{
+  QStringList names;
+  if (groupId == NULL_UID)
+    return names;
+  for (const ChildRow& child : _groupChildren.value(groupId))
+    if (child.enabled && child.drawn)
+      names << child.label;
+  return names;
+}
+
+void LayerTreeModel::_groupLayersChanged(uid groupId)
+{
+  // The rows of its layers, after its effects: their mark and their tooltip.
+  const QModelIndex group = groupIndex(groupId, 0);
+  const int rows = rowCount(group);
+  const int first = _groupHeadRows(groupId);
+  if (group.isValid() && rows > first)
+    emit dataChanged(index(first, 0, group), index(rows - 1, COLUMN_COUNT - 1, group));
+}
+
+int LayerTreeModel::_groupChildCount(uid groupId) const
+{
+  const auto children = _groupChildren.constFind(groupId);
+  return children == _groupChildren.constEnd() ? 0 : int(children->size());
+}
+
+int LayerTreeModel::_groupHeadRows(uid groupId) const
+{
+  return _groupChildCount(groupId) > 0 ? 1 : 0;
 }
 
 bool LayerTreeModel::_locate(uid layerId, int* topRow, int* groupRow) const

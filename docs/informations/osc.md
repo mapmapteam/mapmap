@@ -281,7 +281,7 @@ Groups are created and deleted with the MCP tools `create_group` and `delete_gro
 
 ## Effects
 
-The settings of an effect put on a source or a layer are under `effect/<id of the effect>`, with the id *in the address only*. The address names the effect, not its rank: it stays the same when the effects are moved.
+The settings of an effect put on a source, a layer or a group are under `effect/<id of the effect>`, with the id *in the address only*. The address names the effect, not its rank: it stays the same when the effects are moved.
 
 | To do this | Send this |
 |---|---|
@@ -289,6 +289,7 @@ The settings of an effect put on a source or a layer are under `effect/<id of th
 | Dose effect 7 of layer 3 at half | `/mapmap/layer/3/effect/7/mix ,f 0.5` |
 | Lower the saturation of effect 4 of source 2, a Color Adjustment | `/mapmap/source/2/effect/4/saturation ,f 0.2` |
 | Move the center of effect 5 of source 2, a Kaleidoscope | `/mapmap/source/2/effect/5/center ,ff 0.25 0.25` |
+| Dose effect 9 of group 4, a Colorize, at half: every layer of the group changes | `/mapmap/group/4/effect/9/mix ,f 0.5` |
 
 Every effect has `enabled` and `mix`. Its other settings are those of its panel, named as in its shader file: the MCP tool `list_settings` gives them.
 

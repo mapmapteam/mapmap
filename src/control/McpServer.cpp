@@ -573,7 +573,8 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     QSharedPointer<Element> element;
     if (kind == "source")     { element = mm.getSourceById(id); elementKind = LinkTarget::SourceElement; }
     else if (kind == "layer") element = mm.getLayerById(id);
-    else return textResult("'kind' must be \"source\" or \"layer\".", true);
+    else if (kind == "group") { element = mm.getGroupById(id); elementKind = LinkTarget::GroupElement; }
+    else return textResult("'kind' must be \"source\", \"layer\" or \"group\".", true);
     if (element.isNull()) return textResult(QString("No %1 with id %2.").arg(kind).arg(id), true);
 
     if (name == "add_effect")
@@ -581,6 +582,14 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
       const QString type = args.value("type").toString();
       if (!EffectTypeRegistry::instance().find(type))
         return textResult(QString("Unknown effect type '%1': see list_effect_types.").arg(type), true);
+      // A group would keep the effect without drawing it: say why instead.
+      if (elementKind == LinkTarget::GroupElement)
+      {
+        if (!EffectTypeRegistry::instance().canDraw(type, *element))
+          return textResult(QString("A group takes only the effects that change the color of each pixel, "
+                                    "such as Colorize or Invert: '%1' reads other pixels. Put it on a layer "
+                                    "or a source.").arg(type), true);
+      }
       // At the end by default; a rank outside the list is brought back into it.
       const int index = args.contains("index") ? static_cast<int>(args.value("index").toInteger(0)) : INT_MAX;
       const uid effectId = _mainWindow->addEffect(elementKind, id, type, index);
@@ -672,7 +681,14 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
     const int id = static_cast<int>(args.value("id").toInteger(0));
     Layer::ptr layer = mm.getLayerById(id);
     if (layer.isNull()) return textResult(QString("No layer with id %1.").arg(id), true);
-    return jsonResult(elementProperties(layer.data()));
+    QJsonObject properties = elementProperties(layer.data());
+    // The effects of its group that act on it, after its own.
+    QJsonArray fromGroup;
+    if (const Group::ptr group = layer->getGroup())
+      for (const Effect* effect : group->activeEffects())
+        fromGroup.append(static_cast<qint64>(effect->getId()));
+    properties["group_effect_ids"] = fromGroup;
+    return jsonResult(properties);
   }
 
   return textResult(QString("Unknown tool: %1").arg(name), true);
@@ -733,6 +749,11 @@ QJsonObject McpServer::groupSummary(int groupId) const
   for (const Layer::ptr& layer : mm.getGroupLayers(group->getId()))
     layers.append(static_cast<qint64>(layer->getId()));
   o["layer_ids"] = layers;
+  // Its effects, as get_layer gives those of a layer: they act on each of its layers.
+  QJsonArray effects;
+  for (const Effect::ptr& effect : group->effects())
+    effects.append(effectSummary(effect.data()));
+  o[ProjectLabels::EFFECTS] = effects;
   return o;
 }
 
@@ -882,7 +903,8 @@ QJsonArray McpServer::toolDefinitions() const
 
   tools.append(tool("list_groups",
                     "List the groups of layers, from the top of the stack: id, name, visible, solo, locked, "
-                    "opacity, depth (the number of layers above the group) and layer_ids (its layers, from the top). "
+                    "opacity, depth (the number of layers above the group), layer_ids (its layers, from the top) and "
+                    "effects (they act on each of its layers, after the layer's own). "
                     "A layer is shown when its eye and that of its group are open; it is locked when it or its group "
                     "is; its opacity is multiplied by that of its group; a group in solo puts its layers in solo.",
                     QJsonObject(), QJsonArray()));
@@ -918,36 +940,38 @@ QJsonArray McpServer::toolDefinitions() const
                     QJsonArray{"kind", "property", "value"}));
 
   tools.append(tool("list_effect_types",
-                    "List the kinds of effects that can be put on a source or a layer, with the category each is "
+                    "List the kinds of effects that can be put on a source, a layer or a group, with the category each is "
                     "shown in: Color, Keying, Geometry, Stylize.",
                     QJsonObject(), QJsonArray()));
   tools.append(tool("add_effect",
-                    "Put an effect on a source (all its shapes change) or on a layer (only its shape changes). "
-                    "The effects of a source or a layer apply one after the other, from the top of their list: "
-                    "each reads the image the one above gave. Returns the effect: its settings are set with "
-                    "set_property at its path, such as effect/3/saturation.",
+                    "Put an effect on a source (all its shapes change), on a layer (only its shape changes) or on a "
+                    "group (each of its layers changes, after its own effects; a group takes only the effects "
+                    "that change the color of each pixel, the Color category and Luma Key). The effects of an "
+                    "element apply one after the other, from the top of their list: each reads the image the "
+                    "one above gave. Returns the effect: its settings are set with set_property at its path, "
+                    "such as effect/3/saturation.",
                     QJsonObject{
-                      {"kind", prop("string", "\"source\" or \"layer\".")},
+                      {"kind", prop("string", "\"source\", \"layer\" or \"group\".")},
                       {"id", prop("integer", "Element id.")},
                       {"type", prop("string", "Effect type, from list_effect_types.")},
                       {"index", prop("integer", "Rank in the list, from 0 at the top; at the end when left out.")}
                     },
                     QJsonArray{"kind", "id", "type"}));
   tools.append(tool("remove_effect",
-                    "Remove an effect from a source or a layer, with the links to its settings.",
+                    "Remove an effect from a source, a layer or a group, with the links to its settings.",
                     QJsonObject{
-                      {"kind", prop("string", "\"source\" or \"layer\".")},
+                      {"kind", prop("string", "\"source\", \"layer\" or \"group\".")},
                       {"id", prop("integer", "Element id.")},
-                      {"effect_id", prop("integer", "Effect id, from get_source or get_layer.")}
+                      {"effect_id", prop("integer", "Effect id, from get_source, get_layer or list_groups.")}
                     },
                     QJsonArray{"kind", "id", "effect_id"}));
   tools.append(tool("move_effect",
-                    "Move an effect of a source or a layer to another rank of its list; its settings and the "
+                    "Move an effect of a source, a layer or a group to another rank of its list; its settings and the "
                     "links to them follow it. Returns the ids of the effects, in their new order.",
                     QJsonObject{
-                      {"kind", prop("string", "\"source\" or \"layer\".")},
+                      {"kind", prop("string", "\"source\", \"layer\" or \"group\".")},
                       {"id", prop("integer", "Element id.")},
-                      {"effect_id", prop("integer", "Effect id, from get_source or get_layer.")},
+                      {"effect_id", prop("integer", "Effect id, from get_source, get_layer or list_groups.")},
                       {"index", prop("integer", "The new rank, from 0 at the top; kept within the list.")}
                     },
                     QJsonArray{"kind", "id", "effect_id", "index"}));
@@ -975,7 +999,8 @@ QJsonArray McpServer::toolDefinitions() const
                     QJsonArray{"kind"}));
   tools.append(tool("get_source", "Get all properties of a source, and its effects.",
                     QJsonObject{{"id", prop("integer", "Source id.")}}, QJsonArray{"id"}));
-  tools.append(tool("get_layer", "Get all properties of a layer, and its effects.",
+  tools.append(tool("get_layer", "Get all properties of a layer, its effects, and group_effect_ids: the effects of "
+                    "its group that act on it, after its own.",
                     QJsonObject{{"id", prop("integer", "Layer id.")}}, QJsonArray{"id"}));
 
   return tools;

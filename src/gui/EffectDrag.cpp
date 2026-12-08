@@ -45,7 +45,8 @@ bool EffectDrag::fromMimeData(const QMimeData* data, EffectDrag* drag)
   qint32 element, elementId, effectId;
   stream >> element >> elementId >> effectId;
   if (stream.status() != QDataStream::Ok
-      || (element != LinkTarget::SourceElement && element != LinkTarget::LayerElement)
+      || (element != LinkTarget::SourceElement && element != LinkTarget::LayerElement
+          && element != LinkTarget::GroupElement)
       || elementId == NULL_UID || effectId == NULL_UID)
     return false;
   drag->element = LinkTarget::ElementKind(element);

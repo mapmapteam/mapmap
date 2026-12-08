@@ -95,6 +95,13 @@ private slots:
   void rgbShiftMovesTheChannels();
   void edgesDrawTheOutlines();
   void layerEffectsApplyInOrder();
+  void groupTakesOnlyColorEffects_data();
+  void groupTakesOnlyColorEffects();
+  void groupEffectsApplyAfterThoseOfTheLayer();
+  void groupWithoutEffectsDrawsNoImage();
+  void layerImageFollowsTheEffectsOfItsGroup();
+  void layersOfAGroupShareItsActiveEffects();
+  void linksFollowTheEffectsOfGroups();
   void layerEffectImageIsDrawnOncePerFrame();
   void layerEffectImageHasTheSizeOfItsPart();
   void layerEffectsKeepThePerspective();

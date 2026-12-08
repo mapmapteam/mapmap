@@ -162,12 +162,16 @@ private slots:
   /// Puts the rows of the list of layers in the order of the stack, under their groups, and
   /// selects again the row of the current layer or group.
   void syncLayerList();
-  /// Follows the folding of a row of the list of layers: a group keeps it in the project.
+  /// Follows the folding of a row of the list of layers: a group keeps it in the project, the
+  /// row of the effects of a group for the time of the session.
   void followLayerRowFold(const QModelIndex& index, bool collapsed);
+  /// Unfolds a row under a group in the list of layers, unless it is the row of the effects of
+  /// the group and was left folded.
+  void unfoldLayerRow(const QModelIndex& index);
   void selectLayerRow(const QModelIndex& index);
   /// Shows the triangle and the indentation of the list of sources only when a source has an effect.
   void updateSourceTreeDecoration();
-  /// Makes the rows of the effects of the source or layer that sent it again.
+  /// Makes the rows of the effects of the source, layer or group that sent it again.
   void handleElementEffectsChanged(uid elementId);
   /// Marks the project modified when a setting it saves changed, and makes the rows of the
   /// effects of the sender again when the switch of one changed.
@@ -1117,8 +1121,10 @@ private:
   /// Duplicates the layers dropped with the copy key, and puts the copies at the place of the
   /// drop (see LayerTreeModel::layersCopyRequested()), as one step to undo.
   void copyDroppedLayers(const QVector<uid>& layerIds, uid groupId, int index);
-  /// Moves an effect dropped onto a layer, or copies it with the copy key, as one step to undo.
-  void dropEffectOnLayer(const mmp::EffectDrag& drag, uid layerId, int rank, bool copy);
+  /// Moves an effect dropped onto a layer or a group, or copies it with the copy key, as one
+  /// step to undo.
+  void dropEffectInLayerList(const mmp::EffectDrag& drag, mmp::LinkTarget::ElementKind element, uid elementId,
+                             int rank, bool copy);
   /// Moves an effect dropped onto a source, or copies it with the copy key, as one step to undo.
   void dropEffectOnSource(const mmp::EffectDrag& drag, uid sourceId, int rank, bool copy);
   void moveDroppedGroup(uid groupId, int index);

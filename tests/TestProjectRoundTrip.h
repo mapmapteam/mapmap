@@ -65,6 +65,7 @@ private slots:
   void keepsEffects();
   void projectWithoutEffectsWritesNone();
   void keepsGroups();
+  void keepsTheEffectsOfGroups();
   void skipsUnreadableGroups();
   void projectWithoutGroupsWritesNone();
   void keepsPerformanceMode();

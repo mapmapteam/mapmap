@@ -453,6 +453,58 @@ void TestIsfShader::notesTheReadingOfTheScreenPosition()
   QVERIFY(shader.readsFragCoord());
 }
 
+void TestIsfShader::knowsWhenAnEffectReadsOnlyItsPixel_data()
+{
+  QTest::addColumn<QByteArray>("body");
+  QTest::addColumn<bool>("onlyItsPixel");
+  QTest::newRow("this pixel") << QByteArray("void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n") << true;
+  QTest::newRow("this pixel, spaces")
+      << QByteArray("void main() { gl_FragColor = 1.0 - IMG_THIS_PIXEL( inputImage ); }\n") << true;
+  QTest::newRow("this normalized pixel")
+      << QByteArray("void main() { gl_FragColor = IMG_THIS_NORM_PIXEL(inputImage); }\n") << true;
+  QTest::newRow("this pixel and its position")
+      << QByteArray("void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage) * isf_FragNormCoord.x; }\n") << true;
+  QTest::newRow("no read") << QByteArray("void main() { gl_FragColor = vec4(1.0); }\n") << true;
+  QTest::newRow("another pixel")
+      << QByteArray("void main() { gl_FragColor = IMG_NORM_PIXEL(inputImage, isf_FragNormCoord * 0.5); }\n") << false;
+  QTest::newRow("a pixel in pixels")
+      << QByteArray("void main() { gl_FragColor = IMG_PIXEL(inputImage, vec2(1.0)); }\n") << false;
+  QTest::newRow("this pixel and another")
+      << QByteArray("void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage)"
+                    " + IMG_NORM_PIXEL(inputImage, vec2(0.5)); }\n") << false;
+  QTest::newRow("its size")
+      << QByteArray("void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage) * IMG_SIZE(inputImage).x; }\n") << false;
+  QTest::newRow("the screen position")
+      << QByteArray("void main() { gl_FragColor = IMG_THIS_PIXEL(inputImage) * gl_FragCoord.x; }\n") << false;
+}
+
+void TestIsfShader::knowsWhenAnEffectReadsOnlyItsPixel()
+{
+  QFETCH(QByteArray, body);
+  QFETCH(bool, onlyItsPixel);
+  const IsfShader shader = shaderOf(R"({ "INPUTS": [ { "NAME": "inputImage", "TYPE": "image" } ] })", body);
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QCOMPARE(shader.readsOnlyItsPixel(), onlyItsPixel);
+}
+
+void TestIsfShader::shippedColorEffectsReadOnlyTheirPixel()
+{
+  // The effects a group of layers takes: those that give the same image on every layer.
+  const QStringList colorEffects = { "color-adjustment.fs", "colorize.fs", "invert.fs",
+                                     "luma-key.fs", "posterize.fs", "threshold.fs" };
+  const QDir folder(QStringLiteral(MAPMAP_SHADERS_SOURCE_DIR));
+  int effects = 0;
+  for (const QString& file : folder.entryList({ "*.fs" }, QDir::Files))
+  {
+    const IsfShader shader = IsfShader::fromFile(folder.filePath(file), ShaderLibrary::SHIPPED_ID_PREFIX + file);
+    if (!shader.isEffect())
+      continue;
+    effects++;
+    QVERIFY2(shader.readsOnlyItsPixel() == colorEffects.contains(file), qPrintable(file));
+  }
+  QCOMPARE(effects, 12);
+}
+
 void TestIsfShader::readsWhatAnEffectReads_data()
 {
   QTest::addColumn<QByteArray>("keys");

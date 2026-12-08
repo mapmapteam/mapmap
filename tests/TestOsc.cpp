@@ -364,6 +364,26 @@ void TestOsc::writesEffectSetting()
   QVERIFY(!effect->isEnabled());
 }
 
+void TestOsc::writesEffectSettingOfGroup()
+{
+  // The effects of a group are reached at the path of the group, as those of a source.
+  Group group;
+  const QByteArray text = "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\" } ] }*/\n"
+                          "void main() { gl_FragColor = 1.0 - IMG_THIS_PIXEL(inputImage); }\n";
+  Effect::ptr effect(new IsfEffect(IsfEffect::ShaderPtr(new IsfShader(IsfShader::fromText(text, "test.osc:invert.fs", "invert.fs")))));
+  group.insertEffect(0, effect);
+
+  const OscAction mix = parseOscAction(QString("/mapmap/group/%1/effect/%2/mix").arg(group.getId()).arg(effect->getId()), { 0.5 });
+  QCOMPARE(typeOf(mix), int(OscAction::GroupSetting));
+  QCOMPARE(mix.path, QString("effect/%1/mix").arg(effect->getId()));
+  QVERIFY(writeRemoteSetting(group, group.settings()->find(mix.path), mix.values, false));
+  QCOMPARE(effect->mix(), 0.5);
+
+  const OscAction off = parseOscAction(QString("/mapmap/group/%1/effect/%2/enabled").arg(group.getId()).arg(effect->getId()), { 0 });
+  QVERIFY(writeRemoteSetting(group, group.settings()->find(off.path), off.values, false));
+  QVERIFY(!effect->isEnabled());
+}
+
 void TestOsc::parsesOutputMode()
 {
   const OscAction hidden = parseOscAction("/mapmap/output/mode", { QString("hidden") });

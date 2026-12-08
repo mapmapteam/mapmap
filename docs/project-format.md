@@ -121,7 +121,7 @@ Changing these types causes a one-time diff. For example, 36 lines in the existi
 
 ### Effects
 
-A source or a layer may have an `effects` array: the effects put on it, in order. It is written only when there is at least one effect, so a project without effects keeps the same bytes. The effects act in this order: each reads the image the one before gave. One that is turned off, at a mix of 0 or of a type this version does not know is passed over, and kept.
+A source, a layer or a group may have an `effects` array: the effects put on it, in order. It is written only when there is at least one effect, so a project without effects keeps the same bytes. The effects act in this order: each reads the image the one before gave. One that is turned off, at a mix of 0 or of a type this version does not know is passed over, and kept. A layer is drawn with the effects of its source, then its own, then those of its group.
 
 ```json
 "effects": [
@@ -178,6 +178,7 @@ A project may have a `groups` array at the top of the file: the groups of layers
 - `depth` is the number of layers above the group. A group takes the place of its topmost layer: `depth` only places a group without layers.
 - `collapsed` says whether the group is folded in the list of layers, its layers out of sight. Without it, the group is unfolded.
 - A group without layers is kept and written.
+- `effects`, as on a layer (see "Effects"), acts on each layer of the group, after the effects of the layer. A group draws only the effects that read their image at the pixel they draw, such as the shipped color effects; another one is kept, written back and passed over.
 - Groups do not contain groups.
 
 A layer whose `group_id` names no group of the project stays in no group, with a warning. A group without an id, or with the id of another one, is skipped, with a warning. A version of MapMap without groups opens the layers in the same order, in no group, and keeps `groups` and the `group_id` of each layer when it saves the project (1.0.0-beta.2 and earlier lose `groups`).

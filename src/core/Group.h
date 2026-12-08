@@ -69,6 +69,12 @@ public:
   void setSolo(bool solo);
   void toggleSolo() { setSolo(!isSolo()); }
 
+  /**
+   * A group draws the effects that change only the color of a pixel (see
+   * Effect::canDrawOnGroup()): each of its layers draws them after its own effects.
+   */
+  bool canDrawEffect(const Effect& effect) const override;
+
   /// Returns true when the group is folded in the list of layers.
   bool isCollapsed() const { return _isCollapsed; }
   /// Folds the group in the list of layers, or unfolds it. Saved with the project.

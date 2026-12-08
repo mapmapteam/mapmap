@@ -405,9 +405,10 @@ void TestLayerTree::togglingChildSwitchEmitsWithoutChangingTheRow()
   QSignalSpy changed(&t.model, &QAbstractItemModel::dataChanged);
   QVERIFY(t.model.setData(eye, true, Qt::CheckStateRole));
   QCOMPARE(toggled.count(), 1);
-  QCOMPARE(toggled.at(0).at(0).toInt(), t.id(1));
-  QCOMPARE(toggled.at(0).at(1).toInt(), 42);
-  QCOMPARE(toggled.at(0).at(2).toBool(), true);
+  QCOMPARE(toggled.at(0).at(0).value<LinkTarget::ElementKind>(), LinkTarget::LayerElement);
+  QCOMPARE(toggled.at(0).at(1).toInt(), t.id(1));
+  QCOMPARE(toggled.at(0).at(2).toInt(), 42);
+  QCOMPARE(toggled.at(0).at(3).toBool(), true);
 
   // The row shows the setting, which setChildRows() gives back once it has changed.
   QCOMPARE(changed.count(), 0);
@@ -429,11 +430,12 @@ void TestLayerTree::delegateClicksOnChildButtons()
   // The eye switches the effect; the cross removes it.
   v.click(LayerRowButton::Hide, child);
   QCOMPARE(toggled.count(), 1);
-  QCOMPARE(toggled.at(0).at(2).toBool(), false);
+  QCOMPARE(toggled.at(0).at(3).toBool(), false);
   v.click(LayerRowButton::Delete, child);
   QCOMPARE(childRemoved.count(), 1);
-  QCOMPARE(childRemoved.at(0).at(0).toInt(), t.id(2));
-  QCOMPARE(childRemoved.at(0).at(1).toInt(), 42);
+  QCOMPARE(childRemoved.at(0).at(0).value<LinkTarget::ElementKind>(), LinkTarget::LayerElement);
+  QCOMPARE(childRemoved.at(0).at(1).toInt(), t.id(2));
+  QCOMPARE(childRemoved.at(0).at(2).toInt(), 42);
   QCOMPARE(removed.count(), 0);
 
   // Solo, lock and duplicate are shown, greyed: they come with several effects.
@@ -699,6 +701,119 @@ void TestLayerTree::effectRowUnderLayerOfGroup()
   QCOMPARE(t.model.rowCount(), 2);
 }
 
+void TestLayerTree::groupEffectRowsComeBeforeItsLayers()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", true, EFFECT_SWITCH } });
+  const QModelIndex group = t.model.groupIndex(TOYS, 0);
+  QCOMPARE(t.model.rowCount(group), 3);
+  QCOMPARE(t.model.groupChildRows(TOYS).size(), 1);
+
+  // The first row under the group holds its effects: they belong to the group, not to a layer.
+  const QModelIndex effects = t.model.index(0, MM::IconAndNameColum, group);
+  QCOMPARE(effects.parent(), group);
+  QCOMPARE(t.model.rowKind(effects), LayerTreeModel::RowKind::GroupEffects);
+  QCOMPARE(effects.data(Qt::DisplayRole).toString(), QString("Effects"));
+  QCOMPARE(t.model.layerIdOf(effects), NULL_UID);
+  QCOMPARE(t.model.groupIdOf(effects), TOYS);
+  QCOMPARE(t.model.rowCount(effects.siblingAtColumn(0)), 1);
+  QCOMPARE(t.model.rowCount(effects), 0);
+  // It is not selected, edited nor dragged: it only holds the rows of the effects.
+  QVERIFY(t.model.flags(effects) & Qt::ItemIsEnabled);
+  QVERIFY(!(t.model.flags(effects) & Qt::ItemIsSelectable));
+  QVERIFY(!(t.model.flags(effects) & Qt::ItemIsEditable));
+  QVERIFY(!(t.model.flags(effects) & Qt::ItemIsDragEnabled));
+  QVERIFY(!effects.siblingAtColumn(MM::HideColumn).data(Qt::CheckStateRole).isValid());
+
+  const QModelIndex effect = t.model.index(0, MM::IconAndNameColum, effects.siblingAtColumn(0));
+  QCOMPARE(effect.parent(), effects.siblingAtColumn(0));
+  QCOMPARE(t.model.rowKind(effect), LayerTreeModel::RowKind::Child);
+  QCOMPARE(t.model.rowId(effect), uid(42));
+  QCOMPARE(effect.data(Qt::DisplayRole).toString(), QString("Colorize"));
+  QCOMPARE(t.model.layerIdOf(effect), NULL_UID);
+  QCOMPARE(t.model.groupIdOf(effect), TOYS);
+  QCOMPARE(effect.data(LayerTreeModel::OwnerKindRole).value<LinkTarget::ElementKind>(), LinkTarget::GroupElement);
+  // Its tooltip says when it acts, since its row comes before the layers it acts after.
+  QVERIFY(effect.data(Qt::ToolTipRole).toString().contains("after"));
+  LinkTarget::ElementKind kind;
+  uid id;
+  QVERIFY(t.model.effectOwnerOf(effect, &kind, &id));
+  QCOMPARE(kind, LinkTarget::GroupElement);
+  QCOMPARE(id, TOYS);
+  QVERIFY(t.model.effectOwnerOf(effects, &kind, &id));
+  QCOMPARE(kind, LinkTarget::GroupElement);
+  QCOMPARE(id, TOYS);
+  QVERIFY(t.model.effectOwnerOf(group, &kind, &id));
+  QCOMPARE(kind, LinkTarget::GroupElement);
+  QVERIFY(t.model.effectOwnerOf(t.model.layerIndex(t.id(0)), &kind, &id));
+  QCOMPARE(kind, LinkTarget::LayerElement);
+  QCOMPARE(id, t.id(0));
+
+  // Its layers follow it.
+  QCOMPARE(t.model.layerIndex(t.id(1), 0), t.model.index(1, 0, group));
+  QCOMPARE(t.model.layerIndex(t.id(0), 0), t.model.index(2, 0, group));
+  QCOMPARE(t.model.rowKind(t.model.index(2, 0, group)), LayerTreeModel::RowKind::Layer);
+  QCOMPARE(t.model.layerIdOf(t.model.index(2, 0, group)), t.id(0));
+
+  // The effects of a layer of the group are under that layer.
+  t.model.setChildRows(t.id(0), { { 7, QIcon(), "Blur", true, "effect/7/enabled" } });
+  const QModelIndex layerEffect = t.model.index(0, 0, t.model.layerIndex(t.id(0), 0));
+  QCOMPARE(layerEffect.parent(), t.model.index(2, 0, group));
+  QCOMPARE(t.model.layerIdOf(layerEffect), t.id(0));
+  QCOMPARE(layerEffect.data(LayerTreeModel::OwnerKindRole).value<LinkTarget::ElementKind>(), LinkTarget::LayerElement);
+
+  // Its switch asks for a change of the effect of the group.
+  QSignalSpy toggled(&t.model, &LayerTreeModel::childSwitchToggled);
+  QVERIFY(t.model.setData(effect.siblingAtColumn(MM::HideColumn), false, Qt::CheckStateRole));
+  QCOMPARE(toggled.count(), 1);
+  QCOMPARE(toggled.at(0).at(0).value<LinkTarget::ElementKind>(), LinkTarget::GroupElement);
+  QCOMPARE(toggled.at(0).at(1).toInt(), TOYS);
+  QCOMPARE(toggled.at(0).at(2).toInt(), 42);
+
+  // Its layers tell that it acts on them, in their tooltip; the layer out of the group does not.
+  const QModelIndex inGroup = t.model.layerIndex(t.id(0), MM::IconAndNameColum);
+  QVERIFY(inGroup.data(Qt::ToolTipRole).toString().contains("Then, from group Toys: Colorize"));
+  QVERIFY(!t.model.layerIndex(t.id(2)).data(Qt::ToolTipRole).toString().contains("Then"));
+
+  // Turned off, or kept without being drawn, an effect acts on none; the layers are drawn again.
+  QSignalSpy changed(&t.model, &QAbstractItemModel::dataChanged);
+  t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", false, EFFECT_SWITCH },
+                                    { 43, QIcon(), "Invert", true, "effect/43/enabled" },
+                                    { 44, QIcon(), "Pixelate", true, "effect/44/enabled", false } });
+  QVERIFY(t.model.layerIndex(t.id(0)).data(Qt::ToolTipRole).toString().endsWith("Then, from group Toys: Invert"));
+  bool layerRowsChanged = false;
+  for (const QList<QVariant>& args : std::as_const(changed))
+    layerRowsChanged |= args.at(0).value<QModelIndex>().parent() == group
+                        && args.at(1).value<QModelIndex>().row() == t.model.rowCount(group) - 1;
+  QVERIFY(layerRowsChanged);
+  t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", true, EFFECT_SWITCH } });
+
+  // More effects: still one row above the layers, which holds them all.
+  t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", true, EFFECT_SWITCH },
+                                    { 43, QIcon(), "Invert", true, "effect/43/enabled" } });
+  QCOMPARE(t.model.rowCount(group), 3);
+  QCOMPARE(t.model.rowCount(t.model.index(0, 0, group)), 2);
+  QCOMPARE(t.model.layerIndex(t.id(1), 0).row(), 1);
+
+  // Folded, as the view tells, the row counts the effects; the fold stays with the rows.
+  const QModelIndex folded = t.model.index(0, MM::IconAndNameColum, group);
+  QVERIFY(t.model.setData(folded, true, LayerTreeModel::CollapsedRole));
+  QVERIFY(!t.model.setData(folded, true, LayerTreeModel::CollapsedRole));
+  QVERIFY(folded.data(LayerTreeModel::CollapsedRole).toBool());
+  QCOMPARE(folded.data(Qt::DisplayRole).toString(), QString("Effects (2)"));
+  t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", true, EFFECT_SWITCH } });
+  QCOMPARE(t.model.index(0, MM::IconAndNameColum, group).data(Qt::DisplayRole).toString(), QString("Effects (1)"));
+
+  // The rows stay when the stack is given again, and go when the effects do.
+  t.model.setStack({ { NULL_UID, { t.id(2) } }, { TOYS, { t.id(1), t.id(0) } } });
+  QCOMPARE(t.model.rowCount(t.model.groupIndex(TOYS, 0)), 3);
+  QVERIFY(t.model.index(0, 0, t.model.groupIndex(TOYS, 0)).data(LayerTreeModel::CollapsedRole).toBool());
+  t.model.setGroupChildRows(TOYS, {});
+  QCOMPARE(t.model.rowCount(t.model.groupIndex(TOYS, 0)), 2);
+  QCOMPARE(t.model.layerIndex(t.id(1), 0).row(), 0);
+}
+
 void TestLayerTree::removingLayerOfGroupKeepsTheGroup()
 {
   ThreeLayers t;
@@ -913,10 +1028,10 @@ void TestLayerTree::effectDropGoesToALayer()
   const QModelIndex layer = t.model.layerIndex(t.id(0), MM::IconAndNameColum);
   const QModelIndex group = t.model.groupIndex(TOYS);
 
-  // During the drag of an effect, a layer takes it onto its row; nothing else does.
+  // During the drag of an effect, a layer takes it onto its row, as a group does (see
+  // effectDropGoesToAGroup()); nothing goes between the rows of the top.
   t.model.setEffectDragged(true);
   QVERIFY(t.model.flags(layer) & Qt::ItemIsDropEnabled);
-  QVERIFY(!(t.model.flags(group) & Qt::ItemIsDropEnabled));
   QVERIFY(!(t.model.flags(QModelIndex()) & Qt::ItemIsDropEnabled));
 
   // Between its effects, at that rank; onto it, after them; copied with the copy key.
@@ -926,16 +1041,16 @@ void TestLayerTree::effectDropGoesToALayer()
   QCOMPARE(dropped.count(), 2);
   QCOMPARE(dropped.at(0).at(0).value<EffectDrag>().effectId, 9);
   QCOMPARE(dropped.at(0).at(0).value<EffectDrag>().elementId, 5);
-  QCOMPARE(dropped.at(0).at(1).toInt(), t.id(0));
-  QCOMPARE(dropped.at(0).at(2).toInt(), 1);
-  QCOMPARE(dropped.at(0).at(3).toBool(), false);
-  QCOMPARE(dropped.at(1).at(2).toInt(), 2);
-  QCOMPARE(dropped.at(1).at(3).toBool(), true);
+  QCOMPARE(dropped.at(0).at(1).value<LinkTarget::ElementKind>(), LinkTarget::LayerElement);
+  QCOMPARE(dropped.at(0).at(2).toInt(), t.id(0));
+  QCOMPARE(dropped.at(0).at(3).toInt(), 1);
+  QCOMPARE(dropped.at(0).at(4).toBool(), false);
+  QCOMPARE(dropped.at(1).at(3).toInt(), 2);
+  QCOMPARE(dropped.at(1).at(4).toBool(), true);
 
-  // Between the layers, into a group, onto an effect: nowhere.
+  // Between the layers, onto an effect: nowhere.
   QVERIFY(!t.model.canDropMimeData(data.get(), Qt::MoveAction, 1, 0, QModelIndex()));
   QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, 1, 0, QModelIndex()));
-  QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, -1, -1, group));
   QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, -1, -1, t.model.index(0, 0, layer.siblingAtColumn(0))));
 
   // Where it cannot be drawn: refused.
@@ -945,6 +1060,7 @@ void TestLayerTree::effectDropGoesToALayer()
   QVERIFY(!t.model.canDropMimeData(data.get(), Qt::MoveAction, 0, 0, layer));
   QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, 0, 0, layer));
   QVERIFY(t.model.dropMimeData(data.get(), Qt::MoveAction, -1, -1, t.model.layerIndex(t.id(1), 0)));
+  QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, -1, -1, group));
   QCOMPARE(dropped.count(), 3);
   QCOMPARE(placed.count(), 0);
 
@@ -953,6 +1069,82 @@ void TestLayerTree::effectDropGoesToALayer()
   QVERIFY(!(t.model.flags(layer) & Qt::ItemIsDropEnabled));
   QVERIFY(t.model.flags(group) & Qt::ItemIsDropEnabled);
   QVERIFY(t.model.flags(QModelIndex()) & Qt::ItemIsDropEnabled);
+}
+
+void TestLayerTree::effectDropGoesToAGroup()
+{
+  ThreeLayers t;
+  QObject::disconnect(&t.model, nullptr, &t.manager, nullptr);
+  QObject::disconnect(&t.manager, nullptr, &t.model, nullptr);
+  groupTwo(t);
+  t.model.setGroupChildRows(TOYS, { { 7, QIcon(), "Colorize", true, "effect/7/enabled" },
+                                    { 8, QIcon(), "Invert", true, "effect/8/enabled" } });
+  const QModelIndex group = t.model.groupIndex(TOYS);
+
+  const QModelIndex effects = t.model.index(0, 0, group.siblingAtColumn(0));
+
+  // The row of an effect of the group drags it from the group.
+  std::unique_ptr<QMimeData> own(t.model.mimeData({ t.model.index(1, MM::IconAndNameColum, effects) }));
+  EffectDrag ownDrag;
+  QVERIFY(EffectDrag::fromMimeData(own.get(), &ownDrag));
+  QCOMPARE(ownDrag.element, LinkTarget::GroupElement);
+  QCOMPARE(ownDrag.elementId, TOYS);
+  QCOMPARE(ownDrag.effectId, 8);
+
+  QSignalSpy dropped(&t.model, &LayerTreeModel::effectDropRequested);
+  EffectDrag drag;
+  drag.element = LinkTarget::LayerElement;
+  drag.elementId = t.id(2);
+  drag.effectId = 9;
+  std::unique_ptr<QMimeData> data(drag.toMimeData());
+
+  // Onto the group or onto its row of effects, after its effects; between them, at that rank;
+  // copied with the copy key. Just under the group, first; just above its layers, last.
+  t.model.setEffectDragged(true);
+  QVERIFY(t.model.flags(group) & Qt::ItemIsDropEnabled);
+  QVERIFY(t.model.flags(effects) & Qt::ItemIsDropEnabled);
+  QVERIFY(t.model.dropMimeData(data.get(), Qt::MoveAction, -1, -1, group));
+  QVERIFY(t.model.dropMimeData(data.get(), Qt::CopyAction, 1, 0, effects));
+  QVERIFY(t.model.dropMimeData(data.get(), Qt::MoveAction, -1, -1, effects));
+  QVERIFY(t.model.dropMimeData(data.get(), Qt::MoveAction, 0, 0, group));
+  QVERIFY(t.model.dropMimeData(data.get(), Qt::MoveAction, 1, 0, group));
+  QCOMPARE(dropped.count(), 5);
+  QCOMPARE(dropped.at(0).at(1).value<LinkTarget::ElementKind>(), LinkTarget::GroupElement);
+  QCOMPARE(dropped.at(0).at(2).toInt(), TOYS);
+  QCOMPARE(dropped.at(0).at(3).toInt(), 2);
+  QCOMPARE(dropped.at(0).at(4).toBool(), false);
+  QCOMPARE(dropped.at(1).at(1).value<LinkTarget::ElementKind>(), LinkTarget::GroupElement);
+  QCOMPARE(dropped.at(1).at(3).toInt(), 1);
+  QCOMPARE(dropped.at(1).at(4).toBool(), true);
+  QCOMPARE(dropped.at(2).at(3).toInt(), 2);
+  QCOMPARE(dropped.at(3).at(3).toInt(), 0);
+  QCOMPARE(dropped.at(4).at(3).toInt(), 2);
+
+  // Between the layers of the group: nowhere.
+  QVERIFY(!t.model.canDropMimeData(data.get(), Qt::MoveAction, 2, 0, group));
+  QVERIFY(!t.model.dropMimeData(data.get(), Qt::MoveAction, 2, 0, group));
+
+  // Where the group cannot draw it: refused.
+  t.model.setEffectDropFilter([](const EffectDrag&, LinkTarget::ElementKind element, uid) {
+    return element != LinkTarget::GroupElement;
+  });
+  QVERIFY(!t.model.canDropMimeData(data.get(), Qt::MoveAction, -1, -1, group));
+  QVERIFY(!t.model.canDropMimeData(data.get(), Qt::MoveAction, -1, -1, effects));
+  QCOMPARE(dropped.count(), 5);
+
+  // A layer dropped among the layers of the group: its rank among them, after the row of the
+  // effects. Never among the effects.
+  t.model.setEffectDragged(false);
+  QSignalSpy placed(&t.model, &LayerTreeModel::layersPlaceRequested);
+  std::unique_ptr<QMimeData> layerData(t.model.mimeData({ t.model.layerIndex(t.id(2)) }));
+  QVERIFY(!(t.model.flags(effects) & Qt::ItemIsDropEnabled));
+  QVERIFY(!t.model.dropMimeData(layerData.get(), Qt::MoveAction, 0, 0, effects));
+  QVERIFY(t.model.dropMimeData(layerData.get(), Qt::MoveAction, 2, 0, group));
+  QVERIFY(t.model.dropMimeData(layerData.get(), Qt::MoveAction, 1, 0, group));
+  QCOMPARE(placed.count(), 2);
+  QCOMPARE(placed.at(0).at(1).toInt(), TOYS);
+  QCOMPARE(placed.at(0).at(2).toInt(), 1);
+  QCOMPARE(placed.at(1).at(2).toInt(), 0);
 }
 
 void TestLayerTree::sourceListTakesDraggedEffects()
@@ -1060,6 +1252,73 @@ void TestLayerTree::delegateClicksOnGroupButtons()
   QVERIFY(learn.target() == LinkTarget::of(LinkTarget::GroupElement, TOYS, "visible"));
   QVERIFY(!t.model.groupRow(TOYS).visible);
   learn.stop();
+}
+
+void TestLayerTree::delegateClicksOnGroupEffectButtons()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", true, EFFECT_SWITCH } });
+  LayerView v(t.model);
+  QVERIFY(QTest::qWaitForWindowExposed(&v.view));
+  QSignalSpy toggled(&t.model, &LayerTreeModel::childSwitchToggled);
+  QSignalSpy childRemoved(&v.delegate, &LayerItemDelegate::childRemoved);
+  const QModelIndex effects = t.model.index(0, 0, t.model.groupIndex(TOYS, 0));
+  v.view.expand(effects);
+  const QModelIndex effect = t.model.index(0, 0, effects);
+
+  // The row of the effects has no buttons.
+  v.click(LayerRowButton::Hide, effects);
+  v.click(LayerRowButton::Delete, effects);
+  QCOMPARE(toggled.count(), 0);
+  QCOMPARE(childRemoved.count(), 0);
+
+  // The eye switches the effect of the group; the cross removes it from the group.
+  v.click(LayerRowButton::Hide, effect);
+  QCOMPARE(toggled.count(), 1);
+  QCOMPARE(toggled.at(0).at(0).value<LinkTarget::ElementKind>(), LinkTarget::GroupElement);
+  v.click(LayerRowButton::Delete, effect);
+  QCOMPARE(childRemoved.count(), 1);
+  QCOMPARE(childRemoved.at(0).at(0).value<LinkTarget::ElementKind>(), LinkTarget::GroupElement);
+  QCOMPARE(childRemoved.at(0).at(1).toInt(), TOYS);
+  QCOMPARE(childRemoved.at(0).at(2).toInt(), 42);
+
+  // While learning, the eye chooses the setting of the effect, on its group.
+  LearnMode learn;
+  learn.makeCurrent();
+  learn.start();
+  v.click(LayerRowButton::Hide, effect);
+  QVERIFY(learn.target() == LinkTarget::of(LinkTarget::GroupElement, TOYS, EFFECT_SWITCH));
+  learn.stop();
+}
+
+namespace {
+
+/// Paints the name cell of a row with a delegate, on a black image of the size of the cell.
+QImage paintNameCell(const LayerItemDelegate& delegate, const QModelIndex& row)
+{
+  QStyleOptionViewItem option;
+  option.rect = QRect(0, 0, MM::MAPPING_LIST_NAME_COLUMN, MM::MAPPING_LIST_HIDE_COLUMN);
+  QImage image(option.rect.size(), QImage::Format_ARGB32);
+  image.fill(Qt::black);
+  QPainter painter(&image);
+  delegate.paint(&painter, option, row.siblingAtColumn(MM::IconAndNameColum));
+  return image;
+}
+
+}
+
+void TestLayerTree::layerOfGroupWithEffectsIsNotMarked()
+{
+  ThreeLayers t;
+  groupTwo(t);
+  LayerItemDelegate delegate;
+  const QImage plain = paintNameCell(delegate, t.model.layerIndex(t.id(0)));
+
+  // An effect turned on in the group: the row Effects, just above, shows it; the name of its
+  // layers has no mark after it.
+  t.model.setGroupChildRows(TOYS, { { 42, QIcon(), "Colorize", true, EFFECT_SWITCH } });
+  QCOMPARE(paintNameCell(delegate, t.model.layerIndex(t.id(0))), plain);
 }
 
 void TestLayerTree::layerRowShowsItsBlendMode()
