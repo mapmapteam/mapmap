@@ -116,8 +116,10 @@ const int DISABLED_WHITE_ALPHA = 110;
 /// Opacity of the white of secondary text, such as the kind of the element.
 const int SECONDARY_WHITE_ALPHA = 150;
 
-/// Colour of the outline of a control one can link, while learning.
-const QColor LEARN_OUTLINE_COLOR = MM::LEARN_COLOR;
+/// Colour of the outline of a control one can link, while learning. A reference, not a copy:
+/// a copy could be made before MM::LEARN_COLOR is, since the order in which the files of a
+/// program set their constants is not fixed, and it would then be black (as on Windows).
+const QColor& LEARN_OUTLINE_COLOR = MM::LEARN_COLOR;
 
 /// Opacity of the filling of the control chosen while learning, between 0 and 255.
 const int LEARN_CHOSEN_ALPHA = 70;
