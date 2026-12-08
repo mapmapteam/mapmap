@@ -157,6 +157,9 @@ const int EFFECT_ROW_TEXT_LEFT = 34;
 /// after the dot of the line of its stack.
 const int GROUP_EFFECT_ROW_TEXT_LEFT = 14;
 
+/// Room between a name that runs on into the cell of the buttons and the solo button, in pixels.
+const int NAME_SOLO_GAP = 8;
+
 /// Left of the line that links the effects of a stack, from the left of its cell, in pixels.
 const int EFFECT_LINE_LEFT = 3;
 
@@ -190,6 +193,44 @@ int nameLeft(const QModelIndex& index)
   if (index.data(LayerTreeModel::RowKindRole).toInt() != int(LayerTreeModel::RowKind::Child))
     return ROW_TEXT_LEFT;
   return isUnderGroupEffectsRow(index) ? GROUP_EFFECT_ROW_TEXT_LEFT : EFFECT_ROW_TEXT_LEFT;
+}
+
+/// Returns whether the name of a row runs on into the cell of the buttons, up to the solo
+/// button: a row without blend list, that of a group, of an effect or of the effects of a group.
+bool nameRunsOn(const QModelIndex& index)
+{
+  return isGroupRow(index) || isEffectRow(index);
+}
+
+/// Returns where the name of a row goes, given the cell of its name: up to the solo button for
+/// a row whose name runs on, when the view is known (see nameRunsOn()).
+QRect nameRect(const QStyleOptionViewItem& option, const QModelIndex& index, const QRect& nameCell)
+{
+  const int left = nameLeft(index);
+  QRect text(nameCell.x() + left, nameCell.y(), nameCell.width() - left, nameCell.height());
+  const QAbstractItemView* view = qobject_cast<const QAbstractItemView*>(option.widget);
+  if (view && nameRunsOn(index)) {
+    const QRect buttons = view->visualRect(index.siblingAtColumn(MM::GroupButtonColum));
+    text.setRight(layerRowButtonRect(LayerRowButton::Solo, buttons).left() - NAME_SOLO_GAP);
+  }
+  return text;
+}
+
+/// Draws the name of a row whose name runs on, cut with an ellipsis when it is too long; that
+/// of a group in bold.
+void drawRunningName(QPainter* painter, const QRect& text, const QModelIndex& index)
+{
+  painter->save();
+  if (isGroupRow(index)) {
+    QFont font = painter->font();
+    font.setBold(true);
+    painter->setFont(font);
+  }
+  painter->setPen(MM::WHITE);
+  const QString name = index.data(Qt::DisplayRole).toString();
+  painter->drawText(text, Qt::AlignLeft | Qt::AlignVCenter,
+                    painter->fontMetrics().elidedText(name, Qt::ElideRight, text.width()));
+  painter->restore();
 }
 
 /// Draws, in the cell of the name of the row of an effect, the line that links the effects of its
@@ -483,23 +524,36 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
                 Qt::AlignLeft | Qt::AlignVCenter, iconPixmap);
       }
 
-      // Draw Text: what the row shows, such as the number of layers of a folded group. The
-      // name of a group is bold.
-      QString mappingName = index.model()->data(index, Qt::DisplayRole).toString();
-      const int left = nameLeft(index);
-      QRect textRect(x + left, y, rect.width() - left, rect.height());
-      QPalette textColor = QPalette(MM::WHITE);
-
-      painter->save();
-      if (isGroupRow(index))
+      // A name that runs on into the cell of the buttons: its part in this cell; the cell of
+      // the buttons draws the rest.
+      if (nameRunsOn(index))
       {
-        QFont font = painter->font();
-        font.setBold(true);
-        painter->setFont(font);
+        painter->save();
+        painter->setClipRect(rect, Qt::IntersectClip);
+        drawRunningName(painter, nameRect(option, index, rect), index);
+        painter->restore();
       }
+    }
+
+    if (index.column() == MM::IconAndNameColum && !nameRunsOn(index))
+    {
+      // Draw Text: what the row shows, the name of the layer.
+      QString mappingName = index.model()->data(index, Qt::DisplayRole).toString();
+      QRect textRect(x + ROW_TEXT_LEFT, y, rect.width() - ROW_TEXT_LEFT, rect.height());
+      QPalette textColor = QPalette(MM::WHITE);
       QApplication::style()->drawItemText(painter, textRect,
               Qt::AlignLeft | Qt::AlignVCenter,
               textColor, true, mappingName, QPalette::Window);
+    }
+
+    // The part of a name that runs on into the cell of the buttons (see nameRunsOn()).
+    const QAbstractItemView* view = qobject_cast<const QAbstractItemView*>(option.widget);
+    if (index.column() == MM::GroupButtonColum && nameRunsOn(index) && view)
+    {
+      const QModelIndex name = index.siblingAtColumn(MM::IconAndNameColum);
+      painter->save();
+      painter->setClipRect(rect, Qt::IntersectClip);
+      drawRunningName(painter, nameRect(option, name, view->visualRect(name)), name);
       painter->restore();
     }
 

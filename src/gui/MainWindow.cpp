@@ -509,15 +509,21 @@ void MainWindow::handleLayerItemChanged(const QModelIndex &index)
   windowModified();
  }
 
+namespace {
+
+/// Indentation of a row of the list of layers under the row that holds it, in pixels: less than
+/// the usual width of the style, so that the names of rows two levels deep, such as the effects
+/// of a group, keep their room; enough for the arrow that folds a row.
+const int LAYER_TREE_INDENTATION = 14;
+
+}
+
 void MainWindow::updateLayerTreeDecoration()
 {
   const bool hasChildRows = layerListModel->hasChildRows();
   layerList->setRootIsDecorated(hasChildRows);
-  // A row under a layer is indented by the usual width of the style.
-  if (hasChildRows)
-    layerList->resetIndentation();
-  else
-    layerList->setIndentation(0);
+  // A row under a layer or a group is indented (see LAYER_TREE_INDENTATION).
+  layerList->setIndentation(hasChildRows ? LAYER_TREE_INDENTATION : 0);
   // Rows under a layer are shown unfolded, also after the model is read again; a group is
   // folded as it was left.
   if (!hasChildRows)

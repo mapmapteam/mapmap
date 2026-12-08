@@ -1336,6 +1336,45 @@ void TestLayerTree::effectRowsAreLowerThanLayerRows()
   }
 }
 
+namespace {
+
+/// Paints the cell of the buttons of a row as the view shows it, on a black image of its size.
+QImage paintButtonsCell(LayerView& v, const QModelIndex& row)
+{
+  QStyleOptionViewItem option;
+  option.widget = &v.view;
+  option.rect = v.view.visualRect(row.siblingAtColumn(MM::GroupButtonColum));
+  QImage image(option.rect.size(), QImage::Format_ARGB32);
+  image.fill(Qt::black);
+  QPainter painter(&image);
+  painter.translate(-option.rect.topLeft());
+  v.delegate.paint(&painter, option, row.siblingAtColumn(MM::GroupButtonColum));
+  return image;
+}
+
+}
+
+void TestLayerTree::longEffectNamesUseTheRoomOfTheBlendList()
+{
+  ThreeLayers t;
+  t.model.setChildRows(t.id(0), { { 7, QIcon(), "B", true, "effect/7/enabled" } });
+  LayerView v(t.model);
+  QVERIFY(QTest::qWaitForWindowExposed(&v.view));
+  const QModelIndex effect = t.model.index(0, 0, t.model.layerIndex(t.id(0), 0));
+  const QImage shortName = paintButtonsCell(v, effect);
+
+  // An effect has no blend list: a long name goes on into its room, up to the solo button.
+  t.model.setChildRows(t.id(0), { { 7, QIcon(), "Color Adjustment Color Adjustment", true, "effect/7/enabled" } });
+  const QImage longName = paintButtonsCell(v, t.model.index(0, 0, t.model.layerIndex(t.id(0), 0)));
+  QVERIFY(longName != shortName);
+
+  // Not on the solo button and the others.
+  const QRect cell = v.view.visualRect(effect.siblingAtColumn(MM::GroupButtonColum));
+  const int solo = layerRowButtonRect(LayerRowButton::Solo, cell).left() - cell.left();
+  QCOMPARE(longName.copy(solo, 0, longName.width() - solo, longName.height()),
+           shortName.copy(solo, 0, shortName.width() - solo, shortName.height()));
+}
+
 void TestLayerTree::layerOfGroupWithEffectsIsNotMarked()
 {
   ThreeLayers t;
