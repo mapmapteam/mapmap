@@ -3977,14 +3977,11 @@ void MainWindow::createActions()
   addAction(rewindAction);
   connect(rewindAction, &QAction::triggered, this, &MainWindow::rewind);
 
-  // Silences all the sound of the project, from the output covering a screen too.
+  // Silences all the sound of the project. No shortcut: people learn their own key on the button.
   muteAllSoundAction = new QAction(tr("Mute All Sound"), this);
-  muteAllSoundAction->setShortcut(Qt::CTRL | Qt::ALT | Qt::Key_M);
   muteAllSoundAction->setIcon(QIcon(":/sound"));
   muteAllSoundAction->setIconVisibleInMenu(false);
   muteAllSoundAction->setCheckable(true);
-  muteAllSoundAction->setShortcutContext(Qt::ApplicationShortcut);
-  addAction(muteAllSoundAction);
   connect(muteAllSoundAction, &QAction::triggered, this, &MainWindow::triggerMuteAllSound);
 
   // How the output window is shown: hidden, in a window, or covering a screen.
@@ -7057,10 +7054,8 @@ void MainWindow::showSound()
     QSignalBlocker blocker(muteAllSoundAction);
     muteAllSoundAction->setChecked(muted);
     muteAllSoundAction->setIcon(QIcon(muted ? ":/sound-muted" : ":/sound"));
-    const QString shortcut = muteAllSoundAction->shortcut().toString(QKeySequence::NativeText);
     // The level the sound comes back at, so that it never comes back louder than expected.
-    muteAllSoundAction->setToolTip(muted ? tr("Unmute All Sound (%1): back at %2").arg(shortcut, level)
-                                         : tr("Mute All Sound (%1)").arg(shortcut));
+    muteAllSoundAction->setToolTip(muted ? tr("Unmute All Sound: back at %1").arg(level) : tr("Mute All Sound"));
 
     if (QWidget* button = mainToolBar ? mainToolBar->widgetForAction(muteAllSoundAction) : nullptr)
     {
