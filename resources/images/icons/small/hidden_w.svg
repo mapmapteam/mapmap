@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Hidden: the eye of visible_w.png, crossed out by a line. Inside the eye, a dark band on
+       each side of the line keeps the two apart. -->
+  <defs>
+    <clipPath id="eye">
+      <path d="M 1 15.5 Q 16 -4.5 31 15.5 Q 16 35.5 1 15.5 Z"/>
+    </clipPath>
+  </defs>
+  <path d="M 1 15.5 Q 16 -4.5 31 15.5 Q 16 35.5 1 15.5 Z" fill="white"/>
+  <circle cx="16" cy="15.5" r="7.5" fill="#252243"/>
+  <circle cx="16" cy="15.5" r="4" fill="white"/>
+  <path d="M 5 28 L 27 3" stroke="#252243" stroke-width="5" clip-path="url(#eye)"/>
+  <path d="M 5 28 L 27 3" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
