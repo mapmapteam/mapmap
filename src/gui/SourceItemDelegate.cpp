@@ -39,8 +39,8 @@ namespace {
 const int SWITCH_BUTTON_FROM_RIGHT = 58;
 const int REMOVE_BUTTON_FROM_RIGHT = 28;
 
-/// Opacity of the eye of an effect turned off, between 0 and 1, as in the list of layers.
-const qreal OFF_EYE_OPACITY = 0.25;
+/// Opacity of the crossed-out eye of an effect turned off, between 0 and 1, as in the list of layers.
+const qreal OFF_EYE_OPACITY = 0.6;
 
 /// Returns whether a row of the list of sources is that of an effect.
 bool isEffectRow(const QModelIndex& index)
@@ -88,9 +88,10 @@ void SourceItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& op
   if (!isEffectRow(index))
     return;
 
-  // Off, the eye is faint rather than gone, as for a layer, so that it can be found again.
+  // Off, the eye is crossed out and grey rather than gone, as for a layer, so that it can be found again.
+  const bool enabled = index.data(SourceEffectEnabledRole).toBool();
   const struct { SourceEffectButton button; const char* icon; bool on; } buttons[] = {
-    { SourceEffectButton::Switch, ":/visible-mapping", index.data(SourceEffectEnabledRole).toBool() },
+    { SourceEffectButton::Switch, enabled ? ":/visible-mapping" : ":/hidden-mapping", enabled },
     { SourceEffectButton::Remove, ":/delete-mapping", true } };
   for (const auto& entry : buttons) {
     painter->save();

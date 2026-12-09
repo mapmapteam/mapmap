@@ -58,9 +58,9 @@ const int LOCK_BUTTON_FROM_RIGHT = 88;
 const int DUPLICATE_BUTTON_FROM_RIGHT = 58;
 const int DELETE_BUTTON_FROM_RIGHT = 28;
 
-/// Opacity of the eye of a hidden layer or of an effect turned off, between 0 and 1: faint,
-/// so that one still sees where to click to show it again.
-const qreal OFF_EYE_OPACITY = 0.25;
+/// Opacity of the crossed-out eye of a hidden layer or of an effect turned off, between 0 and 1:
+/// grey, so that what is hidden steps back, yet clear enough to tell from an open eye.
+const qreal OFF_EYE_OPACITY = 0.6;
 
 /// Colour of the outline of a button one can link, while learning. A reference, not a copy:
 /// a copy could be made before MM::LEARN_COLOR is, since the order in which the files of a
@@ -478,7 +478,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
     if (index.column() == MM::HideColumn && (isLayerRow(index) || isGroupRow(index) || isSwitchRow(index)))
     {
       bool isVisible = index.model()->data(index, Qt::CheckStateRole).toBool();
-      // Off, the eye is faint rather than gone, so that it can be found again.
+      // Off, the eye is crossed out and grey rather than gone, so that it can be found again.
       painter->save();
       if (!isVisible)
         painter->setOpacity(OFF_EYE_OPACITY);
@@ -486,7 +486,7 @@ void LayerItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &opt
         QStyleOptionToolButton mappingMuteButton;
         mappingMuteButton.state |= QStyle::State_Enabled;
         mappingMuteButton.rect = layerRowButtonRect(LayerRowButton::Hide, rect);
-        mappingMuteButton.icon = QIcon(":/visible-mapping");
+        mappingMuteButton.icon = QIcon(isVisible ? ":/visible-mapping" : ":/hidden-mapping");
         mappingMuteButton.iconSize = QSize(MM::MAPPING_LIST_ICON_SIZE,
                 MM::MAPPING_LIST_ICON_SIZE);
 
