@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- The sound of the project is silenced: the loudspeaker, crossed out where its waves were. -->
+  <path d="M 18 48 L 40 48 L 66 24 L 66 104 L 40 80 L 18 80 Z" fill="white"/>
+  <g fill="none" stroke="white" stroke-width="9" stroke-linecap="round">
+    <path d="M 82 46 L 114 82"/>
+    <path d="M 114 46 L 82 82"/>
+  </g>
+</svg>

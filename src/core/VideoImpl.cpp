@@ -285,6 +285,7 @@ VideoImpl::VideoImpl()
     _seekEnabled(false),
     _rate(1.0),
     _volume(1.0),
+    _projectGain(1.0),
     _muted(false),
     _pendingSeekMs(NO_PENDING_SEEK),
     _terminate(false),
@@ -375,6 +376,11 @@ qint64 VideoImpl::position() const
 void VideoImpl::setMuted(bool muted)
 {
   _muted = muted;
+}
+
+void VideoImpl::setProjectGain(double gain)
+{
+  _projectGain = gain;
 }
 
 void VideoImpl::resetMovie()

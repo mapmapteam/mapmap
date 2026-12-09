@@ -57,6 +57,7 @@ private slots:
   void parsesGroupCommands();
   void writesGroupOfLayer();
   void writesProjectSetting();
+  void writesGeneralVolumeAndMute();
   void writesBlendModeOfLayer();
 };
 

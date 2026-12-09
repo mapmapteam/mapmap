@@ -1411,6 +1411,59 @@ void TestProjectRoundTrip::projectInEditModeWritesNoMode()
   QCOMPARE(writeProject(manager), inThisFormat(original));
 }
 
+void TestProjectRoundTrip::keepsTheGeneralVolumeButNotTheMute()
+{
+  // The general volume is read and written back. A mute written by hand is not read: a
+  // project always opens with its sound, and the key is not written back.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "volume": 0.5,
+    "muted": true,
+    "sources": [],
+    "layers": [],
+    "links": [
+      { "trigger": { "kind": "key", "key": "F6" }, "target": { "element": "project", "setting": "muted" } }
+    ]
+  })";
+  MappingManager manager;
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Ignoring unreadable project setting.*muted"));
+  QVERIFY(readProject(manager, project));
+  QCOMPARE(manager.volume(), 0.5);
+  QVERIFY(!manager.isMuted());
+  // A key linked to the mute is kept: the link is in the project, the state is not.
+  QCOMPARE(manager.links().count(), 1);
+  QVERIFY(manager.linkTargetSetting(manager.links().links().first().target));
+
+  manager.setMuted(true);
+  const QJsonObject written = parse(writeProject(manager));
+  QCOMPARE(written.value("volume"), QJsonValue(0.5));
+  QVERIFY(!written.contains("muted"));
+  QCOMPARE(written["links"].toArray().count(), 1);
+
+  // A volume that cannot be read leaves the project at full volume.
+  MappingManager other;
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Ignoring unreadable project setting.*volume"));
+  QVERIFY(readProject(other, R"({ "version": "1.0.0-beta.2", "volume": "loud", "sources": [], "layers": [] })"));
+  QCOMPARE(other.volume(), 1.0);
+}
+
+void TestProjectRoundTrip::projectAtFullVolumeWritesNoVolume()
+{
+  const QByteArray original = readFixture(fixturesDir() + "/quad-color.mmp");
+  MappingManager manager;
+  QVERIFY(readProject(manager, original));
+  QCOMPARE(manager.volume(), 1.0);
+  QVERIFY(!parse(writeProject(manager)).contains("volume"));
+
+  // Silenced, or back at full volume, the project is written as it was read.
+  manager.setMuted(true);
+  QCOMPARE(writeProject(manager), inThisFormat(original));
+  manager.setVolume(0.5);
+  QVERIFY(parse(writeProject(manager)).contains("volume"));
+  manager.setVolume(1.0);
+  QCOMPARE(writeProject(manager), inThisFormat(original));
+}
+
 void TestProjectRoundTrip::keepsBlendModes()
 {
   // A mode, Normal written by hand, no key, and a mode of a later version.

@@ -70,6 +70,8 @@ private slots:
   void projectWithoutGroupsWritesNone();
   void keepsPerformanceMode();
   void projectInEditModeWritesNoMode();
+  void keepsTheGeneralVolumeButNotTheMute();
+  void projectAtFullVolumeWritesNoVolume();
   void keepsBlendModes();
 
 private:

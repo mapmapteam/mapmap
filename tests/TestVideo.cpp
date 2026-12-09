@@ -24,6 +24,7 @@
 #include <QOpenGLFramebufferObject>
 
 #include "FrameStats.h"
+#include "MappingManager.h"
 #include "Source.h"
 #include "ProjectLabels.h"
 #include "Setting.h"
@@ -69,6 +70,16 @@ const qint64 SEEK_TOLERANCE_MS = 250;
 
 // A volume that is not the default one.
 const double TEST_VOLUME = 0.4;
+
+// A gain of the project and a position of the general volume that are not the default ones.
+const double TEST_PROJECT_GAIN = 0.5;
+const double TEST_GENERAL_VOLUME = 0.5;
+
+// How far a played volume may be from the expected one: the audio output keeps it as a float.
+const double VOLUME_TOLERANCE = 1e-6;
+
+// Time allowed for the fade of the general volume, 160 ms, with room for a busy machine.
+const int FADE_TIMEOUT_MS = 2000;
 
 // A speed that is not the default one (#369).
 const double TEST_RATE = 3.0;
@@ -849,6 +860,76 @@ void TestVideo::muteKeepsVolume()
   player.setMuted(true);
   QVERIFY(player.loadMovie(_longClip));
   QVERIFY(player.isMuted());
+}
+
+void TestVideo::projectGainScalesThePlayedVolume()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  // Before a video is loaded, nothing plays.
+  VideoPlayerImpl player;
+  QCOMPARE(player.outputVolume(), 0.0);
+
+  // The audio output plays at the volume of the video times the gain of the project; the
+  // volume of the video does not change.
+  QVERIFY(player.loadMovie(_longClip));
+  player.setVolume(TEST_VOLUME);
+  QVERIFY(qAbs(player.outputVolume() - TEST_VOLUME) < VOLUME_TOLERANCE);
+  player.setProjectGain(TEST_PROJECT_GAIN);
+  QCOMPARE(player.getVolume(), TEST_VOLUME);
+  QVERIFY(qAbs(player.outputVolume() - TEST_VOLUME * TEST_PROJECT_GAIN) < VOLUME_TOLERANCE);
+
+  // A change of the volume of the video is scaled too.
+  player.setVolume(2 * TEST_VOLUME);
+  QVERIFY(qAbs(player.outputVolume() - 2 * TEST_VOLUME * TEST_PROJECT_GAIN) < VOLUME_TOLERANCE);
+
+  // A silent project, then back at the same level; the mute of the video is another matter.
+  player.setProjectGain(0.0);
+  QCOMPARE(player.outputVolume(), 0.0);
+  QVERIFY(!player.isMuted());
+  player.setProjectGain(TEST_PROJECT_GAIN);
+  QVERIFY(qAbs(player.outputVolume() - 2 * TEST_VOLUME * TEST_PROJECT_GAIN) < VOLUME_TOLERANCE);
+
+  // Kept when the video is loaded again.
+  QVERIFY(player.loadMovie(_longClip));
+  QVERIFY(qAbs(player.outputVolume() - 2 * TEST_VOLUME * TEST_PROJECT_GAIN) < VOLUME_TOLERANCE);
+}
+
+void TestVideo::generalVolumeReachesEveryVideo()
+{
+  if (_longClip.isEmpty())
+    QSKIP("ffmpeg (with libx264) not available to generate test clips");
+
+  MappingManager manager;
+  QSharedPointer<Video> first(new Video(_longClip, VIDEO_URI, 1.0));
+  first->setVolume(TEST_VOLUME);
+  manager.addSource(first);
+  QCOMPARE(first->playedVolume(), TEST_VOLUME);
+
+  // The general volume turns every video down, after a short fade; the volume of each one
+  // stays what it was.
+  manager.setVolume(TEST_GENERAL_VOLUME);
+  const double gain = MappingManager::gainForVolume(TEST_GENERAL_VOLUME);
+  QTRY_COMPARE_WITH_TIMEOUT(first->playedVolume(), TEST_VOLUME * gain, FADE_TIMEOUT_MS);
+  QCOMPARE(first->getVolume(), TEST_VOLUME);
+  QCOMPARE(first->settings()->find("volume")->value().toDouble(), TEST_VOLUME);
+
+  // A video added afterwards plays at the general volume too.
+  QSharedPointer<Video> second(new Video(_longClip, VIDEO_URI, 1.0));
+  manager.addSource(second);
+  QCOMPARE(second->playedVolume(), gain);
+
+  // The general mute silences them all, not at once but by a fade, and gives the sound back
+  // at the same level.
+  manager.setMuted(true);
+  QVERIFY(first->playedVolume() > 0.0);
+  QTRY_COMPARE_WITH_TIMEOUT(first->playedVolume(), 0.0, FADE_TIMEOUT_MS);
+  QCOMPARE(second->playedVolume(), 0.0);
+  QVERIFY(!first->isMuted());
+  manager.setMuted(false);
+  QTRY_COMPARE_WITH_TIMEOUT(first->playedVolume(), TEST_VOLUME * gain, FADE_TIMEOUT_MS);
+  QCOMPARE(second->playedVolume(), gain);
 }
 
 void TestVideo::rateKeptAfterSeek()

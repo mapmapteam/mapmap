@@ -33,6 +33,7 @@ A MapMap project is a JSON object. The writer emits `sources` and `layers` array
 The settings of the project itself are keys of this object, written only when they differ from their default, so that a project that does not use them keeps the same bytes:
 
 - `performance`, `true` when the project was saved in performance mode: the shapes cannot be changed with the mouse, the keyboard or controllers, and no layer or source can be added or deleted. Without it, the project opens in edit mode. Its address is `/mapmap/project/performance` by OSC, the kind `project` by MCP, and the element `project` by links.
+- `volume`, the general volume, a number from 0 to 1, when it is not 1: the position of the slider that turns the sound of all the videos down, on the scale of a mixing desk, not a gain. The volume of each video is not changed. Its address is `/mapmap/project/volume` by OSC, the kind `project` by MCP, and the element `project` by links. The setting `muted`, which silences all the sound, is never written, and not read: a project always opens with its sound.
 
 The current development reader accepts earlier setting names such as `sourceId` and `nColumns`. When both spellings occur, the current spelling takes precedence. IDs and coordinates are already JSON numbers. Beta.1 stores many settings as strings. Beta.2 reads those projects directly. Saving a project writes the beta.2 format, with native numbers and booleans. Use Save As to keep a copy that beta.1 can read.
 

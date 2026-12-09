@@ -101,10 +101,15 @@ With the id as the first argument, a text in place of the id chooses every eleme
 | Go back to the start | `/mapmap/rewind` |
 | Go into performance mode | `/mapmap/project/performance ,i 1` |
 | Go back to edit mode | `/mapmap/project/performance ,i 0` |
+| Mute all the sound | `/mapmap/project/muted ,i 1` |
+| Give the sound back | `/mapmap/project/muted ,i 0` |
+| Set the general volume, from 0, silent, to 1 | `/mapmap/project/volume ,f 0.5` |
 | Quit | `/mapmap/quit` |
 | Quit without saving | `/mapmap/quit ,i 1` |
 
 In performance mode, the shapes of the layers cannot be moved or changed from the interface, the keys or controllers, and nothing can be added or deleted. OSC and MCP still move the shapes, so that a control desk or a script keeps its hand during a show.
+
+The general volume turns the sound of all the videos down without changing the volume of each one. It is the position of a slider, on the scale of a mixing desk: at 0.5 the sound is about 16 decibels lower. Moving it while the sound is muted does not give the sound back: it sets the level the sound comes back at.
 
 The settings of the project itself have no id: `/mapmap/project/<setting> <value>`.
 

@@ -79,7 +79,7 @@ bool VideoPlayerImpl::loadMovie(const QString& path)
   _videoIsConnected = true;
   _audioIsConnected = true;
 
-  _audioOutput->setVolume(_volume);
+  _audioOutput->setVolume(playedVolume());
   _audioOutput->setMuted(_muted);
   _playState = true;
   _applyRateAndPlayState();
@@ -182,7 +182,19 @@ void VideoPlayerImpl::setVolume(double volume)
 {
   _volume = volume;
   if (_audioOutput)
-    _audioOutput->setVolume(volume);
+    _audioOutput->setVolume(playedVolume());
+}
+
+void VideoPlayerImpl::setProjectGain(double gain)
+{
+  VideoImpl::setProjectGain(gain);
+  if (_audioOutput)
+    _audioOutput->setVolume(playedVolume());
+}
+
+double VideoPlayerImpl::outputVolume() const
+{
+  return _audioOutput ? _audioOutput->volume() : 0.0;
 }
 
 void VideoPlayerImpl::update()

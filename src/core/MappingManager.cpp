@@ -24,23 +24,145 @@
 
 #include "Effect.h"
 
+#include <QAudio>
 #include <QSet>
+#include <QTimer>
 #include <iostream>
 
 namespace mmp {
+
+/// The general volume goes from silence to the volume of each video as it is.
+static const double MIN_PROJECT_VOLUME = 0.0;
+static const double MAX_PROJECT_VOLUME = 1.0;
+/// A value from 0 to 1 is shown in percent.
+static const double PERCENT_DISPLAY_SCALE = 100.0;
+/// The gain of a silenced project.
+static const double SILENT_GAIN = 0.0;
+
+/**
+ * The gain of the project goes to a new value by small steps instead of jumping, so that muting
+ * does not click in the loudspeakers. Qt applies a volume once per block of sound, about 43 ms
+ * on GNU/Linux: a fade shorter than a few blocks is a jump. Measured on 9 December 2026, a cut
+ * at once makes the waveform jump 7 times its normal step between two samples; a fade of
+ * 160 ms, 2 times.
+ */
+static const int GAIN_FADE_MS = 160;
+/// The time between two steps of the fade: shorter than a block, so that each block takes the
+/// value of its moment.
+static const int GAIN_FADE_STEP_MS = 10;
+static const int GAIN_FADE_STEPS = GAIN_FADE_MS / GAIN_FADE_STEP_MS;
 
 MappingManager::MappingManager()
   : _links(new LinkTable),
     _cues(new MediaCues),
     _settings(new SettingGroup),
-    _performance(false)
+    _performance(false),
+    _volume(MAX_PROJECT_VOLUME),
+    _muted(false),
+    _playedGain(MAX_PROJECT_VOLUME),
+    _fadeTimer(new QTimer(this))
 {
+  _fadeTimer->setInterval(GAIN_FADE_STEP_MS);
+  connect(_fadeTimer, &QTimer::timeout, this, &MappingManager::_stepFade);
   _settings->setListener(this);
   _settings->addSetting(SettingInfo::boolean(ProjectLabels::PERFORMANCE, tr("Performance Mode"))
                         .description(tr("Whether the show is played: the shapes of the layers are locked against "
                                         "the mouse, the keyboard and controllers, and nothing can be added or deleted.")))
       ->bind([this]() { return QVariant(_performance); },
              [this](const QVariant& value) { setPerformanceMode(value.toBool()); return true; });
+
+  _settings->addSetting(SettingInfo::number(ProjectLabels::VOLUME, tr("General Volume"))
+                        .bounds(MIN_PROJECT_VOLUME, MAX_PROJECT_VOLUME)
+                        .defaultValue(MAX_PROJECT_VOLUME)
+                        .unit(SettingInfo::Percent)
+                        .displayScale(PERCENT_DISPLAY_SCALE)
+                        .description(tr("How loud the sound of all the videos plays, on the scale of a mixing "
+                                        "desk. The volume of each video does not change.")))
+      ->bind([this]() { return QVariant(_volume); },
+             [this](const QVariant& value) { setVolume(value.toDouble()); return true; });
+
+  // Never written: a project always opens with its sound.
+  _settings->addSetting(SettingInfo::boolean(ProjectLabels::MUTED, tr("Mute All Sound"))
+                        .defaultValue(false)
+                        .notStored()
+                        .description(tr("Silences the sound of all the videos; it comes back at the general "
+                                        "volume.")))
+      ->bind([this]() { return QVariant(_muted); },
+             [this](const QVariant& value) { setMuted(value.toBool()); return true; });
+}
+
+void MappingManager::setVolume(double volume)
+{
+  volume = qBound(MIN_PROJECT_VOLUME, volume, MAX_PROJECT_VOLUME);
+  if (volume == _volume)
+    return;
+  _volume = volume;
+  _applyGain();
+  _settings->find(ProjectLabels::VOLUME)->notifyChanged();
+  emit volumeChanged(volume);
+}
+
+void MappingManager::setMuted(bool muted)
+{
+  if (muted == _muted)
+    return;
+  _muted = muted;
+  _applyGain();
+  _settings->find(ProjectLabels::MUTED)->notifyChanged();
+  emit mutedChanged(muted);
+}
+
+double MappingManager::gain() const
+{
+  return _muted ? SILENT_GAIN : gainForVolume(_volume);
+}
+
+double MappingManager::gainForVolume(double volume)
+{
+  volume = qBound(MIN_PROJECT_VOLUME, volume, MAX_PROJECT_VOLUME);
+  // The two ends are exact, whatever the rounding of the conversion.
+  if (volume == MIN_PROJECT_VOLUME || volume == MAX_PROJECT_VOLUME)
+    return volume;
+  return QAudio::convertVolume(volume, QAudio::LogarithmicVolumeScale, QAudio::LinearVolumeScale);
+}
+
+double MappingManager::gainInDecibels(double gain)
+{
+  return QAudio::convertVolume(gain, QAudio::LinearVolumeScale, QAudio::DecibelVolumeScale);
+}
+
+QVector<double> MappingManager::fadeSteps(double from, double to)
+{
+  // Equal steps, the last one exactly on the target.
+  QVector<double> steps;
+  steps.reserve(GAIN_FADE_STEPS);
+  for (int i = 1; i < GAIN_FADE_STEPS; i++)
+    steps << from + (to - from) * i / GAIN_FADE_STEPS;
+  steps << to;
+  return steps;
+}
+
+void MappingManager::_applyGain()
+{
+  // A change during a fade starts a new one from where the sound is now: a fader that moves
+  // is followed smoothly.
+  _fadeSteps = fadeSteps(_playedGain, gain());
+  _fadeTimer->start();
+}
+
+void MappingManager::_stepFade()
+{
+  if (_fadeSteps.isEmpty())
+  {
+    _fadeTimer->stop();
+    return;
+  }
+  _playedGain = _fadeSteps.takeFirst();
+  for (const Source::ptr& source : sourceVector)
+    if (Video* video = qobject_cast<Video*>(source.data()))
+      video->setProjectGain(_playedGain);
+  if (_fadeSteps.isEmpty())
+    _fadeTimer->stop();
 }
 
 void MappingManager::setPerformanceMode(bool performance)
@@ -160,7 +282,11 @@ uid MappingManager::addSource(Source::ptr source)
 {
   // A video reads and writes the cues of its file in those of the project.
   if (Video* video = qobject_cast<Video*>(source.data()))
+  {
     video->setCueStore(_cues);
+    // A video added now plays at the general volume, like the others.
+    video->setProjectGain(_playedGain);
+  }
   sourceVector.push_back(source);
   sourceMap[source->getId()] = source;
   return source->getId();

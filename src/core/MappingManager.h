@@ -41,6 +41,8 @@
 #include "MediaCues.h"
 #include "Setting.h"
 
+class QTimer;
+
 namespace mmp {
 
 /**
@@ -80,6 +82,12 @@ signals:
 
   /// The project went into performance mode, or back to edit mode (see isPerformanceMode()).
   void performanceModeChanged(bool performance);
+
+  /// The general volume of the project changed (see volume()).
+  void volumeChanged(double volume);
+
+  /// The sound of the whole project was silenced, or given back (see isMuted()).
+  void mutedChanged(bool muted);
 
   /// A setting of the project itself changed (see settings()).
   void settingChanged(const QString& path, const QVariant& value);
@@ -125,6 +133,25 @@ private:
 
   /// True in performance mode (see isPerformanceMode()).
   bool _performance;
+
+  /// The general volume: the position of its slider, from 0 to 1 (see volume()).
+  double _volume;
+
+  /// True when the sound of the whole project is silenced (see isMuted()).
+  bool _muted;
+
+  /// The gain the videos play at now (see playedGain()).
+  double _playedGain;
+
+  /// The steps of the fade still to play, and the timer that plays them.
+  QVector<double> _fadeSteps;
+  QTimer* _fadeTimer;
+
+  // Starts a fade of the gain of the videos towards gain().
+  void _applyGain();
+
+  // Gives the next step of the fade to every video.
+  void _stepFade();
 
 public:
   /**
@@ -195,6 +222,49 @@ public:
 
   /// Goes into performance mode, or back to edit mode; notifies when it changes.
   void setPerformanceMode(bool performance);
+
+  /**
+   * Returns the general volume of the project: the position of its slider, from 0 to 1, on the
+   * scale of a mixing desk, where equal steps sound alike. It is not the gain: see gain().
+   */
+  double volume() const { return _volume; }
+
+  /// Sets the general volume, kept within 0 and 1; notifies when it changes.
+  void setVolume(double volume);
+
+  /// Returns true when the sound of the whole project is silenced.
+  bool isMuted() const { return _muted; }
+
+  /**
+   * Silences the sound of the whole project, or gives it back at the general volume. The
+   * volume and the mute of each video do not change, nor does the general volume.
+   */
+  void setMuted(bool muted);
+
+  /**
+   * Returns what the volume of every video is multiplied by when it is played: 0 when the
+   * project is silenced, otherwise gainForVolume() of the general volume.
+   */
+  double gain() const;
+
+  /**
+   * Returns the gain of a position of the general volume, from 0 for 0 to 1 for 1: the
+   * logarithmic scale of Qt, close to the fader of a mixing desk, where the middle is about
+   * 16 decibels under the top.
+   */
+  static double gainForVolume(double volume);
+
+  /// Returns a gain in decibels: 0 for a gain of 1, negative under it.
+  static double gainInDecibels(double gain);
+
+  /**
+   * Returns the gain the videos play at now. It follows gain() with a short fade, so that
+   * muting and giving the sound back do not click in the loudspeakers.
+   */
+  double playedGain() const { return _playedGain; }
+
+  /// Returns the gains of a fade from one gain to another, one per step, the last one the target.
+  static QVector<double> fadeSteps(double from, double to);
 
   /// Where a change to a project comes from, for canChangeGeometry().
   enum class ChangeOrigin {

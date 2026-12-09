@@ -515,6 +515,15 @@ public:
   /// Returns true when the sound is silenced.
   bool isMuted() const;
 
+  /**
+   * Sets the gain of the project, from 0 to 1: the sound plays at the volume times this gain.
+   * The volume of the video, and its setting, do not change.
+   */
+  void setProjectGain(double gain);
+
+  /// Returns the volume the sound is played at: the volume times the gain of the project.
+  double playedVolume() const;
+
   /// Returns the position in seconds (0 when not known, or for a camera).
   double position() const;
 

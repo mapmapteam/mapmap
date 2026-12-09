@@ -61,6 +61,8 @@ private slots:
   void seekBeforeLoadIsApplied();
   void seekIsBounded();
   void muteKeepsVolume();
+  void projectGainScalesThePlayedVolume();
+  void generalVolumeReachesEveryVideo();
   void rateKeptAfterSeek();
   void rateKeptAfterLoop();
   void pausedSeekDeliversFrame();

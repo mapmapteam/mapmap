@@ -70,6 +70,12 @@ public:
   /// The setting of the project that puts it in performance mode, at the top of project files
   /// when it is on.
   static const char* PERFORMANCE;
+  /// The setting of the project that turns the sound of all its videos down: the position of
+  /// the general volume, at the top of project files when it is not at the top of its course.
+  static const char* VOLUME;
+  /// The setting of the project that silences all its videos. Never written in project files:
+  /// a project always opens with its sound.
+  static const char* MUTED;
   /// The cues of a video file in project files, and the group of their settings in a video
   /// source: "cues/<number>/<setting>".
   static const char* CUES;

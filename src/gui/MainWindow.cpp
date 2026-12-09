@@ -25,6 +25,7 @@
  */
 
 #include "MainWindow.h"
+#include "VolumeSlider.h"
 #include "AutoMappingDialog.h"
 #include "BottomPanel.h"
 #include "ContourSimplifier.h"
@@ -72,6 +73,9 @@ namespace {
 // makes its image with a color space that it has already freed, which can crash.
 // macOS itself provides this one.
 const Qt::CursorShape BUSY_CURSOR = Qt::BusyCursor;
+
+// A position from 0 to 1, such as the general volume, is said in percent.
+const int PERCENT = 100;
 
 /**
  * Application-wide event filter that tells the main window whenever the user
@@ -166,6 +170,12 @@ MainWindow::MainWindow()
   connect(mappingManager, &MappingManager::layerMoved, this, &MainWindow::showLayerMove);
   connect(mappingManager, &MappingManager::stackChanged, this, &MainWindow::showStackChange);
   connect(mappingManager, &MappingManager::performanceModeChanged, this, &MainWindow::showPerformanceMode);
+  // The sound of the project, changed by the toolbar, a link, OSC or MCP.
+  connect(mappingManager, &MappingManager::volumeChanged, this, [this] { showSound(); });
+  connect(mappingManager, &MappingManager::mutedChanged, this, [this](bool muted) {
+    showSound();
+    statusBar()->showMessage(muted ? tr("All the sound is muted") : tr("The sound is back"), STATUS_MESSAGE_MS);
+  });
 
   // A cue reached or placed, by a key, a pad, OSC or the inspector, is said in the status bar:
   // during a show, one sees which cue went.
@@ -1580,6 +1590,14 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 
 bool MainWindow::eventFilter(QObject *object, QEvent *event)
 {
+  // A click on "Sound muted" gives the sound back.
+  if (object == soundMutedLabel && event->type() == QEvent::MouseButtonRelease
+      && static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton)
+  {
+    mappingManager->setMuted(false);
+    return true;
+  }
+
   QMenu *menu = static_cast<QMenu*>(object);
 
   if (menu && (event->type() == QEvent::MouseButtonPress
@@ -2283,6 +2301,7 @@ void MainWindow::showLearnMode()
 
   learnBanner->setVisible(learning);
   showPerformanceButton();
+  showSound();
   const QString target = _learnMode->hasTarget() ? linkTargetLabel(_learnMode->target()) : QString();
   const QString step = learnStepText();
   if (!step.isEmpty() && midi)
@@ -3958,6 +3977,16 @@ void MainWindow::createActions()
   addAction(rewindAction);
   connect(rewindAction, &QAction::triggered, this, &MainWindow::rewind);
 
+  // Silences all the sound of the project, from the output covering a screen too.
+  muteAllSoundAction = new QAction(tr("Mute All Sound"), this);
+  muteAllSoundAction->setShortcut(Qt::CTRL | Qt::ALT | Qt::Key_M);
+  muteAllSoundAction->setIcon(QIcon(":/sound"));
+  muteAllSoundAction->setIconVisibleInMenu(false);
+  muteAllSoundAction->setCheckable(true);
+  muteAllSoundAction->setShortcutContext(Qt::ApplicationShortcut);
+  addAction(muteAllSoundAction);
+  connect(muteAllSoundAction, &QAction::triggered, this, &MainWindow::triggerMuteAllSound);
+
   // How the output window is shown: hidden, in a window, or covering a screen.
   outputHiddenAction = new QAction(tr("&Hide Output"), this);
   outputHiddenAction->setCheckable(true);
@@ -4456,6 +4485,7 @@ void MainWindow::createMenus()
   viewMenu->addAction(playAction);
   viewMenu->addAction(pauseAction);
   viewMenu->addAction(rewindAction);
+  viewMenu->addAction(muteAllSoundAction);
 
   // Tools
   toolsMenu = menuBar->addMenu(tr("&Tools"));
@@ -4644,6 +4674,18 @@ void MainWindow::createToolBars()
   QWidget* spacer = new QWidget(mainToolBar);
   spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
   mainToolBar->addWidget(spacer);
+
+  // The sound of the whole project, before the playback: red when silenced (see showSound()).
+  mainToolBar->addAction(muteAllSoundAction);
+  if (QWidget* muteButton = mainToolBar->widgetForAction(muteAllSoundAction))
+    muteButton->setObjectName(QStringLiteral("muteButton"));
+  volumeSlider = new VolumeSlider(mainToolBar);
+  connect(volumeSlider, &VolumeSlider::volumeMoved, this, [this](double volume) { mappingManager->setVolume(volume); });
+  connect(volumeSlider, &VolumeSlider::chosen, this, [this] { _learnMode->choose(generalVolumeTarget()); });
+  mainToolBar->addWidget(volumeSlider);
+  mainToolBar->addSeparator();
+  showSound();
+
   mainToolBar->addAction(playAction);
   mainToolBar->addAction(pauseAction);
   mainToolBar->addAction(rewindAction);
@@ -4721,6 +4763,18 @@ void MainWindow::createStatusBar()
                                   .arg(MM::PERFORMANCE_COLOR.name(), MM::WHITE.name()));
   performanceLabel->setVisible(false);
   statusBar()->addPermanentWidget(performanceLabel);
+
+  // "Sound muted", shown while the sound is silenced: a click gives it back.
+  soundMutedLabel = new QLabel(tr("Sound muted"), statusBar());
+  soundMutedLabel->setObjectName(QStringLiteral("soundMutedLabel"));
+  soundMutedLabel->setStyleSheet(QStringLiteral("#soundMutedLabel { background-color: %1; color: %2; "
+                                                "font-weight: bold; padding: 0px 6px; }")
+                                 .arg(MM::SOUND_MUTED_COLOR.name(), MM::WHITE.name()));
+  soundMutedLabel->setCursor(Qt::PointingHandCursor);
+  soundMutedLabel->setVisible(false);
+  soundMutedLabel->installEventFilter(this);
+  statusBar()->addPermanentWidget(soundMutedLabel);
+  showSound();
 
   // Add permanently into the statut bar
   statusBar()->addPermanentWidget(learnedKeysLabel);
@@ -6958,6 +7012,91 @@ void MainWindow::pollOscInterface()
 LinkTarget MainWindow::performanceModeTarget()
 {
   return LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, ProjectLabels::PERFORMANCE);
+}
+
+LinkTarget MainWindow::muteAllSoundTarget()
+{
+  return LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, ProjectLabels::MUTED);
+}
+
+LinkTarget MainWindow::generalVolumeTarget()
+{
+  return LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, ProjectLabels::VOLUME);
+}
+
+void MainWindow::triggerMuteAllSound(bool checked)
+{
+  // While learning, a click chooses the mute to receive the next trigger, instead of switching it.
+  if (_learnMode->isActive())
+  {
+    QSignalBlocker blocker(muteAllSoundAction);
+    muteAllSoundAction->setChecked(mappingManager->isMuted());
+    _learnMode->choose(muteAllSoundTarget());
+    return;
+  }
+  mappingManager->setMuted(checked);
+}
+
+void MainWindow::showSound()
+{
+  if (!mappingManager)
+    return;
+  const bool muted = mappingManager->isMuted();
+  const double volume = mappingManager->volume();
+  const bool learning = _learnMode && _learnMode->isActive();
+
+  // The level as a percent of the course of the slider, and in decibels for a sound engineer.
+  const double gain = MappingManager::gainForVolume(volume);
+  const int percent = qRound(volume * PERCENT);
+  const QString level = gain > 0.0
+      ? tr("%1% (%2 dB)").arg(percent).arg(qRound(MappingManager::gainInDecibels(gain)))
+      : tr("%1% (silent)").arg(percent);
+
+  if (muteAllSoundAction)
+  {
+    QSignalBlocker blocker(muteAllSoundAction);
+    muteAllSoundAction->setChecked(muted);
+    muteAllSoundAction->setIcon(QIcon(muted ? ":/sound-muted" : ":/sound"));
+    const QString shortcut = muteAllSoundAction->shortcut().toString(QKeySequence::NativeText);
+    // The level the sound comes back at, so that it never comes back louder than expected.
+    muteAllSoundAction->setToolTip(muted ? tr("Unmute All Sound (%1): back at %2").arg(shortcut, level)
+                                         : tr("Mute All Sound (%1)").arg(shortcut));
+
+    if (QWidget* button = mainToolBar ? mainToolBar->widgetForAction(muteAllSoundAction) : nullptr)
+    {
+      // Red when silenced; while learning, outlined in blue like every control one can link.
+      const bool chosen = learning && _learnMode->isChosen(muteAllSoundTarget());
+      QString style = QStringLiteral("#muteButton:checked { background-color: %1; border-radius: 3px; }")
+          .arg(MM::SOUND_MUTED_COLOR.name());
+      if (learning)
+        style += QStringLiteral(" #muteButton { border: 2px solid %1; border-radius: 3px; %2 }")
+            .arg(MM::LEARN_COLOR.name(),
+                 chosen ? QStringLiteral("background-color: %1;").arg(MM::LEARN_COLOR.name()) : QString());
+      button->setStyleSheet(style);
+      QStringList lines { muteAllSoundAction->toolTip() };
+      if (_learnMode)
+        lines << _learnMode->triggerLines(muteAllSoundTarget());
+      button->setToolTip(lines.join(QChar('\n')));
+    }
+  }
+
+  if (volumeSlider)
+  {
+    volumeSlider->showVolume(volume);
+    volumeSlider->showPale(muted);
+    volumeSlider->showLearning(learning, learning && _learnMode->isChosen(generalVolumeTarget()));
+    QStringList lines { muted ? tr("General volume: %1, once the sound is back").arg(level)
+                              : tr("General volume: %1").arg(level) };
+    if (_learnMode)
+      lines << _learnMode->triggerLines(generalVolumeTarget());
+    volumeSlider->setToolTip(lines.join(QChar('\n')));
+  }
+
+  if (soundMutedLabel)
+  {
+    soundMutedLabel->setVisible(muted);
+    soundMutedLabel->setToolTip(tr("Click to give the sound back, at %1").arg(level));
+  }
 }
 
 void MainWindow::triggerPerformanceMode(bool checked)
