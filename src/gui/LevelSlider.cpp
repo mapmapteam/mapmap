@@ -1,5 +1,5 @@
 /*
- * VolumeSlider.cpp
+ * LevelSlider.cpp
  *
  * (c) 2026 Sofian Audry
  *
@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "VolumeSlider.h"
+#include "LevelSlider.h"
 
 #include <QGraphicsOpacityEffect>
 #include <QMouseEvent>
@@ -32,10 +32,10 @@
 namespace mmp {
 
 /// The slider counts in percent: one step per percent of the course.
-static const int VOLUME_STEPS = 100;
+static const int LEVEL_STEPS = 100;
 
 /// Its length in the toolbar, in pixels: short, as the slider of a player.
-static const int VOLUME_SLIDER_WIDTH = 100;
+static const int LEVEL_SLIDER_WIDTH = 100;
 
 /// Opacity of the slider while the sound is silenced, as a setting that does not count for now
 /// in the inspector: pale, but its position stays readable.
@@ -47,30 +47,30 @@ static const qreal LEARN_OUTLINE_WIDTH = 2.0;
 static const qreal LEARN_OUTLINE_RADIUS = 3.0;
 static const int LEARN_CHOSEN_ALPHA = 70;
 
-VolumeSlider::VolumeSlider(QWidget* parent)
+LevelSlider::LevelSlider(QWidget* parent)
   : QSlider(Qt::Horizontal, parent),
     _learning(false),
     _chosen(false)
 {
-  setRange(0, VOLUME_STEPS);
-  setValue(VOLUME_STEPS);
+  setRange(0, LEVEL_STEPS);
+  setValue(LEVEL_STEPS);
   setFocusPolicy(Qt::NoFocus);
-  setFixedWidth(VOLUME_SLIDER_WIDTH);
-  connect(this, &QSlider::valueChanged, this, [this](int) { emit volumeMoved(volume()); });
+  setFixedWidth(LEVEL_SLIDER_WIDTH);
+  connect(this, &QSlider::valueChanged, this, [this](int) { emit levelMoved(level()); });
 }
 
-double VolumeSlider::volume() const
+double LevelSlider::level() const
 {
-  return double(value()) / VOLUME_STEPS;
+  return double(value()) / LEVEL_STEPS;
 }
 
-void VolumeSlider::showVolume(double volume)
+void LevelSlider::showLevel(double level)
 {
   QSignalBlocker blocker(this);
-  setValue(qRound(volume * VOLUME_STEPS));
+  setValue(qRound(level * LEVEL_STEPS));
 }
 
-void VolumeSlider::showLearning(bool learning, bool chosen)
+void LevelSlider::showLearning(bool learning, bool chosen)
 {
   if (learning == _learning && chosen == _chosen)
     return;
@@ -79,7 +79,7 @@ void VolumeSlider::showLearning(bool learning, bool chosen)
   update();
 }
 
-void VolumeSlider::showPale(bool pale)
+void LevelSlider::showPale(bool pale)
 {
   QGraphicsOpacityEffect* effect = qobject_cast<QGraphicsOpacityEffect*>(graphicsEffect());
   if (!effect)
@@ -93,7 +93,7 @@ void VolumeSlider::showPale(bool pale)
   effect->setEnabled(pale);
 }
 
-int VolumeSlider::valueAt(const QPoint& point) const
+int LevelSlider::valueAt(const QPoint& point) const
 {
   QStyleOptionSlider option;
   initStyleOption(&option);
@@ -105,7 +105,7 @@ int VolumeSlider::valueAt(const QPoint& point) const
   return QStyle::sliderValueFromPosition(minimum(), maximum(), point.x() - start, span, option.upsideDown);
 }
 
-void VolumeSlider::mousePressEvent(QMouseEvent* event)
+void LevelSlider::mousePressEvent(QMouseEvent* event)
 {
   if (event->button() != Qt::LeftButton)
   {
@@ -127,7 +127,7 @@ void VolumeSlider::mousePressEvent(QMouseEvent* event)
   QSlider::mousePressEvent(event);
 }
 
-void VolumeSlider::mouseDoubleClickEvent(QMouseEvent* event)
+void LevelSlider::mouseDoubleClickEvent(QMouseEvent* event)
 {
   if (event->button() != Qt::LeftButton || _learning)
   {
@@ -139,13 +139,13 @@ void VolumeSlider::mouseDoubleClickEvent(QMouseEvent* event)
   event->accept();
 }
 
-void VolumeSlider::wheelEvent(QWheelEvent* event)
+void LevelSlider::wheelEvent(QWheelEvent* event)
 {
   // Passed on to the toolbar, which does nothing with it.
   event->ignore();
 }
 
-void VolumeSlider::paintEvent(QPaintEvent* event)
+void LevelSlider::paintEvent(QPaintEvent* event)
 {
   QSlider::paintEvent(event);
   if (!_learning)

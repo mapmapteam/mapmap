@@ -25,7 +25,8 @@
  */
 
 #include "MainWindow.h"
-#include "VolumeSlider.h"
+#include "ControlZone.h"
+#include "LevelSlider.h"
 #include "AutoMappingDialog.h"
 #include "BottomPanel.h"
 #include "ContourSimplifier.h"
@@ -176,6 +177,16 @@ MainWindow::MainWindow()
     showSound();
     statusBar()->showMessage(muted ? tr("All the sound is muted") : tr("The sound is back"), STATUS_MESSAGE_MS);
   });
+  // The image of the project, changed the same ways; the output window follows its fade.
+  connect(mappingManager, &MappingManager::outputOpacityChanged, this, [this] { showSound(); });
+  connect(mappingManager, &MappingManager::levelsLinkedChanged, this, [this] { showSound(); });
+  connect(mappingManager, &MappingManager::outputHiddenChanged, this, [this](bool hidden) {
+    showSound();
+    showOutputLevel();
+    statusBar()->showMessage(hidden ? tr("The output is blacked out") : tr("The output is back"),
+                             STATUS_MESSAGE_MS);
+  });
+  connect(mappingManager, &MappingManager::playedOpacityChanged, this, [this] { showOutputLevel(); });
 
   // A cue reached or placed, by a key, a pad, OSC or the inspector, is said in the status bar:
   // during a show, one sees which cue went.
@@ -1590,11 +1601,14 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 
 bool MainWindow::eventFilter(QObject *object, QEvent *event)
 {
-  // A click on "Sound muted" gives the sound back.
-  if (object == soundMutedLabel && event->type() == QEvent::MouseButtonRelease
+  // A click on "Sound muted" gives the sound back, on "Output blacked out" the image.
+  if ((object == soundMutedLabel || object == outputBlackLabel) && event->type() == QEvent::MouseButtonRelease
       && static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton)
   {
-    mappingManager->setMuted(false);
+    if (object == soundMutedLabel)
+      mappingManager->setMuted(false);
+    else
+      mappingManager->setOutputHidden(false);
     return true;
   }
 
@@ -3984,6 +3998,20 @@ void MainWindow::createActions()
   muteAllSoundAction->setCheckable(true);
   connect(muteAllSoundAction, &QAction::triggered, this, &MainWindow::triggerMuteAllSound);
 
+  // Blacks out the whole output. No shortcut: people learn their own key on the eye of the zone.
+  blackOutAction = new QAction(tr("Black Out the Output"), this);
+  blackOutAction->setIcon(QIcon(":/visible-mapping"));
+  blackOutAction->setIconVisibleInMenu(false);
+  blackOutAction->setCheckable(true);
+  connect(blackOutAction, &QAction::triggered, this, &MainWindow::triggerBlackOut);
+
+  // Moves the general opacity and the general volume together.
+  linkLevelsAction = new QAction(tr("Link Opacity and Volume"), this);
+  linkLevelsAction->setIcon(QIcon(":/link-levels"));
+  linkLevelsAction->setIconVisibleInMenu(false);
+  linkLevelsAction->setCheckable(true);
+  connect(linkLevelsAction, &QAction::triggered, this, &MainWindow::triggerLinkLevels);
+
   // How the output window is shown: hidden, in a window, or covering a screen.
   outputHiddenAction = new QAction(tr("&Hide Output"), this);
   outputHiddenAction->setCheckable(true);
@@ -4483,6 +4511,8 @@ void MainWindow::createMenus()
   viewMenu->addAction(pauseAction);
   viewMenu->addAction(rewindAction);
   viewMenu->addAction(muteAllSoundAction);
+  viewMenu->addAction(blackOutAction);
+  viewMenu->addAction(linkLevelsAction);
 
   // Tools
   toolsMenu = menuBar->addMenu(tr("&Tools"));
@@ -4672,14 +4702,23 @@ void MainWindow::createToolBars()
   spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
   mainToolBar->addWidget(spacer);
 
-  // The sound of the whole project, before the playback: red when silenced (see showSound()).
-  mainToolBar->addAction(muteAllSoundAction);
-  if (QWidget* muteButton = mainToolBar->widgetForAction(muteAllSoundAction))
-    muteButton->setObjectName(QStringLiteral("muteButton"));
-  volumeSlider = new VolumeSlider(mainToolBar);
-  connect(volumeSlider, &VolumeSlider::volumeMoved, this, [this](double volume) { mappingManager->setVolume(volume); });
-  connect(volumeSlider, &VolumeSlider::chosen, this, [this] { _learnMode->choose(generalVolumeTarget()); });
-  mainToolBar->addWidget(volumeSlider);
+  // The image and the sound of the whole project, before the playback (see showSound()).
+  controlZone = new ControlZone(mainToolBar);
+  controlZone->setActions(blackOutAction, muteAllSoundAction, linkLevelsAction);
+  // Linked, the image leads the sound; with Shift, it moves alone.
+  connect(controlZone->imageSlider(), &LevelSlider::levelMoved, this, [this](double opacity) {
+    if (QGuiApplication::keyboardModifiers() & Qt::ShiftModifier)
+      mappingManager->setOutputOpacityAlone(opacity);
+    else
+      mappingManager->setOutputOpacity(opacity);
+  });
+  connect(controlZone->imageSlider(), &LevelSlider::chosen, this,
+          [this] { _learnMode->choose(generalOpacityTarget()); });
+  connect(controlZone->soundSlider(), &LevelSlider::levelMoved, this,
+          [this](double volume) { mappingManager->setVolume(volume); });
+  connect(controlZone->soundSlider(), &LevelSlider::chosen, this,
+          [this] { _learnMode->choose(generalVolumeTarget()); });
+  mainToolBar->addWidget(controlZone);
   mainToolBar->addSeparator();
   showSound();
 
@@ -4761,16 +4800,21 @@ void MainWindow::createStatusBar()
   performanceLabel->setVisible(false);
   statusBar()->addPermanentWidget(performanceLabel);
 
-  // "Sound muted", shown while the sound is silenced: a click gives it back.
+  // "Output blacked out" and "Sound muted", shown while the image or the sound is cut off, in
+  // grey: a click gives it back.
+  outputBlackLabel = new QLabel(tr("Output blacked out"), statusBar());
   soundMutedLabel = new QLabel(tr("Sound muted"), statusBar());
-  soundMutedLabel->setObjectName(QStringLiteral("soundMutedLabel"));
-  soundMutedLabel->setStyleSheet(QStringLiteral("#soundMutedLabel { background-color: %1; color: %2; "
-                                                "font-weight: bold; padding: 0px 6px; }")
-                                 .arg(MM::SOUND_MUTED_COLOR.name(), MM::WHITE.name()));
-  soundMutedLabel->setCursor(Qt::PointingHandCursor);
-  soundMutedLabel->setVisible(false);
-  soundMutedLabel->installEventFilter(this);
-  statusBar()->addPermanentWidget(soundMutedLabel);
+  for (QLabel* label : { outputBlackLabel, soundMutedLabel })
+  {
+    label->setObjectName(QStringLiteral("cutOffLabel"));
+    label->setStyleSheet(QStringLiteral("#cutOffLabel { background-color: %1; color: %2; "
+                                        "font-weight: bold; padding: 0px 6px; }")
+                         .arg(MM::SOUND_MUTED_COLOR.name(), MM::WHITE.name()));
+    label->setCursor(Qt::PointingHandCursor);
+    label->setVisible(false);
+    label->installEventFilter(this);
+    statusBar()->addPermanentWidget(label);
+  }
   showSound();
 
   // Add permanently into the statut bar
@@ -7021,6 +7065,52 @@ LinkTarget MainWindow::generalVolumeTarget()
   return LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, ProjectLabels::VOLUME);
 }
 
+LinkTarget MainWindow::blackOutTarget()
+{
+  return LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, ProjectLabels::OUTPUT_HIDDEN);
+}
+
+LinkTarget MainWindow::generalOpacityTarget()
+{
+  return LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, ProjectLabels::OUTPUT_OPACITY);
+}
+
+LinkTarget MainWindow::linkLevelsTarget()
+{
+  return LinkTarget::of(LinkTarget::ProjectElement, NULL_UID, ProjectLabels::LEVELS_LINKED);
+}
+
+void MainWindow::triggerBlackOut(bool checked)
+{
+  // While learning, a click chooses the blackout to receive the next trigger, instead of switching it.
+  if (_learnMode->isActive())
+  {
+    QSignalBlocker blocker(blackOutAction);
+    blackOutAction->setChecked(mappingManager->isOutputHidden());
+    _learnMode->choose(blackOutTarget());
+    return;
+  }
+  mappingManager->setOutputHidden(checked);
+}
+
+void MainWindow::triggerLinkLevels(bool checked)
+{
+  if (_learnMode->isActive())
+  {
+    QSignalBlocker blocker(linkLevelsAction);
+    linkLevelsAction->setChecked(mappingManager->areLevelsLinked());
+    _learnMode->choose(linkLevelsTarget());
+    return;
+  }
+  mappingManager->setLevelsLinked(checked);
+}
+
+void MainWindow::showOutputLevel()
+{
+  if (mappingManager && outputWindow)
+    outputWindow->getCanvas()->setOutputLevel(mappingManager->playedOpacity(), mappingManager->isOutputHidden());
+}
+
 void MainWindow::triggerMuteAllSound(bool checked)
 {
   // While learning, a click chooses the mute to receive the next trigger, instead of switching it.
@@ -7040,6 +7130,9 @@ void MainWindow::showSound()
     return;
   const bool muted = mappingManager->isMuted();
   const double volume = mappingManager->volume();
+  const bool hidden = mappingManager->isOutputHidden();
+  const double opacity = mappingManager->outputOpacity();
+  const bool linked = mappingManager->areLevelsLinked();
   const bool learning = _learnMode && _learnMode->isActive();
 
   // The level as a percent of the course of the slider, and in decibels for a sound engineer.
@@ -7048,49 +7141,79 @@ void MainWindow::showSound()
   const QString level = gain > 0.0
       ? tr("%1% (%2 dB)").arg(percent).arg(qRound(MappingManager::gainInDecibels(gain)))
       : tr("%1% (silent)").arg(percent);
+  const QString brightness = tr("%1%").arg(qRound(opacity * PERCENT));
+
+  // A button of the zone: its icon white, or grey when cut off or off, its tooltip, its outline.
+  const auto showButton = [this, learning](QAction* action, QToolButton* button, const QIcon& icon, bool on,
+                                           bool grey, const QString& tip, const LinkTarget& target,
+                                           bool darkWhenChecked = false) {
+    QSignalBlocker blocker(action);
+    action->setChecked(on);
+    action->setIcon(grey ? ControlZone::greyIcon(icon) : icon);
+    action->setToolTip(tip);
+    if (!button)
+      return;
+    ControlZone::showButtonLearning(button, learning, learning && _learnMode->isChosen(target), darkWhenChecked);
+    QStringList lines { tip };
+    if (_learnMode)
+      lines << _learnMode->triggerLines(target);
+    button->setToolTip(lines.join(QChar('\n')));
+  };
 
   if (muteAllSoundAction)
-  {
-    QSignalBlocker blocker(muteAllSoundAction);
-    muteAllSoundAction->setChecked(muted);
-    muteAllSoundAction->setIcon(QIcon(muted ? ":/sound-muted" : ":/sound"));
     // The level the sound comes back at, so that it never comes back louder than expected.
-    muteAllSoundAction->setToolTip(muted ? tr("Unmute All Sound: back at %1").arg(level) : tr("Mute All Sound"));
+    showButton(muteAllSoundAction, controlZone ? controlZone->soundButton() : nullptr,
+               QIcon(muted ? ":/sound-muted" : ":/sound"), muted, muted,
+               muted ? tr("Unmute All Sound: back at %1").arg(level) : tr("Mute All Sound"),
+               muteAllSoundTarget());
+  if (blackOutAction)
+    showButton(blackOutAction, controlZone ? controlZone->imageButton() : nullptr,
+               QIcon(hidden ? ":/hidden-mapping" : ":/visible-mapping"), hidden, hidden,
+               hidden ? tr("Show the Output Again: back at %1").arg(brightness) : tr("Black Out the Output"),
+               blackOutTarget());
+  if (linkLevelsAction)
+    // Linked: the chain on a dark background. Unlinked: the chain crossed out. White in both, so
+    // that it reads as a button; the brace beside it is grey while unlinked.
+    showButton(linkLevelsAction, controlZone ? controlZone->linkButton() : nullptr,
+               QIcon(linked ? ":/link-levels" : ":/unlink-levels"), linked, false,
+               linked ? tr("Unlink Opacity and Volume")
+                      : tr("Link Opacity and Volume: the opacity leads the volume"),
+               linkLevelsTarget(), true);
 
-    if (QWidget* button = mainToolBar ? mainToolBar->widgetForAction(muteAllSoundAction) : nullptr)
-    {
-      // Red when silenced; while learning, outlined in blue like every control one can link.
-      const bool chosen = learning && _learnMode->isChosen(muteAllSoundTarget());
-      QString style = QStringLiteral("#muteButton:checked { background-color: %1; border-radius: 3px; }")
-          .arg(MM::SOUND_MUTED_COLOR.name());
-      if (learning)
-        style += QStringLiteral(" #muteButton { border: 2px solid %1; border-radius: 3px; %2 }")
-            .arg(MM::LEARN_COLOR.name(),
-                 chosen ? QStringLiteral("background-color: %1;").arg(MM::LEARN_COLOR.name()) : QString());
-      button->setStyleSheet(style);
-      QStringList lines { muteAllSoundAction->toolTip() };
-      if (_learnMode)
-        lines << _learnMode->triggerLines(muteAllSoundTarget());
-      button->setToolTip(lines.join(QChar('\n')));
-    }
-  }
-
-  if (volumeSlider)
+  if (controlZone)
   {
-    volumeSlider->showVolume(volume);
-    volumeSlider->showPale(muted);
-    volumeSlider->showLearning(learning, learning && _learnMode->isChosen(generalVolumeTarget()));
-    QStringList lines { muted ? tr("General volume: %1, once the sound is back").arg(level)
-                              : tr("General volume: %1").arg(level) };
-    if (_learnMode)
-      lines << _learnMode->triggerLines(generalVolumeTarget());
-    volumeSlider->setToolTip(lines.join(QChar('\n')));
+    controlZone->showLinked(linked);
+    const auto showSlider = [this, learning](LevelSlider* slider, double value, bool pale, const QString& tip,
+                                             const LinkTarget& target) {
+      slider->showLevel(value);
+      slider->showPale(pale);
+      slider->showLearning(learning, learning && _learnMode->isChosen(target));
+      QStringList lines { tip };
+      if (_learnMode)
+        lines << _learnMode->triggerLines(target);
+      slider->setToolTip(lines.join(QChar('\n')));
+    };
+    QString opacityTip = hidden ? tr("General opacity: %1, once the output is back").arg(brightness)
+                                : tr("General opacity: %1").arg(brightness);
+    if (linked)
+      opacityTip += QChar('\n') + tr("Moves the volume too; Shift and drag to move the image alone");
+    showSlider(controlZone->imageSlider(), opacity, hidden, opacityTip, generalOpacityTarget());
+    // Linked and blacked out, the sound is silenced with the image: its slider is pale too.
+    showSlider(controlZone->soundSlider(), volume, muted || (linked && hidden),
+               muted ? tr("General volume: %1, once the sound is back").arg(level)
+                     : tr("General volume: %1").arg(level),
+               generalVolumeTarget());
   }
 
   if (soundMutedLabel)
   {
     soundMutedLabel->setVisible(muted);
     soundMutedLabel->setToolTip(tr("Click to give the sound back, at %1").arg(level));
+  }
+  if (outputBlackLabel)
+  {
+    outputBlackLabel->setVisible(hidden);
+    outputBlackLabel->setToolTip(tr("Click to show the output again, at %1").arg(brightness));
   }
 }
 

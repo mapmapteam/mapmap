@@ -551,6 +551,33 @@ void TestOsc::writesGeneralVolumeAndMute()
   QVERIFY(!manager.isMuted());
 }
 
+void TestOsc::writesGeneralOpacityBlackOutAndLink()
+{
+  // The image of the whole project: /mapmap/project/output_opacity, output_hidden and levels_linked.
+  const double QUARTER = 0.25;
+  MappingManager manager;
+  const OscAction darken = parseOscAction("/mapmap/project/output_opacity", { QUARTER });
+  QCOMPARE(typeOf(darken), int(OscAction::ProjectSetting));
+  Setting* opacity = manager.settings()->find(darken.path);
+  QVERIFY(opacity);
+  QVERIFY(opacity->setFromArguments(darken.values));
+  QCOMPARE(manager.outputOpacity(), QUARTER);
+
+  const OscAction blackOut = parseOscAction("/mapmap/project/output_hidden", { 1 });
+  Setting* hidden = manager.settings()->find(blackOut.path);
+  QVERIFY(hidden);
+  QVERIFY(hidden->setFromArguments(blackOut.values));
+  QVERIFY(manager.isOutputHidden());
+  QVERIFY(hidden->setFromArguments(parseOscAction("/mapmap/project/output_hidden", { 0 }).values));
+  QVERIFY(!manager.isOutputHidden());
+
+  const OscAction link = parseOscAction("/mapmap/project/levels_linked", { 1 });
+  Setting* linked = manager.settings()->find(link.path);
+  QVERIFY(linked);
+  QVERIFY(linked->setFromArguments(link.values));
+  QVERIFY(manager.areLevelsLinked());
+}
+
 void TestOsc::writesBlendModeOfLayer()
 {
   Source::ptr color(new ColorGenerator(QColor(Qt::red)));

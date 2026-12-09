@@ -36,6 +36,8 @@
         <file alias="lock-mapping">images/icons/small/lock_w.png</file>
         <file alias="visible-mapping">images/icons/small/visible_w.png</file>
         <file alias="hidden-mapping">images/icons/small/hidden_w.svg</file>
+        <file alias="link-levels">images/icons/small/link_w.svg</file>
+        <file alias="unlink-levels">images/icons/small/unlinked_w.svg</file>
         <file alias="effect">images/icons/small/effect_w.svg</file>
         <file alias="duplicate-mapping">images/icons/small/duplicate_w.png</file>
         <file alias="stylesheet">qss/mapmap.qss</file>

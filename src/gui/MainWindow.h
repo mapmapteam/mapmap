@@ -76,7 +76,8 @@ class PreferenceDialog;
 struct EffectTypeInfo;
 class AboutDialog;
 class ShortcutWindow;
-class VolumeSlider;
+class LevelSlider;
+class ControlZone;
 
 /**
  * This is the main window of MapMap. It acts as both a view and a controller interface.
@@ -209,6 +210,8 @@ private slots:
   /// The button, the command or the shortcut that silences all the sound: switches it, or,
   /// while learning, chooses it to receive the next trigger.
   void triggerMuteAllSound(bool checked);
+  void triggerBlackOut(bool checked);
+  void triggerLinkLevels(bool checked);
 
   /// Shows the mode of the project: the button and the command, the banner, the label of the
   /// status bar, the title, the disabled commands and the locked shapes.
@@ -697,15 +700,26 @@ private:
   // Silences the sound of the whole project and gives it back (see MappingManager::isMuted()).
   QAction* muteAllSoundAction = nullptr;
 
-  // The general volume, in the toolbar, before Play.
-  VolumeSlider* volumeSlider = nullptr;
+  // Blacks out the whole output and shows it again (see MappingManager::isOutputHidden()).
+  QAction* blackOutAction = nullptr;
 
-  // "Sound muted" in the status bar while the sound is silenced: a click gives it back.
+  // Links the general opacity and the general volume (see MappingManager::areLevelsLinked()).
+  QAction* linkLevelsAction = nullptr;
+
+  // The control zone of the toolbar, before Play: the image and the sound of the whole project.
+  ControlZone* controlZone = nullptr;
+
+  // "Sound muted" and "Output blacked out" in the status bar: a click gives them back.
   QLabel* soundMutedLabel = nullptr;
+  QLabel* outputBlackLabel = nullptr;
 
-  /// Shows the sound of the project: the button, red when silenced, the slider, pale then,
-  /// the label of the status bar, and their tooltips; outlined in blue while learning.
+  /// Shows the image and the sound of the project: the buttons of the control zone, white, or
+  /// grey when cut off, its sliders, pale then, the labels of the status bar, and their
+  /// tooltips; outlined in blue while learning.
   void showSound();
+
+  /// Gives the output window the opacity the output is drawn at, and whether it is blacked out.
+  void showOutputLevel();
 
   /// Writes the title of the window: the project, and "Performance" in that mode.
   void updateWindowTitle();
@@ -1292,6 +1306,12 @@ public:
   /// Returns the targets of the links that silence all the sound and set the general volume.
   static LinkTarget muteAllSoundTarget();
   static LinkTarget generalVolumeTarget();
+
+  /// Returns the targets of the links that black out the output, set the general opacity and
+  /// link the two levels.
+  static LinkTarget blackOutTarget();
+  static LinkTarget generalOpacityTarget();
+  static LinkTarget linkLevelsTarget();
 
   /// Returns true, saying why in the status bar, when the project is in performance mode, for
   /// the commands of the interface that add, delete or change a shape and are not in the

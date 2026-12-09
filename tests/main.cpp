@@ -32,7 +32,7 @@
 #include "TestShapeRenderer.h"
 #include "TestGenerators.h"
 #include "TestHandleModeKeys.h"
-#include "TestVolumeSlider.h"
+#include "TestLevelSlider.h"
 #include "TestOsc.h"
 #include "TestFileVersion.h"
 #include "TestVideo.h"
@@ -171,7 +171,7 @@ int main(int argc, char** argv)
     status |= runTests(&test, argc, argv);
   }
   {
-    TestVolumeSlider test;
+    TestLevelSlider test;
     status |= runTests(&test, argc, argv);
   }
   {

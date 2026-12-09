@@ -67,6 +67,14 @@ public:
   }
 
   /**
+   * Darkens the output to @a opacity, from 0, black, to 1, the image as it is: the general
+   * opacity of the project, as it is played (see MappingManager::playedOpacity()). When @a
+   * hidden, the output is blacked out and shows nothing for editing either, not even under the
+   * mouse. The test signal and the images of the automatic mapping are never darkened.
+   */
+  void setOutputLevel(double opacity, bool hidden);
+
+  /**
    * Shows @a image over the whole output frame, in place of the shapes and of
    * the test signal, pixel for pixel: the images of the automatic mapping.
    * A null image shows the output again.
@@ -99,6 +107,13 @@ private:
   void _maskOutsideOutputFrame(QPainter* painter, const QRectF& rect);
 
   QRectF _outputFrame;
+
+  // The general opacity the output is drawn at, and whether it is blacked out (see setOutputLevel()).
+  qreal _outputOpacity;
+  bool _outputHidden;
+
+  // Paints black over the output frame, as opaque as the output is dark (see setOutputLevel()).
+  void _darkenOutputFrame(QPainter* painter);
 
   // Crosshair sizes, in window pixels.
   static constexpr qreal CROSSHAIR_LINE_WIDTH   = 4;

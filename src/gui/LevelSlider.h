@@ -1,5 +1,5 @@
 /*
- * VolumeSlider.h
+ * LevelSlider.h
  *
  * (c) 2026 Sofian Audry
  *
@@ -17,33 +17,34 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef VOLUMESLIDER_H
-#define VOLUMESLIDER_H
+#ifndef LEVELSLIDER_H
+#define LEVELSLIDER_H
 
 #include <QSlider>
 
 namespace mmp {
 
 /**
- * The slider of the general volume, in the toolbar: a position from 0 to 1, shown in percent.
+ * A slider of the control zone of the toolbar, for the general opacity or the general volume: a
+ * position from 0 to 1.
  *
  * It never takes the keyboard focus and ignores the wheel, so that the arrow keys keep moving
  * the vertices and scrolling over the toolbar changes nothing by accident. A click in the groove
  * goes where it is, instead of one step towards it, and a double click goes back to the top, the
  * default value. While choosing what to link, a click chooses it instead of moving it.
  */
-class VolumeSlider : public QSlider
+class LevelSlider : public QSlider
 {
   Q_OBJECT
 
 public:
-  explicit VolumeSlider(QWidget* parent = nullptr);
+  explicit LevelSlider(QWidget* parent = nullptr);
 
   /// Returns the position, from 0 to 1.
-  double volume() const;
+  double level() const;
 
-  /// Shows a position from 0 to 1, without notifying volumeMoved().
-  void showVolume(double volume);
+  /// Shows a position from 0 to 1, without notifying levelMoved().
+  void showLevel(double level);
 
   /**
    * While learning, the slider is outlined like every control one can link, and filled when it
@@ -51,7 +52,7 @@ public:
    */
   void showLearning(bool learning, bool chosen);
 
-  /// Shows the slider pale while the sound is silenced: it sets the level the sound comes back at.
+  /// Shows the slider pale while what it sets is cut off: it sets the level that comes back.
   void showPale(bool pale);
 
   /// Returns the position of the slider for a point of its groove, along its course.
@@ -59,7 +60,7 @@ public:
 
 signals:
   /// The person moved the slider, by dragging, clicking or double-clicking it.
-  void volumeMoved(double volume);
+  void levelMoved(double level);
 
   /// Clicked while choosing what to link.
   void chosen();
@@ -77,4 +78,4 @@ private:
 
 }
 
-#endif // VOLUMESLIDER_H
+#endif // LEVELSLIDER_H

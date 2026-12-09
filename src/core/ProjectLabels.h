@@ -76,6 +76,15 @@ public:
   /// The setting of the project that silences all its videos. Never written in project files:
   /// a project always opens with its sound.
   static const char* MUTED;
+  /// The setting of the project that turns its whole output down, from 0, black, to 1: at the
+  /// top of project files when it is not 1.
+  static const char* OUTPUT_OPACITY;
+  /// The setting of the project that blacks out its whole output. Never written in project
+  /// files: a project always opens with its image.
+  static const char* OUTPUT_HIDDEN;
+  /// The setting of the project that links the general opacity and the general volume, so that
+  /// moving one moves the other.
+  static const char* LEVELS_LINKED;
   /// The cues of a video file in project files, and the group of their settings in a video
   /// source: "cues/<number>/<setting>".
   static const char* CUES;

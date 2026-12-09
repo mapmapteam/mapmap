@@ -71,6 +71,7 @@ private slots:
   void keepsPerformanceMode();
   void projectInEditModeWritesNoMode();
   void keepsTheGeneralVolumeButNotTheMute();
+  void keepsTheGeneralOpacityAndLinkButNotTheBlackOut();
   void projectAtFullVolumeWritesNoVolume();
   void keepsBlendModes();
 
