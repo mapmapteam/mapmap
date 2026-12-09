@@ -149,6 +149,16 @@ public:
   /// Returns true when the sound is silenced.
   bool isMuted() const { return _muted; }
 
+  /**
+   * Sets the gain of the project: what the volume is multiplied by when the sound is played,
+   * from 0, the whole project silent, to 1. The volume itself does not change.
+   */
+  virtual void setProjectGain(double gain);
+  double getProjectGain() const { return _projectGain; }
+
+  /// Returns the volume the sound is played at: the volume times the gain of the project.
+  double playedVolume() const { return _volume * _projectGain; }
+
   void resetMovie();
 
   /// Unloads the current movie and releases the capture device / player
@@ -217,6 +227,7 @@ protected:
 
   double _rate;
   double _volume;
+  double _projectGain;
   bool _muted;
 
   // Position of a seek asked before the duration was known, or NO_PENDING_SEEK.

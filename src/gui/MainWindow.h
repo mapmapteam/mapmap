@@ -76,6 +76,7 @@ class PreferenceDialog;
 struct EffectTypeInfo;
 class AboutDialog;
 class ShortcutWindow;
+class VolumeSlider;
 
 /**
  * This is the main window of MapMap. It acts as both a view and a controller interface.
@@ -204,6 +205,10 @@ private slots:
   /// The button, the command or the shortcut of the performance mode: switches it, or, while
   /// learning, chooses it to receive the next trigger.
   void triggerPerformanceMode(bool checked);
+
+  /// The button, the command or the shortcut that silences all the sound: switches it, or,
+  /// while learning, chooses it to receive the next trigger.
+  void triggerMuteAllSound(bool checked);
 
   /// Shows the mode of the project: the button and the command, the banner, the label of the
   /// status bar, the title, the disabled commands and the locked shapes.
@@ -688,6 +693,19 @@ private:
 
   /// Shows the button of the performance mode: red when on, outlined in blue while learning.
   void showPerformanceButton();
+
+  // Silences the sound of the whole project and gives it back (see MappingManager::isMuted()).
+  QAction* muteAllSoundAction = nullptr;
+
+  // The general volume, in the toolbar, before Play.
+  VolumeSlider* volumeSlider = nullptr;
+
+  // "Sound muted" in the status bar while the sound is silenced: a click gives it back.
+  QLabel* soundMutedLabel = nullptr;
+
+  /// Shows the sound of the project: the button, red when silenced, the slider, pale then,
+  /// the label of the status bar, and their tooltips; outlined in blue while learning.
+  void showSound();
 
   /// Writes the title of the window: the project, and "Performance" in that mode.
   void updateWindowTitle();
@@ -1270,6 +1288,10 @@ public:
 
   /// Returns the target of the links that switch the performance mode.
   static LinkTarget performanceModeTarget();
+
+  /// Returns the targets of the links that silence all the sound and set the general volume.
+  static LinkTarget muteAllSoundTarget();
+  static LinkTarget generalVolumeTarget();
 
   /// Returns true, saying why in the status bar, when the project is in performance mode, for
   /// the commands of the interface that add, delete or change a shape and are not in the

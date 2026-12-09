@@ -91,6 +91,7 @@ HEADERS += \
     $$GUI/SourceListItem.h \
     $$GUI/SourceTreeWidget.h \
     $$GUI/EffectDrag.h \
+    $$GUI/VolumeSlider.h \
     $$GUI/OutputScreen.h \
     $$CONTROL/OscAction.h \
     $$CONTROL/RemoteSettingWrite.h \
@@ -115,6 +116,7 @@ HEADERS += \
     TestShapeRenderer.h \
     TestGenerators.h \
     TestHandleModeKeys.h \
+    TestVolumeSlider.h \
     TestOsc.h \
     TestFileVersion.h \
     TestVideo.h \
@@ -193,6 +195,7 @@ SOURCES += \
     $$GUI/SourceListItem.cpp \
     $$GUI/SourceTreeWidget.cpp \
     $$GUI/EffectDrag.cpp \
+    $$GUI/VolumeSlider.cpp \
     $$GUI/OutputScreen.cpp \
     $$CONTROL/OscAction.cpp \
     $$CONTROL/RemoteSettingWrite.cpp \
@@ -221,6 +224,7 @@ SOURCES += \
     TestShapeRenderer.cpp \
     TestGenerators.cpp \
     TestHandleModeKeys.cpp \
+    TestVolumeSlider.cpp \
     TestOsc.cpp \
     TestFileVersion.cpp \
     TestVideo.cpp \

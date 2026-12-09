@@ -45,6 +45,10 @@ public:
   void setRate(double rate) override;
   void setVolume(double volume) override;
   void setMuted(bool muted) override;
+  void setProjectGain(double gain) override;
+
+  /// Returns the volume the audio output plays at, or 0 before a video is loaded.
+  double outputVolume() const;
 
   qint64 position() const override;
 

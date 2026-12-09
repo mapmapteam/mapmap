@@ -39,6 +39,8 @@ const char* ProjectLabels::FORMER_OUTPUT_RESOLUTION = "outputResolution";
 const char* ProjectLabels::LINKS       = "links";
 const char* ProjectLabels::MEDIA       = "media";
 const char* ProjectLabels::PERFORMANCE = "performance";
+const char* ProjectLabels::VOLUME      = "volume";
+const char* ProjectLabels::MUTED       = "muted";
 const char* ProjectLabels::CUES        = "cues";
 const char* ProjectLabels::NUMBER      = "number";
 const char* ProjectLabels::TIME        = "time";
@@ -129,7 +131,7 @@ int ProjectLabels::compareFormatVersions(const QString& a, const QString& b)
 bool ProjectLabels::isProjectKey(const QString& key)
 {
   for (const char* known : { VERSION, OUTPUT_RESOLUTION, FORMER_OUTPUT_RESOLUTION, SOURCES, LAYERS, GROUPS,
-                             LINKS, MEDIA, PERFORMANCE })
+                             LINKS, MEDIA, PERFORMANCE, VOLUME, MUTED })
   {
     if (key == QLatin1String(known))
       return true;

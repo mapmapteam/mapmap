@@ -32,6 +32,7 @@
 #include "TestShapeRenderer.h"
 #include "TestGenerators.h"
 #include "TestHandleModeKeys.h"
+#include "TestVolumeSlider.h"
 #include "TestOsc.h"
 #include "TestFileVersion.h"
 #include "TestVideo.h"
@@ -167,6 +168,10 @@ int main(int argc, char** argv)
   }
   {
     TestHandleModeKeys test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestVolumeSlider test;
     status |= runTests(&test, argc, argv);
   }
   {

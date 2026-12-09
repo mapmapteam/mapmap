@@ -35,6 +35,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/ShapeControlPainter.h \
     $$PWD/ShapeGraphicsItem.h \
     $$PWD/ShortcutWindow.h \
+    $$PWD/VolumeSlider.h \
     $$PWD/WelcomeDialog.h \
     $$PWD/inspector/ColorPicker.h \
     $$PWD/inspector/Inspector.h \
@@ -74,6 +75,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/ShapeControlPainter.cpp \
     $$PWD/ShapeGraphicsItem.cpp \
     $$PWD/ShortcutWindow.cpp \
+    $$PWD/VolumeSlider.cpp \
     $$PWD/WelcomeDialog.cpp \
     $$PWD/inspector/ColorPicker.cpp \
     $$PWD/inspector/Inspector.cpp \

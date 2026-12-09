@@ -924,6 +924,16 @@ bool Video::isMuted() const
   return _impl->isMuted();
 }
 
+void Video::setProjectGain(double gain)
+{
+  _impl->setProjectGain(gain);
+}
+
+double Video::playedVolume() const
+{
+  return _impl->playedVolume();
+}
+
 double Video::position() const
 {
   return isCamera() ? 0.0 : double(_impl->position()) / MM::MILLISECONDS_PER_SECOND;

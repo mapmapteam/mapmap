@@ -70,6 +70,7 @@
 | <kbd>Ctrl</kbd> + <kbd>E</kbd> | Add ellipse layer |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> | Play/Pause |
 | <kbd>Ctrl</kbd> + <kbd>R</kbd> | Rewind/Reset |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd> | Mute all the sound, and give it back |
 
 | Free shapes | |
 | --- | --- |

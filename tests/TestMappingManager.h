@@ -46,6 +46,9 @@ private slots:
   void restoresTheStack();
   void undoesStackChanges();
   void performanceModeKeepsUndoHistory();
+  void generalVolumeFollowsAMixingDesk();
+  void generalMuteKeepsTheGeneralVolume();
+  void generalSoundFadesInsteadOfJumping();
   void namesGroupsAfterTheirLayers();
   void geometryGateByModeLockAndOrigin_data();
   void geometryGateByModeLockAndOrigin();

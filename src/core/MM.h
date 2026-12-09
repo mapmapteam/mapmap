@@ -126,6 +126,9 @@ public:
   /// Colour of the performance mode: its button, its banner and its label, with white text
   /// that reads on it in light and dark themes alike.
   static const QColor PERFORMANCE_COLOR;
+  /// Colour of the silenced sound of the project: its button and its label, with white text.
+  /// The red of the performance mode: both are states one must see from afar.
+  static const QColor SOUND_MUTED_COLOR;
   /// Text of the status bar when the learned keys are turned off.
   static const QColor LEARNED_KEYS_OFF_COLOR;
 

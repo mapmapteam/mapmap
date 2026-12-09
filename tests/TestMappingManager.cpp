@@ -683,6 +683,120 @@ void TestMappingManager::performanceModeKeepsUndoHistory()
   QCOMPARE(layerNames(p.manager), QStringList({ "d", "a", "b", "c" }));
 }
 
+void TestMappingManager::generalVolumeFollowsAMixingDesk()
+{
+  // The two ends are exact, and what is beyond them is brought back to them.
+  QCOMPARE(MappingManager::gainForVolume(0.0), 0.0);
+  QCOMPARE(MappingManager::gainForVolume(1.0), 1.0);
+  QCOMPARE(MappingManager::gainForVolume(-1.0), 0.0);
+  QCOMPARE(MappingManager::gainForVolume(2.0), 1.0);
+
+  // The middle of the slider is far under half the gain: about 16 decibels under the top,
+  // where a straight scale would give 6.
+  const double MIDDLE = 0.5;
+  const double MIDDLE_DECIBELS = -16.0;
+  const double DECIBELS_TOLERANCE = 1.0;
+  const double middleGain = MappingManager::gainForVolume(MIDDLE);
+  QVERIFY(middleGain < MIDDLE / 2);
+  QVERIFY(qAbs(MappingManager::gainInDecibels(middleGain) - MIDDLE_DECIBELS) < DECIBELS_TOLERANCE);
+  QCOMPARE(MappingManager::gainInDecibels(1.0), 0.0);
+
+  // The gain rises all along the course of the slider.
+  const int STEPS = 20;
+  double previous = 0.0;
+  for (int i = 1; i <= STEPS; i++)
+  {
+    const double gain = MappingManager::gainForVolume(double(i) / STEPS);
+    QVERIFY2(gain > previous, qPrintable(QString("step %1").arg(i)));
+    previous = gain;
+  }
+}
+
+void TestMappingManager::generalMuteKeepsTheGeneralVolume()
+{
+  const double HALF = 0.5;
+  const double QUARTER = 0.25;
+  MappingManager manager;
+  QSignalSpy volumeChanged(&manager, &MappingManager::volumeChanged);
+  QSignalSpy mutedChanged(&manager, &MappingManager::mutedChanged);
+  Setting* volume = manager.settings()->find(ProjectLabels::VOLUME);
+  Setting* muted = manager.settings()->find(ProjectLabels::MUTED);
+  QVERIFY(volume && muted);
+
+  // A new project plays at full volume: its videos play as they are.
+  QCOMPARE(manager.volume(), 1.0);
+  QVERIFY(!manager.isMuted());
+  QCOMPARE(manager.gain(), 1.0);
+
+  // The settings and the manager say the same thing, and notify once per change.
+  QVERIFY(volume->setValue(HALF));
+  QCOMPARE(manager.volume(), HALF);
+  QCOMPARE(manager.gain(), MappingManager::gainForVolume(HALF));
+  QCOMPARE(volumeChanged.count(), 1);
+  manager.setVolume(HALF);
+  QCOMPARE(volumeChanged.count(), 1);
+
+  // Silenced, the project has no gain, and its volume is still there.
+  QVERIFY(muted->setValue(true));
+  QVERIFY(manager.isMuted());
+  QCOMPARE(manager.gain(), 0.0);
+  QCOMPARE(manager.volume(), HALF);
+  QCOMPARE(mutedChanged.count(), 1);
+
+  // Moving the volume while silenced does not give the sound back: it sets the level the
+  // sound comes back at.
+  manager.setVolume(QUARTER);
+  QVERIFY(manager.isMuted());
+  QCOMPARE(manager.gain(), 0.0);
+  manager.setMuted(false);
+  QCOMPARE(manager.gain(), MappingManager::gainForVolume(QUARTER));
+  QCOMPARE(volume->value().toDouble(), QUARTER);
+
+  // The volume stays within its bounds.
+  manager.setVolume(2.0);
+  QCOMPARE(manager.volume(), 1.0);
+  manager.setVolume(-1.0);
+  QCOMPARE(manager.volume(), 0.0);
+
+  // The volume is kept in project files, the mute is not.
+  QVERIFY(volume->info().isStored());
+  QVERIFY(!muted->info().isStored());
+
+  // A new project has its sound back, at full volume.
+  manager.setMuted(true);
+  manager.clearAll();
+  QVERIFY(!manager.isMuted());
+  QCOMPARE(manager.volume(), 1.0);
+}
+
+void TestMappingManager::generalSoundFadesInsteadOfJumping()
+{
+  // A fade goes by equal steps and ends exactly on its target, up or down.
+  const QVector<double> down = MappingManager::fadeSteps(1.0, 0.0);
+  QVERIFY(down.size() > 1);
+  QCOMPARE(down.last(), 0.0);
+  for (int i = 1; i < down.size(); i++)
+    QVERIFY(down.at(i) < down.at(i - 1));
+  const QVector<double> up = MappingManager::fadeSteps(0.25, 0.75);
+  QCOMPARE(up.last(), 0.75);
+  QVERIFY(up.first() > 0.25);
+  QCOMPARE(MappingManager::fadeSteps(0.5, 0.5).last(), 0.5);
+
+  // Muting takes the played gain down by the fade, not at once; a change during the fade goes
+  // on from where the sound is.
+  const int FADE_TIMEOUT_MS = 2000;
+  MappingManager manager;
+  QCOMPARE(manager.playedGain(), 1.0);
+  manager.setMuted(true);
+  QCOMPARE(manager.gain(), 0.0);
+  QCOMPARE(manager.playedGain(), 1.0);
+  QTRY_VERIFY_WITH_TIMEOUT(manager.playedGain() < 1.0 && manager.playedGain() > 0.0, FADE_TIMEOUT_MS);
+  manager.setMuted(false);
+  QTRY_COMPARE_WITH_TIMEOUT(manager.playedGain(), 1.0, FADE_TIMEOUT_MS);
+  manager.setMuted(true);
+  QTRY_COMPARE_WITH_TIMEOUT(manager.playedGain(), 0.0, FADE_TIMEOUT_MS);
+}
+
 void TestMappingManager::geometryGateByModeLockAndOrigin_data()
 {
   QTest::addColumn<bool>("performance");

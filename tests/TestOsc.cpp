@@ -524,6 +524,33 @@ void TestOsc::writesProjectSetting()
   QVERIFY(!manager.settings()->find(parseOscAction("/mapmap/project/nothing", { 1 }).path));
 }
 
+void TestOsc::writesGeneralVolumeAndMute()
+{
+  // The sound of the whole project: /mapmap/project/volume and /mapmap/project/muted.
+  const double QUARTER = 0.25;
+  MappingManager manager;
+  const OscAction turnDown = parseOscAction("/mapmap/project/volume", { QUARTER });
+  QCOMPARE(typeOf(turnDown), int(OscAction::ProjectSetting));
+  Setting* volume = manager.settings()->find(turnDown.path);
+  QVERIFY(volume);
+  QVERIFY(volume->setFromArguments(turnDown.values));
+  QCOMPARE(manager.volume(), QUARTER);
+
+  // A volume beyond the course of the slider is brought back to its end.
+  QVERIFY(volume->setFromArguments(parseOscAction("/mapmap/project/volume", { 3.0 }).values));
+  QCOMPARE(manager.volume(), 1.0);
+
+  const OscAction silence = parseOscAction("/mapmap/project/muted", { 1 });
+  QCOMPARE(typeOf(silence), int(OscAction::ProjectSetting));
+  Setting* muted = manager.settings()->find(silence.path);
+  QVERIFY(muted);
+  QVERIFY(muted->setFromArguments(silence.values));
+  QVERIFY(manager.isMuted());
+  QCOMPARE(manager.gain(), 0.0);
+  QVERIFY(muted->setFromArguments(parseOscAction("/mapmap/project/muted", { 0 }).values));
+  QVERIFY(!manager.isMuted());
+}
+
 void TestOsc::writesBlendModeOfLayer()
 {
   Source::ptr color(new ColorGenerator(QColor(Qt::red)));
