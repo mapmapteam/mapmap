@@ -92,6 +92,10 @@ MapperGLCanvas::MapperGLCanvas(MainWindow* mainWindow,
   QSurfaceFormat fmt;
   fmt.setSamples(4); // replaces QGL::SampleBuffers
   glw->setFormat(fmt);
+  // The viewport covers its whole area with the scene: without these, every
+  // update of the viewport repaints the widgets under it first.
+  glw->setAttribute(Qt::WA_OpaquePaintEvent);
+  glw->setAttribute(Qt::WA_NoSystemBackground);
   setViewport(glw);
   setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
 

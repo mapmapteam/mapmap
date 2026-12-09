@@ -6224,10 +6224,13 @@ void MainWindow::updateCanvases()
   sourceCanvas->scene()->update();
   destinationCanvas->scene()->update();
 
-  // Update canvases.
-  sourceCanvas->update();
-  destinationCanvas->update();
-  outputWindow->getCanvas()->update();
+  // Redraw only the OpenGL viewports of the canvases. Updating the whole
+  // QGraphicsView instead would also repaint, at every frame, the backgrounds
+  // of every widget under it (main window, splitters...) and send them all to
+  // the GPU again: much slower on a Raspberry Pi.
+  sourceCanvas->viewport()->update();
+  destinationCanvas->viewport()->update();
+  outputWindow->getCanvas()->viewport()->update();
 
   // Update statut bar
   updateStatusBar();
