@@ -1,5 +1,5 @@
 /*
- * TestVolumeSlider.cpp
+ * TestLevelSlider.cpp
  *
  * (c) 2026 Sofian Audry
  *
@@ -9,13 +9,13 @@
  * (at your option) any later version.
  */
 
-#include "TestVolumeSlider.h"
+#include "TestLevelSlider.h"
 
 #include <QStyle>
 #include <QStyleOptionSlider>
 #include <QWheelEvent>
 
-#include "VolumeSlider.h"
+#include "LevelSlider.h"
 
 using namespace mmp;
 
@@ -29,7 +29,7 @@ const double QUARTER = 0.25;
 const int CLICK_TOLERANCE = 3;
 
 // Returns the point of the groove of the slider for a value, from its left end.
-QPoint pointFor(const VolumeSlider& slider, int value)
+QPoint pointFor(const LevelSlider& slider, int value)
 {
   for (int x = 0; x < slider.width(); x++)
   {
@@ -42,15 +42,15 @@ QPoint pointFor(const VolumeSlider& slider, int value)
 
 }
 
-void TestVolumeSlider::showsAVolumeWithoutNotifying()
+void TestLevelSlider::showsALevelWithoutNotifying()
 {
-  VolumeSlider slider;
-  QSignalSpy moved(&slider, &VolumeSlider::volumeMoved);
-  QCOMPARE(slider.volume(), 1.0);
+  LevelSlider slider;
+  QSignalSpy moved(&slider, &LevelSlider::levelMoved);
+  QCOMPARE(slider.level(), 1.0);
 
   // What a link, OSC or MCP did is shown: nothing is written back.
-  slider.showVolume(HALF);
-  QCOMPARE(slider.volume(), HALF);
+  slider.showLevel(HALF);
+  QCOMPARE(slider.level(), HALF);
   QCOMPARE(moved.count(), 0);
 
   // The person moving it is told.
@@ -59,11 +59,11 @@ void TestVolumeSlider::showsAVolumeWithoutNotifying()
   QCOMPARE(moved.first().first().toDouble(), 0.0);
 }
 
-void TestVolumeSlider::clickGoesWhereItIs()
+void TestLevelSlider::clickGoesWhereItIs()
 {
-  VolumeSlider slider;
+  LevelSlider slider;
   slider.resize(slider.width(), slider.sizeHint().height());
-  slider.showVolume(1.0);
+  slider.showLevel(1.0);
 
   // A click at a quarter of the groove takes the handle there, not one step towards it.
   const int target = qRound(QUARTER * slider.maximum());
@@ -71,23 +71,23 @@ void TestVolumeSlider::clickGoesWhereItIs()
   QVERIFY2(qAbs(slider.value() - target) <= CLICK_TOLERANCE, qPrintable(QString::number(slider.value())));
 }
 
-void TestVolumeSlider::doubleClickGoesBackToTheTop()
+void TestLevelSlider::doubleClickGoesBackToTheTop()
 {
-  VolumeSlider slider;
+  LevelSlider slider;
   slider.resize(slider.width(), slider.sizeHint().height());
-  slider.showVolume(QUARTER);
-  QSignalSpy moved(&slider, &VolumeSlider::volumeMoved);
+  slider.showLevel(QUARTER);
+  QSignalSpy moved(&slider, &LevelSlider::levelMoved);
 
   QTest::mouseDClick(&slider, Qt::LeftButton, Qt::NoModifier, pointFor(slider, slider.value()));
-  QCOMPARE(slider.volume(), 1.0);
+  QCOMPARE(slider.level(), 1.0);
   QVERIFY(!moved.isEmpty());
   QCOMPARE(moved.last().first().toDouble(), 1.0);
 }
 
-void TestVolumeSlider::neverTakesTheFocusNorTheWheel()
+void TestLevelSlider::neverTakesTheFocusNorTheWheel()
 {
-  VolumeSlider slider;
-  slider.showVolume(HALF);
+  LevelSlider slider;
+  slider.showLevel(HALF);
   // The arrow keys keep moving the vertices.
   QCOMPARE(slider.focusPolicy(), Qt::NoFocus);
 
@@ -97,26 +97,26 @@ void TestVolumeSlider::neverTakesTheFocusNorTheWheel()
   QWheelEvent wheel(centre, slider.mapToGlobal(centre), QPoint(), QPoint(0, WHEEL_STEP),
                     Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
   QApplication::sendEvent(&slider, &wheel);
-  QCOMPARE(slider.volume(), HALF);
+  QCOMPARE(slider.level(), HALF);
   QVERIFY(!wheel.isAccepted());
 }
 
-void TestVolumeSlider::clickWhileChoosingMovesNothing()
+void TestLevelSlider::clickWhileChoosingMovesNothing()
 {
-  VolumeSlider slider;
+  LevelSlider slider;
   slider.resize(slider.width(), slider.sizeHint().height());
-  slider.showVolume(HALF);
-  QSignalSpy chosen(&slider, &VolumeSlider::chosen);
-  QSignalSpy moved(&slider, &VolumeSlider::volumeMoved);
+  slider.showLevel(HALF);
+  QSignalSpy chosen(&slider, &LevelSlider::chosen);
+  QSignalSpy moved(&slider, &LevelSlider::levelMoved);
 
   slider.showLearning(true, false);
   QTest::mouseClick(&slider, Qt::LeftButton, Qt::NoModifier, pointFor(slider, slider.minimum()));
   QCOMPARE(chosen.count(), 1);
   QCOMPARE(moved.count(), 0);
-  QCOMPARE(slider.volume(), HALF);
+  QCOMPARE(slider.level(), HALF);
 
   slider.showLearning(false, false);
   QTest::mouseClick(&slider, Qt::LeftButton, Qt::NoModifier, pointFor(slider, slider.minimum()));
   QCOMPARE(chosen.count(), 1);
-  QVERIFY(slider.volume() < HALF);
+  QVERIFY(slider.level() < HALF);
 }

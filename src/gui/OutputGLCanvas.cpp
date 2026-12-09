@@ -41,7 +41,9 @@ OutputGLCanvas::OutputGLCanvas(MainWindow* mainWindow, QWidget* parent, QOpenGLW
   _displayCrosshair(false),
   _displayTestSignal(false),
   _windowIsHovered(false),
-  _editingIsVisible(true)
+  _editingIsVisible(true),
+  _outputOpacity(1.0),
+  _outputHidden(false)
 {
   // Disable scrollbars.
   setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -88,6 +90,25 @@ void OutputGLCanvas::_maskOutsideOutputFrame(QPainter* painter, const QRectF& re
   QPainterPath frame;
   frame.addRect(_outputFrame);
   painter->fillPath(outside.subtracted(frame), Qt::black);
+}
+
+void OutputGLCanvas::setOutputLevel(double opacity, bool hidden)
+{
+  const qreal level = qBound(0.0, opacity, 1.0);
+  if (level == _outputOpacity && hidden == _outputHidden)
+    return;
+  _outputOpacity = level;
+  _outputHidden = hidden;
+  viewport()->update();
+}
+
+void OutputGLCanvas::_darkenOutputFrame(QPainter* painter)
+{
+  if (_outputOpacity >= 1.0)
+    return;
+  QColor veil(Qt::black);
+  veil.setAlphaF(1.0 - _outputOpacity);
+  painter->fillRect(_outputFrame, veil);
 }
 
 void OutputGLCanvas::resizeEvent(QResizeEvent* event)
@@ -194,6 +215,8 @@ void OutputGLCanvas::drawForeground(QPainter *painter , const QRectF &rect)
 
   // Shapes reaching outside the output frame must not show around it.
   _maskOutsideOutputFrame(painter, rect);
+  // The general opacity darkens the shapes, not the tools drawn over them below.
+  _darkenOutputFrame(painter);
 
   if (!_patternImage.isNull())
   {
@@ -221,7 +244,7 @@ void OutputGLCanvas::drawForeground(QPainter *painter , const QRectF &rect)
     }
     painter->restore();
   }
-  else if (_editingIsVisible
+  else if (_editingIsVisible && !_outputHidden
            && (!controlOnMouseOver || (MainWindow::window()->displayControls() && _windowIsHovered)))
   {
     MapperGLCanvas::drawForeground(painter, rect);

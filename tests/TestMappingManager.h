@@ -49,6 +49,8 @@ private slots:
   void generalVolumeFollowsAMixingDesk();
   void generalMuteKeepsTheGeneralVolume();
   void generalSoundFadesInsteadOfJumping();
+  void blackOutKeepsTheGeneralOpacity();
+  void linkedLevelsKeepTheirProportion();
   void namesGroupsAfterTheirLayers();
   void geometryGateByModeLockAndOrigin_data();
   void geometryGateByModeLockAndOrigin();

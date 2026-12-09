@@ -1,7 +1,7 @@
 /*
- * TestVolumeSlider.h
+ * TestLevelSlider.h
  *
- * Unit tests for the slider of the general volume (src/gui/VolumeSlider), with mouse and
+ * Unit tests for the slider of the general volume (src/gui/LevelSlider), with mouse and
  * wheel events simulated offscreen.
  *
  * (c) 2026 Sofian Audry
@@ -17,12 +17,12 @@
 
 #include <QtTest/QtTest>
 
-class TestVolumeSlider: public QObject
+class TestLevelSlider: public QObject
 {
   Q_OBJECT
 
 private slots:
-  void showsAVolumeWithoutNotifying();
+  void showsALevelWithoutNotifying();
   void clickGoesWhereItIs();
   void doubleClickGoesBackToTheTop();
   void neverTakesTheFocusNorTheWheel();

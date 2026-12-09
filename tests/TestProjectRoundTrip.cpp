@@ -1447,6 +1447,45 @@ void TestProjectRoundTrip::keepsTheGeneralVolumeButNotTheMute()
   QCOMPARE(other.volume(), 1.0);
 }
 
+void TestProjectRoundTrip::keepsTheGeneralOpacityAndLinkButNotTheBlackOut()
+{
+  // The general opacity and the link are read and written back; a blackout written by hand is
+  // not read: a project always opens with its image.
+  const QByteArray project = R"({
+    "version": "1.0.0-beta.2",
+    "volume": 0.5,
+    "output_opacity": 0.8,
+    "output_hidden": true,
+    "levels_linked": true,
+    "sources": [],
+    "layers": []
+  })";
+  MappingManager manager;
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Ignoring unreadable project setting.*output_hidden"));
+  QVERIFY(readProject(manager, project));
+  QCOMPARE(manager.outputOpacity(), 0.8);
+  QVERIFY(!manager.isOutputHidden());
+  QVERIFY(manager.areLevelsLinked());
+  // The link keeps the proportion of the levels read: the image leads the sound.
+  manager.setOutputOpacity(0.4);
+  QCOMPARE(manager.volume(), 0.25);
+  manager.setOutputOpacity(0.8);
+
+  manager.setOutputHidden(true);
+  const QJsonObject written = parse(writeProject(manager));
+  QCOMPARE(written.value("output_opacity"), QJsonValue(0.8));
+  QCOMPARE(written.value("volume"), QJsonValue(0.5));
+  QCOMPARE(written.value("levels_linked"), QJsonValue(true));
+  QVERIFY(!written.contains("output_hidden"));
+
+  // A project at full opacity, unlinked, writes neither.
+  MappingManager other;
+  QVERIFY(readProject(other, R"({ "version": "1.0.0-beta.2", "sources": [], "layers": [] })"));
+  const QJsonObject plain = parse(writeProject(other));
+  QVERIFY(!plain.contains("output_opacity"));
+  QVERIFY(!plain.contains("levels_linked"));
+}
+
 void TestProjectRoundTrip::projectAtFullVolumeWritesNoVolume()
 {
   const QByteArray original = readFixture(fixturesDir() + "/quad-color.mmp");

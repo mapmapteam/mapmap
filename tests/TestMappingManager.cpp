@@ -797,6 +797,102 @@ void TestMappingManager::generalSoundFadesInsteadOfJumping()
   QTRY_COMPARE_WITH_TIMEOUT(manager.playedGain(), 0.0, FADE_TIMEOUT_MS);
 }
 
+void TestMappingManager::blackOutKeepsTheGeneralOpacity()
+{
+  const double FORTY_PERCENT = 0.4;
+  const int FADE_TIMEOUT_MS = 2000;
+  MappingManager manager;
+  QCOMPARE(manager.outputOpacity(), 1.0);
+  QCOMPARE(manager.opacity(), 1.0);
+  QSignalSpy opacityChanged(&manager, &MappingManager::outputOpacityChanged);
+  manager.setOutputOpacity(FORTY_PERCENT);
+  QCOMPARE(manager.outputOpacity(), FORTY_PERCENT);
+  QCOMPARE(opacityChanged.count(), 1);
+  // The output follows by a fade, not at once.
+  QCOMPARE(manager.playedOpacity(), 1.0);
+  QTRY_COMPARE_WITH_TIMEOUT(manager.playedOpacity(), FORTY_PERCENT, FADE_TIMEOUT_MS);
+
+  // Blacked out, the output goes to black; the general opacity does not change, and the output
+  // comes back to it.
+  QSignalSpy hiddenChanged(&manager, &MappingManager::outputHiddenChanged);
+  manager.setOutputHidden(true);
+  QCOMPARE(hiddenChanged.count(), 1);
+  QCOMPARE(manager.opacity(), 0.0);
+  QCOMPARE(manager.outputOpacity(), FORTY_PERCENT);
+  QTRY_COMPARE_WITH_TIMEOUT(manager.playedOpacity(), 0.0, FADE_TIMEOUT_MS);
+  manager.setOutputHidden(false);
+  QTRY_COMPARE_WITH_TIMEOUT(manager.playedOpacity(), FORTY_PERCENT, FADE_TIMEOUT_MS);
+
+  // Kept within 0 and 1.
+  manager.setOutputOpacity(-1.0);
+  QCOMPARE(manager.outputOpacity(), 0.0);
+  manager.setOutputOpacity(2.0);
+  QCOMPARE(manager.outputOpacity(), 1.0);
+}
+
+void TestMappingManager::linkedLevelsKeepTheirProportion()
+{
+  // The other level moves in proportion to the levels when they were linked, within 0 and 1.
+  QCOMPARE(MappingManager::linkedLevel(0.5, 1.0, 0.8), 0.4);
+  QCOMPARE(MappingManager::linkedLevel(0.0, 0.8, 0.5), 0.0);
+  QCOMPARE(MappingManager::linkedLevel(1.0, 0.5, 0.8), 1.0);
+  // Nothing to keep the proportion of: the other follows.
+  QCOMPARE(MappingManager::linkedLevel(0.3, 0.0, 0.7), 0.3);
+
+  // Linked at 100 % of image and 50 % of sound, the image leads: the two reach 0 together,
+  // and come back to their own levels.
+  MappingManager manager;
+  manager.setVolume(0.5);
+  manager.setLevelsLinked(true);
+  QVERIFY(manager.areLevelsLinked());
+  manager.setOutputOpacity(0.5);
+  QCOMPARE(manager.volume(), 0.25);
+  manager.setOutputOpacity(0.0);
+  QCOMPARE(manager.volume(), 0.0);
+  manager.setOutputOpacity(1.0);
+  QCOMPARE(manager.volume(), 0.5);
+
+  // The sound moves alone; the image then leads it from its new level.
+  manager.setVolume(0.8);
+  QCOMPARE(manager.outputOpacity(), 1.0);
+  manager.setOutputOpacity(0.5);
+  QCOMPARE(manager.volume(), 0.4);
+
+  // The image alone (Shift) leaves the sound, then leads it from the new proportion.
+  manager.setOutputOpacityAlone(1.0);
+  QCOMPARE(manager.volume(), 0.4);
+  manager.setOutputOpacity(0.5);
+  QCOMPARE(manager.volume(), 0.2);
+
+  // Linked, the eye silences the sound too, without muting it: the sound comes back with the
+  // image. A mute of its own stays when the image comes back.
+  manager.setOutputHidden(true);
+  QVERIFY(!manager.isMuted());
+  QCOMPARE(manager.gain(), 0.0);
+  manager.setOutputHidden(false);
+  QVERIFY(manager.gain() > 0.0);
+  manager.setMuted(true);
+  manager.setOutputHidden(true);
+  manager.setOutputHidden(false);
+  QVERIFY(manager.isMuted());
+  QCOMPARE(manager.gain(), 0.0);
+  manager.setMuted(false);
+
+  // Unlinked, each moves alone, and the eye leaves the sound.
+  manager.setLevelsLinked(false);
+  manager.setOutputOpacity(0.2);
+  QCOMPARE(manager.volume(), 0.2);
+  manager.setOutputHidden(true);
+  QVERIFY(manager.gain() > 0.0);
+  manager.setOutputHidden(false);
+
+  // A new project starts unlinked, at full levels.
+  manager.clearAll();
+  QVERIFY(!manager.areLevelsLinked());
+  QCOMPARE(manager.outputOpacity(), 1.0);
+  QCOMPARE(manager.volume(), 1.0);
+}
+
 void TestMappingManager::geometryGateByModeLockAndOrigin_data()
 {
   QTest::addColumn<bool>("performance");

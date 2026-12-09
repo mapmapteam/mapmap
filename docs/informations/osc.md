@@ -104,12 +104,18 @@ With the id as the first argument, a text in place of the id chooses every eleme
 | Mute all the sound | `/mapmap/project/muted ,i 1` |
 | Give the sound back | `/mapmap/project/muted ,i 0` |
 | Set the general volume, from 0, silent, to 1 | `/mapmap/project/volume ,f 0.5` |
+| Black out the output | `/mapmap/project/output_hidden ,i 1` |
+| Show the output again | `/mapmap/project/output_hidden ,i 0` |
+| Set the general opacity of the output, from 0, black, to 1 | `/mapmap/project/output_opacity ,f 0.5` |
+| Link the general opacity and the general volume | `/mapmap/project/levels_linked ,i 1` |
 | Quit | `/mapmap/quit` |
 | Quit without saving | `/mapmap/quit ,i 1` |
 
 In performance mode, the shapes of the layers cannot be moved or changed from the interface, the keys or controllers, and nothing can be added or deleted. OSC and MCP still move the shapes, so that a control desk or a script keeps its hand during a show.
 
 The general volume turns the sound of all the videos down without changing the volume of each one. It is the position of a slider, on the scale of a mixing desk: at 0.5 the sound is about 16 decibels lower. Moving it while the sound is muted does not give the sound back: it sets the level the sound comes back at.
+
+The general opacity darkens the output window only: the editor keeps showing the whole image, and the test signal is never darkened. Blacked out, the output shows nothing, not even the shapes under the mouse. Linked, the image leads the sound: the general opacity moves the general volume in proportion, so that both reach 0 together and each comes back to its own level. The general volume still moves alone, and the image leads it from its new level. Blacking out the output then silences the sound too, without muting it: the sound comes back with the image, and a mute of its own stays.
 
 The settings of the project itself have no id: `/mapmap/project/<setting> <value>`.
 

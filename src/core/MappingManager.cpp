@@ -52,6 +52,12 @@ static const int GAIN_FADE_MS = 160;
 static const int GAIN_FADE_STEP_MS = 10;
 static const int GAIN_FADE_STEPS = GAIN_FADE_MS / GAIN_FADE_STEP_MS;
 
+/// The general opacity goes from black to the output as it is.
+static const double MIN_OUTPUT_OPACITY = 0.0;
+static const double MAX_OUTPUT_OPACITY = 1.0;
+/// The opacity of a blacked-out output.
+static const double HIDDEN_OPACITY = 0.0;
+
 MappingManager::MappingManager()
   : _links(new LinkTable),
     _cues(new MediaCues),
@@ -60,10 +66,19 @@ MappingManager::MappingManager()
     _volume(MAX_PROJECT_VOLUME),
     _muted(false),
     _playedGain(MAX_PROJECT_VOLUME),
-    _fadeTimer(new QTimer(this))
+    _fadeTimer(new QTimer(this)),
+    _outputOpacity(MAX_OUTPUT_OPACITY),
+    _outputHidden(false),
+    _playedOpacity(MAX_OUTPUT_OPACITY),
+    _opacityFadeTimer(new QTimer(this)),
+    _levelsLinked(false),
+    _linkedOpacity(MAX_OUTPUT_OPACITY),
+    _linkedVolume(MAX_PROJECT_VOLUME)
 {
   _fadeTimer->setInterval(GAIN_FADE_STEP_MS);
   connect(_fadeTimer, &QTimer::timeout, this, &MappingManager::_stepFade);
+  _opacityFadeTimer->setInterval(GAIN_FADE_STEP_MS);
+  connect(_opacityFadeTimer, &QTimer::timeout, this, &MappingManager::_stepOpacityFade);
   _settings->setListener(this);
   _settings->addSetting(SettingInfo::boolean(ProjectLabels::PERFORMANCE, tr("Performance Mode"))
                         .description(tr("Whether the show is played: the shapes of the layers are locked against "
@@ -89,9 +104,44 @@ MappingManager::MappingManager()
                                         "volume.")))
       ->bind([this]() { return QVariant(_muted); },
              [this](const QVariant& value) { setMuted(value.toBool()); return true; });
+
+  _settings->addSetting(SettingInfo::number(ProjectLabels::OUTPUT_OPACITY, tr("General Opacity"))
+                        .bounds(MIN_OUTPUT_OPACITY, MAX_OUTPUT_OPACITY)
+                        .defaultValue(MAX_OUTPUT_OPACITY)
+                        .unit(SettingInfo::Percent)
+                        .displayScale(PERCENT_DISPLAY_SCALE)
+                        .description(tr("How bright the whole output is, from black to the image as it is. The "
+                                        "editor keeps showing the whole image.")))
+      ->bind([this]() { return QVariant(_outputOpacity); },
+             [this](const QVariant& value) { setOutputOpacity(value.toDouble()); return true; });
+
+  // Never written: a project always opens with its image.
+  _settings->addSetting(SettingInfo::boolean(ProjectLabels::OUTPUT_HIDDEN, tr("Black Out the Output"))
+                        .defaultValue(false)
+                        .notStored()
+                        .description(tr("Blacks out the whole output; it comes back at the general opacity. The "
+                                        "editor keeps showing the image.")))
+      ->bind([this]() { return QVariant(_outputHidden); },
+             [this](const QVariant& value) { setOutputHidden(value.toBool()); return true; });
+
+  // Declared after the two levels, so that reading a project sets them before linking them:
+  // the levels read are those the link keeps the proportion of.
+  _settings->addSetting(SettingInfo::boolean(ProjectLabels::LEVELS_LINKED, tr("Link Opacity and Volume"))
+                        .defaultValue(false)
+                        .description(tr("Moves the general opacity and the general volume together, for a fade "
+                                        "to black of the image and of the sound at once.")))
+      ->bind([this]() { return QVariant(_levelsLinked); },
+             [this](const QVariant& value) { setLevelsLinked(value.toBool()); return true; });
 }
 
 void MappingManager::setVolume(double volume)
+{
+  // The sound moves alone, linked or not: linked, the image keeps leading it from its new level.
+  _setVolume(volume);
+  _keepLinkedProportion();
+}
+
+void MappingManager::_setVolume(double volume)
 {
   volume = qBound(MIN_PROJECT_VOLUME, volume, MAX_PROJECT_VOLUME);
   if (volume == _volume)
@@ -114,7 +164,8 @@ void MappingManager::setMuted(bool muted)
 
 double MappingManager::gain() const
 {
-  return _muted ? SILENT_GAIN : gainForVolume(_volume);
+  // Linked, the eye of the image cuts the sound too; the mute of the sound stays its own.
+  return (_muted || (_levelsLinked && _outputHidden)) ? SILENT_GAIN : gainForVolume(_volume);
 }
 
 double MappingManager::gainForVolume(double volume)
@@ -163,6 +214,95 @@ void MappingManager::_stepFade()
       video->setProjectGain(_playedGain);
   if (_fadeSteps.isEmpty())
     _fadeTimer->stop();
+}
+
+void MappingManager::setOutputOpacity(double opacity)
+{
+  opacity = qBound(MIN_OUTPUT_OPACITY, opacity, MAX_OUTPUT_OPACITY);
+  if (_levelsLinked)
+    _setVolume(linkedLevel(opacity, _linkedOpacity, _linkedVolume));
+  _setOutputOpacity(opacity);
+}
+
+void MappingManager::setOutputOpacityAlone(double opacity)
+{
+  _setOutputOpacity(opacity);
+  _keepLinkedProportion();
+}
+
+void MappingManager::_keepLinkedProportion()
+{
+  _linkedOpacity = _outputOpacity;
+  _linkedVolume = _volume;
+}
+
+void MappingManager::_setOutputOpacity(double opacity)
+{
+  opacity = qBound(MIN_OUTPUT_OPACITY, opacity, MAX_OUTPUT_OPACITY);
+  if (opacity == _outputOpacity)
+    return;
+  _outputOpacity = opacity;
+  _applyOpacity();
+  _settings->find(ProjectLabels::OUTPUT_OPACITY)->notifyChanged();
+  emit outputOpacityChanged(opacity);
+}
+
+void MappingManager::setOutputHidden(bool hidden)
+{
+  if (hidden == _outputHidden)
+    return;
+  _outputHidden = hidden;
+  _applyOpacity();
+  if (_levelsLinked)
+    _applyGain();
+  _settings->find(ProjectLabels::OUTPUT_HIDDEN)->notifyChanged();
+  emit outputHiddenChanged(hidden);
+}
+
+double MappingManager::opacity() const
+{
+  return _outputHidden ? HIDDEN_OPACITY : _outputOpacity;
+}
+
+void MappingManager::setLevelsLinked(bool linked)
+{
+  if (linked == _levelsLinked)
+    return;
+  _levelsLinked = linked;
+  _keepLinkedProportion();
+  // A blackout already on cuts the sound once linked, and gives it back once unlinked.
+  if (_outputHidden)
+    _applyGain();
+  _settings->find(ProjectLabels::LEVELS_LINKED)->notifyChanged();
+  emit levelsLinkedChanged(linked);
+}
+
+double MappingManager::linkedLevel(double moved, double movedReference, double otherReference)
+{
+  // Nothing to keep the proportion of: the other follows the one that moves.
+  if (movedReference <= 0.0)
+    return qBound(0.0, moved, 1.0);
+  return qBound(0.0, otherReference * moved / movedReference, 1.0);
+}
+
+void MappingManager::_applyOpacity()
+{
+  // As for the sound: a change during a fade goes on from where the output is now.
+  _opacityFadeSteps = fadeSteps(_playedOpacity, opacity());
+  _opacityFadeTimer->start();
+}
+
+void MappingManager::_stepOpacityFade()
+{
+  if (_opacityFadeSteps.isEmpty())
+  {
+    _opacityFadeTimer->stop();
+    return;
+  }
+  _playedOpacity = _opacityFadeSteps.takeFirst();
+  emit playedOpacityChanged(_playedOpacity);
+  if (_opacityFadeSteps.isEmpty())
+    _opacityFadeTimer->stop();
 }
 
 void MappingManager::setPerformanceMode(bool performance)
@@ -586,6 +726,8 @@ void MappingManager::clearAll()
   _cues->clear();
   _unknownProjectKeys = QJsonObject();
   _unusableLinks = QJsonArray();
+  // Unlinked first, so that putting each level back to its default does not move the other.
+  setLevelsLinked(false);
   resetSettings();
 }
 

@@ -89,6 +89,18 @@ signals:
   /// The sound of the whole project was silenced, or given back (see isMuted()).
   void mutedChanged(bool muted);
 
+  /// The general opacity of the output changed (see outputOpacity()).
+  void outputOpacityChanged(double opacity);
+
+  /// The whole output was blacked out, or shown again (see isOutputHidden()).
+  void outputHiddenChanged(bool hidden);
+
+  /// The general opacity and the general volume were linked, or unlinked (see areLevelsLinked()).
+  void levelsLinkedChanged(bool linked);
+
+  /// The opacity the output is drawn at changed, at each step of its fade (see playedOpacity()).
+  void playedOpacityChanged(double opacity);
+
   /// A setting of the project itself changed (see settings()).
   void settingChanged(const QString& path, const QVariant& value);
 
@@ -152,6 +164,40 @@ private:
 
   // Gives the next step of the fade to every video.
   void _stepFade();
+
+  /// The general opacity of the output, from 0 to 1 (see outputOpacity()).
+  double _outputOpacity;
+
+  /// True when the whole output is blacked out (see isOutputHidden()).
+  bool _outputHidden;
+
+  /// The opacity the output is drawn at now (see playedOpacity()).
+  double _playedOpacity;
+
+  /// The steps of the fade of the opacity still to play, and the timer that plays them.
+  QVector<double> _opacityFadeSteps;
+  QTimer* _opacityFadeTimer;
+
+  /// True when the general opacity and the general volume move together (see areLevelsLinked()).
+  bool _levelsLinked;
+
+  /// The two levels when the link last took their proportion: when they were linked, or when one
+  /// moved alone.
+  double _linkedOpacity;
+  double _linkedVolume;
+
+  // Takes the two levels as they are now as the proportion the link keeps.
+  void _keepLinkedProportion();
+
+  // Sets the general volume, or the general opacity, without moving the other through the link.
+  void _setVolume(double volume);
+  void _setOutputOpacity(double opacity);
+
+  // Starts a fade of the opacity of the output towards opacity().
+  void _applyOpacity();
+
+  // Gives the next step of the fade of the opacity to the output.
+  void _stepOpacityFade();
 
 public:
   /**
@@ -243,7 +289,8 @@ public:
 
   /**
    * Returns what the volume of every video is multiplied by when it is played: 0 when the
-   * project is silenced, otherwise gainForVolume() of the general volume.
+   * project is silenced, or blacked out while the levels are linked, otherwise gainForVolume()
+   * of the general volume.
    */
   double gain() const;
 
@@ -265,6 +312,59 @@ public:
 
   /// Returns the gains of a fade from one gain to another, one per step, the last one the target.
   static QVector<double> fadeSteps(double from, double to);
+
+  /**
+   * Returns the general opacity of the output, from 0, black, to 1, the image as it is. It
+   * darkens the output window only: the canvases of the editor keep the whole image.
+   */
+  double outputOpacity() const { return _outputOpacity; }
+
+  /// Sets the general opacity, kept within 0 and 1, and moves the general volume with it when
+  /// the two are linked; notifies when it changes.
+  void setOutputOpacity(double opacity);
+
+  /**
+   * Sets the general opacity without moving the general volume, even when they are linked:
+   * the image then leads the sound from the new proportion of the two.
+   */
+  void setOutputOpacityAlone(double opacity);
+
+  /// Returns true when the whole output is blacked out.
+  bool isOutputHidden() const { return _outputHidden; }
+
+  /**
+   * Blacks out the whole output, or shows it again at the general opacity, which does not
+   * change. The editor keeps showing the image.
+   */
+  void setOutputHidden(bool hidden);
+
+  /// Returns what the output is darkened to: 0 when it is blacked out, otherwise the general opacity.
+  double opacity() const;
+
+  /**
+   * Returns the opacity the output is drawn at now. It follows opacity() with the fade of the
+   * sound, so that a blackout is quick but not a cut.
+   */
+  double playedOpacity() const { return _playedOpacity; }
+
+  /// Returns true when the general opacity and the general volume move together.
+  bool areLevelsLinked() const { return _levelsLinked; }
+
+  /**
+   * Links the general opacity and the general volume, or unlinks them. Once linked, the image
+   * leads: moving the general opacity moves the general volume in the same proportion, so that
+   * the two reach 0 together and each comes back to its own level; the general volume still
+   * moves alone. Blacking out the output then silences the sound too, and gives it back to its
+   * own state; the mute stays the sound's own.
+   */
+  void setLevelsLinked(bool linked);
+
+  /**
+   * Returns the level of the other of two linked levels when one moves to @a moved: @a
+   * otherReference times @a moved divided by @a movedReference, the levels when they were
+   * linked, kept within 0 and 1. When @a movedReference is 0, the other takes @a moved.
+   */
+  static double linkedLevel(double moved, double movedReference, double otherReference);
 
   /// Where a change to a project comes from, for canChangeGeometry().
   enum class ChangeOrigin {
