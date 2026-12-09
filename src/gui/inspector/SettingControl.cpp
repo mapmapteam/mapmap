@@ -288,13 +288,21 @@ SliderBar::SliderBar(QWidget* parent)
 
 void SliderBar::setPosition(double position)
 {
-  _position = qBound(0.0, position, 1.0);
+  // The inspector sets the position again at every refresh of the live values:
+  // repainting a slider that did not move costs a recomposition of the window.
+  position = qBound(0.0, position, 1.0);
+  if (position == _position)
+    return;
+  _position = position;
   update();
 }
 
 void SliderBar::setOrigin(double origin)
 {
-  _origin = qBound(0.0, origin, 1.0);
+  origin = qBound(0.0, origin, 1.0);
+  if (origin == _origin)
+    return;
+  _origin = origin;
   update();
 }
 
@@ -930,7 +938,10 @@ PointPad::PointPad(QWidget* parent)
 
 void PointPad::setPosition(const QPointF& position)
 {
-  _position = QPointF(qBound(0.0, position.x(), 1.0), qBound(0.0, position.y(), 1.0));
+  const QPointF bounded(qBound(0.0, position.x(), 1.0), qBound(0.0, position.y(), 1.0));
+  if (bounded == _position)
+    return; // See SliderBar::setPosition().
+  _position = bounded;
   update();
 }
 
@@ -1104,8 +1115,12 @@ RangeBar::RangeBar(QWidget* parent)
 
 void RangeBar::setPositions(double low, double high)
 {
-  _low = qBound(0.0, low, 1.0);
-  _high = qBound(_low, high, 1.0);
+  low = qBound(0.0, low, 1.0);
+  high = qBound(low, high, 1.0);
+  if (low == _low && high == _high)
+    return; // See SliderBar::setPosition().
+  _low = low;
+  _high = high;
   update();
 }
 
