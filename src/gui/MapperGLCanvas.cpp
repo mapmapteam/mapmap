@@ -173,7 +173,7 @@ QSharedPointer<ShapeGraphicsItem> MapperGLCanvas::getCurrentShapeGraphicsItem()
 void MapperGLCanvas::redraw()
 {
   if (_window)
-    _window->update();
+    _window->redraw();
   else
     viewport()->update();
 }
