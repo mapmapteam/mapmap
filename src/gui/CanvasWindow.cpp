@@ -66,11 +66,31 @@ CanvasWindow::CanvasWindow(const PaintFunction& paint)
   setFormat(format);
 }
 
+CanvasWindow::~CanvasWindow()
+{
+  // The framebuffer belongs to the context of the window.
+  if (_smoothed && isValid())
+  {
+    makeCurrent();
+    _smoothed.reset();
+    _resolved.reset();
+    doneCurrent();
+  }
+}
+
 void CanvasWindow::setWaitsForScreen(bool waits)
 {
   // Qt would wait for the compositor of Wayland at every image, blocking MapMap for nothing.
   QSurfaceFormat format = requestedFormat();
   format.setSwapInterval(waits && !isWayland() ? 1 : 0);
+  setFormat(format);
+}
+
+void CanvasWindow::smoothEdgesUpTo(int pixels)
+{
+  _maxSmoothedPixels = pixels;
+  QSurfaceFormat format = requestedFormat();
+  format.setSamples(0);
   setFormat(format);
 }
 
@@ -92,10 +112,43 @@ bool CanvasWindow::event(QEvent* event)
   return QOpenGLWindow::event(event);
 }
 
+bool CanvasWindow::_smoothsInFramebuffer() const
+{
+  const QSize pixels = size() * devicePixelRatio();
+  return _maxSmoothedPixels > 0 && qint64(pixels.width()) * pixels.height() <= _maxSmoothedPixels;
+}
+
 void CanvasWindow::paintGL()
 {
+  if (!_smoothsInFramebuffer())
+  {
+    _smoothed.reset();
+    _resolved.reset();
+    clear();
+    _paint(this);
+    return;
+  }
+
+  // Drawn with samples apart, then copied to the window, which has none.
+  const QSize pixels = size() * devicePixelRatio();
+  if (!_smoothed || _smoothed->size() != pixels)
+  {
+    QOpenGLFramebufferObjectFormat format;
+    format.setSamples(SAMPLES);
+    format.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);
+    _smoothed = std::make_unique<QOpenGLFramebufferObject>(pixels, format);
+    _resolved = std::make_unique<QOpenGLFramebufferObject>(pixels);
+  }
+  _smoothed->bind();
+  context()->functions()->glViewport(0, 0, pixels.width(), pixels.height());
   clear();
-  _paint(this);
+  QOpenGLPaintDevice device(pixels);
+  device.setDevicePixelRatio(devicePixelRatio());
+  _paint(&device);
+  const QRect rect(QPoint(), pixels);
+  QOpenGLFramebufferObject::blitFramebuffer(_resolved.get(), rect, _smoothed.get(), rect);
+  QOpenGLFramebufferObject::blitFramebuffer(nullptr, rect, _resolved.get(), rect);
+  QOpenGLFramebufferObject::bindDefault();
 }
 
 QImage CanvasWindow::grab()

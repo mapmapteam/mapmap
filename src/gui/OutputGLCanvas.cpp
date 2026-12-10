@@ -56,9 +56,12 @@ OutputGLCanvas::OutputGLCanvas(MainWindow* mainWindow, QWidget* parent, QGraphic
 
   _frameStats.setName("output");
 
-  // The image must never be torn, in front of an audience.
   if (canvasWindow())
+  {
+    // The image must never be torn, in front of an audience.
     canvasWindow()->setWaitsForScreen(true);
+    canvasWindow()->smoothEdgesUpTo(CanvasWindow::MAX_SMOOTHED_PIXELS);
+  }
 
   // Only show the mapping when the mouse is idle.
   _idleTimer.setSingleShot(true);
