@@ -133,7 +133,7 @@ void TransformShapeCommand::undo() {
     strong->copyFrom(*_originalShape);
 
   // Update everything.
-  _canvas->update();
+  _canvas->redraw();
 }
 
 void TransformShapeCommand::redo() {
@@ -141,7 +141,7 @@ void TransformShapeCommand::redo() {
   _doTransform(_shape);
 
   // Update everything.
-  _canvas->update();
+  _canvas->redraw();
 }
 
 bool TransformShapeCommand::mergeWith(const QUndoCommand* other) {

@@ -58,7 +58,6 @@
 #endif
 #include <sstream>
 #include <string>
-#include <QOpenGLWidget>
 #include <QClipboard>
 #include <QGuiApplication>
 #include <QScreen>
@@ -2899,8 +2898,8 @@ bool MainWindow::clearProject()
   _autoMappingLayers.clear();
 
   // Refresh GL canvases to clear them out.
-  sourceCanvas->repaint();
-  destinationCanvas->repaint();
+  sourceCanvas->redraw();
+  destinationCanvas->redraw();
 
   // Reconnect everything.
   connectProjectWidgets();
@@ -3339,7 +3338,7 @@ void MainWindow::createLayout()
   sourceLayout->addWidget(sourceCanvasToolbar, 0, Qt::AlignRight);
   sourcePanel->setLayout(sourceLayout);
 
-  destinationCanvas = new MapperGLCanvas(this, true, nullptr, qobject_cast<QOpenGLWidget*>(sourceCanvas->viewport()));
+  destinationCanvas = new MapperGLCanvas(this, true);
   destinationCanvas->setFocusPolicy(Qt::ClickFocus);
   destinationCanvas->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
   destinationCanvas->setMinimumSize(CANVAS_MINIMUM_WIDTH, CANVAS_MINIMUM_HEIGHT);
@@ -3364,10 +3363,10 @@ void MainWindow::createLayout()
   outputWindow->installEventFilter(destinationCanvas);
 
   // Source scene changed -> change destination.
-  connect(sourceCanvas->scene(), &QGraphicsScene::changed, destinationCanvas, qOverload<>(&QWidget::update));
+  connect(sourceCanvas->scene(), &QGraphicsScene::changed, destinationCanvas, &MapperGLCanvas::redraw);
 
   // Destination scene changed -> change output window.
-  connect(destinationCanvas->scene(), &QGraphicsScene::changed, outputWindow->getCanvas(), qOverload<>(&QWidget::update));
+  connect(destinationCanvas->scene(), &QGraphicsScene::changed, outputWindow->getCanvas(), &MapperGLCanvas::redraw);
 
   // Output changed -> change destinatioin
   // XXX si je decommente cette ligne alors quand je clique sur ajouter media ca gele...
@@ -6378,13 +6377,12 @@ void MainWindow::updateCanvases()
   sourceCanvas->scene()->update();
   destinationCanvas->scene()->update();
 
-  // Redraw only the OpenGL viewports of the canvases. Updating the whole
-  // QGraphicsView instead would also repaint, at every frame, the backgrounds
-  // of every widget under it (main window, splitters...) and send them all to
-  // the GPU again: much slower on a Raspberry Pi.
-  sourceCanvas->viewport()->update();
-  destinationCanvas->viewport()->update();
-  outputWindow->getCanvas()->viewport()->update();
+  // Redraw only the images of the canvases. Updating the whole QGraphicsView
+  // instead would also repaint, at every frame, the backgrounds of every widget
+  // under it (main window, splitters...): much slower on a Raspberry Pi.
+  sourceCanvas->redraw();
+  destinationCanvas->redraw();
+  outputWindow->getCanvas()->redraw();
 
   // Update statut bar
   updateStatusBar();

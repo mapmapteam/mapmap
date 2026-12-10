@@ -274,6 +274,7 @@ struct Backdrop
   GLuint texture = 0;
   GLuint framebuffer = 0;
   QSize size;
+  GLenum format = GL_RGBA;
   BlitFunction blit = nullptr;
   bool blitResolved = false;
 };
@@ -487,8 +488,12 @@ bool ShapeRenderer::copyBackdrop(const QRect& pixels, const QRect& viewport)
   // or of an image.
   GLint drawn = 0;
   GLint samples = 0;
+  GLint alphaBits = 1; // As it stays where it cannot be asked.
   gl->glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawn);
   gl->glGetIntegerv(GL_SAMPLES, &samples);
+  gl->glGetIntegerv(GL_ALPHA_BITS, &alphaBits);
+  // A window may have no alpha, and OpenGL only copies it to an image that has none either.
+  const GLenum format = alphaBits > 0 ? GL_RGBA : GL_RGB;
   if (samples > 0 && !backdrop.blitResolved)
   {
     backdrop.blitResolved = true;
@@ -507,14 +512,15 @@ bool ShapeRenderer::copyBackdrop(const QRect& pixels, const QRect& viewport)
   if (!backdrop.texture)
     gl->glGenTextures(1, &backdrop.texture);
   gl->glBindTexture(GL_TEXTURE_2D, backdrop.texture);
-  if (backdrop.size != size)
+  if (backdrop.size != size || backdrop.format != format)
   {
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, size.width(), size.height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    gl->glTexImage2D(GL_TEXTURE_2D, 0, GLint(format), size.width(), size.height(), 0, format, GL_UNSIGNED_BYTE, nullptr);
     backdrop.size = size;
+    backdrop.format = format;
     if (backdrop.framebuffer)
     {
       gl->glDeleteFramebuffers(1, &backdrop.framebuffer);

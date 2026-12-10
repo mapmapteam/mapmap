@@ -24,6 +24,7 @@
 #include "ShapeGraphicsItem.h"
 #include "MapperGLCanvas.h"
 
+#include "CanvasOverlay.h"
 #include "MainWindow.h"
 #include "Commands.h"
 #include "ShapeGeometry.h"
@@ -37,14 +38,14 @@
 #include <QOpenGLFunctions>
 #include <QOpenGLWidget>
 #include <QResizeEvent>
+#include <QStyleOptionGraphicsItem>
 #include <QCursor>
 #include <QSurfaceFormat>
 
 namespace mmp {
 
 MapperGLCanvas::MapperGLCanvas(MainWindow* mainWindow,
-                               bool isOutput, QWidget* parent, QOpenGLWidget* shareWidget,
-                               QGraphicsScene* scene)
+                               bool isOutput, QWidget* parent, QGraphicsScene* scene)
   : QGraphicsView(parent),
     _mainWindow(mainWindow),
     _isOutput(isOutput),
@@ -61,7 +62,6 @@ MapperGLCanvas::MapperGLCanvas(MainWindow* mainWindow,
     _frameStats(isOutput ? "output editor" : "input editor"),
     _lastPaintStartNs(0)
 {
-  Q_UNUSED(shareWidget);
   // For now clicking on the window doesn't do anything.
   setDragMode(QGraphicsView::NoDrag);
 
@@ -88,16 +88,25 @@ MapperGLCanvas::MapperGLCanvas(MainWindow* mainWindow,
   // setAcceptDrops(true);
 
   // Render with OpenGL.
-  QOpenGLWidget* glw = new QOpenGLWidget(this);
-  QSurfaceFormat fmt;
-  fmt.setSamples(4); // replaces QGL::SampleBuffers
-  glw->setFormat(fmt);
-  // The viewport covers its whole area with the scene: without these, every
-  // update of the viewport repaints the widgets under it first.
-  glw->setAttribute(Qt::WA_OpaquePaintEvent);
-  glw->setAttribute(Qt::WA_NoSystemBackground);
-  setViewport(glw);
-  setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
+  if (CanvasWindow::isUsed())
+  {
+    _window = new CanvasWindow([this](QPaintDevice* device) { _paintOn(device); });
+    new CanvasOverlay(_window, this);
+    setViewportUpdateMode(QGraphicsView::NoViewportUpdate);
+  }
+  else
+  {
+    QOpenGLWidget* glw = new QOpenGLWidget(this);
+    QSurfaceFormat fmt;
+    fmt.setSamples(CanvasWindow::SAMPLES); // replaces QGL::SampleBuffers
+    glw->setFormat(fmt);
+    // The viewport covers its whole area with the scene: without these, every
+    // update of the viewport repaints the widgets under it first.
+    glw->setAttribute(Qt::WA_OpaquePaintEvent);
+    glw->setAttribute(Qt::WA_NoSystemBackground);
+    setViewport(glw);
+    setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
+  }
 
   // Show the position of the mouse in the output even when no button is pressed.
   viewport()->setMouseTracking(isOutput);
@@ -107,11 +116,14 @@ MapperGLCanvas::MapperGLCanvas(MainWindow* mainWindow,
   connect(_mainWindow->handleModeKeys(), &HandleModeKeys::modeChanged, this, [this]() {
     if (_handleDrag)
       _handleDrag->setMode(_mainWindow->handleModeKeys()->mode());
-    viewport()->update();
+    redraw();
   });
 
   // TODO: do we need to delete scene (or call new QGraphicsScene(this)?)
   setScene(scene ? scene : new QGraphicsScene);
+
+  if (_window)
+    connect(this->scene(), &QGraphicsScene::changed, this, &MapperGLCanvas::redraw);
 
   // Black background.
   this->scene()->setBackgroundBrush(Qt::black);
@@ -158,11 +170,64 @@ QSharedPointer<ShapeGraphicsItem> MapperGLCanvas::getCurrentShapeGraphicsItem()
   return getShapeGraphicsItemFromMapping(_mainWindow->getCurrentLayer());
 }
 
+void MapperGLCanvas::redraw()
+{
+  if (_window)
+    _window->update();
+  else
+    viewport()->update();
+}
+
+void MapperGLCanvas::scrollContentsBy(int dx, int dy)
+{
+  QGraphicsView::scrollContentsBy(dx, dy);
+  if (_window)
+    redraw();
+}
+
 void MapperGLCanvas::paintEvent(QPaintEvent* event)
+{
+  if (!_window)
+    _timePainting([this, event]() { QGraphicsView::paintEvent(event); });
+}
+
+void MapperGLCanvas::_paintOn(QPaintDevice* device)
+{
+  _timePainting([this, device]() {
+    // As QGraphicsView::paintEvent() does, on another device than the viewport.
+    const QTransform view = viewportTransform();
+    const QRectF exposed = mapToScene(viewport()->rect()).boundingRect();
+    QPainter painter(device);
+    painter.setRenderHints(renderHints());
+    painter.setWorldTransform(view);
+
+    painter.save();
+    drawBackground(&painter, exposed);
+    painter.restore();
+
+    // Drawing an item may change the order of the scene: this list does not change.
+    const QList<QGraphicsItem*> items = scene()->items(Qt::AscendingOrder);
+    QStyleOptionGraphicsItem option;
+    for (QGraphicsItem* item : items)
+    {
+      // Wider by a pixel of the scene, since a flat shape covers no area.
+      if (!item->isVisible() || !item->sceneBoundingRect().adjusted(-1, -1, 1, 1).intersects(exposed))
+        continue;
+      painter.save();
+      painter.setWorldTransform(item->sceneTransform() * view);
+      item->paint(&painter, &option, viewport());
+      painter.restore();
+    }
+
+    drawForeground(&painter, exposed);
+  });
+}
+
+void MapperGLCanvas::_timePainting(const std::function<void()>& paint)
 {
   if (!FrameStats::isEnabled())
   {
-    QGraphicsView::paintEvent(event);
+    paint();
     return;
   }
 
@@ -171,10 +236,10 @@ void MapperGLCanvas::paintEvent(QPaintEvent* event)
     _frameStats.record(FrameStats::INTERVAL, startNs - _lastPaintStartNs, startNs);
   _lastPaintStartNs = startNs;
 
-  QGraphicsView::paintEvent(event);
+  paint();
 
   // OpenGL works asynchronously: without glFinish() this only times the
-  // sending of the commands. The context of the viewport is still current.
+  // sending of the commands. The context of the view is still current.
   QOpenGLContext* context = QOpenGLContext::currentContext();
   if (FrameStats::isSynchronous() && context)
     context->functions()->glFinish();
@@ -416,7 +481,7 @@ void MapperGLCanvas::_setZoom(qreal zoom, const QPointF& viewAnchor)
   const QPointF viewCenter = QRectF(viewport()->rect()).center();
   centerOn(sceneAnchor + (viewCenter - viewAnchor) / scale);
 
-  update();
+  redraw();
   emit zoomFactorChanged(_zoom);
 }
 
@@ -483,13 +548,13 @@ void MapperGLCanvas::drawBackground(QPainter* painter, const QRectF& rect)
 void MapperGLCanvas::setBackgroundImage(const QImage& image)
 {
   _backgroundImage = image;
-  viewport()->update();
+  redraw();
 }
 
 void MapperGLCanvas::setOutlines(const QVector<Outline>& outlines)
 {
   _outlines = outlines;
-  viewport()->update();
+  redraw();
 }
 
 void MapperGLCanvas::_drawOutlines(QPainter* painter)
@@ -543,7 +608,7 @@ void MapperGLCanvas::_drawOutlines(QPainter* painter)
 void MapperGLCanvas::setContentLabel(const QString& label)
 {
   _contentLabel = label;
-  viewport()->update();
+  redraw();
 }
 
 void MapperGLCanvas::_drawContentOutline(QPainter* painter)
@@ -739,7 +804,7 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
     {
       _activeVertex = vertex;
       _deselectVerticesOnOtherSide();
-      viewport()->update();
+      redraw();
       return;
     }
   }
@@ -782,7 +847,7 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
                          || QPointF::dotProduct(grabbed, opposite) > 0;
       _activeVertex = vertex;
       _deselectVerticesOnOtherSide();
-      viewport()->update();
+      redraw();
       return;
     }
   }
@@ -798,7 +863,7 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
     {
       _activeVertex = _contextVertex;
       _deselectVerticesOnOtherSide();
-      viewport()->update();
+      redraw();
       emit shapeContextMenuRequested(event->pos());
       return;
     }
@@ -930,7 +995,7 @@ void MapperGLCanvas::mouseDoubleClickEvent(QMouseEvent* event)
     _mainWindow->toggleFreeShapePoint(_mainWindow->getCurrentLayerId(), vertex);
     _activeVertex = vertex;
     _deselectVerticesOnOtherSide();
-    viewport()->update();
+    redraw();
     return;
   }
   if (event->button() == Qt::LeftButton && shape)
@@ -946,7 +1011,7 @@ void MapperGLCanvas::mouseDoubleClickEvent(QMouseEvent* event)
       _shapeGrabbed = false;
       _activeVertex = side + 1;
       _deselectVerticesOnOtherSide();
-      viewport()->update();
+      redraw();
       return;
     }
   }
@@ -1119,7 +1184,7 @@ void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
     if (event->buttons() & Qt::MiddleButton)
       _scrollBy(_lastMousePosition - event->pos());
     _lastMousePosition = event->pos();
-    viewport()->update();
+    redraw();
     _mainWindow->updateMouseCoordinates();
     return;
   }
@@ -1269,7 +1334,7 @@ void MapperGLCanvas::leaveEvent(QEvent* event)
   if (_drawingPointer)
   {
     _drawingPointer.reset();
-    viewport()->update();
+    redraw();
   }
   if (isOutput())
     _mainWindow->updateMouseCoordinates();
@@ -1297,7 +1362,7 @@ void MapperGLCanvas::keyReleaseEvent(QKeyEvent* event)
     _updateHandleDrag(false);
   // While a free shape is drawn, the next side is no longer kept straight.
   if (_isDrawingHere() && event->key() == Qt::Key_Shift)
-    viewport()->update();
+    redraw();
   QGraphicsView::keyReleaseEvent(event);
 }
 
@@ -1317,7 +1382,7 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
   // While a free shape is drawn, Shift keeps the next side straight at once.
   if (_isDrawingHere() && event->key() == Qt::Key_Shift)
   {
-    viewport()->update();
+    redraw();
     return;
   }
 
@@ -1491,7 +1556,7 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
 
 void MapperGLCanvas::updateCanvas()
 {
-  update();
+  redraw();
   scene()->update();
 }
 
@@ -1526,7 +1591,7 @@ void MapperGLCanvas::_deselectVerticesOnOtherSide()
 void MapperGLCanvas::_updateOtherSide()
 {
   for (MapperGLCanvas* canvas : _otherSideCanvases())
-    canvas->viewport()->update();
+    canvas->redraw();
 }
 
 int MapperGLCanvas::_linkedVertex() const

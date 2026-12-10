@@ -11,11 +11,11 @@ DEFINES += UNICODE QT_THREAD_SUPPORT QT_CORE_LIB QT_GUI_LIB QT_MESSAGELOGCONTEXT
 unix:!macx: DEFINES += UNIX
 win32: LIBS += -lopengl32
 macx: LIBS += -framework CoreFoundation
-# The numbers macOS gives the displays, read by OutputScreen.
+# The moves of the mouse (see CanvasOverlay), and the numbers macOS gives the displays, read by OutputScreen.
 macx {
-  HEADERS += $$PWD/../src/gui/MacScreen.h
-  OBJECTIVE_SOURCES += $$PWD/../src/gui/MacScreen.mm
-  LIBS += -framework CoreGraphics
+  HEADERS += $$PWD/../src/gui/MacMouseMonitor.h $$PWD/../src/gui/MacScreen.h
+  OBJECTIVE_SOURCES += $$PWD/../src/gui/MacMouseMonitor.mm $$PWD/../src/gui/MacScreen.mm
+  LIBS += -framework CoreGraphics -framework AppKit
 }
 macx: DEFINES += GL_SILENCE_DEPRECATION
 
@@ -115,6 +115,7 @@ HEADERS += \
     TestShapeGeometry.h \
     TestShapeRenderer.h \
     TestGenerators.h \
+    TestCanvasOverlay.h \
     TestHandleModeKeys.h \
     TestLevelSlider.h \
     TestOsc.h \
@@ -223,6 +224,7 @@ SOURCES += \
     TestShapeGeometry.cpp \
     TestShapeRenderer.cpp \
     TestGenerators.cpp \
+    TestCanvasOverlay.cpp \
     TestHandleModeKeys.cpp \
     TestLevelSlider.cpp \
     TestOsc.cpp \
@@ -259,6 +261,9 @@ SOURCES += $$AUTOMAP/AutoMapFrameSource.cpp $$AUTOMAP/AutoMapScan.cpp $$AUTOMAP/
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h $$GUI/inspector/ChoiceChips.h \
     $$GUI/inspector/ColorPicker.h $$GUI/inspector/Inspector.h
+# The canvases, whose colors the color picker reads.
+HEADERS += $$GUI/CanvasOverlay.h $$GUI/CanvasWindow.h
+SOURCES += $$GUI/CanvasOverlay.cpp $$GUI/CanvasWindow.cpp
 SOURCES += $$GUI/inspector/SettingFormat.cpp $$GUI/inspector/SettingControl.cpp $$GUI/inspector/ChoiceChips.cpp \
     $$GUI/inspector/ColorPicker.cpp $$GUI/inspector/Inspector.cpp
 

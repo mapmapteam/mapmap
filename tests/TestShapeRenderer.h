@@ -38,6 +38,7 @@ private slots:
   void blendModeReadsTheLayersBelow();
   void blendModesReadSeveralSamples();
   void blendModesAtDoubleDensity();
+  void blendModesReadAViewWithoutAlpha();
 };
 
 #endif /* TEST_SHAPE_RENDERER_H_ */
