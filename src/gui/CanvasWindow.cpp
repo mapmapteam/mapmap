@@ -19,6 +19,7 @@
 
 #include "CanvasWindow.h"
 
+#include <QCoreApplication>
 #include <QGuiApplication>
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
@@ -42,6 +43,12 @@ void clear()
   gl->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 }
 
+/// Returns true under Wayland.
+bool isWayland()
+{
+  return QGuiApplication::platformName().startsWith(QLatin1String("wayland"));
+}
+
 } // namespace
 
 bool CanvasWindow::_used = true;
@@ -61,9 +68,28 @@ CanvasWindow::CanvasWindow(const PaintFunction& paint)
 
 void CanvasWindow::setWaitsForScreen(bool waits)
 {
+  // Qt would wait for the compositor of Wayland at every image, blocking MapMap for nothing.
   QSurfaceFormat format = requestedFormat();
-  format.setSwapInterval(waits ? 1 : 0);
+  format.setSwapInterval(waits && !isWayland() ? 1 : 0);
   setFormat(format);
+}
+
+void CanvasWindow::redraw()
+{
+  update();
+  // Asked once per turn of the event loop; the image is only drawn if update() was called.
+  if (isWayland() && isVisible() && !_redrawPosted)
+  {
+    _redrawPosted = true;
+    QCoreApplication::postEvent(this, new QEvent(QEvent::UpdateRequest));
+  }
+}
+
+bool CanvasWindow::event(QEvent* event)
+{
+  if (event->type() == QEvent::UpdateRequest)
+    _redrawPosted = false;
+  return QOpenGLWindow::event(event);
 }
 
 void CanvasWindow::paintGL()

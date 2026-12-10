@@ -56,8 +56,16 @@ public:
   /**
    * Waits for the screen before showing each image, so that it is never torn. Off by
    * default: the wait blocks MapMap, once per window. To call before the window is shown.
+   * Not under Wayland, whose compositor never shows a torn image.
    */
   void setWaitsForScreen(bool waits);
+
+  /**
+   * Draws the window again soon, as update() does, but also under Wayland, where Qt draws a
+   * window only when the compositor asks for an image, and stops when it thinks the window is
+   * hidden: an output covering the whole screen was no longer drawn.
+   */
+  void redraw();
 
   /// Draws the canvas again, apart from the screen, and returns the image.
   QImage grab();
@@ -77,9 +85,12 @@ public:
 
 protected:
   void paintGL() override;
+  bool event(QEvent* event) override;
 
 private:
   PaintFunction _paint;
+  /// True when an image was asked for by redraw() and is not drawn yet.
+  bool _redrawPosted = false;
   static bool _used;
 };
 
