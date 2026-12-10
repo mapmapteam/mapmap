@@ -24,6 +24,9 @@
 #include <QImage>
 #include <QOpenGLWindow>
 #include <functional>
+#include <memory>
+
+class QOpenGLFramebufferObject;
 
 class QPaintDevice;
 
@@ -50,8 +53,14 @@ public:
   /// Creates the window, drawn by @a paint.
   explicit CanvasWindow(const PaintFunction& paint);
 
+  /// Destroys the window.
+  ~CanvasWindow() override;
+
   /// Samples per pixel of a canvas, which smooth the edges of the shapes.
   static const int SAMPLES = 4;
+
+  /// Most pixels of a window that smoothEdgesUpTo() smooths: those of a projector of 1920 × 1200.
+  static const int MAX_SMOOTHED_PIXELS = 1920 * 1200;
 
   /**
    * Waits for the screen before showing each image, so that it is never torn. Off by
@@ -59,6 +68,14 @@ public:
    * Not under Wayland, whose compositor never shows a torn image.
    */
   void setWaitsForScreen(bool waits);
+
+  /**
+   * Smooths the edges of the shapes only while the window has at most @a pixels pixels, in an
+   * image of its own, as the samples of a window cannot change once it is shown. Smoothing the
+   * image of a whole 4K screen is too slow for a Raspberry Pi, and its pixels are small enough
+   * to do without. To call before the window is shown.
+   */
+  void smoothEdgesUpTo(int pixels);
 
   /**
    * Draws the window again soon, as update() does, but also under Wayland, where Qt draws a
@@ -88,7 +105,17 @@ protected:
   bool event(QEvent* event) override;
 
 private:
+  /// Returns true if this window smooths the edges itself, at its current size.
+  bool _smoothsInFramebuffer() const;
+
   PaintFunction _paint;
+  /// Most pixels smoothed, or 0 if the window has samples of its own (see smoothEdgesUpTo()).
+  int _maxSmoothedPixels = 0;
+  /// Where the window draws with samples (see smoothEdgesUpTo()).
+  std::unique_ptr<QOpenGLFramebufferObject> _smoothed;
+  /// The image of _smoothed, one sample per pixel, then copied to the window: OpenGL ES only
+  /// reduces the samples to an image of the same format, which the window may not have.
+  std::unique_ptr<QOpenGLFramebufferObject> _resolved;
   /// True when an image was asked for by redraw() and is not drawn yet.
   bool _redrawPosted = false;
   static bool _used;
