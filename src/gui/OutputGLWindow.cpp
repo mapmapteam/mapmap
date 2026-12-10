@@ -31,7 +31,6 @@
 #include <QCloseEvent>
 #include <QGuiApplication>
 #include <QScreen>
-#include <QOpenGLWidget>
 
 namespace mmp {
 
@@ -40,7 +39,7 @@ OutputGLWindow:: OutputGLWindow(QWidget* parent, const MapperGLCanvas* canvas_) 
   setWindowTitle(tr("MapMap - Output"));
   resize(DEFAULT_WIDTH, DEFAULT_HEIGHT);
 
-  canvas = new OutputGLCanvas(canvas_->getMainWindow(), this, qobject_cast<QOpenGLWidget*>(canvas_->viewport()), canvas_->scene());
+  canvas = new OutputGLCanvas(canvas_->getMainWindow(), this, canvas_->scene());
   canvas->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
   canvas->setMinimumSize(MainWindow::OUTPUT_WINDOW_MINIMUM_WIDTH, MainWindow::OUTPUT_WINDOW_MINIMUM_HEIGHT);
 
@@ -211,7 +210,7 @@ void OutputGLWindow::setSyphonOutputEnabled(bool on)
 void OutputGLWindow::setDisplayTestSignal(bool displayTestSignal)
 {
   canvas->setDisplayTestSignal(displayTestSignal);
-  canvas->update();
+  canvas->redraw();
 }
 
 }

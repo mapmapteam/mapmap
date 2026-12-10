@@ -143,7 +143,7 @@ bool near(const QPointF& a, const QPointF& b)
   return qAbs(a.x() - b.x()) < EPSILON && qAbs(a.y() - b.y()) < EPSILON;
 }
 
-/// Samples per pixel of the views of MapMap (see MapperGLCanvas).
+/// Samples per pixel of the views of MapMap (see CanvasWindow).
 const int VIEW_SAMPLES = 4;
 
 /// Weights of red, green and blue in the brightness of Color and Luminosity.
@@ -242,12 +242,14 @@ struct SolidLayer
 /**
  * Draws layers, from the bottom, over @a under, into an image of SIZE × SIZE logical pixels
  * with @a samples per pixel and @a scale device pixels per logical pixel, and returns it, or
- * a null image if the shaders do not build.
+ * a null image if the shaders do not build. @a pixels is the format of its pixels in OpenGL.
  */
-QImage drawLayers(const QColor& under, const QVector<SolidLayer>& layers, int samples = 0, int scale = 1)
+QImage drawLayers(const QColor& under, const QVector<SolidLayer>& layers, int samples = 0, int scale = 1,
+                  GLenum pixels = GL_RGBA8)
 {
   QOpenGLFramebufferObjectFormat format;
   format.setSamples(samples);
+  format.setInternalTextureFormat(pixels);
   const QSize size(SIZE * scale, SIZE * scale);
   QOpenGLFramebufferObject fbo(size, format);
   fbo.bind();
@@ -272,9 +274,10 @@ QImage drawLayers(const QColor& under, const QVector<SolidLayer>& layers, int sa
 }
 
 /// Draws one layer over the whole image.
-QImage drawOver(const QColor& under, const QColor& layer, BlendMode mode, float opacity = 1.0f, int samples = 0)
+QImage drawOver(const QColor& under, const QColor& layer, BlendMode mode, float opacity = 1.0f, int samples = 0,
+                GLenum pixels = GL_RGBA8)
 {
-  return drawLayers(under, { { layer, mode, opacity, QRectF(0, 0, SIZE, SIZE) } }, samples);
+  return drawLayers(under, { { layer, mode, opacity, QRectF(0, 0, SIZE, SIZE) } }, samples, 1, pixels);
 }
 
 /// Checks a pixel against a colour, within TOLERANCE, and that it is opaque.
@@ -531,6 +534,27 @@ void TestShapeRenderer::blendModesReadSeveralSamples()
     checkPixel(image, MIDDLE, toColor(blended(mode, toVector(under), toVector(layer))), qPrintable(blendModeId(mode)));
   }
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestShapeRenderer::blendModesReadAViewWithoutAlpha()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  // As in the windows of the views (see CanvasWindow), which often have no alpha: OpenGL may
+  // refuse to copy one to an image that has some. Once with each format in the same context.
+  const QColor under(51, 128, 204);
+  const QColor layer(230, 102, 26);
+  const QColor expected = toColor(blended(BlendMode::Multiply, toVector(under), toVector(layer)));
+  for (int samples : { 0, VIEW_SAMPLES })
+  {
+    for (GLenum pixels : { GL_RGB8, GL_RGBA8 })
+    {
+      checkPixel(drawOver(under, layer, BlendMode::Multiply, 1.0f, samples, pixels), MIDDLE, expected,
+                 qPrintable(QString("%1 samples, format %2").arg(samples).arg(pixels)));
+      QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+    }
+  }
 }
 
 void TestShapeRenderer::blendModesAtDoubleDensity()

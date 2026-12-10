@@ -29,15 +29,14 @@
 
 #include <QApplication>
 #include <QCursor>
-#include <QOpenGLWidget>
 #include <QPainterPath>
 
 #include "Util.h"
 
 namespace mmp {
 
-OutputGLCanvas::OutputGLCanvas(MainWindow* mainWindow, QWidget* parent, QOpenGLWidget* shareWidget, QGraphicsScene* scene)
-: MapperGLCanvas(mainWindow, true, parent, shareWidget, scene),
+OutputGLCanvas::OutputGLCanvas(MainWindow* mainWindow, QWidget* parent, QGraphicsScene* scene)
+: MapperGLCanvas(mainWindow, true, parent, scene),
   _displayCrosshair(false),
   _displayTestSignal(false),
   _windowIsHovered(false),
@@ -56,6 +55,10 @@ OutputGLCanvas::OutputGLCanvas(MainWindow* mainWindow, QWidget* parent, QOpenGLW
   setTransformationAnchor(QGraphicsView::AnchorViewCenter);
 
   _frameStats.setName("output");
+
+  // The image must never be torn, in front of an audience.
+  if (canvasWindow())
+    canvasWindow()->setWaitsForScreen(true);
 
   // Only show the mapping when the mouse is idle.
   _idleTimer.setSingleShot(true);
@@ -78,7 +81,7 @@ void OutputGLCanvas::_fitOutputFrame()
   resetTransform();
   this->scale(scale, scale);
   centerOn(_outputFrame.center());
-  viewport()->update();
+  redraw();
 }
 
 void OutputGLCanvas::_maskOutsideOutputFrame(QPainter* painter, const QRectF& rect)
@@ -99,7 +102,7 @@ void OutputGLCanvas::setOutputLevel(double opacity, bool hidden)
     return;
   _outputOpacity = level;
   _outputHidden = hidden;
-  viewport()->update();
+  redraw();
 }
 
 void OutputGLCanvas::_darkenOutputFrame(QPainter* painter)
@@ -123,8 +126,7 @@ void OutputGLCanvas::setSyphonOutputEnabled(bool on)
 #ifdef HAVE_SYPHON
   _syphonOutput.setEnabled(on);
   // Repaint so the server starts/stops publishing promptly.
-  if (viewport())
-    viewport()->update();
+  redraw();
 #else
   Q_UNUSED(on);
 #endif
@@ -167,7 +169,7 @@ void OutputGLCanvas::setPatternImage(const QImage& image)
     else
       viewport()->setCursor(Qt::BlankCursor);
   }
-  viewport()->update();
+  redraw();
 }
 
 void OutputGLCanvas::_hidePointerOverPattern()
@@ -364,7 +366,7 @@ void OutputGLCanvas::_showEditing()
 #ifdef Q_OS_MACOS
   setMacCursorHiddenUntilMouseMoves(false);
 #endif
-  viewport()->update();
+  redraw();
 }
 
 void OutputGLCanvas::showFreeShapeDrawing(bool drawing)
@@ -378,7 +380,7 @@ void OutputGLCanvas::showFreeShapeDrawing(bool drawing)
   if (_editingIsVisible)
     viewport()->unsetCursor();
   _idleTimer.start();
-  viewport()->update();
+  redraw();
 }
 
 void OutputGLCanvas::_hideEditing()
@@ -403,7 +405,7 @@ void OutputGLCanvas::_hideEditing()
     setMacCursorHiddenUntilMouseMoves(true);
 #endif
   // Nothing else may be redrawn: erase what is for editing now.
-  viewport()->update();
+  redraw();
 }
 
 void OutputGLCanvas::_drawClassicTestSignal(QPainter* painter)

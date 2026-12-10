@@ -4,6 +4,8 @@ include(../src.pri)
 HEADERS += $$PWD/AboutDialog.h \
     $$PWD/AutoMappingDialog.h \
     $$PWD/AddSourceActions.h \
+    $$PWD/CanvasOverlay.h \
+    $$PWD/CanvasWindow.h \
     $$PWD/ConsoleWindow.h \
     $$PWD/GuiForward.h \
     $$PWD/FreeShapeTool.h \
@@ -47,6 +49,8 @@ HEADERS += $$PWD/AboutDialog.h \
 SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/AutoMappingDialog.cpp \
     $$PWD/AddSourceActions.cpp \
+    $$PWD/CanvasOverlay.cpp \
+    $$PWD/CanvasWindow.cpp \
     $$PWD/ConsoleWindow.cpp \
     $$PWD/FreeShapeTool.cpp \
     $$PWD/HandleModeKeys.cpp \
@@ -85,9 +89,9 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/inspector/ChoiceChips.cpp \
     $$PWD/inspector/SettingFormat.cpp
 
-# Syphon source picker, hiding the mouse cursor, and covering the menu bar (macOS-only).
+# Syphon source picker, hiding the mouse cursor, following it, and covering the menu bar (macOS-only).
 macx {
-    HEADERS += $$PWD/SyphonServerDialog.h $$PWD/MacCursor.h $$PWD/MacScreen.h $$PWD/MacWindowLevel.h
+    HEADERS += $$PWD/SyphonServerDialog.h $$PWD/MacCursor.h $$PWD/MacMouseMonitor.h $$PWD/MacScreen.h $$PWD/MacWindowLevel.h
     SOURCES += $$PWD/SyphonServerDialog.cpp
-    OBJECTIVE_SOURCES += $$PWD/MacCursor.mm $$PWD/MacScreen.mm $$PWD/MacWindowLevel.mm
+    OBJECTIVE_SOURCES += $$PWD/MacCursor.mm $$PWD/MacMouseMonitor.mm $$PWD/MacScreen.mm $$PWD/MacWindowLevel.mm
 }

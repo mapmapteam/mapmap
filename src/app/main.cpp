@@ -11,6 +11,7 @@
 #include "MM.h"
 #include "FrameStats.h"
 #include "VideoImpl.h"
+#include "CanvasWindow.h"
 #include "MainWindow.h"
 #include "AutoMappingDialog.h"
 #include "OutputScreen.h"
@@ -232,6 +233,12 @@ int main(int argc, char *argv[])
     "Convert the colors of videos on the processor instead of the graphics card, to compare.");
   parser.addOption(forceCpuConversionOption);
 
+  // --widget-canvases option
+  QCommandLineOption widgetCanvasesOption("widget-canvases",
+    "Draw the editors and the output in widgets, composed with the rest of their window, "
+    "instead of in windows of their own, to compare.");
+  parser.addOption(widgetCanvasesOption);
+
   // --list-gamepads option
   QCommandLineOption listGamepadsOption("list-gamepads",
     "Write the game controllers connected, then each button pressed and each axis pushed beyond half way, until Ctrl+C. Opens no window.");
@@ -280,6 +287,8 @@ int main(int argc, char *argv[])
     FrameStats::startLogging();
   }
   VideoImpl::setForceCpuConversion(parser.isSet(forceCpuConversionOption));
+  // Before the main window is created.
+  CanvasWindow::setUsed(!parser.isSet(widgetCanvasesOption));
 
   // IMPORTANT: Translator must be set *before* the MainWindow is created for it to work.
   QSettings settings;

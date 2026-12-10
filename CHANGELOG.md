@@ -79,6 +79,7 @@ New:
 
 Improvements:
 
+- The editors and the output are each drawn straight to the screen, in a window of their own: the whole main window is no longer put together again at every frame of a video, which slowed MapMap down on a Raspberry Pi (#734). The option `--widget-canvases` draws them as before, to compare.
 - The solo button of the list of layers shows an "S", as on a mixing desk.
 - Two quick clicks on the eye, the solo or the lock of a layer switch it twice: the second click was lost, taken for a double click.
 - The settings panel shows values in pixels without their unit, and numbers without thousands separators: 1024, not 1,024 px.

@@ -19,6 +19,8 @@
 
 #include "ColorPicker.h"
 
+#include "CanvasWindow.h"
+
 #include <functional>
 
 #include <QApplication>
@@ -343,6 +345,9 @@ void ColorPicker::_showRecentColors()
 
 QColor ColorPicker::colorAtGlobalPoint(const QPoint& point)
 {
+  const QColor onCanvas = CanvasWindow::colorAt(point);
+  if (onCanvas.isValid())
+    return onCanvas;
   QWidget* widget = QApplication::widgetAt(point);
   if (!widget)
     return QColor();

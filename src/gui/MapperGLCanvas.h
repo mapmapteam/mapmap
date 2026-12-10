@@ -23,15 +23,16 @@
 #ifndef MAPPERGLCANVAS_H_
 #define MAPPERGLCANVAS_H_
 
-#include <QOpenGLWidget>
 #include <QGraphicsView>
 #include <QGraphicsScene>
 #include <QKeyEvent>
 #include <QPaintEvent>
+#include <QPointer>
 #include <QUndoStack>
 
 #include <QtMath>
 
+#include <functional>
 #include <iostream>
 #include <optional>
 
@@ -41,6 +42,7 @@
 #include "Shape.h"
 #include "ShapeHandles.h"
 
+#include "CanvasWindow.h"
 #include "LayerGui.h"
 
 namespace mmp {
@@ -51,13 +53,17 @@ class ShapeGraphicsItem;
 /**
  * Mother class for OpenGL canvases that allow the display and controls of shapes and vertices.
  * Provides common functionality to both main sublasses: SourceGLCanvas and DestinationGLCanvas.
+ *
+ * The view gets the mouse and the keyboard, zooms and scrolls. Its image is drawn in a window of
+ * its own, over its viewport (see CanvasWindow), or in a QOpenGLWidget where there is none: to
+ * draw it again, call redraw(), not viewport()->update().
  */
 class MapperGLCanvas: public QGraphicsView
 {
   Q_OBJECT
 public:
   /// Constructor.
-  MapperGLCanvas(MainWindow* mainWindow, bool isOutput, QWidget* parent = 0, QOpenGLWidget* shareWidget = 0, QGraphicsScene* scene = 0);
+  MapperGLCanvas(MainWindow* mainWindow, bool isOutput, QWidget* parent = 0, QGraphicsScene* scene = 0);
   virtual ~MapperGLCanvas() {}
 
   /// Returns shape associated with mapping id.
@@ -270,6 +276,8 @@ signals:
   void zoomFactorChanged(qreal value);
 
 public slots:
+  /// Draws the view again, soon.
+  void redraw();
   void updateCanvas();
   void deselectVertices();
   void deselectAll();
@@ -297,8 +305,23 @@ public slots:
   void setZoomFromMenu(const QString& text);
 
 protected:
-  /// Paints the view, timing it when FrameStats is on.
+  /// Paints the view, when it is drawn in a QOpenGLWidget.
   void paintEvent(QPaintEvent* event) override;
+
+  /// Draws the view again in its new place.
+  void scrollContentsBy(int dx, int dy) override;
+
+  /// Returns the window the view is drawn in, or null when it is drawn in a QOpenGLWidget.
+  CanvasWindow* canvasWindow() const { return _window; }
+
+  // Paints the view on the device of its window.
+  void _paintOn(QPaintDevice* device);
+
+  // Calls paint, timing it when FrameStats is on.
+  void _timePainting(const std::function<void()>& paint);
+
+  // The window the view is drawn in, if any.
+  QPointer<CanvasWindow> _window;
 
   /// Timing of the paintings of this view (see FrameStats).
   FrameStats _frameStats;
