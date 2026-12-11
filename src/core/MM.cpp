@@ -109,5 +109,9 @@ const qreal MM::ZOOM_MAX    = 5.0f;
 
 // Default values
 const QString MM::DEFAULT_LANGUAGE = "en";
+const QString MM::SMOOTH_EDGES_UP_TO_LIMIT = "up_to_limit";
+const QString MM::SMOOTH_EDGES_ALWAYS = "always";
+const QString MM::SMOOTH_EDGES_NEVER = "never";
+const QString MM::DEFAULT_EDGE_SMOOTHING = MM::SMOOTH_EDGES_UP_TO_LIMIT;
 
 }

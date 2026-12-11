@@ -104,6 +104,12 @@ public:
   static const bool SHOW_OUTPUT_RESOLUTION = true;
   static const QString DEFAULT_LANGUAGE;
   static const bool SHOW_OUTPUT_ON_MOUSE_HOVER = true;
+  // How the edges of the shapes are smoothed on the output: the values of the setting
+  // "outputEdgeSmoothing" (see OutputGLCanvas::applyEdgeSmoothing()).
+  static const QString SMOOTH_EDGES_UP_TO_LIMIT;  // up to CanvasWindow::MAX_SMOOTHED_PIXELS
+  static const QString SMOOTH_EDGES_ALWAYS;
+  static const QString SMOOTH_EDGES_NEVER;
+  static const QString DEFAULT_EDGE_SMOOTHING;
   static const bool OSC_SAME_MEDIA_SOURCE = false;
   static const bool PLAY_IN_LOOP = true;
 

@@ -93,6 +93,13 @@ public:
    */
   void showFreeShapeDrawing(bool drawing);
 
+  /**
+   * Smooths the edges of the shapes up to CanvasWindow::MAX_SMOOTHED_PIXELS, always or never,
+   * as the preference "outputEdgeSmoothing" says (see MM::SMOOTH_EDGES_UP_TO_LIMIT). A canvas
+   * drawn in a widget always smooths them.
+   */
+  void applyEdgeSmoothing();
+
 private:
   void _drawClassicTestSignal(QPainter* painter);
   void _drawPALTestCard(QPainter *painter);

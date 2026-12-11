@@ -89,9 +89,11 @@ void CanvasWindow::setWaitsForScreen(bool waits)
 void CanvasWindow::smoothEdgesUpTo(int pixels)
 {
   _maxSmoothedPixels = pixels;
+  // Ignored once the window is shown, which keeps the format of the first call.
   QSurfaceFormat format = requestedFormat();
   format.setSamples(0);
   setFormat(format);
+  redraw();
 }
 
 void CanvasWindow::redraw()
