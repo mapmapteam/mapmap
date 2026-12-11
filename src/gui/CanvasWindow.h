@@ -24,6 +24,7 @@
 #include <QImage>
 #include <QOpenGLWindow>
 #include <functional>
+#include <limits>
 #include <memory>
 
 class QOpenGLFramebufferObject;
@@ -59,8 +60,15 @@ public:
   /// Samples per pixel of a canvas, which smooth the edges of the shapes.
   static const int SAMPLES = 4;
 
-  /// Most pixels of a window that smoothEdgesUpTo() smooths: those of a projector of 1920 × 1200.
-  static const int MAX_SMOOTHED_PIXELS = 1920 * 1200;
+  /// Width and height of the largest window smoothed by default: a projector of 1920 × 1200.
+  static const int MAX_SMOOTHED_WIDTH = 1920;
+  static const int MAX_SMOOTHED_HEIGHT = 1200;
+
+  /// Most pixels of a window smoothed by default (see smoothEdgesUpTo()).
+  static const int MAX_SMOOTHED_PIXELS = MAX_SMOOTHED_WIDTH * MAX_SMOOTHED_HEIGHT;
+
+  /// For smoothEdgesUpTo(): smooths a window of any size.
+  static const int ANY_SIZE = std::numeric_limits<int>::max();
 
   /**
    * Waits for the screen before showing each image, so that it is never torn. Off by
@@ -70,10 +78,11 @@ public:
   void setWaitsForScreen(bool waits);
 
   /**
-   * Smooths the edges of the shapes only while the window has at most @a pixels pixels, in an
-   * image of its own, as the samples of a window cannot change once it is shown. Smoothing the
-   * image of a whole 4K screen is too slow for a Raspberry Pi, and its pixels are small enough
-   * to do without. To call before the window is shown.
+   * Smooths the edges of the shapes only while the window has at most @a pixels pixels (none
+   * with 0, all with ANY_SIZE), in an image of its own, as the samples of a window cannot change
+   * once it is shown. Smoothing the image of a whole 4K screen is too slow for a Raspberry Pi,
+   * and its pixels are small enough to do without. The first call comes before the window is
+   * shown; a later one changes the limit, and draws the window again.
    */
   void smoothEdgesUpTo(int pixels);
 
@@ -109,7 +118,7 @@ private:
   bool _smoothsInFramebuffer() const;
 
   PaintFunction _paint;
-  /// Most pixels smoothed, or 0 if the window has samples of its own (see smoothEdgesUpTo()).
+  /// Most pixels smoothed in an image apart, none with 0 (see smoothEdgesUpTo()).
   int _maxSmoothedPixels = 0;
   /// Where the window draws with samples (see smoothEdgesUpTo()).
   std::unique_ptr<QOpenGLFramebufferObject> _smoothed;

@@ -21,6 +21,7 @@
  */
 
 #include "PreferenceDialog.h"
+#include "CanvasWindow.h"
 
 #include <cmath>
 
@@ -129,6 +130,8 @@ bool PreferenceDialog::loadSettings()
   _updateCurrentProjectResolution();
   // Show control on mouse hover
   _showControlOnOverBox->setChecked(settings.value("showControlOnMouseOver", MM::SHOW_OUTPUT_ON_MOUSE_HOVER).toBool());
+  const int edgeSmoothing = _edgeSmoothingBox->findData(settings.value("outputEdgeSmoothing", MM::DEFAULT_EDGE_SMOOTHING));
+  _edgeSmoothingBox->setCurrentIndex(edgeSmoothing >= 0 ? edgeSmoothing : 0);
   // Set preferred test signal pattern
   _radioGroup.at(settings.value("signalTestCard", MM::DEFAULT_TEST_CARD).toInt())->setChecked(true);
   // Set toolbar icon size
@@ -208,6 +211,10 @@ void PreferenceDialog::applySettings()
     settings.setValue("outputResolution", _resolutionEditor->resolution());
   // Show control on mouse hover
   settings.setValue("showControlOnMouseOver", _showControlOnOverBox->isChecked());
+  // Smoothing of the edges of the shapes on the output
+  settings.setValue("outputEdgeSmoothing", _edgeSmoothingBox->currentData());
+  if (mainWindow->getOutputWindow())
+    mainWindow->getOutputWindow()->getCanvas()->applyEdgeSmoothing();
   settings.setValue("showWelcomeOnStartup", _showWelcomeBox->isChecked());
   // Set preferred test signal pattern
   for (QRadioButton *radio: _radioGroup) {
@@ -347,8 +354,28 @@ void PreferenceDialog::createOutputPage()
 
   _showControlOnOverBox = new QCheckBox(tr("Only show output controls on mouse over"));
 
+  // The first choice is the default (see MM::DEFAULT_EDGE_SMOOTHING).
+  _edgeSmoothingBox = new QComboBox;
+  _edgeSmoothingBox->addItem(tr("Up to %1 × %2 (recommended)")
+                             .arg(CanvasWindow::MAX_SMOOTHED_WIDTH)
+                             .arg(CanvasWindow::MAX_SMOOTHED_HEIGHT), MM::SMOOTH_EDGES_UP_TO_LIMIT);
+  _edgeSmoothingBox->addItem(tr("Always"), MM::SMOOTH_EDGES_ALWAYS);
+  _edgeSmoothingBox->addItem(tr("Never"), MM::SMOOTH_EDGES_NEVER);
+  QFormLayout *edgeSmoothingForm = new QFormLayout;
+  edgeSmoothingForm->addRow(tr("Smooth the edges of shapes"), _edgeSmoothingBox);
+  QLabel *edgeSmoothingHelp = new QLabel(tr("On a larger output, such as a 4K screen, smoothing can slow down "
+                                            "a small computer like a Raspberry Pi, and the pixels are fine "
+                                            "enough to do without. \"Never\" keeps the edges sharp, pixel by "
+                                            "pixel, and the output as fast as it can be."));
+  edgeSmoothingHelp->setWordWrap(true);
+  // A canvas drawn in a widget always smooths its edges.
+  _edgeSmoothingBox->setEnabled(CanvasWindow::isUsed());
+  edgeSmoothingHelp->setEnabled(CanvasWindow::isUsed());
+
   QVBoxLayout *outputLayout = new QVBoxLayout;
   outputLayout->addWidget(_showControlOnOverBox);
+  outputLayout->addLayout(edgeSmoothingForm);
+  outputLayout->addWidget(edgeSmoothingHelp);
 
   QGroupBox *outputGroupBox = new QGroupBox(tr("Output Layers"));
   outputGroupBox->setLayout(outputLayout);

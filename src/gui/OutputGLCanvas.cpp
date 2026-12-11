@@ -60,13 +60,26 @@ OutputGLCanvas::OutputGLCanvas(MainWindow* mainWindow, QWidget* parent, QGraphic
   {
     // The image must never be torn, in front of an audience.
     canvasWindow()->setWaitsForScreen(true);
-    canvasWindow()->smoothEdgesUpTo(CanvasWindow::MAX_SMOOTHED_PIXELS);
+    applyEdgeSmoothing();
   }
 
   // Only show the mapping when the mouse is idle.
   _idleTimer.setSingleShot(true);
   _idleTimer.setInterval(EDITING_HIDE_DELAY);
   connect(&_idleTimer, &QTimer::timeout, this, &OutputGLCanvas::_hideEditing);
+}
+
+void OutputGLCanvas::applyEdgeSmoothing()
+{
+  if (!canvasWindow())
+    return;
+  const QString smoothing = QSettings().value("outputEdgeSmoothing", MM::DEFAULT_EDGE_SMOOTHING).toString();
+  if (smoothing == MM::SMOOTH_EDGES_ALWAYS)
+    canvasWindow()->smoothEdgesUpTo(CanvasWindow::ANY_SIZE);
+  else if (smoothing == MM::SMOOTH_EDGES_NEVER)
+    canvasWindow()->smoothEdgesUpTo(0);
+  else
+    canvasWindow()->smoothEdgesUpTo(CanvasWindow::MAX_SMOOTHED_PIXELS);
 }
 
 void OutputGLCanvas::setOutputFrame(const QRectF& frame)
