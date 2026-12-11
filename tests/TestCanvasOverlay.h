@@ -27,6 +27,8 @@ private slots:
   void followsAHiddenView();
   void attachesToALateParent();
   void leavesTheMouseToTheView();
+  void seesTheMouseComeBack();
+  void leavesTheWidgetsAround();
   void neverPaintsTheViewport();
   void makesNoWidgetNative();
   void goesWithTheView();
