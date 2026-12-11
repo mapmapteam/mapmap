@@ -27,6 +27,8 @@ namespace {
 /// Size of the window of the tests, and of a scene larger than it.
 const QSize WINDOW_SIZE(400, 300);
 const QRectF LARGE_SCENE(0, 0, 4000, 3000);
+/// Height of a widget beside a view.
+const int BUTTON_HEIGHT = 40;
 
 /// Counts the events of a kind that a widget receives.
 class EventCounter : public QObject
@@ -159,6 +161,57 @@ void TestCanvasOverlay::leavesTheMouseToTheView()
   QTest::mouseClick(handle, Qt::LeftButton, Qt::NoModifier, middle);
   QVERIFY(moves.count > 0);
   QCOMPARE(presses.count, 1);
+}
+
+void TestCanvasOverlay::seesTheMouseComeBack()
+{
+#ifdef Q_OS_MACOS
+  Editor editor;
+  QWidget* viewport = editor.view->viewport();
+  viewport->setMouseTracking(true);
+  editor.show();
+  const QPoint pointer = viewport->mapToGlobal(viewport->rect().center());
+  CanvasOverlay::sendHover(viewport, pointer);
+  QVERIFY(viewport->underMouse());
+
+  // The mouse goes to another screen, then comes back.
+  QEvent leave(QEvent::Leave);
+  QCoreApplication::sendEvent(editor.window.windowHandle(), &leave);
+  QVERIFY(!viewport->underMouse());
+  EventCounter entries(editor.view, QEvent::Enter);
+  EventCounter moves(viewport, QEvent::MouseMove);
+  CanvasOverlay::sendHover(viewport, pointer);
+  CanvasOverlay::sendHover(viewport, pointer + QPoint(1, 1));
+  QVERIFY(viewport->underMouse());
+  QCOMPARE(entries.count, 1);
+  QCOMPARE(moves.count, 2);
+#else
+  QSKIP("The moves of the mouse are only given back to the view on macOS");
+#endif
+}
+
+void TestCanvasOverlay::leavesTheWidgetsAround()
+{
+#ifdef Q_OS_MACOS
+  Editor editor;
+  QWidget* viewport = editor.view->viewport();
+  QWidget* button = new QWidget;
+  button->setMouseTracking(true);
+  button->setFixedHeight(BUTTON_HEIGHT);
+  editor.window.layout()->addWidget(button);
+  editor.show();
+
+  // From a button of the same window to the view: the button does not stay highlighted.
+  CanvasOverlay::sendHover(button, button->mapToGlobal(button->rect().center()));
+  QVERIFY(button->underMouse());
+  EventCounter departures(button, QEvent::Leave);
+  CanvasOverlay::sendHover(viewport, viewport->mapToGlobal(viewport->rect().center()));
+  QVERIFY(viewport->underMouse());
+  QVERIFY(!button->underMouse());
+  QCOMPARE(departures.count, 1);
+#else
+  QSKIP("The moves of the mouse are only given back to the view on macOS");
+#endif
 }
 
 void TestCanvasOverlay::neverPaintsTheViewport()

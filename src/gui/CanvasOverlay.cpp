@@ -147,10 +147,25 @@ void CanvasOverlay::_forwardHover()
       || (modal && modal != _view->window()) || QGuiApplication::topLevelAt(pointer) != topLevel
       || QGuiApplication::mouseButtons() != Qt::NoButton)
     return;
+  sendHover(_view->viewport(), pointer);
+}
+
+void CanvasOverlay::sendHover(QWidget* viewport, const QPoint& pointer)
+{
+  QWindow* topLevel = viewport->window()->windowHandle();
+  if (!topLevel)
+    return;
   const QPointF position = topLevel->mapFromGlobal(QPointF(pointer));
   QMouseEvent move(QEvent::MouseMove, position, position, pointer, Qt::NoButton, Qt::NoButton,
                    QGuiApplication::queryKeyboardModifiers());
   QCoreApplication::sendEvent(topLevel, &move);
+  // Once the mouse has left the window, a move alone no longer makes it enter the view. After the
+  // move, which makes it leave the widget of the window it was over, if any.
+  if (!viewport->underMouse())
+  {
+    QEnterEvent enter(position, position, pointer);
+    QCoreApplication::sendEvent(topLevel, &enter);
+  }
 }
 
 void CanvasOverlay::_forwardLeave()

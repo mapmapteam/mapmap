@@ -21,6 +21,7 @@
 #define CANVASOVERLAY_H_
 
 #include <QObject>
+#include <QPoint>
 #include <QPointer>
 #include <QWidget>
 #include <QWindow>
@@ -49,6 +50,14 @@ public:
 
   /// Returns the widget that holds the window, or null as long as the view has no parent.
   QWidget* container() const { return _container; }
+
+#ifdef Q_OS_MACOS
+  /**
+   * Gives the window of @a viewport a move of the mouse over it, without a button pressed, at
+   * @a pointer on the desktop. The mouse enters the viewport if it was not over it yet.
+   */
+  static void sendHover(QWidget* viewport, const QPoint& pointer);
+#endif
 
 protected:
   bool eventFilter(QObject* watched, QEvent* event) override;
