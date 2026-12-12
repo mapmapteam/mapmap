@@ -86,13 +86,13 @@ bool SourceTreeWidget::dropMimeData(QTreeWidgetItem* parent, int index, const QM
 
 void SourceTreeWidget::startDrag(Qt::DropActions supportedActions)
 {
+  Q_UNUSED(supportedActions);
   const QList<QTreeWidgetItem*> items = selectedItems();
-  if (items.size() != 1 || !isEffectListItem(*items.first())) {
-    QTreeWidget::startDrag(supportedActions);
+  if (items.size() != 1)
     return;
-  }
-  // An effect row is not taken away by the drag, as the list would do after a move: the rows
-  // follow the effects of the sources.
+  // No row is taken away by the drag, as the list would do after a move: the rows follow the
+  // sources and their effects. A source moved within the list is moved by dropEvent(); one
+  // dropped elsewhere, such as on an editor, stays in the list.
   QDrag* drag = new QDrag(this);
   drag->setMimeData(mimeData(items));
   const QRect rect = visualItemRect(items.first());
