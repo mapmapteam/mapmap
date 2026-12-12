@@ -32,7 +32,8 @@
 #include "ConcurrentQueue.h"
 #include "MidiMessage.h"
 
-class RtMidiIn;
+// RtMidi 6.1 declares its classes in rt::midi.
+namespace rt { namespace midi { class RtMidiIn; } }
 
 namespace mmp {
 
@@ -105,7 +106,7 @@ private:
     /// The name of the port, as MapMap knows it.
     QString name;
     /// The port, opened by RtMidi.
-    std::unique_ptr<RtMidiIn> midi;
+    std::unique_ptr<rt::midi::RtMidiIn> midi;
   };
 
   /// A message waiting for the main thread, with its port.
@@ -127,10 +128,10 @@ private:
   void _updateInputs();
 
   /// Reads the names of the ports connected, as MapMap knows them, from a client of RtMidi.
-  static QStringList _readPorts(RtMidiIn* midi);
+  static QStringList _readPorts(rt::midi::RtMidiIn* midi);
 
   /// Lists the ports; nullptr when the system gives no MIDI.
-  std::unique_ptr<RtMidiIn> _probe;
+  std::unique_ptr<rt::midi::RtMidiIn> _probe;
 
   /// The ports opened.
   std::vector<std::unique_ptr<Input>> _inputs;
