@@ -1398,10 +1398,15 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
   // Checks if the key has been handled by this function or needs to be deferred to superclass.
   bool handledKey = false;
 
+  // A vertex stays selected when its shape goes away (its layer was deleted, no
+  // layer is selected anymore) or loses vertices: it is not selected anymore.
+  MShape::ptr shape = getCurrentShape();
+  if (hasActiveVertex() && (!shape || _activeVertex >= shape->nVertices()))
+    deselectVertices();
+
   // Active vertex selected.
   if (hasActiveVertex())
   {
-    MShape::ptr shape = getCurrentShape();
     QPoint pos = mapFromScene(shape->getVertex(_activeVertex));
     handledKey = true;
 

@@ -129,6 +129,7 @@ Fix:
 - Fix `/mapmap/layer/depth` and the MCP tool `set_property` on `depth`, which changed the number of a layer without moving it in the stack.
 - Fix a layer dragged to another row of the list of layers, which could not be undone.
 - Fix the MCP tool `quit` and `/mapmap/quit` leaving MapMap open on its question to save: with unsaved changes, they are now refused, unless `discard_changes` is true for MCP, or the argument is 1 for OSC (#661).
+- Fix a crash when pressing a key in an editor after deleting the layer whose vertex was selected.
 
 ## 1.0.0-beta.1 - 2026-11-23
 
