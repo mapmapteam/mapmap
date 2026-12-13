@@ -339,6 +339,12 @@ void TestInspector::doubleClickResets()
   QTest::mouseDClick(page.row("amount"), Qt::LeftButton, Qt::NoModifier, QPoint(2, 2));
   QCOMPARE(amount->value().toDouble(), 0.25);
   QCOMPARE(edited.count(), 1);
+
+  // On the label itself, which can be dragged: the double click still reaches the row.
+  amount->setValue(0.8);
+  QTest::mouseDClick(page.row("amount")->label(), Qt::LeftButton, Qt::NoModifier, QPoint(2, 2));
+  QCOMPARE(amount->value().toDouble(), 0.25);
+  QCOMPARE(edited.count(), 2);
 }
 
 void TestInspector::readOnlyRowIsDisabled()

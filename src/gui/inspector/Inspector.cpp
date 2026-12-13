@@ -245,6 +245,14 @@ void InspectorRowLabel::mouseReleaseEvent(QMouseEvent* event)
   QWidget::mouseReleaseEvent(event);
 }
 
+void InspectorRowLabel::mouseDoubleClickEvent(QMouseEvent* event)
+{
+  // The row takes the double click back to the default value; QWidget would take it as a press
+  // and keep it, since a press on a label that can be dragged is accepted.
+  _dragging = false;
+  event->ignore();
+}
+
 // ---------------------------------------------------------------------------------------------
 // LearnOverlay
 
