@@ -95,7 +95,9 @@ public:
   /**
    * Returns the rectangle of the viewport that triangles cover, in pixels of the framebuffer
    * from its bottom left, as OpenGL counts them, with one pixel more on each side for the
-   * smoothed edges, within the viewport. Empty when they are outside it.
+   * smoothed edges, within the viewport. Empty when they are outside it. Only the corners of
+   * the box of the vertices go through the matrix: under a rotation, the rectangle may be a
+   * little larger than the triangles, never smaller.
    *
    * @param viewport the viewport, as glGetIntegerv(GL_VIEWPORT) gives it
    */

@@ -406,6 +406,22 @@ void TestShapeRenderer::coveredPixelsAreThoseOfTheShape()
   const QMatrix4x4 scaled = ShapeRenderer::viewMatrix(QTransform::fromScale(2, 2), doubled.size());
   QCOMPARE(ShapeRenderer::coveredPixels(ShapeGeometry::rectangle(QRectF(SIZE / 2, 0, SIZE / 2, SIZE)), scaled,
                                         doubled), QRect(QPoint(SIZE - 1, 0), QPoint(2 * SIZE - 1, 2 * SIZE - 1)));
+
+  // Under a rotation of the view, every vertex is still inside.
+  const qreal ROTATION_DEGREES = 30;
+  const qreal CENTER = SIZE / 2;
+  const QTransform rotation = QTransform().translate(CENTER, CENTER).rotate(ROTATION_DEGREES)
+                                          .translate(-CENTER, -CENTER);
+  const QMatrix4x4 rotated = ShapeRenderer::viewMatrix(rotation, viewport.size());
+  const QVector<TexturedVertex> triangles = ShapeGeometry::rectangle(QRectF(20, 15, 20, 10));
+  const QRect around = ShapeRenderer::coveredPixels(triangles, rotated, viewport);
+  for (const TexturedVertex& vertex : triangles)
+  {
+    // y goes down in the view and up in the framebuffer.
+    const QPointF pixel = rotation.map(QPointF(vertex.x, vertex.y));
+    QVERIFY2(around.contains(QPoint(int(pixel.x()), int(SIZE - pixel.y()))),
+             qPrintable(QString("(%1, %2)").arg(pixel.x()).arg(pixel.y())));
+  }
 }
 
 void TestShapeRenderer::blendModesGiveTheirFormulas_data()

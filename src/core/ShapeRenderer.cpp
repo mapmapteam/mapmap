@@ -34,6 +34,7 @@
 #include <QSet>
 #include <QSurfaceFormat>
 #include <QVector4D>
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 
@@ -454,14 +455,35 @@ QRect ShapeRenderer::coveredPixels(const QVector<TexturedVertex>& vertices, cons
 {
   if (vertices.isEmpty() || viewport.isEmpty())
     return QRect();
+
+  // The box of the vertices, in the coordinates of the shape. A mesh has tens of thousands of
+  // vertices, and this runs at every image: only the four corners of the box go through the
+  // matrix. What is inside the box stays inside the image of its corners, as w, which varies
+  // linearly, stays positive between corners where it is positive.
+  float minX = INFINITY;
+  float maxX = -INFINITY;
+  float minY = INFINITY;
+  float maxY = -INFINITY;
+  for (const TexturedVertex& vertex : vertices)
+  {
+    minX = std::min(minX, vertex.x);
+    maxX = std::max(maxX, vertex.x);
+    minY = std::min(minY, vertex.y);
+    maxY = std::max(maxY, vertex.y);
+  }
+  const QVector4D corners[] = {
+    QVector4D(minX, minY, 0.0f, 1.0f), QVector4D(maxX, minY, 0.0f, 1.0f),
+    QVector4D(maxX, maxY, 0.0f, 1.0f), QVector4D(minX, maxY, 0.0f, 1.0f)
+  };
+
   float left = INFINITY;
   float right = -INFINITY;
   float bottom = INFINITY;
   float top = -INFINITY;
-  for (const TexturedVertex& vertex : vertices)
+  for (const QVector4D& corner : corners)
   {
     // Clip coordinates, then pixels of the framebuffer, from its bottom left.
-    const QVector4D clip = matrix * QVector4D(vertex.x, vertex.y, 0.0f, 1.0f);
+    const QVector4D clip = matrix * corner;
     if (clip.w() <= 0.0f)
       return viewport;
     const float x = viewport.x() + (clip.x() / clip.w() + 1.0f) * 0.5f * viewport.width();
