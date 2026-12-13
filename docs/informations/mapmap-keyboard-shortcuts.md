@@ -99,8 +99,10 @@
 
 | Inspector | |
 | --- | --- |
-| Double-click a row | Back to the default value |
-| Drag the label of a number | Adjust the value; <kbd>Shift</kbd> for a fine adjustment |
+| Double-click the label of a row | Back to the default value |
+| Right-click a row > Reset to Default | Back to the default value |
+| <kbd>Ctrl</kbd> + drag a slider or the label of a number | Ten times slower, for a fine adjustment (<kbd>Cmd</kbd> on macOS) |
+| <kbd>Shift</kbd> + drag a slider or the label of a number | Stop only at the ends, the default value, the value where the drag started, and every tenth of the slider from there |
 | <kbd>Up</kbd> / <kbd>Down</kbd> in a field | One step up or down; <kbd>Shift</kbd> for ten steps |
 | Type a number | A comma or a point separates the decimals; the unit may be left out |
 | Click a colour swatch | Unfold the colour picker; "Pick" takes a colour in a window of MapMap |

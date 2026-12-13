@@ -62,9 +62,6 @@ const QString DISPLAY_GROUP_KEY = QStringLiteral("display:");
 /// Separates the path of the tree group from the id of a display group in a key.
 const QChar DISPLAY_GROUP_KEY_SEPARATOR('#');
 
-/// Steps moved per pixel when the label is dragged with Shift pressed.
-const double FINE_STEPS_PER_PIXEL = 0.1;
-
 /// Room kept at the end of a row for the button of a link, in pixels.
 const int LINK_BUTTON_ROOM = 20;
 
@@ -220,6 +217,7 @@ void InspectorRowLabel::mousePressEvent(QMouseEvent* event)
   if (event->button() == Qt::LeftButton && _control && _control->acceptsSteps() && _control->isEnabled()) {
     _dragging = true;
     _lastX = event->position().toPoint().x();
+    _control->beginStepDrag(event->modifiers());
     return;
   }
   QWidget::mousePressEvent(event);
@@ -234,9 +232,8 @@ void InspectorRowLabel::mouseMoveEvent(QMouseEvent* event)
   if (pixels == 0)
     return;
   _lastX = x;
-  // Shift for a fine adjustment: a tenth of a step per pixel.
-  const double perPixel = (event->modifiers() & Qt::ShiftModifier) ? FINE_STEPS_PER_PIXEL : 1.0;
-  _control->stepBy(pixels * perPixel);
+  // Ctrl for a fine adjustment, Shift for the milestones, as on a slider.
+  _control->dragStepsBy(pixels, event->modifiers());
 }
 
 void InspectorRowLabel::mouseReleaseEvent(QMouseEvent* event)
@@ -524,13 +521,51 @@ QMenu* InspectorRow::createLinkMenu(QWidget* parent)
   return menu;
 }
 
+QMenu* InspectorRow::createContextMenu(QWidget* parent)
+{
+  QMenu* menu = createLinkMenu(parent);
+  if (!menu)
+    menu = new QMenu(parent);
+  QAction* first = menu->actions().value(0);
+  // A second way to the double click, for those who cannot double-click.
+  QAction* reset = new QAction(tr("Reset to Default"), menu);
+  reset->setEnabled(canResetToDefault());
+  connect(reset, &QAction::triggered, this, &InspectorRow::resetToDefault);
+  menu->insertAction(first, reset);
+  if (first)
+    menu->insertSeparator(first);
+  return menu;
+}
+
+bool InspectorRow::canResetToDefault() const
+{
+  for (SettingControl* control : _controls) {
+    const Setting* setting = control->setting();
+    if (isEditable(setting) && setting->value() != setting->info().defaultValue())
+      return true;
+  }
+  return false;
+}
+
+void InspectorRow::resetToDefault()
+{
+  bool changed = false;
+  for (SettingControl* control : _controls) {
+    Setting* setting = control->setting();
+    if (!isEditable(setting))
+      continue;
+    const QVariant before = setting->value();
+    setting->reset();
+    control->refresh();
+    changed |= setting->value() != before;
+  }
+  if (changed)
+    emit edited();
+}
+
 void InspectorRow::contextMenuEvent(QContextMenuEvent* event)
 {
-  QMenu* menu = createLinkMenu(this);
-  if (!menu) {
-    QWidget::contextMenuEvent(event);
-    return;
-  }
+  QMenu* menu = createContextMenu(this);
   menu->setAttribute(Qt::WA_DeleteOnClose);
   menu->popup(event->globalPos());
   event->accept();
@@ -578,19 +613,7 @@ void InspectorRow::mouseDoubleClickEvent(QMouseEvent* event)
     QWidget::mouseDoubleClickEvent(event);
     return;
   }
-  // Back to the default value.
-  bool changed = false;
-  for (SettingControl* control : _controls) {
-    Setting* setting = control->setting();
-    if (!isEditable(setting))
-      continue;
-    const QVariant before = setting->value();
-    setting->reset();
-    control->refresh();
-    changed |= setting->value() != before;
-  }
-  if (changed)
-    emit edited();
+  resetToDefault();
 }
 
 // ---------------------------------------------------------------------------------------------

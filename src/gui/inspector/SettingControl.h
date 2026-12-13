@@ -30,6 +30,7 @@
 
 #include "ChoiceChips.h"
 #include "Setting.h"
+#include "SliderGesture.h"
 
 class QAbstractButton;
 class QLineEdit;
@@ -73,6 +74,16 @@ public:
   /// Moves the value by a number of steps of the interface; may be fractional.
   virtual void stepBy(double steps) { Q_UNUSED(steps); }
 
+  /// Starts a drag of the label of the row, from the value now; see dragStepsBy().
+  void beginStepDrag(Qt::KeyboardModifiers modifiers);
+
+  /**
+   * Moves the value of a drag of the label by a number of steps, as a slider does: ten times
+   * slower with Ctrl, and with Shift only on the milestones of SliderMotion when the setting
+   * has bounds. Fractions of a step add up, even for an integer.
+   */
+  void dragStepsBy(double steps, Qt::KeyboardModifiers modifiers);
+
   /// Sets the function reading the value used for rendering; Setting::effectiveValue() by default.
   void setLiveValueReader(LiveValueReader reader) { _liveValueReader = reader; }
 
@@ -99,6 +110,13 @@ private:
   SettingGroup* _root;
   QString _path;
   LiveValueReader _liveValueReader;
+
+  /// The drag of the label: along the bounds of the setting when it has some, else in steps
+  /// from the value where it started.
+  SliderMotion _stepDrag;
+  bool _stepDragBounded;
+  double _stepDragStart;
+  double _stepDragSteps;
 };
 
 /// A horizontal bar showing a position between 0 and 1, which the user drags.
@@ -118,6 +136,10 @@ public:
   /// Sets the position of the live value, or a negative number to show none.
   void setLivePosition(double position);
 
+  /// Sets the position of the default value, where Shift stops the handle, or
+  /// SliderMotion::NO_DEFAULT.
+  void setDefaultPosition(double position) { _default = position; }
+
   /// Returns the position of the handle.
   double position() const { return _position; }
 
@@ -134,14 +156,17 @@ protected:
   void paintEvent(QPaintEvent* event) override;
   void mousePressEvent(QMouseEvent* event) override;
   void mouseMoveEvent(QMouseEvent* event) override;
+  void mouseReleaseEvent(QMouseEvent* event) override;
 
 private:
-  /// Returns the position under a horizontal coordinate.
-  double _positionAt(int x) const;
+  /// Returns the position under a horizontal coordinate, beyond 0 and 1 past the ends.
+  double _courseAt(int x) const;
 
   double _position;
   double _origin;
   double _livePosition;
+  double _default;
+  SliderGesture* _gesture;
 };
 
 /// A number or an integer: a slider when the setting has bounds, and a field with its unit.
@@ -429,6 +454,10 @@ public:
   /// Sets the positions of the two handles, between 0 and 1.
   void setPositions(double low, double high);
 
+  /// Sets the positions of the default values of the two handles, where Shift stops them, or
+  /// SliderMotion::NO_DEFAULT.
+  void setDefaultPositions(double low, double high);
+
   QSize sizeHint() const override;
 
 signals:
@@ -439,18 +468,22 @@ protected:
   void paintEvent(QPaintEvent* event) override;
   void mousePressEvent(QMouseEvent* event) override;
   void mouseMoveEvent(QMouseEvent* event) override;
+  void mouseReleaseEvent(QMouseEvent* event) override;
 
 private:
-  /// Returns the position under a horizontal coordinate.
-  double _positionAt(int x) const;
+  /// Returns the position under a horizontal coordinate, beyond 0 and 1 past the ends.
+  double _courseAt(int x) const;
 
   /// Moves the handle being dragged to a position, keeping it on its side of the other.
   void _drag(double position);
 
   double _low;
   double _high;
+  double _defaultLow;
+  double _defaultHigh;
   /// The handle being dragged: 0 for the low one, 1 for the high one.
   int _dragged;
+  SliderGesture* _gesture;
 };
 
 /// An interval: a bar with two handles when the setting has bounds, and two fields.

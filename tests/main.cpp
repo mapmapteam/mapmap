@@ -35,6 +35,7 @@
 #include "TestCanvasOverlay.h"
 #include "TestHandleModeKeys.h"
 #include "TestLevelSlider.h"
+#include "TestSliderGesture.h"
 #include "TestOsc.h"
 #include "TestFileVersion.h"
 #include "TestVideo.h"
@@ -183,6 +184,10 @@ int main(int argc, char** argv)
   }
   {
     TestLevelSlider test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestSliderGesture test;
     status |= runTests(&test, argc, argv);
   }
   {

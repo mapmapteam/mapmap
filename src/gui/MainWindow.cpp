@@ -65,6 +65,7 @@
 #include <string>
 #include <QClipboard>
 #include <QGuiApplication>
+#include <QOperatingSystemVersion>
 #include <QScreen>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -4745,9 +4746,10 @@ void MainWindow::createToolBars()
   // The image and the sound of the whole project, before the playback (see showSound()).
   controlZone = new ControlZone(mainToolBar);
   controlZone->setActions(blackOutAction, muteAllSoundAction, linkLevelsAction);
-  // Linked, the image leads the sound; with Shift, it moves alone.
+  // Linked, the image leads the sound; with Alt (Option on macOS), it moves alone. Shift and
+  // Ctrl belong to the slider: milestones and fine motion.
   connect(controlZone->imageSlider(), &LevelSlider::levelMoved, this, [this](double opacity) {
-    if (QGuiApplication::keyboardModifiers() & Qt::ShiftModifier)
+    if (QGuiApplication::keyboardModifiers() & Qt::AltModifier)
       mappingManager->setOutputOpacityAlone(opacity);
     else
       mappingManager->setOutputOpacity(opacity);
@@ -7449,8 +7451,18 @@ void MainWindow::showSound()
     };
     QString opacityTip = hidden ? tr("General opacity: %1, once the output is back").arg(brightness)
                                 : tr("General opacity: %1").arg(brightness);
-    if (linked)
-      opacityTip += QChar('\n') + tr("Moves the volume too; Shift and drag to move the image alone");
+    if (linked) {
+      // The key is named as the keyboards of the system write it. Both names are plain calls of
+      // tr(), not the branches of an #ifdef, so that lupdate collects them on every system.
+      const bool onMac = QOperatingSystemVersion::currentType() == QOperatingSystemVersion::MacOS;
+      //: The name of a key of the keyboard, on macOS.
+      const QString optionKey = tr("Option");
+      //: The name of a key of the keyboard.
+      const QString altKey = tr("Alt");
+      //: %1 is the name of a key of the keyboard: Alt, or Option on macOS.
+      opacityTip += QChar('\n') + tr("Changes the volume too; %1 and drag to change the opacity alone")
+                                      .arg(onMac ? optionKey : altKey);
+    }
     showSlider(controlZone->imageSlider(), opacity, hidden, opacityTip, generalOpacityTarget());
     // Linked and blacked out, the sound is silenced with the image: its slider is pale too.
     showSlider(controlZone->soundSlider(), volume, muted || (linked && hidden),

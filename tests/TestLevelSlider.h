@@ -24,6 +24,7 @@ class TestLevelSlider: public QObject
 private slots:
   void showsALevelWithoutNotifying();
   void clickGoesWhereItIs();
+  void ctrlDragIsFine();
   void doubleClickGoesBackToTheTop();
   void neverTakesTheFocusNorTheWheel();
   void clickWhileChoosingMovesNothing();
