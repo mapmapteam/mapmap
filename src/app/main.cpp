@@ -379,10 +379,27 @@ int main(int argc, char *argv[])
     projectFileValue = args.first();
   }
 
+  // An installation that starts on its own has nobody to answer: it opens the project as it
+  // was saved, and the log says that a backup copy waits.
+  const bool unattended = parser.isSet(performanceOption) || parser.isSet(fullscreenOption);
+
   // finally, load the project file.
   if (projectFileValue != "")
   {
-    win->loadFile(projectFileValue);
+    if (unattended)
+    {
+      win->loadFile(projectFileValue);
+      win->logWaitingRecovery(projectFileValue);
+    }
+    else
+    {
+      // Asks first when MapMap stopped before the changes of this project were saved.
+      win->openProjectFile(projectFileValue);
+    }
+  }
+  else if (unattended)
+  {
+    win->logWaitingRecovery(QString());
   }
 
   // After the project, which may have been saved in edit mode.
@@ -437,6 +454,11 @@ int main(int argc, char *argv[])
   {
     win->startFullScreen();
   }
+
+  // Without a project file, the projects whose MapMap stopped before they were saved, once
+  // the window is shown.
+  if (projectFileValue == "" && !unattended)
+    QTimer::singleShot(0, win, &MainWindow::offerRecoveryAtLaunch);
 
   // Start app.
   int result = app.exec();

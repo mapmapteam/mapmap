@@ -73,6 +73,8 @@ namespace mmp {
 class BottomPanel;
 class CuePanel;
 class PreferenceDialog;
+class ProjectRecovery;
+class RecoveryFolder;
 struct EffectTypeInfo;
 class AboutDialog;
 class ShortcutWindow;
@@ -126,6 +128,8 @@ private slots:
   void updateStatusBar();
   void showMenuBar(bool shown);
   void openRecentFile();
+  /// Lists the backup copies of the open project, from the File menu, and opens the one chosen.
+  void recoverBackupCopy();
   void clearRecentFileList();
   void openRecentVideo();
   void quitMapMap();
@@ -573,8 +577,44 @@ private:
   // Actions-related.
   bool okToContinue();
 
+  /**
+   * Opens the project file @a fileName as the project @a projectFile: its media are found
+   * from the folder of @a projectFile, and the window shows its name. A backup copy is opened
+   * so, as its project; an empty @a projectFile opens it untitled.
+   */
+  bool loadProjectFile(const QString& fileName, const QString& projectFile);
+  /// Opens the backup copy @a copyFile of @a projectFile, its videos paused, as a modified project.
+  bool recoverCopy(const QString& copyFile, const QString& projectFile);
+  /**
+   * Shows the backup copies of @a projectFile and does what the person chooses. Returns
+   * false when nothing was opened: the person chose "Later" or "Cancel".
+   */
+  bool askRecovery(int mode, const QString& projectFile, const QList<RecoveryFolder>& orphans);
+  /// Deletes the backup copies of @a projectFile that no other running MapMap works on.
+  void deleteCopiesOf(const QString& projectFile);
+  /// Returns the project as it would be saved, for a backup copy.
+  QByteArray projectSnapshot() const;
+
 public:
   bool loadFile(const QString &fileName);
+  /**
+   * Opens a project from the interface: when its MapMap stopped before its changes were
+   * saved, first offers to open one of its backup copies instead. The MCP uses loadFile().
+   */
+  bool openProjectFile(const QString& fileName);
+  /**
+   * Writes in the log that backup copies wait for @a fileName, or for any project when it is
+   * empty, when MapMap does not ask (launched with --performance or --fullscreen).
+   */
+  void logWaitingRecovery(const QString& fileName) const;
+  /// Returns what makes the backup copies of the open project.
+  ProjectRecovery* projectRecovery() const { return _recovery; }
+
+  /**
+   * At a launch without a project file: for each project whose MapMap stopped before its
+   * changes were saved, the latest first, offers to open its latest backup copy.
+   */
+  void offerRecoveryAtLaunch();
   bool saveFile(const QString &fileName);
   /// Asks before saving over a project of a later format, which may lose what that version
   /// added; returns true to save. Does not ask for any other file.
@@ -1097,6 +1137,13 @@ private:
 
   // Current filename.
   QString curFile;
+
+  /// The backup copies of the open project.
+  ProjectRecovery* _recovery = nullptr;
+  /// "Recover a Backup Copy…", in the File menu.
+  QAction* recoverAction = nullptr;
+  /// The line of the backup copies, in the status bar.
+  QLabel* recoveryLabel = nullptr;
 
   /// The project file last opened when it was saved in a later format than this version
   /// writes; empty otherwise, or once saved over.

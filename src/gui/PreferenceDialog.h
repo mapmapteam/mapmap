@@ -78,6 +78,11 @@ private slots:
   // Opens the folder of the file of mappings of the game controllers, creating it if needed.
   void _openGamepadMappingsFolder();
 
+  // Deletes every backup copy, after asking.
+  void _deleteAllRecoveryCopies();
+  // Opens the folder of the backup copies, creating it if needed.
+  void _openRecoveryFolder();
+
 private:
   // Reset port number
   void updatePortNumber();
@@ -88,6 +93,8 @@ private:
   void createControlsPage();
   void createMidiTab();
   void createGamepadTab();
+  /// Returns the group of the backup copies, shown at the bottom of the Interface page.
+  QGroupBox* createRecoveryGroup();
   void createAdvancedPage();
 
   // Create List
@@ -168,6 +175,14 @@ private:
   QComboBox *_frameRateBox;
   QDoubleSpinBox *_customFrameRateBox;
 
+  // Backup copies
+  QCheckBox *_recoveryEnabledBox;
+  QSpinBox *_recoveryMinutesBox;
+  QSpinBox *_recoveryChangesBox;
+  QSpinBox *_maxCopiesBox;
+  QCheckBox *_cleanupBox;
+  QSpinBox *_cleanupDaysBox;
+
   /// Selects fps in the frame rate list, or "Custom..." with fps in the number box.
   void selectFrameRate(qreal fps);
   /// Returns the frame rate chosen in the list, or in the number box for "Custom...".
@@ -181,6 +196,8 @@ private:
 
   // Constantes
   static const int PREFERENCES_WINDOW_WIDTH = 720;
+  /// How long the status bar says how many backup copies were deleted, in milliseconds.
+  static const int RECOVERY_MESSAGE_MS = 5000;
   static const int PREFERENCES_WINDOW_HEIGHT = 540;
   static const int LIST_ITEM_HEIGHT = 36;
   // Delay between two showings of the last MIDI message, in milliseconds.

@@ -21,6 +21,7 @@
  */
 
 #include "PreferenceDialog.h"
+#include "ProjectRecovery.h"
 #include "CanvasWindow.h"
 
 #include <cmath>
@@ -176,6 +177,14 @@ bool PreferenceDialog::loadSettings()
   // Frame rate
   selectFrameRate(settings.value("framesPerSecond", MM::DEFAULT_FRAMES_PER_SECOND).toDouble());
 
+  // Backup copies
+  _recoveryEnabledBox->setChecked(settings.value(ProjectRecovery::ENABLED_KEY, ProjectRecovery::DEFAULT_ENABLED).toBool());
+  _recoveryMinutesBox->setValue(settings.value(ProjectRecovery::MAX_MINUTES_KEY, ProjectRecovery::DEFAULT_MAX_MINUTES).toInt());
+  _recoveryChangesBox->setValue(settings.value(ProjectRecovery::MAX_CHANGES_KEY, RecoverySchedule::DEFAULT_MAX_CHANGES).toInt());
+  _maxCopiesBox->setValue(settings.value(ProjectRecovery::MAX_COPIES_KEY, RecoveryRetention::DEFAULT_MAX_COPIES).toInt());
+  _cleanupBox->setChecked(settings.value(ProjectRecovery::CLEANUP_ENABLED_KEY, ProjectRecovery::DEFAULT_CLEANUP_ENABLED).toBool());
+  _cleanupDaysBox->setValue(settings.value(ProjectRecovery::CLEANUP_DAYS_KEY, ProjectRecovery::DEFAULT_CLEANUP_DAYS).toInt());
+
   return true;
 }
 
@@ -242,6 +251,13 @@ void PreferenceDialog::applySettings()
   // Frame rate
   settings.setValue("framesPerSecond", selectedFrameRate());
   mainWindow->setFramesPerSecond(selectedFrameRate());
+  // Backup copies, read again by the main window (see MainWindow::updateSettings()).
+  settings.setValue(ProjectRecovery::ENABLED_KEY, _recoveryEnabledBox->isChecked());
+  settings.setValue(ProjectRecovery::MAX_MINUTES_KEY, _recoveryMinutesBox->value());
+  settings.setValue(ProjectRecovery::MAX_CHANGES_KEY, _recoveryChangesBox->value());
+  settings.setValue(ProjectRecovery::MAX_COPIES_KEY, _maxCopiesBox->value());
+  settings.setValue(ProjectRecovery::CLEANUP_ENABLED_KEY, _cleanupBox->isChecked());
+  settings.setValue(ProjectRecovery::CLEANUP_DAYS_KEY, _cleanupDaysBox->value());
 }
 
 void PreferenceDialog::selectFrameRate(qreal fps)
@@ -301,6 +317,8 @@ void PreferenceDialog::createInterfacePage()
   interfaceLayout->addLayout(languageForm);
   interfaceLayout->addLayout(toolbarIconSizeForm);
   interfaceLayout->addWidget(_showWelcomeBox);
+  interfaceLayout->addWidget(createRecoveryGroup());
+  interfaceLayout->addStretch(1);
 
   _interfacePage->setLayout(interfaceLayout);
 }
@@ -817,6 +835,96 @@ void PreferenceDialog::createAdvancedPage()
   _playbackWidget->setLayout(playbackLayout);
 
   _advancedPage->addTab(_playbackWidget, tr("Playback"));
+}
+
+QGroupBox* PreferenceDialog::createRecoveryGroup()
+{
+  _recoveryEnabledBox = new QCheckBox(tr("Make backup copies of the projects"));
+  _recoveryEnabledBox->setToolTip(tr("MapMap copies the project while you work, in a hidden folder of its own. "
+                                     "If it stops before you save, it offers to open the latest copy."));
+
+  _recoveryMinutesBox = new QSpinBox;
+  _recoveryMinutesBox->setRange(ProjectRecovery::MIN_MAX_MINUTES, ProjectRecovery::MAX_MAX_MINUTES);
+  _recoveryMinutesBox->setSuffix(tr(" min"));
+  _recoveryChangesBox = new QSpinBox;
+  _recoveryChangesBox->setRange(ProjectRecovery::MIN_MAX_CHANGES, ProjectRecovery::MAX_MAX_CHANGES);
+
+  // Past it, the oldest copy is deleted.
+  _maxCopiesBox = new QSpinBox;
+  _maxCopiesBox->setRange(ProjectRecovery::MIN_MAX_COPIES, ProjectRecovery::MAX_MAX_COPIES);
+  _maxCopiesBox->setToolTip(tr("Past this number, the oldest copy of the project is deleted."));
+
+  // One form, so that the numbers line up; they only matter when copies are made.
+  QWidget* numbers = new QWidget;
+  QFormLayout* form = new QFormLayout(numbers);
+  form->setContentsMargins(0, 0, 0, 0);
+  form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+  form->addRow(tr("A copy at most every"), _recoveryMinutesBox);
+  form->addRow(tr("or after this many changes"), _recoveryChangesBox);
+  form->addRow(tr("Copies kept for each project"), _maxCopiesBox);
+  numbers->setEnabled(_recoveryEnabledBox->isChecked());
+  connect(_recoveryEnabledBox, &QCheckBox::toggled, numbers, &QWidget::setEnabled);
+
+  // The copies of the projects left aside, deleted at launch.
+  _cleanupBox = new QCheckBox(tr("Delete the copies of projects unchanged for"));
+  _cleanupDaysBox = new QSpinBox;
+  _cleanupDaysBox->setRange(ProjectRecovery::MIN_CLEANUP_DAYS, ProjectRecovery::MAX_CLEANUP_DAYS);
+  _cleanupDaysBox->setSuffix(tr(" days"));
+  _cleanupBox->setToolTip(tr("Checked each time MapMap starts."));
+  _cleanupDaysBox->setEnabled(_cleanupBox->isChecked());
+  connect(_cleanupBox, &QCheckBox::toggled, _cleanupDaysBox, &QWidget::setEnabled);
+  QHBoxLayout* cleanupRow = new QHBoxLayout;
+  cleanupRow->addWidget(_cleanupBox);
+  cleanupRow->addWidget(_cleanupDaysBox);
+  cleanupRow->addStretch(1);
+
+  QPushButton* deleteAllButton = new QPushButton(tr("Delete All Copies Now"));
+  deleteAllButton->setToolTip(tr("Delete the backup copies of every project. The project files are kept."));
+  connect(deleteAllButton, &QPushButton::clicked, this, &PreferenceDialog::_deleteAllRecoveryCopies);
+  QPushButton* openFolderButton = new QPushButton(tr("Open the Folder of the Copies"));
+  connect(openFolderButton, &QPushButton::clicked, this, &PreferenceDialog::_openRecoveryFolder);
+  QHBoxLayout* buttonRow = new QHBoxLayout;
+  buttonRow->addWidget(deleteAllButton);
+  buttonRow->addWidget(openFolderButton);
+  buttonRow->addStretch(1);
+
+  QVBoxLayout* layout = new QVBoxLayout;
+  layout->addWidget(_recoveryEnabledBox);
+  layout->addWidget(numbers);
+  layout->addLayout(cleanupRow);
+  layout->addLayout(buttonRow);
+
+  QGroupBox* group = new QGroupBox(tr("Backup copies"));
+  group->setLayout(layout);
+  return group;
+}
+
+void PreferenceDialog::_deleteAllRecoveryCopies()
+{
+  QMessageBox question(QMessageBox::Warning, tr("Delete all the backup copies?"),
+                       tr("The backup copies of every project will be deleted, those of the open project too. "
+                          "The project files are kept."), QMessageBox::NoButton, this);
+  QPushButton* deleteButton = question.addButton(tr("Delete All Copies"), QMessageBox::DestructiveRole);
+  question.addButton(QMessageBox::Cancel);
+  question.setDefaultButton(QMessageBox::Cancel);
+  question.exec();
+  if (question.clickedButton() != deleteButton)
+    return;
+  MainWindow* mainWindow = MainWindow::window();
+  const int removed = mainWindow->projectRecovery()->deleteAllCopies();
+  mainWindow->statusBar()->showMessage(tr("Backup copies of %n project(s) deleted", "", removed),
+                                       RECOVERY_MESSAGE_MS);
+}
+
+void PreferenceDialog::_openRecoveryFolder()
+{
+  const QString folder = RecoveryStore::defaultRoot();
+  if (!QDir().mkpath(folder))
+  {
+    qWarning() << "Cannot create the folder" << folder;
+    return;
+  }
+  QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
 }
 
 void PreferenceDialog::createPreferencesList()
