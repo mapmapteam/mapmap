@@ -257,6 +257,12 @@ The settings of a cue are in its video source, at `cues/<number>/<setting>`, as 
 
 Run `python3 scripts/convert-beta1-project.py show.mmp` to create `show-beta.2.mmp` in the same directory. The script accepts several project files in one invocation. It preserves the original, the order of sources, layers and vertices, and unknown properties. It leaves media references in place and needs no access to the media, cameras or Qt. Commit the converted file separately from creative edits so the type changes are easy to review.
 
+### Convert a Lazy Lighting preset with Python
+
+Lazy Lighting saves each of its gallery presets as a JSON document of warped quads and slots, in coordinates from 0 to 1 over the output. Run `python3 scripts/convert-lazylighting-project.py preset-box.mapping.json` to create `preset-box-mapmap.mmp` in the same directory: one texture layer per shape, and one source per distinct visual, shared by the layers that show it. Pass `--width` and `--height` to give the project the resolution the preset was drawn for, and `--manifest preset-manifest.json` to have the notes say whether the preset is Pro-gated.
+
+What MapMap has no equivalent for is listed on standard error rather than dropped silently: the canvas rectangle, the crop rectangle, the effect stack, the masked shapes, the corner radius, the sphere warp, the border glow and the fill view. A visual that is a Lazy Lighting shader becomes a plain colour, and a video or an image keeps its file name, so that MapMap asks for the file when the project opens. The script preserves the original file, and needs no access to the media or to Qt.
+
 ## Stability in Git
 
 - Keep serialized names stable across internal renames. Retain read aliases for keys already in released projects.
