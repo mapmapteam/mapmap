@@ -1,8 +1,11 @@
 /*{
   "ISFVSN": "2",
-  "DESCRIPTION": "A gradient of two or three colours, linear, radial, conic or in a diamond, repeated, mirrored and moving along its shape.",
+  "DESCRIPTION": "A gradient, stripes, waves or rings: the colours of a palette, linear, radial, conic or in a diamond, repeated, from sharp to soft, moving along its shape.",
   "CREDIT": "Linear and radial after Linear Gradient and Radial Gradient by Carter Rosenberg (ISF-Files, MIT License); the OKLab colour space of Björn Ottosson (MIT License); MapMap contributors, GNU GPL version 3 or later. See CREDITS.md.",
   "CATEGORIES": ["Generator"],
+  "GENERATORS": [
+    { "NAME": "phase", "TYPE": "animator", "PARAMS": { "shape": "In", "bpm": "speed", "reverse": "reverse" } }
+  ],
   "INPUTS": [
     {
       "NAME": "shape",
@@ -22,17 +25,17 @@
       "DEFAULT": 0.0,
       "STEP": 1.0,
       "UNIT": "degrees",
-      "DESCRIPTION": "The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned. A radial gradient does not use it.",
+      "DESCRIPTION": "The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned.",
       "ACTIVE_IF": { "shape": ["linear", "conic", "diamond"] }
     },
     {
       "NAME": "center",
       "TYPE": "point2D",
       "LABEL": "Geometry/Center",
-      "MIN": [0.0, 0.0],
+      "MIN": [-1.0, -1.0],
       "MAX": [1.0, 1.0],
-      "DEFAULT": [0.5, 0.5],
-      "DESCRIPTION": "The centre of a radial, conic or diamond gradient, from the top left corner (0, 0) to the bottom right corner (1, 1). A linear gradient does not use it.",
+      "DEFAULT": [0.0, 0.0],
+      "DESCRIPTION": "The centre of a radial, conic or diamond gradient: (0, 0) in the middle of the image, (-1, -1) at the top left corner, (1, 1) at the bottom right one.",
       "ACTIVE_IF": { "shape": ["radial", "conic", "diamond"] }
     },
     {
@@ -40,11 +43,11 @@
       "TYPE": "float",
       "LABEL": "Geometry/Repeats",
       "MIN": 1.0,
-      "MAX": 32.0,
-      "SLIDER_MAX": 16.0,
+      "MAX": 64.0,
+      "SLIDER_MAX": 32.0,
       "DEFAULT": 1.0,
-      "STEP": 0.1,
-      "DESCRIPTION": "How many times the gradient repeats across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number."
+      "STEP": 0.5,
+      "DESCRIPTION": "How many times the colours repeat across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number."
     },
     {
       "NAME": "mirror",
@@ -54,60 +57,179 @@
       "DESCRIPTION": "Each repeat goes from the first colour to the last and back, with no edge between repeats."
     },
     {
-      "NAME": "hardness",
+      "NAME": "balance",
       "TYPE": "float",
-      "LABEL": "Geometry/Hardness",
+      "LABEL": "Geometry/Balance",
       "MIN": 0.0,
       "MAX": 1.0,
-      "DEFAULT": 0.0,
+      "DEFAULT": 0.5,
       "STEP": 0.01,
       "UNIT": "percent",
-      "DESCRIPTION": "0 blends the colours smoothly; 100 % gives bands of plain colour with sharp edges."
+      "DESCRIPTION": "Where the middle of the colours falls in each repeat: below 50 %, the first colours take less room; above, more. With two sharp colours, the share of the first."
+    },
+    {
+      "NAME": "softness",
+      "TYPE": "float",
+      "LABEL": "Geometry/Softness",
+      "MIN": 0.0,
+      "MAX": 1.0,
+      "DEFAULT": 1.0,
+      "STEP": 0.01,
+      "UNIT": "percent",
+      "DESCRIPTION": "0 gives bands of plain colour with sharp edges; 100 % blends the colours all along."
+    },
+    {
+      "NAME": "palette",
+      "TYPE": "long",
+      "LABEL": "Color/Palette",
+      "VALUES": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "LABELS": [
+        "Two Colors",
+        "Three Colors",
+        "Monochromatic",
+        "Analogous",
+        "Complementary",
+        "Triadic",
+        "Spectrum",
+        "Grayscale"
+      ],
+      "DEFAULT": 0,
+      "DESCRIPTION": "The colours, from the first to the last: two or three of your choice, or computed from the hue."
     },
     {
       "NAME": "color_a",
       "TYPE": "color",
       "LABEL": "Color/Color A",
-      "DEFAULT": [0.0, 0.0, 0.0, 1.0],
-      "DESCRIPTION": "The first colour."
+      "DEFAULT": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "DESCRIPTION": "The first colour.",
+      "ACTIVE_IF": {
+        "palette": [
+          "two_colors",
+          "three_colors"
+        ]
+      }
     },
     {
       "NAME": "color_b",
       "TYPE": "color",
       "LABEL": "Color/Color B",
-      "DEFAULT": [1.0, 1.0, 1.0, 1.0],
-      "DESCRIPTION": "The second colour, the last one with two colours."
+      "DEFAULT": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "DESCRIPTION": "The second colour, the last one with two colours.",
+      "ACTIVE_IF": {
+        "palette": [
+          "two_colors",
+          "three_colors"
+        ]
+      }
     },
     {
       "NAME": "color_c",
       "TYPE": "color",
       "LABEL": "Color/Color C",
-      "DEFAULT": [0.5, 0.5, 0.5, 1.0],
-      "DESCRIPTION": "The third colour, used with Three Colors.",
-      "ACTIVE_IF": { "three_colors": true }
+      "DEFAULT": [
+        0.5,
+        0.5,
+        0.5,
+        1.0
+      ],
+      "DESCRIPTION": "The third colour.",
+      "ACTIVE_IF": {
+        "palette": "three_colors"
+      }
     },
     {
-      "NAME": "three_colors",
-      "TYPE": "bool",
-      "LABEL": "Color/Three Colors",
-      "DEFAULT": false,
-      "DESCRIPTION": "Goes from Color A to Color B, then to Color C."
-    },
-    {
-      "NAME": "swap_colors",
-      "TYPE": "bool",
-      "LABEL": "Color/Swap Colors",
-      "DEFAULT": false,
-      "DESCRIPTION": "Swaps the first and the last colour."
-    },
-    {
-      "NAME": "blend",
+      "NAME": "transition",
       "TYPE": "long",
-      "LABEL": "Color/Blend",
-      "VALUES": [0, 1, 2],
-      "LABELS": ["RGB", "Hue", "Rainbow"],
+      "LABEL": "Color/Transition",
+      "VALUES": [
+        0,
+        1
+      ],
+      "LABELS": [
+        "Perceptual",
+        "Hue"
+      ],
       "DEFAULT": 0,
-      "DESCRIPTION": "How one colour turns into the next: RGB in a straight line; Hue through the hues, the shorter way round the colour wheel; Rainbow the longer way round, all the hues when both colours have the same. A grey takes the hue of the other colour."
+      "DESCRIPTION": "How one colour turns into the next. Perceptual blends them in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: red to green does not darken in the middle as it would in RGB. Hue goes through the hues between them, the shorter way round the colour wheel; black, white and greys have no hue.",
+      "ACTIVE_IF": {
+        "palette": [
+          "two_colors",
+          "three_colors"
+        ],
+        "softness": {
+          "ABOVE": 0
+        }
+      }
+    },
+    {
+      "NAME": "hue",
+      "TYPE": "float",
+      "LABEL": "Color/Hue",
+      "MIN": -180.0,
+      "MAX": 180.0,
+      "DEFAULT": 0.0,
+      "STEP": 1.0,
+      "UNIT": "degrees",
+      "DESCRIPTION": "Turns every colour around the colour wheel; black, white and greys stay as they are."
+    },
+    {
+      "NAME": "reverse_colors",
+      "TYPE": "bool",
+      "LABEL": "Color/Reverse Colors",
+      "DEFAULT": false,
+      "DESCRIPTION": "Goes from the last colour to the first."
+    },
+    {
+      "NAME": "saturation",
+      "TYPE": "float",
+      "LABEL": "Color/Saturation",
+      "MIN": 0.0,
+      "MAX": 1.0,
+      "DEFAULT": 1.0,
+      "STEP": 0.01,
+      "UNIT": "percent",
+      "DESCRIPTION": "How vivid the colours are: greys at 0, as they are at 100 %."
+    },
+    {
+      "NAME": "brightness",
+      "TYPE": "float",
+      "LABEL": "Color/Brightness",
+      "MIN": -1.0,
+      "MAX": 1.0,
+      "DEFAULT": 0.0,
+      "STEP": 0.01,
+      "UNIT": "percent",
+      "DESCRIPTION": "Darkens the colours down to black at -100 %, or lightens them up to white at 100 %."
+    },
+    {
+      "NAME": "offset",
+      "TYPE": "float",
+      "LABEL": "Animation/Offset",
+      "MIN": 0.0,
+      "MAX": 1.0,
+      "DEFAULT": 0.0,
+      "STEP": 0.01,
+      "UNIT": "percent",
+      "DESCRIPTION": "Moves the colours along their shape, in parts of a repeat: 100 % comes back to 0. With the speed at 0, a fader or an OSC message moves them by hand."
     },
     {
       "NAME": "speed",
@@ -115,22 +237,20 @@
       "LABEL": "Animation/Speed",
       "MIN": 0.0,
       "MAX": 120.0,
+      "SLIDER_MAX": 60.0,
       "DEFAULT": 6.0,
-      "STEP": 0.1,
+      "STEP": 0.5,
       "UNIT": "per_minute",
-      "DESCRIPTION": "How many repeats go by in a minute: at 6, the gradient moves by one repeat every 10 seconds; 0 keeps it still."
+      "DESCRIPTION": "How many repeats go by in a minute: at 6, the colours move by one repeat every 10 seconds; 0 keeps them still."
     },
     {
       "NAME": "reverse",
       "TYPE": "bool",
       "LABEL": "Animation/Reverse",
       "DEFAULT": false,
-      "DESCRIPTION": "The gradient moves the other way: towards the centre, or anticlockwise.",
+      "DESCRIPTION": "The colours move the other way: towards the centre, or anticlockwise.",
       "ACTIVE_IF": { "speed": { "ABOVE": 0 } }
     }
-  ],
-  "GENERATORS": [
-    { "NAME": "phase", "TYPE": "animator", "PARAMS": { "shape": "In", "bpm": "speed", "reverse": "reverse" } }
   ]
 }*/
 
@@ -138,49 +258,19 @@
 // The motion comes from an animator, a fraction of a cycle that wraps around by itself: it
 // keeps its precision however long MapMap runs, unlike a time that grows.
 
-const float PI = 3.14159265359;
 const float TWO_PI = 6.28318530718;
 
-// Distance from the centre at which a radial or diamond gradient has gone through one repeat:
-// the middle of each edge of the image when the centre is in the middle.
-const float EDGE_DISTANCE = 0.5;
+// A distance from the centre below which the angle of a conic gradient means nothing.
+const float CENTER_EPSILON = 0.000001;
 
-// A hardness of 1 still blends over this much of a repeat, to keep the bands from flickering
-// at their edges.
-const float SHARPEST_BLEND = 0.0001;
+// The balance is kept this far from 0 and 1, where a colour would take no room.
+const float BALANCE_LIMIT = 0.0001;
 
 // A blend closer than this to 0 or 1 is a plain colour.
 const float PLAIN = 0.0001;
 
 // One step of a colour of 8 bits.
 const float COLOR_STEP = 1.0 / 255.0;
-
-// Turns a point by an angle in radians, clockwise on the image.
-vec2 turned(vec2 point, float turn) {
-  float c = cos(turn);
-  float s = sin(turn);
-  return vec2(c * point.x - s * point.y, s * point.x + c * point.y);
-}
-
-// Returns the position of a point along the gradient, 0 at its start and 1 after one repeat.
-float positionAlong(vec2 point, vec2 middle, float turn) {
-  if (shape == 1)
-    return distance(point, middle) / EDGE_DISTANCE;
-  if (shape == 2) {
-    vec2 offset = turned(point - middle, -turn);
-    // The angle of the centre itself is undefined: take the start.
-    if (offset == vec2(0.0))
-      return 0.0;
-    return fract(atan(offset.y, offset.x) / TWO_PI);
-  }
-  if (shape == 3) {
-    vec2 offset = turned(point - middle, -turn);
-    return (abs(offset.x) + abs(offset.y)) / EDGE_DISTANCE;
-  }
-  // Linear: from the left edge to the right edge at 0°, through the middle of the image.
-  vec2 direction = vec2(cos(turn), sin(turn));
-  return dot(point - vec2(0.5), direction) + 0.5;
-}
 
 // The constants of interleaved gradient noise (Jorge Jimenez, "Next Generation Post
 // Processing in Call of Duty: Advanced Warfare", 2014).
@@ -193,16 +283,17 @@ float dither(vec2 pixel) {
   return fract(DITHER_SCALE * fract(dot(pixel, DITHER_WEIGHTS))) - 0.5;
 }
 
-// Narrows a blend from 0 to 1 around its middle as the hardness grows: plain colours on
-// both sides, and a sharp edge at a hardness of 1.
-float hardened(float share) {
-  float width = max(1.0 - hardness, SHARPEST_BLEND);
-  return clamp((share - 0.5) / width + 0.5, 0.0, 1.0);
+// Turns a point by an angle in radians, clockwise on the image.
+vec2 turned(vec2 point, float turn) {
+  float c = cos(turn);
+  float s = sin(turn);
+  return vec2(c * point.x - s * point.y, s * point.x + c * point.y);
 }
 
-// ---- Blend: from one colour to the next in a straight line, or through the hues. ----
-// The colours go through OKLab, the perceptual colour space of Björn Ottosson (MIT License,
-// see CREDITS.md), where a blend keeps an even lightness; its polar form gives the hue.
+// ---- BEGIN MapMap palette: the same in every shader of MapMap that has one. ----
+// The inputs it reads: palette, color_a, color_b, color_c, transition, hue, reverse_colors,
+// saturation, brightness and softness. The colours go through OKLab, the perceptual colour space of Björn Ottosson (MIT
+// License, see CREDITS.md), where a blend keeps an even lightness.
 
 // The transfer function of sRGB, the colours of the screen.
 const float SRGB_KNEE = 0.04045;
@@ -226,17 +317,6 @@ const vec3 RGB_FROM_LMS_0 = vec3(4.0767416621, -3.3077115913, 0.2309699292);
 const vec3 RGB_FROM_LMS_1 = vec3(-1.2684380046, 2.6097574011, -0.3413193965);
 const vec3 RGB_FROM_LMS_2 = vec3(-0.0041960863, -0.7034186147, 1.7076147010);
 
-// A chroma below this is a grey, whose hue means nothing.
-const float GREY_CHROMA = 0.0001;
-
-// A turn of the colour wheel, and half of it, in radians.
-const float HUE_TURN = 6.28318530718;
-const float HALF_HUE_TURN = 3.14159265359;
-
-// The values of the input blend.
-const int BLEND_RGB = 0;
-const int BLEND_RAINBOW = 2;
-
 vec3 linearFromSrgb(vec3 c) {
   return mix(c / SRGB_SLOPE, pow((c + SRGB_OFFSET) / (1.0 + SRGB_OFFSET), vec3(SRGB_GAMMA)), step(SRGB_KNEE, c));
 }
@@ -259,62 +339,200 @@ vec3 srgbFromOklab(vec3 lab) {
   return srgbFromLinear(vec3(dot(RGB_FROM_LMS_0, lms), dot(RGB_FROM_LMS_1, lms), dot(RGB_FROM_LMS_2, lms)));
 }
 
-// The colour at a share from 0 (first) to 1 (second), as the input blend says: in a
-// straight line, or through the hues the shorter or the longer way round. A grey takes the
-// hue of the other colour; the longer way between two colours of the same hue is a full turn.
-vec4 blendColors(vec4 first, vec4 second, float share) {
-  if (blend == BLEND_RGB)
-    return mix(first, second, share);
-  vec3 labFirst = oklabFromSrgb(first.rgb);
-  vec3 labSecond = oklabFromSrgb(second.rgb);
-  float chromaFirst = length(labFirst.yz);
-  float chromaSecond = length(labSecond.yz);
-  float hueFirst = chromaFirst > GREY_CHROMA ? atan(labFirst.z, labFirst.y) : 0.0;
-  float hueSecond = chromaSecond > GREY_CHROMA ? atan(labSecond.z, labSecond.y) : hueFirst;
-  if (chromaFirst <= GREY_CHROMA)
-    hueFirst = hueSecond;
-  // The shorter way, from minus half a turn to half a turn; the longer way goes round the other side.
-  float turn = mod(hueSecond - hueFirst + HALF_HUE_TURN, HUE_TURN) - HALF_HUE_TURN;
-  if (blend == BLEND_RAINBOW)
-    turn = turn > 0.0 ? turn - HUE_TURN : turn + HUE_TURN;
-  float hue = hueFirst + turn * share;
-  float chroma = mix(chromaFirst, chromaSecond, share);
-  float lightness = mix(labFirst.x, labSecond.x, share);
-  vec3 rgb = srgbFromOklab(vec3(lightness, chroma * cos(hue), chroma * sin(hue)));
-  return vec4(rgb, mix(first.a, second.a, share));
+// The values of the input palette.
+const int PALETTE_TWO_COLORS = 0;
+const int PALETTE_THREE_COLORS = 1;
+const int PALETTE_MONOCHROMATIC = 2;
+const int PALETTE_ANALOGOUS = 3;
+const int PALETTE_COMPLEMENTARY = 4;
+const int PALETTE_TRIADIC = 5;
+const int PALETTE_SPECTRUM = 6;
+const int PALETTE_GRAYSCALE = 7;
+
+// The value of the input transition that goes through the hues.
+const int TRANSITION_THROUGH_HUES = 1;
+
+// Number of hues of the spectrum, and of shades of the monochromatic and grayscale palettes.
+const float PALETTE_SPECTRUM_SIZE = 12.0;
+const float PALETTE_SHADES_SIZE = 6.0;
+
+// Saturation and lightness of the hues of the computed palettes; darkest and lightest shades
+// of the monochromatic palette.
+const float PALETTE_SATURATION = 1.0;
+const float PALETTE_LIGHTNESS = 0.5;
+const float PALETTE_DARKEST = 0.2;
+const float PALETTE_LIGHTEST = 0.8;
+
+// Steps between the hues of the analogous, complementary and triadic palettes, in turns.
+const float PALETTE_ANALOGOUS_STEP = 30.0 / 360.0;
+const float PALETTE_COMPLEMENTARY_STEP = 0.5;
+const float PALETTE_TRIADIC_STEP = 1.0 / 3.0;
+
+// Degrees in a turn of the colour wheel, and the turn and its half in radians.
+const float PALETTE_DEGREES = 360.0;
+const float PALETTE_TURN = 6.28318530718;
+const float PALETTE_HALF_TURN = 3.14159265359;
+
+// A chroma below this is a grey, whose hue means nothing.
+const float PALETTE_GREY_CHROMA = 0.0001;
+
+// The number of colours of the palette.
+float paletteSize() {
+  if (palette == PALETTE_TWO_COLORS || palette == PALETTE_COMPLEMENTARY)
+    return 2.0;
+  if (palette == PALETTE_SPECTRUM)
+    return PALETTE_SPECTRUM_SIZE;
+  if (palette == PALETTE_MONOCHROMATIC || palette == PALETTE_GRAYSCALE)
+    return PALETTE_SHADES_SIZE;
+  return 3.0;
 }
 
+// A colour from its hue, saturation and lightness, each from 0 to 1.
+vec3 paletteFromHsl(vec3 hsl) {
+  vec3 rgb = clamp(abs(mod(hsl.x * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+  return hsl.z + hsl.y * (rgb - 0.5) * (1.0 - abs(2.0 * hsl.z - 1.0));
+}
+
+// A colour of full saturation, the hue h in turns from red, turned by the input hue.
+vec4 paletteHue(float h) {
+  return vec4(paletteFromHsl(vec3(fract(h + hue / PALETTE_DEGREES), PALETTE_SATURATION, PALETTE_LIGHTNESS)), 1.0);
+}
+
+// A colour chosen by the user, its hue turned by the input hue; a grey stays grey.
+vec4 paletteTurned(vec4 color) {
+  if (hue == 0.0)
+    return color;
+  vec3 lab = oklabFromSrgb(color.rgb);
+  float angle = radians(hue);
+  float c = cos(angle);
+  float s = sin(angle);
+  lab.yz = vec2(c * lab.y - s * lab.z, s * lab.y + c * lab.z);
+  return vec4(srgbFromOklab(lab), color.a);
+}
+
+// The colour i of the palette, i a whole number from 0 to paletteSize() - 1, from the first
+// colour to the last: from dark to light for shades.
+vec4 paletteEntry(float i) {
+  float last = paletteSize() - 1.0;
+  if (palette == PALETTE_TWO_COLORS)
+    return paletteTurned(i < 0.5 ? color_a : color_b);
+  if (palette == PALETTE_THREE_COLORS)
+    return paletteTurned(i < 0.5 ? color_a : (i < 1.5 ? color_b : color_c));
+  if (palette == PALETTE_MONOCHROMATIC)
+    return vec4(paletteFromHsl(vec3(fract(hue / PALETTE_DEGREES), PALETTE_SATURATION,
+                                    mix(PALETTE_DARKEST, PALETTE_LIGHTEST, i / last))), 1.0);
+  if (palette == PALETTE_ANALOGOUS)
+    return paletteHue((i - 1.0) * PALETTE_ANALOGOUS_STEP);
+  if (palette == PALETTE_COMPLEMENTARY)
+    return paletteHue(i * PALETTE_COMPLEMENTARY_STEP);
+  if (palette == PALETTE_TRIADIC)
+    return paletteHue(i * PALETTE_TRIADIC_STEP);
+  if (palette == PALETTE_SPECTRUM)
+    return paletteHue(i / PALETTE_SPECTRUM_SIZE);
+  return vec4(vec3(i / last), 1.0);
+}
+
+// The saturation and the brightness of the inputs, on a colour in OKLab: the chroma scaled,
+// and the lightness moved towards white or black, the chroma fading with it.
+vec3 paletteAdjusted(vec3 lab) {
+  lab.yz *= saturation * (1.0 - abs(brightness));
+  lab.x = brightness > 0.0 ? mix(lab.x, 1.0, brightness) : mix(lab.x, 0.0, -brightness);
+  return srgbFromOklab(lab);
+}
+
+// From one colour of the palette to the next, at a share from 0 to 1: in a straight line in
+// OKLab, or, for the colours chosen by the user, through the hues the shorter way round if
+// the input transition says so. A grey takes the hue of the other colour.
+vec4 paletteBlend(vec4 first, vec4 second, float share) {
+  vec3 labFirst = oklabFromSrgb(first.rgb);
+  vec3 labSecond = oklabFromSrgb(second.rgb);
+  vec4 alpha = vec4(mix(first.a, second.a, share));
+  bool chosen = palette == PALETTE_TWO_COLORS || palette == PALETTE_THREE_COLORS;
+  if (!chosen || transition != TRANSITION_THROUGH_HUES)
+    return vec4(paletteAdjusted(mix(labFirst, labSecond, share)), alpha.a);
+  float chromaFirst = length(labFirst.yz);
+  float chromaSecond = length(labSecond.yz);
+  float hueFirst = chromaFirst > PALETTE_GREY_CHROMA ? atan(labFirst.z, labFirst.y) : 0.0;
+  float hueSecond = chromaSecond > PALETTE_GREY_CHROMA ? atan(labSecond.z, labSecond.y) : hueFirst;
+  if (chromaFirst <= PALETTE_GREY_CHROMA)
+    hueFirst = hueSecond;
+  float turn = mod(hueSecond - hueFirst + PALETTE_HALF_TURN, PALETTE_TURN) - PALETTE_HALF_TURN;
+  float h = hueFirst + turn * share;
+  float chroma = mix(chromaFirst, chromaSecond, share);
+  float lightness = mix(labFirst.x, labSecond.x, share);
+  return vec4(paletteAdjusted(vec3(lightness, chroma * cos(h), chroma * sin(h))), alpha.a);
+}
+
+// The colour of the palette at t, from 0 (its first colour) to 1 (its last). At a softness of
+// 0, each colour has an equal band with sharp edges, smoothed over one pixel; at 1, the colours
+// blend all along, from the first at 0 to the last at 1. pixel is how much t changes from one
+// pixel to the next. blending is set from 0 to 1 where two colours mix, and 0 or 1 elsewhere.
+vec4 paletteRamp(float t, float pixel, out float blending) {
+  t = clamp(reverse_colors ? 1.0 - t : t, 0.0, 1.0);
+  float size = paletteSize();
+  float soft = clamp(softness, 0.0, 1.0);
+  // Entries crossed from 0 to 1: one less at full softness, where the ends are the colours.
+  float span = size - soft;
+  float position = t * span - 0.5 * (1.0 - soft);
+  float index = floor(position);
+  float within = position - index;
+  float width = max(soft, min(pixel * span, 1.0));
+  blending = clamp((within - 0.5) / width + 0.5, 0.0, 1.0);
+  return paletteBlend(paletteEntry(clamp(index, 0.0, size - 1.0)),
+                      paletteEntry(clamp(index + 1.0, 0.0, size - 1.0)), blending);
+}
+// ---- END MapMap palette ----
+
+
 void main() {
-  // Counted from the top left, as the center and the angle.
-  vec2 point = vec2(isf_FragNormCoord.x, 1.0 - isf_FragNormCoord.y);
+  // From the middle of the image, -1 at the left and top edges, 1 at the right and bottom ones.
+  vec2 point = vec2(2.0 * isf_FragNormCoord.x - 1.0, 1.0 - 2.0 * isf_FragNormCoord.y);
   float turn = radians(angle);
+  vec2 fromCenter = point - center;
 
-  // A conic gradient repeats a whole number of times, to meet itself around the centre.
-  float repeatCount = shape == 2 ? max(1.0, floor(repeats + 0.5)) : repeats;
-  float along = positionAlong(point, center, turn) * repeatCount;
-  float amount = fract(along - phase);
-  if (mirror)
-    amount = 1.0 - abs(2.0 * amount - 1.0);
-
-  // The hardness narrows each blend between two colours around its middle: with three
-  // colours, each half, so that Color B keeps its band.
-  vec4 first = swap_colors ? (three_colors ? color_c : color_b) : color_a;
-  vec4 last = swap_colors ? color_a : (three_colors ? color_c : color_b);
-  vec4 color;
-  float share;
-  if (three_colors && amount < 0.5) {
-    share = hardened(2.0 * amount);
-    color = blendColors(first, color_b, share);
-  } else if (three_colors) {
-    share = hardened(2.0 * amount - 1.0);
-    color = blendColors(color_b, last, share);
+  // Position along the shape, in repeats from the start; and how much it changes from one
+  // pixel to the next, measured before the angle of a conic gradient jumps at its start.
+  float along;
+  float pixel;
+  if (shape == 1) {
+    along = length(fromCenter) * repeats;
+    pixel = fwidth(along);
+  } else if (shape == 2) {
+    float count = max(1.0, floor(repeats + 0.5));
+    vec2 local = turned(fromCenter, -turn);
+    float radius = length(local);
+    along = radius > CENTER_EPSILON ? fract(atan(local.y, local.x) / TWO_PI) * count : 0.0;
+    pixel = count * length(fwidth(point)) / (TWO_PI * max(radius, CENTER_EPSILON));
+  } else if (shape == 3) {
+    vec2 local = turned(fromCenter, -turn);
+    along = (abs(local.x) + abs(local.y)) * repeats;
+    pixel = fwidth(along);
   } else {
-    share = hardened(amount);
-    color = blendColors(first, last, share);
+    along = (0.5 * dot(point, vec2(cos(turn), sin(turn))) + 0.5) * repeats;
+    pixel = fwidth(along);
   }
 
+  // Where in its repeat, from 0 to 1, going and coming back with the mirror.
+  float t = fract(along - phase - offset);
+  if (mirror) {
+    t = 1.0 - abs(2.0 * t - 1.0);
+    pixel *= 2.0;
+  }
+
+  // The balance moves the middle of the colours to its value.
+  float middle = clamp(balance, BALANCE_LIMIT, 1.0 - BALANCE_LIMIT);
+  if (t < middle) {
+    pixel *= 0.5 / middle;
+    t = 0.5 * t / middle;
+  } else {
+    pixel *= 0.5 / (1.0 - middle);
+    t = 0.5 + 0.5 * (t - middle) / (1.0 - middle);
+  }
+
+  float blending;
+  vec4 color = paletteRamp(t, pixel, blending);
   // Only where colours blend: plain bands stay plain.
-  if (share > PLAIN && share < 1.0 - PLAIN)
+  if (blending > PLAIN && blending < 1.0 - PLAIN)
     color.rgb += dither(gl_FragCoord.xy) * COLOR_STEP;
   gl_FragColor = color;
 }

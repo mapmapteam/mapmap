@@ -54,6 +54,7 @@ HEADERS += \
     $$CORE/EffectRenderer.h \
     $$CORE/EffectTypes.h \
     $$CORE/Generators.h \
+    $$CORE/LegacyPatterns.h \
     $$CORE/PendingSource.h \
     $$CORE/Serializable.h \
     $$CORE/Setting.h \
@@ -163,6 +164,7 @@ SOURCES += \
     $$CORE/EffectRenderer.cpp \
     $$CORE/EffectTypes.cpp \
     $$CORE/Generators.cpp \
+    $$CORE/LegacyPatterns.cpp \
     $$CORE/PendingSource.cpp \
     $$CORE/Serializable.cpp \
     $$CORE/Setting.cpp \

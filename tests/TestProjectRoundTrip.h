@@ -45,6 +45,7 @@ private slots:
   void skipsLayerWithoutSource();
   void opensBeta2GeneratorsAsShaders();
   void keepsTheSettingsOfThePatterns();
+  void opensPatternsBeforeThePalette();
   void keepsSourcesOfUnknownTypes();
   void formatVersionsCompareInOrder();
   void tellsProjectsOfNewerFormats();

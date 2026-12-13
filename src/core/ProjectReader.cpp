@@ -21,6 +21,7 @@
  */
 #include "ProjectReader.h"
 #include "Generators.h"
+#include "LegacyPatterns.h"
 #include "PendingSource.h"
 #include "SourceTypes.h"
 #include "Shapes.h"
@@ -347,6 +348,9 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
       obj.insert(LEGACY_COLOR_KEY, color.name(QColor::HexRgb));
     }
   }
+
+  // The Gradient before the palette opens as the Gradient of now.
+  typeName = convertLegacyPattern(typeName, &obj);
 
   // Projects saved before the Camera class existed recorded a camera as a
   // plain Video whose URI is a capture device ID: reopen those as cameras.

@@ -21,7 +21,10 @@
 #include "ShaderLibrary.h"
 #include "SourceTypes.h"
 
+#include <QDir>
+#include <QFile>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QSet>
 #include <QJsonObject>
 #include <QTemporaryDir>
@@ -30,6 +33,7 @@
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QSignalSpy>
+#include <climits>
 #include <cmath>
 #include <QtMath>
 #include <memory>
@@ -87,8 +91,8 @@ const int ODD_MIDDLE = ODD_SIZE / 2;
 const int ODD_QUARTER = ODD_SIZE / 4;
 
 /// Largest difference allowed on a colour channel near the end of a smooth gradient, half a
-/// pixel from where it has exactly its colour.
-const int GRADIENT_TOLERANCE = 8;
+/// pixel from where it has exactly its colour: in OKLab, a channel at 0 rises fast at first.
+const int GRADIENT_TOLERANCE = 16;
 
 /// The patterns shipped with MapMap, after the tools to fit shapes.
 const char* const PATTERN_FILES[] = { "gradient.fs", "stripes.fs", "waves.fs", "noise.fs" };
@@ -1472,6 +1476,65 @@ int pixelsOfColor(const QImage& image, int row, const QColor& color)
   return count;
 }
 
+/// Returns the index of the colour of colors nearest to c.
+int nearestColor(const QColor& c, const QList<QColor>& colors)
+{
+  int nearest = 0;
+  int best = INT_MAX;
+  for (int i = 0; i < colors.size(); i++)
+  {
+    const int d = qAbs(c.red() - colors.at(i).red()) + qAbs(c.green() - colors.at(i).green()) +
+                  qAbs(c.blue() - colors.at(i).blue());
+    if (d < best)
+    {
+      best = d;
+      nearest = i;
+    }
+  }
+  return nearest;
+}
+
+/// Returns the number of runs along a row of an image, or along a column, each pixel counted
+/// as the nearest of colors: the pixels smoothed at an edge do not count as runs.
+int nearestRunCount(const QImage& image, int index, const QList<QColor>& colors, bool alongRow = true)
+{
+  int runs = 1;
+  const int length = alongRow ? image.width() : image.height();
+  int before = nearestColor(alongRow ? image.pixelColor(0, index) : image.pixelColor(index, 0), colors);
+  for (int i = 1; i < length; i++)
+  {
+    const int here = nearestColor(alongRow ? image.pixelColor(i, index) : image.pixelColor(index, i), colors);
+    if (here != before)
+      runs++;
+    before = here;
+  }
+  return runs;
+}
+
+/// Returns the number of pixels along a row of an image, or along a column, that are none of
+/// colors: those where they blend.
+int blendedPixels(const QImage& image, int index, const QList<QColor>& colors, bool alongRow = true)
+{
+  int count = 0;
+  const int length = alongRow ? image.width() : image.height();
+  for (int i = 0; i < length; i++)
+  {
+    const QColor c = alongRow ? image.pixelColor(i, index) : image.pixelColor(index, i);
+    bool plain = false;
+    for (const QColor& color : colors)
+      plain = plain || closeColors(c, color);
+    if (!plain)
+      count++;
+  }
+  return count;
+}
+
+/// The marks around the palette block of the shaders, and the inputs it reads.
+const QString PALETTE_BEGIN = QStringLiteral("// ---- BEGIN MapMap palette");
+const QString PALETTE_END = QStringLiteral("// ---- END MapMap palette ----");
+const QStringList PALETTE_INPUTS = { "palette", "color_a", "color_b", "color_c", "transition", "hue",
+                                     "reverse_colors", "saturation", "brightness" };
+
 } // namespace
 
 void TestGenerators::patternsDeclareDescribedSettings()
@@ -1497,7 +1560,7 @@ void TestGenerators::patternsGreyWhatTheyDoNotUse()
   QVERIFY(!settings->find("center")->isActive());
   QVERIFY(settings->find("angle")->isActive());
   QVERIFY(settings->find("reverse")->isActive());
-  settings->find("three_colors")->setValue(true);
+  settings->find("palette")->setValue("three_colors");
   settings->find("shape")->setValue("radial");
   settings->find("speed")->setValue(0.0);
   QVERIFY(settings->find("color_c")->isActive());
@@ -1571,11 +1634,11 @@ void TestGenerators::gradientDrawsItsShapes()
   CHECK_PIXEL(image, ODD_MIDDLE + ODD_QUARTER, ODD_MIDDLE, image.pixelColor(ODD_MIDDLE, ODD_MIDDLE - ODD_QUARTER));
   QVERIFY(closeColors(image.pixelColor(ODD_MIDDLE + ODD_QUARTER, ODD_MIDDLE), TEAL, GRADIENT_TOLERANCE));
 
-  // Moved centre: the first colour follows it.
-  set(*gradient, "center", QPointF(0.25, 0.75));
+  // Moved centre, counted from the middle of the image: the first colour follows it.
+  set(*gradient, "center", QPointF(-0.5, 0.5));
   image = drawnImage(*gradient);
   QVERIFY(closeColors(image.pixelColor(ODD_QUARTER, ODD_SIZE - 1 - ODD_QUARTER), ORANGE, GRADIENT_TOLERANCE));
-  set(*gradient, "center", QPointF(0.5, 0.5));
+  set(*gradient, "center", QPointF(0.0, 0.0));
 
   // Conic: the same colour along each ray from the centre, another colour on another ray.
   set(*gradient, "shape", "conic");
@@ -1603,37 +1666,37 @@ void TestGenerators::gradientBlendsTwoOrThreeColors()
   // on the right.
   GeneratorPtr gradient = stillGradient();
   set(*gradient, "mirror", false);
-  set(*gradient, "three_colors", true);
+  set(*gradient, "palette", "three_colors");
   set(*gradient, "color_c", PLUM);
   QImage image = drawnImage(*gradient);
   QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE));
   CHECK_PIXEL(image, ODD_MIDDLE, ODD_MIDDLE, TEAL);
   QVERIFY(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), PLUM, GRADIENT_TOLERANCE));
 
-  // Swapped: the last colour comes first.
-  set(*gradient, "swap_colors", true);
+  // Reversed: the last colour comes first.
+  set(*gradient, "reverse_colors", true);
   image = drawnImage(*gradient);
   QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), PLUM, GRADIENT_TOLERANCE));
   QVERIFY(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE));
 
-  // Two colours, swapped.
-  set(*gradient, "three_colors", false);
+  // Two colours, reversed.
+  set(*gradient, "palette", "two_colors");
   image = drawnImage(*gradient);
   QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), TEAL, GRADIENT_TOLERANCE));
   QVERIFY(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE));
 
-  // Repeated four times, mirrored: the second colour in the middle of each repeat.
-  set(*gradient, "swap_colors", false);
+  // Repeated four times, mirrored, sharp: the second colour in the middle of each repeat.
+  set(*gradient, "reverse_colors", false);
   set(*gradient, "mirror", true);
+  set(*gradient, "softness", 0.0);
   set(*gradient, "repeats", 4.0);
   image = drawnImage(*gradient);
   const int repeatWidth = ODD_SIZE / 4;
   for (int repeat = 0; repeat < 4; repeat++)
-    QVERIFY(closeColors(image.pixelColor(repeat * repeatWidth + repeatWidth / 2, ODD_MIDDLE), TEAL,
-                        2 * GRADIENT_TOLERANCE));
+    CHECK_PIXEL(image, repeat * repeatWidth + repeatWidth / 2, ODD_MIDDLE, TEAL);
 }
 
-void TestGenerators::gradientHardnessGivesPlainBands()
+void TestGenerators::gradientSoftnessGivesPlainBands()
 {
   OffscreenContext gl;
   if (!gl.ok)
@@ -1642,24 +1705,210 @@ void TestGenerators::gradientHardnessGivesPlainBands()
   GeneratorPtr gradient = stillGradient();
   set(*gradient, "shape", "radial");
   set(*gradient, "repeats", 3.0);
-  QVERIFY(colorCount(drawnImage(*gradient)) > 2);
+  QVERIFY(blendedPixels(drawnImage(*gradient), ODD_MIDDLE, { ORANGE, TEAL }) > ODD_MIDDLE);
 
-  // Fully hard: nothing but the two colours, whatever the dithering.
-  set(*gradient, "hardness", 1.0);
+  // Sharp: the two colours, and at most one pixel between them at each edge.
+  set(*gradient, "softness", 0.0);
   const QImage image = drawnImage(*gradient);
-  QCOMPARE(colorCount(image), 2);
   CHECK_PIXEL(image, ODD_MIDDLE, ODD_MIDDLE, ORANGE);
+  QVERIFY(blendedPixels(image, ODD_MIDDLE, { ORANGE, TEAL }) <= nearestRunCount(image, ODD_MIDDLE, { ORANGE, TEAL }));
 
-  // Three colours, fully hard: three bands, Color B between the two others.
+  // Three colours, sharp: three bands, Color B between the two others.
   set(*gradient, "shape", "linear");
   set(*gradient, "repeats", 1.0);
-  set(*gradient, "three_colors", true);
+  set(*gradient, "palette", "three_colors");
   set(*gradient, "color_c", PLUM);
   const QImage threeBands = drawnImage(*gradient);
-  QCOMPARE(colorCount(threeBands), 3);
+  QCOMPARE(nearestRunCount(threeBands, ODD_MIDDLE, { ORANGE, TEAL, PLUM }), 5);
   CHECK_PIXEL(threeBands, 0, ODD_MIDDLE, ORANGE);
   CHECK_PIXEL(threeBands, ODD_QUARTER, ODD_MIDDLE, TEAL);
   CHECK_PIXEL(threeBands, ODD_MIDDLE, ODD_MIDDLE, PLUM);
+}
+
+void TestGenerators::gradientMakesStripes()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Four repeats at 0°, not mirrored, sharp: eight upright stripes, the first of Color A.
+  GeneratorPtr stripes = stillGradient();
+  set(*stripes, "repeats", 4.0);
+  set(*stripes, "mirror", false);
+  set(*stripes, "softness", 0.0);
+  QImage image = drawnImage(*stripes);
+  QCOMPARE(nearestRunCount(image, ODD_MIDDLE, { ORANGE, TEAL }), 8);
+  // A column inside a stripe.
+  const int insideStripe = ODD_MIDDLE - ODD_SIZE / 16;
+  QCOMPARE(runCount(image, insideStripe, false), 1);
+  CHECK_PIXEL(image, 0, ODD_MIDDLE, ORANGE);
+
+  // The share of Color A follows the balance, to a pixel per edge.
+  set(*stripes, "balance", 0.25);
+  image = drawnImage(*stripes);
+  const int expected = ODD_SIZE / 4;
+  const int edges = 8;
+  QVERIFY2(qAbs(pixelsOfColor(image, ODD_MIDDLE, ORANGE) - expected) <= edges,
+           qPrintable(QString("%1 pixels of Color A").arg(pixelsOfColor(image, ODD_MIDDLE, ORANGE))));
+
+  // At 90°, the stripes lie down.
+  set(*stripes, "balance", 0.5);
+  set(*stripes, "angle", 90.0);
+  image = drawnImage(*stripes);
+  QCOMPARE(nearestRunCount(image, ODD_MIDDLE, { ORANGE, TEAL }, false), 8);
+  QCOMPARE(runCount(image, insideStripe, true), 1);
+
+  // Soft edges blend the two colours over more than a pixel.
+  set(*stripes, "softness", 0.5);
+  QVERIFY(blendedPixels(drawnImage(*stripes), ODD_MIDDLE, { ORANGE, TEAL }, false) > 2 * edges);
+}
+
+void TestGenerators::gradientSpeedChangesDoNotJump()
+{
+  // The gradient moves by as many repeats as the time played times the speed; changing the
+  // speed goes on from where it is.
+  GeneratorPtr gradientOwner = shipped("gradient.fs");
+  IsfGenerator* gradient = qobject_cast<IsfGenerator*>(gradientOwner.get());
+  QVERIFY(gradient);
+  const double repeatsPerSecond = 1.0;
+  set(*gradient, "speed", repeatsPerSecond * SECONDS_PER_MINUTE);
+  gradient->play();
+  QTest::qWait(PLAY_MS);
+  set(*gradient, "speed", 0.0);
+  const double stopTime = gradient->time();
+  const double stopped = gradient->generatorValue("phase");
+  QVERIFY2(turnDistance(stopped, stopTime * repeatsPerSecond) < PHASE_TOLERANCE,
+           qPrintable(QString("%1 after %2 s").arg(stopped).arg(stopTime)));
+  QTest::qWait(PLAY_MS);
+  QCOMPARE(gradient->generatorValue("phase"), stopped);
+
+  set(*gradient, "speed", repeatsPerSecond * SECONDS_PER_MINUTE);
+  QVERIFY(turnDistance(gradient->generatorValue("phase"), stopped) < PHASE_TOLERANCE);
+}
+
+void TestGenerators::gradientOffsetMovesItByHand()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Not mirrored: the offset moves the colours along; a whole repeat comes back to the start.
+  GeneratorPtr gradient = stillGradient();
+  set(*gradient, "mirror", false);
+  set(*gradient, "softness", 0.0);
+  const QImage start = drawnImage(*gradient);
+  CHECK_PIXEL(start, ODD_QUARTER, ODD_MIDDLE, ORANGE);
+  set(*gradient, "offset", 0.5);
+  const QImage half = drawnImage(*gradient);
+  CHECK_PIXEL(half, ODD_QUARTER, ODD_MIDDLE, TEAL);
+  set(*gradient, "offset", 1.0);
+  const QImage whole = drawnImage(*gradient);
+  for (int x = 1; x < ODD_SIZE - 1; x++)
+    CHECK_PIXEL(whole, x, ODD_MIDDLE, start.pixelColor(x, ODD_MIDDLE));
+}
+
+void TestGenerators::paletteComputesItsColors()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Complementary, sharp, not mirrored: red on the left, cyan on the right.
+  GeneratorPtr gradient = stillGradient();
+  set(*gradient, "mirror", false);
+  set(*gradient, "softness", 0.0);
+  set(*gradient, "palette", "complementary");
+  QImage image = drawnImage(*gradient);
+  CHECK_PIXEL(image, 0, ODD_MIDDLE, QColor(255, 0, 0));
+  CHECK_PIXEL(image, ODD_SIZE - 1, ODD_MIDDLE, QColor(0, 255, 255));
+
+  // The hue turns them: green and magenta a third of a turn later.
+  set(*gradient, "hue", 120.0);
+  image = drawnImage(*gradient);
+  CHECK_PIXEL(image, 0, ODD_MIDDLE, QColor(0, 255, 0));
+  CHECK_PIXEL(image, ODD_SIZE - 1, ODD_MIDDLE, QColor(255, 0, 255));
+
+  // Grayscale: six greys from black to white, in bands.
+  set(*gradient, "palette", "grayscale");
+  image = drawnImage(*gradient);
+  QCOMPARE(nearestRunCount(image, ODD_MIDDLE, { QColor(0, 0, 0), QColor(51, 51, 51), QColor(102, 102, 102),
+                                                QColor(153, 153, 153), QColor(204, 204, 204), QColor(255, 255, 255) }), 6);
+  CHECK_PIXEL(image, 0, ODD_MIDDLE, QColor(0, 0, 0));
+  CHECK_PIXEL(image, ODD_SIZE - 1, ODD_MIDDLE, QColor(255, 255, 255));
+
+  // The colours chosen are not used by a computed palette, and are pale.
+  QVERIFY(!gradient->settings()->find("color_a")->isActive());
+  QVERIFY(!gradient->settings()->find("transition")->isActive());
+}
+
+void TestGenerators::paletteAdjustsSaturationAndBrightness()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  GeneratorPtr gradient = stillGradient();
+  set(*gradient, "mirror", false);
+  set(*gradient, "softness", 0.0);
+
+  // No saturation: greys, lighter for the lighter colour.
+  set(*gradient, "saturation", 0.0);
+  QImage image = drawnImage(*gradient);
+  const QColor orangeGrey = image.pixelColor(0, ODD_MIDDLE);
+  QVERIFY2(orangeGrey.hsvSaturation() <= NEARLY_GREY_SATURATION, qPrintable(colorText(orangeGrey)));
+  QVERIFY(orangeGrey.lightness() > image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE).lightness());
+
+  // The brightness goes to white, then to black.
+  set(*gradient, "saturation", 1.0);
+  set(*gradient, "brightness", 1.0);
+  CHECK_PIXEL(drawnImage(*gradient), 0, ODD_MIDDLE, QColor(255, 255, 255));
+  set(*gradient, "brightness", -1.0);
+  CHECK_PIXEL(drawnImage(*gradient), 0, ODD_MIDDLE, QColor(0, 0, 0));
+}
+
+void TestGenerators::paletteIsTheSameInEveryShader()
+{
+  // The shipped shaders that have a palette have the same block of GLSL and the same inputs,
+  // but for the palette chosen by default.
+  QString firstBlock;
+  QJsonArray firstInputs;
+  int withPalette = 0;
+  const QDir folder(QStringLiteral(MAPMAP_SHADERS_SOURCE_DIR));
+  for (const QString& fileName : folder.entryList({ "*.fs" }))
+  {
+    QFile file(folder.filePath(fileName));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QString text = QString::fromUtf8(file.readAll());
+    const int begin = text.indexOf(PALETTE_BEGIN);
+    if (begin < 0)
+      continue;
+    const int end = text.indexOf(PALETTE_END, begin);
+    QVERIFY2(end > begin, qPrintable(fileName));
+    const QString block = text.mid(begin, end - begin);
+
+    const int headerStart = text.indexOf("/*") + 2;
+    const QJsonObject header = QJsonDocument::fromJson(text.mid(headerStart, text.indexOf("*/") - headerStart).toUtf8()).object();
+    QJsonArray inputs;
+    for (const QJsonValue& value : header.value("INPUTS").toArray())
+    {
+      QJsonObject input = value.toObject();
+      if (PALETTE_INPUTS.contains(input.value("NAME").toString()))
+      {
+        input.remove("DEFAULT");
+        inputs.append(input);
+      }
+    }
+    QCOMPARE(inputs.size(), PALETTE_INPUTS.size());
+    if (withPalette == 0)
+    {
+      firstBlock = block;
+      firstInputs = inputs;
+    }
+    QVERIFY2(block == firstBlock, qPrintable(fileName + " has another palette block"));
+    QVERIFY2(inputs == firstInputs, qPrintable(fileName + " has other palette inputs"));
+    withPalette++;
+  }
+  QVERIFY(withPalette >= 1);
 }
 
 void TestGenerators::stripesCrossTheImage()
@@ -1815,6 +2064,12 @@ const int ORANGE_MIN_RED = 200;
 const int ORANGE_MIN_GREEN = 100;
 const int ORANGE_MAX_BLUE = 60;
 
+/// Bounds of a vivid orange, with all its red, which the shorter way round the hues goes
+/// through from red to green; a straight line in OKLab loses red sooner, below 245.
+const int VIVID_ORANGE_MIN_RED = 250;
+const int VIVID_ORANGE_MIN_GREEN = 90;
+const int VIVID_ORANGE_MAX_GREEN = 160;
+
 /// Bounds of a blue, on the longer way round: much more blue than red or green.
 const int BLUE_MIN_BLUE = 200;
 const int BLUE_LEAD = 50;
@@ -1826,6 +2081,7 @@ const double WIDE_SOFTNESS = 16.0;
 struct HuesFound
 {
   bool orange = false;
+  bool vividOrange = false;
   bool blue = false;
 };
 
@@ -1838,6 +2094,9 @@ HuesFound huesIn(const QImage& image)
       const QColor c = image.pixelColor(x, y);
       if (c.red() > ORANGE_MIN_RED && c.green() > ORANGE_MIN_GREEN && c.blue() < ORANGE_MAX_BLUE)
         found.orange = true;
+      if (c.red() >= VIVID_ORANGE_MIN_RED && c.green() >= VIVID_ORANGE_MIN_GREEN &&
+          c.green() <= VIVID_ORANGE_MAX_GREEN && c.blue() < ORANGE_MAX_BLUE)
+        found.vividOrange = true;
       if (c.blue() > BLUE_MIN_BLUE && c.blue() > c.red() + BLUE_LEAD && c.blue() > c.green() + BLUE_LEAD)
         found.blue = true;
     }
@@ -1852,19 +2111,32 @@ void TestGenerators::patternsBlendThroughTheHues()
   if (!gl.ok)
     QSKIP("No desktop OpenGL context available");
 
-  for (const char* fileName : PATTERN_FILES)
+  // Gradient: Perceptual, a straight line in OKLab, from red to green through orange, losing
+  // red as it gains green; Hue, the shorter way round the hues, keeps all the red longer.
+  GeneratorPtr gradient = shipped("gradient.fs");
+  gradient->setResolution(ODD_SIZE);
+  set(*gradient, "speed", 0.0);
+  set(*gradient, "color_a", PURE_RED);
+  set(*gradient, "color_b", PURE_GREEN);
+  HuesFound found = huesIn(drawnImage(*gradient));
+  QVERIFY(found.orange && !found.vividOrange && !found.blue);
+  set(*gradient, "transition", "hue");
+  found = huesIn(drawnImage(*gradient));
+  QVERIFY(found.orange && found.vividOrange && !found.blue);
+
+  // The others: as Blend says, the longer way round too.
+  for (const char* fileName : { "stripes.fs", "waves.fs", "noise.fs" })
   {
     GeneratorPtr pattern = shipped(fileName);
     pattern->setResolution(ODD_SIZE);
     set(*pattern, "speed", 0.0);
     set(*pattern, "color_a", PURE_RED);
     set(*pattern, "color_b", PURE_GREEN);
-    if (pattern->settings()->find("softness"))
+    if (QLatin1String(fileName) == QLatin1String("stripes.fs"))
       set(*pattern, "softness", WIDE_SOFTNESS);
-    QVERIFY2(pattern->settings()->find("blend"), fileName);
 
     // In a straight line by default: from red to green through dark yellows.
-    HuesFound found = huesIn(drawnImage(*pattern));
+    found = huesIn(drawnImage(*pattern));
     QVERIFY2(!found.orange && !found.blue, fileName);
 
     // The shorter way round the hues: through orange and yellow.
