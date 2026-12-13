@@ -349,7 +349,7 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
     }
   }
 
-  // The Gradient before the palette opens as the Gradient of now.
+  // Stripes and Waves, and the Gradient before the palette, open as the Gradient of now.
   typeName = convertLegacyPattern(typeName, &obj);
 
   // Projects saved before the Camera class existed recorded a camera as a

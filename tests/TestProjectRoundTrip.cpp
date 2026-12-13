@@ -646,8 +646,8 @@ void TestProjectRoundTrip::keepsTheSettingsOfThePatterns()
 
 void TestProjectRoundTrip::opensPatternsBeforeThePalette()
 {
-  // The Gradient with Hardness and Three Colors, as development versions saved it, opens as
-  // the Gradient of now, as close as it can draw it.
+  // Gradient with Hardness and Three Colors, Stripes and Waves, as development versions saved
+  // them, open as the Gradient of now, as close as it can draw them.
   const QByteArray original = readFixture(fixturesDir() + "/legacy-patterns/before-palette.mmp");
   QVERIFY(!original.isEmpty());
   MappingManager manager;
@@ -656,12 +656,17 @@ void TestProjectRoundTrip::opensPatternsBeforeThePalette()
   QCOMPARE(manager.nSources(), 4);
   QCOMPARE(manager.nLayers(), 4);
   const QJsonArray written = parse(writeProject(manager)).value("sources").toArray();
-  QCOMPARE(manager.getSource(0)->typeName(), QString("mapmap.shaders:gradient.fs"));
+  for (int i = 0; i < 3; i++)
+  {
+    QCOMPARE(manager.getSource(i)->typeName(), QString("mapmap.shaders:gradient.fs"));
+    const QJsonObject source = written.at(i).toObject();
+    for (const char* gone : { "hardness", "three_colors", "swap_colors", "blend", "count", "stripe_width", "sharpness" })
+      QVERIFY2(!source.contains(gone), gone);
+  }
+  const double tolerance = 1e-6;
 
-  // Its centre counted from the middle, its hardness turned into a softness.
+  // The gradient: its centre counted from the middle, its hardness turned into a softness.
   const QJsonObject gradient = written.at(0).toObject();
-  for (const char* gone : { "hardness", "three_colors", "swap_colors", "blend" })
-    QVERIFY2(!gradient.contains(gone), gone);
   QCOMPARE(gradient.value("shape").toString(), QString("conic"));
   QCOMPARE(gradient.value("center").toArray(), QJsonArray({ -0.5, 0.5 }));
   QCOMPARE(gradient.value("softness").toDouble(), 0.5);
@@ -670,6 +675,34 @@ void TestProjectRoundTrip::opensPatternsBeforeThePalette()
   QCOMPARE(gradient.value("transition").toString(), QString("hue"));
   QCOMPARE(gradient.value("color_c").toString(), QString("#771155"));
   QCOMPARE(gradient.value("speed").toDouble(), 12.5);
+
+  // The stripes: a linear gradient that does not come back, its pairs repeats, the width of
+  // Color A its balance, the softness from pixels to a share of a stripe.
+  const QJsonObject stripes = written.at(1).toObject();
+  QCOMPARE(stripes.value("shape").toString(), QString("linear"));
+  QCOMPARE(stripes.value("mirror").toBool(), false);
+  QCOMPARE(stripes.value("repeats").toDouble(), 9.0);
+  QCOMPARE(stripes.value("angle").toDouble(), -45.0);
+  QCOMPARE(stripes.value("balance").toDouble(), 0.3);
+  const double stripeWidth = 1024.0 / (9.0 * 2.0);
+  QVERIFY(qAbs(stripes.value("softness").toDouble() - 3.5 / stripeWidth) < tolerance);
+  QCOMPARE(stripes.value("palette").toString(), QString("two_colors"));
+  QCOMPARE(stripes.value("transition").toString(), QString("hue"));
+  QCOMPARE(stripes.value("opacity").toDouble(), 0.75);
+
+  // The waves: rings, mirrored, half a repeat later to start on a crest of Color B.
+  const QJsonObject waves = written.at(2).toObject();
+  QCOMPARE(waves.value("shape").toString(), QString("radial"));
+  QCOMPARE(waves.value("mirror").toBool(), true);
+  QCOMPARE(waves.value("offset").toDouble(), 0.5);
+  QCOMPARE(waves.value("repeats").toDouble(), 7.5);
+  const QJsonArray center = waves.value("center").toArray();
+  QVERIFY(qAbs(center.at(0).toDouble() - 0.2) < tolerance && qAbs(center.at(1).toDouble() + 0.2) < tolerance);
+  QVERIFY(qAbs(waves.value("softness").toDouble() - 0.2) < tolerance);
+  QCOMPARE(waves.value("speed").toDouble(), 30.0);
+
+  // Noise has not changed.
+  QCOMPARE(manager.getSource(3)->typeName(), QString("mapmap.shaders:noise.fs"));
 }
 
 void TestProjectRoundTrip::keepsSourcesOfUnknownTypes()

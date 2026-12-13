@@ -27,9 +27,9 @@
 namespace mmp {
 
 /**
- * Converts the Gradient of the development versions before the shared palette, with
- * Hardness and Three Colors, into the Gradient of now, so that its projects look as close as
- * they can to what they were.
+ * Converts the patterns of the development versions before the shared palette (Stripes,
+ * Waves, and Gradient with Hardness and Three Colors) into the Gradient that replaced them,
+ * so that their projects look as close as they can to what they were.
  *
  * Gives the type to create, and changes the settings of the source in place; a source of
  * another type, or a Gradient already of the new kind, is left as it is.

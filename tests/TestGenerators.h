@@ -71,9 +71,6 @@ private slots:
   void paletteComputesItsColors();
   void paletteAdjustsSaturationAndBrightness();
   void paletteIsTheSameInEveryShader();
-  void stripesCrossTheImage();
-  void stripesSpeedChangesDoNotJump();
-  void wavesDrawLinesAndRings();
   void noiseIsTheSameAtTheSameMoment();
   void patternsBlendThroughTheHues();
 };
