@@ -258,7 +258,7 @@ bool OscInterface::applyAction(MainWindow &main_window, const OscAction& action)
     // Nobody may be there to answer the question to save: never ask it.
     if (action.value.toBool())
     {
-      main_window.closeDiscardingChanges();
+      main_window.requestQuit(true);
       return true;
     }
     if (main_window.isWindowModified())
@@ -267,7 +267,7 @@ bool OscInterface::applyAction(MainWindow &main_window, const OscAction& action)
                     "Save it first, or send /mapmap/quit 1 to quit without saving.";
       return false;
     }
-    main_window.close();
+    main_window.requestQuit(false);
     return true;
   case OscAction::PlayAll:   main_window.play();   return true;
   case OscAction::PauseAll:  main_window.pause();  return true;

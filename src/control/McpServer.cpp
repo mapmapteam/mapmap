@@ -322,7 +322,8 @@ QJsonObject McpServer::handleToolsCall(const QJsonObject& params)
       return textResult("The project has unsaved changes: save it with save_project, "
                         "or call quit with discard_changes set to true to lose them.", true);
     // Defer so we can still send the HTTP response.
-    QMetaObject::invokeMethod(_mainWindow, discardChanges ? "closeDiscardingChanges" : "close",
+    MainWindow* window = _mainWindow;
+    QMetaObject::invokeMethod(window, [window, discardChanges]() { window->requestQuit(discardChanges); },
                               Qt::QueuedConnection);
     return textResult(discardChanges ? "Quitting MapMap without saving." : "Quitting MapMap.");
   }
