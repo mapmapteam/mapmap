@@ -56,6 +56,7 @@
 #include "TestOutputScreen.h"
 #include "TestTranslations.h"
 #include "TestAutoMap.h"
+#include "TestRecovery.h"
 
 namespace {
 
@@ -229,6 +230,10 @@ int main(int argc, char** argv)
   }
   {
     TestAutoMap test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestRecovery test;
     status |= runTests(&test, argc, argv);
   }
   {
