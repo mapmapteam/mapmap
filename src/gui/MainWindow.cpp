@@ -2859,7 +2859,8 @@ void MainWindow::sourceListEditEnd(QWidget *editor)
 void MainWindow::openRecentFile()
 {
   QAction *action = qobject_cast<QAction *>(sender());
-  if (action)
+  // Offer to save the changes first, as open() does.
+  if (action && okToContinue())
     loadFile(action->data().toString());
 }
 
