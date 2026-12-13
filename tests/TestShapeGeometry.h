@@ -26,6 +26,8 @@ private slots:
   void parallelogramIsNotSplit();
   void trapezoidIsSplitDownToMinimumArea();
   void depthLimitsSplits();
+  void slightlyBentQuadIsSplitAFewTimes();
+  void trianglesStayCloseToTheQuad();
   void subQuadsCoverTheQuad();
   void quadIsTwoTriangles();
   void ellipseIsAFanOfTriangles();

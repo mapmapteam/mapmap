@@ -63,11 +63,11 @@ struct QuadCorners
  */
 namespace ShapeGeometry {
 
-/// Below this difference of dot products, a source quad counts as a parallelogram.
-const float INPUT_PARALLELOGRAM_THRESHOLD = 0.0001f;
+/// Largest gap, in pixels of the source, between a quad of a mesh and its two triangles on the source.
+const float MAX_INPUT_ERROR = 0.25f;
 
-/// Below this difference of dot products, a destination quad counts as a parallelogram.
-const float OUTPUT_PARALLELOGRAM_THRESHOLD = 0.001f;
+/// Largest gap, in pixels of the output, between a quad of a mesh and its two triangles on the destination.
+const float MAX_OUTPUT_ERROR = 0.25f;
 
 /// No limit to the number of times a quad is split in four.
 const int UNLIMITED_DEPTH = -1;
@@ -89,10 +89,13 @@ QVector<TexturedVertex> rectangle(const QRectF& rect);
 QVector<TexturedVertex> triangle(const QRectF& textureRect, const QPointF input[3], const QPointF output[3]);
 
 /**
- * Splits a quad of a mesh in smaller quads until each one is close enough to a
- * parallelogram, on the source and on the destination, for two triangles to show
- * it without visible distortion. Technique from Oliveira, M. "Correcting Texture
- * Mapping Errors Introduced by Graphics Hardware".
+ * Splits a quad of a mesh in smaller quads until its two triangles show it without visible distortion.
+ *
+ * A quad of a mesh joins its source and its destination point by point: the point at (u, v) of
+ * the source, between 0 and 1 along each pair of sides, shows at (u, v) of the destination. Two
+ * triangles bend this along their diagonal, by at most a quarter of a - b + c - d, for corners
+ * a, b, c, d. Each split divides this gap by four, until it is below MAX_INPUT_ERROR on the source
+ * and MAX_OUTPUT_ERROR on the destination.
  *
  * @param quad the corners of the quad; its output corners are in the coordinates of the graphics item
  * @param outputArea the area of the bounding box of the output corners

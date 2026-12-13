@@ -95,6 +95,36 @@ qreal quadArea(const QPointF corners[QuadCorners::N_CORNERS])
   return std::fabs(twiceArea) / 2;
 }
 
+/// The point at (u, v) of a quad, between 0 and 1 along each pair of its sides.
+QPointF bilinear(const QPointF corners[QuadCorners::N_CORNERS], qreal u, qreal v)
+{
+  return (1 - u) * (1 - v) * corners[0] + u * (1 - v) * corners[1] +
+         u * v * corners[2] + (1 - u) * v * corners[3];
+}
+
+/// The point at (u, v) of the two triangles of a quad, corners 0, 1, 2 and corners 0, 2, 3.
+QPointF onTriangles(const QPointF corners[QuadCorners::N_CORNERS], qreal u, qreal v)
+{
+  if (v <= u)
+    return corners[0] + u * (corners[1] - corners[0]) + v * (corners[2] - corners[1]);
+  return corners[0] + v * (corners[3] - corners[0]) + u * (corners[2] - corners[3]);
+}
+
+/// The largest distance between a quad and its two triangles, over a grid of points.
+qreal largestTrianglesError(const QPointF corners[QuadCorners::N_CORNERS])
+{
+  static const int N_STEPS = 8;
+  qreal largest = 0;
+  for (int i = 0; i <= N_STEPS; i++)
+    for (int j = 0; j <= N_STEPS; j++)
+    {
+      const qreal u = qreal(i) / N_STEPS;
+      const qreal v = qreal(j) / N_STEPS;
+      largest = std::max(largest, QLineF(bilinear(corners, u, v), onTriangles(corners, u, v)).length());
+    }
+  return largest;
+}
+
 /// A trapezoid narrower at the top: none of its sub-quads is a parallelogram.
 const QPointF TRAPEZOID[QuadCorners::N_CORNERS] = {
   QPointF(300, 0), QPointF(500, 0), QPointF(800, 400), QPointF(0, 400)
@@ -141,14 +171,16 @@ void TestShapeGeometry::parallelogramIsNotSplit()
 
 void TestShapeGeometry::trapezoidIsSplitDownToMinimumArea()
 {
+  // Large enough to stop the splits before the triangles come close to the quad.
+  static const int LARGE_MIN_AREA = 20000;
   const QuadCorners quad = quadOnTexture(TRAPEZOID);
   const float area = outputArea(quad);
   QVector<QuadCorners> subQuads;
-  ShapeGeometry::subdivideQuad(quad, area, MIN_AREA, ShapeGeometry::UNLIMITED_DEPTH, subQuads);
+  ShapeGeometry::subdivideQuad(quad, area, LARGE_MIN_AREA, ShapeGeometry::UNLIMITED_DEPTH, subQuads);
 
   // Every split divides the area by four, until it is below the minimum.
   int depth = 0;
-  for (float a = area; a >= MIN_AREA; a /= 4)
+  for (float a = area; a >= LARGE_MIN_AREA; a /= 4)
     depth++;
   QCOMPARE(subQuads.size(), int(std::pow(4, depth)));
 }
@@ -161,6 +193,43 @@ void TestShapeGeometry::depthLimitsSplits()
     QVector<QuadCorners> subQuads;
     ShapeGeometry::subdivideQuad(quad, outputArea(quad), MIN_AREA, maxDepth, subQuads);
     QCOMPARE(subQuads.size(), int(std::pow(4, maxDepth)));
+  }
+}
+
+void TestShapeGeometry::slightlyBentQuadIsSplitAFewTimes()
+{
+  // A square of 1024 pixels on an output of 1600 x 1200, with its corners moved by hand: the
+  // middle of its triangles is 10 pixels away from that of the quad. Three splits bring it
+  // to 10 / 64 pixels, below MAX_OUTPUT_ERROR; two would leave 10 / 16 pixels.
+  static const int N_EXPECTED_SUB_QUADS = 64;
+  QuadCorners quad;
+  quad.input[0] = QPointF(0, 0);
+  quad.input[1] = QPointF(1024, 0);
+  quad.input[2] = QPointF(1024, 1024);
+  quad.input[3] = QPointF(0, 1024);
+  quad.output[0] = QPointF(-3.39, -4.71);
+  quad.output[1] = QPointF(1585.43, -7.95);
+  quad.output[2] = QPointF(1617.22, 1192.05);
+  quad.output[3] = QPointF(-7.95, 1215.89);
+  QVector<QuadCorners> subQuads;
+  ShapeGeometry::subdivideQuad(quad, outputArea(quad), MIN_AREA, ShapeGeometry::UNLIMITED_DEPTH, subQuads);
+  QCOMPARE(subQuads.size(), N_EXPECTED_SUB_QUADS);
+}
+
+void TestShapeGeometry::trianglesStayCloseToTheQuad()
+{
+  // Bent on the source too, and split without a minimum area.
+  QuadCorners quad = quadOnTexture(TRAPEZOID);
+  quad.input[2] += QPointF(30, 20);
+  QVector<QuadCorners> subQuads;
+  ShapeGeometry::subdivideQuad(quad, outputArea(quad), 0, ShapeGeometry::UNLIMITED_DEPTH, subQuads);
+  QVERIFY(subQuads.size() > 1);
+
+  // Each sub-quad is a part of the quad: drawn as two triangles, it stays within the tolerances.
+  for (const QuadCorners& sub : subQuads)
+  {
+    QVERIFY(largestTrianglesError(sub.output) <= ShapeGeometry::MAX_OUTPUT_ERROR + EPSILON);
+    QVERIFY(largestTrianglesError(sub.input) <= ShapeGeometry::MAX_INPUT_ERROR + EPSILON);
   }
 }
 
