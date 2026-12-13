@@ -213,6 +213,12 @@ MapMap keeps the position in the cycle as a 32-bit fraction of a cycle, as the o
 
 The other parameters of MadMapper (`speed_curve`, `strob`, `bpm_sync`…), the shape `Noise` and the other types of generators (`damper`, `adsr`, `pass_thru`…) are ignored, with a warning: such a generator gives 0. A generator given several speeds takes the first of `speed`, `period` and `bpm`.
 
+## The shared palette of the shipped generators
+
+Gradient takes its colours from a palette that other shipped shaders will share. It is not a key of ISF: each shader that has it holds the same inputs (`palette`, `color_a`, `color_b`, `color_c`, `transition`, `hue`, `reverse_colors`, `saturation`, `brightness`) and the same block of GLSL, between the lines `// ---- BEGIN MapMap palette` and `// ---- END MapMap palette ----`, so that the file stays standard ISF and opens in other software. Only the palette chosen by default may differ. The test `paletteIsTheSameInEveryShader` checks it: a change to the block is made in every shader at once.
+
+The block gives `paletteRamp(t, pixel, blending)`, the colour at `t`, from 0 to 1, with a `softness` from bands of plain colour (0) to colours blended all along (1). The colours chosen blend in a straight line in OKLab, or through the hues between them; the computed palettes take their colours from one hue, as Color Wheel does.
+
 ## Translating the shipped shaders
 
 The texts of the shipped shaders (their names, labels, groups, descriptions and option labels) are translated in the context "Shaders". After changing a shipped shader, run `python3 scripts/extract-shader-strings.py`: it writes them to `src/core/ShaderStrings.cpp`, where `lupdate` finds them. A test fails until it is run.

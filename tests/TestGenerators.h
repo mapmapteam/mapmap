@@ -64,7 +64,13 @@ private slots:
   void patternsMoveByDefault();
   void gradientDrawsItsShapes();
   void gradientBlendsTwoOrThreeColors();
-  void gradientHardnessGivesPlainBands();
+  void gradientSoftnessGivesPlainBands();
+  void gradientMakesStripes();
+  void gradientSpeedChangesDoNotJump();
+  void gradientOffsetMovesItByHand();
+  void paletteComputesItsColors();
+  void paletteAdjustsSaturationAndBrightness();
+  void paletteIsTheSameInEveryShader();
   void stripesCrossTheImage();
   void stripesSpeedChangesDoNotJump();
   void wavesDrawLinesAndRings();

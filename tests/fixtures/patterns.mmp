@@ -13,61 +13,56 @@
       "shape": "conic",
       "angle": 30,
       "center": [
-        0.25,
-        0.75
+        -0.5,
+        0.5
       ],
       "repeats": 3,
       "mirror": false,
-      "hardness": 0.5,
+      "balance": 0.25,
+      "softness": 0.4,
+      "palette": "three_colors",
       "color_a": "#ff8800",
       "color_b": "#0088aa",
       "color_c": "#771155",
-      "three_colors": true,
-      "swap_colors": true,
-      "blend": "hue",
+      "transition": "hue",
+      "hue": -45,
+      "reverse_colors": true,
+      "saturation": 0.6,
+      "brightness": -0.2,
+      "offset": 0.3,
       "speed": 12.5,
       "reverse": true
     },
     {
-      "type": "mapmap.shaders:stripes.fs",
+      "type": "mapmap.shaders:gradient.fs",
       "id": 2,
-      "name": "Stripes",
+      "name": "Complementary",
       "locked": false,
       "opacity": 0.75,
       "x": 0,
       "y": 0,
       "resolution": 1024,
-      "count": 9,
+      "shape": "diamond",
       "angle": -45,
-      "stripe_width": 0.3,
-      "softness": 3.5,
+      "center": [
+        0.2,
+        -0.2
+      ],
+      "repeats": 9,
+      "mirror": true,
+      "balance": 0.5,
+      "softness": 0,
+      "palette": "complementary",
       "color_a": "#112233",
       "color_b": "#ddeeff",
-      "blend": "rainbow",
+      "color_c": "#808080",
+      "transition": "perceptual",
+      "hue": 120,
+      "reverse_colors": false,
+      "saturation": 1,
+      "brightness": 0,
+      "offset": 0,
       "speed": 0,
-      "reverse": true
-    },
-    {
-      "type": "mapmap.shaders:waves.fs",
-      "id": 3,
-      "name": "Waves",
-      "locked": false,
-      "opacity": 1,
-      "x": 0,
-      "y": 0,
-      "resolution": 256,
-      "shape": "rings",
-      "angle": 90,
-      "center": [
-        0.6,
-        0.4
-      ],
-      "count": 7.5,
-      "sharpness": 0.8,
-      "color_a": "#000044",
-      "color_b": "#ffcc00",
-      "blend": "hue",
-      "speed": 30,
       "reverse": false
     },
     {
@@ -193,65 +188,6 @@
           [
             512,
             1024
-          ]
-        ]
-      }
-    },
-    {
-      "type": "mapmap:texture-layer",
-      "id": 3,
-      "depth": 3,
-      "name": "Waves on a quad",
-      "locked": false,
-      "opacity": 1,
-      "solo": false,
-      "visible": true,
-      "source_id": 3,
-      "destination": {
-        "type": "mapmap:mesh",
-        "locked": false,
-        "n_columns": 2,
-        "n_rows": 2,
-        "vertices": [
-          [
-            0,
-            500
-          ],
-          [
-            400,
-            520
-          ],
-          [
-            10,
-            800
-          ],
-          [
-            380,
-            820
-          ]
-        ]
-      },
-      "source": {
-        "type": "mapmap:mesh",
-        "locked": false,
-        "n_columns": 2,
-        "n_rows": 2,
-        "vertices": [
-          [
-            0,
-            0
-          ],
-          [
-            256,
-            0
-          ],
-          [
-            0,
-            256
-          ],
-          [
-            256,
-            256
           ]
         ]
       }

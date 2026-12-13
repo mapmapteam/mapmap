@@ -28,6 +28,7 @@ HEADERS += $$PWD/BlendMode.h \
     $$PWD/MidiMessage.h \
     $$PWD/MetaObjectRegistry.h \
     $$PWD/MM.h \
+    $$PWD/LegacyPatterns.h \
     $$PWD/PendingSource.h \
     $$PWD/Source.h \
     $$PWD/SourceTypes.h \
@@ -76,6 +77,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/MidiMessage.cpp \
     $$PWD/MetaObjectRegistryBuiltins.cpp \
     $$PWD/MM.cpp \
+    $$PWD/LegacyPatterns.cpp \
     $$PWD/PendingSource.cpp \
     $$PWD/Source.cpp \
     $$PWD/SourceTypes.cpp \

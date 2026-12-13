@@ -622,15 +622,15 @@ void TestProjectRoundTrip::opensBeta2GeneratorsAsShaders()
 
 void TestProjectRoundTrip::keepsTheSettingsOfThePatterns()
 {
-  // Gradient, Stripes, Waves and Noise, each with settings other than their defaults, centres
-  // included: saved, they are written back as they were read.
+  // Two gradients and a noise, each with settings other than their defaults, centres and
+  // palettes included: saved, they are written back as they were read.
   const QByteArray original = readFixture(fixturesDir() + "/patterns.mmp");
   QVERIFY(!original.isEmpty());
   MappingManager manager;
   QString error;
   QVERIFY2(readProject(manager, original, &error), qPrintable(error));
-  QCOMPARE(manager.nSources(), 4);
-  QCOMPARE(manager.nLayers(), 4);
+  QCOMPARE(manager.nSources(), 3);
+  QCOMPARE(manager.nLayers(), 3);
 
   const QJsonArray originalSources = parse(original).value("sources").toArray();
   const QJsonArray writtenSources = parse(writeProject(manager)).value("sources").toArray();
@@ -642,6 +642,34 @@ void TestProjectRoundTrip::keepsTheSettingsOfThePatterns()
     QVERIFY(!written.take("shader_hash").toString().isEmpty());
     QCOMPARE(written, originalSources.at(i).toObject());
   }
+}
+
+void TestProjectRoundTrip::opensPatternsBeforeThePalette()
+{
+  // The Gradient with Hardness and Three Colors, as development versions saved it, opens as
+  // the Gradient of now, as close as it can draw it.
+  const QByteArray original = readFixture(fixturesDir() + "/legacy-patterns/before-palette.mmp");
+  QVERIFY(!original.isEmpty());
+  MappingManager manager;
+  QString error;
+  QVERIFY2(readProject(manager, original, &error), qPrintable(error));
+  QCOMPARE(manager.nSources(), 4);
+  QCOMPARE(manager.nLayers(), 4);
+  const QJsonArray written = parse(writeProject(manager)).value("sources").toArray();
+  QCOMPARE(manager.getSource(0)->typeName(), QString("mapmap.shaders:gradient.fs"));
+
+  // Its centre counted from the middle, its hardness turned into a softness.
+  const QJsonObject gradient = written.at(0).toObject();
+  for (const char* gone : { "hardness", "three_colors", "swap_colors", "blend" })
+    QVERIFY2(!gradient.contains(gone), gone);
+  QCOMPARE(gradient.value("shape").toString(), QString("conic"));
+  QCOMPARE(gradient.value("center").toArray(), QJsonArray({ -0.5, 0.5 }));
+  QCOMPARE(gradient.value("softness").toDouble(), 0.5);
+  QCOMPARE(gradient.value("palette").toString(), QString("three_colors"));
+  QCOMPARE(gradient.value("reverse_colors").toBool(), true);
+  QCOMPARE(gradient.value("transition").toString(), QString("hue"));
+  QCOMPARE(gradient.value("color_c").toString(), QString("#771155"));
+  QCOMPARE(gradient.value("speed").toDouble(), 12.5);
 }
 
 void TestProjectRoundTrip::keepsSourcesOfUnknownTypes()
