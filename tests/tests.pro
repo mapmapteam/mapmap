@@ -112,6 +112,8 @@ HEADERS += \
     TestFrameStats.h \
     TestMediaCues.h \
     TestUidAllocator.h \
+    TestMcpAccess.h \
+    $$CONTROL/McpAccess.h \
     TestShape.h \
     TestShapeGeometry.h \
     TestShapeRenderer.h \
@@ -222,6 +224,8 @@ SOURCES += \
     TestFrameStats.cpp \
     TestMediaCues.cpp \
     TestUidAllocator.cpp \
+    TestMcpAccess.cpp \
+    $$CONTROL/McpAccess.cpp \
     TestShape.cpp \
     TestShapeGeometry.cpp \
     TestShapeRenderer.cpp \
