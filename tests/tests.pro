@@ -107,6 +107,8 @@ HEADERS += \
     $$CORE/MappingManager.h \
     $$CORE/ProjectReader.h \
     $$CORE/ProjectWriter.h \
+    $$CORE/RecoveryPolicy.h \
+    $$CORE/RecoveryStore.h \
     TestMaths.h \
     TestUtil.h \
     TestFrameStats.h \
@@ -142,7 +144,8 @@ HEADERS += \
     TestEffects.h \
     TestOutputScreen.h \
     TestTranslations.h \
-    TestAutoMap.h
+    TestAutoMap.h \
+    TestRecovery.h
 
 SOURCES += \
     $$CORE/MM.cpp \
@@ -217,6 +220,8 @@ SOURCES += \
     $$CORE/MappingManager.cpp \
     $$CORE/ProjectReader.cpp \
     $$CORE/ProjectWriter.cpp \
+    $$CORE/RecoveryPolicy.cpp \
+    $$CORE/RecoveryStore.cpp \
     $$CORE/MetaObjectRegistryBuiltins.cpp \
     main.cpp \
     TestMaths.cpp \
@@ -254,7 +259,8 @@ SOURCES += \
     TestEffects.cpp \
     TestOutputScreen.cpp \
     TestTranslations.cpp \
-    TestAutoMap.cpp
+    TestAutoMap.cpp \
+    TestRecovery.cpp
 
 # The scan with structured light and the faces found from it: everything but the dialog.
 HEADERS += $$AUTOMAP/AutoMapFrameSource.h $$AUTOMAP/AutoMapScan.h $$AUTOMAP/ContourSimplifier.h \

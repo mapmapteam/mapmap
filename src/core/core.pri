@@ -36,6 +36,8 @@ HEADERS += $$PWD/BlendMode.h \
     $$PWD/ProjectTypes.h \
     $$PWD/ProjectReader.h \
     $$PWD/ProjectWriter.h \
+    $$PWD/RecoveryPolicy.h \
+    $$PWD/RecoveryStore.h \
     $$PWD/Serializable.h \
     $$PWD/Setting.h \
     $$PWD/SettingJson.h \
@@ -85,6 +87,8 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/ProjectTypes.cpp \
     $$PWD/ProjectReader.cpp \
     $$PWD/ProjectWriter.cpp \
+    $$PWD/RecoveryPolicy.cpp \
+    $$PWD/RecoveryStore.cpp \
     $$PWD/Serializable.cpp \
     $$PWD/Setting.cpp \
     $$PWD/SettingJson.cpp \
