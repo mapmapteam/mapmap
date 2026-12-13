@@ -105,10 +105,13 @@ The command `/mm:open-pr` of the `mm` plugin does all of this.
 | `docs/extensions` | What MapMap reads of the ISF format, and what it adds |
 | `resources/shaders` | The ISF shaders shipped with MapMap: Checker, Grid, Color Wheel |
 | `scripts` | Build and release scripts |
+| `.agents/skills` | Skills for coding agents, in the open Agent Skills format; `.claude/skills` is a link to it |
 
 ## When you change something
 
 - A new OSC command adds cases to `tests/TestOsc.cpp` and a line to `docs/informations/osc.md`.
+
+- A change of the MCP server that its tool descriptions do not tell (how to connect, a pitfall, a workaround) updates `.agents/skills/mapmap-mcp/SKILL.md`.
 
 - A new setting is declared once, in the constructor of its class (see `src/core/Setting.h`); it adds a case to the project round-trip test. Its id is in lowercase, with underscores between words (`n_columns`): it is its name in OSC addresses, in MCP and in project files. A setting that is renamed keeps its old name with `formerId()`, so that existing projects still open. An id that several files name, and its former names, are constants of `src/core/ProjectLabels.h`. When a project gives both names, the new one is read; only the new one is written.
 
