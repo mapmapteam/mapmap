@@ -49,6 +49,8 @@
 #include "OutputResolutionEditor.h"
 #include "AboutDialog.h"
 #include "WelcomeDialog.h"
+#include "ProjectRecovery.h"
+#include "RecoveryDialog.h"
 #include "ShortcutWindow.h"
 #include "Commands.h"
 #include "ProjectWriter.h"
@@ -308,6 +310,15 @@ MainWindow::MainWindow()
 
   // UndoStack
   undoStack = new QUndoStack(this);
+
+  // The backup copies: each command done, undone or redone is a change.
+  _recovery = new ProjectRecovery([this] { return projectSnapshot(); }, this);
+  connect(undoStack, &QUndoStack::indexChanged, _recovery, &ProjectRecovery::noteChange);
+  // Going to another program: what was not copied yet is copied, in case it never comes back.
+  connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+    if (state != Qt::ApplicationActive)
+      _recovery->copyNow();
+  });
 
   // Create everything.
   createLayout();
@@ -1029,11 +1040,14 @@ void MainWindow::handleElementSettingChanged(uid elementId, const QString& path,
   // Whatever changed it (the panel, an editor, a key, MIDI, OSC or MCP), a setting the project
   // file keeps makes the project modified, so that quitting asks to save it. Opening a project
   // sets it back to unmodified once it is read (see setCurrentFile()).
-  if (!isWindowModified())
+  // Each change of such a setting counts for the backup copies (see ProjectRecovery).
+  const Element* element = qobject_cast<const Element*>(sender());
+  const Setting* setting = element ? element->settings()->find(path) : nullptr;
+  if (setting && setting->info().isStored())
   {
-    const Element* element = qobject_cast<const Element*>(sender());
-    const Setting* setting = element ? element->settings()->find(path) : nullptr;
-    if (setting && setting->info().isStored())
+    if (isWindowModified())
+      _recovery->noteChange();
+    else
       windowModified();
   }
 
@@ -1569,6 +1583,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
   // Popup dialog allowing the user to save before closing, unless the changes are dropped.
   if (_closingDiscardingChanges || okToContinue())
   {
+    // Quitting normally: nothing to recover next time, the copies stay.
+    _recovery->release();
     // Save settings
     writeSettings();
 //    _preferenceDialog->saveSettings();
@@ -1691,7 +1707,7 @@ void MainWindow::dropEvent(QDropEvent *event)
         // Test if is mmp file and exit loop
         if (fileSupported(fileName, MM::FILE_EXTENSION)) {
           if (okToContinue()) {
-            loadFile(fileName);
+            openProjectFile(fileName);
           }
           // Exit for prevent drag to many project files
           break;
@@ -1750,7 +1766,7 @@ void MainWindow::open()
 #endif
 
     if (! fileName.isEmpty())
-      loadFile(fileName);
+      openProjectFile(fileName);
   }
 
   // Restart video playback. XXX Hack
@@ -2861,7 +2877,7 @@ void MainWindow::openRecentFile()
   QAction *action = qobject_cast<QAction *>(sender());
   // Offer to save the changes first, as open() does.
   if (action && okToContinue())
-    loadFile(action->data().toString());
+    openProjectFile(action->data().toString());
 }
 
 void MainWindow::openRecentVideo()
@@ -3227,6 +3243,7 @@ void MainWindow::deleteSource(uid sourceId, bool replace)
 void MainWindow::windowModified()
 {
   setWindowModified(true);
+  _recovery->noteChange();
   updateStatusBar();
   updateLayerActions();
 }
@@ -3605,6 +3622,11 @@ void MainWindow::createActions()
     recentVideoActions[i]->setVisible(false);
     connect(recentVideoActions[i], &QAction::triggered, this, &MainWindow::openRecentVideo);
   }
+
+  // The backup copies of the open project.
+  recoverAction = new QAction(tr("Recover a Backup Copy…"), this);
+  recoverAction->setToolTip(tr("Open one of the backup copies MapMap made of this project"));
+  connect(recoverAction, &QAction::triggered, this, &MainWindow::recoverBackupCopy);
 
   // Clear recent video list action
   clearRecentFileActions = new QAction(this);
@@ -4436,6 +4458,7 @@ void MainWindow::createMenus()
     recentFileMenu->addAction(recentFileActions[i]);
   }
   recentFileMenu->addAction(clearRecentFileActions);
+  fileMenu->addAction(recoverAction);
 
   // Recent import video
   recentVideoMenu = fileMenu->addMenu(tr("Open Recents Videos"));
@@ -4834,7 +4857,19 @@ void MainWindow::createStatusBar()
   }
   showSound();
 
+  // When the latest backup copy was made, or that they are paused.
+  recoveryLabel = new QLabel(statusBar());
+  recoveryLabel->setFrameStyle(QFrame::Panel | QFrame::Sunken);
+  recoveryLabel->setContentsMargins(2, 0, 2, 0);
+  recoveryLabel->setVisible(false);
+  connect(_recovery, &ProjectRecovery::statusChanged, this, [this] {
+    const QString text = _recovery->statusText();
+    recoveryLabel->setText(text);
+    recoveryLabel->setVisible(!text.isEmpty());
+  });
+
   // Add permanently into the statut bar
+  statusBar()->addPermanentWidget(recoveryLabel);
   statusBar()->addPermanentWidget(learnedKeysLabel);
   statusBar()->addPermanentWidget(currentMessageLabel, 5);
   statusBar()->addPermanentWidget(lastActionLabel, 4);
@@ -4993,6 +5028,11 @@ bool MainWindow::okToContinue()
 
 bool MainWindow::loadFile(const QString &fileName)
 {
+  return loadProjectFile(fileName, fileName);
+}
+
+bool MainWindow::loadProjectFile(const QString& fileName, const QString& projectFile)
+{
   QFile file(fileName);
   QDir currentDir;
 
@@ -5008,7 +5048,7 @@ bool MainWindow::loadFile(const QString &fileName)
   // Keep the current project until the file structure has been checked.
   ProjectReader reader(*mappingManager, [this](const QString& uri, bool isImage) {
     return fileExists(uri) ? uri : locateMediaFile(uri, isImage);
-  }, QFileInfo(fileName).absolutePath());
+  }, projectFile.isEmpty() ? QString() : QFileInfo(projectFile).absolutePath());
   if (!reader.readFile(&file, [this]() { clearProject(); }))
   {
     QMessageBox::warning(this, tr("Error reading mapping project file"),
@@ -5037,7 +5077,7 @@ bool MainWindow::loadFile(const QString &fileName)
   // A later version may have written what this one does not know: say so now, and ask again
   // before saving over the file (see confirmSaveOverNewerFormat()).
   _newerFormat = reader.newerFormat();
-  _newerFormatFile = _newerFormat.isEmpty() ? QString() : QFileInfo(fileName).absoluteFilePath();
+  _newerFormatFile = _newerFormat.isEmpty() || projectFile.isEmpty() ? QString() : QFileInfo(projectFile).absoluteFilePath();
   if (!_newerFormat.isEmpty())
     QMessageBox::information(this, tr("Project of a later version"),
                              tr("This project was saved by a later version of MapMap, in the format %1; "
@@ -5055,7 +5095,8 @@ bool MainWindow::loadFile(const QString &fileName)
                                 "They are kept with their layers, which show a \"missing\" image, "
                                 "and saved as they are.")
                              .arg(reader.pendingTypes().join(", ")));
-  settings.setValue("defaultProjectDir", currentDir.absoluteFilePath(fileName));
+  if (!projectFile.isEmpty())
+    settings.setValue("defaultProjectDir", currentDir.absoluteFilePath(projectFile));
 
   // Before the show, say how many links act and how many this version cannot use (their
   // element or setting is missing, or they come from a later version), rather than finding
@@ -5070,9 +5111,178 @@ bool MainWindow::loadFile(const QString &fileName)
     statusBar()->showMessage(tr("File loaded: %n link(s) active", "", links)
                              + tr(", %n kept but not usable here", "", unusableLinks),
                              LOADED_LINKS_MESSAGE_MS);
-  setCurrentFile(fileName);
+  setCurrentFile(projectFile);
 
   return true;
+}
+
+bool MainWindow::openProjectFile(const QString& fileName)
+{
+  if (!_recovery->isEnabled())
+    return loadFile(fileName);
+  const QList<RecoveryFolder> orphans = _recovery->store().orphansOf(fileName);
+  if (orphans.isEmpty())
+    return loadFile(fileName);
+  // "Later", or the copies deleted: the saved project.
+  if (askRecovery(RecoveryDialog::AfterStop, fileName, orphans))
+    return true;
+  return loadFile(fileName);
+}
+
+void MainWindow::offerRecoveryAtLaunch()
+{
+  if (!_recovery->isEnabled())
+    return;
+  // One question per project, the latest first; the window opens one project.
+  QStringList asked;
+  for (const RecoveryFolder& folder : _recovery->store().orphans())
+  {
+    const QString projectFile = folder.projectFile();
+    if (!projectFile.isEmpty())
+    {
+      const QString key = RecoveryStore::folderName(projectFile);
+      if (asked.contains(key))
+        continue;
+      asked << key;
+    }
+    const QList<RecoveryFolder> orphans = projectFile.isEmpty() ? QList<RecoveryFolder>{ folder }
+                                                                : _recovery->store().orphansOf(projectFile);
+    if (!orphans.isEmpty() && askRecovery(RecoveryDialog::AfterStop, projectFile, orphans))
+      return;
+  }
+}
+
+void MainWindow::recoverBackupCopy()
+{
+  if (!okToContinue())
+    return;
+  if (!askRecovery(RecoveryDialog::FromMenu, curFile, {}))
+    statusBar()->showMessage(tr("No backup copy opened"), STATUS_MESSAGE_MS);
+}
+
+bool MainWindow::askRecovery(int mode, const QString& projectFile, const QList<RecoveryFolder>& orphans)
+{
+  // The copies of the project, from all its folders; those of an untitled project are in one.
+  QList<RecoveryFolder> folders = orphans;
+  if (!projectFile.isEmpty())
+    folders = _recovery->store().foldersOf(projectFile);
+  else if (mode == RecoveryDialog::FromMenu && _recovery->folder().exists())
+    folders = { _recovery->folder() };
+  QList<RecoveryCopyInfo> copies;
+  for (const RecoveryFolder& folder : folders)
+    copies.append(folder.copies());
+  std::sort(copies.begin(), copies.end(), [](const RecoveryCopyInfo& a, const RecoveryCopyInfo& b) {
+    return a.time > b.time;
+  });
+  if (copies.isEmpty())
+  {
+    if (mode == RecoveryDialog::FromMenu)
+      QMessageBox::information(this, tr("Recover a Backup Copy"),
+                               tr("MapMap has not made a backup copy of this project yet."));
+    return false;
+  }
+
+  // Before the window is shown, at launch, the question stands on its own.
+  RecoveryDialog dialog(RecoveryDialog::Mode(mode), projectFile, copies, isVisible() ? this : nullptr);
+  dialog.exec();
+  switch (dialog.choice())
+  {
+  case RecoveryDialog::OpenChoice:
+  {
+    const QString copy = dialog.chosenCopy();
+    // Chosen: the other folders of MapMap that stopped are not asked about again; their
+    // copies stay in the history.
+    for (const RecoveryFolder& folder : orphans)
+      if (copy.isEmpty() || QDir(folder.path()) != QDir(RecoveryStore::folderOf(copy).path()))
+        folder.removeWitness();
+    if (copy.isEmpty())
+      return !projectFile.isEmpty() && loadFile(projectFile);
+    return recoverCopy(copy, projectFile);
+  }
+  case RecoveryDialog::DeleteChoice:
+    deleteCopiesOf(projectFile);
+    // Those of an untitled project, which no project file names.
+    for (const RecoveryFolder& folder : folders)
+      if (!folder.isInUse())
+        folder.remove();
+    return false;
+  case RecoveryDialog::LaterChoice:
+    break;
+  }
+  return false;
+}
+
+void MainWindow::deleteCopiesOf(const QString& projectFile)
+{
+  // The folder this window works in is let go first, so that it can be deleted too.
+  const RecoveryFolder own = _recovery->folder();
+  const bool ownProject = (projectFile.isEmpty() && curFile.isEmpty())
+      || (!projectFile.isEmpty() && RecoveryStore::folderName(projectFile) == RecoveryStore::folderName(curFile));
+  if (ownProject && own.exists())
+  {
+    _recovery->release();
+    own.remove();
+  }
+  for (const RecoveryFolder& folder : _recovery->store().foldersOf(projectFile))
+    if (!folder.isInUse())
+      folder.remove();
+  statusBar()->showMessage(tr("Backup copies deleted"), STATUS_MESSAGE_MS);
+}
+
+bool MainWindow::recoverCopy(const QString& copyFile, const QString& projectFile)
+{
+  const RecoveryFolder folder = RecoveryStore::folderOf(copyFile);
+  // Noted until the copy is open: if MapMap stops while opening it, the next question says so.
+  folder.noteRecovering(copyFile);
+
+  // Checked calmly before projecting what may have made MapMap stop: videos paused, output
+  // out of full screen.
+  pause();
+  if (_outputMode == OutputMode::Screen)
+    exitFullScreen();
+
+  _recovery->beginRecovery(folder);
+  const bool opened = loadProjectFile(copyFile, projectFile);
+  _recovery->endRecovery(opened);
+  folder.noteRecovered();
+  if (!opened)
+    return false;
+
+  // Not saved: the project file only changes when the person saves.
+  windowModified();
+  QDateTime time = QFileInfo(copyFile).lastModified();
+  for (const RecoveryCopyInfo& copy : folder.copies())
+    if (QFileInfo(copy.filePath) == QFileInfo(copyFile))
+      time = copy.time;
+  statusBar()->showMessage(tr("Backup copy of %1 opened, videos paused: save to keep it")
+                           .arg(RecoveryDialog::describeTime(time)), LOADED_LINKS_MESSAGE_MS);
+  qInfo().noquote() << "Opened the backup copy" << copyFile << "of"
+                    << (projectFile.isEmpty() ? QStringLiteral("an untitled project") : projectFile);
+  return true;
+}
+
+void MainWindow::logWaitingRecovery(const QString& fileName) const
+{
+  const QList<RecoveryFolder> orphans = fileName.isEmpty() ? _recovery->store().orphans()
+                                                           : _recovery->store().orphansOf(fileName);
+  for (const RecoveryFolder& folder : orphans)
+  {
+    const QList<RecoveryCopyInfo> copies = folder.copies();
+    const QString project = folder.projectFile().isEmpty() ? QStringLiteral("an untitled project") : folder.projectFile();
+    qInfo().noquote() << QStringLiteral("MapMap stopped before the changes of %1 were saved: its backup copy of %2 "
+                                        "waits in %3. Launch MapMap without --performance or --fullscreen to recover it.")
+                         .arg(project, copies.first().time.toLocalTime().toString(Qt::ISODate), folder.path());
+  }
+}
+
+QByteArray MainWindow::projectSnapshot() const
+{
+  // Written as the project file would be, its media paths relative to the folder of the project.
+  QBuffer buffer;
+  buffer.open(QIODevice::WriteOnly);
+  ProjectWriter writer(*mappingManager);
+  writer.writeFile(&buffer, curFile.isEmpty() ? QString() : QFileInfo(curFile).absolutePath());
+  return buffer.data();
 }
 
 bool MainWindow::saveFile(const QString &fileName)
@@ -5120,6 +5330,7 @@ void MainWindow::setCurrentFile(const QString &fileName)
 {
   curFile = fileName;
   setWindowModified(false);
+  _recovery->setProjectFile(curFile);
 
   QString shownName = tr("Untitled");
   if (!curFile.isEmpty())
@@ -7276,6 +7487,11 @@ void MainWindow::triggerPerformanceMode(bool checked)
 
 void MainWindow::showPerformanceMode(bool performance)
 {
+  // A copy on entering, then none: a write to the disk at the wrong time skips frames.
+  if (performance)
+    _recovery->copyNow();
+  _recovery->setPaused(performance);
+
   // Nothing is drawn in performance mode: the shape drawn so far is kept.
   if (performance)
     _freeShapeTool->finish();
@@ -7399,6 +7615,7 @@ void MainWindow::openShortcutWindow()
 void MainWindow::updateSettings()
 {
   stickyVerticesAction->setChecked(settings.value("stickyVertices").toBool());
+  _recovery->readSettings();
 }
 
 // void MainWindow::applyOscCommand(const QVariantList& command)
