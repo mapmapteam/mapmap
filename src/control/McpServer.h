@@ -62,8 +62,14 @@ public:
   /// Currently bound port (0 if not listening).
   quint16 port() const { return _port; }
 
-  /// Bearer token that every request must present in its Authorization header.
+  /// Bearer token that every request must present in its Authorization header; empty when none is required.
   QString token() const { return _token; }
+
+  /// True when the token comes from the environment variable MAPMAP_MCP_TOKEN.
+  bool isTokenFromEnvironment() const { return _tokenFromEnvironment; }
+
+  /// Path of the connection file written by start(), or an empty string when it could not be written.
+  QString connectionFile() const { return _connectionFile; }
 
 private:
   // --- JSON-RPC plumbing ---
@@ -102,6 +108,8 @@ private:
   QHttpServer* _httpServer;
   quint16 _port;
   QString _token;
+  bool _tokenFromEnvironment;
+  QString _connectionFile;
 };
 
 }

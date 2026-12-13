@@ -24,6 +24,7 @@
 
 #include "TestMaths.h"
 #include "TestUtil.h"
+#include "TestMcpAccess.h"
 #include "TestFrameStats.h"
 #include "TestMediaCues.h"
 #include "TestUidAllocator.h"
@@ -137,6 +138,10 @@ int main(int argc, char** argv)
   }
   {
     TestUtil test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestMcpAccess test;
     status |= runTests(&test, argc, argv);
   }
   {

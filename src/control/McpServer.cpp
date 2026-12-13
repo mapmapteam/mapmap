@@ -21,12 +21,12 @@
  */
 
 #include "McpServer.h"
+#include "McpAccess.h"
 
 #include <QHttpServer>
 #include <QHttpServerRequest>
 #include <QHttpServerResponse>
 #include <QHostAddress>
-#include <QUuid>
 #include <QTcpServer>
 #include <QJsonDocument>
 #include <QMetaObject>
@@ -77,14 +77,16 @@ bool isLoopbackOrigin(QByteArray origin)
 } // namespace
 
 McpServer::McpServer(MainWindow* mainWindow, QObject* parent)
-  : QObject(parent), _mainWindow(mainWindow), _httpServer(nullptr), _port(0)
+  : QObject(parent), _mainWindow(mainWindow), _httpServer(nullptr), _port(0), _tokenFromEnvironment(false)
 {
   // Per-process shared secret required on every request (see isAuthorized).
-  _token = QUuid::createUuid().toString(QUuid::WithoutBraces);
+  _token = McpAccess::tokenFromEnvironment(&_tokenFromEnvironment);
 }
 
 McpServer::~McpServer()
 {
+  if (!_connectionFile.isEmpty())
+    McpAccess::removeConnectionFile(_connectionFile);
   delete _httpServer;
 }
 
@@ -118,6 +120,10 @@ quint16 McpServer::start(quint16 port)
     return 0;
   }
   _port = tcpServer->serverPort();
+
+  // Tell clients the port and the token through a file only the user can read, not the log.
+  const QString path = McpAccess::connectionFilePath();
+  _connectionFile = McpAccess::writeConnectionFile(path, _port, _token) ? path : QString();
   return _port;
 }
 
@@ -135,7 +141,9 @@ bool McpServer::isAuthorized(const QHttpServerRequest& request) const
   const QByteArray origin = request.value("Origin");
   if (!origin.isEmpty() && origin != "null" && !isLoopbackOrigin(origin))
     return false;
-  // 3. Shared-secret bearer token generated at startup.
+  // 3. Shared-secret bearer token, unless MAPMAP_MCP_TOKEN was set empty to require none.
+  if (_token.isEmpty())
+    return true;
   return request.value("Authorization") == QByteArray("Bearer ") + _token.toUtf8();
 }
 

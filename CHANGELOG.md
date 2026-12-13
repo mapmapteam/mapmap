@@ -115,6 +115,7 @@ Changes:
 - A mesh has at most 32 columns and 32 rows, by OSC, MCP or the settings panel. A larger mesh of an existing project is reduced to 32 columns or rows when the project is opened: evenly spaced columns and rows are kept, its outline included.
 - `get_source` and `get_layer` of the MCP server no longer return `objectName`, which was always empty.
 - A mesh of four corners shows its image in perspective, as a flat surface shows the image of a projector: what is straight in the source stays straight, and the far side of a surface seen at an angle is narrower. It is exact at every pixel, without splitting the quad. A mesh with more corners still spreads its image evenly between them, and so does a mesh of four corners while one of its corners crosses the others. A quad of an earlier project that is far from a rectangle shows its image differently.
+- The MCP server no longer writes its token to the log, which people copy into bug reports: it writes its address, port and token to `mcp.json`, in the data folder of MapMap, readable by the user only, and the log gives the path of that file. The environment variable `MAPMAP_MCP_TOKEN` sets the token, so that a client set up once still connects after MapMap restarts; set empty, no token is required, except on Windows, where a variable cannot be empty; without it, the token is drawn at random at each start, as before (#748).
 
 Fix:
 

@@ -12,8 +12,8 @@ SOURCES += $$PWD/MidiInterface.cpp \
     $$PWD/RemoteSettingWrite.cpp
 
 contains(DEFINES, HAVE_MCP) {
-  HEADERS += $$PWD/McpServer.h
-  SOURCES += $$PWD/McpServer.cpp
+  HEADERS += $$PWD/McpAccess.h $$PWD/McpServer.h
+  SOURCES += $$PWD/McpAccess.cpp $$PWD/McpServer.cpp
 }
 
 # Game controllers: SDL 2 (zlib license), optional. Without it, MapMap is built and works as

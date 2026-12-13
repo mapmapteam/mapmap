@@ -39,6 +39,9 @@
 #include "SourceTypes.h"
 #include "Path.h"
 #include "ShapeGeometry.h"
+#ifdef HAVE_MCP
+#include "McpAccess.h"
+#endif
 
 #include <algorithm>
 
@@ -62,6 +65,7 @@
 #include <QGuiApplication>
 #include <QScreen>
 #include <QDialogButtonBox>
+#include <QDir>
 
 namespace mmp {
 
@@ -7005,9 +7009,22 @@ void MainWindow::startMcpServer()
 
   quint16 boundPort = mcp_server->start(static_cast<quint16>(mcpListeningPort));
   if (boundPort != 0)
-    QMessageLogger(__FILE__, __LINE__, 0).info()
-      << "MCP server listening on http://localhost:" << boundPort
-      << "/mcp (Authorization: Bearer " << qUtf8Printable(mcp_server->token()) << ")";
+  {
+    // The token is never written to the log: clients read it from the connection file.
+    QString origin;
+    if (mcp_server->isTokenFromEnvironment())
+      origin = mcp_server->token().isEmpty()
+          ? QString(" It requires no token: %1 is empty.").arg(McpAccess::TOKEN_VARIABLE)
+          : QString(" Its token is that of %1.").arg(McpAccess::TOKEN_VARIABLE);
+    if (mcp_server->connectionFile().isEmpty())
+      qWarning().noquote() << QString("MCP server listening on http://localhost:%1/mcp, but its connection file "
+                                      "could not be written to %2.%3")
+                                .arg(boundPort).arg(QDir::toNativeSeparators(McpAccess::connectionFilePath()), origin);
+    else
+      QMessageLogger(__FILE__, __LINE__, 0).info().noquote()
+        << QString("MCP server listening on http://localhost:%1/mcp. Its port and token are in %2.%3")
+             .arg(boundPort).arg(QDir::toNativeSeparators(mcp_server->connectionFile()), origin);
+  }
   else
     qWarning() << "MCP server could not start on port" << mcpListeningPort;
 }

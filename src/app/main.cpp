@@ -199,7 +199,9 @@ int main(int argc, char *argv[])
 #ifdef HAVE_MCP
   // --mcp-port option
   QCommandLineOption mcpPortOption(QStringList() << "m" << "mcp-port",
-    "Use MCP server port number <mcp-port> (0 to disable).", "mcp-port", "");
+    "Use MCP server port number <mcp-port> (0 to disable). Its token is that of the environment "
+    "variable MAPMAP_MCP_TOKEN (none when it is empty, except on Windows), or a random one; the log gives the file "
+    "that holds the port and the token.", "mcp-port", "");
   parser.addOption(mcpPortOption);
 #endif
 

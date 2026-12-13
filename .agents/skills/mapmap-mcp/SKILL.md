@@ -18,9 +18,12 @@ MapMap embeds an MCP server: JSON-RPC 2.0 over HTTP, on the local machine only. 
 ## Connect
 
 - Endpoint: `POST http://localhost:<port>/mcp`. The `Host` header must be `localhost` or `127.0.0.1`; a browser `Origin` must be local too.
-- Every request carries `Authorization: Bearer <token>`. The token is drawn at random each time MapMap starts. MapMap writes it, with the port, on the line `MCP server listening on http://localhost:<port>/mcp (Authorization: Bearer <token>)` of `mapmap.log`, in the system's temporary folder: `$TMPDIR` on macOS; `$TMPDIR`, or `/tmp` when it is not set, on Linux; `%TEMP%` on Windows, usually `C:\Users\<name>\AppData\Local\Temp`. The log is not the terminal: the messages of MapMap do not go to its standard output.
-- Never print the token, nor put it in a file, a commit or a message. Read it from the log at each call: it changes when MapMap restarts.
-- `scripts/mapmap_mcp.py` does all of this: `python3 scripts/mapmap_mcp.py tools` lists the tools, `python3 scripts/mapmap_mcp.py call <tool> '<json arguments>'` calls one. Import it from Python to chain many calls.
+- Every request carries `Authorization: Bearer <token>`. The token is drawn at random each time MapMap starts, unless the environment variable `MAPMAP_MCP_TOKEN` gives one. Set empty, no token is required (not on Windows, where setting a variable empty removes it: there, a token is always required, even of one character): any program of the computer can then control MapMap (pages of a browser are still refused).
+- MapMap writes `{"url", "port", "token", "pid"}` to `mcp.json`, readable by the user only, in its data folder: `~/Library/Application Support/MapMap/MapMap/` on macOS, `~/.local/share/MapMap/MapMap/` on Linux (or under `$XDG_DATA_HOME`), `%LOCALAPPDATA%\MapMap\MapMap\` on Windows. The log, `mapmap.log` in the system's temporary folder, gives the path of that file, never the token. The file is removed when MapMap quits; with two MapMaps, it is that of the last one started.
+- Versions before #748 (1.0.0-beta.1 and earlier builds) have no `mcp.json` and no `MAPMAP_MCP_TOKEN`: they write the port and token on the line `MCP server listening on http://localhost:<port>/mcp (Authorization: Bearer <token>)` of `mapmap.log`, in the system's temporary folder: `$TMPDIR` on macOS; `$TMPDIR`, or `/tmp` when it is not set, on Linux; `%TEMP%` on Windows.
+- A client set up once, in a configuration file, uses `MAPMAP_MCP_TOKEN`: set it in the environment of MapMap and of the client, and write the header as the client's configuration allows (for example `"Authorization": "Bearer ${MAPMAP_MCP_TOKEN}"`), never the token itself.
+- Never print the token, nor put it in a file, a commit or a message. Read it from `mcp.json` at each call: a random one changes when MapMap restarts.
+- `scripts/mapmap_mcp.py` does all of this, for every version: `python3 scripts/mapmap_mcp.py tools` lists the tools, `python3 scripts/mapmap_mcp.py call <tool> '<json arguments>'` calls one. Import it from Python to chain many calls.
 - Send `initialize` first. A request without `id` is a notification: no answer.
 
 ## The tools
