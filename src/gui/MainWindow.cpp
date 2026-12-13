@@ -1548,6 +1548,19 @@ void MainWindow::closeDiscardingChanges()
     _closingDiscardingChanges = false;
 }
 
+void MainWindow::requestQuit(bool discardChanges)
+{
+  if (!_shownOnce)
+  {
+    _pendingQuit = discardChanges ? PendingQuit::CloseDiscardingChanges : PendingQuit::Close;
+    return;
+  }
+  if (discardChanges)
+    closeDiscardingChanges();
+  else
+    close();
+}
+
 void MainWindow::closeEvent(QCloseEvent *event)
 {
   // Stop video playback to avoid lags. XXX Hack
@@ -6251,6 +6264,17 @@ void MainWindow::setDisplayTestSignal(bool display)
 void MainWindow::showEvent(QShowEvent* event)
 {
   QMainWindow::showEvent(event);
+  if (!_shownOnce)
+  {
+    _shownOnce = true;
+    // A remote quit asked while MapMap started, once the event loop runs.
+    if (_pendingQuit != PendingQuit::None)
+    {
+      const bool discardChanges = _pendingQuit == PendingQuit::CloseDiscardingChanges;
+      _pendingQuit = PendingQuit::None;
+      QTimer::singleShot(0, this, [this, discardChanges]() { requestQuit(discardChanges); });
+    }
+  }
   // After the command line options, and with this window on its screen to ask before covering it.
   if (!_outputModeRestored)
   {

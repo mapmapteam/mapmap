@@ -310,6 +310,14 @@ public slots:
   /// Closes MapMap without asking to save the changes of the project, which are lost.
   void closeDiscardingChanges();
 
+  /**
+   * Closes MapMap for a remote control (MCP, OSC), without asking to save when
+   * @a discardChanges is true. Asked before this window is first shown, while MapMap
+   * starts, the close waits until it is: closing a window not shown yet would not quit,
+   * and the window would then be shown.
+   */
+  void requestQuit(bool discardChanges);
+
   /// Marks the project as modified (eg. by an undoable command).
   void windowModified();
 
@@ -1237,6 +1245,11 @@ private:
   bool _closingDiscardingChanges = false;
   // True once the mode of the output was read from the settings, when this window was first shown.
   bool _outputModeRestored = false;
+  // True once this window was shown: a remote quit asked before waits for it (see requestQuit()).
+  bool _shownOnce = false;
+  // A remote quit asked before this window was first shown, done when it is.
+  enum class PendingQuit { None, Close, CloseDiscardingChanges };
+  PendingQuit _pendingQuit = PendingQuit::None;
 
   // True iff the play button is currently pressed.
   bool _isPlaying;
