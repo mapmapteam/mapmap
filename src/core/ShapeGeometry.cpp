@@ -57,16 +57,17 @@ TexturedVertex makeVertex(const QRectF& textureRect, const QPointF& input, const
                     1);
 }
 
-/// Whether the quad a, b, c, d is close enough to a parallelogram.
-bool isNearlyParallelogram(const QPointF& a, const QPointF& b, const QPointF& c, const QPointF& d,
-                           float threshold)
+/// The middle of the quad a, b, c, d is this part of a - b + c - d away from the middle of its diagonal a, c.
+const qreal TRIANGLES_GAP_FACTOR = 0.25;
+
+/**
+ * Largest distance between the points of the quad a, b, c, d and those of its two triangles,
+ * a, b, c and a, c, d: zero for a parallelogram. It is reached in the middle of the quad.
+ */
+qreal trianglesError(const QPointF corners[QuadCorners::N_CORNERS])
 {
-  const QPointF v1 = a - b;
-  const QPointF v2 = c - b;
-  const QPointF v3 = c - d;
-  const QPointF v4 = a - d;
-  return std::fabs(QPointF::dotProduct(v1, v2) - QPointF::dotProduct(v3, v4)) < threshold &&
-         std::fabs(QPointF::dotProduct(v1, v4) - QPointF::dotProduct(v2, v3)) < threshold;
+  const QPointF gap = corners[0] - corners[1] + corners[2] - corners[3];
+  return std::hypot(gap.x(), gap.y()) * TRIANGLES_GAP_FACTOR;
 }
 
 /// Splits the corners a, b, c, d of a quad in four quads, each given by its four corners.
@@ -158,10 +159,7 @@ void subdivideQuad(const QuadCorners& quad, float outputArea, int minArea, int m
   const bool stop =
     maxDepth == 0 ||
     outputArea < minArea ||
-    (isNearlyParallelogram(quad.output[0], quad.output[1], quad.output[2], quad.output[3],
-                           OUTPUT_PARALLELOGRAM_THRESHOLD) &&
-     isNearlyParallelogram(quad.input[0], quad.input[1], quad.input[2], quad.input[3],
-                           INPUT_PARALLELOGRAM_THRESHOLD));
+    (trianglesError(quad.output) <= MAX_OUTPUT_ERROR && trianglesError(quad.input) <= MAX_INPUT_ERROR);
   if (stop)
   {
     subQuads.append(quad);
