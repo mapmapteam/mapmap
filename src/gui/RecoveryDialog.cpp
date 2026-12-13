@@ -25,6 +25,7 @@
 #include <QListWidget>
 #include <QLocale>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QVBoxLayout>
 
 namespace mmp {
@@ -137,7 +138,11 @@ QString RecoveryDialog::chosenCopy() const
 QString RecoveryDialog::describeTime(const QDateTime& time)
 {
   const QDateTime local = time.toLocalTime();
-  const QString clock = QLocale().toString(local.time(), QLocale::ShortFormat);
+  // With the seconds, which tell apart copies made within the same minute: the long format
+  // of the locale, without its time zone ("tttt", sometimes in brackets).
+  QString format = QLocale().timeFormat(QLocale::LongFormat);
+  format.remove(QRegularExpression(QStringLiteral("\\s*[\\(\\[]?t+[\\)\\]]?")));
+  const QString clock = QLocale().toString(local.time(), format.trimmed());
   const QDate today = QDate::currentDate();
   if (local.date() == today)
     return tr("today, %1").arg(clock);
