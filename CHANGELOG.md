@@ -115,6 +115,7 @@ Changes:
 - The settings panel shows the four corners of a mesh only. Its other points are moved on the canvas, or by OSC and MCP at their path.
 - A mesh has at most 32 columns and 32 rows, by OSC, MCP or the settings panel. A larger mesh of an existing project is reduced to 32 columns or rows when the project is opened: evenly spaced columns and rows are kept, its outline included.
 - `get_source` and `get_layer` of the MCP server no longer return `objectName`, which was always empty.
+- A mesh of four corners shows its image in perspective, as a flat surface shows the image of a projector: what is straight in the source stays straight, and the far side of a surface seen at an angle is narrower. It is exact at every pixel, without splitting the quad. A mesh with more corners still spreads its image evenly between them, and so does a mesh of four corners while one of its corners crosses the others. A quad of an earlier project that is far from a rectangle shows its image differently.
 
 Fix:
 

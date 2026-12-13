@@ -273,6 +273,112 @@ void TestShapeGeometry::quadIsTwoTriangles()
   QCOMPARE(vertices.size(), 12);
 }
 
+namespace {
+
+/// The texture point read at @a point of the triangle @a a, @a b, @a c, as the graphics card reads it:
+/// (s, t, q) interpolated linearly, then divided by q.
+QPointF readAt(const QPointF& point, const TexturedVertex& a, const TexturedVertex& b, const TexturedVertex& c)
+{
+  const QPointF pa = position(a);
+  const QPointF pb = position(b);
+  const QPointF pc = position(c);
+  const qreal area = (pb.x() - pa.x()) * (pc.y() - pa.y()) - (pc.x() - pa.x()) * (pb.y() - pa.y());
+  const qreal wb = ((point.x() - pa.x()) * (pc.y() - pa.y()) - (pc.x() - pa.x()) * (point.y() - pa.y())) / area;
+  const qreal wc = ((pb.x() - pa.x()) * (point.y() - pa.y()) - (point.x() - pa.x()) * (pb.y() - pa.y())) / area;
+  const qreal wa = 1 - wb - wc;
+  const qreal s = wa * a.s + wb * b.s + wc * c.s;
+  const qreal t = wa * a.t + wb * b.t + wc * c.t;
+  const qreal q = wa * a.q + wb * b.q + wc * c.q;
+  return QPointF(s / q, t / q);
+}
+
+/// The texture point read at @a point of the quad drawn by @a vertices: corners 0, 1, 2, then 0, 2, 3.
+QPointF readInQuad(const QPointF& point, const QVector<TexturedVertex>& vertices)
+{
+  // The first triangle is on the side of the diagonal 0, 2 where corner 1 is.
+  const QLineF diagonal(position(vertices[0]), position(vertices[2]));
+  auto side = [&](const QPointF& p) {
+    const QPointF along = diagonal.p2() - diagonal.p1();
+    const QPointF towards = p - diagonal.p1();
+    return along.x() * towards.y() - along.y() * towards.x();
+  };
+  if (side(point) * side(position(vertices[1])) >= 0)
+    return readAt(point, vertices[0], vertices[1], vertices[2]);
+  return readAt(point, vertices[3], vertices[4], vertices[5]);
+}
+
+/// Where the lines a, b and c, d cross.
+QPointF crossing(const QPointF& a, const QPointF& b, const QPointF& c, const QPointF& d)
+{
+  QPointF point;
+  QLineF(a, b).intersects(QLineF(c, d), &point);
+  return point;
+}
+
+} // namespace
+
+void TestShapeGeometry::perspectiveQuadShowsTheMiddleWhereTheDiagonalsCross()
+{
+  const QuadCorners quad = quadOnTexture(TRAPEZOID);
+  QVector<TexturedVertex> vertices;
+  QVERIFY(ShapeGeometry::appendPerspectiveQuad(TEXTURE_RECT, quad, vertices));
+  QCOMPARE(vertices.size(), 6);
+
+  // Each corner reads the matching corner of the texture.
+  const int corners[] = { 0, 1, 2, 0, 2, 3 };
+  for (int i = 0; i < 6; i++)
+  {
+    QVERIFY(near(position(vertices[i]), quad.output[corners[i]]));
+    QVERIFY(near(texturePoint(vertices[i]), normalized(quad.input[corners[i]])));
+  }
+
+  // The middle of a flat surface shows where its diagonals cross, not halfway between its sides.
+  const QPointF middle = crossing(TRAPEZOID[0], TRAPEZOID[2], TRAPEZOID[1], TRAPEZOID[3]);
+  QVERIFY(near(readInQuad(middle, vertices), QPointF(0.5, 0.5)));
+
+  // On each side of the diagonal 0, 2, the points just off it read the same place.
+  const QPointF onDiagonal = (TRAPEZOID[0] + 3 * TRAPEZOID[2]) / 4;
+  const QPointF across(1e-3, 0);
+  QVERIFY(near(readAt(onDiagonal - across, vertices[0], vertices[1], vertices[2]),
+               readAt(onDiagonal + across, vertices[3], vertices[4], vertices[5]), 1e-3));
+}
+
+void TestShapeGeometry::perspectiveQuadKeepsLinesStraight()
+{
+  const QuadCorners quad = quadOnTexture(TRAPEZOID);
+  QVector<TexturedVertex> vertices;
+  QVERIFY(ShapeGeometry::appendPerspectiveQuad(TEXTURE_RECT, quad, vertices));
+
+  // The diagonal of the texture from its top right to its bottom left is a straight line of
+  // the destination: every point of the diagonal 1, 3 of the destination reads a point on it.
+  static const int N_STEPS = 10;
+  for (int i = 1; i < N_STEPS; i++)
+  {
+    const QPointF point = TRAPEZOID[1] + (TRAPEZOID[3] - TRAPEZOID[1]) * (qreal(i) / N_STEPS);
+    const QPointF read = readInQuad(point, vertices);
+    QVERIFY2(std::fabs(read.x() + read.y() - 1) < EPSILON,
+             qPrintable(QString("(%1, %2)").arg(read.x()).arg(read.y())));
+  }
+}
+
+void TestShapeGeometry::perspectiveQuadRefusesConcaveOrCrossedQuads()
+{
+  const QPointF concave[QuadCorners::N_CORNERS] = {
+    QPointF(0, 0), QPointF(400, 0), QPointF(100, 100), QPointF(0, 400)
+  };
+  const QPointF crossed[QuadCorners::N_CORNERS] = {
+    QPointF(0, 0), QPointF(400, 0), QPointF(0, 400), QPointF(400, 400)
+  };
+  for (const QPointF* output : { concave, crossed })
+  {
+    QVERIFY(!ShapeGeometry::isConvexQuad(output));
+    QVector<TexturedVertex> vertices;
+    QVERIFY(!ShapeGeometry::appendPerspectiveQuad(TEXTURE_RECT, quadOnTexture(output), vertices));
+    QVERIFY(vertices.isEmpty());
+  }
+  QVERIFY(ShapeGeometry::isConvexQuad(TRAPEZOID));
+}
+
 void TestShapeGeometry::ellipseIsAFanOfTriangles()
 {
   const Ellipse output(QPointF(0, 50), QPointF(100, 0), QPointF(200, 50), QPointF(100, 100));

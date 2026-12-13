@@ -30,6 +30,9 @@ private slots:
   void trianglesStayCloseToTheQuad();
   void subQuadsCoverTheQuad();
   void quadIsTwoTriangles();
+  void perspectiveQuadShowsTheMiddleWhereTheDiagonalsCross();
+  void perspectiveQuadKeepsLinesStraight();
+  void perspectiveQuadRefusesConcaveOrCrossedQuads();
   void ellipseIsAFanOfTriangles();
   void ellipseOnItselfShowsTextureAsItIs();
   void ellipseFollowsPerspective();

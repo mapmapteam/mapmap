@@ -183,6 +183,8 @@ class MeshTextureGraphicsItem : public PolygonTextureGraphicsItem
     QPolygonF input;
     QPolygonF output;
     QVector<QuadCorners> subQuads;
+    // Drawn in perspective: subQuads holds the quad itself, not split.
+    bool perspective = false;
   };
 public:
   MeshTextureGraphicsItem(Layer::ptr mapping, bool output=true);

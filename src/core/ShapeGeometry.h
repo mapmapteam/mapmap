@@ -115,6 +115,23 @@ void subdivideQuad(const QuadCorners& quad, float outputArea, int minArea, int m
  */
 void appendQuad(const QRectF& textureRect, const QuadCorners& quad, QVector<TexturedVertex>& vertices);
 
+/// Whether a quad is convex, its corners given in order around it: no corner is flat or turns back.
+bool isConvexQuad(const QPointF corners[QuadCorners::N_CORNERS]);
+
+/**
+ * Appends the two triangles that show a quad in perspective, as a flat surface shows the image
+ * of a projector: what is straight on the source stays straight on the destination, and the middle
+ * of the source shows where the diagonals of the destination cross. Homogeneous texture coordinates
+ * make it exact at every pixel, without splitting the quad.
+ *
+ * @param textureRect the place of the texture in the source view
+ * @param quad the corners of the quad; its output corners are in the coordinates of the graphics item
+ * @param vertices receives the six vertices, corners 0, 1, 2 and corners 0, 2, 3
+ * @return false, and nothing appended, when the quad is not convex on the source or on the destination:
+ *         a perspective would then send a part of the image to infinity
+ */
+bool appendPerspectiveQuad(const QRectF& textureRect, const QuadCorners& quad, QVector<TexturedVertex>& vertices);
+
 /**
  * Returns a fan of triangles around the center of an ellipse, with homogeneous
  * texture coordinates that give an exact perspective.

@@ -363,6 +363,8 @@ void MeshTextureGraphicsItem::_doDrawOutput(QPainter* painter)
     const QRectF textureRect = _getTexture()->getRect();
     bool verticesChanged = forceRebuild || textureRect != _verticesTextureRect;
 
+    const bool singleQuad = (nHorizontalQuads == 1 && nVerticalQuads == 1);
+
     // Go through the mesh quad by quad.
     for (int x = 0; x < nHorizontalQuads; x++)
     {
@@ -385,6 +387,7 @@ void MeshTextureGraphicsItem::_doDrawOutput(QPainter* painter)
 
           // Recompute sub quads.
           item.subQuads.clear();
+          item.perspective = false;
           verticesChanged = true;
           if (inputPolygon.size() == QuadCorners::N_CORNERS && outputPolygon.size() == QuadCorners::N_CORNERS)
           {
@@ -395,9 +398,19 @@ void MeshTextureGraphicsItem::_doDrawOutput(QPainter* painter)
               corners.input[i]  = inputPolygon[i];
               corners.output[i] = drawnPolygon[i];
             }
-            const QSizeF size = drawnPolygon.boundingRect().size();
-            ShapeGeometry::subdivideQuad(corners, size.width() * size.height(),
-                                         MM::MESH_SUBDIVISION_MIN_AREA, maxDepth, item.subQuads);
+            // A mesh of four corners is a flat surface, shown in perspective as the projector shows
+            // it. Its corners may cross while they are moved: it is then split as a larger mesh is.
+            item.perspective = singleQuad &&
+                               ShapeGeometry::isConvexQuad(corners.input) &&
+                               ShapeGeometry::isConvexQuad(corners.output);
+            if (item.perspective)
+              item.subQuads.append(corners);
+            else
+            {
+              const QSizeF size = drawnPolygon.boundingRect().size();
+              ShapeGeometry::subdivideQuad(corners, size.width() * size.height(),
+                                           MM::MESH_SUBDIVISION_MIN_AREA, maxDepth, item.subQuads);
+            }
           }
         }
 
@@ -410,8 +423,12 @@ void MeshTextureGraphicsItem::_doDrawOutput(QPainter* painter)
       _vertices.clear();
       for (const QVector<CacheQuadItem>& column : std::as_const(_cachedQuadItems))
         for (const CacheQuadItem& item : column)
+        {
+          if (item.perspective && ShapeGeometry::appendPerspectiveQuad(textureRect, item.subQuads.first(), _vertices))
+            continue;
           for (const QuadCorners& subQuad : item.subQuads)
             ShapeGeometry::appendQuad(textureRect, subQuad, _vertices);
+        }
       _verticesTextureRect = textureRect;
     }
     _drawTriangles(_vertices);
