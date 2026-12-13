@@ -57,6 +57,26 @@ TexturedVertex makeVertex(const QRectF& textureRect, const QPointF& input, const
                     1);
 }
 
+/**
+ * Vertex at @a position reading the texture at the image of @a outputPoint by the homography
+ * @a outputToInput. Its homogeneous input coordinates (a, b, q) give the input point (a/q, b/q):
+ * since (a, b, q) varies linearly across each triangle, dividing by q per pixel gives an exact
+ * perspective.
+ */
+TexturedVertex projectiveVertex(const QRectF& textureRect, const QTransform& outputToInput,
+                                const QPointF& outputPoint, const QPointF& position)
+{
+  const qreal x = outputPoint.x();
+  const qreal y = outputPoint.y();
+  const qreal a = outputToInput.m11()*x + outputToInput.m21()*y + outputToInput.m31();
+  const qreal b = outputToInput.m12()*x + outputToInput.m22()*y + outputToInput.m32();
+  const qreal q = outputToInput.m13()*x + outputToInput.m23()*y + outputToInput.m33();
+  return makeVertex(position,
+                    (a - textureRect.x()*q) / textureRect.width(),
+                    (b - textureRect.y()*q) / textureRect.height(),
+                    q);
+}
+
 /// The middle of the quad a, b, c, d is this part of a - b + c - d away from the middle of its diagonal a, c.
 const qreal TRIANGLES_GAP_FACTOR = 0.25;
 
@@ -190,23 +210,53 @@ void appendQuad(const QRectF& textureRect, const QuadCorners& quad, QVector<Text
     vertices.append(makeVertex(textureRect, quad.input[corner], quad.output[corner]));
 }
 
+bool isConvexQuad(const QPointF corners[QuadCorners::N_CORNERS])
+{
+  // Every corner turns the same way, and none is flat.
+  int sign = 0;
+  for (int i = 0; i < QuadCorners::N_CORNERS; i++)
+  {
+    const qreal turn = doubleArea(corners[i],
+                                  corners[(i + 1) % QuadCorners::N_CORNERS],
+                                  corners[(i + 2) % QuadCorners::N_CORNERS]);
+    if (std::fabs(turn) / 2 < MIN_TRIANGLE_AREA)
+      return false;
+    const int turnSign = (turn > 0 ? 1 : -1);
+    if (sign != 0 && turnSign != sign)
+      return false;
+    sign = turnSign;
+  }
+  return true;
+}
+
+bool appendPerspectiveQuad(const QRectF& textureRect, const QuadCorners& quad, QVector<TexturedVertex>& vertices)
+{
+  if (!isConvexQuad(quad.input) || !isConvexQuad(quad.output))
+    return false;
+
+  QPolygonF output;
+  QPolygonF input;
+  for (int i = 0; i < QuadCorners::N_CORNERS; i++)
+  {
+    output << quad.output[i];
+    input << quad.input[i];
+  }
+  QTransform outputToInput;
+  if (!QTransform::quadToQuad(output, input, outputToInput))
+    return false;
+
+  static const int TRIANGLE_CORNERS[] = { 0, 1, 2, 0, 2, 3 };
+  for (int corner : TRIANGLE_CORNERS)
+    vertices.append(projectiveVertex(textureRect, outputToInput, quad.output[corner], quad.output[corner]));
+  return true;
+}
+
 QVector<TexturedVertex> ellipse(const QRectF& textureRect, const QTransform& outputToInput,
                                 const QTransform& fromUnitCircle, const QPointF& center,
                                 const QTransform& sceneToItem, int nTriangles)
 {
-  // Homogeneous input coordinates (a, b, q) of an output point: the input point is
-  // (a/q, b/q). Since (a, b, q) varies linearly across each output triangle, dividing
-  // by q per pixel yields an exact perspective mapping.
-  auto projectiveVertex = [&](const QPointF& outputPoint) {
-    const qreal x = outputPoint.x();
-    const qreal y = outputPoint.y();
-    const qreal a = outputToInput.m11()*x + outputToInput.m21()*y + outputToInput.m31();
-    const qreal b = outputToInput.m12()*x + outputToInput.m22()*y + outputToInput.m32();
-    const qreal q = outputToInput.m13()*x + outputToInput.m23()*y + outputToInput.m33();
-    return makeVertex(sceneToItem.map(outputPoint),
-                      (a - textureRect.x()*q) / textureRect.width(),
-                      (b - textureRect.y()*q) / textureRect.height(),
-                      q);
+  auto ellipseVertex = [&](const QPointF& outputPoint) {
+    return projectiveVertex(textureRect, outputToInput, outputPoint, sceneToItem.map(outputPoint));
   };
 
   QVector<TexturedVertex> vertices;
@@ -214,12 +264,12 @@ QVector<TexturedVertex> ellipse(const QRectF& textureRect, const QTransform& out
     return vertices;
   vertices.reserve(N_TRIANGLE_VERTICES * nTriangles);
 
-  const TexturedVertex centerVertex = projectiveVertex(center);
-  TexturedVertex previous = projectiveVertex(fromUnitCircle.map(QPointF(1, 0)));
+  const TexturedVertex centerVertex = ellipseVertex(center);
+  TexturedVertex previous = ellipseVertex(fromUnitCircle.map(QPointF(1, 0)));
   for (int i = 1; i <= nTriangles; i++)
   {
     const qreal angle = 2 * M_PI * i / nTriangles;
-    const TexturedVertex next = projectiveVertex(fromUnitCircle.map(QPointF(std::cos(angle), std::sin(angle))));
+    const TexturedVertex next = ellipseVertex(fromUnitCircle.map(QPointF(std::cos(angle), std::sin(angle))));
     vertices.append(centerVertex);
     vertices.append(previous);
     vertices.append(next);
