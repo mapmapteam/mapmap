@@ -846,6 +846,7 @@ QGroupBox* PreferenceDialog::createRecoveryGroup()
   _recoveryMinutesBox = new QSpinBox;
   _recoveryMinutesBox->setRange(ProjectRecovery::MIN_MAX_MINUTES, ProjectRecovery::MAX_MAX_MINUTES);
   _recoveryMinutesBox->setSuffix(tr(" min"));
+  _recoveryMinutesBox->setToolTip(tr("Only when the project has changed."));
   _recoveryChangesBox = new QSpinBox;
   _recoveryChangesBox->setRange(ProjectRecovery::MIN_MAX_CHANGES, ProjectRecovery::MAX_MAX_CHANGES);
 
@@ -859,7 +860,7 @@ QGroupBox* PreferenceDialog::createRecoveryGroup()
   QFormLayout* form = new QFormLayout(numbers);
   form->setContentsMargins(0, 0, 0, 0);
   form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
-  form->addRow(tr("A copy at most every"), _recoveryMinutesBox);
+  form->addRow(tr("At least once every"), _recoveryMinutesBox);
   form->addRow(tr("or after this many changes"), _recoveryChangesBox);
   form->addRow(tr("Copies kept for each project"), _maxCopiesBox);
   numbers->setEnabled(_recoveryEnabledBox->isChecked());

@@ -5850,57 +5850,67 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="855"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="849"/>
+        <source>Only when the project has changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="856"/>
         <source>Past this number, the oldest copy of the project is deleted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="864"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="863"/>
+        <source>At least once every</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="865"/>
         <source>Copies kept for each project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="869"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="870"/>
         <source>Delete the copies of projects unchanged for</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="872"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="873"/>
         <source> days</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="873"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="874"/>
         <source>Checked each time MapMap starts.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="881"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="882"/>
         <source>Delete All Copies Now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="882"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="883"/>
         <source>Delete the backup copies of every project. The project files are kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="904"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="905"/>
         <source>Delete all the backup copies?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="905"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="906"/>
         <source>The backup copies of every project will be deleted, those of the open project too. The project files are kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="907"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="908"/>
         <source>Delete All Copies</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/PreferenceDialog.cpp" line="915"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="916"/>
         <source>Backup copies of %n project(s) deleted</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -5908,47 +5918,42 @@ Die Originaldatei wurde nicht gefunden. Bitte suchen Sie sie.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="862"/>
-        <source>A copy at most every</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="863"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="864"/>
         <source>or after this many changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="884"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="885"/>
         <source>Open the Folder of the Copies</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="897"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="898"/>
         <source>Backup copies</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="933"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="934"/>
         <source>Interface</source>
         <translation>Oberfläche</translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="936"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="937"/>
         <source>Layers</source>
         <translation>Ebenen</translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="939"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="940"/>
         <source>Output</source>
         <translation>Ausgabe</translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="942"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="943"/>
         <source>Controls</source>
         <translation>Steuerung</translation>
     </message>
     <message>
-        <location filename="../src/gui/PreferenceDialog.cpp" line="945"/>
+        <location filename="../src/gui/PreferenceDialog.cpp" line="946"/>
         <source>Advanced</source>
         <translation>Erweitert</translation>
     </message>
