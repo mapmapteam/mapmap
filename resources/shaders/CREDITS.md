@@ -15,8 +15,6 @@ The shaders of this folder are part of MapMap, under the GNU General Public Lice
 | `rgb-shift.fs` | Chromatic Aberration by VIDVOX (ISF-Files, MIT License). |
 | `edges.fs` | Edges by VIDVOX (ISF-Files, MIT License). |
 | `gradient.fs` | Linear Gradient and Radial Gradient by Carter Rosenberg (ISF-Files, MIT License). Palette: the OKLab colour space of Björn Ottosson (MIT License). |
-| `stripes.fs` | Stripes by VIDVOX (ISF-Files, MIT License). Blend: the OKLab colour space of Björn Ottosson (MIT License). |
-| `waves.fs` | Blend: the OKLab colour space of Björn Ottosson (MIT License). |
 | `noise.fs` | Smooth: Simplex Noise by VIDVOX (ISF-Files, MIT License), with the simplex noise of Ashima Arts and Stefan Gustavson (webgl-noise, MIT License). Cells: Worley Cells by VIDVOX (ISF-Files, MIT License). Blend: the OKLab colour space of Björn Ottosson (MIT License). |
 
 ## Romain Dura, ISC License

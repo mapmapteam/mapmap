@@ -19,6 +19,7 @@
  */
 
 #include "LegacyPatterns.h"
+#include "ProjectLabels.h"
 
 #include <QJsonArray>
 
@@ -27,9 +28,35 @@ namespace mmp {
 namespace {
 
 const char* const GRADIENT = "mapmap.shaders:gradient.fs";
+const char* const STRIPES = "mapmap.shaders:stripes.fs";
+const char* const WAVES = "mapmap.shaders:waves.fs";
 
 /// Settings that only the Gradient before the palette had.
 const char* const LEGACY_GRADIENT_KEYS[] = { "hardness", "three_colors", "swap_colors", "blend" };
+
+/// The side of the image of a source that does not say it, in pixels.
+const double DEFAULT_RESOLUTION = 1024.0;
+
+/// Default number of waves or pairs of stripes, and default width of a stripe of Color A.
+const double DEFAULT_COUNT = 4.0;
+const double DEFAULT_STRIPE_WIDTH = 0.5;
+
+/// Default softness of the edges of the stripes, in pixels.
+const double DEFAULT_STRIPE_SOFTNESS = 1.0;
+
+/// Stripes of a pair: one of each colour.
+const double STRIPES_PER_PAIR = 2.0;
+
+/// Waves began with a crest of Color B; Gradient begins with Color A, half a repeat before.
+const double HALF_REPEAT = 0.5;
+
+/// Waves in rings, by the id of the choice or, written by hand, by its value.
+const char* const WAVES_RINGS = "rings";
+const int WAVES_RINGS_VALUE = 1;
+
+/// The shapes of Gradient.
+const char* const LINEAR = "linear";
+const char* const RADIAL = "radial";
 
 /// Turns a centre counted from the top left, from 0 to 1, into one counted from the middle,
 /// from -1 to 1, both downwards.
@@ -72,18 +99,63 @@ void convertGradient(QJsonObject* source)
   blendToTransition(source);
 }
 
+void convertStripes(QJsonObject* source)
+{
+  // Pairs of stripes are repeats of a gradient that does not come back, in two bands.
+  const double count = source->value("count").toDouble(DEFAULT_COUNT);
+  source->insert("shape", LINEAR);
+  source->insert("mirror", false);
+  convertNumber(source, "count", "repeats", [](double value) { return value; });
+  convertNumber(source, "stripe_width", "balance", [](double value) { return value; });
+  if (!source->contains("balance"))
+    source->insert("balance", DEFAULT_STRIPE_WIDTH);
+  // The softness was in pixels of the image; it is now a share of a band.
+  const double resolution = source->value("resolution").toDouble(DEFAULT_RESOLUTION);
+  const double band = resolution / (count * STRIPES_PER_PAIR);
+  const double pixels = source->value("softness").toDouble(DEFAULT_STRIPE_SOFTNESS);
+  source->insert("softness", qBound(0.0, pixels / band, 1.0));
+  source->insert("palette", "two_colors");
+  blendToTransition(source);
+}
+
+void convertWaves(QJsonObject* source)
+{
+  // A wave is a mirrored repeat, from a crest of Color B.
+  const QJsonValue shape = source->take("shape");
+  const bool rings = shape.toString() == QLatin1String(WAVES_RINGS) || shape.toInt(-1) == WAVES_RINGS_VALUE;
+  source->insert("shape", rings ? RADIAL : LINEAR);
+  source->insert("mirror", true);
+  source->insert("offset", HALF_REPEAT);
+  centerFromMiddle(source);
+  convertNumber(source, "count", "repeats", [](double value) { return value; });
+  if (!source->contains("repeats"))
+    source->insert("repeats", DEFAULT_COUNT);
+  convertNumber(source, "sharpness", "softness", [](double sharpness) { return 1.0 - sharpness; });
+  source->insert("palette", "two_colors");
+  blendToTransition(source);
+}
+
 } // namespace
 
 QString convertLegacyPattern(const QString& typeName, QJsonObject* source)
 {
-  if (typeName != QLatin1String(GRADIENT))
-    return typeName;
-  bool legacy = false;
-  for (const char* key : LEGACY_GRADIENT_KEYS)
-    legacy = legacy || source->contains(QLatin1String(key));
-  if (legacy)
+  if (typeName == QLatin1String(STRIPES))
+    convertStripes(source);
+  else if (typeName == QLatin1String(WAVES))
+    convertWaves(source);
+  else if (typeName == QLatin1String(GRADIENT))
+  {
+    bool legacy = false;
+    for (const char* key : LEGACY_GRADIENT_KEYS)
+      legacy = legacy || source->contains(QLatin1String(key));
+    if (!legacy)
+      return typeName;
     convertGradient(source);
-  return typeName;
+  }
+  else
+    return typeName;
+  source->insert(ProjectLabels::TYPE, QLatin1String(GRADIENT));
+  return QLatin1String(GRADIENT);
 }
 
 } // namespace mmp

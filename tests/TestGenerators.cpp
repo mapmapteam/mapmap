@@ -95,7 +95,7 @@ const int ODD_QUARTER = ODD_SIZE / 4;
 const int GRADIENT_TOLERANCE = 16;
 
 /// The patterns shipped with MapMap, after the tools to fit shapes.
-const char* const PATTERN_FILES[] = { "gradient.fs", "stripes.fs", "waves.fs", "noise.fs" };
+const char* const PATTERN_FILES[] = { "gradient.fs", "noise.fs" };
 
 /// Default speed of the patterns: one repeat every 10 seconds.
 const double DEFAULT_PATTERN_SPEED = 6.0;
@@ -1911,103 +1911,6 @@ void TestGenerators::paletteIsTheSameInEveryShader()
   QVERIFY(withPalette >= 1);
 }
 
-void TestGenerators::stripesCrossTheImage()
-{
-  OffscreenContext gl;
-  if (!gl.ok)
-    QSKIP("No desktop OpenGL context available");
-
-  // Four pairs at 0°, sharp: eight upright stripes, the first of Color A.
-  GeneratorPtr stripes = shipped("stripes.fs");
-  stripes->setResolution(ODD_SIZE);
-  set(*stripes, "speed", 0.0);
-  set(*stripes, "softness", 0.0);
-  set(*stripes, "color_a", ORANGE);
-  set(*stripes, "color_b", TEAL);
-  QImage image = drawnImage(*stripes);
-  QCOMPARE(colorCount(image), 2);
-  QCOMPARE(runCount(image, ODD_MIDDLE, true), 8);
-  // A column inside a stripe: the middle column is on the edge between two.
-  const int insideStripe = ODD_MIDDLE - ODD_SIZE / 16;
-  QCOMPARE(runCount(image, insideStripe, false), 1);
-  CHECK_PIXEL(image, 0, ODD_MIDDLE, ORANGE);
-
-  // The share of Color A follows the width, to a pixel per edge.
-  set(*stripes, "stripe_width", 0.25);
-  image = drawnImage(*stripes);
-  const int expected = ODD_SIZE / 4;
-  const int edges = 8;
-  QVERIFY2(qAbs(pixelsOfColor(image, ODD_MIDDLE, ORANGE) - expected) <= edges,
-           qPrintable(QString("%1 pixels of Color A").arg(pixelsOfColor(image, ODD_MIDDLE, ORANGE))));
-
-  // At 90°, the stripes lie down.
-  set(*stripes, "stripe_width", 0.5);
-  set(*stripes, "angle", 90.0);
-  image = drawnImage(*stripes);
-  QCOMPARE(runCount(image, ODD_MIDDLE, false), 8);
-  QCOMPARE(runCount(image, insideStripe, true), 1);
-
-  // Soft edges blend the two colours.
-  set(*stripes, "softness", 4.0);
-  QVERIFY(colorCount(drawnImage(*stripes)) > 2);
-}
-
-void TestGenerators::stripesSpeedChangesDoNotJump()
-{
-  // The stripes move by as many pairs as the time played times the speed; changing the
-  // speed goes on from where they are.
-  GeneratorPtr stripesOwner = shipped("stripes.fs");
-  IsfGenerator* stripes = qobject_cast<IsfGenerator*>(stripesOwner.get());
-  QVERIFY(stripes);
-  const double pairsPerSecond = 1.0;
-  set(*stripes, "speed", pairsPerSecond * SECONDS_PER_MINUTE);
-  stripes->play();
-  QTest::qWait(PLAY_MS);
-  set(*stripes, "speed", 0.0);
-  const double stopTime = stripes->time();
-  const double stopped = stripes->generatorValue("phase");
-  QVERIFY2(turnDistance(stopped, stopTime * pairsPerSecond) < PHASE_TOLERANCE,
-           qPrintable(QString("%1 after %2 s").arg(stopped).arg(stopTime)));
-  QTest::qWait(PLAY_MS);
-  QCOMPARE(stripes->generatorValue("phase"), stopped);
-
-  set(*stripes, "speed", pairsPerSecond * SECONDS_PER_MINUTE);
-  QVERIFY(turnDistance(stripes->generatorValue("phase"), stopped) < PHASE_TOLERANCE);
-}
-
-void TestGenerators::wavesDrawLinesAndRings()
-{
-  OffscreenContext gl;
-  if (!gl.ok)
-    QSKIP("No desktop OpenGL context available");
-
-  // Four straight waves at 0°: a crest of Color B on the left edge, a trough of Color A an
-  // eighth of the image further, the same colour down each column.
-  GeneratorPtr waves = shipped("waves.fs");
-  waves->setResolution(ODD_SIZE);
-  set(*waves, "speed", 0.0);
-  set(*waves, "color_a", ORANGE);
-  set(*waves, "color_b", TEAL);
-  QImage image = drawnImage(*waves);
-  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), TEAL, GRADIENT_TOLERANCE));
-  QVERIFY2(closeColors(image.pixelColor(ODD_SIZE / 8, ODD_MIDDLE), ORANGE, GRADIENT_TOLERANCE),
-           qPrintable(colorText(image.pixelColor(ODD_SIZE / 8, ODD_MIDDLE))));
-  CHECK_PIXEL(image, ODD_QUARTER, 0, image.pixelColor(ODD_QUARTER, ODD_SIZE - 1));
-  QVERIFY(colorCount(image) > 2);
-
-  // Rings: a crest at the centre, the same colour at the same distance from it.
-  set(*waves, "shape", "rings");
-  image = drawnImage(*waves);
-  QVERIFY(closeColors(image.pixelColor(ODD_MIDDLE, ODD_MIDDLE), TEAL, GRADIENT_TOLERANCE));
-  const int distance = ODD_SIZE / 6;
-  CHECK_PIXEL(image, ODD_MIDDLE + distance, ODD_MIDDLE, image.pixelColor(ODD_MIDDLE, ODD_MIDDLE - distance));
-  CHECK_PIXEL(image, ODD_MIDDLE - distance, ODD_MIDDLE, image.pixelColor(ODD_MIDDLE, ODD_MIDDLE + distance));
-
-  // Fully sharp: nothing but the two colours.
-  set(*waves, "sharpness", 1.0);
-  QCOMPARE(colorCount(drawnImage(*waves)), 2);
-}
-
 void TestGenerators::noiseIsTheSameAtTheSameMoment()
 {
   OffscreenContext gl;
@@ -2074,9 +1977,6 @@ const int VIVID_ORANGE_MAX_GREEN = 160;
 const int BLUE_MIN_BLUE = 200;
 const int BLUE_LEAD = 50;
 
-/// Softness of the stripes in the blend test, in pixels: wide, so that every blend shows.
-const double WIDE_SOFTNESS = 16.0;
-
 /// Whether a pixel of the image is orange, and whether one is blue.
 struct HuesFound
 {
@@ -2124,29 +2024,18 @@ void TestGenerators::patternsBlendThroughTheHues()
   found = huesIn(drawnImage(*gradient));
   QVERIFY(found.orange && found.vividOrange && !found.blue);
 
-  // The others: as Blend says, the longer way round too.
-  for (const char* fileName : { "stripes.fs", "waves.fs", "noise.fs" })
-  {
-    GeneratorPtr pattern = shipped(fileName);
-    pattern->setResolution(ODD_SIZE);
-    set(*pattern, "speed", 0.0);
-    set(*pattern, "color_a", PURE_RED);
-    set(*pattern, "color_b", PURE_GREEN);
-    if (QLatin1String(fileName) == QLatin1String("stripes.fs"))
-      set(*pattern, "softness", WIDE_SOFTNESS);
-
-    // In a straight line by default: from red to green through dark yellows.
-    found = huesIn(drawnImage(*pattern));
-    QVERIFY2(!found.orange && !found.blue, fileName);
-
-    // The shorter way round the hues: through orange and yellow.
-    set(*pattern, "blend", "hue");
-    found = huesIn(drawnImage(*pattern));
-    QVERIFY2(found.orange && !found.blue, fileName);
-
-    // The longer way round: through magenta, blue and cyan.
-    set(*pattern, "blend", "rainbow");
-    found = huesIn(drawnImage(*pattern));
-    QVERIFY2(found.blue, fileName);
-  }
+  // Noise: as Blend says, the longer way round too.
+  GeneratorPtr noise = shipped("noise.fs");
+  noise->setResolution(ODD_SIZE);
+  set(*noise, "speed", 0.0);
+  set(*noise, "color_a", PURE_RED);
+  set(*noise, "color_b", PURE_GREEN);
+  found = huesIn(drawnImage(*noise));
+  QVERIFY(!found.orange && !found.blue);
+  set(*noise, "blend", "hue");
+  found = huesIn(drawnImage(*noise));
+  QVERIFY(found.orange && !found.blue);
+  set(*noise, "blend", "rainbow");
+  found = huesIn(drawnImage(*noise));
+  QVERIFY(found.blue);
 }
