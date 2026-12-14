@@ -430,8 +430,9 @@ public slots:
   /// Unless replace is true, asks first (see confirmSourceRemoval()).
   void deleteSource(uid sourceId, bool replace = false);
 
-  /// Asks whether to remove a source with all its layers; true to remove it.
-  /// Asked before the removal enters the history, so that cancelling leaves nothing to undo.
+  /// Asks whether to remove a source with all its layers; true to remove it. Asked before the
+  /// removal enters the history, so that cancelling leaves nothing to undo. Its box "Don't ask
+  /// again" turns the question off (see MM::ASK_BEFORE_SOURCE_REMOVAL_KEY): true at once then.
   bool confirmSourceRemoval();
 
   /**

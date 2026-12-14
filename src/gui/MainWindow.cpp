@@ -3246,9 +3246,20 @@ void MainWindow::deleteSource(uid sourceId, bool replace)
 
 bool MainWindow::confirmSourceRemoval()
 {
-  return QMessageBox::warning(this, tr("MapMap"),
-                              tr("Remove this source and all its associated layers?"),
-                              QMessageBox::Ok | QMessageBox::Cancel) == QMessageBox::Ok;
+  // The removal can be undone: whoever does not want the question any more turns it off here,
+  // and back on in the preferences.
+  if (!settings.value(MM::ASK_BEFORE_SOURCE_REMOVAL_KEY, MM::ASK_BEFORE_SOURCE_REMOVAL).toBool())
+    return true;
+  QMessageBox question(QMessageBox::Warning, tr("MapMap"),
+                       tr("Remove this source and all its associated layers?"),
+                       QMessageBox::Ok | QMessageBox::Cancel, this);
+  QCheckBox* dontAsk = new QCheckBox(tr("Don't ask again"));
+  question.setCheckBox(dontAsk);
+  if (question.exec() != QMessageBox::Ok)
+    return false;
+  if (dontAsk->isChecked())
+    settings.setValue(MM::ASK_BEFORE_SOURCE_REMOVAL_KEY, false);
+  return true;
 }
 
 void MainWindow::windowModified()

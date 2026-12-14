@@ -112,6 +112,10 @@ public:
   static const QString DEFAULT_EDGE_SMOOTHING;
   static const bool OSC_SAME_MEDIA_SOURCE = false;
   static const bool PLAY_IN_LOOP = true;
+  // Whether removing a source asks first: the setting "askBeforeSourceRemoval", unchecked by
+  // the box "Don't ask again" of the question, and checked again in the preferences.
+  static const QString ASK_BEFORE_SOURCE_REMOVAL_KEY;
+  static const bool ASK_BEFORE_SOURCE_REMOVAL = true;
 
   // Output resolution of new projects (see MappingManager::getOutputResolution()).
   static const int DEFAULT_OUTPUT_WIDTH  = 1920;
