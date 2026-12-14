@@ -1699,6 +1699,21 @@ void MainWindow::dropEvent(QDropEvent *event)
     return;
 
   if (mimeData->hasUrls()) {
+    // The media files dropped together, up to a project file, are one step to undo.
+    int mediaCount = 0;
+    for (const QUrl& url : mimeData->urls()) {
+      const QString fileName = url.toLocalFile();
+      if (fileName.isEmpty())
+        continue;
+      if (fileSupported(fileName, MM::FILE_EXTENSION))
+        break;
+      mediaCount++;
+    }
+    const bool oneStep = (mediaCount > 1);
+    if (oneStep)
+      undoStack->beginMacro(tr("Import %n files", "", mediaCount));
+    bool stepOpen = oneStep;
+
     // In case that dragged many files
     for (const QUrl& url : mimeData->urls()) {
       QString fileName = url.toLocalFile();
@@ -1706,6 +1721,12 @@ void MainWindow::dropEvent(QDropEvent *event)
       if (!fileName.isEmpty()) {
         // Test if is mmp file and exit loop
         if (fileSupported(fileName, MM::FILE_EXTENSION)) {
+          // Opening a project empties the history: the step of the files must be closed first.
+          if (stepOpen)
+          {
+            undoStack->endMacro();
+            stepOpen = false;
+          }
           if (okToContinue()) {
             openProjectFile(fileName);
           }
@@ -1723,6 +1744,8 @@ void MainWindow::dropEvent(QDropEvent *event)
         }
       }
     }
+    if (stepOpen)
+      undoStack->endMacro();
   }
   event->acceptProposedAction();
 }

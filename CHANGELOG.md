@@ -124,6 +124,7 @@ Fix:
 - Fix Save As replacing an existing project without asking when its name was typed without `.mmp`.
 - Fix cancelling the removal of a source leaving a step in the history, whose Undo added the source a second time. The question has a box "Don't ask again", since the removal can be undone; Preferences > Interface > Ask before removing a source brings it back.
 - Fix the delete button of a row in the list of layers, which could not be undone, and a crash on Undo after it (#208).
+- Fix dropping several files at once making one step to undo per file: they are now undone together.
 - Fix Undo acting on a project just opened, or cleared through MCP, with the actions of the former project: it could remove a layer of the new project or bring back one of the former. Opening a project now empties the history.
 - Fix a crash when drawing a layer whose two meshes have different grids.
 - Fix the text of drop-down lists, such as the zoom of the editors, which was invisible with dark system themes.
