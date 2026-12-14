@@ -3174,8 +3174,10 @@ void MainWindow::setLayerLocked(uid layerId, bool locked)
 
 void MainWindow::deleteLayer(uid layerId)
 {
-  // Cannot delete unexisting mapping.
-  if (Layer::getUidAllocator().exists(layerId))
+  // Cannot delete unexisting mapping. Its id may still be taken while the layer itself is
+  // gone, for a step of the history that aims at a layer deleted since: do nothing then.
+  if (Layer::getUidAllocator().exists(layerId) && !mappingManager->getLayerById(layerId).isNull()
+      && layerGuis.contains(layerId))
   {
     removeLayerItem(layerId);
   }
@@ -7594,8 +7596,10 @@ void MainWindow::duplicateLayerFromList(uid layerId)
 
 void MainWindow::deleteLayerFromList(uid layerId)
 {
-  if (!refuseInPerformanceMode())
-    deleteLayer(layerId);
+  // As the Del key and the menu: a step to undo. Deleting outside the history would leave
+  // the older steps of the layer aiming at a layer that is gone.
+  if (!refuseInPerformanceMode() && !mappingManager->getLayerById(layerId).isNull())
+    undoStack->push(new DeleteLayerCommand(this, layerId));
 }
 
 void MainWindow::exitFullScreen()
