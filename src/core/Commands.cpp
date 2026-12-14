@@ -313,11 +313,12 @@ void RemoveSourceCommand::undo()
 
 void RemoveSourceCommand::redo()
 {
-   MappingManager& manager = _mainWindow->getMappingManager();
-   bool deleteWithoutPrompt = (!_source.isNull()); // to avoid the pop-up window when redoing after undoing
+  MappingManager& manager = _mainWindow->getMappingManager();
   _source = manager.getSourceById(_sourceId);
   _sourceLayers = manager.getSourceLayers(_source);
-  _mainWindow->deleteSource(_sourceId, deleteWithoutPrompt);
+  // The removal was confirmed before this command entered the history: never ask here, or
+  // a cancelled question would leave a step that removed nothing.
+  _mainWindow->deleteSource(_sourceId, true);
 }
 
 

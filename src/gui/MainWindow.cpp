@@ -2664,8 +2664,9 @@ void MainWindow::deleteItem()
     }
     else if (isSourceTabSelected) //currentSelectedItem->listWidget() == sourceList)
     {
-      // Delete source.
-      undoStack->push(new RemoveSourceCommand(this, getItemId(*sourceList->currentItem())));
+      // Delete source, once confirmed: cancelling leaves nothing in the history.
+      if (confirmSourceRemoval())
+        undoStack->push(new RemoveSourceCommand(this, getItemId(*sourceList->currentItem())));
       //currentSelectedItem = NULL;
     }
     else
@@ -2846,7 +2847,9 @@ void MainWindow::deleteSourceItem()
 {
   if(hasCurrentSource())
   {
-    undoStack->push(new RemoveSourceCommand(this, getCurrentSourceId()));
+    // Once confirmed: cancelling leaves nothing in the history.
+    if (confirmSourceRemoval())
+      undoStack->push(new RemoveSourceCommand(this, getCurrentSourceId()));
   }
   else
   {
@@ -3236,18 +3239,16 @@ void MainWindow::deleteSource(uid sourceId, bool replace)
   // Cannot delete unexisting source.
   if (Source::getUidAllocator().exists(sourceId))
   {
-    if (replace == false) {
-      int r = QMessageBox::warning(this, tr("MapMap"),
-                                   tr("Remove this source and all its associated layers?"),
-                                   QMessageBox::Ok | QMessageBox::Cancel);
-      if (r == QMessageBox::Ok)
-      {
-        removeSourceItem(sourceId);
-      }
-    }
-    else
+    if (replace || confirmSourceRemoval())
       removeSourceItem(sourceId);
   }
+}
+
+bool MainWindow::confirmSourceRemoval()
+{
+  return QMessageBox::warning(this, tr("MapMap"),
+                              tr("Remove this source and all its associated layers?"),
+                              QMessageBox::Ok | QMessageBox::Cancel) == QMessageBox::Ok;
 }
 
 void MainWindow::windowModified()
