@@ -5287,43 +5287,22 @@ QByteArray MainWindow::projectSnapshot() const
 
 bool MainWindow::saveFile(const QString &fileName)
 {
-  // Write to a temporary file first, then rename for atomic save.
-  QString tmpFileName = fileName + ".tmp";
-  QFile file(tmpFileName);
-  if (! file.open(QFile::WriteOnly))
+  // The former file is replaced only once the whole project is written: a failure leaves it
+  // as it was, and the project stays modified.
+  ProjectWriter writer(*mappingManager);
+  QString error;
+  if (!writer.saveFile(fileName, &error))
   {
     QMessageBox::warning(this, tr("Error saving mapping project"),
-                         tr("Cannot write file %1:\n%2.")
-                         .arg(fileName)
-                         .arg(file.errorString()));
+                         tr("Cannot write file %1:\n%2.\nThe file as it was before is kept.")
+                         .arg(fileName, error));
     return false;
   }
-
-  ProjectWriter writer(*mappingManager);
-  if (writer.writeFile(&file, QFileInfo(fileName).absolutePath()))
-  {
-    file.close();
-    // Remove original and rename temp file over it.
-    QFile::remove(fileName);
-    if (!QFile::rename(tmpFileName, fileName))
-    {
-      QMessageBox::warning(this, tr("Error saving mapping project"),
-                           tr("Cannot rename temporary file to %1.")
-                           .arg(fileName));
-      return false;
-    }
-    setCurrentFile(fileName);
-    if (!_newerFormatFile.isEmpty() && QFileInfo(fileName) == QFileInfo(_newerFormatFile))
-      _newerFormatFile.clear();
-    statusBar()->showMessage(tr("File saved"), 2000);
-    return true;
-  }
-  else
-  {
-    file.close();
-    QFile::remove(tmpFileName);
-    return false;
-  }
+  setCurrentFile(fileName);
+  if (!_newerFormatFile.isEmpty() && QFileInfo(fileName) == QFileInfo(_newerFormatFile))
+    _newerFormatFile.clear();
+  statusBar()->showMessage(tr("File saved"), 2000);
+  return true;
 }
 
 void MainWindow::setCurrentFile(const QString &fileName)
