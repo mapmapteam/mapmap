@@ -1804,17 +1804,16 @@ bool MainWindow::saveAs()
   // Stop video playback to avoid lags. XXX Hack
   pause(false);
 
+  // The dialog adds the extension itself, so that it sees the real name of the file and asks
+  // before replacing one that exists.
+  QFileDialog dialog(this, tr("Save project"), settings.value("defaultProjectDir").toString(),
+                     tr("MapMap files (*.%1)").arg(MM::FILE_EXTENSION));
+  dialog.setAcceptMode(QFileDialog::AcceptSave);
+  dialog.setDefaultSuffix(MM::FILE_EXTENSION);
 #ifdef Q_OS_LINUX
-  QString fileName = QFileDialog::getSaveFileName(this,
-                                                  tr("Save project"), settings.value("defaultProjectDir").toString(),
-                                                  tr("MapMap files (*.%1)").arg(MM::FILE_EXTENSION),
-                                                  nullptr, QFileDialog::DontUseNativeDialog);
-#else
-  // Popul file dialog to choose filename.
-  QString fileName = QFileDialog::getSaveFileName(this,
-                                                  tr("Save project"), settings.value("defaultProjectDir").toString(),
-                                                  tr("MapMap files (*.%1)").arg(MM::FILE_EXTENSION));
+  dialog.setOption(QFileDialog::DontUseNativeDialog);
 #endif
+  QString fileName = (dialog.exec() == QDialog::Accepted) ? dialog.selectedFiles().value(0) : QString();
 
   // Restart video playback. XXX Hack
   play(false);
@@ -1822,12 +1821,23 @@ bool MainWindow::saveAs()
   if (fileName.isEmpty())
     return false;
 
-  if (! fileName.endsWith(MM::FILE_EXTENSION))
+  // Should a dialog of the system give the name without its extension, the file with the
+  // extension is another one, that the dialog did not check: ask before replacing it.
+  if (!fileName.endsWith("." + MM::FILE_EXTENSION))
   {
-    std::cout << "filename doesn't end with expected extension: " <<
-                 fileName.toStdString() << std::endl;
     fileName.append(".");
     fileName.append(MM::FILE_EXTENSION);
+    if (QFileInfo::exists(fileName))
+    {
+      QMessageBox question(QMessageBox::Warning, tr("Save project"),
+                           tr("%1 already exists. Replace it?").arg(strippedName(fileName)),
+                           QMessageBox::Cancel, this);
+      QPushButton* replace = question.addButton(tr("Replace"), QMessageBox::AcceptRole);
+      question.setDefaultButton(QMessageBox::Cancel);
+      question.exec();
+      if (question.clickedButton() != replace)
+        return false;
+    }
   }
 
   // Save to filename.

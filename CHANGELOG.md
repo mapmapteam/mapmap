@@ -121,6 +121,7 @@ Changes:
 Fix:
 
 - Fix saving deleting the former file before the new one was written: if writing fails, the file stays as it was, MapMap says why, and the project stays modified.
+- Fix Save As replacing an existing project without asking when its name was typed without `.mmp`.
 - Fix Undo acting on a project just opened, or cleared through MCP, with the actions of the former project: it could remove a layer of the new project or bring back one of the former. Opening a project now empties the history.
 - Fix a crash when drawing a layer whose two meshes have different grids.
 - Fix the text of drop-down lists, such as the zoom of the editors, which was invisible with dark system themes.
