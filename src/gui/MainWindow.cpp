@@ -1699,6 +1699,21 @@ void MainWindow::dropEvent(QDropEvent *event)
     return;
 
   if (mimeData->hasUrls()) {
+    // The media files dropped together, up to a project file, are one step to undo.
+    int mediaCount = 0;
+    for (const QUrl& url : mimeData->urls()) {
+      const QString fileName = url.toLocalFile();
+      if (fileName.isEmpty())
+        continue;
+      if (fileSupported(fileName, MM::FILE_EXTENSION))
+        break;
+      mediaCount++;
+    }
+    const bool oneStep = (mediaCount > 1);
+    if (oneStep)
+      undoStack->beginMacro(tr("Import %n files", "", mediaCount));
+    bool stepOpen = oneStep;
+
     // In case that dragged many files
     for (const QUrl& url : mimeData->urls()) {
       QString fileName = url.toLocalFile();
@@ -1706,6 +1721,12 @@ void MainWindow::dropEvent(QDropEvent *event)
       if (!fileName.isEmpty()) {
         // Test if is mmp file and exit loop
         if (fileSupported(fileName, MM::FILE_EXTENSION)) {
+          // Opening a project empties the history: the step of the files must be closed first.
+          if (stepOpen)
+          {
+            undoStack->endMacro();
+            stepOpen = false;
+          }
           if (okToContinue()) {
             openProjectFile(fileName);
           }
@@ -1723,6 +1744,8 @@ void MainWindow::dropEvent(QDropEvent *event)
         }
       }
     }
+    if (stepOpen)
+      undoStack->endMacro();
   }
   event->acceptProposedAction();
 }
@@ -1804,17 +1827,16 @@ bool MainWindow::saveAs()
   // Stop video playback to avoid lags. XXX Hack
   pause(false);
 
+  // The dialog adds the extension itself, so that it sees the real name of the file and asks
+  // before replacing one that exists.
+  QFileDialog dialog(this, tr("Save project"), settings.value("defaultProjectDir").toString(),
+                     tr("MapMap files (*.%1)").arg(MM::FILE_EXTENSION));
+  dialog.setAcceptMode(QFileDialog::AcceptSave);
+  dialog.setDefaultSuffix(MM::FILE_EXTENSION);
 #ifdef Q_OS_LINUX
-  QString fileName = QFileDialog::getSaveFileName(this,
-                                                  tr("Save project"), settings.value("defaultProjectDir").toString(),
-                                                  tr("MapMap files (*.%1)").arg(MM::FILE_EXTENSION),
-                                                  nullptr, QFileDialog::DontUseNativeDialog);
-#else
-  // Popul file dialog to choose filename.
-  QString fileName = QFileDialog::getSaveFileName(this,
-                                                  tr("Save project"), settings.value("defaultProjectDir").toString(),
-                                                  tr("MapMap files (*.%1)").arg(MM::FILE_EXTENSION));
+  dialog.setOption(QFileDialog::DontUseNativeDialog);
 #endif
+  QString fileName = (dialog.exec() == QDialog::Accepted) ? dialog.selectedFiles().value(0) : QString();
 
   // Restart video playback. XXX Hack
   play(false);
@@ -1822,12 +1844,23 @@ bool MainWindow::saveAs()
   if (fileName.isEmpty())
     return false;
 
-  if (! fileName.endsWith(MM::FILE_EXTENSION))
+  // Should a dialog of the system give the name without its extension, the file with the
+  // extension is another one, that the dialog did not check: ask before replacing it.
+  if (!fileName.endsWith("." + MM::FILE_EXTENSION))
   {
-    std::cout << "filename doesn't end with expected extension: " <<
-                 fileName.toStdString() << std::endl;
     fileName.append(".");
     fileName.append(MM::FILE_EXTENSION);
+    if (QFileInfo::exists(fileName))
+    {
+      QMessageBox question(QMessageBox::Warning, tr("Save project"),
+                           tr("%1 already exists. Replace it?").arg(strippedName(fileName)),
+                           QMessageBox::Cancel, this);
+      QPushButton* replace = question.addButton(tr("Replace"), QMessageBox::AcceptRole);
+      question.setDefaultButton(QMessageBox::Cancel);
+      question.exec();
+      if (question.clickedButton() != replace)
+        return false;
+    }
   }
 
   // Save to filename.
@@ -2654,8 +2687,9 @@ void MainWindow::deleteItem()
     }
     else if (isSourceTabSelected) //currentSelectedItem->listWidget() == sourceList)
     {
-      // Delete source.
-      undoStack->push(new RemoveSourceCommand(this, getItemId(*sourceList->currentItem())));
+      // Delete source, once confirmed: cancelling leaves nothing in the history.
+      if (confirmSourceRemoval())
+        undoStack->push(new RemoveSourceCommand(this, getItemId(*sourceList->currentItem())));
       //currentSelectedItem = NULL;
     }
     else
@@ -2836,7 +2870,9 @@ void MainWindow::deleteSourceItem()
 {
   if(hasCurrentSource())
   {
-    undoStack->push(new RemoveSourceCommand(this, getCurrentSourceId()));
+    // Once confirmed: cancelling leaves nothing in the history.
+    if (confirmSourceRemoval())
+      undoStack->push(new RemoveSourceCommand(this, getCurrentSourceId()));
   }
   else
   {
@@ -3161,8 +3197,10 @@ void MainWindow::setLayerLocked(uid layerId, bool locked)
 
 void MainWindow::deleteLayer(uid layerId)
 {
-  // Cannot delete unexisting mapping.
-  if (Layer::getUidAllocator().exists(layerId))
+  // Cannot delete unexisting mapping. Its id may still be taken while the layer itself is
+  // gone, for a step of the history that aims at a layer deleted since: do nothing then.
+  if (Layer::getUidAllocator().exists(layerId) && !mappingManager->getLayerById(layerId).isNull()
+      && layerGuis.contains(layerId))
   {
     removeLayerItem(layerId);
   }
@@ -3226,18 +3264,27 @@ void MainWindow::deleteSource(uid sourceId, bool replace)
   // Cannot delete unexisting source.
   if (Source::getUidAllocator().exists(sourceId))
   {
-    if (replace == false) {
-      int r = QMessageBox::warning(this, tr("MapMap"),
-                                   tr("Remove this source and all its associated layers?"),
-                                   QMessageBox::Ok | QMessageBox::Cancel);
-      if (r == QMessageBox::Ok)
-      {
-        removeSourceItem(sourceId);
-      }
-    }
-    else
+    if (replace || confirmSourceRemoval())
       removeSourceItem(sourceId);
   }
+}
+
+bool MainWindow::confirmSourceRemoval()
+{
+  // The removal can be undone: whoever does not want the question any more turns it off here,
+  // and back on in the preferences.
+  if (!settings.value(MM::ASK_BEFORE_SOURCE_REMOVAL_KEY, MM::ASK_BEFORE_SOURCE_REMOVAL).toBool())
+    return true;
+  QMessageBox question(QMessageBox::Warning, tr("MapMap"),
+                       tr("Remove this source and all its associated layers?"),
+                       QMessageBox::Ok | QMessageBox::Cancel, this);
+  QCheckBox* dontAsk = new QCheckBox(tr("Don't ask again"));
+  question.setCheckBox(dontAsk);
+  if (question.exec() != QMessageBox::Ok)
+    return false;
+  if (dontAsk->isChecked())
+    settings.setValue(MM::ASK_BEFORE_SOURCE_REMOVAL_KEY, false);
+  return true;
 }
 
 void MainWindow::windowModified()
@@ -5287,43 +5334,22 @@ QByteArray MainWindow::projectSnapshot() const
 
 bool MainWindow::saveFile(const QString &fileName)
 {
-  // Write to a temporary file first, then rename for atomic save.
-  QString tmpFileName = fileName + ".tmp";
-  QFile file(tmpFileName);
-  if (! file.open(QFile::WriteOnly))
+  // The former file is replaced only once the whole project is written: a failure leaves it
+  // as it was, and the project stays modified.
+  ProjectWriter writer(*mappingManager);
+  QString error;
+  if (!writer.saveFile(fileName, &error))
   {
     QMessageBox::warning(this, tr("Error saving mapping project"),
-                         tr("Cannot write file %1:\n%2.")
-                         .arg(fileName)
-                         .arg(file.errorString()));
+                         tr("Cannot write file %1:\n%2.\nThe file as it was before is kept.")
+                         .arg(fileName, error));
     return false;
   }
-
-  ProjectWriter writer(*mappingManager);
-  if (writer.writeFile(&file, QFileInfo(fileName).absolutePath()))
-  {
-    file.close();
-    // Remove original and rename temp file over it.
-    QFile::remove(fileName);
-    if (!QFile::rename(tmpFileName, fileName))
-    {
-      QMessageBox::warning(this, tr("Error saving mapping project"),
-                           tr("Cannot rename temporary file to %1.")
-                           .arg(fileName));
-      return false;
-    }
-    setCurrentFile(fileName);
-    if (!_newerFormatFile.isEmpty() && QFileInfo(fileName) == QFileInfo(_newerFormatFile))
-      _newerFormatFile.clear();
-    statusBar()->showMessage(tr("File saved"), 2000);
-    return true;
-  }
-  else
-  {
-    file.close();
-    QFile::remove(tmpFileName);
-    return false;
-  }
+  setCurrentFile(fileName);
+  if (!_newerFormatFile.isEmpty() && QFileInfo(fileName) == QFileInfo(_newerFormatFile))
+    _newerFormatFile.clear();
+  statusBar()->showMessage(tr("File saved"), 2000);
+  return true;
 }
 
 void MainWindow::setCurrentFile(const QString &fileName)
@@ -7593,8 +7619,10 @@ void MainWindow::duplicateLayerFromList(uid layerId)
 
 void MainWindow::deleteLayerFromList(uid layerId)
 {
-  if (!refuseInPerformanceMode())
-    deleteLayer(layerId);
+  // As the Del key and the menu: a step to undo. Deleting outside the history would leave
+  // the older steps of the layer aiming at a layer that is gone.
+  if (!refuseInPerformanceMode() && !mappingManager->getLayerById(layerId).isNull())
+    undoStack->push(new DeleteLayerCommand(this, layerId));
 }
 
 void MainWindow::exitFullScreen()
