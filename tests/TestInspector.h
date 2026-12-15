@@ -41,8 +41,12 @@ private slots:
   void controlsUseMapMapColors();
   void typedCommaIsAccepted();
   void refusedTextShowsValueAgain();
-  void labelDragAdjustsShiftIsFine();
+  void labelDragAdjustsCtrlIsFine();
+  void labelDragShiftStopsOnMilestones();
   void doubleClickResets();
+  void sliderCtrlDragIsFine();
+  void rangeShiftDragStopsOnMilestones();
+  void rightClickResets();
   void readOnlyRowIsDisabled();
   void lockedRowIsGreyedWithItsReason();
   void switchToggles();

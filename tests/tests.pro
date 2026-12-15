@@ -93,6 +93,7 @@ HEADERS += \
     $$GUI/SourceTreeWidget.h \
     $$GUI/EffectDrag.h \
     $$GUI/LevelSlider.h \
+    $$GUI/SliderGesture.h \
     $$GUI/OutputScreen.h \
     $$CONTROL/OscAction.h \
     $$CONTROL/RemoteSettingWrite.h \
@@ -123,6 +124,7 @@ HEADERS += \
     TestCanvasOverlay.h \
     TestHandleModeKeys.h \
     TestLevelSlider.h \
+    TestSliderGesture.h \
     TestOsc.h \
     TestFileVersion.h \
     TestVideo.h \
@@ -204,6 +206,7 @@ SOURCES += \
     $$GUI/SourceTreeWidget.cpp \
     $$GUI/EffectDrag.cpp \
     $$GUI/LevelSlider.cpp \
+    $$GUI/SliderGesture.cpp \
     $$GUI/OutputScreen.cpp \
     $$CONTROL/OscAction.cpp \
     $$CONTROL/RemoteSettingWrite.cpp \
@@ -238,6 +241,7 @@ SOURCES += \
     TestCanvasOverlay.cpp \
     TestHandleModeKeys.cpp \
     TestLevelSlider.cpp \
+    TestSliderGesture.cpp \
     TestOsc.cpp \
     TestFileVersion.cpp \
     TestVideo.cpp \

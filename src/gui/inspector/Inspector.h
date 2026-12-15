@@ -41,12 +41,13 @@ class QVBoxLayout;
 
 namespace mmp {
 
-/// The label of a row: dragging it moves the value of the row by steps.
+/// The label of a row: dragging it moves the value of the row by steps, ten times slower with
+/// Ctrl, and on milestones with Shift (see SettingControl::dragStepsBy()).
 class InspectorRowLabel : public QWidget {
   Q_OBJECT
 
 public:
-  /// Pixels the mouse moves for one step; with Shift, ten times more for one step.
+  /// Pixels the mouse moves for one step.
   static const int PIXELS_PER_STEP = 1;
 
   /// Creates the label.
@@ -71,6 +72,7 @@ protected:
   void mousePressEvent(QMouseEvent* event) override;
   void mouseMoveEvent(QMouseEvent* event) override;
   void mouseReleaseEvent(QMouseEvent* event) override;
+  void mouseDoubleClickEvent(QMouseEvent* event) override;
 
 private:
   QString _text;
@@ -116,6 +118,17 @@ public:
   /// Returns the menu to learn and remove the keys of the settings of the row; nullptr when
   /// no setting of the row can be linked. The caller owns it.
   QMenu* createLinkMenu(QWidget* parent);
+
+  /// Returns the menu of a right click on the row: "Reset to Default", then the links of
+  /// createLinkMenu(). The caller owns it.
+  QMenu* createContextMenu(QWidget* parent);
+
+  /// Returns true when a setting of the row can be changed and is not at its default value.
+  bool canResetToDefault() const;
+
+  /// Sets the settings of the row that can be changed back to their default values, as a double
+  /// click on the row does; emits edited() when a value changed.
+  void resetToDefault();
 
 signals:
   /// The user changed a value of the row.

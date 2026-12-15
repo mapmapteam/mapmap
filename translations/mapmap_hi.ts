@@ -465,7 +465,7 @@
 <context>
     <name>QGuiApplication</name>
     <message>
-        <location filename="../src/app/main.cpp" line="319"/>
+        <location filename="../src/app/main.cpp" line="321"/>
         <source>QT_LAYOUT_DIRECTION</source>
         <comment>Translate this string to the string &apos;LTR&apos; in left-to-right languages or to &apos;RTL&apos; in right-to-left languages (such as Hebrew and Arabic) to get proper widget layout.</comment>
         <translation>LTR</translation>
@@ -474,12 +474,12 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/app/main.cpp" line="344"/>
+        <location filename="../src/app/main.cpp" line="346"/>
         <source>Initiating program...</source>
         <translation>प्रोग्राम शुरू हो रहा है...</translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="437"/>
+        <location filename="../src/app/main.cpp" line="439"/>
         <source>Done.</source>
         <translation>हो गया।</translation>
     </message>
@@ -790,32 +790,32 @@
         <translation>%1, मान %2</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="78"/>
+        <location filename="../src/core/ProjectReader.cpp" line="79"/>
         <source>unknown</source>
         <translation>अज्ञात</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="79"/>
+        <location filename="../src/core/ProjectReader.cpp" line="80"/>
         <source>This project was saved in the old XML format by MapMap %1. This version of MapMap (%2) only opens JSON projects.</source>
         <translation>यह प्रोजेक्ट MapMap %1 द्वारा पुराने XML फ़ॉर्मैट में सहेजा गया था। MapMap का यह संस्करण (%2) केवल JSON प्रोजेक्ट खोलता है।</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="84"/>
+        <location filename="../src/core/ProjectReader.cpp" line="85"/>
         <source>Parse error at offset %1: %2</source>
         <translation>ऑफ़सेट %1 पर पार्स त्रुटि: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="93"/>
+        <location filename="../src/core/ProjectReader.cpp" line="94"/>
         <source>The contents of this file does not look like a MapMap project.</source>
         <translation>इस फ़ाइल की सामग्री MapMap प्रोजेक्ट जैसी नहीं लगती।</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="96"/>
+        <location filename="../src/core/ProjectReader.cpp" line="97"/>
         <source>The version of MapMap %1 used to save this file is not readable by this MapMap version %2.</source>
         <translation>इस फ़ाइल को सहेजने वाला MapMap संस्करण %1, MapMap के इस संस्करण %2 से पढ़ा नहीं जा सकता।</translation>
     </message>
     <message>
-        <location filename="../src/core/ProjectReader.cpp" line="111"/>
+        <location filename="../src/core/ProjectReader.cpp" line="112"/>
         <source>The project field &apos;%1&apos; must be an array.</source>
         <translation>प्रोजेक्ट फ़ील्ड &apos;%1&apos; एक ऐरे होना चाहिए।</translation>
     </message>
@@ -920,7 +920,7 @@
 <context>
     <name>ShaderLibrary</name>
     <message>
-        <location filename="../src/core/ShaderLibrary.cpp" line="143"/>
+        <location filename="../src/core/ShaderLibrary.cpp" line="141"/>
         <source>Shader refused: %1</source>
         <translation>शेडर अस्वीकार किया गया: %1</translation>
     </message>
@@ -2764,12 +2764,12 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ChoiceControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="817"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="880"/>
         <source>%1 (missing)</source>
         <translation>%1 (गायब)</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="821"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="884"/>
         <source>(none)</source>
         <translation>(कोई नहीं)</translation>
     </message>
@@ -2777,7 +2777,7 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ColorControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="1291"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="1382"/>
         <source>Show the colour picker</source>
         <translation>कलर पिकर दिखाएँ</translation>
     </message>
@@ -3217,7 +3217,7 @@ Locked in performance mode</source>
 <context>
     <name>mmp::InspectorPage</name>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="990"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="1021"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
@@ -3225,49 +3225,54 @@ Locked in performance mode</source>
 <context>
     <name>mmp::InspectorRow</name>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="425"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="430"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="430"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="435"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="472"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="477"/>
         <source>Learn Keys to Move It</source>
         <translation>इसे खिसकाने के लिए कुंजियाँ लर्न करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="475"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="480"/>
         <source>Learn MIDI Controls to Move It</source>
         <translation>इसे खिसकाने के लिए MIDI कंट्रोल लर्न करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="480"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="485"/>
         <source>Remove the Links That Move It</source>
         <translation>इसे खिसकाने वाले लिंक हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="498"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="503"/>
         <source>Learn a Key</source>
         <translation>कुंजी लर्न करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="499"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="504"/>
         <source>Remove the Key</source>
         <translation>कुंजी हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="505"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="510"/>
         <source>Learn a MIDI Control</source>
         <translation>MIDI कंट्रोल लर्न करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="506"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="511"/>
         <source>Remove the MIDI Control</source>
         <translation>MIDI कंट्रोल हटाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="531"/>
+        <source>Reset to Default</source>
+        <translation>डिफ़ॉल्ट पर रीसेट करें</translation>
     </message>
 </context>
 <context>
@@ -3606,60 +3611,60 @@ Locked in performance mode</source>
 <context>
     <name>mmp::MainWindow</name>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="196"/>
+        <location filename="../src/gui/MainWindow.cpp" line="201"/>
         <source>Cue %1</source>
         <translation>क्यू %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="197"/>
+        <location filename="../src/gui/MainWindow.cpp" line="202"/>
         <source>Cue %1 — %2</source>
         <translation>क्यू %1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="202"/>
+        <location filename="../src/gui/MainWindow.cpp" line="207"/>
         <source>%1 set at %2</source>
         <translation>%1 को %2 पर सेट किया गया</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="254"/>
-        <location filename="../src/gui/MainWindow.cpp" line="7484"/>
+        <location filename="../src/gui/MainWindow.cpp" line="259"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7537"/>
         <source>Locked in performance mode</source>
         <translation type="unfinished">परफ़ॉर्मेंस मोड में लॉक</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="254"/>
+        <location filename="../src/gui/MainWindow.cpp" line="259"/>
         <source>Locked with the layer</source>
         <translation type="unfinished">लेयर के साथ लॉक</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="664"/>
-        <location filename="../src/gui/MainWindow.cpp" line="665"/>
         <location filename="../src/gui/MainWindow.cpp" line="669"/>
+        <location filename="../src/gui/MainWindow.cpp" line="670"/>
+        <location filename="../src/gui/MainWindow.cpp" line="674"/>
         <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="800"/>
+        <location filename="../src/gui/MainWindow.cpp" line="805"/>
         <source>Group layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="819"/>
+        <location filename="../src/gui/MainWindow.cpp" line="824"/>
         <source>Ungroup layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="830"/>
+        <location filename="../src/gui/MainWindow.cpp" line="835"/>
         <source>New group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="843"/>
+        <location filename="../src/gui/MainWindow.cpp" line="848"/>
         <source>Delete group</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="844"/>
+        <location filename="../src/gui/MainWindow.cpp" line="849"/>
         <source>Delete the group &quot;%1&quot; and its %n layer(s)?</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -3667,1348 +3672,1348 @@ Locked in performance mode</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="852"/>
-        <location filename="../src/gui/MainWindow.cpp" line="868"/>
-        <location filename="../src/gui/MainWindow.cpp" line="928"/>
+        <location filename="../src/gui/MainWindow.cpp" line="857"/>
+        <location filename="../src/gui/MainWindow.cpp" line="873"/>
+        <location filename="../src/gui/MainWindow.cpp" line="933"/>
         <source>Move layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="852"/>
+        <location filename="../src/gui/MainWindow.cpp" line="857"/>
         <source>Move layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="861"/>
+        <location filename="../src/gui/MainWindow.cpp" line="866"/>
         <source>Duplicate layer</source>
         <translation type="unfinished">लेयर डुप्लिकेट करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="861"/>
+        <location filename="../src/gui/MainWindow.cpp" line="866"/>
         <source>Duplicate layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="908"/>
+        <location filename="../src/gui/MainWindow.cpp" line="913"/>
         <source>Copy effect %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="933"/>
+        <location filename="../src/gui/MainWindow.cpp" line="938"/>
         <source>Move group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1081"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1086"/>
         <source>Used by %1 layers: changing it changes them all.</source>
         <translation>%1 लेयर इसका उपयोग करती हैं: इसे बदलने से वे सभी बदल जाती हैं।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1108"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1113"/>
         <source>Replace effect</source>
         <translation>इफ़ेक्ट बदलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1161"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1166"/>
         <source>Copy Effect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1161"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3735"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1166"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3753"/>
         <source>Copy Effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1243"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1248"/>
         <source>The copied effects cannot be drawn there.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1252"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1257"/>
         <source>Paste effect %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1253"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1258"/>
         <source>Paste effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1343"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4616"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1348"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4634"/>
         <source>Replace Effect</source>
         <translation>इफ़ेक्ट बदलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1343"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4609"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4674"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1348"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4627"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4692"/>
         <source>Add Effect</source>
         <translation>इफ़ेक्ट जोड़ें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1740"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1746"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1758"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1764"/>
         <source>Open project</source>
         <translation>प्रोजेक्ट खोलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1742"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1748"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1793"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1799"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1760"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1766"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1811"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1817"/>
         <source>MapMap files (*.%1)</source>
         <translation>MapMap फ़ाइलें (*.%1)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1776"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1794"/>
         <source>Save over a project of a later version?</source>
         <translation>बाद के संस्करण के प्रोजेक्ट के ऊपर सहेजें?</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1777"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1795"/>
         <source>%1 was saved by a later version of MapMap, in the format %2. This version keeps what it does not know, but the later version may not open the project as it was.
 Save over it anyway?</source>
         <translation>%1 को MapMap के बाद के संस्करण ने %2 फ़ॉर्मैट में सहेजा था। यह संस्करण वह रखता है जो यह नहीं जानता, लेकिन हो सकता है बाद का संस्करण प्रोजेक्ट को पहले जैसा न खोले।
 फिर भी इसके ऊपर सहेजें?</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1792"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1798"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1810"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1816"/>
         <source>Save project</source>
         <translation>प्रोजेक्ट सहेजें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1829"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1837"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1847"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1855"/>
         <source>Import media source file</source>
         <translation>मीडिया सोर्स फ़ाइल आयात करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1831"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1839"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1849"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1857"/>
         <source>Media files (%1 %2);;All files (*)</source>
         <translation>मीडिया फ़ाइलें (%1 %2);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1877"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1895"/>
         <source>Camera device</source>
         <translation>कैमरा डिवाइस</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1878"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1896"/>
         <source>Select camera</source>
         <translation>कैमरा चुनें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1892"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1907"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1910"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1925"/>
         <source>No camera available</source>
         <translation>कोई कैमरा उपलब्ध नहीं</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1892"/>
-        <location filename="../src/gui/MainWindow.cpp" line="1907"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1910"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1925"/>
         <source>You can not use this feature!
 No camera available in your system</source>
         <translation>आप इस सुविधा का उपयोग नहीं कर सकते!
 आपके सिस्टम में कोई कैमरा उपलब्ध नहीं है</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1942"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1960"/>
         <source>Syphon source added</source>
         <translation>Syphon सोर्स जोड़ा गया</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2155"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2255"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2173"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2273"/>
         <source>Add point</source>
         <translation>बिंदु जोड़ें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2168"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2186"/>
         <source>Remove point</source>
         <translation>बिंदु हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2183"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2201"/>
         <source>Make corner</source>
         <translation>कोने का बिंदु बनाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2191"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2209"/>
         <source>Make smooth</source>
         <translation>वक्र बिंदु बनाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2205"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2223"/>
         <source>Move handle</source>
         <translation>हैंडल खिसकाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2337"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2355"/>
         <source>Learning MIDI for %1: press a pad for &quot;%2&quot;, or turn a knob to move it both ways. Escape stops, Delete removes the MIDI controls of the point.</source>
         <translation>%1 के लिए MIDI लर्न: &quot;%2&quot; के लिए एक पैड दबाएँ, या इसे दोनों ओर खिसकाने के लिए एक नॉब घुमाएँ। Escape रोकता है, Delete पॉइंट के MIDI कंट्रोल हटाता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2340"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2358"/>
         <source>Learning keys for %1: press a key for &quot;%2&quot;. Escape stops, Delete removes the keys of the point.</source>
         <translation>%1 के लिए कुंजी लर्न: &quot;%2&quot; के लिए एक कुंजी दबाएँ। Escape रोकता है, Delete पॉइंट की कुंजियाँ हटाता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2343"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2361"/>
         <source>Learning MIDI: move a control or press a pad for %1. Delete removes its MIDI control.</source>
         <translation>MIDI लर्न: %1 के लिए कोई कंट्रोल हिलाएँ या पैड दबाएँ। Delete इसका MIDI कंट्रोल हटाता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2346"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2364"/>
         <source>Learning MIDI: click a control outlined in blue, then move a control of the MIDI device. The MIDI controls already learned act.</source>
         <translation>MIDI लर्न: नीले घेरे वाले किसी कंट्रोल पर क्लिक करें, फिर MIDI डिवाइस का कोई कंट्रोल हिलाएँ। पहले से लर्न किए गए MIDI कंट्रोल काम करते हैं।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2349"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2367"/>
         <source>Learning keys: press a key for %1. Delete removes its key.</source>
         <translation>कुंजी लर्न: %1 के लिए एक कुंजी दबाएँ। Delete इसकी कुंजी हटाता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2351"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2369"/>
         <source>Learning keys: click a control outlined in blue, then press a key. Learned keys do not act until learning stops (Escape).</source>
         <translation>कुंजी लर्न: नीले घेरे वाले किसी कंट्रोल पर क्लिक करें, फिर एक कुंजी दबाएँ। लर्न की गई कुंजियाँ लर्न करना रुकने (Escape) तक काम नहीं करतीं।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2357"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2573"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2375"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2591"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2359"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2377"/>
         <source>Move a MIDI control for %1. Delete removes its MIDI control, Escape stops learning.</source>
         <translation>%1 के लिए एक MIDI कंट्रोल हिलाएँ। Delete इसका MIDI कंट्रोल हटाता है, Escape लर्न करना रोकता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2362"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2380"/>
         <source>MIDI learn: click a control outlined in blue, then move a control of the MIDI device. Escape stops learning.</source>
         <translation>MIDI लर्न: नीले घेरे वाले किसी कंट्रोल पर क्लिक करें, फिर MIDI डिवाइस का कोई कंट्रोल हिलाएँ। Escape लर्न करना रोकता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2365"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2383"/>
         <source>Press a key for %1. Delete removes its key, Escape stops learning.</source>
         <translation>%1 के लिए एक कुंजी दबाएँ। Delete इसकी कुंजी हटाता है, Escape लर्न करना रोकता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2367"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2385"/>
         <source>Keyboard learn: click a control outlined in blue, then press a key. Escape stops learning.</source>
         <translation>कीबोर्ड लर्न: नीले घेरे वाले किसी कंट्रोल पर क्लिक करें, फिर एक कुंजी दबाएँ। Escape लर्न करना रोकता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2420"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2438"/>
         <source>Learning MIDI: move a control of the MIDI device, not a key. Edit &gt; Keyboard Learn learns keys.</source>
         <translation>MIDI लर्न: MIDI डिवाइस का कोई कंट्रोल हिलाएँ, कुंजी नहीं। संपादित करें &gt; कीबोर्ड लर्न कुंजियाँ लर्न करता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2429"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2447"/>
         <source>%1 drives %2. Press Escape to stop learning: %1 then acts.</source>
         <translation>%1, %2 को चलाता है। लर्न करना रोकने के लिए Escape दबाएँ: तब %1 काम करेगा।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2432"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2450"/>
         <source>Click a control outlined in blue first, then press %1.</source>
         <translation>पहले नीले घेरे वाले किसी कंट्रोल पर क्लिक करें, फिर %1 दबाएँ।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2440"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2458"/>
         <source>%1 is already the shortcut of %2: choose another key.</source>
         <translation>%1 पहले से इस काम का शॉर्टकट है: %2। कोई दूसरी कुंजी चुनें।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2455"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2516"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2473"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2534"/>
         <source>%1 → %2</source>
         <translation>%1 → %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2456"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2474"/>
         <source>%1 → %2: %3</source>
         <translation>%1 → %2: %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2477"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2495"/>
         <source>MIDI control removed from %1</source>
         <translation>%1 से MIDI कंट्रोल हटाया गया</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2478"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2496"/>
         <source>Key removed from %1</source>
         <translation>%1 से कुंजी हटाई गई</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2531"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2549"/>
         <source>Click a control outlined in blue first, then move %1.</source>
         <translation>पहले नीले घेरे वाले किसी कंट्रोल पर क्लिक करें, फिर %1 हिलाएँ।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2580"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2598"/>
         <source>Input Editor: %1%</source>
         <translation>इनपुट एडिटर: %1%</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2581"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2599"/>
         <source>Output Editor: %1%</source>
         <translation>आउटपुट एडिटर: %1%</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3213"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3533"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4996"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3231"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3551"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5015"/>
         <source>MapMap</source>
         <translation>MapMap</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3214"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3232"/>
         <source>Remove this source and all its associated layers?</source>
         <translation>यह सोर्स और इससे जुड़ी सभी लेयर हटाएँ?</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3349"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3367"/>
         <source>Input Editor</source>
         <translation>इनपुट एडिटर</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3365"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3383"/>
         <source>Output Editor</source>
         <translation>आउटपुट एडिटर</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3417"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3435"/>
         <source>Library</source>
         <translation>लाइब्रेरी</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3418"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3436"/>
         <source>Layers</source>
         <translation>लेयर</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3430"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3448"/>
         <source>Cues</source>
         <translation>क्यू</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3480"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3498"/>
         <source>Stop Learning</source>
         <translation>लर्न करना रोकें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3481"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3499"/>
         <source>Stop learning (Escape)</source>
         <translation>लर्न करना रोकें (Escape)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3495"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3513"/>
         <source>Drawing a free shape in the output editor: click for a corner, drag for a curve, Shift for steps of 45°. Backspace removes the last point; Return, Escape, a double click or a click on the first point finishes.</source>
         <translation>आउटपुट एडिटर में मुक्त आकृति बनाना: कोने के लिए क्लिक करें, वक्र के लिए खींचें, 45° के चरणों के लिए Shift। Backspace अंतिम बिंदु हटाता है; Enter, Escape, डबल-क्लिक या पहले बिंदु पर क्लिक समाप्त करता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3502"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3520"/>
         <source>Finish</source>
         <translation>समाप्त करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3503"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3521"/>
         <source>Finish the shape (Return or Escape)</source>
         <translation>आकृति समाप्त करें (Enter या Escape)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3554"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3572"/>
         <source>&amp;New</source>
         <translation>नया(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3557"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3575"/>
         <source>Create a new project</source>
         <translation>नया प्रोजेक्ट बनाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3564"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3582"/>
         <source>&amp;Open…</source>
         <translation>खोलें(&amp;O)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3567"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3585"/>
         <source>Open an existing project</source>
         <translation>मौजूदा प्रोजेक्ट खोलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3574"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3592"/>
         <source>&amp;Save</source>
         <translation>सहेजें(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3577"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3595"/>
         <source>Save the project</source>
         <translation>प्रोजेक्ट सहेजें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3584"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3602"/>
         <source>Save &amp;As…</source>
         <translation>इस रूप में सहेजें(&amp;A)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3587"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3605"/>
         <source>Save the project as…</source>
         <translation>प्रोजेक्ट को इस रूप में सहेजें…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3620"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3638"/>
         <source>No Recents Videos</source>
         <translation>कोई हालिया वीडियो नहीं</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3625"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3643"/>
         <source>&amp;Import Media File…</source>
         <translation>मीडिया फ़ाइल आयात करें(&amp;I)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3628"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3646"/>
         <source>Import a video or image file…</source>
         <translation>वीडियो या इमेज फ़ाइल आयात करें…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3635"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3653"/>
         <source>Open &amp;Camera Device…</source>
         <translation>कैमरा डिवाइस खोलें(&amp;C)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3639"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3657"/>
         <source>Choose your camera device…</source>
         <translation>अपना कैमरा डिवाइस चुनें…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3646"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4427"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3664"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4445"/>
         <source>Add &amp;Generator</source>
         <translation>जनरेटर जोड़ें(&amp;G)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3648"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3666"/>
         <source>Add a generator</source>
         <translation>एक जनरेटर जोड़ें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3653"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3671"/>
         <source>Add &amp;Syphon Source…</source>
         <translation>Syphon सोर्स जोड़ें(&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3656"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3674"/>
         <source>Receive live video from another application via Syphon…</source>
         <translation>Syphon के ज़रिए किसी दूसरे ऐप्लिकेशन से लाइव वीडियो पाएँ…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3664"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3682"/>
         <source>E&amp;xit</source>
         <translation>बाहर निकलें(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3666"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3684"/>
         <source>Exit the application</source>
         <translation>ऐप्लिकेशन से बाहर निकलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2255"/>
-        <location filename="../src/gui/MainWindow.cpp" line="2261"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3673"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2273"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2279"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3691"/>
         <source>&amp;Undo</source>
         <translation>पूर्ववत करें(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="179"/>
+        <location filename="../src/gui/MainWindow.cpp" line="184"/>
         <source>All the sound is muted</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="179"/>
+        <location filename="../src/gui/MainWindow.cpp" line="184"/>
         <source>The sound is back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="187"/>
+        <location filename="../src/gui/MainWindow.cpp" line="192"/>
         <source>The output is blacked out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="187"/>
+        <location filename="../src/gui/MainWindow.cpp" line="192"/>
         <source>The output is back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1087"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1092"/>
         <source>Changes the layer of the group, after its own effects.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="1089"/>
+        <location filename="../src/gui/MainWindow.cpp" line="1094"/>
         <source>Changes the %1 layers of the group, after the effects of each.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="2263"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3683"/>
+        <location filename="../src/gui/MainWindow.cpp" line="2281"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3701"/>
         <source>&amp;Redo</source>
         <translation>फिर से करें(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3610"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3628"/>
         <source>Recover a Backup Copy…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3611"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3629"/>
         <source>Open one of the backup copies MapMap made of this project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3690"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3708"/>
         <source>&amp;About MapMap</source>
         <translation>MapMap के बारे में(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3691"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3709"/>
         <source>Show the application&apos;s About box</source>
         <translation>ऐप्लिकेशन की जानकारी वाला बॉक्स दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3698"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3716"/>
         <source>Duplicate Layer</source>
         <translation>लेयर डुप्लिकेट करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3700"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3718"/>
         <source>Duplicate layer item</source>
         <translation>लेयर आइटम डुप्लिकेट करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3708"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3726"/>
         <source>Delete Layer</source>
         <translation>लेयर हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3710"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3728"/>
         <source>Delete layer item</source>
         <translation>लेयर आइटम हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3718"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3736"/>
         <source>Remove Effect</source>
         <translation>इफ़ेक्ट हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3719"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3737"/>
         <source>Remove the selected effect</source>
         <translation>चुना गया इफ़ेक्ट हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3727"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3745"/>
         <source>Move Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3728"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3746"/>
         <source>Move the selected effect up: it applies earlier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3736"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3754"/>
         <source>Copy the selected effect, or the effects of the selected source or layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3743"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3761"/>
         <source>Paste Effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3744"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3762"/>
         <source>Add the copied effects to the selected source or layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3751"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3769"/>
         <source>Move Down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3752"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3770"/>
         <source>Move the selected effect down: it applies later</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3759"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3777"/>
         <source>Rename Layer</source>
         <translation>लेयर का नाम बदलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3761"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3779"/>
         <source>Rename layer item</source>
         <translation>लेयर आइटम का नाम बदलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3769"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3787"/>
         <source>Lock Layer</source>
         <translation>लेयर लॉक करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3770"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3788"/>
         <source>Lock layer item</source>
         <translation>लेयर आइटम लॉक करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3780"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3798"/>
         <source>Hide Layer</source>
         <translation>लेयर छिपाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3781"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3799"/>
         <source>Hide layer item</source>
         <translation>लेयर आइटम छिपाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3791"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3809"/>
         <source>Solo Layer</source>
         <translation>लेयर सोलो करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3792"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3810"/>
         <source>Solo layer item</source>
         <translation>लेयर आइटम सोलो करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3802"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3820"/>
         <source>Rotate 90° CW</source>
         <translation>90° दक्षिणावर्त घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3804"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3822"/>
         <source>Rotate 90° clockwise. In the input view, rotates the image inside the layer.</source>
         <translation>90° दक्षिणावर्त घुमाएँ। इनपुट व्यू में, लेयर के अंदर इमेज को घुमाता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3811"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3829"/>
         <source>Rotate 90° CCW</source>
         <translation>90° वामावर्त घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3813"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3831"/>
         <source>Rotate 90° counterclockwise. In the input view, rotates the image inside the layer.</source>
         <translation>90° वामावर्त घुमाएँ। इनपुट व्यू में, लेयर के अंदर इमेज को घुमाता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3820"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3838"/>
         <source>Rotate 180°</source>
         <translation>180° घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3821"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3839"/>
         <source>Rotate 180°. In the input view, rotates the image inside the layer.</source>
         <translation>180° घुमाएँ। इनपुट व्यू में, लेयर के अंदर इमेज को घुमाता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3828"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3846"/>
         <source>Flip Horizontally</source>
         <translation>क्षैतिज पलटें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3830"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3848"/>
         <source>Flip horizontally. In the input view, flips the image inside the layer.</source>
         <translation>क्षैतिज पलटें। इनपुट व्यू में, लेयर के अंदर इमेज को पलटता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3837"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3855"/>
         <source>Flip Vertically</source>
         <translation>लंबवत पलटें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3839"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3857"/>
         <source>Flip vertically. In the input view, flips the image inside the layer.</source>
         <translation>लंबवत पलटें। इनपुट व्यू में, लेयर के अंदर इमेज को पलटता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3845"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3847"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3863"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3865"/>
         <source>Raise</source>
         <translation>ऊपर ले जाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3853"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3855"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3871"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3873"/>
         <source>Lower</source>
         <translation>नीचे ले जाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3861"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3879"/>
         <source>Raise to Top</source>
         <translation>सबसे ऊपर ले जाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3863"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3881"/>
         <source>Raise to top</source>
         <translation>सबसे ऊपर ले जाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3869"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3887"/>
         <source>Lower to Bottom</source>
         <translation>सबसे नीचे ले जाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3871"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3889"/>
         <source>Lower to bottom</source>
         <translation>सबसे नीचे ले जाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3878"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3896"/>
         <source>Group</source>
         <comment>The command: put the selected layers in a group</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3880"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3898"/>
         <source>Put the selected layers in a new group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3885"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3903"/>
         <source>Ungroup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3887"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3905"/>
         <source>Take the layers out of the group, and remove the group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3892"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3910"/>
         <source>New Group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3893"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3911"/>
         <source>Add a group without layers, to drag layers into</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3898"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3916"/>
         <source>Delete Source</source>
         <translation>सोर्स हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3900"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3918"/>
         <source>Delete source item</source>
         <translation>सोर्स आइटम हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3908"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3926"/>
         <source>Rename Source</source>
         <translation>सोर्स का नाम बदलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3910"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3928"/>
         <source>Rename source item</source>
         <translation>सोर्स आइटम का नाम बदलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3918"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3936"/>
         <source>Import New Media</source>
         <translation>नया मीडिया आयात करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3919"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3937"/>
         <source>Import new media file if not exists on the list</source>
         <translation>नई मीडिया फ़ाइल आयात करें, अगर वह सूची में नहीं है</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3925"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3943"/>
         <source>&amp;Preferences…</source>
         <translation>प्राथमिकताएँ(&amp;P)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3928"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3946"/>
         <source>Configure preferences…</source>
         <translation>प्राथमिकताएँ कॉन्फ़िगर करें…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3937"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3955"/>
         <source>Add &amp;Mesh Layer</source>
         <translation>मेश लेयर जोड़ें(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3940"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3958"/>
         <source>Add mesh layer</source>
         <translation>मेश लेयर जोड़ें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3948"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3966"/>
         <source>Add &amp;Triangle Layer</source>
         <translation>त्रिभुज लेयर जोड़ें(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3951"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3969"/>
         <source>Add triangle layer</source>
         <translation>त्रिभुज लेयर जोड़ें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3959"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3977"/>
         <source>Add &amp;Ellipse Layer</source>
         <translation>दीर्घवृत्त लेयर जोड़ें(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3962"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3980"/>
         <source>Add ellipse layer</source>
         <translation>दीर्घवृत्त लेयर जोड़ें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3970"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3988"/>
         <source>Add &amp;Free Shape Layer</source>
         <translation>मुक्त आकृति लेयर जोड़ें(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3972"/>
+        <location filename="../src/gui/MainWindow.cpp" line="3990"/>
         <source>Add free shape layer: click its points in the output editor or the output window</source>
         <translation>मुक्त आकृति लेयर जोड़ें: आउटपुट एडिटर या आउटपुट विंडो में क्लिक करके उसके बिंदु रखें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3984"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3987"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4002"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4005"/>
         <source>Play</source>
         <translation>चलाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="3996"/>
-        <location filename="../src/gui/MainWindow.cpp" line="3999"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4014"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4017"/>
         <source>Pause</source>
         <translation>रोकें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4007"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4010"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4025"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4028"/>
         <source>Restart</source>
         <translation>फिर से शुरू करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4017"/>
-        <location filename="../src/gui/MainWindow.cpp" line="7380"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4035"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7423"/>
         <source>Mute All Sound</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4024"/>
-        <location filename="../src/gui/MainWindow.cpp" line="7385"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4042"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7428"/>
         <source>Black Out the Output</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4031"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4049"/>
         <source>Link Opacity and Volume</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4038"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4056"/>
         <source>&amp;Hide Output</source>
         <translation>आउटपुट छिपाएँ(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4042"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4060"/>
         <source>Output in a &amp;Window</source>
         <translation>विंडो में आउटपुट(&amp;W)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4049"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4067"/>
         <source>Output &amp;Fills a Screen</source>
         <translation>आउटपुट पूरी स्क्रीन पर(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4063"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4081"/>
         <source>Output</source>
         <translation>आउटपुट</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4065"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4083"/>
         <source>Output Fills a Screen (%1). The arrow chooses how and where the output is shown.</source>
         <translation>आउटपुट पूरी स्क्रीन पर (%1)। तीर से चुनें कि आउटपुट कैसे और कहाँ दिखे।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4091"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4109"/>
         <source>&amp;Display Controls</source>
         <translation>कंट्रोल दिखाएँ(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4094"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4112"/>
         <source>Display canvas controls</source>
         <translation>कैनवस के कंट्रोल दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4105"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4123"/>
         <source>&amp;Display Controls of Layers of a Source</source>
         <translation>एक सोर्स की लेयर के कंट्रोल दिखाएँ(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4108"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4126"/>
         <source>Display all canvas controls related to current source</source>
         <translation>मौजूदा सोर्स से जुड़े कैनवस के सभी कंट्रोल दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4120"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4138"/>
         <source>&amp;Sticky Vertices</source>
         <translation>चिपकने वाले वर्टेक्स(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4123"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4141"/>
         <source>Enable sticky vertices</source>
         <translation>चिपकने वाले वर्टेक्स चालू करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4132"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4150"/>
         <source>&amp;Keyboard Learn</source>
         <translation>कीबोर्ड लर्न(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4134"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4152"/>
         <source>Link keys of the keyboard to settings: click a control, then press a key</source>
         <translation>कीबोर्ड की कुंजियों को सेटिंग्स से लिंक करें: किसी कंट्रोल पर क्लिक करें, फिर एक कुंजी दबाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4140"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4158"/>
         <source>&amp;MIDI Learn</source>
         <translation>MIDI लर्न(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4142"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4160"/>
         <source>Link controls and notes of a MIDI device to settings: click a control, then move a MIDI control</source>
         <translation>MIDI डिवाइस के कंट्रोल और नोट्स को सेटिंग्स से लिंक करें: किसी कंट्रोल पर क्लिक करें, फिर कोई MIDI कंट्रोल हिलाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4148"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4166"/>
         <source>Learned K&amp;eys Active</source>
         <translation>लर्न की गई कुंजियाँ सक्रिय(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4150"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4168"/>
         <source>Turn the learned keys off while typing for something else, and on again</source>
         <translation>किसी और चीज़ के लिए टाइप करते समय लर्न की गई कुंजियाँ बंद करें, और फिर से चालू करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4157"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4175"/>
         <source>Show &amp;Test Signal</source>
         <translation>टेस्ट सिग्नल दिखाएँ(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4160"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4178"/>
         <source>Show Test signal</source>
         <translation>टेस्ट सिग्नल दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4173"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4191"/>
         <source>&amp;Publish Syphon Output</source>
         <translation>Syphon आउटपुट प्रकाशित करें(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4174"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4192"/>
         <source>Publish the output composition as a Syphon server other apps can receive</source>
         <translation>आउटपुट कंपोज़िशन को Syphon सर्वर के रूप में प्रकाशित करें, जिसे दूसरे ऐप पा सकें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4189"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4207"/>
         <source>Display &amp;Undo History</source>
         <translation>पूर्ववत इतिहास दिखाएँ(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4199"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4217"/>
         <source>Open Conso&amp;le</source>
         <translation>कंसोल खोलें(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4210"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4228"/>
         <source>&amp;Links</source>
         <translation>लिंक(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4211"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4229"/>
         <source>List the keys linked to settings</source>
         <translation>सेटिंग्स से लिंक की गई कुंजियों की सूची</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4220"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4238"/>
         <source>&amp;Auto-Mapping…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4221"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4239"/>
         <source>Film stripes projected on the scene, to see it from the projector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4225"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4243"/>
         <source>&amp;Show Auto-Mapping Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4226"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4244"/>
         <source>Show the scene seen from the projector under the shapes of the output</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4233"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4251"/>
         <source>&amp;Clear Auto-Mapping Image</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4234"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4252"/>
         <source>Forget the scene seen from the projector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4240"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4258"/>
         <source>Display &amp;Zoom Toolbar</source>
         <translation>ज़ूम टूलबार दिखाएँ(&amp;Z)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4250"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4268"/>
         <source>&amp;Menu Bar</source>
         <translation>मेनू बार(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4257"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4275"/>
         <source>Main Layout</source>
         <translation>मुख्य लेआउट</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4261"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4279"/>
         <source>Switch to the Main layout.</source>
         <translation>मुख्य लेआउट पर जाएँ।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4265"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4283"/>
         <source>Input editor Layout</source>
         <translation>इनपुट एडिटर लेआउट</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4268"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4286"/>
         <source>Switch to the Input editor Layout.</source>
         <translation>इनपुट एडिटर लेआउट पर जाएँ।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4272"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4290"/>
         <source>Output Editor Layout</source>
         <translation>आउटपुट एडिटर लेआउट</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4275"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4293"/>
         <source>Switch to the Output Editors Layout.</source>
         <translation>आउटपुट एडिटर लेआउट पर जाएँ।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4285"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4303"/>
         <source>Editor</source>
         <translation>एडिटर</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4287"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4305"/>
         <source>Show the editor and hide the bottom section</source>
         <translation>एडिटर दिखाएँ और निचला सेक्शन छिपाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4288"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4306"/>
         <source>Bottom Section</source>
         <translation>निचला सेक्शन</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4290"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4308"/>
         <source>Show the bottom section, such as the cues, and hide the editor</source>
         <translation>निचला सेक्शन, जैसे क्यू, दिखाएँ और एडिटर छिपाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4291"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4309"/>
         <source>Editor and Bottom Section</source>
         <translation>एडिटर और निचला सेक्शन</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4293"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4311"/>
         <source>Show the editor, and the bottom section under it</source>
         <translation>एडिटर दिखाएँ, और उसके नीचे निचला सेक्शन</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4306"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4308"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4324"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4326"/>
         <source>Zoom In</source>
         <translation>ज़ूम इन</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4314"/>
-        <location filename="../src/gui/MainWindow.cpp" line="4316"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4332"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4334"/>
         <source>Zoom Out</source>
         <translation>ज़ूम आउट</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4321"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4339"/>
         <source>Actual Pixels (1:1)</source>
         <translation>असली पिक्सेल (1:1)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4323"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4341"/>
         <source>Show one image pixel per screen pixel</source>
         <translation>स्क्रीन के हर पिक्सेल पर इमेज का एक पिक्सेल दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4328"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4346"/>
         <source>Fit To View (100%)</source>
         <translation>व्यू में फ़िट करें (100%)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4329"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4347"/>
         <source>Show the whole image or output frame</source>
         <translation>पूरी इमेज या आउटपुट फ़्रेम दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4334"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4352"/>
         <source>Output &amp;Resolution...</source>
         <translation>आउटपुट रिज़ॉल्यूशन(&amp;R)...</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4335"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4353"/>
         <source>Choose the size of the output frame</source>
         <translation>आउटपुट फ़्रेम का आकार चुनें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4340"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4358"/>
         <source>Report an issue</source>
         <translation>समस्या की रिपोर्ट करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4343"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4361"/>
         <source>Professional services &amp;&amp; custom development…</source>
         <translation>पेशेवर सेवाएँ &amp;&amp; कस्टम डेवलपमेंट…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4344"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4362"/>
         <source>Hire Art Plus Code for video mapping installations, custom features, integration and training</source>
         <translation>वीडियो मैपिंग इंस्टॉलेशन, कस्टम फ़ीचर, इंटीग्रेशन और ट्रेनिंग के लिए Art Plus Code को काम पर रखें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4347"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4365"/>
         <source>Support the project (donate)…</source>
         <translation>प्रोजेक्ट का समर्थन करें (दान दें)…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4348"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4366"/>
         <source>Help fund MapMap&apos;s ongoing development</source>
         <translation>MapMap के लगातार विकास के लिए धन जुटाने में मदद करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4351"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4369"/>
         <source>Documentation</source>
         <translation>दस्तावेज़</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4354"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4372"/>
         <source>Submit feedback via email</source>
         <translation>ईमेल से प्रतिक्रिया भेजें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4357"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4375"/>
         <source>&amp;Keyboard shortcuts</source>
         <translation>कीबोर्ड शॉर्टकट(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4361"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4379"/>
         <source>Welcome to %1…</source>
         <translation>%1 में आपका स्वागत है…</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4365"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4383"/>
         <source>&amp;Performance Mode</source>
         <translation type="unfinished">परफ़ॉर्मेंस मोड(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4370"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4388"/>
         <source>Performance Mode (%1): play the show, with the shapes locked and nothing to add or delete</source>
         <translation type="unfinished">परफ़ॉर्मेंस मोड (%1): शो चलाएँ, आकृतियाँ लॉक रहती हैं और कुछ जोड़ा या हटाया नहीं जा सकता</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4418"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4436"/>
         <source>&amp;File</source>
         <translation>फ़ाइल(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4439"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4457"/>
         <source>Open Recents Projects</source>
         <translation>हालिया प्रोजेक्ट खोलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4447"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4465"/>
         <source>Open Recents Videos</source>
         <translation>हालिया वीडियो खोलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4458"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4476"/>
         <source>&amp;Edit</source>
         <translation>संपादित करें(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4508"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4526"/>
         <source>&amp;View</source>
         <translation>देखें(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4517"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4535"/>
         <source>&amp;Output</source>
         <translation>आउटपुट(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4541"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4559"/>
         <source>&amp;Tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4547"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4565"/>
         <source>&amp;Window</source>
         <translation>विंडो(&amp;W)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4576"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4594"/>
         <source>&amp;Help</source>
         <translation>सहायता(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4599"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4617"/>
         <source>Remove Point</source>
         <translation>बिंदु हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4600"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4618"/>
         <source>Remove this point of the free shape; it keeps three at least</source>
         <translation>मुक्त आकृति का यह बिंदु हटाएँ; कम से कम तीन बिंदु रहते हैं</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4626"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4644"/>
         <source>Change Layer Source</source>
         <translation>लेयर का सोर्स बदलें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4689"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4707"/>
         <source>&amp;Toolbar</source>
         <translation>टूलबार(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4818"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4837"/>
         <source>Performance Mode</source>
         <translation type="unfinished">परफ़ॉर्मेंस मोड</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4828"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4847"/>
         <source>Output blacked out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4829"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4848"/>
         <source>Sound muted</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4873"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4892"/>
         <source>The learned keys act again.</source>
         <translation>लर्न की गई कुंजियाँ फिर से काम करती हैं।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4874"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4893"/>
         <source>The learned keys are off: they do nothing until turned on again.</source>
         <translation>लर्न की गई कुंजियाँ बंद हैं: फिर से चालू होने तक वे कुछ नहीं करतीं।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4886"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4905"/>
         <source>Learned keys: on</source>
         <translation>लर्न की गई कुंजियाँ: चालू</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4886"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4905"/>
         <source>Learned keys: off</source>
         <translation>लर्न की गई कुंजियाँ: बंद</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4887"/>
+        <location filename="../src/gui/MainWindow.cpp" line="4906"/>
         <source>Edit &gt; Learned Keys Active (%1) turns them on and off.</source>
         <translation>संपादित करें &gt; लर्न की गई कुंजियाँ सक्रिय (%1) इन्हें चालू और बंद करता है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="4997"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5016"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
         <translation>दस्तावेज़ बदल गया है।
 क्या आप अपने बदलाव सहेजना चाहते हैं?</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5024"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5037"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5043"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5056"/>
         <source>Error reading mapping project file</source>
         <translation>मैपिंग प्रोजेक्ट फ़ाइल पढ़ने में त्रुटि</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5025"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5495"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5044"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5514"/>
         <source>Cannot read file %1:
 %2.</source>
         <translation>फ़ाइल %1 पढ़ी नहीं जा सकती:
 %2।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5038"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5057"/>
         <source>Cannot read %1:
 %2</source>
         <translation>%1 पढ़ी नहीं जा सकती:
 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5065"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5084"/>
         <source>Project of a later version</source>
         <translation>बाद के संस्करण का प्रोजेक्ट</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5066"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5085"/>
         <source>This project was saved by a later version of MapMap, in the format %1; this version writes %2. What this version does not know is kept, but may not work as the later version intended.</source>
         <translation>यह प्रोजेक्ट MapMap के बाद के संस्करण द्वारा %1 फ़ॉर्मैट में सहेजा गया था; यह संस्करण %2 लिखता है। जो यह संस्करण नहीं जानता उसे रखा जाता है, लेकिन हो सकता है वह वैसे काम न करे जैसा बाद के संस्करण में था।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5071"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5090"/>
         <source>Project opened with missing entries</source>
         <translation>कुछ प्रविष्टियों के बिना प्रोजेक्ट खुला</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5072"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5091"/>
         <source>MapMap skipped these project entries:
 %1</source>
         <translation>MapMap ने प्रोजेक्ट की ये प्रविष्टियाँ छोड़ दीं:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5076"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5095"/>
         <source>Sources this version cannot open</source>
         <translation>सोर्स जिन्हें यह संस्करण नहीं खोल सकता</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5077"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5096"/>
         <source>This project has sources of types this version of MapMap cannot open: %1.
 They are kept with their layers, which show a &quot;missing&quot; image, and saved as they are.</source>
         <translation>इस प्रोजेक्ट में ऐसे प्रकारों के सोर्स हैं जिन्हें MapMap का यह संस्करण नहीं खोल सकता: %1।
 वे अपनी लेयर के साथ रखे जाते हैं, जो &quot;गायब&quot; इमेज दिखाती हैं, और जैसे हैं वैसे ही सहेजे जाते हैं।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5090"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5109"/>
         <source>File loaded</source>
         <translation>फ़ाइल लोड हुई</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="5092"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5094"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5111"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5113"/>
         <source>File loaded: %n link(s) active</source>
         <translation>
             <numerusform>फ़ाइल लोड हुई: %n लिंक सक्रिय</numerusform>
@@ -5016,7 +5021,7 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="5095"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5114"/>
         <source>, %n kept but not usable here</source>
         <translation>
             <numerusform>, %n रखा गया पर यहाँ इस्तेमाल नहीं हो सकता</numerusform>
@@ -5024,326 +5029,339 @@ They are kept with their layers, which show a &quot;missing&quot; image, and sav
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5143"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5162"/>
         <source>No backup copy opened</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5163"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5182"/>
         <source>Recover a Backup Copy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5164"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5183"/>
         <source>MapMap has not made a backup copy of this project yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5212"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5231"/>
         <source>Backup copies deleted</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5240"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5259"/>
         <source>Backup copy of %1 opened, videos paused: save to keep it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5278"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5293"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5297"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5312"/>
         <source>Error saving mapping project</source>
         <translation>मैपिंग प्रोजेक्ट सहेजने में त्रुटि</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5279"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5298"/>
         <source>Cannot write file %1:
 %2.</source>
         <translation>फ़ाइल %1 लिखी नहीं जा सकती:
 %2।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5294"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5313"/>
         <source>Cannot rename temporary file to %1.</source>
         <translation>अस्थायी फ़ाइल का नाम बदलकर %1 नहीं किया जा सका।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5301"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5320"/>
         <source>File saved</source>
         <translation>फ़ाइल सहेजी गई</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5318"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5338"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5337"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5357"/>
         <source>Untitled</source>
         <translation>बिना शीर्षक</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5339"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5358"/>
         <source>%1[*] - %2</source>
         <translation>%1[*] - %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5339"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5494"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5358"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5513"/>
         <source>MapMap Project</source>
         <translation>MapMap प्रोजेक्ट</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5342"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5361"/>
         <source>%1 — Performance</source>
         <translation type="unfinished">%1 — परफ़ॉर्मेंस</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5366"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5398"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5423"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5385"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5417"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5442"/>
         <source>&amp;%1 %2</source>
         <translation>&amp;%1 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5383"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5402"/>
         <source>Clear List</source>
         <translation>सूची साफ़ करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5386"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5405"/>
         <source>No Recents Projects</source>
         <translation>कोई हालिया प्रोजेक्ट नहीं</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5527"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5546"/>
         <source>File imported</source>
         <translation>फ़ाइल आयात हुई</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5553"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5572"/>
         <source>%1 added</source>
         <translation>%1 जोड़ा गया</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5859"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5878"/>
         <source>Group %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5937"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5956"/>
         <source>Output %1 × %2</source>
         <translation>आउटपुट %1 × %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5938"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5957"/>
         <source>Output Editor (%1 × %2)</source>
         <translation>आउटपुट एडिटर (%1 × %2)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5947"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5966"/>
         <source>Output Resolution</source>
         <translation>आउटपुट रिज़ॉल्यूशन</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5949"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5968"/>
         <source>Size of the output frame, usually the resolution of the projector. The output window scales it to fill the output screen.</source>
         <translation>आउटपुट फ़्रेम का आकार, आम तौर पर प्रोजेक्टर का रिज़ॉल्यूशन। आउटपुट विंडो इसे आउटपुट स्क्रीन भरने के लिए स्केल करती है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5954"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5973"/>
         <source>Scale the shapes to keep them in place in the frame</source>
         <translation>आकृतियों को फ़्रेम में अपनी जगह पर रखने के लिए स्केल करें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5978"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5997"/>
         <source>%1 %2 × %3</source>
         <translation>%1 %2 × %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6170"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6241"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6189"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6260"/>
         <source>Face %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6192"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6211"/>
         <source>Auto-Mapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6284"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6303"/>
         <source>The output screen %1 is disconnected: the output is hidden until it comes back.</source>
         <translation>आउटपुट स्क्रीन %1 डिस्कनेक्ट है: उसके वापस आने तक आउटपुट छिपा रहेगा।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6287"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6306"/>
         <source>The output screen %1 is back.</source>
         <translation>आउटपुट स्क्रीन %1 वापस आ गई है।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6328"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6347"/>
         <source>%1 - %2x%3</source>
         <translation>%1 - %2x%3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6333"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6352"/>
         <source> - Primary</source>
         <translation> - प्राथमिक</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6350"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6369"/>
         <source>%1 - disconnected</source>
         <translation>%1 - डिस्कनेक्ट</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6419"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6438"/>
         <source>Output Fills a Screen</source>
         <translation>आउटपुट पूरी स्क्रीन पर</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6420"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6439"/>
         <source>The output will cover this screen. Press Esc to bring MapMap back.</source>
         <translation>आउटपुट इस स्क्रीन को ढक लेगा। MapMap को वापस लाने के लिए Esc दबाएँ।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6422"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6441"/>
         <source>Cover the Screen</source>
         <translation>स्क्रीन ढकें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6424"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6443"/>
         <source>Don&apos;t ask again</source>
         <translation>फिर से न पूछें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6524"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6554"/>
         <source>Warning</source>
         <translation>चेतावनी</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6525"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6555"/>
         <source>The following file is not supported: %1</source>
         <translation>यह फ़ाइल समर्थित नहीं है: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6552"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6582"/>
         <source>Cannot load movie</source>
         <translation>वीडियो लोड नहीं हो सका</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6553"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6583"/>
         <source>Unable to use file %1.
 The original file is not found. Please locate.</source>
         <translation>फ़ाइल %1 का उपयोग नहीं हो सका।
 मूल फ़ाइल नहीं मिली। कृपया उसे ढूँढें।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6560"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6568"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6590"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6598"/>
         <source>Locate file %1</source>
         <translation>फ़ाइल %1 ढूँढें</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6562"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6570"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6592"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6600"/>
         <source>%1 files (%2)</source>
         <translation>%1 फ़ाइलें (%2)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6754"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6784"/>
         <source>Undo history</source>
         <translation>पूर्ववत इतिहास</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7355"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7398"/>
         <source>%1% (%2 dB)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7356"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7399"/>
         <source>%1% (silent)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7357"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7400"/>
         <source>%1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7380"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7423"/>
         <source>Unmute All Sound: back at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7385"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7428"/>
         <source>Show the Output Again: back at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7392"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7435"/>
         <source>Unlink Opacity and Volume</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7393"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7436"/>
         <source>Link Opacity and Volume: the opacity leads the volume</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7409"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7452"/>
         <source>General opacity: %1, once the output is back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7410"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7453"/>
         <source>General opacity: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7412"/>
-        <source>Moves the volume too; Shift and drag to move the image alone</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/gui/MainWindow.cpp" line="7459"/>
+        <source>Option</source>
+        <extracomment>The name of a key of the keyboard, on macOS.</extracomment>
+        <translation>Option</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7416"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7461"/>
+        <source>Alt</source>
+        <extracomment>The name of a key of the keyboard.</extracomment>
+        <translation>Alt</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="7463"/>
+        <source>Changes the volume too; %1 and drag to change the opacity alone</source>
+        <extracomment>%1 is the name of a key of the keyboard: Alt, or Option on macOS.</extracomment>
+        <translation>वॉल्यूम भी बदलता है; केवल अपारदर्शिता बदलने के लिए %1 दबाकर खींचें</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/MainWindow.cpp" line="7469"/>
         <source>General volume: %1, once the sound is back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7417"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7470"/>
         <source>General volume: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7424"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7477"/>
         <source>Click to give the sound back, at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7429"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7482"/>
         <source>Click to show the output again, at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7470"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7523"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
         <translation type="unfinished">%1
 परफ़ॉर्मेंस मोड में लॉक: %2 से एडिट मोड पर लौटें।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7489"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7542"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
         <translation type="unfinished">परफ़ॉर्मेंस मोड: आकृतियाँ लॉक हैं। %1 से एडिट मोड पर लौटें।</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7493"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7546"/>
         <source>Performance mode: shapes are locked</source>
         <translation type="unfinished">परफ़ॉर्मेंस मोड: आकृतियाँ लॉक हैं</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7494"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7547"/>
         <source>Edit mode: shapes can be changed</source>
         <translation type="unfinished">एडिट मोड: आकृतियाँ बदली जा सकती हैं</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7528"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7581"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
         <translation type="unfinished">परफ़ॉर्मेंस मोड में लॉक: %1 से एडिट मोड पर लौटें।</translation>
     </message>
@@ -5997,7 +6015,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
 <context>
     <name>mmp::RecoveryDialog</name>
     <message numerus="yes">
-        <location filename="../src/gui/RecoveryDialog.cpp" line="48"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="49"/>
         <source>%n layer(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -6005,7 +6023,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/RecoveryDialog.cpp" line="48"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="49"/>
         <source>%n source(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -6013,87 +6031,87 @@ Locked in performance mode: %2 goes back to edit mode.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="60"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="61"/>
         <source>Untitled</source>
         <translation type="unfinished">बिना शीर्षक</translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="61"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="62"/>
         <source>Recover the project?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="61"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="62"/>
         <source>Recover a Backup Copy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="66"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="67"/>
         <source>MapMap stopped before the latest changes of “%1” were saved. Choose the copy to open.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="68"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="69"/>
         <source>Choose the backup copy of “%1” to open. The project file only changes when you save.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="81"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="82"/>
         <source>(latest)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="83"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="84"/>
         <source>(MapMap stopped while opening it)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="91"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="92"/>
         <source>Saved project, %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="103"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="104"/>
         <source>Delete Copies</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="106"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="107"/>
         <source>Later</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="106"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="107"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="108"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="109"/>
         <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="110"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="111"/>
         <source>Delete every backup copy of this project. The project file is kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="112"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="113"/>
         <source>Open the saved project and keep the copies: MapMap asks again next time, until the project is saved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="143"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="148"/>
         <source>today, %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="145"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="150"/>
         <source>yesterday, %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/RecoveryDialog.cpp" line="146"/>
+        <location filename="../src/gui/RecoveryDialog.cpp" line="151"/>
         <source>%1, %2</source>
         <translation type="unfinished">%1, %2</translation>
     </message>
@@ -6277,7 +6295,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
 <context>
     <name>mmp::TextControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="901"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="964"/>
         <source>Choose a file</source>
         <translation>फ़ाइल चुनें</translation>
     </message>

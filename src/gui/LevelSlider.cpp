@@ -34,6 +34,9 @@ namespace mmp {
 /// The slider counts in percent: one step per percent of the course.
 static const int LEVEL_STEPS = 100;
 
+/// The default level, at the top of the course: full opacity, full volume.
+static const double DEFAULT_LEVEL = 1.0;
+
 /// Its length in the toolbar, in pixels: short, as the slider of a player.
 static const int LEVEL_SLIDER_WIDTH = 100;
 
@@ -50,13 +53,17 @@ static const int LEARN_CHOSEN_ALPHA = 70;
 LevelSlider::LevelSlider(QWidget* parent)
   : QSlider(Qt::Horizontal, parent),
     _learning(false),
-    _chosen(false)
+    _chosen(false),
+    _gesture(new SliderGesture(this))
 {
   setRange(0, LEVEL_STEPS);
   setValue(LEVEL_STEPS);
   setFocusPolicy(Qt::NoFocus);
   setFixedWidth(LEVEL_SLIDER_WIDTH);
   connect(this, &QSlider::valueChanged, this, [this](int) { emit levelMoved(level()); });
+  connect(_gesture, &SliderGesture::moved, this, [this](double position) {
+    setValue(qRound(position * LEVEL_STEPS));
+  });
 }
 
 double LevelSlider::level() const
@@ -105,6 +112,20 @@ int LevelSlider::valueAt(const QPoint& point) const
   return QStyle::sliderValueFromPosition(minimum(), maximum(), point.x() - start, span, option.upsideDown);
 }
 
+double LevelSlider::courseAt(const QPoint& point) const
+{
+  QStyleOptionSlider option;
+  initStyleOption(&option);
+  const QRect groove = style()->subControlRect(QStyle::CC_Slider, &option, QStyle::SC_SliderGroove, this);
+  const QRect handle = style()->subControlRect(QStyle::CC_Slider, &option, QStyle::SC_SliderHandle, this);
+  // As in valueAt(), but without stopping at the ends.
+  const int start = groove.x() + handle.width() / 2;
+  const int span = groove.width() - handle.width();
+  if (span <= 0)
+    return 0.0;
+  return double(point.x() - start) / span;
+}
+
 void LevelSlider::mousePressEvent(QMouseEvent* event)
 {
   if (event->button() != Qt::LeftButton)
@@ -122,9 +143,27 @@ void LevelSlider::mousePressEvent(QMouseEvent* event)
   QStyleOptionSlider option;
   initStyleOption(&option);
   const QRect handle = style()->subControlRect(QStyle::CC_Slider, &option, QStyle::SC_SliderHandle, this);
-  if (!handle.contains(event->position().toPoint()))
-    setValue(valueAt(event->position().toPoint()));
-  QSlider::mousePressEvent(event);
+  const QPoint point = event->position().toPoint();
+  _gesture->press(courseAt(point), level(), handle.contains(point), DEFAULT_LEVEL, event->modifiers());
+  event->accept();
+}
+
+void LevelSlider::mouseMoveEvent(QMouseEvent* event)
+{
+  if (_learning || !(event->buttons() & Qt::LeftButton))
+  {
+    QSlider::mouseMoveEvent(event);
+    return;
+  }
+  _gesture->move(courseAt(event->position().toPoint()), event->modifiers());
+  event->accept();
+}
+
+void LevelSlider::mouseReleaseEvent(QMouseEvent* event)
+{
+  if (event->button() == Qt::LeftButton)
+    _gesture->release();
+  event->accept();
 }
 
 void LevelSlider::mouseDoubleClickEvent(QMouseEvent* event)
@@ -134,8 +173,9 @@ void LevelSlider::mouseDoubleClickEvent(QMouseEvent* event)
     QSlider::mouseDoubleClickEvent(event);
     return;
   }
-  // Back to the default value, as in the inspector.
-  setValue(maximum());
+  // Back to the default value: the slider has no label to double-click, as in the inspector.
+  _gesture->release();
+  setValue(qRound(DEFAULT_LEVEL * LEVEL_STEPS));
   event->accept();
 }
 

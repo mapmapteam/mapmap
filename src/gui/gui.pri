@@ -38,6 +38,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/ShapeGraphicsItem.h \
     $$PWD/ShortcutWindow.h \
     $$PWD/LevelSlider.h \
+    $$PWD/SliderGesture.h \
     $$PWD/ControlZone.h \
     $$PWD/WelcomeDialog.h \
     $$PWD/ProjectRecovery.h \
@@ -83,6 +84,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/ShapeGraphicsItem.cpp \
     $$PWD/ShortcutWindow.cpp \
     $$PWD/LevelSlider.cpp \
+    $$PWD/SliderGesture.cpp \
     $$PWD/ControlZone.cpp \
     $$PWD/WelcomeDialog.cpp \
     $$PWD/ProjectRecovery.cpp \

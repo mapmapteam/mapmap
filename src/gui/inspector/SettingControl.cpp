@@ -177,8 +177,54 @@ void showInField(QLineEdit* field, const QString& text)
 SettingControl::SettingControl(SettingGroup* root, const QString& path, QWidget* parent)
   : QWidget(parent),
     _root(root),
-    _path(path)
+    _path(path),
+    _stepDragBounded(false),
+    _stepDragStart(0.0),
+    _stepDragSteps(0.0)
 {
+}
+
+void SettingControl::beginStepDrag(Qt::KeyboardModifiers modifiers)
+{
+  Setting* current = setting();
+  _stepDragSteps = 0.0;
+  _stepDragStart = current ? current->displayValue().toDouble() : 0.0;
+  double minimum = 0.0;
+  double maximum = 0.0;
+  _stepDragBounded = current && current->value().isValid()
+                  && numberBounds(current->info(), &minimum, &maximum);
+  if (!_stepDragBounded)
+    return;
+  bool defaultOk = false;
+  const double defaultValue = current->info().defaultValue().toDouble(&defaultOk);
+  const double defaultPosition = defaultOk && std::isfinite(defaultValue)
+      ? positionOf(defaultValue, minimum, maximum) : SliderMotion::NO_DEFAULT;
+  const double start = positionOf(current->value().toDouble(), minimum, maximum);
+  _stepDrag.begin(start, defaultPosition, start, modifiers);
+}
+
+void SettingControl::dragStepsBy(double steps, Qt::KeyboardModifiers modifiers)
+{
+  Setting* current = setting();
+  if (!current)
+    return;
+  const SettingInfo& info = current->info();
+  double minimum = 0.0;
+  double maximum = 0.0;
+  if (_stepDragBounded && numberBounds(info, &minimum, &maximum) && info.displayScale() != 0.0) {
+    // One step of the interface, as a part of the course between the bounds.
+    const double step = SettingFormat::displayStep(info) / info.displayScale() / (maximum - minimum);
+    const double position = _stepDrag.moveBy(steps * step, modifiers);
+    double value = minimum + position * (maximum - minimum);
+    if (info.type() == SettingInfo::Integer)
+      value = std::round(value);
+    write(value);
+    return;
+  }
+  if (modifiers & Qt::ControlModifier)
+    steps *= SliderMotion::FINE_FACTOR;
+  _stepDragSteps += steps;
+  writeDisplay(_stepDragStart + _stepDragSteps * SettingFormat::displayStep(info));
 }
 
 Setting* SettingControl::setting() const
@@ -279,11 +325,14 @@ SliderBar::SliderBar(QWidget* parent)
   : QWidget(parent),
     _position(0.0),
     _origin(0.0),
-    _livePosition(NO_LIVE_POSITION)
+    _livePosition(NO_LIVE_POSITION),
+    _default(SliderMotion::NO_DEFAULT),
+    _gesture(new SliderGesture(this))
 {
   setMinimumHeight(BAR_HEIGHT);
   setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   setCursor(Qt::PointingHandCursor);
+  connect(_gesture, &SliderGesture::moved, this, &SliderBar::moved);
 }
 
 void SliderBar::setPosition(double position)
@@ -319,12 +368,12 @@ QSize SliderBar::sizeHint() const
   return QSize(BAR_WIDTH, BAR_HEIGHT);
 }
 
-double SliderBar::_positionAt(int x) const
+double SliderBar::_courseAt(int x) const
 {
   const int usable = width() - HANDLE_SIZE;
   if (usable <= 0)
     return 0.0;
-  return qBound(0.0, double(x - HANDLE_SIZE / 2) / usable, 1.0);
+  return double(x - HANDLE_SIZE / 2) / usable;
 }
 
 void SliderBar::paintEvent(QPaintEvent*)
@@ -361,14 +410,24 @@ void SliderBar::mousePressEvent(QMouseEvent* event)
 {
   if (event->button() != Qt::LeftButton)
     return;
-  emit moved(_positionAt(event->position().toPoint().x()));
+  const double pointer = _courseAt(event->position().toPoint().x());
+  const int usable = width() - HANDLE_SIZE;
+  const bool onHandle = std::fabs(pointer - _position) * usable <= HANDLE_SIZE / 2.0;
+  _gesture->press(pointer, _position, onHandle, _default, event->modifiers());
 }
 
 void SliderBar::mouseMoveEvent(QMouseEvent* event)
 {
   if (event->buttons() & Qt::LeftButton)
-    emit moved(_positionAt(event->position().toPoint().x()));
+    _gesture->move(_courseAt(event->position().toPoint().x()), event->modifiers());
 }
+
+void SliderBar::mouseReleaseEvent(QMouseEvent* event)
+{
+  if (event->button() == Qt::LeftButton)
+    _gesture->release();
+}
+
 
 // ---------------------------------------------------------------------------------------------
 // NumberControl
@@ -389,6 +448,10 @@ NumberControl::NumberControl(SettingGroup* root, const QString& path, QWidget* p
     _slider = new SliderBar(this);
     if (minimum < 0.0)
       _slider->setOrigin(positionOf(0.0, minimum, maximum));
+    bool defaultOk = false;
+    const double defaultValue = current->info().defaultValue().toDouble(&defaultOk);
+    if (defaultOk && std::isfinite(defaultValue))
+      _slider->setDefaultPosition(positionOf(defaultValue, minimum, maximum));
     connect(_slider, &SliderBar::moved, this, [this](double position) {
       Setting* target = setting();
       if (!target)
@@ -1106,11 +1169,21 @@ RangeBar::RangeBar(QWidget* parent)
   : QWidget(parent),
     _low(0.0),
     _high(1.0),
-    _dragged(0)
+    _defaultLow(SliderMotion::NO_DEFAULT),
+    _defaultHigh(SliderMotion::NO_DEFAULT),
+    _dragged(0),
+    _gesture(new SliderGesture(this))
 {
   setMinimumHeight(BAR_HEIGHT);
   setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   setCursor(Qt::PointingHandCursor);
+  connect(_gesture, &SliderGesture::moved, this, &RangeBar::_drag);
+}
+
+void RangeBar::setDefaultPositions(double low, double high)
+{
+  _defaultLow = low;
+  _defaultHigh = high;
 }
 
 void RangeBar::setPositions(double low, double high)
@@ -1129,12 +1202,12 @@ QSize RangeBar::sizeHint() const
   return QSize(BAR_WIDTH, BAR_HEIGHT);
 }
 
-double RangeBar::_positionAt(int x) const
+double RangeBar::_courseAt(int x) const
 {
   const int usable = width() - HANDLE_SIZE;
   if (usable <= 0)
     return 0.0;
-  return qBound(0.0, double(x - HANDLE_SIZE / 2) / usable, 1.0);
+  return double(x - HANDLE_SIZE / 2) / usable;
 }
 
 void RangeBar::_drag(double position)
@@ -1174,7 +1247,8 @@ void RangeBar::mousePressEvent(QMouseEvent* event)
 {
   if (event->button() != Qt::LeftButton)
     return;
-  const double position = _positionAt(event->position().toPoint().x());
+  const double pointer = _courseAt(event->position().toPoint().x());
+  const double position = qBound(0.0, pointer, 1.0);
   // The nearest handle; when both are on the same spot, the one on the side of the click.
   if (std::fabs(position - _low) < std::fabs(position - _high))
     _dragged = 0;
@@ -1182,14 +1256,25 @@ void RangeBar::mousePressEvent(QMouseEvent* event)
     _dragged = 1;
   else
     _dragged = position < _low ? 0 : 1;
-  _drag(position);
+  const double handle = _dragged == 0 ? _low : _high;
+  const int usable = width() - HANDLE_SIZE;
+  const bool onHandle = std::fabs(pointer - handle) * usable <= HANDLE_SIZE / 2.0;
+  _gesture->press(pointer, handle, onHandle, _dragged == 0 ? _defaultLow : _defaultHigh,
+                  event->modifiers());
 }
 
 void RangeBar::mouseMoveEvent(QMouseEvent* event)
 {
   if (event->buttons() & Qt::LeftButton)
-    _drag(_positionAt(event->position().toPoint().x()));
+    _gesture->move(_courseAt(event->position().toPoint().x()), event->modifiers());
 }
+
+void RangeBar::mouseReleaseEvent(QMouseEvent* event)
+{
+  if (event->button() == Qt::LeftButton)
+    _gesture->release();
+}
+
 
 // ---------------------------------------------------------------------------------------------
 // RangeControl
@@ -1212,6 +1297,12 @@ RangeControl::RangeControl(SettingGroup* root, const QString& path, QWidget* par
   double maximum = 0.0;
   if (current && numberBounds(current->info(), &minimum, &maximum)) {
     _bar = new RangeBar(this);
+    const QVariant defaultValue = current->info().defaultValue();
+    if (defaultValue.canConvert<QPointF>()) {
+      const QPointF defaultRange = defaultValue.toPointF();
+      _bar->setDefaultPositions(positionOf(defaultRange.x(), minimum, maximum),
+                                positionOf(defaultRange.y(), minimum, maximum));
+    }
     connect(_bar, &RangeBar::moved, this, [this](double low, double high) {
       Setting* target = setting();
       double lowest = 0.0;

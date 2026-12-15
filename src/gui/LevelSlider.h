@@ -22,6 +22,8 @@
 
 #include <QSlider>
 
+#include "SliderGesture.h"
+
 namespace mmp {
 
 /**
@@ -31,7 +33,8 @@ namespace mmp {
  * It never takes the keyboard focus and ignores the wheel, so that the arrow keys keep moving
  * the vertices and scrolling over the toolbar changes nothing by accident. A click in the groove
  * goes where it is, instead of one step towards it, and a double click goes back to the top, the
- * default value. While choosing what to link, a click chooses it instead of moving it.
+ * default value; Ctrl and Shift work as on the sliders of the inspector (see SliderGesture).
+ * While choosing what to link, a click chooses it instead of moving it.
  */
 class LevelSlider : public QSlider
 {
@@ -58,6 +61,9 @@ public:
   /// Returns the position of the slider for a point of its groove, along its course.
   int valueAt(const QPoint& point) const;
 
+  /// Returns the position, from 0 to 1, under a point of the groove; beyond, past its ends.
+  double courseAt(const QPoint& point) const;
+
 signals:
   /// The person moved the slider, by dragging, clicking or double-clicking it.
   void levelMoved(double level);
@@ -67,6 +73,8 @@ signals:
 
 protected:
   void mousePressEvent(QMouseEvent* event) override;
+  void mouseMoveEvent(QMouseEvent* event) override;
+  void mouseReleaseEvent(QMouseEvent* event) override;
   void mouseDoubleClickEvent(QMouseEvent* event) override;
   void wheelEvent(QWheelEvent* event) override;
   void paintEvent(QPaintEvent* event) override;
@@ -74,6 +82,7 @@ protected:
 private:
   bool _learning;
   bool _chosen;
+  SliderGesture* _gesture;
 };
 
 }

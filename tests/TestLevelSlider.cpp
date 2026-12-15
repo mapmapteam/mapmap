@@ -68,7 +68,29 @@ void TestLevelSlider::clickGoesWhereItIs()
   // A click at a quarter of the groove takes the handle there, not one step towards it.
   const int target = qRound(QUARTER * slider.maximum());
   QTest::mouseClick(&slider, Qt::LeftButton, Qt::NoModifier, pointFor(slider, target));
-  QVERIFY2(qAbs(slider.value() - target) <= CLICK_TOLERANCE, qPrintable(QString::number(slider.value())));
+  // Once the time of a double click has passed: the first click of one leaves no trace.
+  QTRY_VERIFY2(qAbs(slider.value() - target) <= CLICK_TOLERANCE, qPrintable(QString::number(slider.value())));
+}
+
+void TestLevelSlider::ctrlDragIsFine()
+{
+  LevelSlider slider;
+  slider.resize(slider.width(), slider.sizeHint().height());
+  slider.showLevel(HALF);
+  const QPoint from = pointFor(slider, slider.value());
+  const QPoint to = from + QPoint(slider.width() / 2, 0);
+  const double course = slider.courseAt(to) - slider.courseAt(from);
+
+  QMouseEvent press(QEvent::MouseButtonPress, QPointF(from), QPointF(slider.mapToGlobal(from)),
+                    Qt::LeftButton, Qt::LeftButton, Qt::ControlModifier);
+  QApplication::sendEvent(&slider, &press);
+  QMouseEvent move(QEvent::MouseMove, QPointF(to), QPointF(slider.mapToGlobal(to)),
+                   Qt::NoButton, Qt::LeftButton, Qt::ControlModifier);
+  QApplication::sendEvent(&slider, &move);
+  // A tenth of the way the pointer went.
+  const int expected = qRound((HALF + course * SliderMotion::FINE_FACTOR) * slider.maximum());
+  QVERIFY2(qAbs(slider.value() - expected) <= 1, qPrintable(QString::number(slider.value())));
+  QVERIFY(slider.value() < qRound((HALF + course) * slider.maximum()));
 }
 
 void TestLevelSlider::doubleClickGoesBackToTheTop()
@@ -118,5 +140,5 @@ void TestLevelSlider::clickWhileChoosingMovesNothing()
   slider.showLearning(false, false);
   QTest::mouseClick(&slider, Qt::LeftButton, Qt::NoModifier, pointFor(slider, slider.minimum()));
   QCOMPARE(chosen.count(), 1);
-  QVERIFY(slider.level() < HALF);
+  QTRY_VERIFY(slider.level() < HALF);
 }

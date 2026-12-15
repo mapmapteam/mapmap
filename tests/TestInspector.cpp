@@ -308,7 +308,7 @@ void TestInspector::refusedTextShowsValueAgain()
   QCOMPARE(opacity->value().toDouble(), 1.0);
 }
 
-void TestInspector::labelDragAdjustsShiftIsFine()
+void TestInspector::labelDragAdjustsCtrlIsFine()
 {
   SettingGroup root;
   Setting* count = root.addSetting(SettingInfo::integer("count", "Count").bounds(0, 100).defaultValue(50));
@@ -320,11 +320,33 @@ void TestInspector::labelDragAdjustsShiftIsFine()
   sendMouse(label, QEvent::MouseButtonPress, QPoint(5, 5), Qt::LeftButton);
   sendMouse(label, QEvent::MouseMove, QPoint(15, 5), Qt::LeftButton);
   QCOMPARE(count->value().toInt(), 60);
-  // Shift: a tenth of a step per pixel.
-  sendMouse(label, QEvent::MouseMove, QPoint(25, 5), Qt::LeftButton, Qt::ShiftModifier);
+  // Ctrl: a tenth of a step per pixel, and the tenths add up.
+  for (int x = 16; x <= 25; x++)
+    sendMouse(label, QEvent::MouseMove, QPoint(x, 5), Qt::LeftButton, Qt::ControlModifier);
   QCOMPARE(count->value().toInt(), 61);
   sendMouse(label, QEvent::MouseMove, QPoint(5, 5), Qt::LeftButton);
   QCOMPARE(count->value().toInt(), 41);
+  sendMouse(label, QEvent::MouseButtonRelease, QPoint(5, 5), Qt::NoButton);
+}
+
+void TestInspector::labelDragShiftStopsOnMilestones()
+{
+  SettingGroup root;
+  Setting* count = root.addSetting(SettingInfo::integer("count", "Count").bounds(0, 100).defaultValue(50));
+  count->setValue(42);
+  InspectorPage page(&root, "test");
+  InspectorRowLabel* label = page.row("count")->label();
+
+  sendMouse(label, QEvent::MouseButtonPress, QPoint(5, 5), Qt::LeftButton);
+  // At 48: the default value is the nearest milestone.
+  sendMouse(label, QEvent::MouseMove, QPoint(11, 5), Qt::LeftButton, Qt::ShiftModifier);
+  QCOMPARE(count->value().toInt(), 50);
+  // At 56: a tenth of the course above the start.
+  sendMouse(label, QEvent::MouseMove, QPoint(19, 5), Qt::LeftButton, Qt::ShiftModifier);
+  QCOMPARE(count->value().toInt(), 52);
+  // Far below: the minimum.
+  sendMouse(label, QEvent::MouseMove, QPoint(-200, 5), Qt::LeftButton, Qt::ShiftModifier);
+  QCOMPARE(count->value().toInt(), 0);
   sendMouse(label, QEvent::MouseButtonRelease, QPoint(5, 5), Qt::NoButton);
 }
 
@@ -339,6 +361,78 @@ void TestInspector::doubleClickResets()
   QTest::mouseDClick(page.row("amount"), Qt::LeftButton, Qt::NoModifier, QPoint(2, 2));
   QCOMPARE(amount->value().toDouble(), 0.25);
   QCOMPARE(edited.count(), 1);
+
+  // On the label itself, which can be dragged: the double click still reaches the row.
+  amount->setValue(0.8);
+  QTest::mouseDClick(page.row("amount")->label(), Qt::LeftButton, Qt::NoModifier, QPoint(2, 2));
+  QCOMPARE(amount->value().toDouble(), 0.25);
+  QCOMPARE(edited.count(), 2);
+}
+
+void TestInspector::sliderCtrlDragIsFine()
+{
+  SettingGroup root;
+  Setting* amount = root.addSetting(SettingInfo::number("amount", "Amount").bounds(0.0, 1.0).defaultValue(0.25));
+  amount->setValue(0.5);
+  InspectorPage page(&root, "test");
+  SliderBar* slider = qobject_cast<NumberControl*>(page.control("amount"))->slider();
+  // A course of 100 pixels: the handle of 12 pixels is centred at 6 + 100 * position.
+  slider->resize(112, 20);
+
+  // Pressed with Ctrl away from the handle: it does not jump.
+  sendMouse(slider, QEvent::MouseButtonPress, QPoint(90, 10), Qt::LeftButton, Qt::ControlModifier);
+  QCOMPARE(amount->value().toDouble(), 0.5);
+  sendMouse(slider, QEvent::MouseMove, QPoint(100, 10), Qt::LeftButton, Qt::ControlModifier);
+  QVERIFY(qAbs(amount->value().toDouble() - 0.51) < 1e-9);
+  // Released, the handle goes on from there at the speed of the pointer.
+  sendMouse(slider, QEvent::MouseMove, QPoint(105, 10), Qt::LeftButton);
+  QVERIFY(qAbs(amount->value().toDouble() - 0.56) < 1e-9);
+  // With Shift, on a milestone: a tenth of the course away from the start.
+  sendMouse(slider, QEvent::MouseMove, QPoint(108, 10), Qt::LeftButton, Qt::ShiftModifier);
+  QVERIFY(qAbs(amount->value().toDouble() - 0.6) < 1e-9);
+  sendMouse(slider, QEvent::MouseButtonRelease, QPoint(108, 10), Qt::NoButton);
+}
+
+void TestInspector::rangeShiftDragStopsOnMilestones()
+{
+  SettingGroup root;
+  Setting* span = root.addSetting(SettingInfo::range("span", "Span").bounds(0.0, 10.0)
+                                    .defaultValue(QPointF(2.0, 8.0)));
+  span->setValue(QPointF(4.0, 5.0));
+  InspectorPage page(&root, "test");
+  RangeBar* bar = qobject_cast<RangeControl*>(page.control("span"))->bar();
+  // A course of 100 pixels: the high handle, at 5, is centred at 56.
+  bar->resize(112, 20);
+
+  sendMouse(bar, QEvent::MouseButtonPress, QPoint(56, 10), Qt::LeftButton);
+  QCOMPARE(span->value().toPointF(), QPointF(4.0, 5.0));
+  // At 7.7 with Shift: the default of the high bound, 8, is the nearest milestone.
+  sendMouse(bar, QEvent::MouseMove, QPoint(83, 10), Qt::LeftButton, Qt::ShiftModifier);
+  QCOMPARE(span->value().toPointF(), QPointF(4.0, 8.0));
+  sendMouse(bar, QEvent::MouseButtonRelease, QPoint(83, 10), Qt::NoButton);
+}
+
+void TestInspector::rightClickResets()
+{
+  SettingGroup root;
+  Setting* amount = root.addSetting(SettingInfo::number("amount", "Amount").bounds(0.0, 1.0).defaultValue(0.25));
+  amount->setValue(0.8);
+  InspectorPage page(&root, "test");
+  InspectorRow* row = page.row("amount");
+  QSignalSpy edited(row, &InspectorRow::edited);
+
+  std::unique_ptr<QMenu> menu(row->createContextMenu(nullptr));
+  QAction* reset = menu->actions().value(0);
+  QVERIFY(reset);
+  QCOMPARE(reset->text(), QString("Reset to Default"));
+  QVERIFY(reset->isEnabled());
+  reset->trigger();
+  QCOMPARE(amount->value().toDouble(), 0.25);
+  QCOMPARE(edited.count(), 1);
+
+  // At its default value, nothing to reset.
+  menu.reset(row->createContextMenu(nullptr));
+  QVERIFY(!menu->actions().value(0)->isEnabled());
 }
 
 void TestInspector::readOnlyRowIsDisabled()
