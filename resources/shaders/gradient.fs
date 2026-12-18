@@ -115,7 +115,7 @@
         0.0,
         1.0
       ],
-      "DESCRIPTION": "The first colour.",
+      "DESCRIPTION": "The first colour, where the gradient starts: on the left of a linear gradient at 0°, at the centre of a radial or diamond one, at the start of a conic one.",
       "ACTIVE_IF": {
         "palette": [
           "two_colors",
@@ -133,7 +133,7 @@
         1.0,
         1.0
       ],
-      "DESCRIPTION": "The second colour, the last one with two colours.",
+      "DESCRIPTION": "The second colour: at the end of the gradient with two colours, in its middle with three.",
       "ACTIVE_IF": {
         "palette": [
           "two_colors",
@@ -151,7 +151,7 @@
         0.5,
         1.0
       ],
-      "DESCRIPTION": "The third colour.",
+      "DESCRIPTION": "The third colour, at the end of the gradient, after Color B.",
       "ACTIVE_IF": {
         "palette": "three_colors"
       }
