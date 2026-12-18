@@ -24,6 +24,10 @@ class TestGenerators: public QObject
 private slots:
   void initTestCase();
   void generatorsDeclareTheirSettings();
+  void reactionDiffusionDeclaresItsSettings();
+  void reactionDiffusionStaysAlive_data();
+  void reactionDiffusionStaysAlive();
+  void reactionDiffusionAnswersItsButtons();
   void colorWheelFoldsItsSeldomChangedGroups();
   void frameCounterGrows();
   void sizeStaysWithinBounds();

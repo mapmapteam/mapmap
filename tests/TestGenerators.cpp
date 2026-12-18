@@ -2460,6 +2460,180 @@ void TestGenerators::noiseIsTheSameAtTheSameMoment()
   QCOMPARE(QColor(kinds.at(2).pixel(ODD_MIDDLE, ODD_MIDDLE)).saturation(), 0);
 }
 
+namespace {
+
+/// The named regimes of Reaction Diffusion, and the seeds its test of life tries.
+const QStringList REACTION_DIFFUSION_REGIMES = { "spots", "coral", "maze", "worms", "holes", "pulsing_spots", "chaos" };
+const QList<int> LIFE_SEEDS = { 1, 2, 3, 42, 999 };
+
+/// Generations after which a regime must still live, and those during which it must move.
+const int LIFE_GENERATIONS = 5000;
+const int MOVING_GENERATIONS = 300;
+
+/// A difference of red, out of 255, that is a change; and the least spread of red, between
+/// the darkest and the lightest pixel, of an image that is not plain.
+const int CHANGE_LEVEL = 8;
+const int PLAIN_SPREAD = 32;
+
+/// One pixel in so many, across and down, is compared.
+const int SAMPLE_STEP = 4;
+
+/// Returns a new Reaction Diffusion, drawn at the size of the tests and stopped: its
+/// generations go by Step only.
+std::unique_ptr<IsfGenerator> stoppedReactionDiffusion()
+{
+  std::unique_ptr<IsfGenerator> rd(qobject_cast<IsfGenerator*>(shipped("reaction-diffusion.fs").release()));
+  if (rd)
+  {
+    rd->setResolution(SIZE);
+    rd->settings()->find("speed")->setValue(0.0);
+    rd->play();
+  }
+  return rd;
+}
+
+/// Advances a stopped simulation by generations, and returns its image.
+QImage advanced(IsfGenerator& simulation, int generations)
+{
+  for (int i = 0; i < generations; i++)
+    simulation.settings()->find("step")->setValue(true);
+  return drawnImage(simulation);
+}
+
+/// Returns the spread of red of an image, between its darkest and its lightest pixel.
+int redSpread(const QImage& image)
+{
+  int low = 255;
+  int high = 0;
+  for (int y = 0; y < image.height(); y += SAMPLE_STEP)
+    for (int x = 0; x < image.width(); x += SAMPLE_STEP)
+    {
+      low = qMin(low, image.pixelColor(x, y).red());
+      high = qMax(high, image.pixelColor(x, y).red());
+    }
+  return high - low;
+}
+
+/// Returns how many pixels changed from one image to the other.
+int changedPixels(const QImage& before, const QImage& after)
+{
+  int changed = 0;
+  for (int y = 0; y < before.height(); y += SAMPLE_STEP)
+    for (int x = 0; x < before.width(); x += SAMPLE_STEP)
+      if (qAbs(before.pixelColor(x, y).red() - after.pixelColor(x, y).red()) > CHANGE_LEVEL)
+        changed++;
+  return changed;
+}
+
+} // namespace
+
+void TestGenerators::reactionDiffusionDeclaresItsSettings()
+{
+  GeneratorPtr rd = shipped("reaction-diffusion.fs");
+  QVERIFY(rd);
+  const QStringList paths = leafPaths(*rd);
+  // Speed, Reset and Step of every simulation, then the pattern, the colours, and Advanced.
+  QStringList expected = { "speed", "reset", "step", "seed", "regime", "scale", "rain", "add_drops", "clear" };
+  QCOMPARE(paths.mid(paths.indexOf("speed"), expected.size()), expected);
+  QVERIFY(paths.indexOf("palette") > paths.indexOf("clear"));
+  QCOMPARE(paths.mid(paths.size() - 3), QStringList({ "feed", "kill", "neighbors" }));
+  QVERIFY(rd->settings()->find("add_drops")->info().isMomentary());
+  QVERIFY(rd->settings()->find("clear")->info().isMomentary());
+  QCOMPARE(rd->settings()->find("regime")->value().toString(), QString("spots"));
+  QCOMPARE(rd->settings()->find("neighbors")->value().toString(), QString("4"));
+
+  // Advanced is folded; Feed and Kill count in the Custom regime only.
+  for (const SettingDisplayGroup& group : rd->settings()->displayGroups())
+    QCOMPARE(group.collapsedByDefault, group.id == "advanced");
+  QVERIFY(!rd->settings()->find("feed")->isActive());
+  QVERIFY(rd->settings()->find("regime")->setValue("custom"));
+  QVERIFY(rd->settings()->find("feed")->isActive());
+  QVERIFY(rd->settings()->find("kill")->isActive());
+}
+
+void TestGenerators::reactionDiffusionStaysAlive_data()
+{
+  QTest::addColumn<QString>("regime");
+  QTest::addColumn<int>("seed");
+  for (const QString& regime : REACTION_DIFFUSION_REGIMES)
+    for (int seed : LIFE_SEEDS)
+      QTest::newRow(qPrintable(QString("%1, seed %2").arg(regime).arg(seed))) << regime << seed;
+}
+
+void TestGenerators::reactionDiffusionStaysAlive()
+{
+  QFETCH(QString, regime);
+  QFETCH(int, seed);
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("regime")->setValue(regime));
+  QVERIFY(rd->settings()->find("seed")->setValue(seed));
+  drawnImage(*rd);
+
+  // After 5000 generations, a pattern, which the rain keeps moving.
+  const QImage alive = advanced(*rd, LIFE_GENERATIONS);
+  QVERIFY2(redSpread(alive) > PLAIN_SPREAD, "the pattern died out");
+  QVERIFY2(changedPixels(alive, advanced(*rd, MOVING_GENERATIONS)) > 0, "the pattern stopped");
+
+  // Without rain, it may end up still, but it does not die out.
+  QVERIFY(rd->settings()->find("rain")->setValue(0.0));
+  QVERIFY2(redSpread(advanced(*rd, LIFE_GENERATIONS)) > PLAIN_SPREAD, "the pattern died out without rain");
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionAnswersItsButtons()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  // No rain: only the buttons throw drops.
+  QVERIFY(rd->settings()->find("rain")->setValue(0.0));
+  const QImage start = drawnImage(*rd);
+  QVERIFY2(redSpread(start) > PLAIN_SPREAD, "no drops at the start");
+  const QImage grown = advanced(*rd, MOVING_GENERATIONS);
+  const int generations = rd->generationCount();
+
+  // Scale zooms at once, without a generation.
+  QVERIFY(rd->settings()->find("scale")->setValue(3.0));
+  QVERIFY(changedPixels(grown, drawnImage(*rd)) > 0);
+  QCOMPARE(rd->generationCount(), generations);
+
+  // Another regime goes on from the pattern there is.
+  QVERIFY(rd->settings()->find("regime")->setValue("maze"));
+  advanced(*rd, 1);
+  QCOMPARE(rd->generationCount(), generations + 1);
+
+  // Clear empties it: the first colour everywhere, and nothing grows.
+  QVERIFY(rd->settings()->find("clear")->setValue(true));
+  const QImage cleared = advanced(*rd, 1);
+  QVERIFY(redSpread(cleared) <= 1);
+  QVERIFY(redSpread(advanced(*rd, MOVING_GENERATIONS)) <= 1);
+
+  // Add Drops throws drops, without starting again.
+  const int beforeDrops = rd->generationCount();
+  QVERIFY(rd->settings()->find("add_drops")->setValue(true));
+  QVERIFY(redSpread(advanced(*rd, 1)) > PLAIN_SPREAD);
+  QCOMPARE(rd->generationCount(), beforeDrops + 1);
+
+  // Reset starts again from the drops of the seed.
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  QVERIFY(rd->settings()->find("scale")->setValue(rd->settings()->find("scale")->info().defaultValue()));
+  QCOMPARE(changedPixels(start, drawnImage(*rd)), 0);
+  QCOMPARE(rd->generationCount(), 1);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
 void TestGenerators::colorWheelFoldsItsSeldomChangedGroups()
 {
   // The geometry and the colours are what one changes; the radial colour and the animation
