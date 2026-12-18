@@ -31,6 +31,14 @@ private slots:
   void refusesIncompleteHeaders();
   void refusesWhatItDoesNotRead_data();
   void refusesWhatItDoesNotRead();
+  void readsPasses();
+  void readsPersistentBuffersOfVersion1();
+  void warnsAboutWhatPassesIgnore();
+  void readsTheSimulationKey();
+  void computesSizes_data();
+  void computesSizes();
+  void refusesUnreadableSizes_data();
+  void refusesUnreadableSizes();
   void warnsAboutUnknownKeys();
   void namesGeneratorsAfterTheirFiles();
   void knowsWhenTheImageChangesWithTime();

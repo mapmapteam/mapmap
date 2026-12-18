@@ -47,6 +47,7 @@ HEADERS += \
     $$CORE/FloatImages.h \
     $$CORE/Generator.h \
     $$CORE/IsfShader.h \
+    $$CORE/IsfExpression.h \
     $$CORE/Phase.h \
     $$CORE/ShaderLibrary.h \
     $$CORE/IsfGenerator.h \
@@ -162,6 +163,7 @@ SOURCES += \
     $$CORE/FloatImages.cpp \
     $$CORE/Generator.cpp \
     $$CORE/IsfShader.cpp \
+    $$CORE/IsfExpression.cpp \
     $$CORE/Phase.cpp \
     $$CORE/ShaderLibrary.cpp \
     $$CORE/ShaderStrings.cpp \

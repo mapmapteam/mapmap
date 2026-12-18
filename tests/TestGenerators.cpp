@@ -1323,7 +1323,7 @@ void TestGenerators::shaderLibraryRefusesOnlyTheBadFiles()
   writeFile(folder.filePath("no-header.fs"), "void main() { gl_FragColor = vec4(1.0); }");
   writeFile(folder.filePath("ignored.txt"), ALL_INPUTS_SHADER);
 
-  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: two-passes.fs has 2 passes"));
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: two-passes.fs draws into images of its own"));
   QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: no-header.fs"));
   QCOMPARE(ShaderLibrary::loadFolder(folder.path(), "test.library:"), 1);
 

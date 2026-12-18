@@ -21,6 +21,7 @@
 
 #include "Effect.h"
 #include "EffectTypes.h"
+#include "FloatImages.h"
 #include "Generators.h"
 #include "SourceTypes.h"
 
@@ -139,6 +140,26 @@ bool ShaderLibrary::load(const QString& path, const QString& id)
   if (!shader->isValid())
   {
     qWarning().noquote() << QCoreApplication::translate("ShaderLibrary", "Shader refused: %1").arg(shader->error());
+    return false;
+  }
+
+  // The images of floating-point numbers that the file asks for: the graphics card was
+  // tried once (see FloatImages).
+  if (shader->needsFloat() && !FloatImages::isSupported())
+  {
+    qWarning().noquote() << QCoreApplication::translate("ShaderLibrary", "Shader refused: %1 asks for images of "
+                                                        "floating-point numbers, which this graphics card does not "
+                                                        "draw into (%2).")
+                            .arg(QFileInfo(path).fileName(), FloatImages::reason());
+    return false;
+  }
+
+  // Read, but not drawn yet.
+  if (shader->passes().size() > 1 || !shader->buffers().isEmpty())
+  {
+    qWarning().noquote() << QCoreApplication::translate("ShaderLibrary", "Shader refused: %1 draws into images "
+                                                        "of its own: MapMap does not draw such shaders yet.")
+                            .arg(QFileInfo(path).fileName());
     return false;
   }
 

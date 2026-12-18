@@ -13,6 +13,7 @@
 
 #include "TestIsfShader.h"
 
+#include "IsfExpression.h"
 #include "IsfShader.h"
 #include "ShaderLibrary.h"
 
@@ -298,9 +299,19 @@ void TestIsfShader::refusesIncompleteHeaders()
 void TestIsfShader::refusesWhatItDoesNotRead_data()
 {
   QTest::addColumn<QByteArray>("header");
-  QTest::newRow("several passes") << QByteArray(R"({ "PASSES": [ { "TARGET": "a" }, {} ] })");
-  QTest::newRow("pass into an image") << QByteArray(R"({ "PASSES": [ { "TARGET": "a", "PERSISTENT": true } ] })");
-  QTest::newRow("persistent buffers") << QByteArray(R"({ "PERSISTENT_BUFFERS": [ "a" ] })");
+  QTest::newRow("passes not a list") << QByteArray(R"({ "PASSES": { "TARGET": "a" } })");
+  QTest::newRow("pass not an object") << QByteArray(R"({ "PASSES": [ "a" ] })");
+  QTest::newRow("target not a name") << QByteArray(R"({ "PASSES": [ { "TARGET": 3 } ] })");
+  QTest::newRow("target not an identifier") << QByteArray(R"({ "PASSES": [ { "TARGET": "two words" } ] })");
+  QTest::newRow("target named as a value of MapMap") << QByteArray(R"({ "PASSES": [ { "TARGET": "TIME" } ] })");
+  QTest::newRow("target named as an input") << QByteArray(
+      R"({ "INPUTS": [ { "NAME": "a", "TYPE": "float" } ], "PASSES": [ { "TARGET": "a" } ] })");
+  QTest::newRow("target named as a generator") << QByteArray(
+      R"({ "GENERATORS": [ { "NAME": "t", "TYPE": "time_base" } ], "PASSES": [ { "TARGET": "t" } ] })");
+  QTest::newRow("size not read") << QByteArray(R"({ "PASSES": [ { "TARGET": "a", "WIDTH": "$SIZE/2.0" } ] })");
+  QTest::newRow("size of an input of colour") << QByteArray(
+      R"({ "INPUTS": [ { "NAME": "c", "TYPE": "color" } ], "PASSES": [ { "TARGET": "a", "WIDTH": "$c" } ] })");
+  QTest::newRow("size neither a number nor a text") << QByteArray(R"({ "PASSES": [ { "TARGET": "a", "HEIGHT": true } ] })");
   QTest::newRow("imported images") << QByteArray(R"({ "IMPORTED": { "a": { "PATH": "a.png" } } })");
   QTest::newRow("image input not named inputImage") << QByteArray(R"({ "INPUTS": [ { "NAME": "other", "TYPE": "image" } ] })");
   QTest::newRow("audio input") << QByteArray(R"({ "INPUTS": [ { "NAME": "sound", "TYPE": "audioFFT" } ] })");
@@ -315,7 +326,200 @@ void TestIsfShader::refusesWhatItDoesNotRead()
   QVERIFY(!shader.error().isEmpty());
 
   // One pass without a target is a plain generator.
-  QVERIFY(shaderOf(R"({ "PASSES": [ {} ] })").isValid());
+  const IsfShader plain = shaderOf(R"({ "PASSES": [ {} ] })");
+  QVERIFY(plain.isValid());
+  QCOMPARE(plain.passes().size(), 1);
+  QVERIFY(plain.buffers().isEmpty());
+  QVERIFY(!plain.keepsState());
+}
+
+void TestIsfShader::readsPasses()
+{
+  // The form of version 2 of ISF: each pass says what its image is.
+  // The delimiter json: the calculations end with )".
+  const IsfShader shader = shaderOf(R"json({
+    "INPUTS": [ { "NAME": "quality", "TYPE": "float", "DEFAULT": 0.5 } ],
+    "PASSES": [
+      { "TARGET": "state", "PERSISTENT": true, "FLOAT": true, "WIDTH": 256, "HEIGHT": "256" },
+      { "TARGET": "blurred", "WIDTH": "floor($WIDTH/4.0)", "HEIGHT": "max(8.0, floor($HEIGHT*$quality))",
+        "DESCRIPTION": "a smaller copy" },
+      { "TARGET": "state" },
+      { }
+    ]
+  })json");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QVERIFY2(shader.warnings().isEmpty(), qPrintable(shader.warnings().join('\n')));
+
+  QCOMPARE(shader.passes().size(), 4);
+  QCOMPARE(shader.passes().at(0).target, QString("state"));
+  QCOMPARE(shader.passes().at(1).target, QString("blurred"));
+  QCOMPARE(shader.passes().at(2).target, QString("state"));
+  QVERIFY(shader.passes().at(3).target.isEmpty());
+
+  // One image per name, in the order it first appears.
+  QCOMPARE(shader.buffers().size(), 2);
+  const IsfShader::Buffer& state = shader.buffers().at(0);
+  QCOMPARE(state.name, QString("state"));
+  QVERIFY(state.persistent);
+  QVERIFY(state.isFloat);
+  QCOMPARE(state.width.evaluate({}), 256.0);
+  QCOMPARE(state.height.evaluate({}), 256.0);
+  const IsfShader::Buffer& blurred = shader.buffers().at(1);
+  QVERIFY(!blurred.persistent);
+  QVERIFY(!blurred.isFloat);
+  const QHash<QString, double> values = { { "WIDTH", 1000 }, { "HEIGHT", 600 }, { "quality", 0.01 } };
+  QCOMPARE(blurred.width.evaluate(values), 250.0);
+  QCOMPARE(blurred.height.evaluate(values), 8.0);
+  QCOMPARE(blurred.height.variables(), QStringList({ "HEIGHT", "quality" }));
+
+  QVERIFY(shader.keepsState());
+  QVERIFY(shader.needsFloat());
+
+  // Without a size, the image has the size of the image of the generator.
+  const IsfShader unsized = shaderOf(R"({ "PASSES": [ { "TARGET": "a", "PERSISTENT": true } ] })");
+  QVERIFY2(unsized.isValid(), qPrintable(unsized.error()));
+  QVERIFY(unsized.buffers().at(0).width.isEmpty());
+  QVERIFY(unsized.buffers().at(0).height.isEmpty());
+  QVERIFY(unsized.keepsState());
+  QVERIFY(!unsized.needsFloat());
+  // The last pass draws into a target: that image is the one shown.
+  QCOMPARE(unsized.passes().size(), 1);
+}
+
+void TestIsfShader::readsPersistentBuffersOfVersion1()
+{
+  // A list of names.
+  const IsfShader list = shaderOf(R"({
+    "PERSISTENT_BUFFERS": [ "trail" ],
+    "PASSES": [ { "TARGET": "trail" }, { } ]
+  })");
+  QVERIFY2(list.isValid(), qPrintable(list.error()));
+  QCOMPARE(list.buffers().size(), 1);
+  QVERIFY(list.buffers().at(0).persistent);
+  QVERIFY(!list.buffers().at(0).isFloat);
+
+  // An object giving the size of each, which the pass may replace.
+  const IsfShader object = shaderOf(R"({
+    "PERSISTENT_BUFFERS": { "trail": { "WIDTH": 64, "HEIGHT": "$HEIGHT/2.0", "FLOAT": true } },
+    "PASSES": [ { "TARGET": "trail", "HEIGHT": 32 }, { } ]
+  })");
+  QVERIFY2(object.isValid(), qPrintable(object.error()));
+  const IsfShader::Buffer& trail = object.buffers().at(0);
+  QVERIFY(trail.persistent);
+  QVERIFY(trail.isFloat);
+  QCOMPARE(trail.width.evaluate({}), 64.0);
+  QCOMPARE(trail.height.evaluate({ { "HEIGHT", 100 } }), 32.0);
+
+  // A kept image that no pass draws into is ignored.
+  const IsfShader unused = shaderOf(R"({ "PERSISTENT_BUFFERS": [ "a" ] })");
+  QVERIFY2(unused.isValid(), qPrintable(unused.error()));
+  QVERIFY(unused.buffers().isEmpty());
+  QVERIFY(!unused.keepsState());
+  QCOMPARE(unused.warnings().size(), 1);
+}
+
+void TestIsfShader::warnsAboutWhatPassesIgnore()
+{
+  const IsfShader shader = shaderOf(R"({
+    "PASSES": [
+      { "TARGET": "a", "PERSISTENT": "yes", "MAIN": "main" },
+      { "TARGET": "a", "FLOAT": true },
+      { "WIDTH": 4 }
+    ]
+  })");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  // PERSISTENT that is not true or false, MAIN, the keys of a second pass into a, the size
+  // of a pass without target.
+  QCOMPARE(shader.warnings().size(), 4);
+  QVERIFY(!shader.buffers().at(0).persistent);
+  QVERIFY(!shader.buffers().at(0).isFloat);
+}
+
+void TestIsfShader::readsTheSimulationKey()
+{
+  const QByteArray kept = R"("PASSES": [ { "TARGET": "state", "PERSISTENT": true } ])";
+
+  const IsfShader defaults = shaderOf("{ " + kept + " }");
+  QCOMPARE(defaults.simulation().rate, 0.0);
+  QCOMPARE(defaults.simulation().warmUp, 0);
+  QVERIFY(defaults.simulation().blend);
+
+  const IsfShader given = shaderOf("{ " + kept + R"(, "SIMULATION": { "RATE": 30, "WARM_UP": 200, "BLEND": false } })");
+  QVERIFY2(given.isValid(), qPrintable(given.error()));
+  QVERIFY(given.warnings().isEmpty());
+  QCOMPARE(given.simulation().rate, 30.0);
+  QCOMPARE(given.simulation().warmUp, 200);
+  QVERIFY(!given.simulation().blend);
+
+  // Faulty values keep their defaults, with a warning each.
+  const IsfShader faulty = shaderOf("{ " + kept + R"(, "SIMULATION": { "RATE": 0, "WARM_UP": 2.5, "BLEND": 1, "SPEED": 2 } })");
+  QVERIFY2(faulty.isValid(), qPrintable(faulty.error()));
+  QCOMPARE(faulty.warnings().size(), 4);
+  QCOMPARE(faulty.simulation().rate, 0.0);
+  QCOMPARE(faulty.simulation().warmUp, 0);
+  QVERIFY(faulty.simulation().blend);
+
+  // Without a kept image, there is nothing to simulate.
+  const IsfShader still = shaderOf(R"({ "SIMULATION": { "RATE": 30 } })");
+  QVERIFY2(still.isValid(), qPrintable(still.error()));
+  QCOMPARE(still.warnings().size(), 1);
+  QCOMPARE(still.simulation().rate, 0.0);
+}
+
+void TestIsfShader::computesSizes_data()
+{
+  QTest::addColumn<QString>("text");
+  QTest::addColumn<double>("expected");
+  // Sizes found in the files of Vidvox, for an image of 1000 × 600 and an input of 0.5.
+  QTest::newRow("number") << "1" << 1.0;
+  QTest::newRow("quarter") << "floor($WIDTH/4.0)" << 250.0;
+  QTest::newRow("third") << "$HEIGHT/3.0" << 200.0;
+  QTest::newRow("spaces") << "max($WIDTH / 27.0, 1.0)" << 1000.0 / 27.0;
+  QTest::newRow("nested") << "floor($WIDTH*min((0.8),1.0))" << 800.0;
+  QTest::newRow("input") << "max(8.0,floor($WIDTH*$quality))" << 500.0;
+  QTest::newRow("at least one") << "max(floor($WIDTH*0.0002),1.0)" << 1.0;
+  // The rest of the grammar.
+  QTest::newRow("priority") << "1 + 2 * 3 - 4 / 2" << 5.0;
+  QTest::newRow("negation") << "-(2 - 5) * -1" << -3.0;
+  QTest::newRow("ceil, round, abs") << "ceil(0.2) + round(1.5) + abs(-3)" << 6.0;
+  QTest::newRow("exponent") << "1.5e2" << 150.0;
+}
+
+void TestIsfShader::computesSizes()
+{
+  QFETCH(QString, text);
+  QFETCH(double, expected);
+  QString error;
+  const IsfExpression expression = IsfExpression::parse(text, { "WIDTH", "HEIGHT", "quality" }, &error);
+  QVERIFY2(error.isEmpty(), qPrintable(error));
+  QVERIFY(!expression.isEmpty());
+  QCOMPARE(expression.evaluate({ { "WIDTH", 1000 }, { "HEIGHT", 600 }, { "quality", 0.5 } }), expected);
+}
+
+void TestIsfShader::refusesUnreadableSizes_data()
+{
+  QTest::addColumn<QString>("text");
+  QTest::newRow("empty") << "";
+  QTest::newRow("unknown variable") << "$SIZE";
+  QTest::newRow("dollar alone") << "$ * 2";
+  QTest::newRow("unknown function") << "sqrt($WIDTH)";
+  QTest::newRow("function without parenthesis") << "floor $WIDTH";
+  QTest::newRow("too few values") << "max($WIDTH)";
+  QTest::newRow("too many values") << "floor($WIDTH, 2)";
+  QTest::newRow("parenthesis not closed") << "($WIDTH / 2";
+  QTest::newRow("ends too soon") << "$WIDTH /";
+  QTest::newRow("left over") << "$WIDTH 2";
+  QTest::newRow("two points") << "1.2.3";
+  QTest::newRow("too deep") << QString(100, '(') + "1" + QString(100, ')');
+}
+
+void TestIsfShader::refusesUnreadableSizes()
+{
+  QFETCH(QString, text);
+  QString error;
+  const IsfExpression expression = IsfExpression::parse(text, { "WIDTH", "HEIGHT" }, &error);
+  QVERIFY(!error.isEmpty());
+  QVERIFY(expression.isEmpty());
 }
 
 void TestIsfShader::warnsAboutUnknownKeys()
@@ -434,6 +638,10 @@ void TestIsfShader::refusesWhatEffectsDoNotRead_data()
   QTest::newRow("generators") << QByteArray(R"({ "INPUTS": [ )" + image + R"( ],
                                    "GENERATORS": [ { "NAME": "t", "TYPE": "time_base" } ] })") << plain;
   QTest::newRow("name of MapMap") << QByteArray(R"({ "INPUTS": [ )" + image + R"(, { "NAME": "mm_rect", "TYPE": "float" } ] })") << plain;
+  QTest::newRow("several passes") << QByteArray(R"({ "INPUTS": [ )" + image + R"( ], "PASSES": [ { "TARGET": "a" }, {} ] })")
+                                  << plain;
+  QTest::newRow("kept image") << QByteArray(R"({ "INPUTS": [ )" + image + R"( ], "PERSISTENT_BUFFERS": [ "a" ],
+                                   "PASSES": [ { "TARGET": "a" } ] })") << plain;
 }
 
 void TestIsfShader::refusesWhatEffectsDoNotRead()

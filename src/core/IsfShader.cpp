@@ -28,6 +28,7 @@
 #include <QPointF>
 #include <QRegularExpression>
 
+#include <cmath>
 #include <iterator>
 #include <limits>
 
@@ -54,8 +55,24 @@ const int POINT_COMPONENTS = 2;
 /// Keys of the header that MapMap reads or knowingly ignores.
 const char* const HEADER_KEYS[] = {
   "ISFVSN", "VSN", "DESCRIPTION", "CREDIT", "CATEGORIES", "INPUTS", "PASSES",
-  "IMPORTED", "PERSISTENT_BUFFERS", "GENERATORS", "GROUPS"
+  "IMPORTED", "PERSISTENT_BUFFERS", "GENERATORS", "GROUPS", "SIMULATION"
 };
+
+/// Keys of a pass that MapMap reads or knowingly ignores.
+const char* const PASS_KEYS[] = { "TARGET", "PERSISTENT", "FLOAT", "WIDTH", "HEIGHT", "DESCRIPTION" };
+
+/// Keys of a pass that only mean something for a pass with a TARGET.
+const char* const TARGET_KEYS[] = { "PERSISTENT", "FLOAT", "WIDTH", "HEIGHT" };
+
+/// Keys of an image of PERSISTENT_BUFFERS, given as an object.
+const char* const BUFFER_KEYS[] = { "WIDTH", "HEIGHT", "FLOAT" };
+
+/// Keys of SIMULATION.
+const char* const SIMULATION_KEYS[] = { "RATE", "WARM_UP", "BLEND" };
+
+/// Names of the size of the image of the generator, in the calculations of the sizes.
+const char* const WIDTH_VARIABLE = "WIDTH";
+const char* const HEIGHT_VARIABLE = "HEIGHT";
 
 /// Keys of an entry of GROUPS.
 const char* const GROUP_KEYS[] = { "LABEL", "COLLAPSED", "ACTIVE_IF" };
@@ -288,15 +305,6 @@ void IsfShader::_readHeader(const QJsonObject& header)
     if (!category.toString().trimmed().isEmpty())
       _categories << category.toString().trimmed();
 
-  // Only generators of one pass, without images.
-  const QJsonArray passes = header.value(QLatin1String("PASSES")).toArray();
-  if (passes.size() > 1)
-    _refuse(tr("%1 has %2 passes: MapMap reads shaders of one pass only.").arg(_fileName).arg(passes.size()));
-  else if (passes.size() == 1 && !passes.at(0).toObject().isEmpty())
-    _refuse(tr("%1 draws its pass into an image: MapMap does not read such passes yet.").arg(_fileName));
-  if (!header.value(QLatin1String("PERSISTENT_BUFFERS")).toVariant().toList().isEmpty() ||
-      !header.value(QLatin1String("PERSISTENT_BUFFERS")).toObject().isEmpty())
-    _refuse(tr("%1 keeps images from one frame to the next: MapMap does not read such shaders yet.").arg(_fileName));
   if (!header.value(QLatin1String("IMPORTED")).toObject().isEmpty() ||
       !header.value(QLatin1String("IMPORTED")).toArray().isEmpty())
     _refuse(tr("%1 imports images: MapMap does not read such shaders yet.").arg(_fileName));
@@ -309,6 +317,10 @@ void IsfShader::_readHeader(const QJsonObject& header)
   const QJsonArray generators = header.value(QLatin1String("GENERATORS")).toArray();
   for (int i = 0; i < generators.size() && isValid(); i++)
     _readGenerator(generators.at(i).toObject(), i);
+
+  // After the inputs and the generators, whose names a target cannot take.
+  if (isValid())
+    _readPasses(header);
 
   // After the inputs, whose labels name the groups.
   _readGroups(header.value(QLatin1String("GROUPS")));
@@ -836,6 +848,236 @@ void IsfShader::_readGenerator(const QJsonObject& object, int index)
   _generators.append(generator);
 }
 
+bool IsfShader::keepsState() const
+{
+  for (const Buffer& buffer : _buffers)
+    if (buffer.persistent)
+      return true;
+  return false;
+}
+
+bool IsfShader::needsFloat() const
+{
+  for (const Buffer& buffer : _buffers)
+    if (buffer.isFloat)
+      return true;
+  return false;
+}
+
+bool IsfShader::_readFlag(const QJsonObject& object, const QString& key, int pass)
+{
+  const QJsonValue value = object.value(key);
+  if (value.isUndefined())
+    return false;
+  if (value.isBool())
+    return value.toBool();
+  if (value.isDouble())
+    return value.toDouble() != 0;
+  _warn(tr("%1: the %2 of pass %3 is neither true nor false: it is ignored.").arg(_fileName, key).arg(pass));
+  return false;
+}
+
+bool IsfShader::_readSize(const QJsonValue& value, const QString& key, const QString& buffer, IsfExpression* size)
+{
+  if (value.isUndefined())
+    return true;
+  if (value.isDouble())
+  {
+    *size = IsfExpression::constant(value.toDouble());
+    return true;
+  }
+  if (!value.isString())
+  {
+    _refuse(tr("%1: the %2 of the image %3 is neither a number nor a calculation.").arg(_fileName, key, buffer));
+    return false;
+  }
+
+  // A calculation may read the size of the image of the generator and the inputs of numbers.
+  QStringList variables = { QLatin1String(WIDTH_VARIABLE), QLatin1String(HEIGHT_VARIABLE) };
+  for (const Input& input : std::as_const(_inputs))
+    if (input.type == Float || input.type == Long || input.type == Bool)
+      variables << input.name;
+  QString error;
+  *size = IsfExpression::parse(value.toString(), variables, &error);
+  if (!error.isEmpty())
+  {
+    _refuse(tr("%1: the %2 of the image %3 cannot be read, %4: %5.")
+            .arg(_fileName, key, buffer, value.toString(), error));
+    return false;
+  }
+  return true;
+}
+
+void IsfShader::_readPasses(const QJsonObject& header)
+{
+  // Version 1 of ISF names the kept images apart: a list of names, or an object giving
+  // the size of each.
+  QHash<QString, QJsonObject> declared;
+  QStringList declaredNames;
+  const QJsonValue persistentBuffers = header.value(QLatin1String("PERSISTENT_BUFFERS"));
+  if (persistentBuffers.isArray())
+  {
+    for (const QJsonValue& name : persistentBuffers.toArray())
+      if (name.isString() && !declared.contains(name.toString()))
+      {
+        declared.insert(name.toString(), QJsonObject());
+        declaredNames << name.toString();
+      }
+  }
+  else if (persistentBuffers.isObject())
+  {
+    const QJsonObject object = persistentBuffers.toObject();
+    for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+    {
+      declared.insert(it.key(), it.value().toObject());
+      declaredNames << it.key();
+      const QJsonObject keys = it.value().toObject();
+      for (auto key = keys.constBegin(); key != keys.constEnd(); ++key)
+        if (!isOneOf(key.key(), BUFFER_KEYS))
+          _warn(tr("%1: the key %2 of the image %3 is ignored.").arg(_fileName, key.key(), it.key()));
+    }
+  }
+  else if (!persistentBuffers.isUndefined())
+    _warn(tr("%1: PERSISTENT_BUFFERS is neither a list nor an object: it is ignored.").arg(_fileName));
+
+  const QJsonValue passesValue = header.value(QLatin1String("PASSES"));
+  if (!passesValue.isUndefined() && !passesValue.isArray())
+  {
+    _refuse(tr("%1: PASSES is not a list.").arg(_fileName));
+    return;
+  }
+  const QJsonArray passes = passesValue.toArray();
+  for (int i = 0; i < passes.size(); i++)
+  {
+    if (!passes.at(i).isObject())
+    {
+      _refuse(tr("%1: pass %2 is not an object.").arg(_fileName).arg(i));
+      return;
+    }
+    const QJsonObject object = passes.at(i).toObject();
+    for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+      if (!isOneOf(it.key(), PASS_KEYS))
+        _warn(tr("%1: the key %2 of pass %3 is ignored.").arg(_fileName, it.key()).arg(i));
+
+    Pass pass;
+    const QJsonValue target = object.value(QLatin1String("TARGET"));
+    if (!target.isUndefined() && !target.isString())
+    {
+      _refuse(tr("%1: the TARGET of pass %2 is not a name.").arg(_fileName).arg(i));
+      return;
+    }
+    pass.target = target.toString();
+
+    // Without a target, the pass draws the image of the generator, which has its own size.
+    if (pass.target.isEmpty())
+    {
+      for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+        if (isOneOf(it.key(), TARGET_KEYS))
+          _warn(tr("%1: pass %2 has no TARGET: its key %3 is ignored.").arg(_fileName, QString::number(i), it.key()));
+      _passes.append(pass);
+      continue;
+    }
+
+    // A target is a name of the code: it cannot take the name of anything else.
+    bool taken = !isIdentifier(pass.target) || isOneOf(pass.target, RESERVED_NAMES) ||
+                 pass.target == QLatin1String(EFFECT_IMAGE_INPUT);
+    for (const Input& input : std::as_const(_inputs))
+      taken = taken || input.name == pass.target;
+    for (const Generator& generator : std::as_const(_generators))
+      taken = taken || generator.name == pass.target;
+    if (taken)
+    {
+      _refuse(tr("%1: the TARGET of pass %2, %3, is not a valid name or is already taken.")
+              .arg(_fileName, QString::number(i), pass.target));
+      return;
+    }
+
+    // The first pass that draws into an image gives its keys.
+    Buffer* buffer = nullptr;
+    for (Buffer& candidate : _buffers)
+      if (candidate.name == pass.target)
+        buffer = &candidate;
+    if (buffer)
+    {
+      for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+        if (isOneOf(it.key(), TARGET_KEYS))
+          _warn(tr("%1: pass %2 draws into %3 again: its key %4 is ignored.")
+                .arg(_fileName, QString::number(i), pass.target, it.key()));
+    }
+    else
+    {
+      const QJsonObject keys = declared.value(pass.target);
+      Buffer made;
+      made.name = pass.target;
+      made.persistent = declared.contains(pass.target) || _readFlag(object, QStringLiteral("PERSISTENT"), i);
+      made.isFloat = _readFlag(object, QStringLiteral("FLOAT"), i) || keys.value(QLatin1String("FLOAT")).toBool();
+      const QJsonValue width = object.contains(QLatin1String("WIDTH")) ? object.value(QLatin1String("WIDTH"))
+                                                                        : keys.value(QLatin1String("WIDTH"));
+      const QJsonValue height = object.contains(QLatin1String("HEIGHT")) ? object.value(QLatin1String("HEIGHT"))
+                                                                          : keys.value(QLatin1String("HEIGHT"));
+      if (!_readSize(width, QStringLiteral("WIDTH"), made.name, &made.width) ||
+          !_readSize(height, QStringLiteral("HEIGHT"), made.name, &made.height))
+        return;
+      _buffers.append(made);
+    }
+    _passes.append(pass);
+  }
+
+  for (const QString& name : std::as_const(declaredNames))
+  {
+    bool drawn = false;
+    for (const Buffer& buffer : std::as_const(_buffers))
+      drawn = drawn || buffer.name == name;
+    if (!drawn)
+      _warn(tr("%1: no pass draws into the image %2 of PERSISTENT_BUFFERS: it is ignored.").arg(_fileName, name));
+  }
+
+  // A file without PASSES has one pass, which draws the image of the generator.
+  if (_passes.isEmpty())
+    _passes.append(Pass());
+
+  _readSimulation(header.value(QLatin1String("SIMULATION")));
+}
+
+void IsfShader::_readSimulation(const QJsonValue& value)
+{
+  if (value.isUndefined())
+    return;
+  if (!value.isObject())
+  {
+    _warn(tr("%1: SIMULATION is not an object: it is ignored.").arg(_fileName));
+    return;
+  }
+  if (!keepsState())
+  {
+    _warn(tr("%1: SIMULATION is ignored: no pass keeps its image.").arg(_fileName));
+    return;
+  }
+  const QJsonObject object = value.toObject();
+  for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+    if (!isOneOf(it.key(), SIMULATION_KEYS))
+      _warn(tr("%1: the key %2 of SIMULATION is ignored.").arg(_fileName, it.key()));
+
+  const QJsonValue rate = object.value(QLatin1String("RATE"));
+  if (rate.isDouble() && rate.toDouble() > 0)
+    _simulation.rate = rate.toDouble();
+  else if (!rate.isUndefined())
+    _warn(tr("%1: the RATE of SIMULATION is not a number above 0: it is ignored.").arg(_fileName));
+
+  const QJsonValue warmUp = object.value(QLatin1String("WARM_UP"));
+  if (warmUp.isDouble() && warmUp.toDouble() >= 0 && warmUp.toDouble() <= std::numeric_limits<int>::max() &&
+      warmUp.toDouble() == std::floor(warmUp.toDouble()))
+    _simulation.warmUp = int(warmUp.toDouble());
+  else if (!warmUp.isUndefined())
+    _warn(tr("%1: the WARM_UP of SIMULATION is not a whole number of generations: it is ignored.").arg(_fileName));
+
+  const QJsonValue blend = object.value(QLatin1String("BLEND"));
+  if (blend.isBool())
+    _simulation.blend = blend.toBool();
+  else if (!blend.isUndefined())
+    _warn(tr("%1: the BLEND of SIMULATION is neither true nor false: it is ignored.").arg(_fileName));
+}
+
 void IsfShader::_readCode(const QString& code)
 {
   // MapMap gives the version of the language (GLSL 1.20).
@@ -868,6 +1110,9 @@ void IsfShader::_checkEffect(const QJsonObject& header)
     _refuse(tr("%1 is an effect that reads the time: MapMap does not animate effects yet.").arg(_fileName));
   if (!header.value(QLatin1String("GENERATORS")).toArray().isEmpty())
     _refuse(tr("%1 is an effect with GENERATORS: MapMap does not animate effects yet.").arg(_fileName));
+  if (_passes.size() > 1 || !_buffers.isEmpty())
+    _refuse(tr("%1 is an effect that draws into images of its own: MapMap reads effects of one pass only.")
+            .arg(_fileName));
   for (const Input& input : std::as_const(_inputs))
   {
     if (input.type == Event)

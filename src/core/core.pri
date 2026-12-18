@@ -13,6 +13,7 @@ HEADERS += $$PWD/BlendMode.h \
     $$PWD/MediaCues.h \
     $$PWD/Generator.h \
     $$PWD/IsfShader.h \
+    $$PWD/IsfExpression.h \
     $$PWD/Phase.h \
     $$PWD/ShaderLibrary.h \
     $$PWD/IsfGenerator.h \
@@ -61,6 +62,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/MediaCues.cpp \
     $$PWD/Generator.cpp \
     $$PWD/IsfShader.cpp \
+    $$PWD/IsfExpression.cpp \
     $$PWD/Phase.cpp \
     $$PWD/ShaderLibrary.cpp \
     $$PWD/ShaderStrings.cpp \
