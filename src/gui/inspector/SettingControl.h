@@ -33,6 +33,7 @@
 
 class QAbstractButton;
 class QLineEdit;
+class QPlainTextEdit;
 class QToolButton;
 
 namespace mmp {
@@ -377,6 +378,34 @@ private:
 };
 
 /// A square in which the user drags a point.
+/// A field of several lines, for a Text that is one (see SettingInfo::multiline()): Enter
+/// starts a line, Ctrl+Enter or leaving the field writes the text, Escape gives back the text
+/// written, so that a text is shown only once it is finished.
+class MultilineTextControl : public SettingControl {
+  Q_OBJECT
+
+public:
+  /// Creates the control.
+  MultilineTextControl(SettingGroup* root, const QString& path, QWidget* parent = nullptr);
+
+  void refresh() override;
+
+  /// Returns the field, for tests.
+  QPlainTextEdit* field() const { return _field; }
+
+  /// Returns true while the field holds a text that is not written yet.
+  bool isPending() const;
+
+protected:
+  bool eventFilter(QObject* watched, QEvent* event) override;
+
+private:
+  /// Writes the text of the field, if it changed.
+  void _commit();
+
+  QPlainTextEdit* _field;
+};
+
 class PointPad : public QWidget {
   Q_OBJECT
 

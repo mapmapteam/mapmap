@@ -1,0 +1,25 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <!-- The fonts of the interface and of the console, which the Text generator also offers. -->
+  <qresource prefix="/">
+    <file alias="logo-title">fonts/DroidSans.otf</file>
+    <file alias="base-font">fonts/DroidSans.otf</file>
+    <file alias="console-font">fonts/Hack-Regular.otf</file>
+  </qresource>
+  <!-- The other fonts that the Text generator offers first (see TextGenerator). Credits in
+       fonts/CREDITS.md. -->
+  <qresource prefix="/text-fonts">
+    <file alias="AtkinsonHyperlegible-Regular.ttf">fonts/AtkinsonHyperlegible-Regular.ttf</file>
+    <file alias="AtkinsonHyperlegible-Bold.ttf">fonts/AtkinsonHyperlegible-Bold.ttf</file>
+    <file alias="BarlowCondensed-Regular.ttf">fonts/BarlowCondensed-Regular.ttf</file>
+    <file alias="BarlowCondensed-Bold.ttf">fonts/BarlowCondensed-Bold.ttf</file>
+    <file alias="Fraunces72pt-Regular.ttf">fonts/Fraunces72pt-Regular.ttf</file>
+    <file alias="Fraunces72pt-Bold.ttf">fonts/Fraunces72pt-Bold.ttf</file>
+    <file alias="Inter-Regular.ttf">fonts/Inter-Regular.ttf</file>
+    <file alias="Inter-Bold.ttf">fonts/Inter-Bold.ttf</file>
+    <file alias="Overpass-Regular.ttf">fonts/Overpass-Regular.ttf</file>
+    <file alias="Overpass-Bold.ttf">fonts/Overpass-Bold.ttf</file>
+    <file alias="SpaceGrotesk-Regular.ttf">fonts/SpaceGrotesk-Regular.ttf</file>
+    <file alias="SpaceGrotesk-Bold.ttf">fonts/SpaceGrotesk-Bold.ttf</file>
+  </qresource>
+</RCC>

@@ -42,6 +42,7 @@ const int COLOR_MENU_ORDER = 30;
 const int COLOR_WHEEL_MENU_ORDER = 40;
 const int GRADIENT_MENU_ORDER = 50;
 const int NOISE_MENU_ORDER = 60;
+const int TEXT_MENU_ORDER = 70;
 const int OTHER_GENERATORS_MENU_ORDER = 100;
 
 /**

@@ -206,6 +206,8 @@ A generator, such as Checker, Grid or Color Wheel, draws its image with a shader
 | Give a Checker 8 squares on each side | `/mapmap/source/<id>/count ,i 8` |
 | Color the lines of a Grid in green | `/mapmap/source/<id>/line_color ,s "#00ff00"` |
 | Give a Color Wheel 6 segments | `/mapmap/source/<id>/segments ,i 6` |
+| Write two lines with a Text | `/mapmap/source/<id>/text ,s "Bienvenue\nà Sutton"`, where `\n` is the character of a new line |
+| Make the letters of a Text as large as its image allows | `/mapmap/source/<id>/fit ,i 1` |
 
 The MCP tool `list_settings` gives the settings of a source, with their bounds and their options.
 

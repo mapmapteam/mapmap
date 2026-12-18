@@ -29,8 +29,6 @@
         <file alias="mapmap-title-light">images/logo/logomapmap-light.png</file>
         <file alias="mapmap-logo">images/logo/mapmap-logo.png</file>
         <file alias="mapmap-splash">images/logo/splash.png</file>
-        <file alias="logo-title">fonts/DroidSans.otf</file>
-        <file alias="base-font">fonts/DroidSans.otf</file>
         <file alias="test-signal">images/test-signal/test-signal.svg</file>
         <file alias="delete-mapping">images/icons/small/delete_w.png</file>
         <file alias="lock-mapping">images/icons/small/lock_w.png</file>
@@ -41,7 +39,6 @@
         <file alias="effect">images/icons/small/effect_w.svg</file>
         <file alias="duplicate-mapping">images/icons/small/duplicate_w.png</file>
         <file alias="stylesheet">qss/mapmap.qss</file>
-        <file alias="console-font">fonts/Hack-Regular.otf</file>
         <file alias="pal-test-card">images/test-signal/pal-test-signal.svg</file>
         <file alias="classic-test">images/test-signal/examples/classic-test-card.png</file>
         <file alias="pal-test">images/test-signal/examples/pal-test-card.png</file>
