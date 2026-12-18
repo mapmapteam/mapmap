@@ -86,7 +86,9 @@ private slots:
   void labelSaysWhyToo();
   void pickerKeepsHueOfGrey();
   void noHorizontalScrollAtReferenceWidth();
+  void textInspectorFitsTheReferenceWidth();
   void switchStaysUnderTheOtherControls();
+  void multilineTextWaitsForCtrlEnter();
   void rowShowsItsKey();
   void effectsHaveNoRowsInTheirElementPage();
   void effectPageShowsOnlyItsGroup();

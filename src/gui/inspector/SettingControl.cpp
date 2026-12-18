@@ -31,6 +31,7 @@
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QMouseEvent>
+#include <QPlainTextEdit>
 #include <QPainter>
 #include <QPainterPath>
 #include <QResizeEvent>
@@ -48,6 +49,9 @@ namespace {
 
 /// Side of the icon of a link between two settings, in pixels.
 const int LINK_ICON_SIZE = 14;
+
+/// Number of lines shown by a field of several lines; more scroll.
+const int MULTILINE_FIELD_LINES = 4;
 
 /// Height of the track of a slider or a range bar, in pixels.
 const int TRACK_HEIGHT = 4;
@@ -255,6 +259,8 @@ SettingControl* SettingControl::create(SettingGroup* root, Setting* setting, boo
     return control;
   }
   case SettingInfo::Text:
+    if (setting->info().isMultiline())
+      return new MultilineTextControl(root, path, parent);
     break;
   }
   return new TextControl(root, path, parent);
@@ -965,6 +971,76 @@ void TextControl::refresh()
   if (!_field->hasFocus())
     _field->setCursorPosition(current->info().isFilePath() ? _field->text().size() : 0);
   _field->setReadOnly(current->info().isReadOnly());
+}
+
+// ---------------------------------------------------------------------------------------------
+// MultilineTextControl
+
+MultilineTextControl::MultilineTextControl(SettingGroup* root, const QString& path, QWidget* parent)
+  : SettingControl(root, path, parent),
+    _field(new QPlainTextEdit(this))
+{
+  QHBoxLayout* layout = new QHBoxLayout(this);
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->addWidget(_field, 1);
+  _field->setObjectName(QStringLiteral("multilineSetting"));
+  _field->setTabChangesFocus(true);
+  _field->setLineWrapMode(QPlainTextEdit::WidgetWidth);
+  const int lineHeight = _field->fontMetrics().lineSpacing();
+  _field->setFixedHeight(lineHeight * MULTILINE_FIELD_LINES + 2 * _field->frameWidth()
+                         + 2 * int(_field->document()->documentMargin()));
+  _field->installEventFilter(this);
+  if (Setting* current = setting())
+    _field->setToolTip(tr("%1\nCtrl+Enter shows the text; Escape gives back the one shown.")
+                       .arg(current->info().description()).trimmed());
+  refresh();
+}
+
+void MultilineTextControl::refresh()
+{
+  Setting* current = setting();
+  if (!current)
+    return;
+  // A text being typed stays as it is until it is written or given up.
+  if (!isPending() && _field->toPlainText() != current->value().toString())
+    _field->setPlainText(current->value().toString());
+  _field->setReadOnly(current->info().isReadOnly());
+}
+
+bool MultilineTextControl::isPending() const
+{
+  // setPlainText() clears the mark of the document; typing sets it.
+  const Setting* current = const_cast<MultilineTextControl*>(this)->setting();
+  return current && _field->document()->isModified() && _field->toPlainText() != current->value().toString();
+}
+
+void MultilineTextControl::_commit()
+{
+  if (isPending())
+    write(_field->toPlainText());
+}
+
+bool MultilineTextControl::eventFilter(QObject* watched, QEvent* event)
+{
+  if (watched == _field) {
+    if (event->type() == QEvent::KeyPress) {
+      QKeyEvent* key = static_cast<QKeyEvent*>(event);
+      const bool enter = key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter;
+      if (enter && (key->modifiers() & Qt::ControlModifier)) {
+        _commit();
+        return true;
+      }
+      if (key->key() == Qt::Key_Escape) {
+        if (Setting* current = setting())
+          _field->setPlainText(current->value().toString());
+        return true;
+      }
+    }
+    else if (event->type() == QEvent::FocusOut) {
+      _commit();
+    }
+  }
+  return SettingControl::eventFilter(watched, event);
 }
 
 // ---------------------------------------------------------------------------------------------

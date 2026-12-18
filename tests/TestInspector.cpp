@@ -20,6 +20,7 @@
 
 #include "TestInspector.h"
 
+#include <QPlainTextEdit>
 #include <QScopeGuard>
 #include "LearnMode.h"
 
@@ -41,6 +42,7 @@
 #include "ChoiceChips.h"
 #include "ColorPicker.h"
 #include "Effect.h"
+#include "TextGenerator.h"
 #include "Generators.h"
 #include "EffectInspector.h"
 #include "Inspector.h"
@@ -1111,6 +1113,20 @@ void TestInspector::noHorizontalScrollAtReferenceWidth()
   }
 }
 
+void TestInspector::textInspectorFitsTheReferenceWidth()
+{
+  Source::ptr text(new TextGenerator);
+  Inspector inspector;
+  inspector.setHeader("Text", "Mesh");
+  InspectorPage* media = inspector.addPage("Media", text->settings(), "source");
+  inspector.resize(REFERENCE_WIDTH, TEST_HEIGHT);
+  inspector.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&inspector));
+  media->widget()->adjustSize();
+  QVERIFY2(media->widget()->minimumSizeHint().width() <= REFERENCE_WIDTH,
+           qPrintable(QString::number(media->widget()->minimumSizeHint().width())));
+}
+
 void TestInspector::switchStaysUnderTheOtherControls()
 {
   SettingGroup root;
@@ -1127,6 +1143,47 @@ void TestInspector::switchStaysUnderTheOtherControls()
   QCOMPARE(toggle->x(), slider->x());
   QCOMPARE(toggle->width(), slider->width());
   QCOMPARE(page.control("bold")->mapTo(toggle, QPoint()).x(), page.control("opacity")->mapTo(slider, QPoint()).x());
+}
+
+void TestInspector::multilineTextWaitsForCtrlEnter()
+{
+  SettingGroup root;
+  Setting* setting = root.addSetting(SettingInfo::text("text", "Text").multiline().defaultValue("One"));
+  std::unique_ptr<SettingControl> made(SettingControl::create(&root, setting, false));
+  MultilineTextControl* control = qobject_cast<MultilineTextControl*>(made.get());
+  QVERIFY(control);
+  QPlainTextEdit* field = control->field();
+  QCOMPARE(field->toPlainText(), QString("One"));
+  control->show();
+  field->setFocus();
+
+  // Enter starts a line; the setting waits.
+  field->moveCursor(QTextCursor::End);
+  QTest::keyClick(field, Qt::Key_Return);
+  QTest::keyClicks(field, "Two");
+  QCOMPARE(field->toPlainText(), QString("One\nTwo"));
+  QVERIFY(control->isPending());
+  QCOMPARE(setting->value().toString(), QString("One"));
+
+  // A change from elsewhere does not erase the text being typed.
+  control->refresh();
+  QCOMPARE(field->toPlainText(), QString("One\nTwo"));
+
+  // Ctrl+Enter writes it.
+  QTest::keyClick(field, Qt::Key_Return, Qt::ControlModifier);
+  QCOMPARE(setting->value().toString(), QString("One\nTwo"));
+  QVERIFY(!control->isPending());
+
+  // Escape gives back the text written.
+  QTest::keyClicks(field, "!");
+  QTest::keyClick(field, Qt::Key_Escape);
+  QCOMPARE(field->toPlainText(), QString("One\nTwo"));
+  QCOMPARE(setting->value().toString(), QString("One\nTwo"));
+
+  // Once written elsewhere, the field shows the new text.
+  setting->setValue("Three");
+  control->refresh();
+  QCOMPARE(field->toPlainText(), QString("Three"));
 }
 
 void TestInspector::rowShowsItsKey()

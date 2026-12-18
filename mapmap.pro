@@ -43,6 +43,7 @@ RESOURCES = \
     translations/translation.qrc \
     docs/documentation.qrc \
     resources/interface.qrc \
+    resources/fonts.qrc \
     resources/shaders.qrc
 
 # Manage lrelease (for translations)
