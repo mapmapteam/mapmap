@@ -1111,6 +1111,24 @@ void TestInspector::noHorizontalScrollAtReferenceWidth()
   }
 }
 
+void TestInspector::switchStaysUnderTheOtherControls()
+{
+  SettingGroup root;
+  root.addSetting(SettingInfo::number("opacity", "Opacity").bounds(0.0, 1.0));
+  root.addSetting(SettingInfo::boolean("bold", "Bold"));
+  InspectorPage page(&root, "test");
+  page.resize(REFERENCE_WIDTH, TEST_HEIGHT);
+  page.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&page));
+
+  // The labels in one column, and the switch where the slider starts.
+  InspectorRow* slider = page.row("opacity");
+  InspectorRow* toggle = page.row("bold");
+  QCOMPARE(toggle->x(), slider->x());
+  QCOMPARE(toggle->width(), slider->width());
+  QCOMPARE(page.control("bold")->mapTo(toggle, QPoint()).x(), page.control("opacity")->mapTo(slider, QPoint()).x());
+}
+
 void TestInspector::rowShowsItsKey()
 {
   LinkTable links;
