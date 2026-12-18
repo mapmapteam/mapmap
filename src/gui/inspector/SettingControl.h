@@ -538,6 +538,9 @@ protected:
   bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
+  /// Returns true when the colour may be made transparent here (see SettingInfo::editableAlpha()).
+  bool _alphaEditable();
+
   QToolButton* _swatch;
   QLineEdit* _field;
   ColorPicker* _picker;

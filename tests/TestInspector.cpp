@@ -1041,6 +1041,38 @@ void TestInspector::colorCodeIsWrittenAndRemembered()
   QCOMPARE(control->picker()->color().rgb(), written.rgb());
 }
 
+void TestInspector::colorOpacityIsEditableWhereAllowed()
+{
+  SettingGroup root;
+  Setting* fixed = root.addSetting(SettingInfo::color("fixed", "Fixed").defaultValue(QColor(0, 0, 255, 128)));
+  Setting* free = root.addSetting(SettingInfo::color("free", "Free").defaultValue(QColor(Qt::white))
+                                  .editableAlpha());
+  InspectorPage page(&root, "test");
+  ColorControl* fixedControl = qobject_cast<ColorControl*>(page.control("fixed"));
+  ColorControl* freeControl = qobject_cast<ColorControl*>(page.control("free"));
+
+  // A code of eight digits gives the opacity only where it may change.
+  typeIn(fixedControl->field(), "#40ff0000");
+  QCOMPARE(fixed->value().value<QColor>(), QColor(255, 0, 0, 128));
+  typeIn(freeControl->field(), "#40ff0000");
+  QCOMPARE(free->value().value<QColor>(), QColor(255, 0, 0, 0x40));
+  QCOMPARE(freeControl->field()->text(), QString("#40FF0000"));
+  // Six digits keep it.
+  typeIn(freeControl->field(), "#00ff00");
+  QCOMPARE(free->value().value<QColor>(), QColor(0, 255, 0, 0x40));
+
+  // The bar of opacity shows only where it may change.
+  fixedControl->setPickerShown(true);
+  freeControl->setPickerShown(true);
+  QVERIFY(!fixedControl->picker()->isAlphaShown());
+  QVERIFY(freeControl->picker()->isAlphaShown());
+
+  // An opaque colour has six digits, a transparent one eight, as in project files.
+  QCOMPARE(ColorPicker::codeOf(QColor(255, 136, 0)), QString("#FF8800"));
+  QCOMPARE(ColorPicker::codeOf(QColor(255, 136, 0, 128)), QString("#80FF8800"));
+  QVERIFY(!ColorPicker::colorOfCode("not a colour", QColor(Qt::red), true).isValid());
+}
+
 void TestInspector::pickerKeepsHueOfGrey()
 {
   ColorPicker picker;

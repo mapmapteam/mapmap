@@ -142,7 +142,8 @@ SettingInfo::SettingInfo(Type type, const QString& id, const QString& label,
     _momentary(false),
     _geometry(false),
     _previewWhileBrowsing(false),
-    _linkToggle(false)
+    _linkToggle(false),
+    _alphaEditable(false)
 {
 }
 
@@ -300,6 +301,12 @@ SettingInfo& SettingInfo::previewWhileBrowsing()
 SettingInfo& SettingInfo::linkToggle()
 {
   _linkToggle = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::editableAlpha()
+{
+  _alphaEditable = true;
   return *this;
 }
 

@@ -275,6 +275,7 @@ ColorGenerator::ColorGenerator(int id)
 {
   settings()->addSetting(SettingInfo::color("color", tr("Color"))
                          .defaultValue(DEFAULT_GENERATOR_COLOR)
+                         .editableAlpha()
                          .description(tr("The colour of the whole image, transparency included.")));
   _addShaderInput("color");
 }
