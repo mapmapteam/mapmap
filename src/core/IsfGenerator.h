@@ -198,8 +198,8 @@ private:
   bool _clearDue;
   int _stepsDue;
 
-  /// The event inputs that are true, until a generation sees them.
-  QStringList _firedEvents;
+  /// The event inputs pressed, until a frame, or a generation of a simulation, sees them.
+  QStringList _pressedEvents;
 
   /// The time of the last drawing, for TIMEDELTA.
   double _lastRenderTime;

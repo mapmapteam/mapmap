@@ -91,8 +91,9 @@ void TestIsfShader::readsInputsAsSettings()
   QCOMPARE(center.defaultValue().toPointF(), QPointF(0.25, 0.75));
   QCOMPARE(center.maximum().toDouble(), 1.0);
 
-  // An event is true for one frame: nothing to save.
+  // An event is a button: true for one frame, nothing to save.
   QCOMPARE(inputOf(shader, "flash")->type, IsfShader::Event);
+  QVERIFY(inputOf(shader, "flash")->setting.isMomentary());
   QVERIFY(!inputOf(shader, "flash")->setting.isStored());
 
   QVERIFY(shader.warnings().isEmpty());

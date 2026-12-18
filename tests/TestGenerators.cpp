@@ -1530,11 +1530,11 @@ void TestGenerators::simulationsAdvanceByGenerations()
   press(simulation, "poke");
   drawNextFrame(simulation);
   QCOMPARE(simulation.generationCount(), 3);
-  QVERIFY(simulation.settings()->find("poke")->value().toBool());
   press(simulation, "step");
   press(simulation, "step");
   drawNextFrame(simulation);
   CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(5, 1, 4, 255));
+  // A button always reads false.
   QVERIFY(!simulation.settings()->find("poke")->value().toBool());
 
   // Reset starts again from generation 0, even at 0 %.

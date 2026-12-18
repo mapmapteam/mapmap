@@ -108,7 +108,20 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& bef
     SettingInfo info = input.setting;
     if (input.type == IsfShader::Point2D)
       info.notStored();
-    root->addSetting(info);
+    Setting* setting = root->addSetting(info);
+    // A button: pressed, it waits for the next drawing.
+    if (input.type == IsfShader::Event && setting)
+    {
+      const QString name = input.name;
+      setting->bind([]() { return QVariant(false); },
+                    [this, name](const QVariant& value) {
+                      if (value.toBool() && !_pressedEvents.contains(name))
+                        _pressedEvents << name;
+                      if (value.toBool())
+                        _requestRedraw();
+                      return true;
+                    });
+    }
   }
 
   _generators.resize(int(_shader->generators().size()));
@@ -321,8 +334,7 @@ void IsfGenerator::_setExtraUniforms(QOpenGLShaderProgram* program)
                                              float(clock.hour() * SECONDS_PER_HOUR + clock.minute() * SECONDS_PER_MINUTE
                                                    + clock.second() + clock.msec() / MS_PER_SECOND)));
 
-  QStringList firedEvents;
-  IsfUniforms::set(program, *_shader, settings(), &firedEvents);
+  IsfUniforms::set(program, *_shader, settings(), _pressedEvents);
 
   for (int i = 0; i < _generators.size(); i++)
   {
@@ -330,12 +342,14 @@ void IsfGenerator::_setExtraUniforms(QOpenGLShaderProgram* program)
     program->setUniformValue(_shader->generators().at(i).name.toLatin1().constData(), GLfloat(_valueOf(i)));
   }
 
-  // An event is true for one frame; in a simulation, for one generation (see _renderPasses()).
-  if (_shader->keepsState())
-    _firedEvents = firedEvents;
-  else
-    for (const QString& name : std::as_const(firedEvents))
-      settings()->find(name)->setValue(false);
+  // A button pressed is true for one frame; in a simulation, for one generation (see
+  // _renderPasses()).
+  if (!_shader->keepsState() && !_pressedEvents.isEmpty())
+  {
+    _pressedEvents.clear();
+    // Drawn again at the next frame, without the event, even when nothing moves.
+    _requestRedraw();
+  }
 }
 
 void IsfGenerator::_render()
@@ -494,7 +508,7 @@ void IsfGenerator::_renderPasses()
         program->setUniformValue("TIME", GLfloat(_generation * step));
         // An event is true during the first generation only.
         if (g == 1)
-          for (const QString& name : std::as_const(_firedEvents))
+          for (const QString& name : std::as_const(_pressedEvents))
             program->setUniformValue(name.toLatin1().constData(), GLint(false));
         for (int p = 0; p <= lastGenerationPass; p++)
           drawPass(p);
@@ -504,14 +518,10 @@ void IsfGenerator::_renderPasses()
       // The passes that show see the last generation, and no event.
       program->setUniformValue("FRAMEINDEX", GLint(qMax(_generation - 1, 0)));
       program->setUniformValue("TIME", GLfloat(qMax(_generation - 1, 0) * step));
-      for (const QString& name : std::as_const(_firedEvents))
+      for (const QString& name : std::as_const(_pressedEvents))
         program->setUniformValue(name.toLatin1().constData(), GLint(false));
       if (generations > 0)
-      {
-        for (const QString& name : std::as_const(_firedEvents))
-          settings()->find(name)->setValue(false);
-        _firedEvents.clear();
-      }
+        _pressedEvents.clear();
     }
     for (int p = lastGenerationPass + 1; p < passes.size(); p++)
       drawPass(p);

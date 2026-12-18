@@ -78,7 +78,7 @@ QString IsfUniforms::declarations(const IsfShader& shader)
 }
 
 void IsfUniforms::set(QOpenGLShaderProgram* program, const IsfShader& shader, const SettingGroup* settings,
-                      QStringList* firedEvents)
+                      const QStringList& pressedEvents)
 {
   for (const IsfShader::Input& input : shader.inputs())
   {
@@ -104,9 +104,7 @@ void IsfUniforms::set(QOpenGLShaderProgram* program, const IsfShader& shader, co
       program->setUniformValue(name.constData(), value.toPointF());
       break;
     case IsfShader::Event:
-      program->setUniformValue(name.constData(), GLint(value.toBool()));
-      if (value.toBool() && firedEvents)
-        *firedEvents << input.name;
+      program->setUniformValue(name.constData(), GLint(pressedEvents.contains(input.name)));
       break;
     }
   }

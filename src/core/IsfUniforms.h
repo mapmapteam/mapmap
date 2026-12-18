@@ -44,11 +44,11 @@ QString declarations(const IsfShader& shader);
 /**
  * Gives the program, which must be bound, the values of the settings of the inputs, found
  * in settings by the names of the inputs. A missing setting leaves its uniform as it is.
- *
- * @param firedEvents receives the names of the event inputs that are true, or null
+ * An event input is a button, which always reads false: its uniform is true when its name
+ * is in pressedEvents.
  */
 void set(QOpenGLShaderProgram* program, const IsfShader& shader, const SettingGroup* settings,
-         QStringList* firedEvents = nullptr);
+         const QStringList& pressedEvents = QStringList());
 
 /**
  * Returns the values of the inputs of numbers (float, long, bool, as their uniforms have

@@ -694,9 +694,10 @@ void IsfShader::_readInput(const QJsonObject& object, int index)
   }
   else if (type == QLatin1String("event"))
   {
-    // True for one frame after it is set; nothing to save.
+    // A button: pressed, it is true for one frame, or one generation of a simulation;
+    // nothing to save (see IsfGenerator).
     input.type = Event;
-    input.setting = SettingInfo::boolean(name, label).defaultValue(false).notStored();
+    input.setting = SettingInfo::boolean(name, label).momentary();
   }
   else
   {
