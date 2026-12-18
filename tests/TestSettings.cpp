@@ -754,7 +754,8 @@ void TestSettings::elementsDeclareTheirSettings()
   const QStringList texture = element + QStringList { "x", "y" };
 
   ColorGenerator color;
-  const QStringList colorPaths = texture + QStringList { "resolution_preset", "resolution", "color" };
+  const QStringList colorPaths = texture + QStringList { "width", "resolution_linked", "height",
+                                                          "resolution_preset", "color" };
   QCOMPARE(leafPaths(color), colorPaths);
   QCOMPARE(undescribedPaths(color), QStringList());
 
@@ -1175,7 +1176,8 @@ void TestSettings::writesNativeScalarSettings()
     { "locked", false },
     { "name", "a" },
     { "opacity", 0.75 },
-    { "resolution", ColorGenerator::DEFAULT_COLOR_SIZE },
+    { "width", ColorGenerator::DEFAULT_COLOR_SIZE },
+    { "height", ColorGenerator::DEFAULT_COLOR_SIZE },
     { "x", 0 },
     { "y", 0 }
   };
@@ -1515,7 +1517,8 @@ void TestSettings::valuesKeepLegacyKeys()
   const QJsonObject values = settingValues(source.settings());
   QStringList keys = values.keys();
   keys.sort();
-  QCOMPARE(keys, QStringList({ "color", "id", "locked", "name", "opacity", "resolution", "resolution_preset", "x", "y" }));
+  QCOMPARE(keys, QStringList({ "color", "height", "id", "locked", "name", "opacity", "resolution_linked",
+                                "resolution_preset", "width", "x", "y" }));
   QCOMPARE(values.value("color").toString(), QString("#ff0000"));
   QCOMPARE(values.value("locked").toBool(true), false);
   QCOMPARE(values.value("id").toInt(), static_cast<int>(source.getId()));

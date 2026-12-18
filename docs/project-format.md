@@ -91,6 +91,15 @@ A type names what an element is, not how the code builds it: the Checker generat
 
 Read `type`; when it is absent, read `className`, the key of earlier versions, and follow the names of the table. Write only `type`. A project saved with this version opens empty in MapMap 1.0.0-beta.1, which only reads `className`: its sources and layers are skipped with a warning. A type that MapMap does not know, such as `acme:ondes`, is kept and written back as it was read (see above). An input of a shader cannot be named `type` or `className`.
 
+### The size of the image of a generator
+
+A generator draws its image at the size the project gives, in pixels, from 1 to 4096 on each side. Its input shapes are in pixels of that image.
+
+- A generator that draws patterns, such as Checker, Grid and Color, has a `width` and a `height`. Its shader says so with `"IMAGE_SHAPE": "rectangle"` in its header (see `docs/extensions/isf.md`). A project that gives only `resolution`, as those of 1.0.0-beta.2 before this change, gives it to both. Projects from before the image became square give `width` and `height`: both are read as they are.
+- A generator that draws a space with no edges of its own, such as Gradient, Noise and Color Wheel, has a square image of one side, `resolution`. A project that gives `width` instead, as those from before the image became square, gives the side; its `height` is not read, and not written back.
+
+The link between the width and the height (`resolution_linked`) and the preset (`resolution_preset`) are not written: on opening, the width and the height are linked when they are equal.
+
 ### Free shapes
 
 A layer may be drawn with a free shape, of type `mapmap:path`: a closed outline of three vertices or more, given under `vertices` like the other shapes. Its sides may cross; everything the outline surrounds is filled by the non-zero winding rule, as `Qt::WindingFill` and drawing software do.

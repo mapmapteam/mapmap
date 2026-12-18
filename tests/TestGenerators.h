@@ -27,11 +27,13 @@ private slots:
   void colorWheelFoldsItsSeldomChangedGroups();
   void frameCounterGrows();
   void sizeStaysWithinBounds();
+  void rectangularImageFollowsItsLink();
   void resolutionPresets();
   void widthOfEarlierProjectsIsTheResolution();
   void sizeChangeIsSignalled();
   void colorFillsTheImage();
   void checkerStartsWithFrontColorAtTopLeft();
+  void checkerStretchesItsSquaresOnARectangle();
   void gridLinesArePixelExact();
   void stillGeneratorDrawsOnlyWhenChanged();
   void animatedGeneratorDrawsOncePerFrameAcrossContexts();

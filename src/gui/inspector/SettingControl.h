@@ -216,6 +216,24 @@ private:
   QToolButton* _button;
 };
 
+/// The link between the settings on each side of it in a row, for a Boolean shown as one
+/// (see SettingInfo::linkToggle()): a chain, closed while the value is true.
+class LinkControl : public SettingControl {
+  Q_OBJECT
+
+public:
+  /// Creates the control.
+  LinkControl(SettingGroup* root, const QString& path, QWidget* parent = nullptr);
+
+  void refresh() override;
+
+  /// Returns the button, for tests.
+  QToolButton* button() const { return _button; }
+
+private:
+  QToolButton* _button;
+};
+
 /// A switch for a boolean.
 class SwitchControl : public SettingControl {
   Q_OBJECT

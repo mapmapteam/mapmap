@@ -141,7 +141,8 @@ SettingInfo::SettingInfo(Type type, const QString& id, const QString& label,
     _hidden(false),
     _momentary(false),
     _geometry(false),
-    _previewWhileBrowsing(false)
+    _previewWhileBrowsing(false),
+    _linkToggle(false)
 {
 }
 
@@ -293,6 +294,12 @@ SettingInfo& SettingInfo::geometry()
 SettingInfo& SettingInfo::previewWhileBrowsing()
 {
   _previewWhileBrowsing = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::linkToggle()
+{
+  _linkToggle = true;
   return *this;
 }
 

@@ -974,7 +974,9 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
         made << _buildRow(label, sharedRows.value(rowId));
       }
       else {
-        made << _buildRow(info.label(), { setting });
+        // A row described alone keeps its label, shorter than that of its setting.
+        const QString rowLabel = rowId.isEmpty() ? QString() : group->displayRowLabel(rowId);
+        made << _buildRow(rowLabel.isEmpty() ? info.label() : rowLabel, { setting });
       }
       if (!group->rowBadgeInPanel().isEmpty())
         static_cast<InspectorRow*>(made.last())->showBadge(group->rowBadgeInPanel());
