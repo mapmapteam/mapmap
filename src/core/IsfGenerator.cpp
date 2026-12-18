@@ -65,16 +65,38 @@ const char* const HEIGHT_VARIABLE = "HEIGHT";
 /// Number of values of a viewport: x, y, width, height.
 const int N_VIEWPORT_VALUES = 4;
 
+/// Highest speed of a simulation: twice the rate of its file.
+const double MAX_SIMULATION_SPEED = 2.0;
+
+/// Factor between a speed and the percentage shown.
+const double PERCENT_SCALE = 100.0;
+
+/// Name of the input that gives the start of a simulation drawn by chance.
+const char* const SEED_INPUT = "seed";
+
 } // namespace
+
+const char* const IsfGenerator::SPEED_SETTING = "speed";
+const char* const IsfGenerator::RESET_SETTING = "reset";
+const char* const IsfGenerator::STEP_SETTING = "step";
 
 IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& beforeInput)
   : ShaderGenerator(id),
     _shader(shader),
     _warnedAboutPasses(false),
+    _generation(0),
+    _startDue(true),
+    _clearDue(false),
+    _stepsDue(0),
     _lastRenderTime(0),
     _iconDue(true)
 {
   SettingGroup* root = settings();
+  if (_shader->keepsState())
+  {
+    _clock.setRate(_shader->simulation().rate);
+    _addSimulationSettings(root);
+  }
   int order = 0;
   for (const IsfShader::Group& group : _shader->groups())
     root->describeDisplayGroup(group.id, group.label, order++, group.collapsed);
@@ -98,6 +120,9 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& bef
     if (path.startsWith(QLatin1String(ProjectLabels::EFFECT) + QLatin1Char('/')))
       return;
     _iconDue = true;
+    // Another seed is another start.
+    if (_shader->keepsState() && path == QLatin1String(SEED_INPUT))
+      _restart();
     // A generator keeps the value it reached when its speed or direction changes.
     for (int i = 0; i < _generators.size(); i++)
     {
@@ -106,6 +131,68 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& bef
         _advanceGenerator(i);
     }
   });
+}
+
+void IsfGenerator::_addSimulationSettings(SettingGroup* root)
+{
+  auto taken = [this](const char* name) {
+    for (const IsfShader::Input& input : _shader->inputs())
+      if (input.name == QLatin1String(name))
+        return true;
+    return false;
+  };
+
+  if (!taken(SPEED_SETTING))
+    root->addSetting(SettingInfo::number(SPEED_SETTING, tr("Speed"))
+                     .bounds(0.0, MAX_SIMULATION_SPEED)
+                     .defaultValue(1.0)
+                     .unit(SettingInfo::Percent)
+                     .displayScale(PERCENT_SCALE)
+                     .description(tr("How fast the simulation advances; at 0 % it stops, and Step advances it "
+                                     "one generation at a time.")));
+  if (!taken(RESET_SETTING))
+    root->addSetting(SettingInfo::boolean(RESET_SETTING, tr("Reset"))
+                     .momentary()
+                     .description(tr("Starts the simulation again from its start.")))
+        ->bind([]() { return QVariant(false); },
+               [this](const QVariant& value) {
+                 if (value.toBool())
+                   _restart();
+                 return true;
+               });
+  if (!taken(STEP_SETTING))
+    root->addSetting(SettingInfo::boolean(STEP_SETTING, tr("Step"))
+                     .momentary()
+                     .description(tr("Advances the simulation by one generation.")))
+        ->bind([]() { return QVariant(false); },
+               [this](const QVariant& value) {
+                 if (value.toBool())
+                 {
+                   _stepsDue++;
+                   _requestRedraw();
+                 }
+                 return true;
+               });
+}
+
+void IsfGenerator::_restart()
+{
+  _generation = 0;
+  _startDue = true;
+  _clearDue = true;
+  _stepsDue = 0;
+  _clock.reset();
+  _requestRedraw();
+}
+
+double IsfGenerator::_speed() const
+{
+  // The speed of the file, when it has an input of that name, is its own: not this one.
+  for (const IsfShader::Input& input : _shader->inputs())
+    if (input.name == QLatin1String(SPEED_SETTING))
+      return 1.0;
+  const Setting* speed = settings()->find(QLatin1String(SPEED_SETTING));
+  return speed ? speed->effectiveValue().toDouble() : 1.0;
 }
 
 IsfGenerator::~IsfGenerator()
@@ -186,6 +273,8 @@ double IsfGenerator::generatorValue(const QString& name) const
 void IsfGenerator::rewind()
 {
   ShaderGenerator::rewind();
+  if (_shader->keepsState())
+    _restart();
   _lastRenderTime = 0;
   for (int i = 0; i < _generators.size(); i++)
   {
@@ -241,9 +330,12 @@ void IsfGenerator::_setExtraUniforms(QOpenGLShaderProgram* program)
     program->setUniformValue(_shader->generators().at(i).name.toLatin1().constData(), GLfloat(_valueOf(i)));
   }
 
-  // An event is true for one frame.
-  for (const QString& name : std::as_const(firedEvents))
-    settings()->find(name)->setValue(false);
+  // An event is true for one frame; in a simulation, for one generation (see _renderPasses()).
+  if (_shader->keepsState())
+    _firedEvents = firedEvents;
+  else
+    for (const QString& name : std::as_const(firedEvents))
+      settings()->find(name)->setValue(false);
 }
 
 void IsfGenerator::_render()
@@ -316,7 +408,14 @@ void IsfGenerator::_renderPasses()
   // Framebuffers are not shared between contexts: one for this drawing.
   GLuint framebuffer = 0;
   gl->glGenFramebuffers(1, &framebuffer);
-  const bool prepared = _passImages.prepare(_passFormats(imageSize), framebuffer);
+  bool remadeKept = false;
+  const bool prepared = _passImages.prepare(_passFormats(imageSize), framebuffer, &remadeKept);
+  // A kept image made again is empty: the simulation starts again.
+  if (remadeKept && _shader->keepsState() && _generation > 0)
+    _restart();
+  if (prepared && _clearDue)
+    _passImages.clear(framebuffer);
+  _clearDue = false;
   if (prepared)
   {
     program->bind();
@@ -330,8 +429,7 @@ void IsfGenerator::_renderPasses()
     }
 
     const QList<IsfShader::Pass>& passes = _shader->passes();
-    for (int p = 0; p < passes.size(); p++)
-    {
+    auto drawPass = [&](int p) {
       int target = -1;
       for (int i = 0; i < buffers.size(); i++)
         if (buffers.at(i).name == passes.at(p).target)
@@ -354,7 +452,7 @@ void IsfGenerator::_renderPasses()
       {
         gl->glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
         if (!_passImages.attachForDrawing(target))
-          continue;
+          return;
         const QSize size = _passImages.size(target);
         gl->glViewport(0, 0, size.width(), size.height());
         program->setUniformValue("RENDERSIZE", QSizeF(size));
@@ -368,7 +466,55 @@ void IsfGenerator::_renderPasses()
       _drawFullTarget(program);
       if (target >= 0)
         _passImages.finishDrawing(target);
+    };
+
+    // A generation is the passes up to the last one that draws into a kept image; the
+    // passes after it show. Without a kept image, every pass shows.
+    int lastGenerationPass = -1;
+    for (int p = 0; p < passes.size(); p++)
+      for (const IsfShader::Buffer& buffer : buffers)
+        if (buffer.persistent && buffer.name == passes.at(p).target)
+          lastGenerationPass = p;
+
+    if (_shader->keepsState())
+    {
+      // Generation 0 lays out the start, whatever the speed; then the generations due, and
+      // those asked for with Step.
+      const int due = _clock.advance(time(), _speed());
+      int generations = _startDue ? 1 : due;
+      _startDue = false;
+      generations += _stepsDue;
+      _stepsDue = 0;
+
+      const double step = _clock.step();
+      program->setUniformValue("TIMEDELTA", GLfloat(step));
+      for (int g = 0; g < generations; g++)
+      {
+        program->setUniformValue("FRAMEINDEX", GLint(_generation));
+        program->setUniformValue("TIME", GLfloat(_generation * step));
+        // An event is true during the first generation only.
+        if (g == 1)
+          for (const QString& name : std::as_const(_firedEvents))
+            program->setUniformValue(name.toLatin1().constData(), GLint(false));
+        for (int p = 0; p <= lastGenerationPass; p++)
+          drawPass(p);
+        _generation++;
+      }
+
+      // The passes that show see the last generation, and no event.
+      program->setUniformValue("FRAMEINDEX", GLint(qMax(_generation - 1, 0)));
+      program->setUniformValue("TIME", GLfloat(qMax(_generation - 1, 0) * step));
+      for (const QString& name : std::as_const(_firedEvents))
+        program->setUniformValue(name.toLatin1().constData(), GLint(false));
+      if (generations > 0)
+      {
+        for (const QString& name : std::as_const(_firedEvents))
+          settings()->find(name)->setValue(false);
+        _firedEvents.clear();
+      }
     }
+    for (int p = lastGenerationPass + 1; p < passes.size(); p++)
+      drawPass(p);
     program->release();
 
     for (int i = 0; i < buffers.size(); i++)

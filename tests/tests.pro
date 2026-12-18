@@ -45,6 +45,7 @@ HEADERS += \
     $$CORE/FrameCounter.h \
     $$CORE/IntermediateImage.h \
     $$CORE/PassImages.h \
+    $$CORE/SimulationClock.h \
     $$CORE/FloatImages.h \
     $$CORE/Generator.h \
     $$CORE/IsfShader.h \
@@ -162,6 +163,7 @@ SOURCES += \
     $$CORE/FrameCounter.cpp \
     $$CORE/IntermediateImage.cpp \
     $$CORE/PassImages.cpp \
+    $$CORE/SimulationClock.cpp \
     $$CORE/FloatImages.cpp \
     $$CORE/Generator.cpp \
     $$CORE/IsfShader.cpp \

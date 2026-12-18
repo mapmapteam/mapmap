@@ -22,6 +22,7 @@ HEADERS += $$PWD/BlendMode.h \
     $$PWD/GamepadEvent.h \
     $$PWD/IntermediateImage.h \
     $$PWD/PassImages.h \
+    $$PWD/SimulationClock.h \
     $$PWD/FloatImages.h \
     $$PWD/Group.h \
     $$PWD/Layer.h \
@@ -73,6 +74,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/GamepadEvent.cpp \
     $$PWD/IntermediateImage.cpp \
     $$PWD/PassImages.cpp \
+    $$PWD/SimulationClock.cpp \
     $$PWD/FloatImages.cpp \
     $$PWD/Group.cpp \
     $$PWD/BlendMode.cpp \

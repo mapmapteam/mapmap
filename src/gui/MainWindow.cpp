@@ -6762,6 +6762,8 @@ void MainWindow::setFramesPerSecond(qreal fps)
 {
   // Clamp, which also guards the divisions in scheduleNextFrame() against zero.
   _framesPerSecond = qBound(MM::MIN_FRAMES_PER_SECOND, fps, MM::MAX_FRAMES_PER_SECOND);
+  // Simulations read it to keep their pace (see SimulationClock).
+  FrameCounter::setFramesPerSecond(_framesPerSecond);
   restartFrameClock();
 }
 

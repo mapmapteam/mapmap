@@ -40,7 +40,7 @@ QOpenGLFunctions* currentFunctions()
 
 } // namespace
 
-bool PassImages::prepare(const QVector<Format>& formats, GLuint framebuffer)
+bool PassImages::prepare(const QVector<Format>& formats, GLuint framebuffer, bool* remadeKept)
 {
   QOpenGLFunctions* gl = currentFunctions();
   if (!gl)
@@ -67,6 +67,8 @@ bool PassImages::prepare(const QVector<Format>& formats, GLuint framebuffer)
       continue;
     _free(image);
     image.format = format;
+    if (remadeKept && format.persistent)
+      *remadeKept = true;
     if (!_make(image, framebuffer))
     {
       qWarning() << "An image of" << format.size << (format.isFloat ? "floating-point numbers" : "8-bit levels")

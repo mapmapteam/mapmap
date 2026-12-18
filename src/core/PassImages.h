@@ -58,8 +58,10 @@ public:
    * changed is made again and cleared to transparent black: what it held is lost. The
    * framebuffer given, bound to GL_FRAMEBUFFER, clears them; it is left bound.
    * Returns false, with a warning, when an image cannot be made or drawn into.
+   *
+   * @param remadeKept set to true when a kept image was made, or made again, or null
    */
-  bool prepare(const QVector<Format>& formats, GLuint framebuffer);
+  bool prepare(const QVector<Format>& formats, GLuint framebuffer, bool* remadeKept = nullptr);
 
   /// Returns the number of images.
   int count() const { return int(_images.size()); }

@@ -122,6 +122,9 @@ protected:
   /// Draws the image, with the intermediate image as the target (see IntermediateImage::render()).
   virtual void _render() = 0;
 
+  /// Has the image drawn again at the next frame, even while the generator is paused.
+  void _requestRedraw() { _changed = true; }
+
   virtual void _doPlay();
   virtual void _doPause();
 

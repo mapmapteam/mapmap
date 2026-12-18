@@ -20,6 +20,7 @@
 #include "IntermediateImage.h"
 #include "IsfGenerator.h"
 #include "ShaderLibrary.h"
+#include "SimulationClock.h"
 #include "SourceTypes.h"
 
 #include <QDir>
@@ -1319,9 +1320,15 @@ void TestGenerators::keptImagesGrowFromFrameToFrame()
   generator.setResolution(SIZE);
   // An image kept from one frame to the next changes at each frame.
   QVERIFY(generator.isAnimated());
+  // One generation per frame: the first one, then one per Step.
+  set(generator, "speed", 0.0);
   generator.play();
-  for (int i = 0; i < GROWING_FRAMES; i++)
+  drawNextFrame(generator);
+  for (int i = 1; i < GROWING_FRAMES; i++)
+  {
+    QVERIFY(generator.settings()->find("step")->setValue(true));
     drawNextFrame(generator);
+  }
 
   // Above 1: an image of 8-bit levels would stop at 1, shown as 64.
   const int shown = qRound(GROWING_FRAMES * GROWTH * SHOWN_FRACTION * 255);
@@ -1337,11 +1344,19 @@ void TestGenerators::lastPassIntoAKeptImageIsShown()
 
   IsfGenerator generator(shaderOf(SHOWN_STATE_SHADER));
   generator.setResolution(SIZE);
+  set(generator, "speed", 0.0);
   generator.play();
   drawNextFrame(generator);
   CHECK_PIXEL(drawnImage(generator), 0, 0, QColor(64, 64, 64, 64));
+  QVERIFY(generator.settings()->find("step")->setValue(true));
   drawNextFrame(generator);
   CHECK_PIXEL(drawnImage(generator), SIZE - 1, 0, QColor(128, 128, 128, 128));
+  QCOMPARE(generator.generationCount(), 2);
+
+  // Its image has the size of the image of the generator: another resolution starts again.
+  generator.setResolution(2 * SIZE);
+  CHECK_PIXEL(drawnImage(generator), 0, 0, QColor(64, 64, 64, 64));
+  QCOMPARE(generator.generationCount(), 1);
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 
@@ -1358,6 +1373,223 @@ void TestGenerators::passImagesFollowTheirWrap()
   IsfGenerator clamped(shaderOf(qPrintable(QString::fromLatin1(WRAPPED_SHADER).arg("CLAMP_TO_EDGE"))));
   clamped.setResolution(SIZE);
   CHECK_PIXEL(drawnImage(clamped), 0, 0, QColor(255, 0, 0));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+namespace {
+
+/// A simulation of one pixel that counts in red its generations, in green those that saw the
+/// event poke, and gives in blue the number of the last one; the second pass shows them out of 255.
+const char* const COUNTER_SHADER = R"(/*{
+  "INPUTS": [ { "NAME": "poke", "TYPE": "event" } ],
+  "PASSES": [ { "TARGET": "state", "PERSISTENT": true, "FLOAT": true, "WIDTH": 1, "HEIGHT": 1 }, { } ],
+  "SIMULATION": { "RATE": 60 }
+}*/
+void main() {
+  if (PASSINDEX == 0) {
+    vec4 s = FRAMEINDEX == 0 ? vec4(0.0) : IMG_NORM_PIXEL(state, vec2(0.5));
+    gl_FragColor = vec4(s.r + 1.0, s.g + (poke ? 1.0 : 0.0), float(FRAMEINDEX), 1.0);
+  } else {
+    gl_FragColor = vec4(IMG_NORM_PIXEL(state, vec2(0.5)).rgb, 255.0) / 255.0;
+  }
+}
+)";
+
+/// Generations per second of COUNTER_SHADER, and two frame rates of the preferences.
+const double COUNTER_RATE = 60.0;
+const double SLOW_FRAME_RATE = 30.0;
+const double FAST_FRAME_RATE = 60.0;
+
+/// Seconds played in the tests of the clock.
+const double PLAYED_SECONDS = 2.0;
+
+/// Pause of the test of a slow frame, in milliseconds, far longer than two frames.
+const int SLOW_FRAME_MS = 300;
+
+/// Frames a simulation stays hidden in the test of its sleep.
+const int HIDDEN_FRAMES = 100;
+
+/// Plays seconds at frames per second through a clock, and returns the generations due.
+int playClock(SimulationClock& clock, double seconds, double fps, double speed = 1.0)
+{
+  FrameCounter::setFramesPerSecond(fps);
+  int generations = clock.advance(0.0, speed);
+  const int frames = qRound(seconds * fps);
+  for (int frame = 1; frame <= frames; frame++)
+    generations += clock.advance(frame / fps, speed);
+  FrameCounter::setFramesPerSecond(MM::DEFAULT_FRAMES_PER_SECOND);
+  return generations;
+}
+
+/// Presses a button of a generator.
+void press(Generator& generator, const char* id)
+{
+  QVERIFY2(generator.settings()->find(id)->setValue(true), id);
+}
+
+} // namespace
+
+void TestGenerators::simulationClockKeepsItsPace()
+{
+  // The same generations whatever the frame rate.
+  SimulationClock clock;
+  clock.setRate(COUNTER_RATE);
+  QCOMPARE(playClock(clock, PLAYED_SECONDS, SLOW_FRAME_RATE), int(PLAYED_SECONDS * COUNTER_RATE));
+  clock.reset();
+  QCOMPARE(playClock(clock, PLAYED_SECONDS, FAST_FRAME_RATE), int(PLAYED_SECONDS * COUNTER_RATE));
+
+  // Half as many at half the speed; none at 0.
+  clock.reset();
+  QCOMPARE(playClock(clock, PLAYED_SECONDS, FAST_FRAME_RATE, 0.5), int(PLAYED_SECONDS * COUNTER_RATE / 2));
+  clock.reset();
+  QCOMPARE(playClock(clock, PLAYED_SECONDS, FAST_FRAME_RATE, 0.0), 0);
+
+  // Without a rate, one generation per frame at the frame rate of the preferences.
+  SimulationClock perFrame;
+  QCOMPARE(playClock(perFrame, PLAYED_SECONDS, SLOW_FRAME_RATE), int(PLAYED_SECONDS * SLOW_FRAME_RATE));
+}
+
+void TestGenerators::simulationClockDropsWhatItCannotCatchUp()
+{
+  FrameCounter::setFramesPerSecond(SLOW_FRAME_RATE);
+  SimulationClock clock;
+  clock.setRate(COUNTER_RATE);
+  QCOMPARE(clock.advance(0.0, 1.0), 0);
+
+  // Ten seconds in one frame count as two frames.
+  const int twoFrames = int(2 * COUNTER_RATE / SLOW_FRAME_RATE);
+  QCOMPARE(clock.advance(10.0, 1.0), twoFrames);
+
+  // Time going back, after a rewind, counts as none; after reset(), the time is only taken.
+  QCOMPARE(clock.advance(5.0, 1.0), 0);
+  clock.reset();
+  QCOMPARE(clock.advance(100.0, 1.0), 0);
+  QCOMPARE(clock.fraction(), 0.0);
+  FrameCounter::setFramesPerSecond(MM::DEFAULT_FRAMES_PER_SECOND);
+}
+
+void TestGenerators::simulationsHaveSpeedResetAndStep()
+{
+  IsfGenerator simulation(shaderOf(COUNTER_SHADER));
+  const QStringList paths = leafPaths(simulation);
+  // Before the inputs of the file.
+  QVERIFY(paths.indexOf("speed") >= 0);
+  QVERIFY(paths.indexOf("speed") < paths.indexOf("reset"));
+  QVERIFY(paths.indexOf("reset") < paths.indexOf("step"));
+  QVERIFY(paths.indexOf("step") < paths.indexOf("poke"));
+  const SettingInfo speed = simulation.settings()->find("speed")->info();
+  QCOMPARE(speed.defaultValue().toDouble(), 1.0);
+  QCOMPARE(speed.maximum().toDouble(), 2.0);
+  QVERIFY(speed.isStored());
+  QVERIFY(simulation.settings()->find("reset")->info().isMomentary());
+  QVERIFY(simulation.settings()->find("step")->info().isMomentary());
+
+  // Only a shader that keeps an image is a simulation.
+  IsfGenerator still(shaderOf(TWO_PASSES_SHADER));
+  QVERIFY(!still.settings()->find("speed"));
+  QVERIFY(!still.settings()->find("reset"));
+
+  // A file that has its own speed keeps it.
+  IsfGenerator own(shaderOf(R"(/*{
+    "INPUTS": [ { "NAME": "speed", "TYPE": "float", "DEFAULT": 3.0 } ],
+    "PASSES": [ { "TARGET": "state", "PERSISTENT": true } ]
+  }*/ void main() { gl_FragColor = vec4(1.0); })"));
+  QCOMPARE(own.settings()->find("speed")->info().defaultValue().toDouble(), 3.0);
+  QVERIFY(own.settings()->find("step"));
+}
+
+void TestGenerators::simulationsAdvanceByGenerations()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  IsfGenerator simulation(shaderOf(COUNTER_SHADER));
+  simulation.setResolution(SIZE);
+  set(simulation, "speed", 0.0);
+  simulation.play();
+
+  // Generation 0 is drawn at once, whatever the speed.
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 1);
+  CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(1, 0, 0, 255));
+
+  // At 0 %, none; each Step, one.
+  for (int i = 0; i < 3; i++)
+    drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 1);
+  press(simulation, "step");
+  press(simulation, "step");
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 3);
+  CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(3, 0, 2, 255));
+
+  // An event waits for a generation, and is true during one only.
+  press(simulation, "poke");
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 3);
+  QVERIFY(simulation.settings()->find("poke")->value().toBool());
+  press(simulation, "step");
+  press(simulation, "step");
+  drawNextFrame(simulation);
+  CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(5, 1, 4, 255));
+  QVERIFY(!simulation.settings()->find("poke")->value().toBool());
+
+  // Reset starts again from generation 0, even at 0 %.
+  press(simulation, "reset");
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 1);
+  CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(1, 0, 0, 255));
+
+  // Rewinding the project starts again too.
+  press(simulation, "step");
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 2);
+  simulation.rewind();
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 1);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::simulationsSleepWhenHidden()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  IsfGenerator simulation(shaderOf(COUNTER_SHADER));
+  simulation.setResolution(SIZE);
+  simulation.play();
+  drawNextFrame(simulation);
+  const int twoFrames = int(std::ceil(2 * COUNTER_RATE / FrameCounter::framesPerSecond()));
+
+  // A slow frame: the time beyond two frames is dropped.
+  QTest::qWait(SLOW_FRAME_MS);
+  int before = simulation.generationCount();
+  drawNextFrame(simulation);
+  QVERIFY(simulation.generationCount() > before);
+  QVERIFY(simulation.generationCount() - before <= twoFrames);
+
+  // Hidden, no view draws it: frames pass, and nothing is computed.
+  before = simulation.generationCount();
+  for (int i = 0; i < HIDDEN_FRAMES; i++)
+    FrameCounter::advance();
+  QTest::qWait(SLOW_FRAME_MS);
+  QCOMPARE(simulation.generationCount(), before);
+  // Shown again, it resumes where it was, without catching up.
+  drawNextFrame(simulation);
+  QVERIFY(simulation.generationCount() - before <= twoFrames);
+
+  // Paused with the project, it stops.
+  simulation.pause();
+  before = simulation.generationCount();
+  QTest::qWait(SLOW_FRAME_MS);
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), before);
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 
