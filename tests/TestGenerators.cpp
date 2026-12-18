@@ -1378,24 +1378,23 @@ void TestGenerators::passImagesFollowTheirWrap()
 
 namespace {
 
-/// A simulation of one pixel that counts in red its generations, in green those that saw the
-/// event poke, and gives in blue the number of the last one; the second pass shows them out of 255.
-const char* const COUNTER_SHADER = R"(/*{
-  "INPUTS": [ { "NAME": "poke", "TYPE": "event" } ],
-  "PASSES": [ { "TARGET": "state", "PERSISTENT": true, "FLOAT": true, "WIDTH": 1, "HEIGHT": 1 }, { } ],
-  "SIMULATION": { "RATE": 60 }
-}*/
-void main() {
-  if (PASSINDEX == 0) {
-    vec4 s = FRAMEINDEX == 0 ? vec4(0.0) : IMG_NORM_PIXEL(state, vec2(0.5));
-    gl_FragColor = vec4(s.r + 1.0, s.g + (poke ? 1.0 : 0.0), float(FRAMEINDEX), 1.0);
-  } else {
-    gl_FragColor = vec4(IMG_NORM_PIXEL(state, vec2(0.5)).rgb, 255.0) / 255.0;
-  }
+/// Returns a shader of the folder of the test shaders, tests/fixtures/shaders.
+IsfGenerator::ShaderPtr testShader(const char* fileName)
+{
+  const QString path = QStringLiteral(MAPMAP_TEST_FIXTURES_DIR "/shaders/") + QLatin1String(fileName);
+  IsfGenerator::ShaderPtr shader(new IsfShader(IsfShader::fromFile(path, QStringLiteral("test.shaders:") + fileName)));
+  if (!shader->isValid())
+    qWarning() << shader->error();
+  return shader;
 }
-)";
 
-/// Generations per second of COUNTER_SHADER, and two frame rates of the preferences.
+/// The test shaders: a counter of generations (red: generations, green: those that saw the
+/// event poke, blue: the number of the last one), waves on water, an excitable medium.
+const char* const COUNTER_FILE = "generation-counter.fs";
+const char* const WAVE_FILE = "wave-equation.fs";
+const char* const EXCITABLE_FILE = "excitable-medium.fs";
+
+/// Generations per second of the counter, and two frame rates of the preferences.
 const double COUNTER_RATE = 60.0;
 const double SLOW_FRAME_RATE = 30.0;
 const double FAST_FRAME_RATE = 60.0;
@@ -1408,6 +1407,16 @@ const int SLOW_FRAME_MS = 300;
 
 /// Frames a simulation stays hidden in the test of its sleep.
 const int HIDDEN_FRAMES = 100;
+
+/// Still water as shown, out of 255; a difference that is a wave, in levels; how far from
+/// the drop, in pixels of the image shown, the test looks; and the generations it waits.
+const int STILL_WATER = 128;
+const int WAVE_MARGIN = 3;
+const int WAVE_REACH = 12;
+const int WAVE_GENERATIONS = 40;
+
+/// Generations of the excitable medium before the test looks at it.
+const int EXCITABLE_GENERATIONS = 50;
 
 /// Plays seconds at frames per second through a clock, and returns the generations due.
 int playClock(SimulationClock& clock, double seconds, double fps, double speed = 1.0)
@@ -1428,6 +1437,30 @@ void press(Generator& generator, const char* id)
 }
 
 } // namespace
+
+void TestGenerators::testShadersAreRead()
+{
+  const IsfGenerator::ShaderPtr counter = testShader(COUNTER_FILE);
+  QVERIFY2(counter->isValid(), qPrintable(counter->error()));
+  QVERIFY(counter->keepsState());
+  QVERIFY(counter->needsFloat());
+  QVERIFY(counter->warnings().isEmpty());
+
+  const IsfGenerator::ShaderPtr wave = testShader(WAVE_FILE);
+  QVERIFY2(wave->isValid(), qPrintable(wave->error()));
+  QVERIFY(wave->needsFloat());
+  QCOMPARE(wave->simulation().rate, COUNTER_RATE);
+  QVERIFY(wave->warnings().isEmpty());
+
+  // Its states are distinct: kept in an image of 8 bits, shown without a crossfade.
+  const IsfGenerator::ShaderPtr excitable = testShader(EXCITABLE_FILE);
+  QVERIFY2(excitable->isValid(), qPrintable(excitable->error()));
+  QVERIFY(excitable->keepsState());
+  QVERIFY(!excitable->needsFloat());
+  QVERIFY(!excitable->simulation().blend);
+  QCOMPARE(excitable->buffers().first().textureWrap, IsfShader::Repeat);
+  QVERIFY(excitable->warnings().isEmpty());
+}
 
 void TestGenerators::simulationClockKeepsItsPace()
 {
@@ -1470,7 +1503,7 @@ void TestGenerators::simulationClockDropsWhatItCannotCatchUp()
 
 void TestGenerators::simulationsHaveSpeedResetAndStep()
 {
-  IsfGenerator simulation(shaderOf(COUNTER_SHADER));
+  IsfGenerator simulation(testShader(COUNTER_FILE));
   const QStringList paths = leafPaths(simulation);
   // Before the inputs of the file.
   QVERIFY(paths.indexOf("speed") >= 0);
@@ -1506,7 +1539,7 @@ void TestGenerators::simulationsAdvanceByGenerations()
   if (!FloatImages::isSupported())
     QSKIP("No images of floating-point numbers on this machine");
 
-  IsfGenerator simulation(shaderOf(COUNTER_SHADER));
+  IsfGenerator simulation(testShader(COUNTER_FILE));
   simulation.setResolution(SIZE);
   set(simulation, "speed", 0.0);
   simulation.play();
@@ -1550,7 +1583,104 @@ void TestGenerators::simulationsAdvanceByGenerations()
   simulation.rewind();
   drawNextFrame(simulation);
   QCOMPARE(simulation.generationCount(), 1);
+
+  // And so does another seed.
+  IsfGenerator seeded(shaderOf(R"(/*{
+    "INPUTS": [ { "NAME": "seed", "TYPE": "float", "DEFAULT": 0.0 } ],
+    "PASSES": [ { "TARGET": "state", "PERSISTENT": true, "WIDTH": 1, "HEIGHT": 1 } ]
+  }*/ void main() { gl_FragColor = vec4(seed); })"));
+  seeded.setResolution(SIZE);
+  set(seeded, "speed", 0.0);
+  seeded.play();
+  drawNextFrame(seeded);
+  press(seeded, "step");
+  drawNextFrame(seeded);
+  QCOMPARE(seeded.generationCount(), 2);
+  set(seeded, "seed", 1.0);
+  drawNextFrame(seeded);
+  QCOMPARE(seeded.generationCount(), 1);
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::wavesSpreadFromTheDrop()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  IsfGenerator wave(testShader(WAVE_FILE));
+  wave.setResolution(SIZE);
+  set(wave, "speed", 0.0);
+  wave.play();
+
+  // The drop, in the middle of still water.
+  const QImage start = drawnImage(wave);
+  const int middle = SIZE / 2;
+  const int far = SIZE / 2 - WAVE_REACH;
+  QVERIFY(start.pixelColor(middle, middle).red() > STILL_WATER + WAVE_MARGIN);
+  QVERIFY(qAbs(start.pixelColor(far, middle).red() - STILL_WATER) <= 1);
+
+  // Its waves reach further, the same in every direction.
+  for (int i = 0; i < WAVE_GENERATIONS; i++)
+    press(wave, "step");
+  const QImage later = drawnImage(wave);
+  QCOMPARE(wave.generationCount(), WAVE_GENERATIONS + 1);
+  QVERIFY(qAbs(later.pixelColor(far, middle).red() - STILL_WATER) > WAVE_MARGIN);
+  QVERIFY(qAbs(later.pixelColor(far, middle).red() - later.pixelColor(middle, far).red()) <= WAVE_MARGIN);
+  QVERIFY(later.pixelColor(middle, middle).red() < start.pixelColor(middle, middle).red());
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::excitableMediumStaysInItsStates()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  IsfGenerator medium(testShader(EXCITABLE_FILE));
+  medium.setResolution(SIZE);
+  set(medium, "speed", 0.0);
+  medium.play();
+  drawnImage(medium);
+  for (int i = 0; i < EXCITABLE_GENERATIONS; i++)
+    press(medium, "step");
+  const QImage image = drawnImage(medium);
+  QCOMPARE(medium.generationCount(), EXCITABLE_GENERATIONS + 1);
+
+  // Every cell in one of its four states, black, white or one of two reds; and the front lives on.
+  const QList<QColor> states({ QColor(0, 0, 0), QColor(255, 255, 255), QColor(170, 0, 0), QColor(85, 0, 0) });
+  int excited = 0;
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 0; x < image.width(); x++)
+    {
+      const QColor color = image.pixelColor(x, y);
+      bool known = false;
+      for (const QColor& state : states)
+        known |= closeColors(color, state);
+      QVERIFY2(known, qPrintable(QString("pixel (%1, %2) is %3").arg(x).arg(y).arg(color.name())));
+      if (closeColors(color, QColor(255, 255, 255)))
+        excited++;
+    }
+  QVERIFY(excited > 0);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::simulationsSaveTheirSpeedOnly()
+{
+  IsfGenerator simulation(testShader(COUNTER_FILE));
+  set(simulation, "speed", 0.5);
+  QJsonObject saved;
+  simulation.write(saved);
+  QCOMPARE(saved.value("speed").toDouble(), 0.5);
+  QVERIFY(!saved.contains("reset"));
+  QVERIFY(!saved.contains("step"));
+  QVERIFY(!saved.contains("poke"));
+
+  IsfGenerator read(testShader(COUNTER_FILE));
+  read.read(saved);
+  QCOMPARE(read.settings()->find("speed")->value().toDouble(), 0.5);
 }
 
 void TestGenerators::simulationsSleepWhenHidden()
@@ -1561,7 +1691,7 @@ void TestGenerators::simulationsSleepWhenHidden()
   if (!FloatImages::isSupported())
     QSKIP("No images of floating-point numbers on this machine");
 
-  IsfGenerator simulation(shaderOf(COUNTER_SHADER));
+  IsfGenerator simulation(testShader(COUNTER_FILE));
   simulation.setResolution(SIZE);
   simulation.play();
   drawNextFrame(simulation);

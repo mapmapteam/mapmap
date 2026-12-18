@@ -204,6 +204,11 @@ A generator, such as Checker, Grid or Color Wheel, draws its image with a shader
 | Give a Checker 8 squares on each side | `/mapmap/source/<id>/count ,i 8` |
 | Color the lines of a Grid in green | `/mapmap/source/<id>/line_color ,s "#00ff00"` |
 | Give a Color Wheel 6 segments | `/mapmap/source/<id>/segments ,i 6` |
+| Play a simulation at half its speed | `/mapmap/source/<id>/speed ,f 0.5` |
+| Start a simulation again | `/mapmap/source/<id>/reset ,i 1` |
+| Advance a simulation by one generation | `/mapmap/source/<id>/step ,i 1` |
+
+A simulation is a generator that keeps its image from one frame to the next and computes it again from itself. Its speed goes from 0, stopped, to 2, twice as fast. `reset` and `step` are buttons, as `go` of a cue, and so is an input of type `event` of a shader: each message with a value other than 0 presses them once.
 
 The MCP tool `list_settings` gives the settings of a source, with their bounds and their options.
 

@@ -58,10 +58,14 @@ private slots:
   void keptImagesGrowFromFrameToFrame();
   void lastPassIntoAKeptImageIsShown();
   void passImagesFollowTheirWrap();
+  void testShadersAreRead();
   void simulationClockKeepsItsPace();
   void simulationClockDropsWhatItCannotCatchUp();
   void simulationsHaveSpeedResetAndStep();
   void simulationsAdvanceByGenerations();
+  void wavesSpreadFromTheDrop();
+  void excitableMediumStaysInItsStates();
+  void simulationsSaveTheirSpeedOnly();
   void simulationsSleepWhenHidden();
   void isfGeneratorMakesItsIcon();
   void isfGeneratorSavesItsSettings();
