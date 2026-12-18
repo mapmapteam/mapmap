@@ -22,6 +22,7 @@
 #include <QColor>
 #include <QOpenGLShaderProgram>
 #include <QPointF>
+#include <QRegularExpression>
 
 namespace mmp {
 
@@ -39,6 +40,31 @@ QString glslTypeOf(IsfShader::InputType type)
   case IsfShader::Event:   return QStringLiteral("bool");
   }
   return QString();
+}
+
+/// Returns the value of the uniform of a long input: the value of the option chosen when it
+/// has VALUES, the first one for an unknown option.
+int longValue(const IsfShader::Input& input, const Setting* setting)
+{
+  const QVariant value = setting->effectiveValue();
+  if (input.values.isEmpty())
+    return value.toInt();
+  int index = 0;
+  const QList<SettingOption> options = setting->info().options();
+  for (int i = 0; i < options.size(); i++)
+    if (options.at(i).id == value.toString())
+      index = i;
+  return input.values.value(index);
+}
+
+/// Prefixes of the functions that read an image of the passes, followed by its name.
+const char* const NORM_PIXEL_FUNCTION = "mm_normPixel_";
+const char* const PIXEL_FUNCTION = "mm_pixel_";
+
+/// Returns the name of the uniform of the size of an image, as ISF names it.
+QString sizeName(const QString& image)
+{
+  return QStringLiteral("_%1_imgSize").arg(image);
 }
 
 } // namespace
@@ -66,18 +92,7 @@ void IsfUniforms::set(QOpenGLShaderProgram* program, const IsfShader& shader, co
       program->setUniformValue(name.constData(), GLfloat(value.toDouble()));
       break;
     case IsfShader::Long:
-      if (input.values.isEmpty())
-        program->setUniformValue(name.constData(), GLint(value.toInt()));
-      else
-      {
-        // The value of the option chosen; the first one for an unknown option.
-        int index = 0;
-        const QList<SettingOption> options = setting->info().options();
-        for (int i = 0; i < options.size(); i++)
-          if (options.at(i).id == value.toString())
-            index = i;
-        program->setUniformValue(name.constData(), GLint(input.values.value(index)));
-      }
+      program->setUniformValue(name.constData(), GLint(longValue(input, setting)));
       break;
     case IsfShader::Bool:
       program->setUniformValue(name.constData(), GLint(value.toBool()));
@@ -95,6 +110,82 @@ void IsfUniforms::set(QOpenGLShaderProgram* program, const IsfShader& shader, co
       break;
     }
   }
+}
+
+QHash<QString, double> IsfUniforms::numberValues(const IsfShader& shader, const SettingGroup* settings)
+{
+  QHash<QString, double> values;
+  for (const IsfShader::Input& input : shader.inputs())
+  {
+    const Setting* setting = settings->find(input.name);
+    if (!setting)
+      continue;
+    switch (input.type) {
+    case IsfShader::Float: values.insert(input.name, setting->effectiveValue().toDouble()); break;
+    case IsfShader::Long:  values.insert(input.name, longValue(input, setting)); break;
+    case IsfShader::Bool:  values.insert(input.name, setting->effectiveValue().toBool() ? 1.0 : 0.0); break;
+    default: break;
+    }
+  }
+  return values;
+}
+
+QString IsfUniforms::imageDeclarations(const IsfShader& shader)
+{
+  QString declarations;
+  for (const IsfShader::Buffer& buffer : shader.buffers())
+  {
+    const QString& name = buffer.name;
+    declarations += QStringLiteral("uniform sampler2D %1;\n"
+                                   "uniform vec2 %2;\n"
+                                   "vec4 %3%1(vec2 normCoord) { return texture2D(%1, normCoord); }\n"
+                                   "vec4 %4%1(vec2 pixelCoord) { return texture2D(%1, pixelCoord / %2); }\n")
+                    .arg(name, sizeName(name), QLatin1String(NORM_PIXEL_FUNCTION), QLatin1String(PIXEL_FUNCTION));
+  }
+  return declarations;
+}
+
+QString IsfUniforms::readImages(const QString& code, const IsfShader& shader)
+{
+  if (shader.buffers().isEmpty())
+    return code;
+  QStringList names;
+  for (const IsfShader::Buffer& buffer : shader.buffers())
+    names << buffer.name;
+
+  // The function, its image, and what follows the image: a comma or the closing parenthesis.
+  static const QRegularExpression reading(
+      QStringLiteral("\\bIMG_(NORM_PIXEL|PIXEL|THIS_PIXEL|THIS_NORM_PIXEL|SIZE)\\s*\\(\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*([,)])"));
+  QString result;
+  qsizetype last = 0;
+  QRegularExpressionMatchIterator it = reading.globalMatch(code);
+  while (it.hasNext())
+  {
+    const QRegularExpressionMatch match = it.next();
+    const QString function = match.captured(1);
+    const QString image = match.captured(2);
+    const bool closed = match.captured(3) == QLatin1String(")");
+    // The image of an effect, or a name the shader does not have: left to the compiler.
+    if (!names.contains(image))
+      continue;
+
+    QString replacement;
+    if (function == QLatin1String("SIZE") && closed)
+      replacement = sizeName(image);
+    else if ((function == QLatin1String("THIS_PIXEL") || function == QLatin1String("THIS_NORM_PIXEL")) && closed)
+      replacement = QLatin1String(NORM_PIXEL_FUNCTION) + image + QStringLiteral("(isf_FragNormCoord)");
+    else if (function == QLatin1String("NORM_PIXEL") && !closed)
+      replacement = QLatin1String(NORM_PIXEL_FUNCTION) + image + QLatin1Char('(');
+    else if (function == QLatin1String("PIXEL") && !closed)
+      replacement = QLatin1String(PIXEL_FUNCTION) + image + QLatin1Char('(');
+    else
+      continue;
+
+    result += code.mid(last, match.capturedStart() - last) + replacement;
+    last = match.capturedEnd();
+  }
+  result += code.mid(last);
+  return result;
 }
 
 } // namespace mmp

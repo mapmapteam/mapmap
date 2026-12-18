@@ -154,15 +154,6 @@ bool ShaderLibrary::load(const QString& path, const QString& id)
     return false;
   }
 
-  // Read, but not drawn yet.
-  if (shader->passes().size() > 1 || !shader->buffers().isEmpty())
-  {
-    qWarning().noquote() << QCoreApplication::translate("ShaderLibrary", "Shader refused: %1 draws into images "
-                                                        "of its own: MapMap does not draw such shaders yet.")
-                            .arg(QFileInfo(path).fileName());
-    return false;
-  }
-
   // A shader that reads an image is an effect, not a generator.
   if (shader->isEffect())
   {

@@ -1232,6 +1232,135 @@ void TestGenerators::isfGeneratorDrawsItsInputs()
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 
+namespace {
+
+/// Two passes: the first into an image half as wide and one pixel high, the second reading it.
+const char* const TWO_PASSES_SHADER = R"(/*{
+  "PASSES": [ { "TARGET": "first", "WIDTH": "$WIDTH/2.0", "HEIGHT": 1 }, { } ]
+}*/
+void main() {
+  if (PASSINDEX == 0)
+    gl_FragColor = vec4(0.25, 0.5, 0.75, 1.0);
+  else
+    gl_FragColor = vec4(IMG_NORM_PIXEL(first, isf_FragNormCoord).rg, IMG_SIZE(first).x / RENDERSIZE.x,
+                        IMG_PIXEL(first, vec2(0.5)).b);
+}
+)";
+
+/// A kept image of floating-point numbers that grows by a tenth at each frame, shown divided by 4.
+const char* const GROWING_SHADER = R"(/*{
+  "PASSES": [ { "TARGET": "state", "PERSISTENT": true, "FLOAT": true }, { } ]
+}*/
+void main() {
+  if (PASSINDEX == 0)
+    gl_FragColor = IMG_THIS_PIXEL(state) + vec4(0.1);
+  else
+    gl_FragColor = IMG_THIS_NORM_PIXEL(state) / 4.0;
+}
+)";
+
+/// One pass into a kept image, which is then the image shown, as in Life of Vidvox.
+const char* const SHOWN_STATE_SHADER = R"(/*{
+  "PASSES": [ { "TARGET": "state", "PERSISTENT": true } ]
+}*/
+void main() { gl_FragColor = IMG_THIS_PIXEL(state) + vec4(0.25); }
+)";
+
+/// An image of two pixels, red then green, read a quarter beyond its left edge.
+const char* const WRAPPED_SHADER = R"(/*{
+  "PASSES": [ { "TARGET": "pair", "WIDTH": 2, "HEIGHT": 1, "GL_TEXTURE_WRAP": "%1" }, { } ]
+}*/
+void main() {
+  if (PASSINDEX == 0)
+    gl_FragColor = isf_FragNormCoord.x < 0.5 ? vec4(1.0, 0.0, 0.0, 1.0) : vec4(0.0, 1.0, 0.0, 1.0);
+  else
+    gl_FragColor = IMG_NORM_PIXEL(pair, vec2(-0.25, 0.5));
+}
+)";
+
+/// Number of frames a kept image grows in the tests, and by how much at each.
+const int GROWING_FRAMES = 12;
+const double GROWTH = 0.1;
+const double SHOWN_FRACTION = 0.25;
+
+/// Advances the frame and draws the generator, as a view does at each frame.
+void drawNextFrame(Generator& generator)
+{
+  FrameCounter::advance();
+  generator.update();
+}
+
+} // namespace
+
+void TestGenerators::passesDrawInOrder()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  IsfGenerator generator(shaderOf(TWO_PASSES_SHADER));
+  generator.setResolution(SIZE);
+  // The second pass reads what the first drew, and the size of its image.
+  const QImage image = drawnImage(generator);
+  CHECK_PIXEL(image, 0, 0, QColor(64, 128, 128, 191));
+  CHECK_PIXEL(image, SIZE - 1, SIZE - 1, QColor(64, 128, 128, 191));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::keptImagesGrowFromFrameToFrame()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  IsfGenerator generator(shaderOf(GROWING_SHADER));
+  generator.setResolution(SIZE);
+  // An image kept from one frame to the next changes at each frame.
+  QVERIFY(generator.isAnimated());
+  generator.play();
+  for (int i = 0; i < GROWING_FRAMES; i++)
+    drawNextFrame(generator);
+
+  // Above 1: an image of 8-bit levels would stop at 1, shown as 64.
+  const int shown = qRound(GROWING_FRAMES * GROWTH * SHOWN_FRACTION * 255);
+  CHECK_PIXEL(drawnImage(generator), SIZE / 2, SIZE / 2, QColor(shown, shown, shown, shown));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::lastPassIntoAKeptImageIsShown()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  IsfGenerator generator(shaderOf(SHOWN_STATE_SHADER));
+  generator.setResolution(SIZE);
+  generator.play();
+  drawNextFrame(generator);
+  CHECK_PIXEL(drawnImage(generator), 0, 0, QColor(64, 64, 64, 64));
+  drawNextFrame(generator);
+  CHECK_PIXEL(drawnImage(generator), SIZE - 1, 0, QColor(128, 128, 128, 128));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::passImagesFollowTheirWrap()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Repeated, a quarter beyond the left edge is the right pixel; otherwise, the left one.
+  IsfGenerator repeated(shaderOf(qPrintable(QString::fromLatin1(WRAPPED_SHADER).arg("REPEAT"))));
+  repeated.setResolution(SIZE);
+  CHECK_PIXEL(drawnImage(repeated), 0, 0, QColor(0, 255, 0));
+  IsfGenerator clamped(shaderOf(qPrintable(QString::fromLatin1(WRAPPED_SHADER).arg("CLAMP_TO_EDGE"))));
+  clamped.setResolution(SIZE);
+  CHECK_PIXEL(drawnImage(clamped), 0, 0, QColor(255, 0, 0));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
 void TestGenerators::isfGeneratorMakesItsIcon()
 {
   OffscreenContext gl;
@@ -1320,21 +1449,24 @@ void TestGenerators::shaderLibraryRefusesOnlyTheBadFiles()
   QVERIFY(folder.isValid());
   writeFile(folder.filePath("good.fs"), ALL_INPUTS_SHADER);
   writeFile(folder.filePath("two-passes.fs"), R"(/*{ "PASSES": [ { "TARGET": "a" }, {} ] }*/ void main() {})");
+  writeFile(folder.filePath("imported.fs"), R"(/*{ "IMPORTED": { "a": { "PATH": "a.png" } } }*/ void main() {})");
   writeFile(folder.filePath("no-header.fs"), "void main() { gl_FragColor = vec4(1.0); }");
   writeFile(folder.filePath("ignored.txt"), ALL_INPUTS_SHADER);
 
-  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: two-passes.fs draws into images of its own"));
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: imported.fs imports images"));
   QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: no-header.fs"));
-  QCOMPARE(ShaderLibrary::loadFolder(folder.path(), "test.library:"), 1);
+  QCOMPARE(ShaderLibrary::loadFolder(folder.path(), "test.library:"), 2);
 
   SourceTypeRegistry& registry = SourceTypeRegistry::instance();
   QVERIFY(registry.find("test.library:good.fs"));
-  QVERIFY(!registry.find("test.library:two-passes.fs"));
+  QVERIFY(registry.find("test.library:two-passes.fs"));
+  QVERIFY(!registry.find("test.library:imported.fs"));
   QVERIFY(!registry.find("test.library:no-header.fs"));
   QScopedPointer<Source> source(registry.create("test.library:good.fs", NULL_UID));
   QVERIFY(qobject_cast<IsfGenerator*>(source.data()));
   QCOMPARE(registry.nameOf(source.data()), QString("Good"));
   registry.remove("test.library:good.fs");
+  registry.remove("test.library:two-passes.fs");
 }
 
 namespace {

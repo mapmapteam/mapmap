@@ -54,6 +54,10 @@ private slots:
   void drawingIsTimedWhenEnabled();
   void isfGeneratorDeclaresItsInputs();
   void isfGeneratorDrawsItsInputs();
+  void passesDrawInOrder();
+  void keptImagesGrowFromFrameToFrame();
+  void lastPassIntoAKeptImageIsShown();
+  void passImagesFollowTheirWrap();
   void isfGeneratorMakesItsIcon();
   void isfGeneratorSavesItsSettings();
   void isfTimeBaseDoesNotJumpWhenSpeedChanges();

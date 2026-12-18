@@ -66,12 +66,21 @@ const char* FRAGMENT_HEADER =
   "uniform vec2 RENDERSIZE;\n"
   "varying vec2 isf_FragNormCoord;\n";
 
+/// Copies the texture of unit 0, pixel for pixel when it has the size of the target.
+const char* COPY_SHADER =
+  "#version 120\n"
+  "uniform sampler2D image;\n"
+  "varying vec2 isf_FragNormCoord;\n"
+  "void main() { gl_FragColor = texture2D(image, isf_FragNormCoord); }\n";
+
 /// The OpenGL objects of the generators in a group of shared contexts.
 struct GroupResources
 {
   /// Programs by kind of generator; null when the shader did not build.
   QHash<QString, QOpenGLShaderProgram*> programs;
   QOpenGLBuffer* fullTarget = nullptr;
+  /// Copies an image as it is (see COPY_SHADER), made on first use.
+  QOpenGLShaderProgram* copy = nullptr;
 };
 
 /// Returns the resources of the current context's group, made on first use.
@@ -381,11 +390,17 @@ QOpenGLShaderProgram* ShaderGenerator::_program()
 void ShaderGenerator::_render()
 {
   QOpenGLShaderProgram* program = _program();
-  GroupResources* resources = currentResources();
-  if (!program || !resources || !resources->fullTarget->isCreated())
+  if (!program)
     return;
 
   program->bind();
+  _setUniforms(program);
+  _drawFullTarget(program);
+  program->release();
+}
+
+void ShaderGenerator::_setUniforms(QOpenGLShaderProgram* program)
+{
   program->setUniformValue("TIME", GLfloat(time()));
   program->setUniformValue("RENDERSIZE", QSizeF(getWidth(), getHeight()));
   for (const QString& id : std::as_const(_shaderInputs))
@@ -402,6 +417,13 @@ void ShaderGenerator::_render()
     }
   }
   _setExtraUniforms(program);
+}
+
+void ShaderGenerator::_drawFullTarget(QOpenGLShaderProgram* program)
+{
+  GroupResources* resources = currentResources();
+  if (!resources || !resources->fullTarget->isCreated())
+    return;
 
   resources->fullTarget->bind();
   program->enableAttributeArray(POSITION_LOCATION);
@@ -409,7 +431,28 @@ void ShaderGenerator::_render()
   QOpenGLContext::currentContext()->functions()->glDrawArrays(GL_TRIANGLES, 0, N_FULL_TARGET_VERTICES);
   program->disableAttributeArray(POSITION_LOCATION);
   resources->fullTarget->release();
-  program->release();
+}
+
+void ShaderGenerator::_drawCopy()
+{
+  GroupResources* resources = currentResources();
+  if (!resources)
+    return;
+  if (!resources->copy)
+  {
+    resources->copy = new QOpenGLShaderProgram;
+    resources->copy->bindAttributeLocation("position", POSITION_LOCATION);
+    if (!resources->copy->addShaderFromSourceCode(QOpenGLShader::Vertex, VERTEX_SHADER) ||
+        !resources->copy->addShaderFromSourceCode(QOpenGLShader::Fragment, COPY_SHADER) ||
+        !resources->copy->link())
+      qWarning() << "The shader that copies an image does not build:" << resources->copy->log();
+  }
+  if (!resources->copy->isLinked())
+    return;
+  resources->copy->bind();
+  resources->copy->setUniformValue("image", 0);
+  _drawFullTarget(resources->copy);
+  resources->copy->release();
 }
 
 } // namespace mmp

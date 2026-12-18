@@ -49,7 +49,9 @@ namespace mmp {
  * the key of version 1 of ISF, names it: the shader then reads what it drew before, and
  * the generator keeps a state (see keepsState()). An image holds floating-point numbers
  * with "FLOAT": true. Its WIDTH and HEIGHT are numbers or small calculations on the size
- * of the image of the generator and on the inputs (see IsfExpression). The header may then
+ * of the image of the generator and on the inputs (see IsfExpression). Its pass may say
+ * with "GL_TEXTURE_WRAP", as the image input of an effect, what the shader reads beyond its
+ * edges: "REPEAT" closes a simulation on itself. The header may then
  * have "SIMULATION", MapMap's own (see Simulation). An effect of several passes is refused.
  *
  * A file with one input of type image named "inputImage" is an effect (see Effect): MapMap
@@ -193,6 +195,9 @@ public:
     /// The size of the image; empty: the size of the image of the generator.
     IsfExpression width;
     IsfExpression height;
+    /// What the shader reads beyond the edges of the image, from the key "GL_TEXTURE_WRAP"
+    /// of its pass, MapMap's own: the nearest edge without the key, as other software does.
+    TextureWrap textureWrap = ClampToEdge;
   };
 
   /// A pass of the shader: it draws into its target, or into the image of the generator.

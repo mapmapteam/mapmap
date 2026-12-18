@@ -28,6 +28,7 @@
 
 #include "Generator.h"
 #include "IsfShader.h"
+#include "PassImages.h"
 
 namespace mmp {
 
@@ -39,6 +40,11 @@ namespace mmp {
  * with another version of the file says so. Each input of the shader is a setting; the
  * shader also receives TIME, TIMEDELTA, RENDERSIZE, FRAMEINDEX and DATE, and the value
  * of each of its time bases and animators, which MapMap advances at each frame.
+ *
+ * A shader of several passes draws them in order, at each frame, with PASSINDEX the
+ * number of the pass and RENDERSIZE the size of the image it draws; each pass reads the
+ * images of the others by their names (see PassImages). When the last pass draws into one
+ * of them, that image is the image of the generator.
  *
  * A class that needs more than the file can say, such as presets that set several
  * settings at once, derives from this one and adds its settings in C++.
@@ -58,12 +64,15 @@ public:
   /// Makes a generator of a shader that IsfShader::isValid().
   IsfGenerator(const ShaderPtr& shader, uid id = NULL_UID, const InputHook& beforeInput = InputHook());
 
+  ~IsfGenerator() override;
+
   /// Returns the identifier of the shader.
   QString typeName() const override { return _shader->id(); }
 
   QString generatorName() const override { return _shader->name(); }
 
-  /// Animated while the shader reads the time, or a time base or an animator has a speed.
+  /// Animated while the shader reads the time or keeps images, or a time base or an
+  /// animator has a speed.
   bool isAnimated() const override;
 
   /// Returns a small copy of the image, made after a setting changed.
@@ -105,6 +114,9 @@ protected:
   QString _extraUniforms() const override;
   void _setExtraUniforms(QOpenGLShaderProgram* program) override;
 
+  /// Draws the passes, or the single pass as any shader generator.
+  void _render() override;
+
 private:
   /// The state of a generator: the value of a time base or the phase of an animator, when
   /// it was last advanced, and its rate since, in units or cycles per second.
@@ -129,8 +141,21 @@ private:
   /// Copies a small mipmap level of the image for the icon.
   void _captureIcon();
 
+  /// Returns the formats of the images of the passes now, for an image of the generator of
+  /// the size given.
+  QVector<PassImages::Format> _passFormats(const QSize& imageSize) const;
+
+  /// Draws the passes into their images, the image of the generator being the target bound.
+  void _renderPasses();
+
   ShaderPtr _shader;
   QVector<GeneratorState> _generators;
+
+  /// The images the passes draw into and read.
+  PassImages _passImages;
+
+  /// True once a failure to draw the passes was written to the log.
+  bool _warnedAboutPasses;
 
   /// The time of the last drawing, for TIMEDELTA.
   double _lastRenderTime;

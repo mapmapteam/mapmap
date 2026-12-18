@@ -44,6 +44,7 @@ HEADERS += \
     $$CORE/MediaCues.h \
     $$CORE/FrameCounter.h \
     $$CORE/IntermediateImage.h \
+    $$CORE/PassImages.h \
     $$CORE/FloatImages.h \
     $$CORE/Generator.h \
     $$CORE/IsfShader.h \
@@ -160,6 +161,7 @@ SOURCES += \
     $$CORE/MediaCues.cpp \
     $$CORE/FrameCounter.cpp \
     $$CORE/IntermediateImage.cpp \
+    $$CORE/PassImages.cpp \
     $$CORE/FloatImages.cpp \
     $$CORE/Generator.cpp \
     $$CORE/IsfShader.cpp \

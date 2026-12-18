@@ -59,10 +59,10 @@ const char* const HEADER_KEYS[] = {
 };
 
 /// Keys of a pass that MapMap reads or knowingly ignores.
-const char* const PASS_KEYS[] = { "TARGET", "PERSISTENT", "FLOAT", "WIDTH", "HEIGHT", "DESCRIPTION" };
+const char* const PASS_KEYS[] = { "TARGET", "PERSISTENT", "FLOAT", "WIDTH", "HEIGHT", "GL_TEXTURE_WRAP", "DESCRIPTION" };
 
 /// Keys of a pass that only mean something for a pass with a TARGET.
-const char* const TARGET_KEYS[] = { "PERSISTENT", "FLOAT", "WIDTH", "HEIGHT" };
+const char* const TARGET_KEYS[] = { "PERSISTENT", "FLOAT", "WIDTH", "HEIGHT", "GL_TEXTURE_WRAP" };
 
 /// Keys of an image of PERSISTENT_BUFFERS, given as an object.
 const char* const BUFFER_KEYS[] = { "WIDTH", "HEIGHT", "FLOAT" };
@@ -1015,6 +1015,13 @@ void IsfShader::_readPasses(const QJsonObject& header)
                                                                         : keys.value(QLatin1String("WIDTH"));
       const QJsonValue height = object.contains(QLatin1String("HEIGHT")) ? object.value(QLatin1String("HEIGHT"))
                                                                           : keys.value(QLatin1String("HEIGHT"));
+      const QJsonValue wrap = object.value(QLatin1String(TEXTURE_WRAP_KEY));
+      const int wrapIndex = indexIn(wrap.toString(), TEXTURE_WRAP_VALUES);
+      if (wrapIndex >= 0)
+        made.textureWrap = TextureWrap(wrapIndex);
+      else if (!wrap.isUndefined())
+        _warn(tr("%1: the value %2 of %3 is not known: it is ignored.")
+              .arg(_fileName, wrap.toVariant().toString(), QLatin1String(TEXTURE_WRAP_KEY)));
       if (!_readSize(width, QStringLiteral("WIDTH"), made.name, &made.width) ||
           !_readSize(height, QStringLiteral("HEIGHT"), made.name, &made.height))
         return;
