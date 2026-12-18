@@ -3,6 +3,7 @@
   "DESCRIPTION": "Lines of a colour on a background, along the borders and between columns and rows.",
   "CREDIT": "MapMap contributors, GNU GPL version 3 or later",
   "CATEGORIES": ["Generator"],
+  "IMAGE_SHAPE": "rectangle",
   "INPUTS": [
     {
       "NAME": "columns",

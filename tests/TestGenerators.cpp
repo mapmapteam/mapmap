@@ -252,17 +252,20 @@ void TestGenerators::initTestCase()
 
 void TestGenerators::generatorsDeclareTheirSettings()
 {
+  // A square image has one side; a rectangular one a width, a height and their link.
   const QStringList generator = { "id", "name", "locked", "opacity", "x", "y", "resolution_preset", "resolution" };
+  const QStringList rectangular = { "id", "name", "locked", "opacity", "x", "y",
+                                    "width", "resolution_linked", "height", "resolution_preset" };
 
   GeneratorPtr checkerOwner = shipped("checker.fs");
   Generator& checker = *checkerOwner;
-  const QStringList checkerPaths = generator + QStringList { "count", "back_color", "front_color" };
+  const QStringList checkerPaths = rectangular + QStringList { "count", "back_color", "front_color" };
   QCOMPARE(leafPaths(checker), checkerPaths);
   QCOMPARE(undescribedPaths(checker), QStringList());
 
   GeneratorPtr gridOwner = shipped("grid.fs");
   Generator& grid = *gridOwner;
-  const QStringList gridPaths = generator + QStringList { "columns", "rows", "thickness", "back_color", "line_color" };
+  const QStringList gridPaths = rectangular + QStringList { "columns", "rows", "thickness", "back_color", "line_color" };
   QCOMPARE(leafPaths(grid), gridPaths);
   QCOMPARE(undescribedPaths(grid), QStringList());
 
@@ -279,7 +282,7 @@ void TestGenerators::generatorsDeclareTheirSettings()
   QCOMPARE(wheel.settings()->find("flow")->info().unit(), SettingInfo::PerMinute);
 
   ColorGenerator color;
-  const QStringList colorPaths = generator + QStringList { "color" };
+  const QStringList colorPaths = rectangular + QStringList { "color" };
   QCOMPARE(leafPaths(color), colorPaths);
   QCOMPARE(undescribedPaths(color), QStringList());
 
@@ -305,8 +308,8 @@ void TestGenerators::sizeStaysWithinBounds()
   // A plain colour has a smaller image, by default and in its settings.
   ColorGenerator color;
   QCOMPARE(color.getWidth(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
-  QCOMPARE(color.settings()->find("resolution")->value().toInt(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
-  QCOMPARE(color.settings()->find("resolution")->info().defaultValue().toInt(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
+  QCOMPARE(color.settings()->find("width")->value().toInt(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
+  QCOMPARE(color.settings()->find("height")->info().defaultValue().toInt(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
 
   checker.setResolution(0);
   QCOMPARE(checker.resolution(), 1);
@@ -314,10 +317,74 @@ void TestGenerators::sizeStaysWithinBounds()
   QCOMPARE(checker.getWidth(), int(Generator::MAX_SIZE));
   QCOMPARE(checker.getHeight(), int(Generator::MAX_SIZE));
 
-  // Through the settings, as the inspector, OSC and project files write them. The image
-  // stays square.
-  QVERIFY(checker.settings()->find("resolution")->setValue(640));
+  // Through the settings, as the inspector, OSC and project files write them.
+  QVERIFY(checker.settings()->find("width")->setValue(640));
   QCOMPARE(checker.getRect(), QRectF(0, 0, 640, 640));
+  QVERIFY(checker.settings()->find("height")->setValue(0));
+  QCOMPARE(checker.getHeight(), 1);
+
+  // A square image keeps one side.
+  GeneratorPtr gradientOwner = shipped("gradient.fs");
+  Generator& gradient = *gradientOwner;
+  QCOMPARE(gradient.imageShape(), Generator::SquareImage);
+  QVERIFY(!gradient.settings()->find("width") && !gradient.settings()->find("height"));
+  gradient.setImageSize(800, 300);
+  QCOMPARE(gradient.getRect(), QRectF(0, 0, 800, 800));
+}
+
+void TestGenerators::rectangularImageFollowsItsLink()
+{
+  GeneratorPtr checkerOwner = shipped("checker.fs");
+  Generator& checker = *checkerOwner;
+  QCOMPARE(checker.imageShape(), Generator::RectangularImage);
+  QVERIFY(checker.isSizeLinked());
+
+  // Linked, the height follows the width, and the other way round.
+  set(checker, "width", 512);
+  QCOMPARE(checker.getRect(), QRectF(0, 0, 512, 512));
+  set(checker, "height", 300);
+  QCOMPARE(checker.getRect(), QRectF(0, 0, 300, 300));
+
+  // Unlinked, each one changes alone.
+  set(checker, "resolution_linked", false);
+  set(checker, "width", 2048);
+  QCOMPARE(checker.getRect(), QRectF(0, 0, 2048, 300));
+  QCOMPARE(checker.resolutionPreset(), Generator::CUSTOM_RESOLUTION);
+
+  // Linked again, the proportions of now are kept.
+  set(checker, "height", 512);
+  set(checker, "resolution_linked", true);
+  set(checker, "width", 1024);
+  QCOMPARE(checker.getRect(), QRectF(0, 0, 1024, 256));
+
+  // A preset is a square, and the link then keeps a square.
+  QVERIFY(checker.settings()->find("resolution_preset")->setValue("512"));
+  QCOMPARE(checker.getRect(), QRectF(0, 0, 512, 512));
+  set(checker, "width", 600);
+  QCOMPARE(checker.getRect(), QRectF(0, 0, 600, 600));
+
+  // The size is saved, not the link; a rectangle opens unlinked, a square linked.
+  set(checker, "resolution_linked", false);
+  set(checker, "height", 150);
+  QJsonObject obj;
+  checker.write(obj);
+  QCOMPARE(obj.value("width").toInt(), 600);
+  QCOMPARE(obj.value("height").toInt(), 150);
+  QVERIFY(!obj.contains("resolution_linked"));
+  QVERIFY(!obj.contains("resolution"));
+
+  GeneratorPtr readOwner = shipped("checker.fs");
+  Generator& read = *readOwner;
+  read.read(obj);
+  QCOMPARE(read.getRect(), QRectF(0, 0, 600, 150));
+  QVERIFY(!read.isSizeLinked());
+  QCOMPARE(read.settings()->find("resolution_linked")->value().toBool(), false);
+  read.read(QJsonObject { { "width", 700 }, { "height", 700 } });
+  QVERIFY(read.isSizeLinked());
+
+  // A project of one side gives it to both.
+  read.read(QJsonObject { { "resolution", 333 } });
+  QCOMPARE(read.getRect(), QRectF(0, 0, 333, 333));
 }
 
 void TestGenerators::resolutionPresets()
@@ -330,9 +397,9 @@ void TestGenerators::resolutionPresets()
   // A preset sets the side; a side typed by hand shows Custom.
   QVERIFY(preset->setValue("512"));
   QCOMPARE(grid.resolution(), 512);
-  set(grid, "resolution", 700);
+  set(grid, "width", 700);
   QCOMPARE(preset->value().toString(), Generator::CUSTOM_RESOLUTION);
-  set(grid, "resolution", 2048);
+  set(grid, "width", 2048);
   QCOMPARE(preset->value().toString(), QString("2048"));
 
   // Custom brings back the last side typed; without one, it keeps the side, to change.
@@ -344,26 +411,42 @@ void TestGenerators::resolutionPresets()
   QCOMPARE(fresh.resolution(), int(Generator::DEFAULT_SIZE));
   QCOMPARE(fresh.settings()->find("resolution_preset")->value().toString(), Generator::CUSTOM_RESOLUTION);
 
-  // The preset is not saved, only the side.
+  // The preset is not saved, only the size.
   QJsonObject obj;
   grid.write(obj);
-  QCOMPARE(obj.value("resolution").toInt(), 700);
+  QCOMPARE(obj.value("width").toInt(), 700);
+  QCOMPARE(obj.value("height").toInt(), 700);
   QVERIFY(!obj.contains("resolution_preset"));
+
+  // A rectangle matches no preset, and Custom brings it back.
+  set(grid, "resolution_linked", false);
+  set(grid, "height", 300);
+  QCOMPARE(preset->value().toString(), Generator::CUSTOM_RESOLUTION);
+  QVERIFY(preset->setValue("256"));
+  QCOMPARE(grid.getRect(), QRectF(0, 0, 256, 256));
+  QVERIFY(preset->setValue(Generator::CUSTOM_RESOLUTION));
+  QCOMPARE(grid.getRect(), QRectF(0, 0, 700, 300));
 }
 
 void TestGenerators::widthOfEarlierProjectsIsTheResolution()
 {
-  // Projects written before the image was square give a width and a height: the width is
-  // the side, and the height is not written back.
-  GeneratorPtr checkerOwner = shipped("checker.fs");
-  Generator& checker = *checkerOwner;
-  checker.read(QJsonObject { { "className", "CheckerGenerator" }, { "width", 800 }, { "height", 600 } });
-  QCOMPARE(checker.resolution(), 800);
+  // Projects written before the image was square give a width and a height. A square
+  // image takes the width as its side, and the height is not written back.
+  GeneratorPtr gradientOwner = shipped("gradient.fs");
+  Generator& gradient = *gradientOwner;
+  gradient.read(QJsonObject { { "width", 800 }, { "height", 600 } });
+  QCOMPARE(gradient.resolution(), 800);
   QJsonObject written;
-  checker.write(written);
+  gradient.write(written);
   QCOMPARE(written.value("resolution").toInt(), 800);
   QVERIFY(!written.contains("width"));
   QVERIFY(!written.contains("height"));
+
+  // A rectangular image takes both.
+  GeneratorPtr checkerOwner = shipped("checker.fs");
+  Generator& checker = *checkerOwner;
+  checker.read(QJsonObject { { "className", "CheckerGenerator" }, { "width", 800 }, { "height", 600 } });
+  QCOMPARE(checker.getRect(), QRectF(0, 0, 800, 600));
 }
 
 void TestGenerators::sizeChangeIsSignalled()
@@ -424,6 +507,31 @@ void TestGenerators::checkerStartsWithFrontColorAtTopLeft()
   const QImage changed = drawnImage(checker);
   CHECK_PIXEL(changed, square, square, QColor(Qt::red));
   CHECK_PIXEL(changed, SIZE / 2, 0, back);
+}
+
+void TestGenerators::checkerStretchesItsSquaresOnARectangle()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // As many cells along the width as along the height, as in MadMapper: four times wider than
+  // high on an image four times wider than high, drawn at the size of the image.
+  GeneratorPtr checkerOwner = shipped("checker.fs");
+  Generator& checker = *checkerOwner;
+  checker.setSizeLinked(false);
+  checker.setImageSize(4 * SIZE, SIZE);
+  const QImage image = drawnImage(checker);
+  QCOMPARE(image.size(), QSize(4 * SIZE, SIZE));
+  const int cellWidth = 4 * SIZE / DEFAULT_COUNT;
+  const int cellHeight = SIZE / DEFAULT_COUNT;
+  const QColor front(Qt::white), back(Qt::black);
+  CHECK_PIXEL(image, 0, 0, front);
+  CHECK_PIXEL(image, cellWidth - 1, cellHeight - 1, front);
+  CHECK_PIXEL(image, cellWidth, 0, back);
+  CHECK_PIXEL(image, 0, cellHeight, back);
+  CHECK_PIXEL(image, cellWidth, cellHeight, front);
+  CHECK_PIXEL(image, 4 * SIZE - 1, SIZE - 1, front);
 }
 
 void TestGenerators::gridLinesArePixelExact()

@@ -3,6 +3,7 @@
   "DESCRIPTION": "A checkerboard of two colours; the square at the top left has the front colour.",
   "CREDIT": "MapMap contributors, GNU GPL version 3 or later",
   "CATEGORIES": ["Generator"],
+  "IMAGE_SHAPE": "rectangle",
   "INPUTS": [
     {
       "NAME": "count",

@@ -83,6 +83,16 @@ The effects of a source or a layer apply one after the other, in the order of th
 
 ISF does not say how a setting is shown, nor how to keep a value from one frame to the next without several passes. MapMap adds a few keys. Where MadMapper already has one, MapMap takes its name and syntax, from the documentation of the MadMapper materials (`MaterialsDoc.md` in the repository `madmappersoftware/MadMapper-Materials`, Apache License 2.0), so that the files of both stay close. Other ISF software ignores these keys.
 
+### A rectangular image, MapMap's own
+
+A generator draws a square image by default, with one side, the setting Resolution: a shader written for other software draws as it expects. The key `IMAGE_SHAPE` of the header, with the value `"rectangle"`, gives the image a width and a height, linked or not: for a shader that draws patterns with edges, such as a checkerboard or a grid, and reads `RENDERSIZE` to keep its cells as it wants them. `"square"` is the default. In MadMapper, such shaders are "generators", and those that draw a space with no edges, such as a gradient, are "materials"; MapMap draws both into an image.
+
+```json
+"IMAGE_SHAPE": "rectangle"
+```
+
+An unknown value is ignored, with a warning in the log: the image stays square.
+
 ### Groups, from MadMapper
 
 A `LABEL` of the form `"Group/Label"` puts the setting in a group of the panel, as in MadMapper. The groups are shown in the order they first appear.

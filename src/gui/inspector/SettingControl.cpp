@@ -27,6 +27,7 @@
 #include <QFileInfo>
 #include <QFontMetrics>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QMouseEvent>
@@ -44,6 +45,9 @@
 namespace mmp {
 
 namespace {
+
+/// Side of the icon of a link between two settings, in pixels.
+const int LINK_ICON_SIZE = 14;
 
 /// Height of the track of a slider or a range bar, in pixels.
 const int TRACK_HEIGHT = 4;
@@ -235,6 +239,8 @@ SettingControl* SettingControl::create(SettingGroup* root, Setting* setting, boo
   case SettingInfo::Boolean:
     if (setting->info().isMomentary())
       return new ButtonControl(root, path, parent);
+    if (setting->info().isLinkToggle())
+      return new LinkControl(root, path, parent);
     return new SwitchControl(root, path, parent);
   case SettingInfo::Choice:
   case SettingInfo::Reference:
@@ -270,6 +276,41 @@ ButtonControl::ButtonControl(SettingGroup* root, const QString& path, QWidget* p
     _button->setToolTip(current->info().description());
   }
   connect(_button, &QToolButton::clicked, this, [this]() { write(true); });
+}
+
+// ---------------------------------------------------------------------------------------------
+// LinkControl
+
+LinkControl::LinkControl(SettingGroup* root, const QString& path, QWidget* parent)
+  : SettingControl(root, path, parent),
+    _button(new QToolButton(this))
+{
+  QHBoxLayout* layout = new QHBoxLayout(this);
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->addWidget(_button);
+  setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+  _button->setCheckable(true);
+  _button->setAutoRaise(true);
+  // As small as the text of the numbers it links, to keep the row narrow.
+  _button->setIconSize(QSize(LINK_ICON_SIZE, LINK_ICON_SIZE));
+  _button->setStyleSheet(QStringLiteral("QToolButton { border: none; padding: 0px; }"));
+  _button->setCursor(Qt::PointingHandCursor);
+  if (Setting* current = setting()) {
+    _button->setToolTip(current->info().description());
+    _button->setAccessibleName(current->info().label());
+  }
+  connect(_button, &QToolButton::clicked, this, [this](bool checked) { write(checked); });
+  refresh();
+}
+
+void LinkControl::refresh()
+{
+  Setting* current = setting();
+  if (!current)
+    return;
+  const bool linked = current->value().toBool();
+  _button->setChecked(linked);
+  _button->setIcon(QIcon(linked ? QStringLiteral(":/link-levels") : QStringLiteral(":/unlink-levels")));
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1070,6 +1070,9 @@ void TestInspector::noHorizontalScrollAtReferenceWidth()
   QVERIFY(QTest::qWaitForWindowExposed(&inspector));
 
   for (InspectorPage* page : { surface, media }) {
+    // A page out of sight does not lay its rows out: show it first.
+    inspector.setCurrentPage(page);
+    QCoreApplication::processEvents();
     page->widget()->adjustSize();
     QVERIFY2(page->widget()->minimumSizeHint().width() <= REFERENCE_WIDTH,
              qPrintable(QString::number(page->widget()->minimumSizeHint().width())));

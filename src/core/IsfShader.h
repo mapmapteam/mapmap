@@ -211,6 +211,10 @@ public:
   /// Returns the inputs, in the order of the file.
   const QList<Input>& inputs() const { return _inputs; }
 
+  /// True when the header says "IMAGE_SHAPE": "rectangle": the image of the generator may
+  /// have a width and a height of its own. Otherwise it is square, with one side.
+  bool hasRectangularImage() const { return _rectangularImage; }
+
   /// Returns the groups of the panel, in order of appearance.
   const QList<Group>& groups() const { return _groups; }
 
@@ -313,6 +317,7 @@ private:
   QString _code;
   bool _readsTime = false;
   bool _isEffect = false;
+  bool _rectangularImage = false;
   bool _readsFragCoord = false;
   bool _readsOnlyItsPixel = false;
   TextureWrap _textureWrap = ClampToBorder;
