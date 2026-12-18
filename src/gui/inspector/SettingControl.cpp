@@ -1336,15 +1336,16 @@ ColorControl::ColorControl(SettingGroup* root, const QString& path, QWidget* par
     if (!_field->isModified())
       return;
     _field->setModified(false);
-    const QColor color(_field->text().trimmed());
-    if (!color.isValid()) {
+    Setting* current = setting();
+    if (!current)
+      return;
+    // #AARRGGBB changes the opacity only of a colour that lets it be changed.
+    const QColor kept = ColorPicker::colorOfCode(_field->text(), current->value().value<QColor>(),
+                                                 current->info().isAlphaEditable());
+    if (!kept.isValid()) {
       refresh();
       return;
     }
-    // The code has no alpha: keep the one of the setting.
-    QColor kept = color;
-    if (Setting* current = setting())
-      kept.setAlpha(current->value().value<QColor>().alpha());
     if (write(kept))
       ColorPicker::addRecentColor(kept);
   });
@@ -1353,6 +1354,12 @@ ColorControl::ColorControl(SettingGroup* root, const QString& path, QWidget* par
   line->addStretch(1);
   layout->addLayout(line);
   refresh();
+}
+
+bool ColorControl::_alphaEditable()
+{
+  Setting* current = setting();
+  return current && current->info().isAlphaEditable();
 }
 
 void ColorControl::setSwatchText(const QString& text)
@@ -1387,6 +1394,7 @@ void ColorControl::setPickerShown(bool shown)
   if (shown && _compact) {
     if (!_picker) {
       _picker = new ColorPicker(this);
+      _picker->setAlphaShown(_alphaEditable());
       _picker->setWindowFlags(Qt::Popup);
       _picker->installEventFilter(this);
       connect(_picker, &ColorPicker::colorChanged, this, [this](const QColor& color) { write(color); });
@@ -1404,6 +1412,7 @@ void ColorControl::setPickerShown(bool shown)
   }
   if (shown && !_picker) {
     _picker = new ColorPicker(this);
+    _picker->setAlphaShown(_alphaEditable());
     // The code is already on the line of the swatch.
     _picker->setCodeShown(false);
     connect(_picker, &ColorPicker::colorChanged, this, [this](const QColor& color) { write(color); });
@@ -1428,10 +1437,13 @@ void ColorControl::refresh()
   const QColor color = current->value().value<QColor>();
   // Its text in black on a light colour, such as yellow, in white on a dark one.
   const QColor text = color.lightnessF() > SWATCH_TEXT_LIGHTNESS ? QColor(Qt::black) : QColor(Qt::white);
+  // A transparent colour shows the panel through it.
+  const QString background = QStringLiteral("rgba(%1, %2, %3, %4)")
+      .arg(color.red()).arg(color.green()).arg(color.blue()).arg(color.alpha());
   _swatch->setStyleSheet(QStringLiteral("QToolButton { background-color: %1; border: 1px solid palette(mid);"
                                         " color: %2; font-weight: bold; }")
-                         .arg(color.name(), text.name()));
-  showInField(_field, color.name().toUpper());
+                         .arg(background, text.name()));
+  showInField(_field, _alphaEditable() ? ColorPicker::codeOf(color) : color.name().toUpper());
   if (_picker)
     _picker->setColor(color);
 }

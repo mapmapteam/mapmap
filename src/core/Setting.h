@@ -150,6 +150,8 @@ public:
   /// Shows a Boolean as the link between the settings on each side of it in its row, such as
   /// the width and the height of an image: a chain, closed while true.
   SettingInfo& linkToggle();
+  /// Lets the interface change the opacity of a Color; by default it keeps the one it has.
+  SettingInfo& editableAlpha();
   /// Settings sharing a row id may be shown on one line.
   SettingInfo& displayRow(const QString& rowId);
   /// Sets one translated sentence saying what the setting does; empty by default.
@@ -217,6 +219,8 @@ public:
   bool previewsWhileBrowsing() const { return _previewWhileBrowsing; }
   /// Returns true when a Boolean is shown as a link (see linkToggle()).
   bool isLinkToggle() const { return _linkToggle; }
+  /// Returns true when the interface may change the opacity of a Color (see editableAlpha()).
+  bool isAlphaEditable() const { return _alphaEditable; }
   /// Returns the options: the provider's result when there is one.
   QList<SettingOption> options() const;
   /// Returns true when a function gives the options: they may change while MapMap runs.
@@ -256,6 +260,7 @@ private:
   bool _geometry;
   bool _previewWhileBrowsing;
   bool _linkToggle;
+  bool _alphaEditable;
 };
 
 /// Receives the notifications of a tree. Implemented by Element.

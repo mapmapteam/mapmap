@@ -32,11 +32,13 @@ namespace mmp {
 
 class SaturationValueSquare;
 class HueBar;
+class OpacityBar;
 
 /**
  * A colour picker unfolded in the inspector: a square of saturation and brightness, a bar of
- * hue, the code of the colour, a pipette that takes a colour in the windows of MapMap, and a
- * row of recent colours, kept in the preferences of the user.
+ * hue, a bar of opacity for a colour that may be transparent, the code of the colour, a
+ * pipette that takes a colour in the windows of MapMap, and a row of recent colours, kept in
+ * the preferences of the user.
  *
  * The picker keeps its own hue, so that the hue does not jump when the saturation or the
  * brightness falls to zero.
@@ -59,6 +61,20 @@ public:
 
   /// Shows or hides the field of the code, which a control already showing it hides.
   void setCodeShown(bool shown);
+
+  /// Shows or hides the bar of opacity; hidden, the picker keeps the opacity of the colour.
+  void setAlphaShown(bool shown);
+
+  /// Returns true when the bar of opacity is shown.
+  bool isAlphaShown() const { return _alphaShown; }
+
+  /// Returns the code of a colour, as project files and OSC write it: #RRGGBB, or #AARRGGBB
+  /// when it is transparent.
+  static QString codeOf(const QColor& color);
+
+  /// Reads a typed code: #RRGGBB keeps the opacity of current, #AARRGGBB gives one when
+  /// withAlpha is true. Returns an invalid colour when the code cannot be read.
+  static QColor colorOfCode(const QString& code, const QColor& current, bool withAlpha);
 
   /// Returns the hue kept by the picker, between 0 and 1.
   double hue() const { return _hue; }
@@ -98,6 +114,7 @@ private:
 
   SaturationValueSquare* _square;
   HueBar* _hueBar;
+  OpacityBar* _opacityBar;
   QLineEdit* _code;
   QToolButton* _pipette;
   QHBoxLayout* _recentLayout;
@@ -105,6 +122,7 @@ private:
   double _saturation;
   double _value;
   int _alpha;
+  bool _alphaShown;
   bool _picking;
 };
 

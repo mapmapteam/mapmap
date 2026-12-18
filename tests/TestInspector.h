@@ -76,6 +76,7 @@ private slots:
   void layerGroupsAndSharedRow();
   void liveValueShowsMark();
   void colorCodeIsWrittenAndRemembered();
+  void colorOpacityIsEditableWhereAllowed();
   void buttonPressesItsSetting();
   void groupHeaderIsMadeWithTheRows();
   void inactiveRowIsPaleButEditable();
