@@ -92,7 +92,8 @@ public:
   /// Returns a small copy of the image, made after a setting changed.
   QIcon getIcon() const override;
 
-  /// Draws the image if due, then copies it for the icon when a setting changed.
+  /// Draws the image if due, then copies it for the icon when a setting changed; for a
+  /// simulation, after two seconds of simulation, its first image standing in until then.
   void update() override;
 
   /// Sets the time, the time bases and the animators back to 0.

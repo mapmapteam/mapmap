@@ -16,6 +16,7 @@ The shaders of this folder are part of MapMap, under the GNU General Public Lice
 | `edges.fs` | Edges by VIDVOX (ISF-Files, MIT License). |
 | `gradient.fs` | Linear Gradient and Radial Gradient by Carter Rosenberg (ISF-Files, MIT License). Palette: the OKLab colour space of Björn Ottosson (MIT License). |
 | `noise.fs` | Smooth: Simplex Noise by VIDVOX (ISF-Files, MIT License), with the simplex noise of Ashima Arts and Stefan Gustavson (webgl-noise, MIT License). Cells: Worley Cells by VIDVOX (ISF-Files, MIT License). Blend: the OKLab colour space of Björn Ottosson (MIT License). |
+| `reaction-diffusion.fs` | The model of Gray and Scott, its rates, diffusion and step, and the feed and kill of its regimes but Maze: grayscott of jsexp by P. M. Neila (BSD 3-Clause License). Maze takes the values of the coral of the tutorial on reaction-diffusion of Karl Sims (karlsims.com/rd.html), numbers only. The rhythm of the rain: the Poisson mix of Sofian Audry, A Mixed Timing Method for Designing Natural Rhythms in Real-Time Media (mXlab, 2025), as the oscillators of Plaquette compute it (GNU GPL version 3). Palette: the OKLab colour space of Björn Ottosson (MIT License). |
 
 ## Romain Dura, ISC License
 
@@ -114,4 +115,38 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## P. M. Neila, jsexp, BSD 3-Clause License
+
+From github.com/pmneila/jsexp: the simulation of grayscott/index.html and the presets of grayscott/grayscott.js.
+
+```
+Copyright (c) 2012-2015, P. M. Neila
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```

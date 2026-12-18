@@ -24,6 +24,11 @@ class TestGenerators: public QObject
 private slots:
   void initTestCase();
   void generatorsDeclareTheirSettings();
+  void reactionDiffusionDeclaresItsSettings();
+  void reactionDiffusionStaysAlive_data();
+  void reactionDiffusionStaysAlive();
+  void reactionDiffusionAnswersItsButtons();
+  void reactionDiffusionRainsAtItsRhythm();
   void colorWheelFoldsItsSeldomChangedGroups();
   void frameCounterGrows();
   void sizeStaysWithinBounds();
@@ -71,6 +76,7 @@ private slots:
   void simulationsSaveTheirSpeedOnly();
   void simulationsSleepWhenHidden();
   void isfGeneratorMakesItsIcon();
+  void simulationIconWaitsForTheSimulation();
   void isfGeneratorSavesItsSettings();
   void isfTimeBaseDoesNotJumpWhenSpeedChanges();
   void isfAnimatorTurnsWithoutJumps();

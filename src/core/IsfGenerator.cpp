@@ -73,6 +73,10 @@ const double MAX_SIMULATION_SPEED = 2.0;
 /// Factor between a speed and the percentage shown.
 const double PERCENT_SCALE = 100.0;
 
+/// Seconds of simulation after which the icon of a simulation is taken: its start, drops or
+/// noise, rarely looks like what it becomes.
+const double ICON_SIMULATION_SECONDS = 2.0;
+
 /// Name of the input that gives the start of a simulation drawn by chance.
 const char* const SEED_INPUT = "seed";
 
@@ -134,6 +138,9 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& bef
     // The effects of the source are not in its icon.
     if (path.startsWith(QLatin1String(ProjectLabels::EFFECT) + QLatin1Char('/')))
       return;
+    // Neither does the pace of a simulation change how it looks.
+    if (_shader->keepsState() && (path == QLatin1String(SPEED_SETTING) || path == QLatin1String(STEP_SETTING)))
+      return;
     _iconDue = true;
     // Another seed is another start.
     if (_shader->keepsState() && path == QLatin1String(SEED_INPUT))
@@ -192,6 +199,8 @@ void IsfGenerator::_addSimulationSettings(SettingGroup* root)
 
 void IsfGenerator::_restart()
 {
+  // The icon waits for the new start to grow.
+  _iconDue = true;
   _generation = 0;
   _startDue = true;
   _clearDue = true;
@@ -566,9 +575,16 @@ void IsfGenerator::_renderPasses()
 void IsfGenerator::update()
 {
   ShaderGenerator::update();
-  // A small mipmap level, read once the image is drawn after a change of setting.
-  if (_iconDue && renderCount() > 0)
+  // A small mipmap level, read once the image is drawn after a change of setting; for a
+  // simulation, once it has run for a while, the first image standing in until then.
+  if (!_iconDue || renderCount() == 0)
+    return;
+  const bool grown = !_shader->keepsState() || _generation * _clock.step() >= ICON_SIMULATION_SECONDS;
+  if (grown || _icon.isNull())
+  {
     _captureIcon();
+    _iconDue = !grown;
+  }
 }
 
 void IsfGenerator::_captureIcon()
