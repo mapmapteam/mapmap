@@ -355,11 +355,17 @@ InspectorRow::InspectorRow(const QString& label, const QList<SettingControl*>& c
 
   QHBoxLayout* controlLayout = new QHBoxLayout;
   controlLayout->setSpacing(ROW_SPACING);
+  bool grows = false;
   for (SettingControl* control : _controls) {
     control->setParent(this);
     controlLayout->addWidget(control, 1);
     connect(control, &SettingControl::edited, this, &InspectorRow::edited);
+    grows = grows || (control->sizePolicy().horizontalPolicy() & QSizePolicy::GrowFlag);
   }
+  // Controls of a fixed width, such as a switch, stay at the start of the row, and the row
+  // takes the width of the page, its label under the others.
+  if (!grows)
+    controlLayout->addStretch(1);
   layout->addLayout(controlLayout, 1);
   // The button of a link, shown when a setting of the row is linked; its room is kept.
   _linkButton->setFixedWidth(LINK_BUTTON_ROOM);
