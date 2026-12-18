@@ -143,7 +143,8 @@ SettingInfo::SettingInfo(Type type, const QString& id, const QString& label,
     _geometry(false),
     _previewWhileBrowsing(false),
     _linkToggle(false),
-    _alphaEditable(false)
+    _alphaEditable(false),
+    _multiline(false)
 {
 }
 
@@ -307,6 +308,12 @@ SettingInfo& SettingInfo::linkToggle()
 SettingInfo& SettingInfo::editableAlpha()
 {
   _alphaEditable = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::multiline()
+{
+  _multiline = true;
   return *this;
 }
 

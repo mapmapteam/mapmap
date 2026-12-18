@@ -32,6 +32,7 @@
 #include "TestShapeGeometry.h"
 #include "TestShapeRenderer.h"
 #include "TestGenerators.h"
+#include "TestTextGenerator.h"
 #include "TestCanvasOverlay.h"
 #include "TestHandleModeKeys.h"
 #include "TestLevelSlider.h"
@@ -171,6 +172,10 @@ int main(int argc, char** argv)
   }
   {
     TestGenerators test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestTextGenerator test;
     status |= runTests(&test, argc, argv);
   }
   {

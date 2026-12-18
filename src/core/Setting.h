@@ -152,6 +152,9 @@ public:
   SettingInfo& linkToggle();
   /// Lets the interface change the opacity of a Color; by default it keeps the one it has.
   SettingInfo& editableAlpha();
+  /// Shows a Text on several lines: Enter starts a line, Ctrl+Enter or leaving the field
+  /// writes the value, Escape gives back the text written.
+  SettingInfo& multiline();
   /// Settings sharing a row id may be shown on one line.
   SettingInfo& displayRow(const QString& rowId);
   /// Sets one translated sentence saying what the setting does; empty by default.
@@ -221,6 +224,8 @@ public:
   bool isLinkToggle() const { return _linkToggle; }
   /// Returns true when the interface may change the opacity of a Color (see editableAlpha()).
   bool isAlphaEditable() const { return _alphaEditable; }
+  /// Returns true when a Text is shown on several lines (see multiline()).
+  bool isMultiline() const { return _multiline; }
   /// Returns the options: the provider's result when there is one.
   QList<SettingOption> options() const;
   /// Returns true when a function gives the options: they may change while MapMap runs.
@@ -261,6 +266,7 @@ private:
   bool _previewWhileBrowsing;
   bool _linkToggle;
   bool _alphaEditable;
+  bool _multiline;
 };
 
 /// Receives the notifications of a tree. Implemented by Element.

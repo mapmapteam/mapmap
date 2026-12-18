@@ -28,6 +28,7 @@ namespace mmp {
 
 const QString ProjectTypes::CORE_PROVIDER   = QStringLiteral("mapmap");
 const QString ProjectTypes::COLOR_GENERATOR = QStringLiteral("mapmap:color-generator");
+const QString ProjectTypes::TEXT_GENERATOR  = QStringLiteral("mapmap:text");
 const QString ProjectTypes::IMAGE           = QStringLiteral("mapmap:image");
 const QString ProjectTypes::VIDEO           = QStringLiteral("mapmap:video");
 const QString ProjectTypes::CAMERA          = QStringLiteral("mapmap:camera");
