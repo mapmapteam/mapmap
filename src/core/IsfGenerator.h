@@ -28,6 +28,8 @@
 
 #include "Generator.h"
 #include "IsfShader.h"
+#include "PassImages.h"
+#include "SimulationClock.h"
 
 namespace mmp {
 
@@ -39,6 +41,24 @@ namespace mmp {
  * with another version of the file says so. Each input of the shader is a setting; the
  * shader also receives TIME, TIMEDELTA, RENDERSIZE, FRAMEINDEX and DATE, and the value
  * of each of its time bases and animators, which MapMap advances at each frame.
+ *
+ * A shader of several passes draws them in order, at each frame, with PASSINDEX the
+ * number of the pass and RENDERSIZE the size of the image it draws; each pass reads the
+ * images of the others by their names (see PassImages). When the last pass draws into one
+ * of them, that image is the image of the generator.
+ *
+ * A shader that keeps an image from one frame to the next is a simulation. It advances by
+ * generations of a fixed duration (see SimulationClock): a generation is the passes up to
+ * the last one that draws into a kept image, played as many times as generations are due;
+ * the passes after it show the result, once per frame. In those passes TIME is the time of
+ * the simulation, TIMEDELTA the duration of a generation and FRAMEINDEX its number: 0 for
+ * the first one, where the shader lays out its start, as ISF does. An event input is true
+ * during exactly one generation. MapMap adds three settings before those of the file, unless
+ * the file has inputs of the same names: Speed ("speed", 100 % by default, saved), and two
+ * buttons, Reset ("reset"), which starts again from generation 0, and Step ("step"), which
+ * advances one generation. Changing the input "seed", rewinding the project, or a change of
+ * size of a kept image also start again. A simulation that no view shows is not drawn, and
+ * resumes where it was.
  *
  * A class that needs more than the file can say, such as presets that set several
  * settings at once, derives from this one and adds its settings in C++.
@@ -58,12 +78,15 @@ public:
   /// Makes a generator of a shader that IsfShader::isValid().
   IsfGenerator(const ShaderPtr& shader, uid id = NULL_UID, const InputHook& beforeInput = InputHook());
 
+  ~IsfGenerator() override;
+
   /// Returns the identifier of the shader.
   QString typeName() const override { return _shader->id(); }
 
   QString generatorName() const override { return _shader->name(); }
 
-  /// Animated while the shader reads the time, or a time base or an animator has a speed.
+  /// Animated while the shader reads the time or keeps images, or a time base or an
+  /// animator has a speed.
   bool isAnimated() const override;
 
   /// Returns a small copy of the image, made after a setting changed.
@@ -89,6 +112,15 @@ public:
   /// there is none.
   double generatorValue(const QString& name) const;
 
+  /// Returns the number of generations of a simulation computed since its start; 0 for a
+  /// shader that keeps no image.
+  int generationCount() const { return _generation; }
+
+  /// Id of the speed of a simulation, and of its two buttons.
+  static const char* const SPEED_SETTING;
+  static const char* const RESET_SETTING;
+  static const char* const STEP_SETTING;
+
 protected:
   /// Returns the factor by which the speed of the generator of the given name is
   /// multiplied: 1, unless a derived class makes the speed depend on other settings. It
@@ -104,6 +136,9 @@ protected:
   QString _fragmentShader() const override;
   QString _extraUniforms() const override;
   void _setExtraUniforms(QOpenGLShaderProgram* program) override;
+
+  /// Draws the passes, or the single pass as any shader generator.
+  void _render() override;
 
 private:
   /// The state of a generator: the value of a time base or the phase of an animator, when
@@ -129,8 +164,42 @@ private:
   /// Copies a small mipmap level of the image for the icon.
   void _captureIcon();
 
+  /// Returns the formats of the images of the passes now, for an image of the generator of
+  /// the size given.
+  QVector<PassImages::Format> _passFormats(const QSize& imageSize) const;
+
+  /// Draws the passes into their images, the image of the generator being the target bound.
+  void _renderPasses();
+
+  /// Declares Speed, Reset and Step, for a shader that keeps an image, but those whose
+  /// names the file takes.
+  void _addSimulationSettings(SettingGroup* root);
+
+  /// Starts the simulation again from generation 0, at the next drawing.
+  void _restart();
+
+  /// Returns the speed of the simulation, 1 for 100 %.
+  double _speed() const;
+
   ShaderPtr _shader;
   QVector<GeneratorState> _generators;
+
+  /// The images the passes draw into and read.
+  PassImages _passImages;
+
+  /// True once a failure to draw the passes was written to the log.
+  bool _warnedAboutPasses;
+
+  /// The clock of a simulation, the number of the next generation, and what is due at the
+  /// next drawing: generation 0, the images cleared, generations asked for with Step.
+  SimulationClock _clock;
+  int _generation;
+  bool _startDue;
+  bool _clearDue;
+  int _stepsDue;
+
+  /// The event inputs pressed, until a frame, or a generation of a simulation, sees them.
+  QStringList _pressedEvents;
 
   /// The time of the last drawing, for TIMEDELTA.
   double _lastRenderTime;

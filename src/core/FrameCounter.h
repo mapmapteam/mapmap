@@ -30,7 +30,8 @@ namespace mmp {
 /**
  * Numbers the frames of MapMap, so that what is drawn once per frame, such as the
  * image of a generator, is drawn by the first view that paints and only read by the
- * others. The main window advances it before it asks the views to paint.
+ * others. The main window advances it before it asks the views to paint. It also knows
+ * how many frames MapMap shows per second.
  */
 namespace FrameCounter {
 
@@ -39,6 +40,13 @@ quint64 current();
 
 /// Starts a new frame.
 void advance();
+
+/// Returns the number of frames MapMap shows per second, as the preferences set it.
+double framesPerSecond();
+
+/// Sets the number of frames MapMap shows per second; the main window calls it when the
+/// preference changes.
+void setFramesPerSecond(double fps);
 
 } // namespace FrameCounter
 

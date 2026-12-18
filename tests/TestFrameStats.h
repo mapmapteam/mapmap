@@ -29,6 +29,7 @@ private slots:
   void oldSamplesLeaveTheWindow();
   void fullBufferKeepsTheNewestSamples();
   void droppedFrames();
+  void generationsPerFrame();
   void pathAndName();
   void liveInstancesAreListed();
   void summaryLine();
