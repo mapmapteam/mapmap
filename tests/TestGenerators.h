@@ -50,6 +50,7 @@ private slots:
   void colorWheelColors();
   void intermediateImageGivesBackTheFramebuffer();
   void intermediateImagesTakeTurns();
+  void floatImagesAreTriedOnce();
   void drawingIsTimedWhenEnabled();
   void isfGeneratorDeclaresItsInputs();
   void isfGeneratorDrawsItsInputs();

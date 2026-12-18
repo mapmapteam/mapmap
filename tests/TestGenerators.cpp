@@ -14,6 +14,7 @@
 
 #include "TestGenerators.h"
 
+#include "FloatImages.h"
 #include "FrameCounter.h"
 #include "Generators.h"
 #include "IntermediateImage.h"
@@ -1059,6 +1060,29 @@ void TestGenerators::intermediateImagesTakeTurns()
   for (GLuint id : image.textureIds())
     glDeleteTextures(1, &id);
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::floatImagesAreTriedOnce()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Tried in a context of its own: the caller's is current again after.
+  const bool supported = FloatImages::isSupported();
+  QCOMPARE(QOpenGLContext::currentContext(), &gl.context);
+  QCOMPARE(FloatImages::reason().isEmpty(), supported);
+
+  // Remembered: the same answer, without a second try.
+  QCOMPARE(FloatImages::isSupported(), supported);
+  QCOMPARE(QOpenGLContext::currentContext(), &gl.context);
+
+  // Each machine of the automated builds says what its graphics card does.
+  if (supported)
+    qInfo("Images of floating-point numbers are drawn into on this machine.");
+  else
+    qInfo("Images of floating-point numbers are not drawn into on this machine: %s",
+          qPrintable(FloatImages::reason()));
 }
 
 void TestGenerators::drawingIsTimedWhenEnabled()

@@ -20,6 +20,7 @@ HEADERS += $$PWD/BlendMode.h \
     $$PWD/Generators.h \
     $$PWD/GamepadEvent.h \
     $$PWD/IntermediateImage.h \
+    $$PWD/FloatImages.h \
     $$PWD/Group.h \
     $$PWD/Layer.h \
     $$PWD/Link.h \
@@ -68,6 +69,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/Generators.cpp \
     $$PWD/GamepadEvent.cpp \
     $$PWD/IntermediateImage.cpp \
+    $$PWD/FloatImages.cpp \
     $$PWD/Group.cpp \
     $$PWD/BlendMode.cpp \
     $$PWD/Layer.cpp \
