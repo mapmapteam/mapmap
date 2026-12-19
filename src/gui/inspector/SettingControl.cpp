@@ -20,6 +20,8 @@
 
 #include "SettingControl.h"
 
+#include "FontControl.h"
+
 #include <cmath>
 
 #include <QColor>
@@ -27,9 +29,11 @@
 #include <QFileInfo>
 #include <QFontMetrics>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QMouseEvent>
+#include <QPlainTextEdit>
 #include <QPainter>
 #include <QPainterPath>
 #include <QResizeEvent>
@@ -44,6 +48,12 @@
 namespace mmp {
 
 namespace {
+
+/// Side of the icon of a link between two settings, in pixels.
+const int LINK_ICON_SIZE = 14;
+
+/// Number of lines shown by a field of several lines; more scroll.
+const int MULTILINE_FIELD_LINES = 4;
 
 /// Height of the track of a slider or a range bar, in pixels.
 const int TRACK_HEIGHT = 4;
@@ -235,8 +245,13 @@ SettingControl* SettingControl::create(SettingGroup* root, Setting* setting, boo
   case SettingInfo::Boolean:
     if (setting->info().isMomentary())
       return new ButtonControl(root, path, parent);
+    if (setting->info().isLinkToggle())
+      return new LinkControl(root, path, parent);
     return new SwitchControl(root, path, parent);
   case SettingInfo::Choice:
+    if (setting->info().hasFontFamilies())
+      return new FontControl(root, path, parent);
+    return new ChoiceControl(root, path, parent);
   case SettingInfo::Reference:
     return new ChoiceControl(root, path, parent);
   case SettingInfo::Point:
@@ -249,6 +264,8 @@ SettingControl* SettingControl::create(SettingGroup* root, Setting* setting, boo
     return control;
   }
   case SettingInfo::Text:
+    if (setting->info().isMultiline())
+      return new MultilineTextControl(root, path, parent);
     break;
   }
   return new TextControl(root, path, parent);
@@ -270,6 +287,41 @@ ButtonControl::ButtonControl(SettingGroup* root, const QString& path, QWidget* p
     _button->setToolTip(current->info().description());
   }
   connect(_button, &QToolButton::clicked, this, [this]() { write(true); });
+}
+
+// ---------------------------------------------------------------------------------------------
+// LinkControl
+
+LinkControl::LinkControl(SettingGroup* root, const QString& path, QWidget* parent)
+  : SettingControl(root, path, parent),
+    _button(new QToolButton(this))
+{
+  QHBoxLayout* layout = new QHBoxLayout(this);
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->addWidget(_button);
+  setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+  _button->setCheckable(true);
+  _button->setAutoRaise(true);
+  // As small as the text of the numbers it links, to keep the row narrow.
+  _button->setIconSize(QSize(LINK_ICON_SIZE, LINK_ICON_SIZE));
+  _button->setStyleSheet(QStringLiteral("QToolButton { border: none; padding: 0px; }"));
+  _button->setCursor(Qt::PointingHandCursor);
+  if (Setting* current = setting()) {
+    _button->setToolTip(current->info().description());
+    _button->setAccessibleName(current->info().label());
+  }
+  connect(_button, &QToolButton::clicked, this, [this](bool checked) { write(checked); });
+  refresh();
+}
+
+void LinkControl::refresh()
+{
+  Setting* current = setting();
+  if (!current)
+    return;
+  const bool linked = current->value().toBool();
+  _button->setChecked(linked);
+  _button->setIcon(QIcon(linked ? QStringLiteral(":/link-levels") : QStringLiteral(":/unlink-levels")));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -686,7 +738,9 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   // only in the menu: chips that come and go would move the rows below.
   Setting* current = setting();
   _previews = current && current->info().previewsWhileBrowsing();
-  if (current && current->info().type() == SettingInfo::Choice && !current->info().hasOptionsProvider()) {
+  // Neither are names of fonts, which the menu writes in their font and completes.
+  if (current && current->info().type() == SettingInfo::Choice && !current->info().hasOptionsProvider()
+      && !current->info().hasFontFamilies()) {
     QStringList labels;
     QStringList descriptions;
     for (const SettingOption& option : current->info().options()) {
@@ -712,6 +766,7 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   _menu->setMinimumContentsLength(MENU_MIN_CHARACTERS);
   // Options that come from a provider may change: ask for them each time the menu opens.
   _menu->setAboutToShow([this]() {
+    menuAboutToOpen();
     _fillMenu();
     if (_previews && setting())
     {
@@ -727,7 +782,7 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   });
   connect(_menu, QOverload<int>::of(&QComboBox::highlighted), this, [this](int index) {
     if (_browsing && !_filling && index >= 0 && index < _optionIds.size())
-      _preview(_optionIds.at(index));
+      preview(_optionIds.at(index));
   });
   // The menu closes before it says which line was chosen: the value is put back a moment later,
   // unless a line was.
@@ -740,7 +795,7 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
       if (!_restorePending)
         return;
       _restorePending = false;
-      _preview(_valueBeforeMenu);
+      preview(_valueBeforeMenu);
       refresh();
     }, Qt::QueuedConnection);
   });
@@ -799,12 +854,20 @@ void ChoiceControl::_fillMenu()
     return;
   _filling = true;
   const QString value = current->value().toString();
-  const QList<SettingOption> options = current->info().options();
+  const QList<SettingOption> options = menuOptions();
   _menu->clear();
   _optionIds.clear();
   int selected = -1;
+  QString group;
   for (const SettingOption& option : options) {
-    if (option.id == value)
+    // A line between two groups; it has no id, and the menu never chooses it.
+    if (!_optionIds.isEmpty() && option.group != group) {
+      _menu->insertSeparator(_menu->count());
+      _optionIds << QString();
+    }
+    group = option.group;
+    // The first of two entries with the value is the one shown as chosen.
+    if (option.id == value && selected < 0)
       selected = _optionIds.size();
     _menu->addItem(option.label);
     if (!option.description.isEmpty())
@@ -826,7 +889,13 @@ void ChoiceControl::_fillMenu()
   _filling = false;
 }
 
-void ChoiceControl::_preview(const QVariant& value)
+QList<SettingOption> ChoiceControl::menuOptions() const
+{
+  Setting* current = setting();
+  return current ? current->info().options() : QList<SettingOption>();
+}
+
+void ChoiceControl::preview(const QVariant& value)
 {
   Setting* current = setting();
   if (current && current->value() != value && current->setValue(value))
@@ -924,6 +993,76 @@ void TextControl::refresh()
   if (!_field->hasFocus())
     _field->setCursorPosition(current->info().isFilePath() ? _field->text().size() : 0);
   _field->setReadOnly(current->info().isReadOnly());
+}
+
+// ---------------------------------------------------------------------------------------------
+// MultilineTextControl
+
+MultilineTextControl::MultilineTextControl(SettingGroup* root, const QString& path, QWidget* parent)
+  : SettingControl(root, path, parent),
+    _field(new QPlainTextEdit(this))
+{
+  QHBoxLayout* layout = new QHBoxLayout(this);
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->addWidget(_field, 1);
+  _field->setObjectName(QStringLiteral("multilineSetting"));
+  _field->setTabChangesFocus(true);
+  _field->setLineWrapMode(QPlainTextEdit::WidgetWidth);
+  const int lineHeight = _field->fontMetrics().lineSpacing();
+  _field->setFixedHeight(lineHeight * MULTILINE_FIELD_LINES + 2 * _field->frameWidth()
+                         + 2 * int(_field->document()->documentMargin()));
+  _field->installEventFilter(this);
+  if (Setting* current = setting())
+    _field->setToolTip(tr("%1\nCtrl+Enter shows the text; Escape gives back the one shown.")
+                       .arg(current->info().description()).trimmed());
+  refresh();
+}
+
+void MultilineTextControl::refresh()
+{
+  Setting* current = setting();
+  if (!current)
+    return;
+  // A text being typed stays as it is until it is written or given up.
+  if (!isPending() && _field->toPlainText() != current->value().toString())
+    _field->setPlainText(current->value().toString());
+  _field->setReadOnly(current->info().isReadOnly());
+}
+
+bool MultilineTextControl::isPending() const
+{
+  // setPlainText() clears the mark of the document; typing sets it.
+  const Setting* current = const_cast<MultilineTextControl*>(this)->setting();
+  return current && _field->document()->isModified() && _field->toPlainText() != current->value().toString();
+}
+
+void MultilineTextControl::_commit()
+{
+  if (isPending())
+    write(_field->toPlainText());
+}
+
+bool MultilineTextControl::eventFilter(QObject* watched, QEvent* event)
+{
+  if (watched == _field) {
+    if (event->type() == QEvent::KeyPress) {
+      QKeyEvent* key = static_cast<QKeyEvent*>(event);
+      const bool enter = key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter;
+      if (enter && (key->modifiers() & Qt::ControlModifier)) {
+        _commit();
+        return true;
+      }
+      if (key->key() == Qt::Key_Escape) {
+        if (Setting* current = setting())
+          _field->setPlainText(current->value().toString());
+        return true;
+      }
+    }
+    else if (event->type() == QEvent::FocusOut) {
+      _commit();
+    }
+  }
+  return SettingControl::eventFilter(watched, event);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1295,15 +1434,16 @@ ColorControl::ColorControl(SettingGroup* root, const QString& path, QWidget* par
     if (!_field->isModified())
       return;
     _field->setModified(false);
-    const QColor color(_field->text().trimmed());
-    if (!color.isValid()) {
+    Setting* current = setting();
+    if (!current)
+      return;
+    // #AARRGGBB changes the opacity only of a colour that lets it be changed.
+    const QColor kept = ColorPicker::colorOfCode(_field->text(), current->value().value<QColor>(),
+                                                 current->info().isAlphaEditable());
+    if (!kept.isValid()) {
       refresh();
       return;
     }
-    // The code has no alpha: keep the one of the setting.
-    QColor kept = color;
-    if (Setting* current = setting())
-      kept.setAlpha(current->value().value<QColor>().alpha());
     if (write(kept))
       ColorPicker::addRecentColor(kept);
   });
@@ -1312,6 +1452,12 @@ ColorControl::ColorControl(SettingGroup* root, const QString& path, QWidget* par
   line->addStretch(1);
   layout->addLayout(line);
   refresh();
+}
+
+bool ColorControl::_alphaEditable()
+{
+  Setting* current = setting();
+  return current && current->info().isAlphaEditable();
 }
 
 void ColorControl::setSwatchText(const QString& text)
@@ -1346,6 +1492,7 @@ void ColorControl::setPickerShown(bool shown)
   if (shown && _compact) {
     if (!_picker) {
       _picker = new ColorPicker(this);
+      _picker->setAlphaShown(_alphaEditable());
       _picker->setWindowFlags(Qt::Popup);
       _picker->installEventFilter(this);
       connect(_picker, &ColorPicker::colorChanged, this, [this](const QColor& color) { write(color); });
@@ -1363,6 +1510,7 @@ void ColorControl::setPickerShown(bool shown)
   }
   if (shown && !_picker) {
     _picker = new ColorPicker(this);
+    _picker->setAlphaShown(_alphaEditable());
     // The code is already on the line of the swatch.
     _picker->setCodeShown(false);
     connect(_picker, &ColorPicker::colorChanged, this, [this](const QColor& color) { write(color); });
@@ -1387,10 +1535,13 @@ void ColorControl::refresh()
   const QColor color = current->value().value<QColor>();
   // Its text in black on a light colour, such as yellow, in white on a dark one.
   const QColor text = color.lightnessF() > SWATCH_TEXT_LIGHTNESS ? QColor(Qt::black) : QColor(Qt::white);
+  // A transparent colour shows the panel through it.
+  const QString background = QStringLiteral("rgba(%1, %2, %3, %4)")
+      .arg(color.red()).arg(color.green()).arg(color.blue()).arg(color.alpha());
   _swatch->setStyleSheet(QStringLiteral("QToolButton { background-color: %1; border: 1px solid palette(mid);"
                                         " color: %2; font-weight: bold; }")
-                         .arg(color.name(), text.name()));
-  showInField(_field, color.name().toUpper());
+                         .arg(background, text.name()));
+  showInField(_field, _alphaEditable() ? ColorPicker::codeOf(color) : color.name().toUpper());
   if (_picker)
     _picker->setColor(color);
 }

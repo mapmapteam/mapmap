@@ -33,6 +33,7 @@
 
 class QAbstractButton;
 class QLineEdit;
+class QPlainTextEdit;
 class QToolButton;
 
 namespace mmp {
@@ -216,6 +217,24 @@ private:
   QToolButton* _button;
 };
 
+/// The link between the settings on each side of it in a row, for a Boolean shown as one
+/// (see SettingInfo::linkToggle()): a chain, closed while the value is true.
+class LinkControl : public SettingControl {
+  Q_OBJECT
+
+public:
+  /// Creates the control.
+  LinkControl(SettingGroup* root, const QString& path, QWidget* parent = nullptr);
+
+  void refresh() override;
+
+  /// Returns the button, for tests.
+  QToolButton* button() const { return _button; }
+
+private:
+  QToolButton* _button;
+};
+
 /// A switch for a boolean.
 class SwitchControl : public SettingControl {
   Q_OBJECT
@@ -271,7 +290,8 @@ private:
 
 /// A choice or a reference: chips that go onto a few lines when they fit, a menu otherwise.
 /// Options that may change while MapMap runs (a reference, or options given by a function)
-/// always make a menu. An entry that disappeared is still shown in the menu.
+/// always make a menu. An entry that disappeared is still shown in the menu. The menu draws a
+/// line between two options of different groups (see SettingOption::group).
 ///
 /// For a setting that previews while browsing (SettingInfo::previewWhileBrowsing()), each
 /// line of the open menu that the arrows or the mouse reach is written at once, and closing
@@ -299,19 +319,26 @@ public:
   /// Returns the menu; hidden while the chips are shown.
   QComboBox* menu() const { return _menu; }
 
-  /// Returns the ids of the entries of the menu, in the order shown.
+  /// Returns the ids of the entries of the menu, in the order shown; empty for a line
+  /// between two groups.
   QStringList optionIds() const { return _optionIds; }
 
 protected:
   void resizeEvent(QResizeEvent* event) override;
   bool eventFilter(QObject* watched, QEvent* event) override;
 
+  /// Returns the options of the menu, in the order shown: those of the setting.
+  virtual QList<SettingOption> menuOptions() const;
+
+  /// Called before the menu opens and is filled; does nothing.
+  virtual void menuAboutToOpen() {}
+
+  /// Writes a value shown while browsing, without filling the menu again.
+  void preview(const QVariant& value);
+
 private:
   /// Fills the menu with the current options, and the value when it is not one of them.
   void _fillMenu();
-
-  /// Writes a value shown while browsing, without filling the menu again.
-  void _preview(const QVariant& value);
 
 
   /// Shows the chips or the menu, for that width.
@@ -359,6 +386,34 @@ private:
 };
 
 /// A square in which the user drags a point.
+/// A field of several lines, for a Text that is one (see SettingInfo::multiline()): Enter
+/// starts a line, Ctrl+Enter or leaving the field writes the text, Escape gives back the text
+/// written, so that a text is shown only once it is finished.
+class MultilineTextControl : public SettingControl {
+  Q_OBJECT
+
+public:
+  /// Creates the control.
+  MultilineTextControl(SettingGroup* root, const QString& path, QWidget* parent = nullptr);
+
+  void refresh() override;
+
+  /// Returns the field, for tests.
+  QPlainTextEdit* field() const { return _field; }
+
+  /// Returns true while the field holds a text that is not written yet.
+  bool isPending() const;
+
+protected:
+  bool eventFilter(QObject* watched, QEvent* event) override;
+
+private:
+  /// Writes the text of the field, if it changed.
+  void _commit();
+
+  QPlainTextEdit* _field;
+};
+
 class PointPad : public QWidget {
   Q_OBJECT
 
@@ -520,6 +575,9 @@ protected:
   bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
+  /// Returns true when the colour may be made transparent here (see SettingInfo::editableAlpha()).
+  bool _alphaEditable();
+
   QToolButton* _swatch;
   QLineEdit* _field;
   ColorPicker* _picker;

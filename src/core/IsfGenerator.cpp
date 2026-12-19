@@ -59,7 +59,7 @@ const char* const ISF_UNIFORMS =
 } // namespace
 
 IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& beforeInput)
-  : ShaderGenerator(id),
+  : ShaderGenerator(id, DEFAULT_SIZE, shader->hasRectangularImage() ? RectangularImage : SquareImage),
     _shader(shader),
     _lastRenderTime(0),
     _iconDue(true)

@@ -538,6 +538,33 @@ void TestIsfShader::readsWhatAnEffectReads()
   QCOMPARE(int(shader.extent()), extent);
 }
 
+void TestIsfShader::readsTheShapeOfTheImage()
+{
+  const QByteArray code = "void main() { gl_FragColor = vec4(1.0); }\n";
+
+  // Square by default, as a shader of other software expects.
+  const IsfShader plain = shaderOf(R"({ "INPUTS": [] })", code);
+  QVERIFY2(plain.isValid(), qPrintable(plain.error()));
+  QVERIFY(!plain.hasRectangularImage());
+
+  const IsfShader rectangle = shaderOf(R"({ "IMAGE_SHAPE": "rectangle", "INPUTS": [] })", code);
+  QVERIFY2(rectangle.warnings().isEmpty(), qPrintable(rectangle.warnings().join("\n")));
+  QVERIFY(rectangle.hasRectangularImage());
+
+  const IsfShader square = shaderOf(R"({ "IMAGE_SHAPE": "square", "INPUTS": [] })", code);
+  QVERIFY2(square.warnings().isEmpty(), qPrintable(square.warnings().join("\n")));
+  QVERIFY(!square.hasRectangularImage());
+
+  // An unknown value or a number: square, with a warning.
+  for (const QByteArray& value : { QByteArray("\"Rectangle\""), QByteArray("2") })
+  {
+    const IsfShader unknown = shaderOf(R"({ "IMAGE_SHAPE": )" + value + R"(, "INPUTS": [] })", code);
+    QVERIFY2(unknown.isValid(), qPrintable(unknown.error()));
+    QCOMPARE(unknown.warnings().size(), 1);
+    QVERIFY(!unknown.hasRectangularImage());
+  }
+}
+
 void TestIsfShader::ignoresUnknownImageKeys()
 {
   // An unknown value, a value of the wrong case, a value that is not a text, an unknown key:

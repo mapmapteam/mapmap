@@ -76,6 +76,7 @@ private slots:
   void layerGroupsAndSharedRow();
   void liveValueShowsMark();
   void colorCodeIsWrittenAndRemembered();
+  void colorOpacityIsEditableWhereAllowed();
   void buttonPressesItsSetting();
   void groupHeaderIsMadeWithTheRows();
   void inactiveRowIsPaleButEditable();
@@ -85,6 +86,15 @@ private slots:
   void labelSaysWhyToo();
   void pickerKeepsHueOfGrey();
   void noHorizontalScrollAtReferenceWidth();
+  void textInspectorFitsTheReferenceWidth();
+  void switchStaysUnderTheOtherControls();
+  void multilineTextWaitsForCtrlEnter();
+  void menuDrawsALineBetweenGroups();
+  void fontMenuListsRecentFontsFirst();
+  void fontFieldCompletesATypedName();
+  void fontCompletionsPreviewAndGoBackOnEscape();
+  void fontFieldArrowsStepThroughTheWholeList();
+  void fontNamesAreDrawnInTheirFont();
   void rowShowsItsKey();
   void effectsHaveNoRowsInTheirElementPage();
   void effectPageShowsOnlyItsGroup();

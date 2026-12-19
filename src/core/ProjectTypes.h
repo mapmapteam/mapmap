@@ -39,6 +39,8 @@ public:
 
   /// A plain colour, drawn by MapMap.
   static const QString COLOR_GENERATOR;
+  /// A text, drawn by MapMap.
+  static const QString TEXT_GENERATOR;
   /// A still image file.
   static const QString IMAGE;
   /// A video file.

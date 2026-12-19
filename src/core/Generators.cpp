@@ -271,10 +271,11 @@ void ColorWheelGenerator::read(const QJsonObject& obj)
 }
 
 ColorGenerator::ColorGenerator(int id)
-  : ShaderGenerator(id, DEFAULT_COLOR_SIZE)
+  : ShaderGenerator(id, DEFAULT_COLOR_SIZE, RectangularImage)
 {
   settings()->addSetting(SettingInfo::color("color", tr("Color"))
                          .defaultValue(DEFAULT_GENERATOR_COLOR)
+                         .editableAlpha()
                          .description(tr("The colour of the whole image, transparency included.")));
   _addShaderInput("color");
 }

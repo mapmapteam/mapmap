@@ -355,11 +355,17 @@ InspectorRow::InspectorRow(const QString& label, const QList<SettingControl*>& c
 
   QHBoxLayout* controlLayout = new QHBoxLayout;
   controlLayout->setSpacing(ROW_SPACING);
+  bool grows = false;
   for (SettingControl* control : _controls) {
     control->setParent(this);
     controlLayout->addWidget(control, 1);
     connect(control, &SettingControl::edited, this, &InspectorRow::edited);
+    grows = grows || (control->sizePolicy().horizontalPolicy() & QSizePolicy::GrowFlag);
   }
+  // Controls of a fixed width, such as a switch, stay at the start of the row, and the row
+  // takes the width of the page, its label under the others.
+  if (!grows)
+    controlLayout->addStretch(1);
   layout->addLayout(controlLayout, 1);
   // The button of a link, shown when a setting of the row is linked; its room is kept.
   _linkButton->setFixedWidth(LINK_BUTTON_ROOM);
@@ -974,7 +980,9 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
         made << _buildRow(label, sharedRows.value(rowId));
       }
       else {
-        made << _buildRow(info.label(), { setting });
+        // A row described alone keeps its label, shorter than that of its setting.
+        const QString rowLabel = rowId.isEmpty() ? QString() : group->displayRowLabel(rowId);
+        made << _buildRow(rowLabel.isEmpty() ? info.label() : rowLabel, { setting });
       }
       if (!group->rowBadgeInPanel().isEmpty())
         static_cast<InspectorRow*>(made.last())->showBadge(group->rowBadgeInPanel());

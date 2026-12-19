@@ -54,6 +54,7 @@ HEADERS += \
     $$CORE/EffectRenderer.h \
     $$CORE/EffectTypes.h \
     $$CORE/Generators.h \
+    $$CORE/TextGenerator.h \
     $$CORE/LegacyPatterns.h \
     $$CORE/PendingSource.h \
     $$CORE/Serializable.h \
@@ -120,6 +121,7 @@ HEADERS += \
     TestShapeGeometry.h \
     TestShapeRenderer.h \
     TestGenerators.h \
+    TestTextGenerator.h \
     TestCanvasOverlay.h \
     TestHandleModeKeys.h \
     TestLevelSlider.h \
@@ -169,6 +171,7 @@ SOURCES += \
     $$CORE/EffectRenderer.cpp \
     $$CORE/EffectTypes.cpp \
     $$CORE/Generators.cpp \
+    $$CORE/TextGenerator.cpp \
     $$CORE/LegacyPatterns.cpp \
     $$CORE/PendingSource.cpp \
     $$CORE/Serializable.cpp \
@@ -235,6 +238,7 @@ SOURCES += \
     TestShapeGeometry.cpp \
     TestShapeRenderer.cpp \
     TestGenerators.cpp \
+    TestTextGenerator.cpp \
     TestCanvasOverlay.cpp \
     TestHandleModeKeys.cpp \
     TestLevelSlider.cpp \
@@ -272,17 +276,19 @@ SOURCES += $$AUTOMAP/AutoMapFrameSource.cpp $$AUTOMAP/AutoMapScan.cpp $$AUTOMAP/
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h $$GUI/inspector/ChoiceChips.h \
-    $$GUI/inspector/ColorPicker.h $$GUI/inspector/Inspector.h
+    $$GUI/inspector/ColorPicker.h $$GUI/inspector/FontControl.h $$GUI/inspector/Inspector.h
 # The canvases, whose colors the color picker reads.
 HEADERS += $$GUI/CanvasOverlay.h $$GUI/CanvasWindow.h
 SOURCES += $$GUI/CanvasOverlay.cpp $$GUI/CanvasWindow.cpp
 SOURCES += $$GUI/inspector/SettingFormat.cpp $$GUI/inspector/SettingControl.cpp $$GUI/inspector/ChoiceChips.cpp \
-    $$GUI/inspector/ColorPicker.cpp $$GUI/inspector/Inspector.cpp
+    $$GUI/inspector/ColorPicker.cpp $$GUI/inspector/FontControl.cpp $$GUI/inspector/Inspector.cpp
 
 # Projects read by TestProjectRoundTrip.
 DEFINES += MAPMAP_TEST_FIXTURES_DIR=\\\"$$PWD/fixtures\\\"
 # The lists of languages, read from the sources by TestTranslations.
 DEFINES += MAPMAP_SOURCE_DIR=\\\"$$PWD/..\\\"
+# The fonts that the Text generator offers first (see TextGenerator).
+RESOURCES += $$PWD/../resources/fonts.qrc
 # The shipped shaders, read from the sources.
 DEFINES += MAPMAP_SHADERS_SOURCE_DIR=\\\"$$PWD/../resources/shaders\\\"
 

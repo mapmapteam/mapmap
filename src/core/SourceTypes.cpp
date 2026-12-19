@@ -20,6 +20,7 @@
 #include "SourceTypes.h"
 
 #include "Generators.h"
+#include "TextGenerator.h"
 #include "Source.h"
 
 #include <algorithm>
@@ -73,6 +74,13 @@ void SourceTypeRegistry::_addBuiltinTypes()
   color.shortcut = QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A);
   color.menuOrder = COLOR_MENU_ORDER;
   add(color);
+
+  SourceTypeInfo text = SourceTypeInfo::ofClass<TextGenerator>(
+      ProjectTypes::TEXT_GENERATOR, SourceTypeInfo::Generator, []() { return TextGenerator::tr("Text"); });
+  text.menuText = []() { return TextGenerator::tr("&Text"); };
+  text.toolTip = []() { return TextGenerator::tr("Add a text generator"); };
+  text.menuOrder = TEXT_MENU_ORDER;
+  add(text);
 }
 
 void SourceTypeRegistry::add(const SourceTypeInfo& info)

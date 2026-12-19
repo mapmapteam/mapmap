@@ -1,0 +1,179 @@
+{
+    "layers": [
+        {
+            "depth": 1,
+            "destination": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        50,
+                        50
+                    ],
+                    [
+                        650,
+                        50
+                    ],
+                    [
+                        50,
+                        200
+                    ],
+                    [
+                        650,
+                        200
+                    ]
+                ]
+            },
+            "id": 1,
+            "locked": false,
+            "name": "Title",
+            "opacity": 1,
+            "solo": false,
+            "source": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        2048,
+                        0
+                    ],
+                    [
+                        0,
+                        512
+                    ],
+                    [
+                        2048,
+                        512
+                    ]
+                ]
+            },
+            "source_id": 1,
+            "type": "mapmap:texture-layer",
+            "visible": true
+        },
+        {
+            "depth": 2,
+            "destination": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        100,
+                        250
+                    ],
+                    [
+                        400,
+                        250
+                    ],
+                    [
+                        100,
+                        550
+                    ],
+                    [
+                        400,
+                        550
+                    ]
+                ]
+            },
+            "id": 2,
+            "locked": false,
+            "name": "Credits",
+            "opacity": 1,
+            "solo": false,
+            "source": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1024,
+                        0
+                    ],
+                    [
+                        0,
+                        1024
+                    ],
+                    [
+                        1024,
+                        1024
+                    ]
+                ]
+            },
+            "source_id": 2,
+            "type": "mapmap:texture-layer",
+            "visible": true
+        }
+    ],
+    "sources": [
+        {
+            "type": "mapmap:text",
+            "id": 1,
+            "name": "Title",
+            "locked": false,
+            "opacity": 1,
+            "x": 0,
+            "y": 0,
+            "width": 2048,
+            "height": 512,
+            "text": "Bienvenue\nà Sutton",
+            "font": "Fraunces 72pt",
+            "bold": true,
+            "italic": false,
+            "fit": false,
+            "size": 160,
+            "color": "#c8ffc800",
+            "background": "#80000028",
+            "h_align": "left",
+            "v_align": "bottom",
+            "wrap": "anywhere",
+            "text_direction": "right_to_left",
+            "style": "both",
+            "outline_width": 0.05,
+            "outline_color": "#000000",
+            "smooth": false
+        },
+        {
+            "type": "mapmap:text",
+            "id": 2,
+            "name": "Credits",
+            "locked": false,
+            "opacity": 0.75,
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 1024,
+            "text": "Missing font",
+            "font": "No Such Font For MapMap",
+            "bold": false,
+            "italic": true,
+            "fit": true,
+            "size": 128,
+            "color": "#ffffff",
+            "background": "#00000000",
+            "h_align": "center",
+            "v_align": "middle",
+            "wrap": "word",
+            "text_direction": "auto",
+            "style": "fill",
+            "outline_width": 0.02,
+            "outline_color": "#000000",
+            "smooth": true
+        }
+    ],
+    "version": "1.0.0-beta.2"
+}

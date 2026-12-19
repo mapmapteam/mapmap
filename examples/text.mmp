@@ -1,0 +1,234 @@
+{
+    "layers": [
+        {
+            "depth": 1,
+            "destination": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        96,
+                        96
+                    ],
+                    [
+                        1824,
+                        96
+                    ],
+                    [
+                        96,
+                        528
+                    ],
+                    [
+                        1824,
+                        528
+                    ]
+                ]
+            },
+            "id": 1,
+            "locked": false,
+            "name": "Title",
+            "opacity": 1,
+            "solo": false,
+            "source": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        2048,
+                        0
+                    ],
+                    [
+                        0,
+                        512
+                    ],
+                    [
+                        2048,
+                        512
+                    ]
+                ]
+            },
+            "source_id": 1,
+            "type": "mapmap:texture-layer",
+            "visible": true
+        },
+        {
+            "depth": 2,
+            "destination": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        96,
+                        624
+                    ],
+                    [
+                        496,
+                        624
+                    ],
+                    [
+                        96,
+                        1024
+                    ],
+                    [
+                        496,
+                        1024
+                    ]
+                ]
+            },
+            "id": 2,
+            "locked": false,
+            "name": "Outlined",
+            "opacity": 1,
+            "solo": false,
+            "source": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1024,
+                        0
+                    ],
+                    [
+                        0,
+                        1024
+                    ],
+                    [
+                        1024,
+                        1024
+                    ]
+                ]
+            },
+            "source_id": 2,
+            "type": "mapmap:texture-layer",
+            "visible": true
+        },
+        {
+            "depth": 3,
+            "destination": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        624,
+                        624
+                    ],
+                    [
+                        1424,
+                        624
+                    ],
+                    [
+                        624,
+                        1024
+                    ],
+                    [
+                        1424,
+                        1024
+                    ]
+                ]
+            },
+            "id": 3,
+            "locked": false,
+            "name": "Missing font",
+            "opacity": 1,
+            "solo": false,
+            "source": {
+                "locked": false,
+                "n_columns": 2,
+                "n_rows": 2,
+                "type": "mapmap:mesh",
+                "vertices": [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        1024,
+                        0
+                    ],
+                    [
+                        0,
+                        512
+                    ],
+                    [
+                        1024,
+                        512
+                    ]
+                ]
+            },
+            "source_id": 3,
+            "type": "mapmap:texture-layer",
+            "visible": true
+        }
+    ],
+    "sources": [
+        {
+            "type": "mapmap:text",
+            "id": 1,
+            "name": "Title",
+            "locked": false,
+            "opacity": 1,
+            "x": 0,
+            "y": 0,
+            "width": 2048,
+            "height": 512,
+            "text": "Écrire du texte\nsur une forme",
+            "fit": true,
+            "color": "#ffd447"
+        },
+        {
+            "type": "mapmap:text",
+            "id": 2,
+            "name": "Outlined",
+            "locked": false,
+            "opacity": 1,
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 1024,
+            "text": "MapMap",
+            "font": "Barlow Condensed",
+            "bold": true,
+            "size": 320,
+            "style": "both",
+            "outline_width": 0.04,
+            "outline_color": "#1b2a6b",
+            "color": "#ffffff",
+            "background": "#ff3d6b8f"
+        },
+        {
+            "type": "mapmap:text",
+            "id": 3,
+            "name": "Missing font",
+            "locked": false,
+            "opacity": 1,
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 512,
+            "text": "This font is missing: it is drawn with Atkinson Hyperlegible.",
+            "font": "Helvetica Neue Condensed Black",
+            "size": 72,
+            "h_align": "left",
+            "color": "#9fe8ff"
+        }
+    ],
+    "version": "1.0.0-beta.2"
+}

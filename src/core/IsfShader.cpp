@@ -54,8 +54,15 @@ const int POINT_COMPONENTS = 2;
 /// Keys of the header that MapMap reads or knowingly ignores.
 const char* const HEADER_KEYS[] = {
   "ISFVSN", "VSN", "DESCRIPTION", "CREDIT", "CATEGORIES", "INPUTS", "PASSES",
-  "IMPORTED", "PERSISTENT_BUFFERS", "GENERATORS", "GROUPS"
+  "IMPORTED", "PERSISTENT_BUFFERS", "GENERATORS", "GROUPS", "IMAGE_SHAPE"
 };
+
+/// Key of the header saying whether the image of a generator may be rectangular.
+const char* const IMAGE_SHAPE_KEY = "IMAGE_SHAPE";
+
+/// Values of IMAGE_SHAPE_KEY.
+const char* const SQUARE_IMAGE = "square";
+const char* const RECTANGULAR_IMAGE = "rectangle";
 
 /// Keys of an entry of GROUPS.
 const char* const GROUP_KEYS[] = { "LABEL", "COLLAPSED", "ACTIVE_IF" };
@@ -287,6 +294,14 @@ void IsfShader::_readHeader(const QJsonObject& header)
   for (const QJsonValue& category : categories)
     if (!category.toString().trimmed().isEmpty())
       _categories << category.toString().trimmed();
+
+  // A square image by default, which suits a shader written for any software.
+  const QJsonValue imageShape = header.value(QLatin1String(IMAGE_SHAPE_KEY));
+  if (imageShape.toString() == QLatin1String(RECTANGULAR_IMAGE))
+    _rectangularImage = true;
+  else if (!imageShape.isUndefined() && imageShape.toString() != QLatin1String(SQUARE_IMAGE))
+    _warn(tr("%1: the image shape %2 is unknown: the image stays square.")
+          .arg(_fileName, imageShape.toVariant().toString()));
 
   // Only generators of one pass, without images.
   const QJsonArray passes = header.value(QLatin1String("PASSES")).toArray();

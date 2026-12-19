@@ -124,25 +124,51 @@ namespace {
 /// Sides of the presets of the resolution, in pixels.
 const int RESOLUTION_PRESETS[] = { 256, 512, 1024, 2048, 4096 };
 
-/// Id of the row that shows the preset and the side of the image.
+/// Id of the row that shows the size of the image, and its preset when the image is square.
 const char* const RESOLUTION_ROW = "resolution";
 
+/// Id of the row of the preset of a rectangular image.
+const char* const PRESET_ROW = "resolution_preset";
+
+/// Id of the side of a square image, and the former id of the width and the height.
+const char* const RESOLUTION_ID = "resolution";
+
+/// Ids of the width and the height of a rectangular image, and the former id of the side.
+const char* const WIDTH_ID = "width";
+const char* const HEIGHT_ID = "height";
+
+/// Id of the link between the width and the height.
+const char* const LINKED_ID = "resolution_linked";
+
 /// Returns the presets of the resolution, custom included, as the options of a Choice setting.
-QList<SettingOption> resolutionOptions()
+/// Beside the width and the height, a preset is named by its side alone, to keep the row narrow.
+QList<SettingOption> resolutionOptions(Generator::ImageShape shape)
 {
   QList<SettingOption> options;
   for (int side : RESOLUTION_PRESETS)
-    options.append({ QString::number(side), Generator::tr("%1 × %1").arg(side) });
+    options.append({ QString::number(side), shape == Generator::RectangularImage
+                                            ? QString::number(side)
+                                            : Generator::tr("%1 × %1").arg(side) });
   options.append({ Generator::CUSTOM_RESOLUTION, Generator::tr("Custom") });
   return options;
 }
 
+/// Returns a side kept within 1 and Generator::MAX_SIZE.
+int boundedSide(int side)
+{
+  return qBound(1, side, int(Generator::MAX_SIZE));
+}
+
 } // namespace
 
-Generator::Generator(uid id, int defaultSize)
+Generator::Generator(uid id, int defaultSize, ImageShape shape)
   : Texture(id),
-    _size(qBound(1, defaultSize, int(MAX_SIZE))),
-    _customSize(0),
+    _shape(shape),
+    _width(boundedSide(defaultSize)),
+    _height(boundedSide(defaultSize)),
+    _linked(true),
+    _linkedRatio(1.0),
+    _reading(false),
     _applyingPreset(false),
     _changed(true),
     _renderedFrame(0),
@@ -151,21 +177,27 @@ Generator::Generator(uid id, int defaultSize)
 {
   SettingGroup* root = settings();
   root->describeDisplayRow(QLatin1String(RESOLUTION_ROW), tr("Resolution"));
-  root->addSetting(SettingInfo::choice("resolution_preset", tr("Resolution Preset"), resolutionOptions())
-                   .notStored()
-                   .displayRow(QLatin1String(RESOLUTION_ROW))
-                   .description(tr("Sets the side of the square image to a usual size; Custom brings back the last one typed.")))
-      ->bind([this]() { return QVariant(_resolutionId); },
-             [this](const QVariant& value) { _selectResolution(value.toString()); return true; });
-  root->addSetting(SettingInfo::integer("resolution", tr("Resolution"))
-                   .bounds(1, MAX_SIZE)
-                   .defaultValue(_size)
-                   .unit(SettingInfo::Pixels)
-                   .formerId(QStringLiteral("width"))
-                   .displayRow(QLatin1String(RESOLUTION_ROW))
-                   .description(tr("The width and height of the square generated image, in pixels.")))
-      ->bind([this]() { return QVariant(_size); },
-             [this](const QVariant& value) { setResolution(value.toInt()); return true; });
+  if (shape == RectangularImage)
+  {
+    // The menu has a row of its own: with the width and the height, the row would be wider
+    // than the panel.
+    _declareRectangularSize(root);
+    root->describeDisplayRow(QLatin1String(PRESET_ROW), tr("Preset"));
+    _declarePreset(root, shape, QLatin1String(PRESET_ROW));
+  }
+  else
+  {
+    _declarePreset(root, shape, QLatin1String(RESOLUTION_ROW));
+    root->addSetting(SettingInfo::integer(RESOLUTION_ID, tr("Resolution"))
+                     .bounds(1, MAX_SIZE)
+                     .defaultValue(_width)
+                     .unit(SettingInfo::Pixels)
+                     .formerId(QLatin1String(WIDTH_ID))
+                     .displayRow(QLatin1String(RESOLUTION_ROW))
+                     .description(tr("The width and height of the square generated image, in pixels.")))
+        ->bind([this]() { return QVariant(_width); },
+               [this](const QVariant& value) { setResolution(value.toInt()); return true; });
+  }
   _followResolution();
 
   // Any change of setting may change the image, but those of its effects, which are drawn
@@ -177,6 +209,49 @@ Generator::Generator(uid id, int defaultSize)
     if (path == QLatin1String("name"))
       _frameStats.setName(getName());
   });
+}
+
+void Generator::_declarePreset(SettingGroup* root, ImageShape shape, const QString& rowId)
+{
+  root->addSetting(SettingInfo::choice("resolution_preset", tr("Resolution Preset"), resolutionOptions(shape))
+                   .notStored()
+                   .displayRow(rowId)
+                   .description(shape == RectangularImage
+                                ? tr("Sets the width and height of the image to a usual square size; Custom brings back the last size typed.")
+                                : tr("Sets the side of the square image to a usual size; Custom brings back the last one typed.")))
+      ->bind([this]() { return QVariant(_resolutionId); },
+             [this](const QVariant& value) { _selectResolution(value.toString()); return true; });
+}
+
+void Generator::_declareRectangularSize(SettingGroup* root)
+{
+  // An image of one side before the width and the height: both read it.
+  root->addSetting(SettingInfo::integer(WIDTH_ID, tr("Width"))
+                   .bounds(1, MAX_SIZE)
+                   .defaultValue(_width)
+                   .unit(SettingInfo::Pixels)
+                   .formerId(QLatin1String(RESOLUTION_ID))
+                   .displayRow(QLatin1String(RESOLUTION_ROW))
+                   .description(tr("The width of the generated image, in pixels.")))
+      ->bind([this]() { return QVariant(_width); },
+             [this](const QVariant& value) { _setWidth(value.toInt()); return true; });
+  root->addSetting(SettingInfo::boolean(LINKED_ID, tr("Link Width and Height"))
+                   .defaultValue(true)
+                   .notStored()
+                   .linkToggle()
+                   .displayRow(QLatin1String(RESOLUTION_ROW))
+                   .description(tr("Keeps the proportions of the image when its width or height changes.")))
+      ->bind([this]() { return QVariant(_linked); },
+             [this](const QVariant& value) { setSizeLinked(value.toBool()); return true; });
+  root->addSetting(SettingInfo::integer(HEIGHT_ID, tr("Height"))
+                   .bounds(1, MAX_SIZE)
+                   .defaultValue(_height)
+                   .unit(SettingInfo::Pixels)
+                   .formerId(QLatin1String(RESOLUTION_ID))
+                   .displayRow(QLatin1String(RESOLUTION_ROW))
+                   .description(tr("The height of the generated image, in pixels.")))
+      ->bind([this]() { return QVariant(_height); },
+             [this](const QVariant& value) { _setHeight(value.toInt()); return true; });
 }
 
 Generator::~Generator()
@@ -193,25 +268,72 @@ void Generator::bind()
 
 void Generator::setResolution(int size)
 {
-  size = qBound(1, size, int(MAX_SIZE));
-  if (size == _size)
+  setImageSize(size, size);
+}
+
+void Generator::setImageSize(int width, int height)
+{
+  width = boundedSide(width);
+  height = _shape == SquareImage ? width : boundedSide(height);
+  if (width == _width && height == _height)
     return;
 
-  const int oldSize = _size;
-  _size = size;
+  const int oldWidth = _width;
+  const int oldHeight = _height;
+  _width = width;
+  _height = height;
   _changed = true;
   if (!_applyingPreset)
     _followResolution();
-  _emitPropertyChanged("resolution");
+  if (_shape == SquareImage)
+  {
+    _emitPropertyChanged(RESOLUTION_ID);
+  }
+  else
+  {
+    if (width != oldWidth)
+      _emitPropertyChanged(WIDTH_ID);
+    if (height != oldHeight)
+      _emitPropertyChanged(HEIGHT_ID);
+  }
   if (Setting* preset = settings()->find("resolution_preset"))
     preset->notifyChanged();
-  emit sizeChanged(int(getId()), oldSize, oldSize, size, size);
+  emit sizeChanged(int(getId()), oldWidth, oldHeight, width, height);
+}
+
+void Generator::setSizeLinked(bool linked)
+{
+  if (_shape == SquareImage || linked == _linked)
+    return;
+  _linked = linked;
+  _linkedRatio = double(_height) / _width;
+  _emitPropertyChanged(LINKED_ID);
+}
+
+void Generator::_setWidth(int width)
+{
+  width = boundedSide(width);
+  if (_linked && !_reading && !_applyingPreset)
+    setImageSize(width, qRound(width * _linkedRatio));
+  else
+    setImageSize(width, _height);
+}
+
+void Generator::_setHeight(int height)
+{
+  height = boundedSide(height);
+  if (_linked && !_reading && !_applyingPreset)
+    setImageSize(qRound(height / _linkedRatio), height);
+  else
+    setImageSize(_width, height);
 }
 
 QString Generator::resolutionPreset() const
 {
+  if (_width != _height)
+    return CUSTOM_RESOLUTION;
   for (int side : RESOLUTION_PRESETS)
-    if (side == _size)
+    if (side == _width)
       return QString::number(side);
   return CUSTOM_RESOLUTION;
 }
@@ -220,20 +342,22 @@ void Generator::_followResolution()
 {
   _resolutionId = resolutionPreset();
   if (_resolutionId == CUSTOM_RESOLUTION)
-    _customSize = _size;
+    _customSize = QSize(_width, _height);
 }
 
 void Generator::_selectResolution(const QString& id)
 {
   if (id == CUSTOM_RESOLUTION)
   {
-    // The resolution of the user's own, if any; otherwise the current one, to change.
+    // The size of the user's own, if any; otherwise the current one, to change.
     _resolutionId = CUSTOM_RESOLUTION;
-    if (_customSize > 0)
+    if (_customSize.isValid() && !_customSize.isEmpty())
     {
       _applyingPreset = true;
-      setResolution(_customSize);
+      setImageSize(_customSize.width(), _customSize.height());
       _applyingPreset = false;
+      if (_linked)
+        _linkedRatio = double(_height) / _width;
     }
     return;
   }
@@ -245,21 +369,38 @@ void Generator::_selectResolution(const QString& id)
     _applyingPreset = true;
     setResolution(side);
     _applyingPreset = false;
+    // A square preset makes the proportions those of a square.
+    _linkedRatio = 1.0;
     return;
   }
 }
 
 void Generator::read(const QJsonObject& obj)
 {
+  _reading = true;
   Texture::read(obj);
-  // The resolution read is the user's own only when it matches no preset.
-  _customSize = 0;
+  _reading = false;
+  // The size read is the user's own only when it matches no preset.
+  _customSize = QSize();
   _followResolution();
+  if (_shape == RectangularImage)
+  {
+    // The link is not saved: a square is linked, a rectangle is not.
+    const bool linked = (_width == _height);
+    if (linked != _linked)
+    {
+      _linked = linked;
+      _emitPropertyChanged(LINKED_ID);
+    }
+    _linkedRatio = double(_height) / _width;
+  }
 }
 
 QStringList Generator::_reservedKeys() const
 {
-  return Texture::_reservedKeys() << QStringLiteral("height");
+  if (_shape == RectangularImage)
+    return Texture::_reservedKeys();
+  return Texture::_reservedKeys() << QLatin1String(HEIGHT_ID);
 }
 
 void Generator::update()
@@ -282,7 +423,7 @@ void Generator::update()
 
   _changed = false;
   _renderedFrame = frame;
-  if (_image.render(QSize(_size, _size), [this]() { _render(); }))
+  if (_image.render(QSize(_width, _height), [this]() { _render(); }))
     _renderCount++;
 
   if (measuring)
@@ -324,8 +465,8 @@ void Generator::_doPause()
   }
 }
 
-ShaderGenerator::ShaderGenerator(uid id, int defaultSize)
-  : Generator(id, defaultSize)
+ShaderGenerator::ShaderGenerator(uid id, int defaultSize, ImageShape shape)
+  : Generator(id, defaultSize, shape)
 {
 }
 

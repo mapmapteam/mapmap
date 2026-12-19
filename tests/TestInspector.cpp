@@ -20,6 +20,7 @@
 
 #include "TestInspector.h"
 
+#include <QPlainTextEdit>
 #include <QScopeGuard>
 #include "LearnMode.h"
 
@@ -28,6 +29,10 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QComboBox>
+#include <QCompleter>
+#include <QAbstractItemView>
+#include <QStringListModel>
+#include <QPainter>
 #include <QCoreApplication>
 #include <QLabel>
 #include <QLineEdit>
@@ -41,8 +46,10 @@
 #include "ChoiceChips.h"
 #include "ColorPicker.h"
 #include "Effect.h"
+#include "TextGenerator.h"
 #include "Generators.h"
 #include "EffectInspector.h"
+#include "FontControl.h"
 #include "Inspector.h"
 #include "Layer.h"
 #include "Mesh.h"
@@ -1041,6 +1048,38 @@ void TestInspector::colorCodeIsWrittenAndRemembered()
   QCOMPARE(control->picker()->color().rgb(), written.rgb());
 }
 
+void TestInspector::colorOpacityIsEditableWhereAllowed()
+{
+  SettingGroup root;
+  Setting* fixed = root.addSetting(SettingInfo::color("fixed", "Fixed").defaultValue(QColor(0, 0, 255, 128)));
+  Setting* free = root.addSetting(SettingInfo::color("free", "Free").defaultValue(QColor(Qt::white))
+                                  .editableAlpha());
+  InspectorPage page(&root, "test");
+  ColorControl* fixedControl = qobject_cast<ColorControl*>(page.control("fixed"));
+  ColorControl* freeControl = qobject_cast<ColorControl*>(page.control("free"));
+
+  // A code of eight digits gives the opacity only where it may change.
+  typeIn(fixedControl->field(), "#40ff0000");
+  QCOMPARE(fixed->value().value<QColor>(), QColor(255, 0, 0, 128));
+  typeIn(freeControl->field(), "#40ff0000");
+  QCOMPARE(free->value().value<QColor>(), QColor(255, 0, 0, 0x40));
+  QCOMPARE(freeControl->field()->text(), QString("#40FF0000"));
+  // Six digits keep it.
+  typeIn(freeControl->field(), "#00ff00");
+  QCOMPARE(free->value().value<QColor>(), QColor(0, 255, 0, 0x40));
+
+  // The bar of opacity shows only where it may change.
+  fixedControl->setPickerShown(true);
+  freeControl->setPickerShown(true);
+  QVERIFY(!fixedControl->picker()->isAlphaShown());
+  QVERIFY(freeControl->picker()->isAlphaShown());
+
+  // An opaque colour has six digits, a transparent one eight, as in project files.
+  QCOMPARE(ColorPicker::codeOf(QColor(255, 136, 0)), QString("#FF8800"));
+  QCOMPARE(ColorPicker::codeOf(QColor(255, 136, 0, 128)), QString("#80FF8800"));
+  QVERIFY(!ColorPicker::colorOfCode("not a colour", QColor(Qt::red), true).isValid());
+}
+
 void TestInspector::pickerKeepsHueOfGrey()
 {
   ColorPicker picker;
@@ -1070,10 +1109,86 @@ void TestInspector::noHorizontalScrollAtReferenceWidth()
   QVERIFY(QTest::qWaitForWindowExposed(&inspector));
 
   for (InspectorPage* page : { surface, media }) {
+    // A page out of sight does not lay its rows out: show it first.
+    inspector.setCurrentPage(page);
+    QCoreApplication::processEvents();
     page->widget()->adjustSize();
     QVERIFY2(page->widget()->minimumSizeHint().width() <= REFERENCE_WIDTH,
              qPrintable(QString::number(page->widget()->minimumSizeHint().width())));
   }
+}
+
+void TestInspector::textInspectorFitsTheReferenceWidth()
+{
+  Source::ptr text(new TextGenerator);
+  Inspector inspector;
+  inspector.setHeader("Text", "Mesh");
+  InspectorPage* media = inspector.addPage("Media", text->settings(), "source");
+  inspector.resize(REFERENCE_WIDTH, TEST_HEIGHT);
+  inspector.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&inspector));
+  media->widget()->adjustSize();
+  QVERIFY2(media->widget()->minimumSizeHint().width() <= REFERENCE_WIDTH,
+           qPrintable(QString::number(media->widget()->minimumSizeHint().width())));
+}
+
+void TestInspector::switchStaysUnderTheOtherControls()
+{
+  SettingGroup root;
+  root.addSetting(SettingInfo::number("opacity", "Opacity").bounds(0.0, 1.0));
+  root.addSetting(SettingInfo::boolean("bold", "Bold"));
+  InspectorPage page(&root, "test");
+  page.resize(REFERENCE_WIDTH, TEST_HEIGHT);
+  page.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&page));
+
+  // The labels in one column, and the switch where the slider starts.
+  InspectorRow* slider = page.row("opacity");
+  InspectorRow* toggle = page.row("bold");
+  QCOMPARE(toggle->x(), slider->x());
+  QCOMPARE(toggle->width(), slider->width());
+  QCOMPARE(page.control("bold")->mapTo(toggle, QPoint()).x(), page.control("opacity")->mapTo(slider, QPoint()).x());
+}
+
+void TestInspector::multilineTextWaitsForCtrlEnter()
+{
+  SettingGroup root;
+  Setting* setting = root.addSetting(SettingInfo::text("text", "Text").multiline().defaultValue("One"));
+  std::unique_ptr<SettingControl> made(SettingControl::create(&root, setting, false));
+  MultilineTextControl* control = qobject_cast<MultilineTextControl*>(made.get());
+  QVERIFY(control);
+  QPlainTextEdit* field = control->field();
+  QCOMPARE(field->toPlainText(), QString("One"));
+  control->show();
+  field->setFocus();
+
+  // Enter starts a line; the setting waits.
+  field->moveCursor(QTextCursor::End);
+  QTest::keyClick(field, Qt::Key_Return);
+  QTest::keyClicks(field, "Two");
+  QCOMPARE(field->toPlainText(), QString("One\nTwo"));
+  QVERIFY(control->isPending());
+  QCOMPARE(setting->value().toString(), QString("One"));
+
+  // A change from elsewhere does not erase the text being typed.
+  control->refresh();
+  QCOMPARE(field->toPlainText(), QString("One\nTwo"));
+
+  // Ctrl+Enter writes it.
+  QTest::keyClick(field, Qt::Key_Return, Qt::ControlModifier);
+  QCOMPARE(setting->value().toString(), QString("One\nTwo"));
+  QVERIFY(!control->isPending());
+
+  // Escape gives back the text written.
+  QTest::keyClicks(field, "!");
+  QTest::keyClick(field, Qt::Key_Escape);
+  QCOMPARE(field->toPlainText(), QString("One\nTwo"));
+  QCOMPARE(setting->value().toString(), QString("One\nTwo"));
+
+  // Once written elsewhere, the field shows the new text.
+  setting->setValue("Three");
+  control->refresh();
+  QCOMPARE(field->toPlainText(), QString("Three"));
 }
 
 void TestInspector::rowShowsItsKey()
@@ -1419,4 +1534,285 @@ void TestInspector::labelSaysWhyToo()
   page.refresh("three_colors");
   QCOMPARE(page.row("color_c")->label()->toolTip(), QString("Color C\nThe third colour."));
   QCOMPARE(page.row("three_colors")->label()->toolTip(), QString("Three Colors"));
+}
+
+namespace {
+
+/// Two fonts shipped with MapMap, then three names that are not fonts of any computer.
+const QString ATKINSON = QStringLiteral("Atkinson Hyperlegible");
+const QString FRAUNCES = QStringLiteral("Fraunces 72pt");
+const QString ALPHA = QStringLiteral("Alpha Of The Tests");
+const QString BETA_SANS = QStringLiteral("Beta Sans Of The Tests");
+const QString BETA_SERIF = QStringLiteral("Beta Serif Of The Tests");
+
+/// What a menu gives as the description of a line between two groups.
+const QString SEPARATOR = QStringLiteral("separator");
+
+/// Size of the image a line of a list of fonts is drawn in, in pixels.
+const QSize FONT_LINE_SIZE(280, 30);
+
+/// A choice among five fonts in two groups, at the first one, that previews while browsing.
+Setting* addFonts(SettingGroup& root)
+{
+  const QList<SettingOption> options = {
+    { ATKINSON, ATKINSON, QString(), "shipped" },
+    { FRAUNCES, FRAUNCES, QString(), "shipped" },
+    { ALPHA, ALPHA, QString(), "computer" },
+    { BETA_SANS, BETA_SANS, QString(), "computer" },
+    { BETA_SERIF, BETA_SERIF, QString(), "computer" },
+  };
+  return root.addSetting(SettingInfo::choice("font", "Font", options)
+                         .fontFamilies().previewWhileBrowsing().defaultValue(ATKINSON));
+}
+
+/// Returns the control of the fonts, shown, with the keyboard in its field.
+std::unique_ptr<FontControl> shownFontControl(SettingGroup& root, Setting* font)
+{
+  std::unique_ptr<FontControl> control(qobject_cast<FontControl*>(SettingControl::create(&root, font, false)));
+  if (control) {
+    control->show();
+    control->menu()->lineEdit()->setFocus();
+    control->menu()->lineEdit()->selectAll();
+  }
+  return control;
+}
+
+/// Returns a line of a list drawn by a delegate.
+QImage drawnLine(const QAbstractItemDelegate& delegate, const QString& text)
+{
+  QStringListModel model(QStringList { text });
+  QImage image(FONT_LINE_SIZE, QImage::Format_ARGB32_Premultiplied);
+  image.fill(Qt::white);
+  QStyleOptionViewItem option;
+  option.rect = QRect(QPoint(0, 0), FONT_LINE_SIZE);
+  option.font = QApplication::font();
+  option.fontMetrics = QFontMetrics(option.font);
+  QPainter painter(&image);
+  delegate.paint(&painter, option, model.index(0));
+  painter.end();
+  return image;
+}
+
+}
+
+void TestInspector::menuDrawsALineBetweenGroups()
+{
+  SettingGroup root;
+  Setting* choice = root.addSetting(SettingInfo::choice("choice", "Choice", QList<SettingOption>())
+                                    .optionsProvider([]() {
+                                      return QList<SettingOption> {
+                                        { "a1", "A1", QString(), "a" },
+                                        { "a2", "A2", QString(), "a" },
+                                        { "b1", "B1", QString(), "b" },
+                                      };
+                                    })
+                                    .defaultValue("b1"));
+  ChoiceControl control(&root, "choice");
+  QComboBox* menu = control.menu();
+
+  // One line, between the two groups; it has no id and is not the entry chosen.
+  QCOMPARE(control.optionIds(), QStringList({ "a1", "a2", QString(), "b1" }));
+  QCOMPARE(menu->count(), 4);
+  QCOMPARE(menu->itemData(2, Qt::AccessibleDescriptionRole).toString(), SEPARATOR);
+  QCOMPARE(menu->currentIndex(), 3);
+  Q_UNUSED(choice);
+}
+
+void TestInspector::fontMenuListsRecentFontsFirst()
+{
+  SettingGroup root;
+  Setting* font = addFonts(root);
+  std::unique_ptr<FontControl> control = shownFontControl(root, font);
+  QVERIFY(control);
+  // Names of fonts are never chips, however few they are.
+  QVERIFY(!control->showsChips());
+  QComboBox* menu = control->menu();
+
+  // No font chosen yet: the two groups of the setting.
+  QCOMPARE(control->optionIds(), QStringList({ ATKINSON, FRAUNCES, QString(), ALPHA, BETA_SANS, BETA_SERIF }));
+
+  // A font chosen comes first, above a line, and stays at its place below.
+  emit menu->activated(4);
+  QCOMPARE(font->value().toString(), BETA_SANS);
+  QCOMPARE(FontControl::recentFonts(), QStringList({ BETA_SANS }));
+  QCOMPARE(control->optionIds(), QStringList({ BETA_SANS, QString(), ATKINSON, FRAUNCES, QString(),
+                                               ALPHA, BETA_SANS, BETA_SERIF }));
+  QCOMPARE(menu->itemData(1, Qt::AccessibleDescriptionRole).toString(), SEPARATOR);
+  QCOMPARE(menu->currentIndex(), 0);
+
+  // The last one chosen is the first.
+  emit menu->activated(5);
+  QCOMPARE(font->value().toString(), ALPHA);
+  QCOMPARE(FontControl::recentFonts(), QStringList({ ALPHA, BETA_SANS }));
+
+  // A font that the setting no longer offers is not listed; only the last ones are kept.
+  FontControl::addRecentFont("Gone Font Of The Tests");
+  control->refresh();
+  QVERIFY(!control->optionIds().contains("Gone Font Of The Tests"));
+  for (int index = 0; index < FontControl::MAX_RECENT_FONTS + 2; index++)
+    FontControl::addRecentFont(QString("Font %1").arg(index));
+  QCOMPARE(FontControl::recentFonts().size(), FontControl::MAX_RECENT_FONTS);
+}
+
+void TestInspector::fontFieldCompletesATypedName()
+{
+  SettingGroup root;
+  Setting* font = addFonts(root);
+  std::unique_ptr<FontControl> control = shownFontControl(root, font);
+  QVERIFY(control);
+  QLineEdit* field = control->menu()->lineEdit();
+  QCOMPARE(field->text(), ATKINSON);
+
+  // A part of a name, in any case, lists the fonts whose name holds it; nothing is written.
+  QTest::keyClicks(field, "SERIF");
+  QCOMPARE(control->completer()->completionCount(), 1);
+  QCOMPARE(control->completer()->currentCompletion(), BETA_SERIF);
+  QCOMPARE(font->value().toString(), ATKINSON);
+
+  // A change from elsewhere does not erase what is typed.
+  control->refresh();
+  QCOMPARE(field->text(), QString("SERIF"));
+
+  // Enter takes the first font listed, which becomes the last one chosen.
+  QTest::keyClick(field, Qt::Key_Return);
+  QCOMPARE(font->value().toString(), BETA_SERIF);
+  QCOMPARE(field->text(), BETA_SERIF);
+  QCOMPARE(FontControl::recentFonts(), QStringList({ BETA_SERIF }));
+
+  // The whole name of a font, typed in any case, is that font.
+  field->selectAll();
+  QTest::keyClicks(field, FRAUNCES.toLower());
+  QTest::keyClick(field, Qt::Key_Return);
+  QCOMPARE(font->value().toString(), FRAUNCES);
+  QCOMPARE(field->text(), FRAUNCES);
+
+  // A name that no font holds is not kept.
+  field->selectAll();
+  QTest::keyClicks(field, "zzz");
+  QTest::keyClick(field, Qt::Key_Return);
+  QCOMPARE(font->value().toString(), FRAUNCES);
+  QCOMPARE(field->text(), FRAUNCES);
+
+  // Escape gives back the name the field had.
+  field->selectAll();
+  QTest::keyClicks(field, "alp");
+  QTest::keyClick(field, Qt::Key_Escape);
+  QCOMPARE(font->value().toString(), FRAUNCES);
+  QCOMPARE(field->text(), FRAUNCES);
+
+  // An empty field lists every font: they all hold nothing. It is not a choice.
+  QAbstractItemView* completions = control->completer()->popup();
+  field->selectAll();
+  QTest::keyClick(field, Qt::Key_Backspace);
+  QCoreApplication::processEvents();
+  QVERIFY(field->text().isEmpty());
+  QVERIFY(completions->isVisible());
+  QCOMPARE(control->completer()->completionCount(), 5);
+  QTest::keyClick(field, Qt::Key_Return);
+  QCOMPARE(font->value().toString(), FRAUNCES);
+  QCOMPARE(field->text(), FRAUNCES);
+}
+
+void TestInspector::fontCompletionsPreviewAndGoBackOnEscape()
+{
+  SettingGroup root;
+  Setting* font = addFonts(root);
+  std::unique_ptr<FontControl> control = shownFontControl(root, font);
+  QVERIFY(control);
+  QLineEdit* field = control->menu()->lineEdit();
+  QAbstractItemView* completions = control->completer()->popup();
+
+  // Each font reached with the arrows in the list is written at once.
+  QTest::keyClicks(field, "beta");
+  QVERIFY(completions->isVisible());
+  QTest::keyClick(completions, Qt::Key_Down);
+  QCOMPARE(font->value().toString(), BETA_SANS);
+  QTest::keyClick(completions, Qt::Key_Down);
+  QCOMPARE(font->value().toString(), BETA_SERIF);
+
+  // Escape puts back the font and the name; none of them counts as chosen.
+  QTest::keyClick(completions, Qt::Key_Escape);
+  QCOMPARE(font->value().toString(), ATKINSON);
+  QCOMPARE(field->text(), ATKINSON);
+  QVERIFY(!completions->isVisible());
+  QVERIFY(FontControl::recentFonts().isEmpty());
+
+  // Enter keeps the font reached.
+  field->selectAll();
+  QTest::keyClicks(field, "beta");
+  QTest::keyClick(completions, Qt::Key_Down);
+  QTest::keyClick(completions, Qt::Key_Return);
+  QCOMPARE(font->value().toString(), BETA_SANS);
+  QCOMPARE(field->text(), BETA_SANS);
+  QCOMPARE(FontControl::recentFonts(), QStringList({ BETA_SANS }));
+
+  // Opening the menu while a font is only reached starts from the font kept.
+  field->selectAll();
+  QTest::keyClicks(field, "serif");
+  QTest::keyClick(completions, Qt::Key_Down);
+  QCOMPARE(font->value().toString(), BETA_SERIF);
+  control->menu()->showPopup();
+  QCOMPARE(font->value().toString(), BETA_SANS);
+  control->menu()->hidePopup();
+  QCoreApplication::processEvents();
+  QCOMPARE(font->value().toString(), BETA_SANS);
+}
+
+void TestInspector::fontFieldArrowsStepThroughTheWholeList()
+{
+  SettingGroup root;
+  Setting* font = addFonts(root);
+  FontControl::addRecentFont(BETA_SERIF);
+  std::unique_ptr<FontControl> control = shownFontControl(root, font);
+  QVERIFY(control);
+  QLineEdit* field = control->menu()->lineEdit();
+
+  // The arrows follow the whole list, not the fonts chosen lately that come first.
+  QTest::keyClick(field, Qt::Key_Down);
+  QCOMPARE(font->value().toString(), FRAUNCES);
+  QTest::keyClick(field, Qt::Key_Down);
+  QCOMPARE(font->value().toString(), ALPHA);
+  QTest::keyClick(field, Qt::Key_PageDown);
+  QCOMPARE(font->value().toString(), BETA_SERIF);
+  QTest::keyClick(field, Qt::Key_Down);
+  QCOMPARE(font->value().toString(), BETA_SERIF);
+  QTest::keyClick(field, Qt::Key_Up);
+  QCOMPARE(font->value().toString(), BETA_SANS);
+  QCOMPARE(field->text(), BETA_SANS);
+  QTest::keyClick(field, Qt::Key_PageUp);
+  QCOMPARE(font->value().toString(), ATKINSON);
+
+  // Going through the fonts is not choosing them.
+  QCOMPARE(FontControl::recentFonts(), QStringList({ BETA_SERIF }));
+}
+
+void TestInspector::fontNamesAreDrawnInTheirFont()
+{
+  // The fonts shipped with MapMap are read the first time they are asked for.
+  QVERIFY(TextGenerator::shippedFamilies().contains(FRAUNCES));
+  const FontNameDelegate fonts;
+  const QStyledItemDelegate plain;
+
+  // A font of symbols draws icons in place of the letters: it is not made for the Latin
+  // script, or it is, but has only the places of the letters, without any punctuation.
+  const QList<QFontDatabase::WritingSystem> latin = { QFontDatabase::Latin };
+  const QList<QFontDatabase::WritingSystem> symbols = { QFontDatabase::Symbol };
+  const QList<QFontDatabase::WritingSystem> both = { QFontDatabase::Latin, QFontDatabase::Symbol };
+  QVERIFY(FontNameDelegate::drawsLatinLetters(latin, false));
+  QVERIFY(!FontNameDelegate::drawsLatinLetters(symbols, true));
+  QVERIFY(!FontNameDelegate::drawsLatinLetters(both, false));
+  QVERIFY(FontNameDelegate::drawsLatinLetters(both, true));
+  QVERIFY(!FontNameDelegate::drawsLatinLetters({}, true));
+
+  // A font is written with its own letters; a name that is not a font, as any text.
+  QVERIFY(FontNameDelegate::writesItsName(FRAUNCES));
+  QVERIFY(drawnLine(fonts, FRAUNCES) != drawnLine(plain, FRAUNCES));
+  QCOMPARE(drawnLine(fonts, ALPHA), drawnLine(plain, ALPHA));
+
+  // Every line has the same height, whatever its font, and no font is read to know it.
+  QStringListModel model(QStringList { FRAUNCES, ALPHA });
+  QStyleOptionViewItem option;
+  option.font = QApplication::font();
+  option.fontMetrics = QFontMetrics(option.font);
+  QCOMPARE(fonts.sizeHint(option, model.index(0)), fonts.sizeHint(option, model.index(1)));
 }

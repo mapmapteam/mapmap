@@ -46,6 +46,7 @@ private slots:
   void shippedColorEffectsReadOnlyTheirPixel();
   void readsWhatAnEffectReads_data();
   void readsWhatAnEffectReads();
+  void readsTheShapeOfTheImage();
   void ignoresUnknownImageKeys();
   void readsActiveConditions();
   void readsActiveConditionsOfGroups();

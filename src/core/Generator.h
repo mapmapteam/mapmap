@@ -38,8 +38,13 @@ namespace mmp {
  *
  * The image is drawn by the first view that paints a frame and only read by the
  * others (see FrameCounter): when a setting changes, and once per frame while an
- * animated generator plays. The image is square: its side is the setting resolution, chosen
- * among presets or typed.
+ * animated generator plays.
+ *
+ * Its size is chosen among square presets or typed. The image of a generator that draws
+ * patterns, such as a checkerboard or a text, has a width and a height, linked to keep their
+ * proportions or not (RectangularImage). That of one that draws a space with no edges of its
+ * own, such as a gradient or a noise, stays square, with one side: the setting resolution
+ * (SquareImage). In MadMapper, the first are "generators" and the second "materials".
  */
 class Generator : public Texture
 {
@@ -56,6 +61,14 @@ public:
   /// Id of the resolution that matches no preset.
   static const QString CUSTOM_RESOLUTION;
 
+  /// Whether the image may have a width and a height of its own.
+  enum ImageShape {
+    /// One side, the setting resolution.
+    SquareImage,
+    /// A width and a height, the settings width and height, and the link between them.
+    RectangularImage
+  };
+
   /// Frees the textures of the image once a context is current (see orphanTexture()).
   virtual ~Generator();
 
@@ -65,19 +78,33 @@ public:
   /// Whether the image changes with time; a still generator draws only when a setting changes.
   virtual bool isAnimated() const { return false; }
 
-  virtual int getWidth() const { return _size; }
-  virtual int getHeight() const { return _size; }
+  virtual int getWidth() const { return _width; }
+  virtual int getHeight() const { return _height; }
 
-  /// Returns the side of the square image, in pixels.
-  int resolution() const { return _size; }
+  /// Returns whether the image may be rectangular.
+  ImageShape imageShape() const { return _shape; }
 
-  /// Sets the side of the image, kept within 1 and MAX_SIZE; notifies the setting resolution.
+  /// Returns the width of the image, in pixels: its side when it is square.
+  int resolution() const { return _width; }
+
+  /// Makes the image a square of the given side, kept within 1 and MAX_SIZE.
   void setResolution(int size);
 
-  /// Returns the id of the preset that the resolution matches, or CUSTOM_RESOLUTION.
+  /// Sets the width and the height of the image, each kept within 1 and MAX_SIZE; a square
+  /// image takes the width for both. Changes the size whether they are linked or not.
+  void setImageSize(int width, int height);
+
+  /// Returns true while the width and the height keep their proportions when one changes.
+  bool isSizeLinked() const { return _linked; }
+
+  /// Links or unlinks the width and the height; linked, they keep the proportions of now.
+  void setSizeLinked(bool linked);
+
+  /// Returns the id of the preset that the size matches, or CUSTOM_RESOLUTION.
   QString resolutionPreset() const;
 
-  /// Reads the settings; a resolution read that matches no preset is the one Custom brings back.
+  /// Reads the settings; a size read that matches no preset is the one Custom brings back.
+  /// The width and the height are linked when they are equal.
   virtual void read(const QJsonObject& obj);
 
   /// A generator has no image on the processor.
@@ -113,10 +140,11 @@ signals:
   void sizeChanged(int sourceId, int oldWidth, int oldHeight, int newWidth, int newHeight);
 
 protected:
-  /// Declares the setting resolution, of defaultSize by default, and its presets.
-  Generator(uid id, int defaultSize = DEFAULT_SIZE);
+  /// Declares the settings of the size, a square of defaultSize by default, and its presets.
+  Generator(uid id, int defaultSize = DEFAULT_SIZE, ImageShape shape = SquareImage);
 
-  /// The height of projects written before the image was square is not kept.
+  /// The height of projects written before the image of a square generator had one side is
+  /// not kept.
   QStringList _reservedKeys() const override;
 
   /// Draws the image, with the intermediate image as the target (see IntermediateImage::render()).
@@ -126,18 +154,37 @@ protected:
   virtual void _doPause();
 
 private:
-  /// Applies a preset; CUSTOM_RESOLUTION brings back the last resolution of the user's own,
+  /// Declares the settings width, height and resolution_linked of a rectangular image.
+  void _declareRectangularSize(SettingGroup* root);
+
+  /// Declares the menu of the usual sizes, on a row of the panel.
+  void _declarePreset(SettingGroup* root, ImageShape shape, const QString& rowId);
+
+  /// Applies a preset; CUSTOM_RESOLUTION brings back the last size of the user's own,
   /// or keeps the current one when there is none.
   void _selectResolution(const QString& id);
 
-  /// Shows the preset that the resolution matches, and remembers it when it is custom.
+  /// Shows the preset that the size matches, and remembers it when it is custom.
   void _followResolution();
 
-  int _size;
+  /// Sets the width, or the height, typed: while linked, the other follows the proportions.
+  void _setWidth(int width);
+  void _setHeight(int height);
 
-  /// The preset shown, and the last resolution of the user's own (0 when none).
+  ImageShape _shape;
+  int _width;
+  int _height;
+
+  /// True while the width and the height keep their proportions, height / width.
+  bool _linked;
+  double _linkedRatio;
+
+  /// True while a project is read: the link does not apply to the values read.
+  bool _reading;
+
+  /// The preset shown, and the last size of the user's own (0 when none).
   QString _resolutionId;
-  int _customSize;
+  QSize _customSize;
   bool _applyingPreset;
 
   /// True when a setting changed since the image was drawn.
@@ -168,8 +215,8 @@ class ShaderGenerator : public Generator
   Q_OBJECT
 
 protected:
-  /// Creates a generator whose image is of defaultSize by default.
-  ShaderGenerator(uid id, int defaultSize = DEFAULT_SIZE);
+  /// Creates a generator whose image is a square of defaultSize by default.
+  ShaderGenerator(uid id, int defaultSize = DEFAULT_SIZE, ImageShape shape = SquareImage);
 
   /// Returns the body of the fragment shader, in GLSL 1.20, without the uniforms of its inputs.
   virtual QString _fragmentShader() const = 0;

@@ -82,6 +82,7 @@ A type names what an element is, not how the code builds it: the Checker generat
 | `mapmap.shaders:checker.fs` | `CheckerGenerator` |
 | `mapmap.shaders:grid.fs` | `GridGenerator` |
 | `mapmap.shaders:color-wheel.fs` | `ColorWheelGenerator` |
+| `mapmap:text` | none: the Text generator is new in this version |
 | `mapmap:texture-layer` | `TextureLayer`, `TextureMapping`, and `ColorLayer` or `ColorMapping` for the colour layers |
 | `mapmap:quad` | `Quad` |
 | `mapmap:mesh` | `Mesh` |
@@ -90,6 +91,35 @@ A type names what an element is, not how the code builds it: the Checker generat
 | `mapmap:path` | none: the free shape is new in this version |
 
 Read `type`; when it is absent, read `className`, the key of earlier versions, and follow the names of the table. Write only `type`. A project saved with this version opens empty in MapMap 1.0.0-beta.1, which only reads `className`: its sources and layers are skipped with a warning. A type that MapMap does not know, such as `acme:ondes`, is kept and written back as it was read (see above). An input of a shader cannot be named `type` or `className`.
+
+### The size of the image of a generator
+
+A generator draws its image at the size the project gives, in pixels, from 1 to 4096 on each side. Its input shapes are in pixels of that image.
+
+- A generator that draws patterns, such as Checker, Grid, Color and Text, has a `width` and a `height`. Its shader says so with `"IMAGE_SHAPE": "rectangle"` in its header (see `docs/extensions/isf.md`). A project that gives only `resolution`, as those of 1.0.0-beta.2 before this change, gives it to both. Projects from before the image became square give `width` and `height`: both are read as they are.
+- A generator that draws a space with no edges of its own, such as Gradient, Noise and Color Wheel, has a square image of one side, `resolution`. A project that gives `width` instead, as those from before the image became square, gives the side; its `height` is not read, and not written back.
+
+### A text
+
+A source of type `mapmap:text` draws a text on a transparent background. Besides `width` and `height`, it keeps:
+
+| Key | Value |
+|---|---|
+| `text` | The text, a string; `\n` starts a line. |
+| `font` | The family of the font, such as `"Atkinson Hyperlegible"`. A family that the computer lacks is drawn with Atkinson Hyperlegible, shipped with MapMap, and kept as it was read, so that the text comes back as it was once the font is installed. |
+| `bold`, `italic` | Booleans. |
+| `fit` | A boolean: the letters are as large as the image allows, and `size` is not used. |
+| `size` | The size of the letters, in pixels of the image, from 1 to 4096. |
+| `color`, `background`, `outline_color` | Colours, `#rrggbb`, or `#aarrggbb` when transparent. The background is `#00000000`, transparent, by default. |
+| `h_align` | `left`, `center` or `right`. |
+| `v_align` | `top`, `middle` or `bottom`. |
+| `wrap` | Where a line too long goes on to the next one: `none`, `word`, `anywhere` or `word_or_anywhere`. |
+| `text_direction` | `auto`, `left_to_right` or `right_to_left`. |
+| `style` | `fill`, `outline` or `both`, where the outline goes around the filled letters. |
+| `outline_width` | The thickness of the outline, as a share of the size of the letters, from 0 to 1. |
+| `smooth` | A boolean: the edges of the letters are smoothed. |
+
+The link between the width and the height (`resolution_linked`) and the preset (`resolution_preset`) are not written: on opening, the width and the height are linked when they are equal.
 
 ### Free shapes
 

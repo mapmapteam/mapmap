@@ -141,7 +141,11 @@ SettingInfo::SettingInfo(Type type, const QString& id, const QString& label,
     _hidden(false),
     _momentary(false),
     _geometry(false),
-    _previewWhileBrowsing(false)
+    _previewWhileBrowsing(false),
+    _linkToggle(false),
+    _alphaEditable(false),
+    _multiline(false),
+    _fontFamilies(false)
 {
 }
 
@@ -293,6 +297,30 @@ SettingInfo& SettingInfo::geometry()
 SettingInfo& SettingInfo::previewWhileBrowsing()
 {
   _previewWhileBrowsing = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::linkToggle()
+{
+  _linkToggle = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::editableAlpha()
+{
+  _alphaEditable = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::multiline()
+{
+  _multiline = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::fontFamilies()
+{
+  _fontFamilies = true;
   return *this;
 }
 

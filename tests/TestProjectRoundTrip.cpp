@@ -164,8 +164,20 @@ QJsonObject parse(const QByteArray& data)
 
 QJsonValue withCurrentTypes(const QJsonValue& value);
 
+/// Returns the types of the generators whose image has a width and a height (see Generator).
+/// The list is made when it is first asked for: the type of Color is a constant of another
+/// file, which is not always set yet when the constants of this file are.
+const QStringList& rectangularGenerators()
+{
+  static const QStringList types = {
+    ProjectTypes::COLOR_GENERATOR, "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs"
+  };
+  return types;
+}
+
 /// Returns an element of a project of 1.0.0-beta.2 or earlier, and all it holds, with the type
-/// that this version writes: "type" for "className", with the current id.
+/// that this version writes: "type" for "className", with the current id. A generator of a
+/// rectangular image gives its side as its width and its height.
 QJsonObject withCurrentTypes(QJsonObject object)
 {
   if (object.contains(ProjectLabels::CLASS_NAME) && !object.contains(ProjectLabels::TYPE))
@@ -173,6 +185,13 @@ QJsonObject withCurrentTypes(QJsonObject object)
     const QString written = object.take(ProjectLabels::CLASS_NAME).toString();
     const SourceTypeInfo* sourceType = SourceTypeRegistry::instance().find(written);
     object.insert(ProjectLabels::TYPE, sourceType ? sourceType->id : ProjectTypes::fromFormerName(written));
+  }
+  if (rectangularGenerators().contains(object.value(ProjectLabels::TYPE).toString())
+      && object.contains("resolution") && !object.contains("width"))
+  {
+    const QJsonValue side = object.take("resolution");
+    object.insert("width", side);
+    object.insert("height", side);
   }
   for (auto it = object.begin(); it != object.end(); ++it)
     it.value() = withCurrentTypes(it.value());
@@ -600,6 +619,14 @@ void TestProjectRoundTrip::opensBeta2GeneratorsAsShaders()
     expected.remove(ProjectLabels::CLASS_NAME);
     written.remove(ProjectLabels::TYPE);
     written.remove("shader_hash");
+
+    // Checker and Grid have a width and a height, which the side of beta.2 gives.
+    if (expected.contains("resolution") && written.contains("width"))
+    {
+      const QJsonValue side = expected.take("resolution");
+      expected.insert("width", side);
+      expected.insert("height", side);
+    }
 
     // The geometry of the colour wheel, bands wound by the radial divisions, is a twist.
     if (expected.contains("angular_divisions"))

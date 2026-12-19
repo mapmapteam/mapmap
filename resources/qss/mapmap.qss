@@ -101,6 +101,12 @@ QPlainTextEdit {
   border-style: none;
 }
 
+/* A text of several lines in the panel of settings: framed like the fields of one line. */
+QPlainTextEdit#multilineSetting {
+  border: 1px solid #ABABAB;
+  border-radius: 2px;
+}
+
 /*Zoom toolbar button begin*/
 QToolButton#zoom-in,
 QToolButton#zoom-out,
@@ -173,6 +179,12 @@ QComboBox QAbstractItemView {
   selection-color: #323541;
   color: #f6f5f5;
 
+}
+
+/* The lists of fonts: the line reached stands out, as in the other menus. */
+QListView#fontList::item:selected {
+  background: #f6f5f5;
+  color: #323541;
 }
 
 /* Colors set in full: with only the text color, the background came from the

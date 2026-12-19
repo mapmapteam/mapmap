@@ -43,6 +43,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/ProjectRecovery.h \
     $$PWD/RecoveryDialog.h \
     $$PWD/inspector/ColorPicker.h \
+    $$PWD/inspector/FontControl.h \
     $$PWD/inspector/Inspector.h \
     $$PWD/inspector/SettingControl.h \
     $$PWD/inspector/ChoiceChips.h \
@@ -88,6 +89,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/ProjectRecovery.cpp \
     $$PWD/RecoveryDialog.cpp \
     $$PWD/inspector/ColorPicker.cpp \
+    $$PWD/inspector/FontControl.cpp \
     $$PWD/inspector/Inspector.cpp \
     $$PWD/inspector/SettingControl.cpp \
     $$PWD/inspector/ChoiceChips.cpp \
