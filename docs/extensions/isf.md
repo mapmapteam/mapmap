@@ -1,6 +1,6 @@
 # ISF shaders in MapMap
 
-MapMap draws generators and effects from fragment shaders written in the [ISF format](https://isf.video) (Interactive Shader Format): a JSON header in the first comment of the file, which describes the inputs of the shader, then GLSL code. Checker, Grid, Color Wheel, Gradient and Noise are such generators, shipped with MapMap, and so are the effects listed below. A shipped shader that takes code from other free software names it in its `CREDIT`, and `CREDITS.md`, in the folder `shaders`, gives the licences.
+MapMap draws generators and effects from fragment shaders written in the [ISF format](https://isf.video) (Interactive Shader Format): a JSON header in the first comment of the file, which describes the inputs of the shader, then GLSL code. Checker, Grid, Color Wheel, Gradient, Noise and Reaction Diffusion are such generators, shipped with MapMap, and so are the effects listed below. A shipped shader that takes code from other free software names it in its `CREDIT`, and `CREDITS.md`, in the folder `shaders`, gives the licences.
 
 ## Where the shipped shaders are
 
@@ -20,9 +20,9 @@ A file that MapMap cannot read is refused with a message in the log (Window > Co
 
 ## The part of ISF that MapMap reads
 
-- Generators of one pass. A file with several `PASSES`, a pass with a `TARGET`, `PERSISTENT_BUFFERS` or `IMPORTED` images is refused.
+- Generators of one pass or of several `PASSES`, which may draw into images of their own and keep them from one frame to the next (see [Passes and kept images](#passes-and-kept-images)). A file with `IMPORTED` images is refused.
 - Inputs of type `float`, `long`, `bool`, `color`, `point2D` and `event`, each with `NAME`, `TYPE`, `LABEL`, `DEFAULT`, `MIN` and `MAX`, and `VALUES` and `LABELS` for a `long`. One input of type `image` named `inputImage` makes the file an effect (see below). An input of another type (`audio`, `audioFFT`…), or another `image`, makes the file refused.
-- Each input becomes a setting of the generator, of the same name, which the panel, OSC, MCP, the links and the project file reach like any other setting. A `long` with `LABELS` becomes a choice, shown as chips or as a menu, whose options are named after their labels, in lowercase with underscores: "Black and White" is `black_and_white`. An `event` is a button, as Go of a cue: the panel shows it as a button, OSC, MCP and the links press it, and it is not saved. Pressed, it is true for one frame.
+- Each input becomes a setting of the generator, of the same name, which the panel, OSC, MCP, the links and the project file reach like any other setting. A `long` with `LABELS` becomes a choice, shown as chips or as a menu, whose options are named after their labels, in lowercase with underscores: "Black and White" is `black_and_white`. An `event` is a button, as Go of a cue: the panel shows it as a button, OSC, MCP and the links press it, and it is not saved. Pressed, it is true for one frame, or for one generation of a simulation.
 - The shader receives `TIME`, `TIMEDELTA`, `RENDERSIZE`, `FRAMEINDEX`, `DATE` and `isf_FragNormCoord`. A shader that reads the time is drawn at each frame while MapMap plays; the others are drawn only when a setting changes.
 - `DESCRIPTION`, `CREDIT`, `CATEGORIES`, `ISFVSN` and `VSN` are read or knowingly ignored. The first of the `CATEGORIES` of an effect is its family in the menu Add Effect: the shipped effects are in Color, Keying, Geometry and Stylize, which come first, in that order; an effect of another family gets a menu of its own, and one without `CATEGORIES` comes after the families. Another key of the header or of an input is ignored, with a warning in the log.
 
@@ -55,6 +55,7 @@ Every effect has two settings that MapMap adds, before those of its file: `enabl
 What is refused, with a message in the log:
 
 - an effect that reads the time (`TIME`, `TIMEDELTA`, `FRAMEINDEX`, `DATE`), declares `GENERATORS` or has an `event` input: effects do not animate yet;
+- an effect of several passes, or that draws into images of its own: MapMap reads effects of one pass only;
 - an input whose name starts with `mm_`, which names what MapMap adds to the code, or that is named `effect`, `enabled` or `mix`;
 - on a layer, an effect that reads `gl_FragCoord`, the position on the screen, which says nothing of the image there: the shape is drawn without it, and it can be put on a source.
 
@@ -79,9 +80,45 @@ The files of VIDVOX and of zoidberg come from the collection ISF-Files of VIDVOX
 
 The effects of a source or a layer apply one after the other, in the order of their rows, from the top: each reads the image the one above gave, and its `mix` doses it against that image. An effect turned off, at 0 %, or that cannot be drawn at its place is passed over, without cost. An effect shows as a row under its source in the list of sources, and under its layer in the list of layers, with an eye that turns it on or off and a cross that removes it. A right-click on a source or a layer adds an effect, after the one selected last, or at the end; the menu of the row of an effect replaces it in place, moves it up or down (Page Up, Page Down), copies it and removes it (Delete). An effect is dragged among the effects of its source or layer, or onto another source or layer, from one list to the other through their tabs; Ctrl while dragging (Option on macOS) copies it. Copy Effects and Paste Effects (Ctrl+C, Ctrl+V) put effects in the clipboard as text: an object whose array `effects` is written as in a project file, without the ids; pasted effects get new ids and no links. An effect is not dropped or pasted where it cannot be drawn. Selecting that row shows its settings in the inspector. Effects are also put, moved and set through MCP (`list_effect_types`, `add_effect` with a rank `index`, `move_effect`, `remove_effect`, and `set_property` at the path `effect/<id>/<setting>`), by OSC at that path, by links, and in project files (see `docs/project-format.md`). The path names the effect, not its rank: a link follows its effect when the order changes, and when the effect is moved to another source or layer, whose path it then names. A copy has no links.
 
+## Passes and kept images
+
+A generator may draw in several passes, one after the other, as ISF says: each entry of `PASSES` is a pass. A pass with a `TARGET` draws into an image of that name instead of the image of the generator; the passes after it read it as they read an image input, with `IMG_NORM_PIXEL(name, coord)`, `IMG_PIXEL`, `IMG_THIS_PIXEL`, `IMG_THIS_NORM_PIXEL` and `IMG_SIZE`. The shader knows which pass it draws by `PASSINDEX`, from 0. The last pass gives the image of the generator; when it has a `TARGET` too, its image is shown.
+
+The first pass that draws into an image gives its keys; another pass that draws into it again keeps them, and its own keys are ignored, with a warning:
+
+| Key | Meaning |
+|---|---|
+| `TARGET` | The name of the image: a name of GLSL, which is not that of an input, of a generator, of `inputImage` or of what ISF reserves. |
+| `PERSISTENT` | `true` keeps the image from one frame to the next: the shader reads what it drew last. False by default: the pass draws the image anew at each frame, and cannot read it while it draws it. `PERSISTENT_BUFFERS` of ISF version 1, a list of names or an object, says the same. |
+| `FLOAT` | `true` keeps the image in floating-point numbers of 16 bits, which may go below 0 and above 1 and keep small differences: a simulation needs them. False by default: 8 bits from 0 to 1, as a colour. A graphics card that cannot draw into such images refuses the file, with a message in the log; MapMap tries it once, at start-up, and says it in the log. |
+| `WIDTH`, `HEIGHT` | The size of the image, in pixels: a number, or a calculation of `$WIDTH` and `$HEIGHT`, the size of the image of the generator, and of the inputs of type `float`, `long` and `bool`, with `+`, `-`, `*`, `/`, parentheses, `floor`, `ceil`, `round`, `abs`, `min` and `max`, as `"floor($WIDTH / 2.0)"`. The size of the image of the generator by default. A size is kept between 1 and the largest image the graphics card draws. |
+| `GL_TEXTURE_WRAP` | From MadMapper, as for an image input (see [What an effect reads beyond its edges](#what-an-effect-reads-beyond-its-edges-from-madmapper)): what a reading beyond the edges of the image gives. `REPEAT` closes the image on itself, as a simulation on a torus. The colour of the edge by default. |
+
+A pass is drawn over the whole of its image: `RENDERSIZE` is the size of the image it draws into. A kept image starts transparent; it is made again, empty, when its size changes.
+
+## Simulations, MapMap's own
+
+A generator that keeps an image is a simulation: each step computes the image again from the one before. MapMap advances it by generations of a fixed duration, so that it runs at the same pace whatever the frame rate. A generation is the passes up to the last one that draws into a kept image, drawn as many times as generations are due; the passes after it show the result, once per frame. In the passes of a generation, `TIME` is the time of the simulation, `TIMEDELTA` the duration of a generation, and `FRAMEINDEX` its number: 0 for the first, where the shader lays out its start, as ISF does. An `event` input is true during one generation.
+
+The key `SIMULATION` of the header, which other ISF software ignores, gives its pace:
+
+```json
+"SIMULATION": { "RATE": 360 }
+```
+
+| Key | Meaning |
+|---|---|
+| `RATE` | Generations per second at a speed of 100 %. Without it, one generation per frame, at the frame rate of the preferences: an ISF file of another software runs as it would there. |
+| `WARM_UP` | Generations computed before the first image is shown. Read, used in a later version. |
+| `BLEND` | Whether the image may be shown halfway between two generations, when they are fewer than the frames. True by default; false suits a simulation of distinct states, as cells that are on or off. Read, used in a later version. |
+
+MapMap adds three settings to a simulation, before those of its file, unless the file has inputs of the same names: Speed (`speed`), from 0 to 200 %, saved with the project, and two buttons, Reset (`reset`), which starts again from generation 0, and Step (`step`), which advances by one generation, at 0 % as well. Changing the input named `seed`, rewinding the project, or a change of size of a kept image also start again. A frame computes at most the generations of two frames: after a slow frame, the simulation drops the time it cannot catch up rather than freeze MapMap. A simulation that no shape shows is not drawn, and resumes where it was.
+
+Reaction Diffusion is the simulation shipped with MapMap. Three small ones, in `tests/fixtures/shaders` of the sources, show the keys: a counter of generations, waves on water, and an excitable medium of distinct states.
+
 ## What MapMap adds to ISF
 
-ISF does not say how a setting is shown, nor how to keep a value from one frame to the next without several passes. MapMap adds a few keys. Where MadMapper already has one, MapMap takes its name and syntax, from the documentation of the MadMapper materials (`MaterialsDoc.md` in the repository `madmappersoftware/MadMapper-Materials`, Apache License 2.0), so that the files of both stay close. Other ISF software ignores these keys.
+ISF does not say how a setting is shown, nor how to keep a value from one frame to the next without several passes, nor at what pace a simulation runs. MapMap adds a few keys. Where MadMapper already has one, MapMap takes its name and syntax, from the documentation of the MadMapper materials (`MaterialsDoc.md` in the repository `madmappersoftware/MadMapper-Materials`, Apache License 2.0), so that the files of both stay close. Other ISF software ignores these keys.
 
 ### Groups, from MadMapper
 
@@ -215,7 +252,7 @@ The other parameters of MadMapper (`speed_curve`, `strob`, `bpm_sync`…), the s
 
 ## The shared palette of the shipped generators
 
-Gradient takes its colours from a palette that other shipped shaders will share. It is not a key of ISF: each shader that has it holds the same inputs (`palette`, `color_a`, `color_b`, `color_c`, `transition`, `hue`, `reverse_colors`, `saturation`, `brightness`) and the same block of GLSL, between the lines `// ---- BEGIN MapMap palette` and `// ---- END MapMap palette ----`, so that the file stays standard ISF and opens in other software. Only the palette chosen by default may differ. The test `paletteIsTheSameInEveryShader` checks it: a change to the block is made in every shader at once.
+Gradient and Reaction Diffusion take their colours from a palette that other shipped shaders will share. It is not a key of ISF: each shader that has it holds the same inputs (`palette`, `color_a`, `color_b`, `color_c`, `transition`, `hue`, `reverse_colors`, `saturation`, `brightness`) and the same block of GLSL, between the lines `// ---- BEGIN MapMap palette` and `// ---- END MapMap palette ----`, so that the file stays standard ISF and opens in other software. Only the palette chosen by default may differ. The test `paletteIsTheSameInEveryShader` checks it: a change to the block is made in every shader at once.
 
 The block gives `paletteRamp(t, pixel, blending)`, the colour at `t`, from 0 to 1, with a `softness` from bands of plain colour (0) to colours blended all along (1). The colours chosen blend in a straight line in OKLab, or through the hues between them; the computed palettes take their colours from one hue, as Color Wheel does.
 
@@ -225,4 +262,4 @@ The texts of the shipped shaders (their names, labels, groups, descriptions and 
 
 ## Not yet
 
-Adding shaders of one's own, animated effects, several passes, presets, settings that hide others, and the materials of MadMapper come with later work.
+Adding shaders of one's own, animated effects, effects of several passes, `IMPORTED` images, the warm-up and the slow-motion blend of simulations, presets, and the materials of MadMapper come with later work.
