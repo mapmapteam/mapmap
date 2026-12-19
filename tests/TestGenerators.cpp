@@ -2517,11 +2517,11 @@ void TestGenerators::noiseIsTheSameAtTheSameMoment()
 
 namespace {
 
-/// The named regimes of Reaction Diffusion, and the seeds its test of life tries.
-const QStringList REACTION_DIFFUSION_REGIMES = { "spots", "coral", "maze", "worms", "holes", "pulsing_spots", "chaos" };
+/// The named styles of Reaction Diffusion, and the seeds its test of life tries.
+const QStringList REACTION_DIFFUSION_STYLES = { "spots", "coral", "maze", "worms", "holes", "pulsing_spots", "chaos" };
 const QList<int> LIFE_SEEDS = { 1, 2, 3, 42, 999 };
 
-/// Generations after which a regime must still live, and those during which it must move.
+/// Generations after which a style must still live, and those during which it must move.
 const int LIFE_GENERATIONS = 5000;
 const int MOVING_GENERATIONS = 300;
 
@@ -2580,36 +2580,36 @@ void TestGenerators::reactionDiffusionDeclaresItsSettings()
   QVERIFY(rd);
   const QStringList paths = leafPaths(*rd);
   // Speed, Reset and Step of every simulation, then the pattern, the colours, and Advanced.
-  QStringList expected = { "speed", "reset", "step", "seed", "regime", "scale", "rain", "add_drops", "clear" };
+  QStringList expected = { "speed", "reset", "step", "seed", "style", "scale", "rain", "add_drops", "clear" };
   QCOMPARE(paths.mid(paths.indexOf("speed"), expected.size()), expected);
   QVERIFY(paths.indexOf("palette") > paths.indexOf("clear"));
   QCOMPARE(paths.mid(paths.size() - 3), QStringList({ "feed", "kill", "neighbors" }));
   QVERIFY(rd->settings()->find("add_drops")->info().isMomentary());
   QVERIFY(rd->settings()->find("clear")->info().isMomentary());
-  QCOMPARE(rd->settings()->find("regime")->value().toString(), QString("spots"));
-  QCOMPARE(rd->settings()->find("neighbors")->value().toString(), QString("4"));
+  QCOMPARE(rd->settings()->find("style")->value().toString(), QString("spots"));
+  QCOMPARE(rd->settings()->find("neighbors")->value().toString(), QString("fast"));
 
-  // Advanced is folded; Feed and Kill count in the Custom regime only.
+  // Advanced is folded; Feed and Kill count in the Custom style only.
   for (const SettingDisplayGroup& group : rd->settings()->displayGroups())
     QCOMPARE(group.collapsedByDefault, group.id == "advanced");
   QVERIFY(!rd->settings()->find("feed")->isActive());
-  QVERIFY(rd->settings()->find("regime")->setValue("custom"));
+  QVERIFY(rd->settings()->find("style")->setValue("custom"));
   QVERIFY(rd->settings()->find("feed")->isActive());
   QVERIFY(rd->settings()->find("kill")->isActive());
 }
 
 void TestGenerators::reactionDiffusionStaysAlive_data()
 {
-  QTest::addColumn<QString>("regime");
+  QTest::addColumn<QString>("style");
   QTest::addColumn<int>("seed");
-  for (const QString& regime : REACTION_DIFFUSION_REGIMES)
+  for (const QString& style : REACTION_DIFFUSION_STYLES)
     for (int seed : LIFE_SEEDS)
-      QTest::newRow(qPrintable(QString("%1, seed %2").arg(regime).arg(seed))) << regime << seed;
+      QTest::newRow(qPrintable(QString("%1, seed %2").arg(style).arg(seed))) << style << seed;
 }
 
 void TestGenerators::reactionDiffusionStaysAlive()
 {
-  QFETCH(QString, regime);
+  QFETCH(QString, style);
   QFETCH(int, seed);
   OffscreenContext gl;
   if (!gl.ok)
@@ -2619,7 +2619,7 @@ void TestGenerators::reactionDiffusionStaysAlive()
 
   std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
   QVERIFY(rd);
-  QVERIFY(rd->settings()->find("regime")->setValue(regime));
+  QVERIFY(rd->settings()->find("style")->setValue(style));
   QVERIFY(rd->settings()->find("seed")->setValue(seed));
   drawnImage(*rd);
 
@@ -2656,8 +2656,8 @@ void TestGenerators::reactionDiffusionAnswersItsButtons()
   QVERIFY(changedPixels(grown, drawnImage(*rd)) > 0);
   QCOMPARE(rd->generationCount(), generations);
 
-  // Another regime goes on from the pattern there is.
-  QVERIFY(rd->settings()->find("regime")->setValue("maze"));
+  // Another style goes on from the pattern there is.
+  QVERIFY(rd->settings()->find("style")->setValue("maze"));
   advanced(*rd, 1);
   QCOMPARE(rd->generationCount(), generations + 1);
 

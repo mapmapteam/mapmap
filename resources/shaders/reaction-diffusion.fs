@@ -16,9 +16,9 @@
       "DESCRIPTION": "Where the drops fall at the start: each number gives another start, always the same. Changing it starts again."
     },
     {
-      "NAME": "regime",
+      "NAME": "style",
       "TYPE": "long",
-      "LABEL": "Pattern/Regime",
+      "LABEL": "Pattern/Style",
       "VALUES": [
         0,
         1,
@@ -40,7 +40,7 @@
         "Custom"
       ],
       "DEFAULT": 0,
-      "DESCRIPTION": "The kind of pattern that grows. The pattern changes into the new one without starting again. Pulsing Spots and Chaos never settle; without Rain, the others end up still. Custom takes Feed and Kill of the group Advanced."
+      "DESCRIPTION": "The kind of pattern that grows. The pattern changes into the new one without starting again. Pulsing Spots and Chaos never settle; without rain, the others end up still. Custom takes Feed and Kill of the group Advanced."
     },
     {
       "NAME": "scale",
@@ -61,7 +61,7 @@
       "DEFAULT": 0.1,
       "STEP": 0.01,
       "UNIT": "percent",
-      "DESCRIPTION": "Drops that fall now and then, here and there: the pattern takes them in and keeps moving. At 10 %, about two drops a second at full speed; at 0, none, and most regimes end up still."
+      "DESCRIPTION": "Drops that fall now and then, here and there: the pattern takes them in and keeps moving. At 10 %, about two drops a second at full speed; at 0, none, and most styles end up still."
     },
     {
       "NAME": "add_drops",
@@ -236,9 +236,9 @@
       "MAX": 0.1,
       "DEFAULT": 0.037,
       "STEP": 0.0005,
-      "DESCRIPTION": "How fast the first substance is fed in, in the Custom regime. Small changes matter: outside a narrow range, the pattern dies out.",
+      "DESCRIPTION": "How fast the first substance is fed in, in the Custom style. Small changes matter: outside a narrow range, the pattern dies out.",
       "ACTIVE_IF": {
-        "regime": "custom"
+        "style": "custom"
       }
     },
     {
@@ -249,25 +249,25 @@
       "MAX": 0.08,
       "DEFAULT": 0.06,
       "STEP": 0.0005,
-      "DESCRIPTION": "How fast the second substance is taken away, in the Custom regime. Small changes matter: outside a narrow range, the pattern dies out.",
+      "DESCRIPTION": "How fast the second substance is taken away, in the Custom style. Small changes matter: outside a narrow range, the pattern dies out.",
       "ACTIVE_IF": {
-        "regime": "custom"
+        "style": "custom"
       }
     },
     {
       "NAME": "neighbors",
       "TYPE": "long",
-      "LABEL": "Advanced/Neighbors",
+      "LABEL": "Advanced/Precision",
       "VALUES": [
         4,
         8
       ],
       "LABELS": [
-        "4",
-        "8"
+        "Fast",
+        "Fine"
       ],
       "DEFAULT": 4,
-      "DESCRIPTION": "How many neighbours each cell of the simulation reads: 4 or 8. The patterns look much the same; 8 may give rounder spots, and costs more on a small computer."
+      "DESCRIPTION": "How many neighbours each cell of the simulation reads: Fast reads the 4 beside it, Fine the 8 around it, diagonals included. The patterns look much the same; Fine may give rounder spots, and costs more on a small computer."
     }
   ],
   "GROUPS": [
@@ -307,19 +307,19 @@ const float DIFFUSION_V = 0.105;
 const float TIME_STEP = 1.0;
 
 // The weights of the Laplacian over 8 neighbours, isotropic and on the same scale as the one
-// over 4, so that the rates of the regimes hold for both: sides, corners and centre, over 6.
+// over 4, so that the rates of the styles hold for both: sides, corners and centre, over 6.
 const float SIDE_WEIGHT = 4.0;
 const float CORNER_WEIGHT = 1.0;
 const float CENTER_WEIGHT = 20.0;
 const float WEIGHT_SCALE = 6.0;
 
-// The value of neighbors that reads the 4 sides only, and the number of sides of a cell.
+// The value of neighbors, Fast, that reads the 4 sides only, and the number of sides of a cell.
 const int FOUR_NEIGHBORS = 4;
 const float SIDES = 4.0;
 
 // The drops: one may fall in each square of DROP_CELL cells, with a chance of DROP_CHANCE at
 // the start and ADDED_DROP_CHANCE with Add Drops, as a disc of DROP_RADIUS cells where U and V
-// take the values of DROP_STATE. Drops smaller or weaker die out in some regimes.
+// take the values of DROP_STATE. Drops smaller or weaker die out in some styles.
 const float DROP_CELL = 16.0;
 const float DROP_CHANCE = 0.6;
 const float ADDED_DROP_CHANCE = 0.25;
@@ -355,16 +355,16 @@ const vec2 EMPTY = vec2(1.0, 0.0);
 // The value of V shown with the last colour of the palette.
 const float V_SHOWN_MAX = 0.4;
 
-// Feed and kill of each regime: those of the presets of jsexp, but Maze, the coral of the
+// Feed and kill of each style: those of the presets of jsexp, but Maze, the coral of the
 // tutorial of Karl Sims (karlsims.com/rd.html).
 vec2 rates() {
-  if (regime == 0) return vec2(0.030, 0.062); // Spots
-  if (regime == 1) return vec2(0.037, 0.060); // Coral
-  if (regime == 2) return vec2(0.055, 0.062); // Maze
-  if (regime == 3) return vec2(0.078, 0.061); // Worms
-  if (regime == 4) return vec2(0.039, 0.058); // Holes
-  if (regime == 5) return vec2(0.025, 0.060); // Pulsing Spots
-  if (regime == 6) return vec2(0.026, 0.051); // Chaos
+  if (style == 0) return vec2(0.030, 0.062); // Spots
+  if (style == 1) return vec2(0.037, 0.060); // Coral
+  if (style == 2) return vec2(0.055, 0.062); // Maze
+  if (style == 3) return vec2(0.078, 0.061); // Worms
+  if (style == 4) return vec2(0.039, 0.058); // Holes
+  if (style == 5) return vec2(0.025, 0.060); // Pulsing Spots
+  if (style == 6) return vec2(0.026, 0.051); // Chaos
   return vec2(feed, kill);
 }
 
