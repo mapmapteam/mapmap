@@ -206,6 +206,7 @@ On a layer, an effect is given the part the layer shows: what it reads beyond is
 | `UNIT` | `percent` (a value from 0 to 1, shown from 0 to 100), `degrees`, `hertz`, `seconds`, `pixels`, `rpm` (revolutions per minute) or `per_minute` (shown "/min": how many times something that does not turn, such as a stripe going by, repeats in a minute). |
 | `STEP` | The increment of the slider and of the arrow keys. |
 | `SLIDER_MIN`, `SLIDER_MAX` | The ends of the slider, when they differ from `MIN` and `MAX`. Without `MAX`, larger values can be typed. |
+| `RANGE` | On a `point2D`, `true` shows a range, a low and a high value on one slider with two handles, instead of a point: the sizes of drops, for instance. The shader still receives a `vec2`, the low value first: MapMap puts the two back in order when they are swapped. Other ISF software shows a point. |
 
 ### Generators, from MadMapper
 

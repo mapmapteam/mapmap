@@ -80,8 +80,11 @@ const char* const GROUP_KEYS[] = { "LABEL", "COLLAPSED", "ACTIVE_IF" };
 /// Keys of an input that MapMap reads or knowingly ignores.
 const char* const INPUT_KEYS[] = {
   "NAME", "TYPE", "LABEL", "DEFAULT", "MIN", "MAX", "IDENTITY", "VALUES", "LABELS",
-  "DESCRIPTION", "UNIT", "STEP", "SLIDER_MIN", "SLIDER_MAX", "ACTIVE_IF"
+  "DESCRIPTION", "UNIT", "STEP", "SLIDER_MIN", "SLIDER_MAX", "ACTIVE_IF", "RANGE"
 };
+
+/// Key of a point2D input that makes it a range: a low and a high value, MapMap's own.
+const char* const RANGE_KEY = "RANGE";
 
 /// Keys of the image input of an effect.
 const char* const IMAGE_INPUT_KEYS[] = { "NAME", "TYPE", "LABEL", "GL_TEXTURE_WRAP", "EXTENT" };
@@ -687,7 +690,19 @@ void IsfShader::_readInput(const QJsonObject& object, int index)
     input.type = Point2D;
     const QPointF low = pointOf(object.value(QLatin1String("MIN")));
     const QPointF high = pointOf(object.value(QLatin1String("MAX")));
-    input.setting = SettingInfo::point(name, label).defaultValue(pointOf(defaultValue));
+    const QJsonValue range = object.value(QLatin1String(RANGE_KEY));
+    if (!range.isUndefined() && !range.isBool())
+      _warn(tr("%1: the RANGE of %2 is neither true nor false: it is ignored.").arg(_fileName, name));
+    if (range.toBool(false))
+    {
+      // A range: its two values are a low one and a high one, in this order.
+      QPointF bounds = pointOf(defaultValue);
+      if (bounds.x() > bounds.y())
+        bounds = QPointF(bounds.y(), bounds.x());
+      input.setting = SettingInfo::range(name, label).defaultValue(bounds);
+    }
+    else
+      input.setting = SettingInfo::point(name, label).defaultValue(pointOf(defaultValue));
     // The bounds of a point apply to both coordinates.
     if (object.value(QLatin1String("MIN")).isArray() && object.value(QLatin1String("MAX")).isArray())
       input.setting.bounds(qMin(low.x(), low.y()), qMax(high.x(), high.y()));

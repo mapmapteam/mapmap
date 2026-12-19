@@ -107,7 +107,10 @@ void TestIsfShader::readsMapMapKeys()
         "UNIT": "percent", "STEP": 0.01, "DESCRIPTION": "How much of each." },
       { "NAME": "speed", "TYPE": "float", "MIN": 0, "SLIDER_MAX": 120, "DEFAULT": 5, "UNIT": "rpm" },
       { "NAME": "angle", "TYPE": "float", "UNIT": "degrees" },
-      { "NAME": "pace", "TYPE": "float", "UNIT": "per_minute" }
+      { "NAME": "pace", "TYPE": "float", "UNIT": "per_minute" },
+      { "NAME": "sizes", "TYPE": "point2D", "RANGE": true, "DEFAULT": [0.5, 0.2],
+        "MIN": [0.1, 0.1], "MAX": [0.9, 0.9], "UNIT": "percent" },
+      { "NAME": "where", "TYPE": "point2D", "RANGE": "yes", "DEFAULT": [0.5, 0.2] }
     ]
   })");
   QVERIFY2(shader.isValid(), qPrintable(shader.error()));
@@ -128,6 +131,20 @@ void TestIsfShader::readsMapMapKeys()
 
   QCOMPARE(inputOf(shader, "angle")->setting.unit(), SettingInfo::Degrees);
   QCOMPARE(inputOf(shader, "angle")->setting.displayScale(), 1.0);
+
+  // A range: still a vec2 for the shader, its low value first, even when the file swaps them.
+  const IsfShader::Input* sizes = inputOf(shader, "sizes");
+  QCOMPARE(sizes->type, IsfShader::Point2D);
+  QCOMPARE(sizes->setting.type(), SettingInfo::Range);
+  QCOMPARE(sizes->setting.defaultValue().toPointF(), QPointF(0.2, 0.5));
+  QCOMPARE(sizes->setting.minimum().toDouble(), 0.1);
+  QCOMPARE(sizes->setting.maximum().toDouble(), 0.9);
+  QCOMPARE(sizes->setting.displayScale(), 100.0);
+
+  // A RANGE that is not a boolean leaves a point, with a warning.
+  QCOMPARE(inputOf(shader, "where")->setting.type(), SettingInfo::Point);
+  QCOMPARE(shader.warnings().size(), 1);
+  QVERIFY(shader.warnings().first().contains("RANGE"));
 }
 
 void TestIsfShader::readsGroupsFromLabels()
