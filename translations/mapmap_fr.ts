@@ -277,7 +277,7 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="303"/>
         <source>%1: the image shape %2 is unknown: the image stays square.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1&#xa0;: la forme d’image %2 est inconnue&#xa0;: l’image reste carrée.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="309"/>
@@ -1686,122 +1686,122 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="132"/>
         <source>A gradient, stripes, waves or rings: the colours of a palette, linear, radial, conic or in a diamond, repeated, from sharp to soft, moving along its shape.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un dégradé, des bandes, des vagues ou des anneaux&#xa0;: les couleurs d’une palette, linéaires, radiales, coniques ou en losange, répétées, nettes ou douces, qui défilent le long de leur forme.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="140"/>
         <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned.</source>
-        <translation type="unfinished"></translation>
+        <translation>La direction d’un dégradé linéaire, dans le sens horaire depuis la gauche vers la droite&#xa0;; le départ d’un dégradé conique&#xa0;; l’orientation d’un losange.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="142"/>
         <source>The centre of a radial, conic or diamond gradient: (0, 0) in the middle of the image, (-1, -1) at the top left corner, (1, 1) at the bottom right one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le centre d’un dégradé radial, conique ou en losange&#xa0;: (0, 0) au milieu de l’image, (-1, -1) dans le coin en haut à gauche, (1, 1) dans celui en bas à droite.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="144"/>
         <source>How many times the colours repeat across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
-        <translation type="unfinished"></translation>
+        <translation>Combien de fois les couleurs se répètent dans l’image, du centre vers le bord, ou autour du centre, où le nombre est arrondi à l’entier.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="147"/>
         <source>Balance</source>
-        <translation type="unfinished"></translation>
+        <translation>Équilibre</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="148"/>
         <source>Where the middle of the colours falls in each repeat: below 50 %, the first colours take less room; above, more. With two sharp colours, the share of the first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Où tombe le milieu des couleurs dans chaque répétition&#xa0;: sous 50&#xa0;%, les premières couleurs prennent moins de place&#xa0;; au-dessus, plus. Avec deux couleurs nettes, la part de la première.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="150"/>
         <source>0 gives bands of plain colour with sharp edges; 100 % blends the colours all along.</source>
-        <translation type="unfinished"></translation>
+        <translation>0 donne des bandes de couleur unie aux bords nets&#xa0;; 100&#xa0;% fond les couleurs sur toute leur longueur.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="151"/>
         <source>The colours, from the first to the last: two or three of your choice, or computed from the hue.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les couleurs, de la première à la dernière&#xa0;: deux ou trois au choix, ou calculées à partir de la teinte.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="152"/>
         <source>Two Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Deux couleurs</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="155"/>
         <source>The first colour, where the gradient starts: on the left of a linear gradient at 0°, at the centre of a radial or diamond one, at the start of a conic one.</source>
-        <translation type="unfinished"></translation>
+        <translation>La première couleur, au départ du dégradé&#xa0;: à gauche d’un dégradé linéaire à 0°, au centre d’un dégradé radial ou en losange, au début d’un dégradé conique.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="157"/>
         <source>The second colour: at the end of the gradient with two colours, in its middle with three.</source>
-        <translation type="unfinished"></translation>
+        <translation>La deuxième couleur&#xa0;: à la fin du dégradé avec deux couleurs, au milieu avec trois.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="159"/>
         <source>The third colour, at the end of the gradient, after Color B.</source>
-        <translation type="unfinished"></translation>
+        <translation>La troisième couleur, à la fin du dégradé, après la couleur B.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="160"/>
         <source>Transition</source>
-        <translation type="unfinished"></translation>
+        <translation>Transition</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="161"/>
         <source>How one colour turns into the next. Perceptual blends them in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: red to green does not darken in the middle as it would in RGB. Hue goes through the hues between them, the shorter way round the colour wheel; black, white and greys have no hue.</source>
-        <translation type="unfinished"></translation>
+        <translation>Comment une couleur passe à la suivante. Perceptuelle les fond en ligne droite dans l’espace de couleur OKLab, où la clarté change de façon régulière pour l’œil&#xa0;: du rouge au vert, le milieu ne s’assombrit pas comme en RVB. Teinte passe par les teintes entre elles, par le plus court chemin sur la roue chromatique&#xa0;; le noir, le blanc et les gris n’ont pas de teinte.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="162"/>
         <source>Perceptual</source>
-        <translation type="unfinished"></translation>
+        <translation>Perceptuelle</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="163"/>
         <source>Turns every colour around the colour wheel; black, white and greys stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fait tourner chaque couleur sur la roue chromatique&#xa0;; le noir, le blanc et les gris ne changent pas.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="164"/>
         <source>Reverse Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Inverser les couleurs</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="165"/>
         <source>Goes from the last colour to the first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Va de la dernière couleur à la première.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="166"/>
         <source>How vivid the colours are: greys at 0, as they are at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation>La vivacité des couleurs&#xa0;: des gris à 0, telles quelles à 100&#xa0;%.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="167"/>
         <source>Darkens the colours down to black at -100 %, or lightens them up to white at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation>Assombrit les couleurs jusqu’au noir à -100&#xa0;%, ou les éclaircit jusqu’au blanc à 100&#xa0;%.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Décalage</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
         <source>Moves the colours along their shape, in parts of a repeat: 100 % comes back to 0. With the speed at 0, a fader or an OSC message moves them by hand.</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplace les couleurs le long de leur forme, en fraction de répétition&#xa0;: 100&#xa0;% revient à 0. Avec une vitesse de 0, un potentiomètre ou un message OSC les déplace à la main.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="170"/>
         <source>How many repeats go by in a minute: at 6, the colours move by one repeat every 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation>Combien de répétitions défilent par minute&#xa0;: à 6, les couleurs avancent d’une répétition toutes les 10 secondes&#xa0;; 0 les laisse immobiles.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="171"/>
         <source>The colours move the other way: towards the centre, or anticlockwise.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les couleurs défilent dans l’autre sens&#xa0;: vers le centre, ou dans le sens antihoraire.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="185"/>
@@ -2905,7 +2905,7 @@ Verrouillé en mode performance</translation>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="278"/>
         <source>Opacity of the colour: transparent on the left, opaque on the right</source>
-        <translation type="unfinished"></translation>
+        <translation>Opacité de la couleur&#xa0;: transparente à gauche, opaque à droite</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="283"/>
@@ -2926,7 +2926,7 @@ Verrouillé en mode performance</translation>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="360"/>
         <source>Code of the colour, such as #FF8800, or #80FF8800 for half transparent</source>
-        <translation type="unfinished"></translation>
+        <translation>Code de la couleur, comme #FF8800, ou #80FF8800 pour une couleur à moitié transparente</translation>
     </message>
 </context>
 <context>
@@ -3227,7 +3227,7 @@ Verrouillé en mode performance</translation>
     <message>
         <location filename="../src/core/Generator.cpp" line="185"/>
         <source>Preset</source>
-        <translation type="unfinished">Préréglage</translation>
+        <translation>Préréglage</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="216"/>
@@ -3237,7 +3237,7 @@ Verrouillé en mode performance</translation>
     <message>
         <location filename="../src/core/Generator.cpp" line="220"/>
         <source>Sets the width and height of the image to a usual square size; Custom brings back the last size typed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Donne à l’image une taille carrée usuelle&#xa0;; Personnalisée rend la dernière taille saisie.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="221"/>
@@ -3252,32 +3252,32 @@ Verrouillé en mode performance</translation>
     <message>
         <location filename="../src/core/Generator.cpp" line="229"/>
         <source>Width</source>
-        <translation type="unfinished">Largeur</translation>
+        <translation>Largeur</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="235"/>
         <source>The width of the generated image, in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation>La largeur de l’image générée, en pixels.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="238"/>
         <source>Link Width and Height</source>
-        <translation type="unfinished"></translation>
+        <translation>Lier la largeur et la hauteur</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="243"/>
         <source>Keeps the proportions of the image when its width or height changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Garde les proportions de l’image quand sa largeur ou sa hauteur change.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="246"/>
         <source>Height</source>
-        <translation type="unfinished"></translation>
+        <translation>Hauteur</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="252"/>
         <source>The height of the generated image, in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation>La hauteur de l’image générée, en pixels.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="418"/>
@@ -5636,7 +5636,8 @@ Elles sont conservées avec leurs calques, qui affichent une image «&#xa0;manqu
         <location filename="../src/gui/inspector/SettingControl.cpp" line="1016"/>
         <source>%1
 Ctrl+Enter shows the text; Escape gives back the one shown.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+Ctrl+Entrée affiche le texte&#xa0;; Échap rend celui qui est affiché.</translation>
     </message>
 </context>
 <context>
@@ -6450,268 +6451,268 @@ Ctrl+Enter shows the text; Escape gives back the one shown.</source>
         <location filename="../src/core/TextGenerator.cpp" line="192"/>
         <location filename="../src/core/TextGenerator.h" line="65"/>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Texte</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="80"/>
         <source>&amp;Text</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Texte</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="81"/>
         <source>Add a text generator</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un générateur de texte</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="195"/>
         <source>The text, on one or several lines.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le texte, sur une ou plusieurs lignes.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="197"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation>Police</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="202"/>
         <source>The font: those chosen lately first, then those shipped with MapMap, then those of this computer. Type a part of its name to find one. A font missing on another computer is drawn there with %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>La police&#xa0;: celles choisies récemment d’abord, puis celles livrées avec MapMap, puis celles de cet ordinateur. Tapez une partie de son nom pour en trouver une. Une police absente d’un autre ordinateur y est dessinée en %1.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="205"/>
         <source>Bold</source>
-        <translation type="unfinished"></translation>
+        <translation>Gras</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="207"/>
         <source>Draws the letters in bold.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dessine les lettres en gras.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="208"/>
         <source>Italic</source>
-        <translation type="unfinished"></translation>
+        <translation>Italique</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="210"/>
         <source>Draws the letters in italic.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dessine les lettres en italique.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="211"/>
         <source>Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajuster</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="213"/>
         <source>Makes the letters as large as the image allows, with the wrapping chosen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rend les lettres aussi grandes que l’image le permet, avec le retour à la ligne choisi.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="214"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="220"/>
         <source>The size of the letters, in pixels of the image of the text.</source>
-        <translation type="unfinished"></translation>
+        <translation>La taille des lettres, en pixels de l’image du texte.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="221"/>
         <source>Color</source>
-        <translation type="unfinished">Couleur</translation>
+        <translation>Couleur</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="224"/>
         <source>The colour of the letters.</source>
-        <translation type="unfinished"></translation>
+        <translation>La couleur des lettres.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="225"/>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation>Fond</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="228"/>
         <source>The colour around the letters, transparent by default.</source>
-        <translation type="unfinished"></translation>
+        <translation>La couleur autour des lettres, transparente par défaut.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="230"/>
         <source>Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise en page</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="231"/>
         <source>H Align</source>
-        <translation type="unfinished"></translation>
+        <translation>Alignement H</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="232"/>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Gauche</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="232"/>
         <source>Center</source>
-        <translation type="unfinished">Centre</translation>
+        <translation>Centre</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="232"/>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Droite</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="235"/>
         <source>Where each line stands across the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>La place de chaque ligne dans la largeur de l’image.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="236"/>
         <source>V Align</source>
-        <translation type="unfinished"></translation>
+        <translation>Alignement V</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="237"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>Haut</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="237"/>
         <source>Middle</source>
-        <translation type="unfinished"></translation>
+        <translation>Milieu</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="237"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>Bas</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="240"/>
         <source>Where the lines stand in the height of the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>La place des lignes dans la hauteur de l’image.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="241"/>
         <source>Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>Coupure</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="242"/>
         <source>No Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="242"/>
         <source>Word</source>
-        <translation type="unfinished"></translation>
+        <translation>Mot</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="243"/>
         <source>Anywhere</source>
-        <translation type="unfinished"></translation>
+        <translation>Partout</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="244"/>
         <source>Word or Anywhere</source>
-        <translation type="unfinished"></translation>
+        <translation>Mot ou partout</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="247"/>
         <source>Where a line too long for the image goes on to the next one: nowhere, between two words, anywhere, or between two words when it can.</source>
-        <translation type="unfinished"></translation>
+        <translation>Où une ligne trop longue pour l’image continue sur la suivante&#xa0;: nulle part, entre deux mots, n’importe où, ou entre deux mots quand c’est possible.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="249"/>
         <source>Direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direction</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="250"/>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation>Auto</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="250"/>
         <source>Left to Right</source>
-        <translation type="unfinished"></translation>
+        <translation>De gauche à droite</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="251"/>
         <source>Right to Left</source>
-        <translation type="unfinished"></translation>
+        <translation>De droite à gauche</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="254"/>
         <source>The direction of writing. Auto takes it from the text: right to left when it starts with letters written that way, such as Arabic or Hebrew; left to right otherwise.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le sens d’écriture. Auto le déduit du texte&#xa0;: de droite à gauche s’il commence par des lettres qui s’écrivent ainsi, comme l’arabe ou l’hébreu&#xa0;; de gauche à droite sinon.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="256"/>
         <source>Rendering</source>
-        <translation type="unfinished"></translation>
+        <translation>Rendu</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="257"/>
         <source>Style</source>
-        <translation type="unfinished"></translation>
+        <translation>Style</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="258"/>
         <source>Fill</source>
-        <translation type="unfinished"></translation>
+        <translation>Plein</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="258"/>
         <location filename="../src/core/TextGenerator.cpp" line="264"/>
         <source>Outline</source>
-        <translation type="unfinished"></translation>
+        <translation>Contour</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="259"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation>Les deux</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="262"/>
         <source>Filled letters, their outline alone, or both: the outline then goes around the letters.</source>
-        <translation type="unfinished"></translation>
+        <translation>Des lettres pleines, leur contour seul, ou les deux&#xa0;: le contour entoure alors les lettres.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="265"/>
         <source>Outline Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Épaisseur du contour</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="274"/>
         <source>The thickness of the outline, as a share of the size of the letters.</source>
-        <translation type="unfinished"></translation>
+        <translation>L’épaisseur du contour, en part de la taille des lettres.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="275"/>
         <source>Outline Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Couleur du contour</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="281"/>
         <source>The colour of the outline.</source>
-        <translation type="unfinished"></translation>
+        <translation>La couleur du contour.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="282"/>
         <source>Smooth</source>
-        <translation type="unfinished">Doux</translation>
+        <translation>Lissage</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="285"/>
         <source>Smooths the edges of the letters; off, they are drawn pixel by pixel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lisse les bords des lettres&#xa0;; désactivé, ils sont dessinés pixel par pixel.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="358"/>
         <source>The text &quot;%1&quot; uses the font %2, missing on this computer: it is drawn with %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le texte «&#xa0;%1&#xa0;» utilise la police %2, absente de cet ordinateur&#xa0;: il est dessiné en %3.</translation>
     </message>
 </context>
 <context>

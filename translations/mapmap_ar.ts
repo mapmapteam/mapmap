@@ -277,7 +277,7 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="303"/>
         <source>%1: the image shape %2 is unknown: the image stays square.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: شكل الصورة %2 غير معروف: تبقى الصورة مربعة.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="309"/>
@@ -2784,7 +2784,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="278"/>
         <source>Opacity of the colour: transparent on the left, opaque on the right</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">عتامة اللون: شفاف على اليسار، معتم على اليمين</translation>
     </message>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="283"/>
@@ -2805,7 +2805,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/gui/inspector/ColorPicker.cpp" line="360"/>
         <source>Code of the colour, such as #FF8800, or #80FF8800 for half transparent</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">رمز اللون، مثل #FF8800، أو #80FF8800 لنصف شفاف</translation>
     </message>
 </context>
 <context>
@@ -3116,7 +3116,7 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/Generator.cpp" line="220"/>
         <source>Sets the width and height of the image to a usual square size; Custom brings back the last size typed.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يضبط عرض الصورة وارتفاعها على مقاس مربع معتاد؛ مخصص يعيد آخر مقاس مكتوب.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="221"/>
@@ -3131,32 +3131,32 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/Generator.cpp" line="229"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">العرض</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="235"/>
         <source>The width of the generated image, in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">عرض الصورة المولدة بالبكسل.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="238"/>
         <source>Link Width and Height</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ربط العرض والارتفاع</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="243"/>
         <source>Keeps the proportions of the image when its width or height changes.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يحافظ على نسب الصورة عند تغيير عرضها أو ارتفاعها.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="246"/>
         <source>Height</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">الارتفاع</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="252"/>
         <source>The height of the generated image, in pixels.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ارتفاع الصورة المولدة بالبكسل.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="418"/>
@@ -5523,7 +5523,8 @@ Locked in performance mode: %2 goes back to edit mode.</source>
         <location filename="../src/gui/inspector/SettingControl.cpp" line="1016"/>
         <source>%1
 Ctrl+Enter shows the text; Escape gives back the one shown.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1
+Ctrl+Enter يعرض النص؛ Esc يعيد النص المعروض.</translation>
     </message>
 </context>
 <context>
@@ -6357,72 +6358,72 @@ Ctrl+Enter shows the text; Escape gives back the one shown.</source>
         <location filename="../src/core/TextGenerator.cpp" line="192"/>
         <location filename="../src/core/TextGenerator.h" line="65"/>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">نص</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="80"/>
         <source>&amp;Text</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">نص(&amp;T)</translation>
     </message>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="81"/>
         <source>Add a text generator</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">إضافة مولد نص</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="195"/>
         <source>The text, on one or several lines.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">النص، على سطر واحد أو عدة أسطر.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="197"/>
         <source>Font</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">الخط</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="202"/>
         <source>The font: those chosen lately first, then those shipped with MapMap, then those of this computer. Type a part of its name to find one. A font missing on another computer is drawn there with %1.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">الخط: الخطوط المختارة مؤخرًا أولًا، ثم الخطوط المرفقة مع MapMap، ثم خطوط هذا الحاسوب. اكتب جزءًا من اسمه للعثور على خط. الخط المفقود على حاسوب آخر يُرسم هناك بخط %1.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="205"/>
         <source>Bold</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">عريض</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="207"/>
         <source>Draws the letters in bold.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يرسم الحروف بخط عريض.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="208"/>
         <source>Italic</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">مائل</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="210"/>
         <source>Draws the letters in italic.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يرسم الحروف بخط مائل.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="211"/>
         <source>Fit</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ملاءمة</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="213"/>
         <source>Makes the letters as large as the image allows, with the wrapping chosen.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يجعل الحروف بأكبر حجم تسمح به الصورة، مع التفاف الأسطر المختار.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="214"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">الحجم</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="220"/>
         <source>The size of the letters, in pixels of the image of the text.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">حجم الحروف، ببكسلات صورة النص.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="221"/>
@@ -6432,193 +6433,193 @@ Ctrl+Enter shows the text; Escape gives back the one shown.</source>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="224"/>
         <source>The colour of the letters.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">لون الحروف.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="225"/>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">الخلفية</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="228"/>
         <source>The colour around the letters, transparent by default.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">اللون حول الحروف، شفاف افتراضيًا.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="230"/>
         <source>Layout</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">التخطيط</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="231"/>
         <source>H Align</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">محاذاة أفقية</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="232"/>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يسار</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="232"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">وسط</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="232"/>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يمين</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="235"/>
         <source>Where each line stands across the image.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">موضع كل سطر في عرض الصورة.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="236"/>
         <source>V Align</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">محاذاة عمودية</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="237"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">أعلى</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="237"/>
         <source>Middle</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">منتصف</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="237"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">أسفل</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="240"/>
         <source>Where the lines stand in the height of the image.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">موضع الأسطر في ارتفاع الصورة.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="241"/>
         <source>Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">الالتفاف</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="242"/>
         <source>No Wrap</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">بلا التفاف</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="242"/>
         <source>Word</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">كلمة</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="243"/>
         <source>Anywhere</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">أي مكان</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="244"/>
         <source>Word or Anywhere</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">كلمة أو أي مكان</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="247"/>
         <source>Where a line too long for the image goes on to the next one: nowhere, between two words, anywhere, or between two words when it can.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">أين ينتقل السطر الأطول من الصورة إلى السطر التالي: لا مكان، بين كلمتين، أي مكان، أو بين كلمتين عند الإمكان.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="249"/>
         <source>Direction</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">الاتجاه</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="250"/>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">تلقائي</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="250"/>
         <source>Left to Right</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">من اليسار إلى اليمين</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="251"/>
         <source>Right to Left</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">من اليمين إلى اليسار</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="254"/>
         <source>The direction of writing. Auto takes it from the text: right to left when it starts with letters written that way, such as Arabic or Hebrew; left to right otherwise.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">اتجاه الكتابة. تلقائي يأخذه من النص: من اليمين إلى اليسار إذا بدأ بحروف تُكتب هكذا، مثل العربية أو العبرية؛ ومن اليسار إلى اليمين في غير ذلك.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="256"/>
         <source>Rendering</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">العرض المرئي</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="257"/>
         <source>Style</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">النمط</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="258"/>
         <source>Fill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">تعبئة</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="258"/>
         <location filename="../src/core/TextGenerator.cpp" line="264"/>
         <source>Outline</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">حد خارجي</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="259"/>
         <source>Both</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">كلاهما</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="262"/>
         <source>Filled letters, their outline alone, or both: the outline then goes around the letters.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">حروف معبأة، أو حدها الخارجي وحده، أو كلاهما: يحيط الحد عندئذ بالحروف.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="265"/>
         <source>Outline Width</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">سمك الحد</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="274"/>
         <source>The thickness of the outline, as a share of the size of the letters.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">سمك الحد الخارجي، كنسبة من حجم الحروف.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="275"/>
         <source>Outline Color</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">لون الحد</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="281"/>
         <source>The colour of the outline.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">لون الحد الخارجي.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="282"/>
         <source>Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">تنعيم</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="285"/>
         <source>Smooths the edges of the letters; off, they are drawn pixel by pixel.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ينعّم حواف الحروف؛ عند إيقافه تُرسم بكسلًا بكسلًا.</translation>
     </message>
     <message>
         <location filename="../src/core/TextGenerator.cpp" line="358"/>
         <source>The text &quot;%1&quot; uses the font %2, missing on this computer: it is drawn with %3.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">النص &quot;%1&quot; يستخدم الخط %2 غير الموجود على هذا الحاسوب: يُرسم بخط %3.</translation>
     </message>
 </context>
 <context>
