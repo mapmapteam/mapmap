@@ -2276,6 +2276,31 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <source>Empties the simulation, without new drops: nothing grows until Add or Reset.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <source>Drops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>
         <source>RGB Shift</source>
         <translation type="unfinished"></translation>
@@ -2441,34 +2466,31 @@
         <translation type="unfinished">斑点看起来有多大：对模拟进行缩放，立即生效且不重新开始。为 1 时整个模拟填满图像；为 3 时只显示三分之一，更柔和。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Add Drops</source>
-        <translation type="unfinished">添加液滴</translation>
+        <translation type="obsolete">添加液滴</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>Throws new drops here and there, without starting again.</source>
         <translation type="unfinished">在各处投下新的液滴，不重新开始。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Clear</source>
         <translation type="unfinished">清空</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Empties the simulation, without new drops: nothing grows until Add Drops or Reset.</source>
-        <translation type="unfinished">清空模拟且不加入新液滴：在“添加液滴”或“重置”之前什么也不会生长。</translation>
+        <translation type="obsolete">清空模拟且不加入新液滴：在“添加液滴”或“重置”之前什么也不会生长。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Rain</source>
         <translation type="unfinished">雨</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Drops per Minute</source>
-        <translation type="unfinished">每分钟液滴数</translation>
+        <translation type="obsolete">每分钟液滴数</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="283"/>
@@ -2486,14 +2508,12 @@
         <translation type="unfinished">液滴落下的自由程度：为 0 时，以相等间隔一次一滴，如同节拍器；为 100 % 时，如同真实的雨，时而密集时而停顿。每分钟的液滴数保持不变。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Drop Size</source>
-        <translation type="unfinished">液滴大小</translation>
+        <translation type="obsolete">液滴大小</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop, those of the start, of Add Drops and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished">最小和最大液滴的直径，以模拟宽度的比例表示：每个液滴随机取两者之间的大小。适用于所有液滴，包括开始时的、“添加液滴”的和雨中的。过小的液滴在某些样式中会消失。</translation>
+        <translation type="obsolete">最小和最大液滴的直径，以模拟宽度的比例表示：每个液滴随机取两者之间的大小。适用于所有液滴，包括开始时的、“添加液滴”的和雨中的。过小的液滴在某些样式中会消失。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="288"/>

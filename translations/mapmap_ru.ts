@@ -2276,6 +2276,31 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <source>Empties the simulation, without new drops: nothing grows until Add or Reset.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <source>Drops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>
         <source>RGB Shift</source>
         <translation type="unfinished"></translation>
@@ -2441,34 +2466,31 @@
         <translation type="unfinished">Насколько крупными выглядят пятна: увеличение симуляции, мгновенное и без перезапуска. При 1 вся симуляция заполняет изображение; при 3 — её треть, мягче.</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Add Drops</source>
-        <translation type="unfinished">Добавить капли</translation>
+        <translation type="obsolete">Добавить капли</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>Throws new drops here and there, without starting again.</source>
         <translation type="unfinished">Бросает новые капли то тут, то там, не начиная заново.</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Clear</source>
         <translation type="unfinished">Очистить</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Empties the simulation, without new drops: nothing grows until Add Drops or Reset.</source>
-        <translation type="unfinished">Опустошает симуляцию без новых капель: ничего не растёт до «Добавить капли» или «Сброс».</translation>
+        <translation type="obsolete">Опустошает симуляцию без новых капель: ничего не растёт до «Добавить капли» или «Сброс».</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Rain</source>
         <translation type="unfinished">Дождь</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Drops per Minute</source>
-        <translation type="unfinished">Капель в минуту</translation>
+        <translation type="obsolete">Капель в минуту</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="283"/>
@@ -2486,14 +2508,12 @@
         <translation type="unfinished">Насколько свободно падают капли: при 0 — по одной через равные промежутки, как метроном; при 100 % — как настоящий дождь, порывами и паузами. Число капель в минуту остаётся прежним.</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Drop Size</source>
-        <translation type="unfinished">Размер капель</translation>
+        <translation type="obsolete">Размер капель</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop, those of the start, of Add Drops and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished">Самая маленькая и самая крупная капля в поперечнике, в долях ширины симуляции: каждая капля случайно получает размер между ними. Это касается всех капель — начальных, «Добавить капли» и дождя. Слишком маленькие капли в некоторых стилях угасают.</translation>
+        <translation type="obsolete">Самая маленькая и самая крупная капля в поперечнике, в долях ширины симуляции: каждая капля случайно получает размер между ними. Это касается всех капель — начальных, «Добавить капли» и дождя. Слишком маленькие капли в некоторых стилях угасают.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="288"/>

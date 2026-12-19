@@ -2324,6 +2324,31 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <source>Empties the simulation, without new drops: nothing grows until Add or Reset.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <source>Drops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
+        <source>Add</source>
+        <translation type="unfinished">Addition</translation>
+    </message>
+    <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>
         <source>RGB Shift</source>
         <translation type="unfinished"></translation>
@@ -2529,34 +2554,31 @@
         <translation type="unfinished">La taille apparente des taches&#xa0;: un zoom dans la simulation, immédiat et sans repartir de zéro. À 1, toute la simulation remplit l&apos;image&#xa0;; à 3, un tiers, plus doux.</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Add Drops</source>
-        <translation type="unfinished">Ajouter des gouttes</translation>
+        <translation type="obsolete">Ajouter des gouttes</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>Throws new drops here and there, without starting again.</source>
         <translation type="unfinished">Jette de nouvelles gouttes ici et là, sans repartir de zéro.</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Clear</source>
         <translation type="unfinished">Vider</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Empties the simulation, without new drops: nothing grows until Add Drops or Reset.</source>
-        <translation type="unfinished">Vide la simulation, sans nouvelles gouttes&#xa0;: rien ne pousse jusqu&apos;à Ajouter des gouttes ou Relancer.</translation>
+        <translation type="obsolete">Vide la simulation, sans nouvelles gouttes&#xa0;: rien ne pousse jusqu&apos;à Ajouter des gouttes ou Relancer.</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Rain</source>
         <translation type="unfinished">Pluie</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Drops per Minute</source>
-        <translation type="unfinished">Gouttes par minute</translation>
+        <translation type="obsolete">Gouttes par minute</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="283"/>
@@ -2574,14 +2596,12 @@
         <translation type="unfinished">La liberté avec laquelle tombent les gouttes&#xa0;: à 0, une à la fois à intervalles égaux, comme un métronome&#xa0;; à 100&#xa0;%, comme une vraie pluie, en rafales et en pauses. Le nombre de gouttes en une minute reste le même.</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Drop Size</source>
-        <translation type="unfinished">Taille des gouttes</translation>
+        <translation type="obsolete">Taille des gouttes</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop, those of the start, of Add Drops and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished">La plus petite et la plus grosse goutte, en diamètre, en part de la largeur de la simulation&#xa0;: chaque goutte prend au hasard une taille entre les deux. Cela vaut pour toutes les gouttes, celles du départ, d&apos;Ajouter des gouttes et de la pluie. Les gouttes trop petites s&apos;éteignent dans certains styles.</translation>
+        <translation type="obsolete">La plus petite et la plus grosse goutte, en diamètre, en part de la largeur de la simulation&#xa0;: chaque goutte prend au hasard une taille entre les deux. Cela vaut pour toutes les gouttes, celles du départ, d&apos;Ajouter des gouttes et de la pluie. Les gouttes trop petites s&apos;éteignent dans certains styles.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="288"/>

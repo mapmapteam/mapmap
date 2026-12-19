@@ -2276,6 +2276,31 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <source>Empties the simulation, without new drops: nothing grows until Add or Reset.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <source>Drops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>
         <source>RGB Shift</source>
         <translation type="unfinished"></translation>
@@ -2441,34 +2466,31 @@
         <translation type="unfinished">धब्बे कितने बड़े दिखते हैं: सिमुलेशन में ज़ूम, तुरंत और फिर से शुरू किए बिना। 1 पर पूरा सिमुलेशन छवि भरता है; 3 पर उसका एक तिहाई, ज़्यादा कोमल।</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Add Drops</source>
-        <translation type="unfinished">बूँदें जोड़ें</translation>
+        <translation type="obsolete">बूँदें जोड़ें</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>Throws new drops here and there, without starting again.</source>
         <translation type="unfinished">यहाँ-वहाँ नई बूँदें डालता है, फिर से शुरू किए बिना।</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Clear</source>
         <translation type="unfinished">खाली करें</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Empties the simulation, without new drops: nothing grows until Add Drops or Reset.</source>
-        <translation type="unfinished">सिमुलेशन को नई बूँदों के बिना खाली करता है: बूँदें जोड़ें या फिर से शुरू तक कुछ नहीं बढ़ता।</translation>
+        <translation type="obsolete">सिमुलेशन को नई बूँदों के बिना खाली करता है: बूँदें जोड़ें या फिर से शुरू तक कुछ नहीं बढ़ता।</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Rain</source>
         <translation type="unfinished">बारिश</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Drops per Minute</source>
-        <translation type="unfinished">प्रति मिनट बूँदें</translation>
+        <translation type="obsolete">प्रति मिनट बूँदें</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="283"/>
@@ -2486,14 +2508,12 @@
         <translation type="unfinished">बूँदें कितनी आज़ादी से गिरती हैं: 0 पर, एक-एक करके बराबर अंतराल पर, मेट्रोनोम की तरह; 100 % पर, असली बारिश की तरह, झोंकों और ठहरावों में। एक मिनट में बूँदों की संख्या वही रहती है।</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Drop Size</source>
-        <translation type="unfinished">बूँदों का आकार</translation>
+        <translation type="obsolete">बूँदों का आकार</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop, those of the start, of Add Drops and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished">सबसे छोटी और सबसे बड़ी बूँद, चौड़ाई में, सिमुलेशन की चौड़ाई के हिस्से के रूप में: हर बूँद संयोग से इनके बीच का आकार लेती है। यह हर बूँद पर लागू होता है, शुरुआत की, बूँदें जोड़ें की और बारिश की। बहुत छोटी बूँदें कुछ शैलियों में मिट जाती हैं।</translation>
+        <translation type="obsolete">सबसे छोटी और सबसे बड़ी बूँद, चौड़ाई में, सिमुलेशन की चौड़ाई के हिस्से के रूप में: हर बूँद संयोग से इनके बीच का आकार लेती है। यह हर बूँद पर लागू होता है, शुरुआत की, बूँदें जोड़ें की और बारिश की। बहुत छोटी बूँदें कुछ शैलियों में मिट जाती हैं।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="288"/>
