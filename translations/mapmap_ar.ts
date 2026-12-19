@@ -2278,27 +2278,27 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>Empties the simulation, without new drops: nothing grows until Add or Reset.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">يُفرغ المحاكاة دون قطرات جديدة: لا ينمو شيء حتى «إضافة» أو «إعادة البدء».</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
         <source>Drops</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">القطرات</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">الحجم</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="281"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">أصغر قطرة وأكبر قطرة، عرضًا، كجزء من عرض المحاكاة: تأخذ كل قطرة حجمًا بينهما عشوائيًا. ينطبق ذلك على كل القطرات: قطرات البداية و«إضافة» والمطر. القطرات الصغيرة جدًا تتلاشى في بعض الأساليب.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">إضافة</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>

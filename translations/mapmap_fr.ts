@@ -2326,27 +2326,27 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>Empties the simulation, without new drops: nothing grows until Add or Reset.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vide la simulation, sans nouvelles gouttes&#xa0;: rien ne pousse jusqu&apos;à Ajouter ou Relancer.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
         <source>Drops</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gouttes</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Taille</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="281"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">La plus petite et la plus grosse goutte, en diamètre, en part de la largeur de la simulation&#xa0;: chaque goutte prend au hasard une taille entre les deux. Cela vaut pour toutes les gouttes&#xa0;: celles du départ, d&apos;Ajouter et de la pluie. Les gouttes trop petites s&apos;éteignent dans certains styles.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Add</source>
-        <translation type="unfinished">Addition</translation>
+        <translation type="unfinished">Ajouter</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>

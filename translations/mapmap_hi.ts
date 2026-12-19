@@ -2278,27 +2278,27 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>Empties the simulation, without new drops: nothing grows until Add or Reset.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">सिमुलेशन को नई बूँदों के बिना खाली करता है: जोड़ें या फिर से शुरू तक कुछ नहीं बढ़ता।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
         <source>Drops</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बूँदें</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">आकार</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="281"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">सबसे छोटी और सबसे बड़ी बूँद, चौड़ाई में, सिमुलेशन की चौड़ाई के हिस्से के रूप में: हर बूँद संयोग से इनके बीच का आकार लेती है। यह हर बूँद पर लागू होता है: शुरुआत की, जोड़ें की और बारिश की। बहुत छोटी बूँदें कुछ शैलियों में मिट जाती हैं।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">जोड़ें</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>

@@ -2326,22 +2326,22 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>Empties the simulation, without new drops: nothing grows until Add or Reset.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Empties the simulation, without new drops: nothing grows until Add or Reset.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
         <source>Drops</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Drops</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Size</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="281"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="286"/>

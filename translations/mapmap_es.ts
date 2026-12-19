@@ -2326,27 +2326,27 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>Empties the simulation, without new drops: nothing grows until Add or Reset.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vacía la simulación, sin gotas nuevas: nada crece hasta Añadir o Reiniciar.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
         <source>Drops</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gotas</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tamaño</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="281"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">La gota más pequeña y la más grande, de ancho, en partes del ancho de la simulación: cada gota toma al azar un tamaño entre ambas. Vale para todas las gotas: las del inicio, las de Añadir y las de la lluvia. Las gotas demasiado pequeñas se extinguen en algunos estilos.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Añadir</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>
