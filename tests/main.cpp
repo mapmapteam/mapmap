@@ -34,6 +34,7 @@
 #include "TestGenerators.h"
 #include "TestCanvasOverlay.h"
 #include "TestHandleModeKeys.h"
+#include "TestVertexArrowKeys.h"
 #include "TestLevelSlider.h"
 #include "TestOsc.h"
 #include "TestFileVersion.h"
@@ -179,6 +180,10 @@ int main(int argc, char** argv)
   }
   {
     TestHandleModeKeys test;
+    status |= runTests(&test, argc, argv);
+  }
+  {
+    TestVertexArrowKeys test;
     status |= runTests(&test, argc, argv);
   }
   {
