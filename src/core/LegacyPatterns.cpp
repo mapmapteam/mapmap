@@ -70,12 +70,12 @@ void centerFromMiddle(QJsonObject* source)
 }
 
 /// Gives the blend of an earlier pattern to the palette of two colours: RGB becomes a
-/// straight line in OKLab, Hue and Rainbow go through the hues the shorter way.
+/// straight line in OKLab, Hue and Rainbow go around the colour wheel.
 void blendToTransition(QJsonObject* source)
 {
   const QString blend = source->take("blend").toString();
   if (!blend.isEmpty())
-    source->insert("transition", blend == QLatin1String("rgb") ? "perceptual" : "hue");
+    source->insert("transition", blend == QLatin1String("rgb") ? "linear" : "circular");
 }
 
 /// Converts a number setting of a source with a function, or removes it.
