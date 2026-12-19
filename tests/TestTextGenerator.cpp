@@ -163,12 +163,22 @@ void TestTextGenerator::shipsItsFonts()
 {
   QCOMPARE(TextGenerator::shippedFamilies(), SHIPPED_FAMILIES);
 
-  // The menu gives the shipped fonts first.
+  // The menu gives the shipped fonts first, in a group of their own: a line parts them from
+  // the fonts of the computer.
   TextGenerator text;
-  const QList<SettingOption> options = text.settings()->find("font")->info().options();
+  const SettingInfo& font = text.settings()->find("font")->info();
+  const QList<SettingOption> options = font.options();
   QVERIFY(options.size() >= SHIPPED_FAMILIES.size());
-  for (int i = 0; i < SHIPPED_FAMILIES.size(); i++)
+  for (int i = 0; i < SHIPPED_FAMILIES.size(); i++) {
     QCOMPARE(options.at(i).id, SHIPPED_FAMILIES.at(i));
+    QCOMPARE(options.at(i).group, options.first().group);
+  }
+  for (int i = SHIPPED_FAMILIES.size(); i < options.size(); i++)
+    QVERIFY(options.at(i).group != options.first().group);
+
+  // Its menu is one of fonts, which shows each font on the text as the user goes through it.
+  QVERIFY(font.hasFontFamilies());
+  QVERIFY(font.previewsWhileBrowsing());
 }
 
 void TestTextGenerator::savesItsSettings()

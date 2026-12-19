@@ -290,7 +290,8 @@ private:
 
 /// A choice or a reference: chips that go onto a few lines when they fit, a menu otherwise.
 /// Options that may change while MapMap runs (a reference, or options given by a function)
-/// always make a menu. An entry that disappeared is still shown in the menu.
+/// always make a menu. An entry that disappeared is still shown in the menu. The menu draws a
+/// line between two options of different groups (see SettingOption::group).
 ///
 /// For a setting that previews while browsing (SettingInfo::previewWhileBrowsing()), each
 /// line of the open menu that the arrows or the mouse reach is written at once, and closing
@@ -318,19 +319,26 @@ public:
   /// Returns the menu; hidden while the chips are shown.
   QComboBox* menu() const { return _menu; }
 
-  /// Returns the ids of the entries of the menu, in the order shown.
+  /// Returns the ids of the entries of the menu, in the order shown; empty for a line
+  /// between two groups.
   QStringList optionIds() const { return _optionIds; }
 
 protected:
   void resizeEvent(QResizeEvent* event) override;
   bool eventFilter(QObject* watched, QEvent* event) override;
 
+  /// Returns the options of the menu, in the order shown: those of the setting.
+  virtual QList<SettingOption> menuOptions() const;
+
+  /// Called before the menu opens and is filled; does nothing.
+  virtual void menuAboutToOpen() {}
+
+  /// Writes a value shown while browsing, without filling the menu again.
+  void preview(const QVariant& value);
+
 private:
   /// Fills the menu with the current options, and the value when it is not one of them.
   void _fillMenu();
-
-  /// Writes a value shown while browsing, without filling the menu again.
-  void _preview(const QVariant& value);
 
 
   /// Shows the chips or the menu, for that width.

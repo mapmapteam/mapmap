@@ -107,6 +107,10 @@ const char* const FILL_STYLE = "fill";
 const char* const OUTLINE_STYLE = "outline";
 const char* const BOTH_STYLE = "both";
 
+/// Groups of the options of the font: a menu draws a line between them.
+const char* const SHIPPED_FONTS_GROUP = "shipped";
+const char* const COMPUTER_FONTS_GROUP = "computer";
+
 /// Copies the image of the text, which Qt draws from the top row down.
 const char* const FRAGMENT_SHADER =
   "void main() {\n"
@@ -130,11 +134,11 @@ QList<SettingOption> fontOptions()
   QList<SettingOption> options;
   const QStringList shipped = TextGenerator::shippedFamilies();
   for (const QString& family : shipped)
-    options.append({ family, family });
+    options.append({ family, family, QString(), QString::fromLatin1(SHIPPED_FONTS_GROUP) });
   const QStringList others = systemFamilies();
   for (const QString& family : others)
     if (!shipped.contains(family))
-      options.append({ family, family });
+      options.append({ family, family, QString(), QString::fromLatin1(COMPUTER_FONTS_GROUP) });
   return options;
 }
 
@@ -192,8 +196,11 @@ TextGenerator::TextGenerator(int id)
 
   root->addSetting(SettingInfo::choice(FONT_ID, tr("Font"), QList<SettingOption>())
                    .optionsProvider(fontOptions)
+                   .fontFamilies()
+                   .previewWhileBrowsing()
                    .defaultValue(DEFAULT_FONT)
-                   .description(tr("The font: those shipped with MapMap first, then those of this computer. "
+                   .description(tr("The font: those chosen lately first, then those shipped with MapMap, then those "
+                                   "of this computer. Type a part of its name to find one. "
                                    "A font missing on another computer is drawn there with %1.").arg(DEFAULT_FONT)));
   root->addSetting(SettingInfo::boolean(BOLD_ID, tr("Bold"))
                    .defaultValue(false)
