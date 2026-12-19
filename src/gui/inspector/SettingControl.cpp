@@ -20,6 +20,8 @@
 
 #include "SettingControl.h"
 
+#include "FontControl.h"
+
 #include <cmath>
 
 #include <QColor>
@@ -247,6 +249,9 @@ SettingControl* SettingControl::create(SettingGroup* root, Setting* setting, boo
       return new LinkControl(root, path, parent);
     return new SwitchControl(root, path, parent);
   case SettingInfo::Choice:
+    if (setting->info().hasFontFamilies())
+      return new FontControl(root, path, parent);
+    return new ChoiceControl(root, path, parent);
   case SettingInfo::Reference:
     return new ChoiceControl(root, path, parent);
   case SettingInfo::Point:
@@ -733,7 +738,9 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   // only in the menu: chips that come and go would move the rows below.
   Setting* current = setting();
   _previews = current && current->info().previewsWhileBrowsing();
-  if (current && current->info().type() == SettingInfo::Choice && !current->info().hasOptionsProvider()) {
+  // Neither are names of fonts, which the menu writes in their font and completes.
+  if (current && current->info().type() == SettingInfo::Choice && !current->info().hasOptionsProvider()
+      && !current->info().hasFontFamilies()) {
     QStringList labels;
     QStringList descriptions;
     for (const SettingOption& option : current->info().options()) {
@@ -759,6 +766,7 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   _menu->setMinimumContentsLength(MENU_MIN_CHARACTERS);
   // Options that come from a provider may change: ask for them each time the menu opens.
   _menu->setAboutToShow([this]() {
+    menuAboutToOpen();
     _fillMenu();
     if (_previews && setting())
     {
@@ -774,7 +782,7 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
   });
   connect(_menu, QOverload<int>::of(&QComboBox::highlighted), this, [this](int index) {
     if (_browsing && !_filling && index >= 0 && index < _optionIds.size())
-      _preview(_optionIds.at(index));
+      preview(_optionIds.at(index));
   });
   // The menu closes before it says which line was chosen: the value is put back a moment later,
   // unless a line was.
@@ -787,7 +795,7 @@ ChoiceControl::ChoiceControl(SettingGroup* root, const QString& path, QWidget* p
       if (!_restorePending)
         return;
       _restorePending = false;
-      _preview(_valueBeforeMenu);
+      preview(_valueBeforeMenu);
       refresh();
     }, Qt::QueuedConnection);
   });
@@ -846,12 +854,20 @@ void ChoiceControl::_fillMenu()
     return;
   _filling = true;
   const QString value = current->value().toString();
-  const QList<SettingOption> options = current->info().options();
+  const QList<SettingOption> options = menuOptions();
   _menu->clear();
   _optionIds.clear();
   int selected = -1;
+  QString group;
   for (const SettingOption& option : options) {
-    if (option.id == value)
+    // A line between two groups; it has no id, and the menu never chooses it.
+    if (!_optionIds.isEmpty() && option.group != group) {
+      _menu->insertSeparator(_menu->count());
+      _optionIds << QString();
+    }
+    group = option.group;
+    // The first of two entries with the value is the one shown as chosen.
+    if (option.id == value && selected < 0)
       selected = _optionIds.size();
     _menu->addItem(option.label);
     if (!option.description.isEmpty())
@@ -873,7 +889,13 @@ void ChoiceControl::_fillMenu()
   _filling = false;
 }
 
-void ChoiceControl::_preview(const QVariant& value)
+QList<SettingOption> ChoiceControl::menuOptions() const
+{
+  Setting* current = setting();
+  return current ? current->info().options() : QList<SettingOption>();
+}
+
+void ChoiceControl::preview(const QVariant& value)
 {
   Setting* current = setting();
   if (current && current->value() != value && current->setValue(value))

@@ -89,6 +89,12 @@ private slots:
   void textInspectorFitsTheReferenceWidth();
   void switchStaysUnderTheOtherControls();
   void multilineTextWaitsForCtrlEnter();
+  void menuDrawsALineBetweenGroups();
+  void fontMenuListsRecentFontsFirst();
+  void fontFieldCompletesATypedName();
+  void fontCompletionsPreviewAndGoBackOnEscape();
+  void fontFieldArrowsStepThroughTheWholeList();
+  void fontNamesAreDrawnInTheirFont();
   void rowShowsItsKey();
   void effectsHaveNoRowsInTheirElementPage();
   void effectPageShowsOnlyItsGroup();

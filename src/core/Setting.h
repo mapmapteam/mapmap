@@ -55,6 +55,9 @@ struct SettingOption {
   QString label;
   /// Translated sentence saying what the option does, shown as its tooltip; may be empty.
   QString description = QString();
+  /// Name of the group of the option; may be empty. A menu draws a line between two options
+  /// that follow each other with different groups. Never shown, never stored.
+  QString group = QString();
 };
 
 /// One condition for a setting to count (see SettingInfo::activeIf()): it holds while the
@@ -155,6 +158,10 @@ public:
   /// Shows a Text on several lines: Enter starts a line, Ctrl+Enter or leaving the field
   /// writes the value, Escape gives back the text written.
   SettingInfo& multiline();
+  /// Says that the options of a Choice are names of fonts. Its menu then writes each name in
+  /// its font, lists first the fonts chosen lately on this computer, and completes a name
+  /// typed in it.
+  SettingInfo& fontFamilies();
   /// Settings sharing a row id may be shown on one line.
   SettingInfo& displayRow(const QString& rowId);
   /// Sets one translated sentence saying what the setting does; empty by default.
@@ -226,6 +233,8 @@ public:
   bool isAlphaEditable() const { return _alphaEditable; }
   /// Returns true when a Text is shown on several lines (see multiline()).
   bool isMultiline() const { return _multiline; }
+  /// Returns true when the options are names of fonts (see fontFamilies()).
+  bool hasFontFamilies() const { return _fontFamilies; }
   /// Returns the options: the provider's result when there is one.
   QList<SettingOption> options() const;
   /// Returns true when a function gives the options: they may change while MapMap runs.
@@ -267,6 +276,7 @@ private:
   bool _linkToggle;
   bool _alphaEditable;
   bool _multiline;
+  bool _fontFamilies;
 };
 
 /// Receives the notifications of a tree. Implemented by Element.

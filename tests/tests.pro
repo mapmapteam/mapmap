@@ -276,12 +276,12 @@ SOURCES += $$AUTOMAP/AutoMapFrameSource.cpp $$AUTOMAP/AutoMapScan.cpp $$AUTOMAP/
 
 # The inspector.
 HEADERS += $$GUI/inspector/SettingFormat.h $$GUI/inspector/SettingControl.h $$GUI/inspector/ChoiceChips.h \
-    $$GUI/inspector/ColorPicker.h $$GUI/inspector/Inspector.h
+    $$GUI/inspector/ColorPicker.h $$GUI/inspector/FontControl.h $$GUI/inspector/Inspector.h
 # The canvases, whose colors the color picker reads.
 HEADERS += $$GUI/CanvasOverlay.h $$GUI/CanvasWindow.h
 SOURCES += $$GUI/CanvasOverlay.cpp $$GUI/CanvasWindow.cpp
 SOURCES += $$GUI/inspector/SettingFormat.cpp $$GUI/inspector/SettingControl.cpp $$GUI/inspector/ChoiceChips.cpp \
-    $$GUI/inspector/ColorPicker.cpp $$GUI/inspector/Inspector.cpp
+    $$GUI/inspector/ColorPicker.cpp $$GUI/inspector/FontControl.cpp $$GUI/inspector/Inspector.cpp
 
 # Projects read by TestProjectRoundTrip.
 DEFINES += MAPMAP_TEST_FIXTURES_DIR=\\\"$$PWD/fixtures\\\"
