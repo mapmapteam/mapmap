@@ -253,53 +253,53 @@
         <location filename="../src/core/IsfExpression.cpp" line="61"/>
         <location filename="../src/core/IsfExpression.cpp" line="242"/>
         <source>unexpected %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 inesperado</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="144"/>
         <source>too deeply nested</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">aninhamento profundo demais</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="178"/>
         <source>the calculation ends too soon</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">o cálculo termina cedo demais</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="202"/>
         <source>%1 is not a number</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 não é um número</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="212"/>
         <source>a $ is not followed by a name</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">um $ não é seguido de um nome</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="214"/>
         <source>$%1 names nothing that MapMap knows</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">$%1 não nomeia nada que o MapMap conheça</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="231"/>
         <source>a parenthesis is not closed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">um parêntese não está fechado</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="242"/>
         <source>the function %1 is not known</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">a função %1 é desconhecida</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="247"/>
         <source>%1 is not followed by a parenthesis</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 não é seguido de um parêntese</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="254"/>
         <location filename="../src/core/IsfExpression.cpp" line="261"/>
         <source>%1 takes %2 values</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 recebe %2 valores</translation>
     </message>
 </context>
 <context>
@@ -442,7 +442,7 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="695"/>
         <source>%1: the RANGE of %2 is neither true nor false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o RANGE de %2 não é verdadeiro nem falso: é ignorado.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="719"/>
@@ -497,97 +497,97 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="892"/>
         <source>%1: the %2 of pass %3 is neither true nor false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o %2 da passada %3 não é verdadeiro nem falso: é ignorado.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="907"/>
         <source>%1: the %2 of the image %3 is neither a number nor a calculation.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o %2 da imagem %3 não é um número nem um cálculo.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="920"/>
         <source>%1: the %2 of the image %3 cannot be read, %4: %5.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o %2 da imagem %3 não pode ser lido, %4: %5.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="953"/>
         <source>%1: the key %2 of the image %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: a chave %2 da imagem %3 é ignorada.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="957"/>
         <source>%1: PERSISTENT_BUFFERS is neither a list nor an object: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: PERSISTENT_BUFFERS não é uma lista nem um objeto: é ignorado.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="962"/>
         <source>%1: PASSES is not a list.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: PASSES não é uma lista.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="970"/>
         <source>%1: pass %2 is not an object.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: a passada %2 não é um objeto.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="976"/>
         <source>%1: the key %2 of pass %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: a chave %2 da passada %3 é ignorada.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="982"/>
         <source>%1: the TARGET of pass %2 is not a name.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o TARGET da passada %2 não é um nome.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="992"/>
         <source>%1: pass %2 has no TARGET: its key %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: a passada %2 não tem TARGET: sua chave %3 é ignorada.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1006"/>
         <source>%1: the TARGET of pass %2, %3, is not a valid name or is already taken.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o TARGET da passada %2, %3, não é um nome válido ou já está em uso.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1020"/>
         <source>%1: pass %2 draws into %3 again: its key %4 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: a passada %2 desenha de novo em %3: sua chave %4 é ignorada.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1055"/>
         <source>%1: no pass draws into the image %2 of PERSISTENT_BUFFERS: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: nenhuma passada desenha na imagem %2 de PERSISTENT_BUFFERS: ela é ignorada.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1071"/>
         <source>%1: SIMULATION is not an object: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: SIMULATION não é um objeto: é ignorado.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1076"/>
         <source>%1: SIMULATION is ignored: no pass keeps its image.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: SIMULATION é ignorado: nenhuma passada mantém sua imagem.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1082"/>
         <source>%1: the key %2 of SIMULATION is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: a chave %2 de SIMULATION é ignorada.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1088"/>
         <source>%1: the RATE of SIMULATION is not a number above 0: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o RATE de SIMULATION não é um número maior que 0: é ignorado.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1095"/>
         <source>%1: the WARM_UP of SIMULATION is not a whole number of generations: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o WARM_UP de SIMULATION não é um número inteiro de gerações: é ignorado.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1101"/>
         <source>%1: the BLEND of SIMULATION is neither true nor false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: o BLEND de SIMULATION não é verdadeiro nem falso: é ignorado.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1112"/>
@@ -607,7 +607,7 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1137"/>
         <source>%1 is an effect that draws into images of its own: MapMap reads effects of one pass only.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 é um efeito que desenha em imagens próprias: o MapMap só lê efeitos de uma única passada.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1142"/>
@@ -1085,7 +1085,7 @@
     <message>
         <location filename="../src/core/ShaderLibrary.cpp" line="150"/>
         <source>Shader refused: %1 asks for images of floating-point numbers, which this graphics card does not draw into (%2).</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Shader recusado: %1 pede imagens de números de ponto flutuante, nas quais esta placa de vídeo não desenha (%2).</translation>
     </message>
 </context>
 <context>
@@ -1798,117 +1798,117 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="132"/>
         <source>A gradient, stripes, waves or rings: the colours of a palette, linear, radial, conic or in a diamond, repeated, from sharp to soft, moving along its shape.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Um degradê, listras, ondas ou anéis: as cores de uma paleta, lineares, radiais, cônicas ou em losango, repetidas, de nítidas a suaves, deslizando ao longo da forma.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="140"/>
         <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">A direção de um degradê linear, no sentido horário da esquerda para a direita; onde começa um degradê cônico; como um losango é girado.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="142"/>
         <source>The centre of a radial, conic or diamond gradient: (0, 0) in the middle of the image, (-1, -1) at the top left corner, (1, 1) at the bottom right one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O centro de um degradê radial, cônico ou em losango: (0, 0) no meio da imagem, (-1, -1) no canto superior esquerdo, (1, 1) no inferior direito.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="144"/>
         <source>How many times the colours repeat across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Quantas vezes as cores se repetem através da imagem, do centro à borda, ou em torno do centro, onde o número é arredondado para inteiro.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="147"/>
         <source>Midpoint</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Ponto médio</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="148"/>
         <source>Where the middle of the colours falls in each repeat: below 50 %, the first colours take less room; above, more. With two sharp colours, the share of the first.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Onde cai o meio das cores em cada repetição: abaixo de 50 %, as primeiras cores ocupam menos espaço; acima, mais. Com duas cores nítidas, a parte da primeira.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="150"/>
         <source>0 gives bands of plain colour with sharp edges; 100 % blends the colours all along.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0 dá faixas de cor lisa com bordas nítidas; 100 % mistura as cores do início ao fim.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="151"/>
         <source>The colours, from the first to the last: two or three of your choice, or computed from the hue.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">As cores, da primeira à última: duas ou três à sua escolha, ou calculadas a partir do matiz.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="152"/>
         <source>Two Colors</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Duas cores</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="159"/>
         <source>The third colour.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">A terceira cor.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="160"/>
         <source>Transition</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Transição</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="161"/>
         <source>How one colour turns into the next. Linear goes in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: the middle stays soft, greyish between two opposite colours. Circular goes around the colour wheel, always in the order of the rainbow: red, yellow, green, cyan, blue, violet; Reverse Circular always the other way. When a colour changes, the hues between slide smoothly, unless the two colours come to almost the same hue: there, a single colour gives way to a whole turn of the wheel. Black, white and greys have no hue: they take that of the other colour.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Como uma cor se transforma na seguinte. Linear segue em linha reta no espaço de cor OKLab, onde a luminosidade muda de forma uniforme para o olho: o meio fica suave, acinzentado entre duas cores opostas. Circular dá a volta na roda de cores, sempre na ordem do arco-íris: vermelho, amarelo, verde, ciano, azul, violeta; Circular inverso, sempre no outro sentido. Quando uma cor muda, os matizes intermediários deslizam suavemente, exceto se as duas cores chegam quase ao mesmo matiz: ali, uma única cor dá lugar a uma volta completa da roda. Preto, branco e cinzas não têm matiz: assumem o da outra cor.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="162"/>
         <source>Circular</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Circular</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="163"/>
         <source>Reverse Circular</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Circular inverso</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="164"/>
         <source>Turns every colour around the colour wheel; black, white and greys stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gira cada cor ao redor da roda de cores; preto, branco e cinzas permanecem como estão.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="165"/>
         <source>Reverse Order</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Inverter a ordem</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="166"/>
         <source>Goes from the last colour to the first.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vai da última cor à primeira.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="167"/>
         <source>How vivid the colours are: greys at 0, as they are at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Quão vivas são as cores: cinzas em 0, como são em 100 %.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
         <source>Darkens the colours down to black at -100 %, or lightens them up to white at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Escurece as cores até o preto em -100 %, ou as clareia até o branco em 100 %.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Deslocamento</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="170"/>
         <source>Moves the colours along their shape, in parts of a repeat: 100 % comes back to 0. With the speed at 0, a fader or an OSC message moves them by hand.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Desloca as cores ao longo da forma, em frações de uma repetição: 100 % volta a 0. Com a velocidade em 0, um fader ou uma mensagem OSC as move à mão.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="171"/>
         <source>How many repeats go by in a minute: at 6, the colours move by one repeat every 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Quantas repetições passam em um minuto: em 6, as cores avançam uma repetição a cada 10 segundos; 0 as mantém paradas.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="172"/>
         <source>The colours move the other way: towards the centre, or anticlockwise.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">As cores se movem no outro sentido: em direção ao centro, ou no sentido anti-horário.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="186"/>
@@ -2368,67 +2368,67 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="262"/>
         <source>Reaction Diffusion</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Reação-difusão</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="263"/>
         <source>Spots and mazes that grow and move as on the skin of an animal: two substances react and spread over a grid closed on itself (the model of Gray and Scott). It starts from drops everywhere, and a light rain of drops keeps it moving.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manchas e labirintos que crescem e se movem como na pele de um animal: duas substâncias reagem e se espalham por uma grade fechada sobre si mesma (o modelo de Gray e Scott). Começa com gotas por toda parte, e uma chuva leve de gotas o mantém em movimento.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="264"/>
         <source>Pattern</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Padrão</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="265"/>
         <source>Where the drops fall at the start: each number gives another start, always the same. Changing it starts again.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Onde as gotas caem no início: cada número dá outro início, sempre o mesmo. Mudá-lo recomeça.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="266"/>
         <source>Style</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Estilo</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="267"/>
         <source>The kind of pattern that grows. The pattern changes into the new one without starting again. Pulsing Spots and Chaos never settle; without rain, the others end up still. Custom takes Feed and Kill of the group Advanced.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O tipo de padrão que cresce. O padrão se transforma no novo sem recomeçar. Manchas pulsantes e Caos nunca se estabilizam; sem chuva, os outros acabam parados. Personalizada usa Alimentação e Remoção do grupo Avançado.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="268"/>
         <source>Spots</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manchas</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="269"/>
         <source>Coral</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Coral</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="270"/>
         <source>Maze</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Labirinto</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="271"/>
         <source>Worms</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vermes</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="272"/>
         <source>Holes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Buracos</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="273"/>
         <source>Pulsing Spots</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manchas pulsantes</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="274"/>
         <source>Chaos</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Caos</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="275"/>
@@ -2438,67 +2438,67 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="276"/>
         <source>How big the spots look: a zoom into the simulation, at once and without starting again. At 1, the whole simulation fills the image; at 3, a third of it, softer.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">O tamanho aparente das manchas: um zoom na simulação, imediato e sem recomeçar. Em 1, a simulação inteira preenche a imagem; em 3, um terço dela, mais suave.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Add Drops</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adicionar gotas</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>Throws new drops here and there, without starting again.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Lança novas gotas aqui e ali, sem recomeçar.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
         <source>Clear</source>
-        <translation type="unfinished">Limpar</translation>
+        <translation type="unfinished">Esvaziar</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Empties the simulation, without new drops: nothing grows until Add Drops or Reset.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Esvazia a simulação, sem novas gotas: nada cresce até Adicionar gotas ou Reiniciar.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="281"/>
         <source>Rain</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Chuva</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Drops per Minute</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Gotas por minuto</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="283"/>
         <source>How many drops fall here and there in a minute, on average, at a speed of 100 %: the pattern takes them in and keeps moving. At 0, none, and most styles end up still.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Quantas gotas caem aqui e ali em um minuto, em média, na velocidade de 100 %: o padrão as absorve e continua se movendo. Em 0, nenhuma, e a maioria dos estilos acaba parada.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="284"/>
         <source>Irregularity</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Irregularidade</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="285"/>
         <source>How freely the drops fall: at 0, one at a time at even intervals, as a metronome; at 100 %, as a real rain, in bursts and pauses. The number of drops in a minute stays the same.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Com que liberdade as gotas caem: em 0, uma de cada vez em intervalos iguais, como um metrônomo; em 100 %, como uma chuva de verdade, em rajadas e pausas. O número de gotas por minuto continua o mesmo.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Drop Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Tamanho das gotas</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop, those of the start, of Add Drops and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">A menor e a maior gota, em diâmetro, em partes da largura da simulação: cada gota assume ao acaso um tamanho entre as duas. Vale para todas as gotas, as do início, as de Adicionar gotas e as da chuva. Gotas pequenas demais se extinguem em alguns estilos.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="288"/>
         <source>0 gives bands of plain colour with sharp edges around the spots; 100 % blends the colours all along.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0 dá faixas de cor lisa com bordas nítidas ao redor das manchas; 100 % mistura as cores do início ao fim.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="289"/>
@@ -2508,42 +2508,42 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="290"/>
         <source>Feed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Alimentação</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="291"/>
         <source>How fast the first substance is fed in, in the Custom style. Small changes matter: outside a narrow range, the pattern dies out.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">A rapidez com que a primeira substância é fornecida, no estilo Personalizada. Pequenas mudanças importam: fora de uma faixa estreita, o padrão se extingue.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="292"/>
         <source>Kill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Remoção</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="293"/>
         <source>How fast the second substance is taken away, in the Custom style. Small changes matter: outside a narrow range, the pattern dies out.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">A rapidez com que a segunda substância é removida, no estilo Personalizada. Pequenas mudanças importam: fora de uma faixa estreita, o padrão se extingue.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="294"/>
         <source>Precision</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Precisão</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="295"/>
         <source>How many neighbours each cell of the simulation reads: Fast reads the 4 beside it, Fine the 8 around it, diagonals included. The patterns look much the same; Fine may give rounder spots, and costs more on a small computer.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Quantos vizinhos cada célula da simulação lê: Rápido lê os 4 ao lado, Fina os 8 ao redor, diagonais incluídas. Os padrões são muito parecidos; Fina pode dar manchas mais redondas, e custa mais em um computador pequeno.</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="296"/>
         <source>Fast</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rápido</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="297"/>
         <source>Fine</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fina</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="314"/>
@@ -3563,27 +3563,27 @@ Bloqueado no modo ao vivo</translation>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="173"/>
         <source>How fast the simulation advances; at 0 % it stops, and Step advances it one generation at a time.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">A rapidez com que a simulação avança; em 0 % ela para, e Avançar a faz avançar uma geração por vez.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="176"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Reiniciar</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="178"/>
         <source>Starts the simulation again from its start.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Recomeça a simulação desde o início.</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="186"/>
         <source>Step</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Avançar</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="188"/>
         <source>Advances the simulation by one generation.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Avança a simulação uma geração.</translation>
     </message>
 </context>
 <context>

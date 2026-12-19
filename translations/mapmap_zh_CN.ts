@@ -253,53 +253,53 @@
         <location filename="../src/core/IsfExpression.cpp" line="61"/>
         <location filename="../src/core/IsfExpression.cpp" line="242"/>
         <source>unexpected %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">意外的 %1</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="144"/>
         <source>too deeply nested</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">嵌套过深</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="178"/>
         <source>the calculation ends too soon</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">计算式过早结束</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="202"/>
         <source>%1 is not a number</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 不是数字</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="212"/>
         <source>a $ is not followed by a name</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">$ 后面没有名称</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="214"/>
         <source>$%1 names nothing that MapMap knows</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">$%1 不是 MapMap 认识的名称</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="231"/>
         <source>a parenthesis is not closed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">括号未闭合</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="242"/>
         <source>the function %1 is not known</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">未知函数 %1</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="247"/>
         <source>%1 is not followed by a parenthesis</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 后面没有括号</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="254"/>
         <location filename="../src/core/IsfExpression.cpp" line="261"/>
         <source>%1 takes %2 values</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 需要 %2 个值</translation>
     </message>
 </context>
 <context>
@@ -442,7 +442,7 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="695"/>
         <source>%1: the RANGE of %2 is neither true nor false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：%2 的 RANGE 既不是 true 也不是 false，已忽略。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="719"/>
@@ -497,97 +497,97 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="892"/>
         <source>%1: the %2 of pass %3 is neither true nor false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：第 %3 个渲染通道的 %2 既不是 true 也不是 false，已忽略。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="907"/>
         <source>%1: the %2 of the image %3 is neither a number nor a calculation.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：图像 %3 的 %2 既不是数字也不是计算式。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="920"/>
         <source>%1: the %2 of the image %3 cannot be read, %4: %5.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：无法读取图像 %3 的 %2，%4：%5。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="953"/>
         <source>%1: the key %2 of the image %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：已忽略图像 %3 的键 %2。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="957"/>
         <source>%1: PERSISTENT_BUFFERS is neither a list nor an object: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：PERSISTENT_BUFFERS 既不是列表也不是对象，已忽略。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="962"/>
         <source>%1: PASSES is not a list.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：PASSES 不是列表。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="970"/>
         <source>%1: pass %2 is not an object.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：第 %2 个渲染通道不是对象。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="976"/>
         <source>%1: the key %2 of pass %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：已忽略第 %3 个渲染通道的键 %2。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="982"/>
         <source>%1: the TARGET of pass %2 is not a name.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：第 %2 个渲染通道的 TARGET 不是名称。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="992"/>
         <source>%1: pass %2 has no TARGET: its key %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：第 %2 个渲染通道没有 TARGET，已忽略其键 %3。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1006"/>
         <source>%1: the TARGET of pass %2, %3, is not a valid name or is already taken.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：第 %2 个渲染通道的 TARGET（%3）不是有效名称，或已被占用。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1020"/>
         <source>%1: pass %2 draws into %3 again: its key %4 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：第 %2 个渲染通道再次绘制到 %3，已忽略其键 %4。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1055"/>
         <source>%1: no pass draws into the image %2 of PERSISTENT_BUFFERS: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：没有渲染通道绘制到 PERSISTENT_BUFFERS 的图像 %2，已忽略。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1071"/>
         <source>%1: SIMULATION is not an object: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：SIMULATION 不是对象，已忽略。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1076"/>
         <source>%1: SIMULATION is ignored: no pass keeps its image.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：已忽略 SIMULATION，因为没有渲染通道保留其图像。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1082"/>
         <source>%1: the key %2 of SIMULATION is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：已忽略 SIMULATION 的键 %2。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1088"/>
         <source>%1: the RATE of SIMULATION is not a number above 0: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：SIMULATION 的 RATE 不是大于 0 的数字，已忽略。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1095"/>
         <source>%1: the WARM_UP of SIMULATION is not a whole number of generations: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：SIMULATION 的 WARM_UP 不是整数个世代，已忽略。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1101"/>
         <source>%1: the BLEND of SIMULATION is neither true nor false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1：SIMULATION 的 BLEND 既不是 true 也不是 false，已忽略。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1112"/>
@@ -607,7 +607,7 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1137"/>
         <source>%1 is an effect that draws into images of its own: MapMap reads effects of one pass only.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 是一个绘制到自身图像的效果：MapMap 只读取单个渲染通道的效果。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1142"/>
@@ -1085,7 +1085,7 @@
     <message>
         <location filename="../src/core/ShaderLibrary.cpp" line="150"/>
         <source>Shader refused: %1 asks for images of floating-point numbers, which this graphics card does not draw into (%2).</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">着色器被拒绝：%1 需要浮点数图像，而这块显卡无法绘制到此类图像（%2）。</translation>
     </message>
 </context>
 <context>
@@ -1798,117 +1798,117 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="132"/>
         <source>A gradient, stripes, waves or rings: the colours of a palette, linear, radial, conic or in a diamond, repeated, from sharp to soft, moving along its shape.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">渐变、条纹、波浪或圆环：调色板中的颜色，可为线性、径向、锥形或菱形，可重复，从锐利到柔和，沿其形状移动。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="140"/>
         <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">线性渐变的方向，以从左到右为起点顺时针计算；锥形渐变的起点；菱形的旋转角度。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="142"/>
         <source>The centre of a radial, conic or diamond gradient: (0, 0) in the middle of the image, (-1, -1) at the top left corner, (1, 1) at the bottom right one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">径向、锥形或菱形渐变的中心：图像中央为 (0, 0)，左上角为 (-1, -1)，右下角为 (1, 1)。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="144"/>
         <source>How many times the colours repeat across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">颜色在图像中重复的次数：从中心到边缘，或绕中心一周（此时取整）。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="147"/>
         <source>Midpoint</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">中点</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="148"/>
         <source>Where the middle of the colours falls in each repeat: below 50 %, the first colours take less room; above, more. With two sharp colours, the share of the first.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">每次重复中颜色中点的位置：低于 50 % 时，前面的颜色占用更少空间；高于时则更多。两种锐利颜色时，即第一种颜色所占比例。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="150"/>
         <source>0 gives bands of plain colour with sharp edges; 100 % blends the colours all along.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0 为边缘锐利的纯色色带；100 % 则使颜色全程混合。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="151"/>
         <source>The colours, from the first to the last: two or three of your choice, or computed from the hue.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">颜色，从第一种到最后一种：自选两种或三种，或根据色相计算。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="152"/>
         <source>Two Colors</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">双色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="159"/>
         <source>The third colour.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">第三种颜色。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="160"/>
         <source>Transition</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">过渡</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="161"/>
         <source>How one colour turns into the next. Linear goes in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: the middle stays soft, greyish between two opposite colours. Circular goes around the colour wheel, always in the order of the rainbow: red, yellow, green, cyan, blue, violet; Reverse Circular always the other way. When a colour changes, the hues between slide smoothly, unless the two colours come to almost the same hue: there, a single colour gives way to a whole turn of the wheel. Black, white and greys have no hue: they take that of the other colour.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">一种颜色如何过渡到下一种。“线性”在 OKLab 色彩空间中沿直线前进，其中亮度在人眼看来均匀变化：中间保持柔和，两种相对的颜色之间偏灰。“环形”绕色轮而行，始终按彩虹顺序：红、黄、绿、青、蓝、紫；“反向环形”始终沿另一方向。颜色变化时，中间的色相平滑移动，除非两种颜色的色相几乎相同：此时单一颜色会变为绕色轮一整圈。黑、白和灰色没有色相：它们采用另一种颜色的色相。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="162"/>
         <source>Circular</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">环形</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="163"/>
         <source>Reverse Circular</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">反向环形</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="164"/>
         <source>Turns every colour around the colour wheel; black, white and greys stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">让每种颜色沿色轮旋转；黑、白和灰色保持不变。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="165"/>
         <source>Reverse Order</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">反转顺序</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="166"/>
         <source>Goes from the last colour to the first.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">从最后一种颜色到第一种。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="167"/>
         <source>How vivid the colours are: greys at 0, as they are at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">颜色的鲜艳程度：0 时为灰色，100 % 时保持原样。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
         <source>Darkens the colours down to black at -100 %, or lightens them up to white at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">在 -100 % 时把颜色调暗至黑色，在 100 % 时调亮至白色。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">偏移</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="170"/>
         <source>Moves the colours along their shape, in parts of a repeat: 100 % comes back to 0. With the speed at 0, a fader or an OSC message moves them by hand.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">沿形状移动颜色，以一次重复的比例计：100 % 回到 0。速度为 0 时，可由推子或 OSC 消息手动移动。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="171"/>
         <source>How many repeats go by in a minute: at 6, the colours move by one repeat every 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">每分钟经过多少次重复：设为 6 时，颜色每 10 秒移动一次重复；0 则保持静止。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="172"/>
         <source>The colours move the other way: towards the centre, or anticlockwise.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">颜色朝另一方向移动：朝向中心，或逆时针。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="186"/>
@@ -2368,67 +2368,67 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="262"/>
         <source>Reaction Diffusion</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">反应扩散</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="263"/>
         <source>Spots and mazes that grow and move as on the skin of an animal: two substances react and spread over a grid closed on itself (the model of Gray and Scott). It starts from drops everywhere, and a light rain of drops keeps it moving.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">像动物皮肤上那样生长和移动的斑点与迷宫：两种物质在首尾相接的网格上反应并扩散（Gray-Scott 模型）。从遍布各处的液滴开始，一阵轻柔的液滴雨让它持续变化。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="264"/>
         <source>Pattern</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">图案</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="265"/>
         <source>Where the drops fall at the start: each number gives another start, always the same. Changing it starts again.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">开始时液滴落在何处：每个数字给出不同的开局，且始终相同。更改它会重新开始。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="266"/>
         <source>Style</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">样式</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="267"/>
         <source>The kind of pattern that grows. The pattern changes into the new one without starting again. Pulsing Spots and Chaos never settle; without rain, the others end up still. Custom takes Feed and Kill of the group Advanced.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">生长的图案种类。图案会转变为新的样式，而不重新开始。“脉动斑点”和“混沌”永不稳定；没有雨时，其他样式最终会静止。“自定义”使用“高级设置”组中的“补给”和“消耗”。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="268"/>
         <source>Spots</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">斑点</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="269"/>
         <source>Coral</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">珊瑚</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="270"/>
         <source>Maze</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">迷宫</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="271"/>
         <source>Worms</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">蠕虫</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="272"/>
         <source>Holes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">孔洞</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="273"/>
         <source>Pulsing Spots</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">脉动斑点</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="274"/>
         <source>Chaos</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">混沌</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="275"/>
@@ -2438,67 +2438,67 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="276"/>
         <source>How big the spots look: a zoom into the simulation, at once and without starting again. At 1, the whole simulation fills the image; at 3, a third of it, softer.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">斑点看起来有多大：对模拟进行缩放，立即生效且不重新开始。为 1 时整个模拟填满图像；为 3 时只显示三分之一，更柔和。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Add Drops</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">添加液滴</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>Throws new drops here and there, without starting again.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">在各处投下新的液滴，不重新开始。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
         <source>Clear</source>
-        <translation type="unfinished">清除</translation>
+        <translation type="unfinished">清空</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Empties the simulation, without new drops: nothing grows until Add Drops or Reset.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">清空模拟且不加入新液滴：在“添加液滴”或“重置”之前什么也不会生长。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="281"/>
         <source>Rain</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">雨</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Drops per Minute</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">每分钟液滴数</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="283"/>
         <source>How many drops fall here and there in a minute, on average, at a speed of 100 %: the pattern takes them in and keeps moving. At 0, none, and most styles end up still.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">在 100 % 速度下，平均每分钟在各处落下多少液滴：图案会吸收它们并持续变化。为 0 时没有液滴，大多数样式最终会静止。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="284"/>
         <source>Irregularity</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">不规则度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="285"/>
         <source>How freely the drops fall: at 0, one at a time at even intervals, as a metronome; at 100 %, as a real rain, in bursts and pauses. The number of drops in a minute stays the same.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">液滴落下的自由程度：为 0 时，以相等间隔一次一滴，如同节拍器；为 100 % 时，如同真实的雨，时而密集时而停顿。每分钟的液滴数保持不变。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Drop Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">液滴大小</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop, those of the start, of Add Drops and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">最小和最大液滴的直径，以模拟宽度的比例表示：每个液滴随机取两者之间的大小。适用于所有液滴，包括开始时的、“添加液滴”的和雨中的。过小的液滴在某些样式中会消失。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="288"/>
         <source>0 gives bands of plain colour with sharp edges around the spots; 100 % blends the colours all along.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0 在斑点周围形成边缘锐利的纯色色带；100 % 则使颜色全程混合。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="289"/>
@@ -2508,42 +2508,42 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="290"/>
         <source>Feed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">补给</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="291"/>
         <source>How fast the first substance is fed in, in the Custom style. Small changes matter: outside a narrow range, the pattern dies out.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">在“自定义”样式下补给第一种物质的速度。细微的变化也有影响：超出狭窄范围，图案就会消失。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="292"/>
         <source>Kill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">消耗</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="293"/>
         <source>How fast the second substance is taken away, in the Custom style. Small changes matter: outside a narrow range, the pattern dies out.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">在“自定义”样式下移除第二种物质的速度。细微的变化也有影响：超出狭窄范围，图案就会消失。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="294"/>
         <source>Precision</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">精度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="295"/>
         <source>How many neighbours each cell of the simulation reads: Fast reads the 4 beside it, Fine the 8 around it, diagonals included. The patterns look much the same; Fine may give rounder spots, and costs more on a small computer.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">模拟中每个格子读取多少个邻居：“快速”读取旁边的 4 个，“精细”读取周围的 8 个，包括对角。两者的图案看起来差不多；“精细”可能让斑点更圆，但在小型电脑上更耗资源。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="296"/>
         <source>Fast</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">快速</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="297"/>
         <source>Fine</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">精细</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="314"/>
@@ -3555,27 +3555,27 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="173"/>
         <source>How fast the simulation advances; at 0 % it stops, and Step advances it one generation at a time.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">模拟前进的速度；为 0 % 时停止，“单步”每次前进一代。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="176"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">重置</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="178"/>
         <source>Starts the simulation again from its start.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">让模拟从起点重新开始。</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="186"/>
         <source>Step</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">单步</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="188"/>
         <source>Advances the simulation by one generation.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">让模拟前进一代。</translation>
     </message>
 </context>
 <context>

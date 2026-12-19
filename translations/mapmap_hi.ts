@@ -253,53 +253,53 @@
         <location filename="../src/core/IsfExpression.cpp" line="61"/>
         <location filename="../src/core/IsfExpression.cpp" line="242"/>
         <source>unexpected %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">अप्रत्याशित %1</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="144"/>
         <source>too deeply nested</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बहुत गहराई तक नेस्टेड</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="178"/>
         <source>the calculation ends too soon</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">गणना बहुत जल्दी समाप्त हो जाती है</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="202"/>
         <source>%1 is not a number</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 कोई संख्या नहीं है</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="212"/>
         <source>a $ is not followed by a name</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">$ के बाद कोई नाम नहीं है</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="214"/>
         <source>$%1 names nothing that MapMap knows</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">$%1 किसी ऐसी चीज़ का नाम नहीं है जिसे MapMap जानता है</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="231"/>
         <source>a parenthesis is not closed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">एक कोष्ठक बंद नहीं है</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="242"/>
         <source>the function %1 is not known</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">फ़ंक्शन %1 ज्ञात नहीं है</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="247"/>
         <source>%1 is not followed by a parenthesis</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 के बाद कोष्ठक नहीं है</translation>
     </message>
     <message>
         <location filename="../src/core/IsfExpression.cpp" line="254"/>
         <location filename="../src/core/IsfExpression.cpp" line="261"/>
         <source>%1 takes %2 values</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 %2 मान लेता है</translation>
     </message>
 </context>
 <context>
@@ -442,7 +442,7 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="695"/>
         <source>%1: the RANGE of %2 is neither true nor false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: %2 का RANGE न true है न false: इसे अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="719"/>
@@ -497,97 +497,97 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="892"/>
         <source>%1: the %2 of pass %3 is neither true nor false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: पास %3 का %2 न true है न false: इसे अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="907"/>
         <source>%1: the %2 of the image %3 is neither a number nor a calculation.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: छवि %3 का %2 न संख्या है न गणना।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="920"/>
         <source>%1: the %2 of the image %3 cannot be read, %4: %5.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: छवि %3 का %2 पढ़ा नहीं जा सकता, %4: %5।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="953"/>
         <source>%1: the key %2 of the image %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: छवि %3 की कुंजी %2 को अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="957"/>
         <source>%1: PERSISTENT_BUFFERS is neither a list nor an object: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: PERSISTENT_BUFFERS न सूची है न ऑब्जेक्ट: इसे अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="962"/>
         <source>%1: PASSES is not a list.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: PASSES सूची नहीं है।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="970"/>
         <source>%1: pass %2 is not an object.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: पास %2 ऑब्जेक्ट नहीं है।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="976"/>
         <source>%1: the key %2 of pass %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: पास %3 की कुंजी %2 को अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="982"/>
         <source>%1: the TARGET of pass %2 is not a name.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: पास %2 का TARGET कोई नाम नहीं है।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="992"/>
         <source>%1: pass %2 has no TARGET: its key %3 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: पास %2 का कोई TARGET नहीं है: उसकी कुंजी %3 को अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1006"/>
         <source>%1: the TARGET of pass %2, %3, is not a valid name or is already taken.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: पास %2 का TARGET, %3, मान्य नाम नहीं है या पहले से लिया जा चुका है।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1020"/>
         <source>%1: pass %2 draws into %3 again: its key %4 is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: पास %2 फिर से %3 में बनाता है: उसकी कुंजी %4 को अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1055"/>
         <source>%1: no pass draws into the image %2 of PERSISTENT_BUFFERS: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: PERSISTENT_BUFFERS की छवि %2 में कोई पास नहीं बनाता: इसे अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1071"/>
         <source>%1: SIMULATION is not an object: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: SIMULATION ऑब्जेक्ट नहीं है: इसे अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1076"/>
         <source>%1: SIMULATION is ignored: no pass keeps its image.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: SIMULATION को अनदेखा किया गया: कोई पास अपनी छवि नहीं रखता।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1082"/>
         <source>%1: the key %2 of SIMULATION is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: SIMULATION की कुंजी %2 को अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1088"/>
         <source>%1: the RATE of SIMULATION is not a number above 0: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: SIMULATION का RATE 0 से बड़ी संख्या नहीं है: इसे अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1095"/>
         <source>%1: the WARM_UP of SIMULATION is not a whole number of generations: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: SIMULATION का WARM_UP पीढ़ियों की पूर्ण संख्या नहीं है: इसे अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1101"/>
         <source>%1: the BLEND of SIMULATION is neither true nor false: it is ignored.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1: SIMULATION का BLEND न true है न false: इसे अनदेखा किया गया।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1112"/>
@@ -607,7 +607,7 @@
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1137"/>
         <source>%1 is an effect that draws into images of its own: MapMap reads effects of one pass only.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 एक इफ़ेक्ट है जो अपनी छवियों में बनाता है: MapMap केवल एक पास वाले इफ़ेक्ट पढ़ता है।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfShader.cpp" line="1142"/>
@@ -1085,7 +1085,7 @@
     <message>
         <location filename="../src/core/ShaderLibrary.cpp" line="150"/>
         <source>Shader refused: %1 asks for images of floating-point numbers, which this graphics card does not draw into (%2).</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">शेडर अस्वीकृत: %1 फ़्लोटिंग-पॉइंट संख्याओं की छवियाँ माँगता है, जिनमें यह ग्राफ़िक्स कार्ड नहीं बनाता (%2)।</translation>
     </message>
 </context>
 <context>
@@ -1798,117 +1798,117 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="132"/>
         <source>A gradient, stripes, waves or rings: the colours of a palette, linear, radial, conic or in a diamond, repeated, from sharp to soft, moving along its shape.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ग्रेडिएंट, धारियाँ, लहरें या वलय: किसी पैलेट के रंग, रैखिक, रेडियल, शंक्वाकार या हीरे के आकार में, दोहराए हुए, तीखे से कोमल तक, अपने आकार के साथ चलते हुए।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="140"/>
         <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रैखिक ग्रेडिएंट की दिशा, बाएँ से दाएँ से घड़ी की दिशा में; शंक्वाकार ग्रेडिएंट कहाँ से शुरू होता है; हीरा कितना घुमाया गया है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="142"/>
         <source>The centre of a radial, conic or diamond gradient: (0, 0) in the middle of the image, (-1, -1) at the top left corner, (1, 1) at the bottom right one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रेडियल, शंक्वाकार या हीरे वाले ग्रेडिएंट का केंद्र: छवि के बीच में (0, 0), ऊपरी बाएँ कोने में (-1, -1), निचले दाएँ कोने में (1, 1)।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="144"/>
         <source>How many times the colours repeat across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रंग छवि में कितनी बार दोहराए जाते हैं, केंद्र से किनारे तक, या केंद्र के चारों ओर, जहाँ यह पूर्ण संख्या में पूर्णांकित होता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="147"/>
         <source>Midpoint</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">मध्य बिंदु</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="148"/>
         <source>Where the middle of the colours falls in each repeat: below 50 %, the first colours take less room; above, more. With two sharp colours, the share of the first.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">हर दोहराव में रंगों का मध्य कहाँ पड़ता है: 50 % से कम पर पहले रंग कम जगह लेते हैं; उससे ऊपर, अधिक। दो तीखे रंगों के साथ, पहले रंग का हिस्सा।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="150"/>
         <source>0 gives bands of plain colour with sharp edges; 100 % blends the colours all along.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0 तीखे किनारों वाली एकरंगी पट्टियाँ देता है; 100 % रंगों को पूरी लंबाई में मिलाता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="151"/>
         <source>The colours, from the first to the last: two or three of your choice, or computed from the hue.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रंग, पहले से आख़िरी तक: आपकी पसंद के दो या तीन, या ह्यू से गणना किए गए।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="152"/>
         <source>Two Colors</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">दो रंग</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="159"/>
         <source>The third colour.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">तीसरा रंग।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="160"/>
         <source>Transition</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ट्रांज़िशन</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="161"/>
         <source>How one colour turns into the next. Linear goes in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: the middle stays soft, greyish between two opposite colours. Circular goes around the colour wheel, always in the order of the rainbow: red, yellow, green, cyan, blue, violet; Reverse Circular always the other way. When a colour changes, the hues between slide smoothly, unless the two colours come to almost the same hue: there, a single colour gives way to a whole turn of the wheel. Black, white and greys have no hue: they take that of the other colour.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">एक रंग अगले में कैसे बदलता है। रैखिक OKLab रंग-स्थान में सीधी रेखा में जाता है, जहाँ आँख के लिए चमक समान रूप से बदलती है: बीच का हिस्सा कोमल रहता है, दो विपरीत रंगों के बीच धूसर-सा। वृत्ताकार कलर व्हील के चारों ओर जाता है, हमेशा इंद्रधनुष के क्रम में: लाल, पीला, हरा, सियान, नीला, बैंगनी; उल्टा वृत्ताकार हमेशा दूसरी दिशा में। जब कोई रंग बदलता है, तो बीच के ह्यू धीरे से खिसकते हैं, सिवाय तब जब दोनों रंग लगभग एक ही ह्यू पर आ जाएँ: वहाँ एक अकेला रंग व्हील के पूरे चक्कर में बदल जाता है। काले, सफ़ेद और धूसर का कोई ह्यू नहीं होता: वे दूसरे रंग का ह्यू लेते हैं।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="162"/>
         <source>Circular</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">वृत्ताकार</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="163"/>
         <source>Reverse Circular</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">उल्टा वृत्ताकार</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="164"/>
         <source>Turns every colour around the colour wheel; black, white and greys stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">हर रंग को कलर व्हील पर घुमाता है; काला, सफ़ेद और धूसर जैसे हैं वैसे रहते हैं।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="165"/>
         <source>Reverse Order</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">क्रम उलटें</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="166"/>
         <source>Goes from the last colour to the first.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">आख़िरी रंग से पहले रंग तक जाता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="167"/>
         <source>How vivid the colours are: greys at 0, as they are at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रंग कितने चटक हैं: 0 पर धूसर, 100 % पर जैसे हैं वैसे।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
         <source>Darkens the colours down to black at -100 %, or lightens them up to white at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">-100 % पर रंगों को काले तक गहरा करता है, या 100 % पर सफ़ेद तक हल्का करता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ऑफ़सेट</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="170"/>
         <source>Moves the colours along their shape, in parts of a repeat: 100 % comes back to 0. With the speed at 0, a fader or an OSC message moves them by hand.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रंगों को उनके आकार के साथ, दोहराव के हिस्सों में खिसकाता है: 100 % वापस 0 पर आता है। गति 0 पर, कोई फ़ेडर या OSC संदेश उन्हें हाथ से चलाता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="171"/>
         <source>How many repeats go by in a minute: at 6, the colours move by one repeat every 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">एक मिनट में कितने दोहराव गुज़रते हैं: 6 पर, रंग हर 10 सेकंड में एक दोहराव आगे बढ़ते हैं; 0 उन्हें स्थिर रखता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="172"/>
         <source>The colours move the other way: towards the centre, or anticlockwise.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रंग दूसरी ओर चलते हैं: केंद्र की ओर, या घड़ी की उलटी दिशा में।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="186"/>
@@ -2368,67 +2368,67 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="262"/>
         <source>Reaction Diffusion</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रिएक्शन डिफ़्यूज़न</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="263"/>
         <source>Spots and mazes that grow and move as on the skin of an animal: two substances react and spread over a grid closed on itself (the model of Gray and Scott). It starts from drops everywhere, and a light rain of drops keeps it moving.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">धब्बे और भूलभुलैया जो किसी जानवर की खाल की तरह बढ़ते और चलते हैं: दो पदार्थ आपस में प्रतिक्रिया करते हैं और ख़ुद में बंद एक ग्रिड पर फैलते हैं (ग्रे और स्कॉट का मॉडल)। यह हर जगह बूँदों से शुरू होता है, और बूँदों की हल्की बारिश इसे चलता रखती है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="264"/>
         <source>Pattern</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">पैटर्न</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="265"/>
         <source>Where the drops fall at the start: each number gives another start, always the same. Changing it starts again.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">शुरुआत में बूँदें कहाँ गिरती हैं: हर संख्या एक अलग शुरुआत देती है, हमेशा वही। इसे बदलने से फिर से शुरू होता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="266"/>
         <source>Style</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">शैली</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="267"/>
         <source>The kind of pattern that grows. The pattern changes into the new one without starting again. Pulsing Spots and Chaos never settle; without rain, the others end up still. Custom takes Feed and Kill of the group Advanced.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बढ़ने वाले पैटर्न का प्रकार। पैटर्न फिर से शुरू हुए बिना नए में बदल जाता है। धड़कते धब्बे और अराजकता कभी स्थिर नहीं होते; बारिश के बिना बाक़ी अंत में थम जाते हैं। कस्टम, उन्नत समूह के फ़ीड और किल लेता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="268"/>
         <source>Spots</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">धब्बे</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="269"/>
         <source>Coral</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">मूंगा</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="270"/>
         <source>Maze</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">भूलभुलैया</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="271"/>
         <source>Worms</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">कीड़े</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="272"/>
         <source>Holes</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">छेद</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="273"/>
         <source>Pulsing Spots</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">धड़कते धब्बे</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="274"/>
         <source>Chaos</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">अराजकता</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="275"/>
@@ -2438,67 +2438,67 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="276"/>
         <source>How big the spots look: a zoom into the simulation, at once and without starting again. At 1, the whole simulation fills the image; at 3, a third of it, softer.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">धब्बे कितने बड़े दिखते हैं: सिमुलेशन में ज़ूम, तुरंत और फिर से शुरू किए बिना। 1 पर पूरा सिमुलेशन छवि भरता है; 3 पर उसका एक तिहाई, ज़्यादा कोमल।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="277"/>
         <source>Add Drops</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बूँदें जोड़ें</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>Throws new drops here and there, without starting again.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">यहाँ-वहाँ नई बूँदें डालता है, फिर से शुरू किए बिना।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
         <source>Clear</source>
-        <translation type="unfinished">हटाएँ</translation>
+        <translation type="unfinished">खाली करें</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="280"/>
         <source>Empties the simulation, without new drops: nothing grows until Add Drops or Reset.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">सिमुलेशन को नई बूँदों के बिना खाली करता है: बूँदें जोड़ें या फिर से शुरू तक कुछ नहीं बढ़ता।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="281"/>
         <source>Rain</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बारिश</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="282"/>
         <source>Drops per Minute</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">प्रति मिनट बूँदें</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="283"/>
         <source>How many drops fall here and there in a minute, on average, at a speed of 100 %: the pattern takes them in and keeps moving. At 0, none, and most styles end up still.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">100 % गति पर, एक मिनट में औसतन कितनी बूँदें यहाँ-वहाँ गिरती हैं: पैटर्न उन्हें सोख लेता है और चलता रहता है। 0 पर, कोई नहीं, और ज़्यादातर शैलियाँ अंत में थम जाती हैं।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="284"/>
         <source>Irregularity</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">अनियमितता</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="285"/>
         <source>How freely the drops fall: at 0, one at a time at even intervals, as a metronome; at 100 %, as a real rain, in bursts and pauses. The number of drops in a minute stays the same.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बूँदें कितनी आज़ादी से गिरती हैं: 0 पर, एक-एक करके बराबर अंतराल पर, मेट्रोनोम की तरह; 100 % पर, असली बारिश की तरह, झोंकों और ठहरावों में। एक मिनट में बूँदों की संख्या वही रहती है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="286"/>
         <source>Drop Size</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बूँदों का आकार</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="287"/>
         <source>The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop, those of the start, of Add Drops and of the rain. Drops too small die out in some styles.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">सबसे छोटी और सबसे बड़ी बूँद, चौड़ाई में, सिमुलेशन की चौड़ाई के हिस्से के रूप में: हर बूँद संयोग से इनके बीच का आकार लेती है। यह हर बूँद पर लागू होता है, शुरुआत की, बूँदें जोड़ें की और बारिश की। बहुत छोटी बूँदें कुछ शैलियों में मिट जाती हैं।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="288"/>
         <source>0 gives bands of plain colour with sharp edges around the spots; 100 % blends the colours all along.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0 धब्बों के चारों ओर तीखे किनारों वाली एकरंगी पट्टियाँ देता है; 100 % रंगों को पूरी लंबाई में मिलाता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="289"/>
@@ -2508,42 +2508,42 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="290"/>
         <source>Feed</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">फ़ीड</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="291"/>
         <source>How fast the first substance is fed in, in the Custom style. Small changes matter: outside a narrow range, the pattern dies out.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">कस्टम शैली में पहला पदार्थ कितनी तेज़ी से डाला जाता है। छोटे बदलाव मायने रखते हैं: एक संकरी सीमा के बाहर पैटर्न मिट जाता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="292"/>
         <source>Kill</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">किल</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="293"/>
         <source>How fast the second substance is taken away, in the Custom style. Small changes matter: outside a narrow range, the pattern dies out.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">कस्टम शैली में दूसरा पदार्थ कितनी तेज़ी से हटाया जाता है। छोटे बदलाव मायने रखते हैं: एक संकरी सीमा के बाहर पैटर्न मिट जाता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="294"/>
         <source>Precision</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">परिशुद्धता</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="295"/>
         <source>How many neighbours each cell of the simulation reads: Fast reads the 4 beside it, Fine the 8 around it, diagonals included. The patterns look much the same; Fine may give rounder spots, and costs more on a small computer.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">सिमुलेशन की हर कोशिका कितने पड़ोसी पढ़ती है: तेज़ बगल के 4 पढ़ता है, सूक्ष्म आसपास के 8, विकर्ण सहित। पैटर्न लगभग एक जैसे दिखते हैं; सूक्ष्म से धब्बे ज़्यादा गोल हो सकते हैं, और छोटे कंप्यूटर पर यह ज़्यादा भारी पड़ता है।</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="296"/>
         <source>Fast</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">तेज़</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="297"/>
         <source>Fine</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">सूक्ष्म</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="314"/>
@@ -3563,27 +3563,27 @@ Locked in performance mode</source>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="173"/>
         <source>How fast the simulation advances; at 0 % it stops, and Step advances it one generation at a time.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">सिमुलेशन कितनी तेज़ी से आगे बढ़ता है; 0 % पर यह रुक जाता है, और एक कदम इसे एक बार में एक पीढ़ी आगे बढ़ाता है।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="176"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">फिर से शुरू</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="178"/>
         <source>Starts the simulation again from its start.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">सिमुलेशन को उसकी शुरुआत से फिर से शुरू करता है।</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="186"/>
         <source>Step</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">एक कदम</translation>
     </message>
     <message>
         <location filename="../src/core/IsfGenerator.cpp" line="188"/>
         <source>Advances the simulation by one generation.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">सिमुलेशन को एक पीढ़ी आगे बढ़ाता है।</translation>
     </message>
 </context>
 <context>
