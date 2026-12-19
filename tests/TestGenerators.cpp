@@ -16,6 +16,7 @@
 
 #include "FloatImages.h"
 #include "FrameCounter.h"
+#include "FrameStats.h"
 #include "Generators.h"
 #include "IntermediateImage.h"
 #include "IsfGenerator.h"
@@ -1576,10 +1577,15 @@ void TestGenerators::simulationsAdvanceByGenerations()
   QCOMPARE(simulation.generationCount(), 1);
   CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(1, 0, 0, 255));
 
-  // Rewinding the project starts again too.
+  // With --frame-stats, the log gives the generations of each frame.
+  FrameStats::setEnabled(true);
   press(simulation, "step");
   drawNextFrame(simulation);
+  FrameStats::setEnabled(false);
+  QCOMPARE(simulation.frameStats()->summary().maxGenerations, 1);
   QCOMPARE(simulation.generationCount(), 2);
+
+  // Rewinding the project starts again too.
   simulation.rewind();
   drawNextFrame(simulation);
   QCOMPARE(simulation.generationCount(), 1);

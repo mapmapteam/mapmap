@@ -19,6 +19,8 @@
 
 #include "IsfGenerator.h"
 
+#include "FrameStats.h"
+
 #include "IsfUniforms.h"
 
 #include <QDateTime>
@@ -499,6 +501,8 @@ void IsfGenerator::_renderPasses()
       _startDue = false;
       generations += _stepsDue;
       _stepsDue = 0;
+      if (FrameStats::isEnabled())
+        frameStats()->recordGenerations(generations);
 
       const double step = _clock.step();
       program->setUniformValue("TIMEDELTA", GLfloat(step));
