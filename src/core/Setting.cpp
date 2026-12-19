@@ -144,7 +144,8 @@ SettingInfo::SettingInfo(Type type, const QString& id, const QString& label,
     _previewWhileBrowsing(false),
     _linkToggle(false),
     _alphaEditable(false),
-    _multiline(false)
+    _multiline(false),
+    _fontFamilies(false)
 {
 }
 
@@ -314,6 +315,12 @@ SettingInfo& SettingInfo::editableAlpha()
 SettingInfo& SettingInfo::multiline()
 {
   _multiline = true;
+  return *this;
+}
+
+SettingInfo& SettingInfo::fontFamilies()
+{
+  _fontFamilies = true;
   return *this;
 }
 
