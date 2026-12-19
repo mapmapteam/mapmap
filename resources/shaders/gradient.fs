@@ -59,7 +59,7 @@
     {
       "NAME": "balance",
       "TYPE": "float",
-      "LABEL": "Geometry/Balance",
+      "LABEL": "Geometry/Midpoint",
       "MIN": 0.0,
       "MAX": 1.0,
       "DEFAULT": 0.5,
@@ -194,7 +194,7 @@
     {
       "NAME": "reverse_colors",
       "TYPE": "bool",
-      "LABEL": "Color/Reverse Colors",
+      "LABEL": "Color/Reverse Order",
       "DEFAULT": false,
       "DESCRIPTION": "Goes from the last colour to the first."
     },

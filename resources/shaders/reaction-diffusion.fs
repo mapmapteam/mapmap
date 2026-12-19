@@ -228,7 +228,7 @@
     {
       "NAME": "reverse_colors",
       "TYPE": "bool",
-      "LABEL": "Color/Reverse Colors",
+      "LABEL": "Color/Reverse Order",
       "DEFAULT": false,
       "DESCRIPTION": "Goes from the last colour to the first."
     },
