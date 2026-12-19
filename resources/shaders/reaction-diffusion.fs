@@ -1,7 +1,7 @@
 /*{
   "ISFVSN": "2",
   "DESCRIPTION": "Spots and mazes that grow and move as on the skin of an animal: two substances react and spread over a grid closed on itself (the model of Gray and Scott). It starts from drops everywhere, and a light rain of drops keeps it moving.",
-  "CREDIT": "The model and its regimes after grayscott of jsexp by P. M. Neila (BSD 3-Clause License); palette: the OKLab colour space of Björn Ottosson (MIT License); MapMap contributors, GNU GPL version 3 or later. See CREDITS.md.",
+  "CREDIT": "The model and its regimes after grayscott of jsexp by P. M. Neila (BSD 3-Clause License); the rhythm of the rain after the Poisson mix of Sofian Audry (A Mixed Timing Method for Designing Natural Rhythms in Real-Time Media, mXlab, 2025) and the oscillators of Plaquette (GNU GPL version 3); palette: the OKLab colour space of Björn Ottosson (MIT License); MapMap contributors, GNU GPL version 3 or later. See CREDITS.md.",
   "CATEGORIES": [
     "Generator"
   ],
@@ -53,17 +53,6 @@
       "DESCRIPTION": "How big the spots look: a zoom into the simulation, at once and without starting again. At 1, the whole simulation fills the image; at 3, a third of it, softer."
     },
     {
-      "NAME": "rain",
-      "TYPE": "float",
-      "LABEL": "Pattern/Rain",
-      "MIN": 0.0,
-      "MAX": 1.0,
-      "DEFAULT": 0.1,
-      "STEP": 0.01,
-      "UNIT": "percent",
-      "DESCRIPTION": "Drops that fall now and then, here and there: the pattern takes them in and keeps moving. At 10 %, about two drops a second at full speed; at 0, none, and most styles end up still."
-    },
-    {
       "NAME": "add_drops",
       "TYPE": "event",
       "LABEL": "Pattern/Add Drops",
@@ -74,6 +63,54 @@
       "TYPE": "event",
       "LABEL": "Pattern/Clear",
       "DESCRIPTION": "Empties the simulation, without new drops: nothing grows until Add Drops or Reset."
+    },
+    {
+      "NAME": "rain",
+      "TYPE": "float",
+      "LABEL": "Rain/Drops per Minute",
+      "MIN": 0.0,
+      "MAX": 600.0,
+      "DEFAULT": 120.0,
+      "STEP": 1.0,
+      "UNIT": "per_minute",
+      "DESCRIPTION": "How many drops fall here and there in a minute, on average, at a speed of 100 %: the pattern takes them in and keeps moving. At 0, none, and most styles end up still."
+    },
+    {
+      "NAME": "irregularity",
+      "TYPE": "float",
+      "LABEL": "Rain/Irregularity",
+      "MIN": 0.0,
+      "MAX": 1.0,
+      "DEFAULT": 1.0,
+      "STEP": 0.01,
+      "UNIT": "percent",
+      "DESCRIPTION": "How freely the drops fall: at 0, one at a time at even intervals, as a metronome; at 100 %, as a real rain, in bursts and pauses. The number of drops in a minute stays the same.",
+      "ACTIVE_IF": {
+        "rain": {
+          "ABOVE": 0
+        }
+      }
+    },
+    {
+      "NAME": "drop_size",
+      "TYPE": "point2D",
+      "RANGE": true,
+      "LABEL": "Rain/Drop Size",
+      "MIN": [
+        0.02,
+        0.02
+      ],
+      "MAX": [
+        0.1,
+        0.1
+      ],
+      "DEFAULT": [
+        0.03,
+        0.05
+      ],
+      "STEP": 0.005,
+      "UNIT": "percent",
+      "DESCRIPTION": "The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop, those of the start, of Add Drops and of the rain. Drops too small die out in some styles."
     },
     {
       "NAME": "palette",
@@ -278,6 +315,13 @@
   ],
   "PASSES": [
     {
+      "TARGET": "rain_clock",
+      "PERSISTENT": true,
+      "FLOAT": true,
+      "WIDTH": 1,
+      "HEIGHT": 1
+    },
+    {
       "TARGET": "state",
       "PERSISTENT": true,
       "FLOAT": true,
@@ -318,17 +362,35 @@ const int FOUR_NEIGHBORS = 4;
 const float SIDES = 4.0;
 
 // The drops: one may fall in each square of DROP_CELL cells, with a chance of DROP_CHANCE at
-// the start and ADDED_DROP_CHANCE with Add Drops, as a disc of DROP_RADIUS cells where U and V
-// take the values of DROP_STATE. Drops smaller or weaker die out in some styles.
+// the start and ADDED_DROP_CHANCE with Add Drops, as a disc where U and V take the values of
+// DROP_STATE, its size drawn between those of drop_size. A drop reaches at most DROP_CELL
+// cells from its centre, so that the squares around its own hold it. Drops smaller or weaker
+// die out in some styles.
 const float DROP_CELL = 16.0;
 const float DROP_CHANCE = 0.6;
 const float ADDED_DROP_CHANCE = 0.25;
-const float DROP_RADIUS = 5.0;
 const vec2 DROP_STATE = vec2(0.5, 0.5);
 
-// The rain: at 100 %, a drop falls somewhere on the grid at a generation with a chance of
-// RAIN_MAX_DROPS; about 20 drops a second at the rate of the file.
-const float RAIN_MAX_DROPS = 0.0556;
+// The rain falls after the Poisson mix of Sofian Audry (A Mixed Timing Method for Designing
+// Natural Rhythms in Real-Time Media, mXlab, 2025), as the oscillators of Plaquette compute it
+// (GNU GPL version 3): the wait for the next drop is the mean wait T times 1 + e (-log U - 1),
+// with e the irregularity and U drawn from 0 to 1. At 0, a drop every T; at 1, the waits of a
+// Poisson process, in bursts and pauses; the mean stays T. As in Plaquette, -log U is kept
+// between 1/POISSON_LIMIT and POISSON_LIMIT, against the rarest waits.
+//
+// The one pixel of rain_clock keeps the generations since the last drop, as two whole numbers
+// that 16-bit floats hold exactly, ones (red) and lots of CLOCK_BASE (green), up to
+// CLOCK_MAX; the wait drawn for the next drop, in means (blue); and 1 at the generation
+// where a drop falls (alpha).
+const float CLOCK_BASE = 256.0;
+const float CLOCK_MAX = 524287.0;
+const float SECONDS_PER_MINUTE = 60.0;
+// U is kept above 0, where its logarithm has no value; a wait is reached at the nearest
+// generation.
+const float SMALLEST_DRAW = 1.0e-6;
+const float POISSON_LIMIT = 32.0;
+const float HALF_GENERATION = 0.5;
+const float DROP_FALLS = 0.5;
 
 // What the drops of Add Drops and of the rain draw from, besides the seed and the
 // generation, whose number is taken modulo SALT_CYCLE to keep the hash precise.
@@ -345,9 +407,12 @@ const vec2 HASH_WEIGHTS = vec2(127.1, 311.7);
 const float HASH_SCALE = 43758.5453;
 const float SEED_STEP = 7.31;
 
-// Salts that make two more numbers of a draw, the place of its drop across and down.
+// Salts that make more numbers of a draw: the place of its drop across and down, its size,
+// and the wait before the next drop of the rain.
 const float ACROSS_SALT = 1.0;
 const float DOWN_SALT = 2.0;
+const float SIZE_SALT = 3.0;
+const float WAIT_SALT = 4.0;
 
 // The empty state: all U, no V.
 const vec2 EMPTY = vec2(1.0, 0.0);
@@ -375,28 +440,42 @@ float hash(vec2 p, float salt) {
 
 // True where a drop of the square falls on the cell, if the salt and chance give the square
 // a drop. The grid being closed on itself, distances and squares go round its edges.
+// The radius of a drop, in cells, from a number drawn from 0 to 1: its size across, between
+// the two of drop_size, which another ISF software may give in any order.
+float dropRadius(float draw) {
+  float across = mix(min(drop_size.x, drop_size.y), max(drop_size.x, drop_size.y), draw);
+  return min(0.5 * across * IMG_SIZE(state).x, DROP_CELL);
+}
+
+// True where a disc of the radius around the centre covers the cell, round the edges.
+bool inDisc(vec2 cell, vec2 center, float radius) {
+  vec2 size = IMG_SIZE(state);
+  vec2 d = abs(cell - center);
+  d = min(d, size - d);
+  return dot(d, d) <= radius * radius;
+}
+
 bool inDropOf(vec2 square, vec2 cell, float salt, float chance) {
   vec2 squares = IMG_SIZE(state) / DROP_CELL;
   square = mod(square, squares);
   if (hash(square, salt) >= chance)
     return false;
   vec2 center = (square + vec2(hash(square, salt + ACROSS_SALT), hash(square, salt + DOWN_SALT))) * DROP_CELL;
-  vec2 size = IMG_SIZE(state);
-  vec2 d = abs(cell - center);
-  d = min(d, size - d);
-  return dot(d, d) <= DROP_RADIUS * DROP_RADIUS;
+  return inDisc(cell, center, dropRadius(hash(square, salt + SIZE_SALT)));
 }
 
-// True where the drop that falls on the grid at this generation, if one does, falls on the
-// cell: one draw for the whole grid, the same for every cell, then one for its place.
-bool inRainDrop(vec2 cell, float salt, float chance) {
-  if (hash(vec2(salt), 0.0) >= chance)
-    return false;
-  vec2 size = IMG_SIZE(state);
-  vec2 center = floor(vec2(hash(vec2(salt), ACROSS_SALT), hash(vec2(salt), DOWN_SALT)) * size);
-  vec2 d = abs(cell - center);
-  d = min(d, size - d);
-  return dot(d, d) <= DROP_RADIUS * DROP_RADIUS;
+// True where the drop of the rain that falls at this generation falls on the cell: its place
+// and its size are drawn once for the whole grid, the same for every cell.
+bool inRainDrop(vec2 cell, float salt) {
+  vec2 center = floor(vec2(hash(vec2(salt), ACROSS_SALT), hash(vec2(salt), DOWN_SALT)) * IMG_SIZE(state));
+  return inDisc(cell, center, dropRadius(hash(vec2(salt), SIZE_SALT)));
+}
+
+// The wait before the next drop of the rain, in mean waits (see CLOCK_BASE).
+float rainWait(float salt) {
+  float draw = max(hash(vec2(salt), WAIT_SALT), SMALLEST_DRAW);
+  float poisson = clamp(-log(draw), 1.0 / POISSON_LIMIT, POISSON_LIMIT);
+  return 1.0 + clamp(irregularity, 0.0, 1.0) * (poisson - 1.0);
 }
 
 // True where a drop falls on the cell. A drop may fall anywhere in its square and reach over
@@ -608,10 +687,36 @@ vec4 paletteRamp(float t, float pixel, out float blending) {
 // ---- END MapMap palette ----
 
 void main() {
+  float seedSalt = float(seed);
+  float generationSalt = mod(float(FRAMEINDEX), SALT_CYCLE);
+  float rainSalt = seedSalt + RAIN_SALT + generationSalt;
+
+  // The clock of the rain: whether a drop falls at this generation, and when the next one.
   if (PASSINDEX == 0) {
+    if (FRAMEINDEX == 0) {
+      gl_FragColor = vec4(0.0, 0.0, rainWait(rainSalt), 0.0);
+      return;
+    }
+    vec4 clock = IMG_NORM_PIXEL(rain_clock, vec2(0.5));
+    float elapsed = min(clock.g * CLOCK_BASE + clock.r + 1.0, CLOCK_MAX);
+    float wait = clock.b;
+    float falls = 0.0;
+    if (rain <= 0.0 || TIMEDELTA <= 0.0) {
+      // No rain: the wait starts again when it comes back.
+      elapsed = 0.0;
+    } else if (elapsed + HALF_GENERATION >= wait * SECONDS_PER_MINUTE / (rain * TIMEDELTA)) {
+      falls = 1.0;
+      elapsed = 0.0;
+      wait = rainWait(rainSalt);
+    }
+    float lots = floor(elapsed / CLOCK_BASE);
+    gl_FragColor = vec4(elapsed - lots * CLOCK_BASE, lots, wait, falls);
+    return;
+  }
+
+  if (PASSINDEX == 1) {
     vec2 p = isf_FragNormCoord;
     vec2 cell = floor(p * IMG_SIZE(state));
-    float seedSalt = float(seed);
 
     // Generation 0: drops everywhere, where the seed says.
     if (FRAMEINDEX == 0) {
@@ -638,10 +743,10 @@ void main() {
                                DIFFUSION_V * laplacian.y + reaction - (r.x + r.y) * here.y);
       here = clamp(here, 0.0, 1.0);
     }
-    float generationSalt = mod(float(FRAMEINDEX), SALT_CYCLE);
     if (add_drops && inDrop(cell, seedSalt + ADDED_DROPS_SALT + generationSalt, ADDED_DROP_CHANCE))
       here = DROP_STATE;
-    if (!clear && inRainDrop(cell, seedSalt + RAIN_SALT + generationSalt, clamp(rain, 0.0, 1.0) * RAIN_MAX_DROPS))
+    bool rainFalls = IMG_NORM_PIXEL(rain_clock, vec2(0.5)).a > DROP_FALLS;
+    if (!clear && rainFalls && inRainDrop(cell, rainSalt))
       here = DROP_STATE;
     gl_FragColor = vec4(here, 0.0, 1.0);
     return;

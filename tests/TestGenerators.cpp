@@ -2521,9 +2521,11 @@ namespace {
 const QStringList REACTION_DIFFUSION_STYLES = { "spots", "coral", "maze", "worms", "holes", "pulsing_spots", "chaos" };
 const QList<int> LIFE_SEEDS = { 1, 2, 3, 42, 999 };
 
-/// Generations after which a style must still live, and those during which it must move.
+/// Generations after which a style must still live, and those during which it must move:
+/// three seconds, in which the rain, two drops a second at random, lets a drop fall but
+/// once in four hundred.
 const int LIFE_GENERATIONS = 5000;
-const int MOVING_GENERATIONS = 300;
+const int MOVING_GENERATIONS = 1080;
 
 /// A difference of red, out of 255, that is a change; and the least spread of red, between
 /// the darkest and the lightest pixel, of an image that is not plain.
@@ -2532,6 +2534,19 @@ const int PLAIN_SPREAD = 32;
 
 /// One pixel in so many, across and down, is compared.
 const int SAMPLE_STEP = 4;
+
+/// The test of the rain: an image of a pixel a cell; drops of a tenth of the grid across,
+/// which the samples see; 600 drops a minute, one every 36 generations at the 360 a second of
+/// the file; how many irregular waits are measured, the longest one waited for, and the
+/// bounds of their mean, in mean waits, wide enough for the chance of so few.
+const int RAIN_TEST_SIZE = 256;
+const double RAIN_TEST_DROP = 0.1;
+const double RAIN_TEST_PER_MINUTE = 600.0;
+const int RAIN_TEST_PERIOD = 36;
+const int RAIN_TEST_DROPS = 24;
+const int RAIN_TEST_LONGEST_WAIT = 400;
+const double RAIN_TEST_LOW_MEAN = 0.5;
+const double RAIN_TEST_HIGH_MEAN = 1.6;
 
 /// Returns a new Reaction Diffusion, drawn at the size of the tests and stopped: its
 /// generations go by Step only.
@@ -2580,9 +2595,12 @@ void TestGenerators::reactionDiffusionDeclaresItsSettings()
   QVERIFY(rd);
   const QStringList paths = leafPaths(*rd);
   // Speed, Reset and Step of every simulation, then the pattern, the colours, and Advanced.
-  QStringList expected = { "speed", "reset", "step", "seed", "style", "scale", "rain", "add_drops", "clear" };
+  QStringList expected = { "speed", "reset", "step", "seed", "style", "scale", "add_drops", "clear",
+                           "rain", "irregularity", "drop_size" };
   QCOMPARE(paths.mid(paths.indexOf("speed"), expected.size()), expected);
-  QVERIFY(paths.indexOf("palette") > paths.indexOf("clear"));
+  QVERIFY(paths.indexOf("palette") > paths.indexOf("drop_size"));
+  QCOMPARE(rd->settings()->find("drop_size")->info().type(), SettingInfo::Range);
+  QCOMPARE(rd->settings()->find("rain")->info().unit(), SettingInfo::PerMinute);
   QCOMPARE(paths.mid(paths.size() - 3), QStringList({ "feed", "kill", "neighbors" }));
   QVERIFY(rd->settings()->find("add_drops")->info().isMomentary());
   QVERIFY(rd->settings()->find("clear")->info().isMomentary());
@@ -2621,6 +2639,8 @@ void TestGenerators::reactionDiffusionStaysAlive()
   QVERIFY(rd);
   QVERIFY(rd->settings()->find("style")->setValue(style));
   QVERIFY(rd->settings()->find("seed")->setValue(seed));
+  // The whole grid, where every drop shows.
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
   drawnImage(*rd);
 
   // After 5000 generations, a pattern, which the rain keeps moving.
@@ -2678,6 +2698,60 @@ void TestGenerators::reactionDiffusionAnswersItsButtons()
   QVERIFY(rd->settings()->find("scale")->setValue(rd->settings()->find("scale")->info().defaultValue()));
   QCOMPARE(changedPixels(start, drawnImage(*rd)), 0);
   QCOMPARE(rd->generationCount(), 1);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionRainsAtItsRhythm()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // The whole grid, a pixel a cell, with large drops that the samples of the image see.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  rd->setResolution(RAIN_TEST_SIZE);
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  QVERIFY(rd->settings()->find("drop_size")->setValue(QPointF(RAIN_TEST_DROP, RAIN_TEST_DROP)));
+  QVERIFY(rd->settings()->find("rain")->setValue(RAIN_TEST_PER_MINUTE));
+  QVERIFY(rd->settings()->find("irregularity")->setValue(0.0));
+  drawnImage(*rd);
+
+  // Regular: after Clear, at generation 1, the first drop falls at generation 36, a tenth of
+  // a second at 360 generations a second, and the next one 36 generations later.
+  QVERIFY(rd->settings()->find("clear")->setValue(true));
+  QVERIFY(redSpread(advanced(*rd, RAIN_TEST_PERIOD - 1)) <= 1);
+  QVERIFY2(redSpread(advanced(*rd, 1)) > PLAIN_SPREAD, "no drop at its time");
+  QVERIFY(rd->settings()->find("clear")->setValue(true));
+  QVERIFY(redSpread(advanced(*rd, RAIN_TEST_PERIOD - 1)) <= 1);
+  QVERIFY2(redSpread(advanced(*rd, 1)) > PLAIN_SPREAD, "no second drop at its time");
+
+  // Irregular: the waits differ, and their mean stays near the mean wait.
+  QVERIFY(rd->settings()->find("irregularity")->setValue(1.0));
+  QList<int> waits;
+  int total = 0;
+  for (int drop = 0; drop < RAIN_TEST_DROPS; drop++)
+  {
+    QVERIFY(rd->settings()->find("clear")->setValue(true));
+    advanced(*rd, 1);
+    int wait = 1;
+    while (redSpread(advanced(*rd, 1)) <= 1 && wait < RAIN_TEST_LONGEST_WAIT)
+      wait++;
+    waits << wait;
+    total += wait;
+  }
+  std::sort(waits.begin(), waits.end());
+  QVERIFY2(waits.first() != waits.last(), "the waits are all the same");
+  const double mean = double(total) / RAIN_TEST_DROPS;
+  QVERIFY2(mean > RAIN_TEST_PERIOD * RAIN_TEST_LOW_MEAN && mean < RAIN_TEST_PERIOD * RAIN_TEST_HIGH_MEAN,
+           qPrintable(QString("mean wait %1").arg(mean)));
+
+  // No rain: no drop.
+  QVERIFY(rd->settings()->find("rain")->setValue(0.0));
+  QVERIFY(rd->settings()->find("clear")->setValue(true));
+  QVERIFY(redSpread(advanced(*rd, RAIN_TEST_LONGEST_WAIT)) <= 1);
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 

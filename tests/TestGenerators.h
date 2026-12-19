@@ -28,6 +28,7 @@ private slots:
   void reactionDiffusionStaysAlive_data();
   void reactionDiffusionStaysAlive();
   void reactionDiffusionAnswersItsButtons();
+  void reactionDiffusionRainsAtItsRhythm();
   void colorWheelFoldsItsSeldomChangedGroups();
   void frameCounterGrows();
   void sizeStaysWithinBounds();

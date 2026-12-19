@@ -16,7 +16,7 @@ The shaders of this folder are part of MapMap, under the GNU General Public Lice
 | `edges.fs` | Edges by VIDVOX (ISF-Files, MIT License). |
 | `gradient.fs` | Linear Gradient and Radial Gradient by Carter Rosenberg (ISF-Files, MIT License). Palette: the OKLab colour space of Björn Ottosson (MIT License). |
 | `noise.fs` | Smooth: Simplex Noise by VIDVOX (ISF-Files, MIT License), with the simplex noise of Ashima Arts and Stefan Gustavson (webgl-noise, MIT License). Cells: Worley Cells by VIDVOX (ISF-Files, MIT License). Blend: the OKLab colour space of Björn Ottosson (MIT License). |
-| `reaction-diffusion.fs` | The model of Gray and Scott, its rates, diffusion and step, and the feed and kill of its regimes but Maze: grayscott of jsexp by P. M. Neila (BSD 3-Clause License). Maze takes the values of the coral of the tutorial on reaction-diffusion of Karl Sims (karlsims.com/rd.html), numbers only. Palette: the OKLab colour space of Björn Ottosson (MIT License). |
+| `reaction-diffusion.fs` | The model of Gray and Scott, its rates, diffusion and step, and the feed and kill of its regimes but Maze: grayscott of jsexp by P. M. Neila (BSD 3-Clause License). Maze takes the values of the coral of the tutorial on reaction-diffusion of Karl Sims (karlsims.com/rd.html), numbers only. The rhythm of the rain: the Poisson mix of Sofian Audry, A Mixed Timing Method for Designing Natural Rhythms in Real-Time Media (mXlab, 2025), as the oscillators of Plaquette compute it (GNU GPL version 3). Palette: the OKLab colour space of Björn Ottosson (MIT License). |
 
 ## Romain Dura, ISC License
 
