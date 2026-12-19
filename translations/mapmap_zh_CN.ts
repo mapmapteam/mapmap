@@ -36,7 +36,7 @@
     <message>
         <location filename="../src/core/BlendMode.cpp" line="51"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">添加</translation>
     </message>
     <message>
         <location filename="../src/core/BlendMode.cpp" line="52"/>
@@ -248,221 +248,430 @@
     </message>
 </context>
 <context>
+    <name>IsfExpression</name>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="61"/>
+        <location filename="../src/core/IsfExpression.cpp" line="242"/>
+        <source>unexpected %1</source>
+        <translation type="unfinished">意外的 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="144"/>
+        <source>too deeply nested</source>
+        <translation type="unfinished">嵌套过深</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="178"/>
+        <source>the calculation ends too soon</source>
+        <translation type="unfinished">计算式过早结束</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="202"/>
+        <source>%1 is not a number</source>
+        <translation type="unfinished">%1 不是数字</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="212"/>
+        <source>a $ is not followed by a name</source>
+        <translation type="unfinished">$ 后面没有名称</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="214"/>
+        <source>$%1 names nothing that MapMap knows</source>
+        <translation type="unfinished">$%1 不是 MapMap 认识的名称</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="231"/>
+        <source>a parenthesis is not closed</source>
+        <translation type="unfinished">括号未闭合</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="242"/>
+        <source>the function %1 is not known</source>
+        <translation type="unfinished">未知函数 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="247"/>
+        <source>%1 is not followed by a parenthesis</source>
+        <translation type="unfinished">%1 后面没有括号</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfExpression.cpp" line="254"/>
+        <location filename="../src/core/IsfExpression.cpp" line="261"/>
+        <source>%1 takes %2 values</source>
+        <translation type="unfinished">%1 需要 %2 个值</translation>
+    </message>
+</context>
+<context>
     <name>IsfShader</name>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="243"/>
+        <location filename="../src/core/IsfShader.cpp" line="270"/>
         <source>The file %1 cannot be read.</source>
         <translation>无法读取文件 %1。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="262"/>
+        <location filename="../src/core/IsfShader.cpp" line="289"/>
         <source>%1 does not start with an ISF header.</source>
         <translation>%1 不是以 ISF 文件头开始的。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="268"/>
+        <location filename="../src/core/IsfShader.cpp" line="295"/>
         <source>The ISF header of %1 is not closed.</source>
         <translation>%1 的 ISF 文件头没有闭合。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="275"/>
+        <location filename="../src/core/IsfShader.cpp" line="302"/>
         <source>The ISF header of %1 is not a JSON object: %2.</source>
         <translation>%1 的 ISF 文件头不是 JSON 对象：%2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="290"/>
+        <location filename="../src/core/IsfShader.cpp" line="317"/>
         <source>%1: the key %2 is ignored.</source>
         <translation>%1：已忽略键 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="303"/>
+        <location filename="../src/core/IsfShader.cpp" line="330"/>
         <source>%1: the image shape %2 is unknown: the image stays square.</source>
         <translation type="unfinished">%1：图像形状 %2 未知：图像保持正方形。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="309"/>
         <source>%1 has %2 passes: MapMap reads shaders of one pass only.</source>
-        <translation>%1 有 %2 个渲染通道：MapMap 只读取单通道的着色器。</translation>
+        <translation type="vanished">%1 有 %2 个渲染通道：MapMap 只读取单通道的着色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="311"/>
         <source>%1 draws its pass into an image: MapMap does not read such passes yet.</source>
-        <translation>%1 将其渲染通道绘制到图像中：MapMap 尚不能读取此类通道。</translation>
+        <translation type="vanished">%1 将其渲染通道绘制到图像中：MapMap 尚不能读取此类通道。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="314"/>
         <source>%1 keeps images from one frame to the next: MapMap does not read such shaders yet.</source>
-        <translation>%1 会在帧与帧之间保留图像：MapMap 尚不能读取此类着色器。</translation>
+        <translation type="vanished">%1 会在帧与帧之间保留图像：MapMap 尚不能读取此类着色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="317"/>
+        <location filename="../src/core/IsfShader.cpp" line="335"/>
         <source>%1 imports images: MapMap does not read such shaders yet.</source>
         <translation>%1 会导入图像：MapMap 尚不能读取此类着色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="342"/>
+        <location filename="../src/core/IsfShader.cpp" line="368"/>
         <source>%1: GROUPS is not a list: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="351"/>
+        <location filename="../src/core/IsfShader.cpp" line="377"/>
         <source>%1: the key %2 of group %3 is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="360"/>
+        <location filename="../src/core/IsfShader.cpp" line="386"/>
         <source>%1: group %2 of GROUPS names no group of the inputs: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="408"/>
+        <location filename="../src/core/IsfShader.cpp" line="551"/>
         <source>%1: the ACTIVE_IF of %2 is not an object: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="420"/>
+        <location filename="../src/core/IsfShader.cpp" line="563"/>
         <source>%1: the ACTIVE_IF of %2 names no input %3: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="425"/>
+        <location filename="../src/core/IsfShader.cpp" line="568"/>
         <source>%1: the ACTIVE_IF of %2 depends on %3, which it holds or is: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="444"/>
+        <location filename="../src/core/IsfShader.cpp" line="587"/>
         <source>%1: the ACTIVE_IF of %2 depends on %3, a colour, a point or an event: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="453"/>
+        <location filename="../src/core/IsfShader.cpp" line="596"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a value other than true or false: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="472"/>
+        <location filename="../src/core/IsfShader.cpp" line="615"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a value that is none of its options: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="484"/>
+        <location filename="../src/core/IsfShader.cpp" line="627"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 no bounds (MIN, MAX, ABOVE or BELOW): it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="493"/>
+        <location filename="../src/core/IsfShader.cpp" line="636"/>
         <source>%1: the ACTIVE_IF of %2 gives %3 a bound %4 that is not MIN, MAX, ABOVE or BELOW followed by a number: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="535"/>
+        <location filename="../src/core/IsfShader.cpp" line="678"/>
         <source>%1: the ACTIVE_IF of %2 asks of %3 a value it can never have: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="555"/>
+        <location filename="../src/core/IsfShader.cpp" line="698"/>
+        <location filename="../src/core/IsfShader.cpp" line="1184"/>
         <source>%1: the value %2 of %3 is not known: it is ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="593"/>
+        <location filename="../src/core/IsfShader.cpp" line="736"/>
         <source>%1: input %2 has no valid NAME.</source>
         <translation>%1：输入 %2 没有有效的 NAME。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="600"/>
+        <location filename="../src/core/IsfShader.cpp" line="743"/>
         <source>%1: the image input %2 is refused: MapMap gives an effect one image, named %3.</source>
         <translation>%1：已拒绝图像输入 %2：MapMap 只给效果提供一张图像，名为 %3。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="603"/>
-        <location filename="../src/core/IsfShader.cpp" line="617"/>
+        <location filename="../src/core/IsfShader.cpp" line="746"/>
+        <location filename="../src/core/IsfShader.cpp" line="760"/>
         <source>%1: two inputs are named %2.</source>
         <translation>%1：有两个输入都名为 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="611"/>
+        <location filename="../src/core/IsfShader.cpp" line="754"/>
         <source>%1: the name %2 is reserved.</source>
         <translation>%1：名称 %2 是保留名称。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="546"/>
-        <location filename="../src/core/IsfShader.cpp" line="622"/>
+        <location filename="../src/core/IsfShader.cpp" line="689"/>
+        <location filename="../src/core/IsfShader.cpp" line="765"/>
         <source>%1: the key %2 of the input %3 is ignored.</source>
         <translation>%1：已忽略输入 %3 的键 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="706"/>
+        <location filename="../src/core/IsfShader.cpp" line="454"/>
+        <source>%1: the PRESETS of %2 are ignored: MapMap reads them for generators only.</source>
+        <translation type="unfinished">%1：已忽略 %2 的 PRESETS：MapMap 只为生成器读取它们。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="459"/>
+        <source>%1: the PRESETS of %2 are ignored: it is not a choice with LABELS.</source>
+        <translation type="unfinished">%1：已忽略 %2 的 PRESETS：它不是带 LABELS 的选项。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="465"/>
+        <location filename="../src/core/IsfShader.cpp" line="476"/>
+        <source>%1: the PRESETS of %2 are not a list of one object per option: they are ignored.</source>
+        <translation type="unfinished">%1：%2 的 PRESETS 不是每个选项一个对象的列表，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="497"/>
+        <source>%1: the PRESETS of %2 set %3, which is not a number, a switch or a point among the other inputs, or which other presets set: they are ignored.</source>
+        <translation type="unfinished">%1：%2 的 PRESETS 设置了 %3，它不是其他输入中的数字、开关或点，或已由其他预设设置，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="520"/>
+        <source>%1: the PRESETS of %2 give %3 a value it cannot have: they are ignored.</source>
+        <translation type="unfinished">%1：%2 的 PRESETS 给 %3 设定了它不能取的值，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="532"/>
+        <source>%1: the PRESETS of %2 do not all set the same inputs: they are ignored.</source>
+        <translation type="unfinished">%1：%2 的 PRESETS 并非都设置相同的输入，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="539"/>
+        <source>%1: the PRESETS of %2 need one empty object, for the values that match no preset, and one preset at least: they are ignored.</source>
+        <translation type="unfinished">%1：%2 的 PRESETS 需要一个空对象（用于不符合任何预设的值），以及至少一个预设，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="838"/>
+        <source>%1: the RANGE of %2 is neither true nor false: it is ignored.</source>
+        <translation type="unfinished">%1：%2 的 RANGE 既不是 true 也不是 false，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="862"/>
         <source>%1: inputs of type %2 are not read by MapMap.</source>
         <translation>%1：MapMap 不读取 %2 类型的输入。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="706"/>
+        <location filename="../src/core/IsfShader.cpp" line="862"/>
         <source>(none)</source>
         <translation>（无）</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="739"/>
+        <location filename="../src/core/IsfShader.cpp" line="897"/>
         <source>%1: the unit %2 of the input %3 is ignored.</source>
         <translation>%1：已忽略输入 %3 的单位 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="761"/>
+        <location filename="../src/core/IsfShader.cpp" line="919"/>
         <source>%1: generator %2 has no valid NAME.</source>
         <translation>%1：生成器 %2 没有有效的 NAME。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="767"/>
+        <location filename="../src/core/IsfShader.cpp" line="925"/>
         <source>%1: the generator %2 has the name of an input.</source>
         <translation>%1：生成器 %2 与某个输入同名。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="776"/>
+        <location filename="../src/core/IsfShader.cpp" line="934"/>
         <source>%1: generators of type %2 are not read: %3 stays at 0.</source>
         <translation>%1：不读取 %2 类型的生成器：%3 保持为 0。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="795"/>
+        <location filename="../src/core/IsfShader.cpp" line="953"/>
         <source>%1: the generator %2 names an input that does not exist: %3.</source>
         <translation>%1：生成器 %2 引用了不存在的输入：%3。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="821"/>
+        <location filename="../src/core/IsfShader.cpp" line="979"/>
         <source>%1: the generator %2 gives its speed twice: %3 is ignored.</source>
         <translation>%1：生成器 %2 两次给出速度：已忽略 %3。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="842"/>
+        <location filename="../src/core/IsfShader.cpp" line="1000"/>
         <source>%1: the animator %2 has a shape MapMap does not draw, %3: it stays at 0.</source>
         <translation>%1：动画器 %2 使用了 MapMap 不绘制的波形 %3：它保持为 0。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="850"/>
+        <location filename="../src/core/IsfShader.cpp" line="1008"/>
         <source>%1: the parameter %2 of the generator %3 is ignored.</source>
         <translation>%1：已忽略生成器 %3 的参数 %2。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="862"/>
+        <location filename="../src/core/IsfShader.cpp" line="1037"/>
+        <source>%1: the %2 of pass %3 is neither true nor false: it is ignored.</source>
+        <translation type="unfinished">%1：第 %3 个渲染通道的 %2 既不是 true 也不是 false，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1052"/>
+        <source>%1: the %2 of the image %3 is neither a number nor a calculation.</source>
+        <translation type="unfinished">%1：图像 %3 的 %2 既不是数字也不是计算式。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1065"/>
+        <source>%1: the %2 of the image %3 cannot be read, %4: %5.</source>
+        <translation type="unfinished">%1：无法读取图像 %3 的 %2，%4：%5。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1098"/>
+        <source>%1: the key %2 of the image %3 is ignored.</source>
+        <translation type="unfinished">%1：已忽略图像 %3 的键 %2。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1102"/>
+        <source>%1: PERSISTENT_BUFFERS is neither a list nor an object: it is ignored.</source>
+        <translation type="unfinished">%1：PERSISTENT_BUFFERS 既不是列表也不是对象，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1107"/>
+        <source>%1: PASSES is not a list.</source>
+        <translation type="unfinished">%1：PASSES 不是列表。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1115"/>
+        <source>%1: pass %2 is not an object.</source>
+        <translation type="unfinished">%1：第 %2 个渲染通道不是对象。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1121"/>
+        <source>%1: the key %2 of pass %3 is ignored.</source>
+        <translation type="unfinished">%1：已忽略第 %3 个渲染通道的键 %2。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1127"/>
+        <source>%1: the TARGET of pass %2 is not a name.</source>
+        <translation type="unfinished">%1：第 %2 个渲染通道的 TARGET 不是名称。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1137"/>
+        <source>%1: pass %2 has no TARGET: its key %3 is ignored.</source>
+        <translation type="unfinished">%1：第 %2 个渲染通道没有 TARGET，已忽略其键 %3。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1151"/>
+        <source>%1: the TARGET of pass %2, %3, is not a valid name or is already taken.</source>
+        <translation type="unfinished">%1：第 %2 个渲染通道的 TARGET（%3）不是有效名称，或已被占用。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1165"/>
+        <source>%1: pass %2 draws into %3 again: its key %4 is ignored.</source>
+        <translation type="unfinished">%1：第 %2 个渲染通道再次绘制到 %3，已忽略其键 %4。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1200"/>
+        <source>%1: no pass draws into the image %2 of PERSISTENT_BUFFERS: it is ignored.</source>
+        <translation type="unfinished">%1：没有渲染通道绘制到 PERSISTENT_BUFFERS 的图像 %2，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1216"/>
+        <source>%1: SIMULATION is not an object: it is ignored.</source>
+        <translation type="unfinished">%1：SIMULATION 不是对象，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1221"/>
+        <source>%1: SIMULATION is ignored: no pass keeps its image.</source>
+        <translation type="unfinished">%1：已忽略 SIMULATION，因为没有渲染通道保留其图像。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1227"/>
+        <source>%1: the key %2 of SIMULATION is ignored.</source>
+        <translation type="unfinished">%1：已忽略 SIMULATION 的键 %2。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1233"/>
+        <source>%1: the RATE of SIMULATION is not a number above 0: it is ignored.</source>
+        <translation type="unfinished">%1：SIMULATION 的 RATE 不是大于 0 的数字，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1240"/>
+        <source>%1: the WARM_UP of SIMULATION is not a whole number of generations: it is ignored.</source>
+        <translation type="unfinished">%1：SIMULATION 的 WARM_UP 不是整数个世代，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1246"/>
+        <source>%1: the BLEND of SIMULATION is neither true nor false: it is ignored.</source>
+        <translation type="unfinished">%1：SIMULATION 的 BLEND 既不是 true 也不是 false，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1251"/>
+        <source>%1: the BUTTON_GROUPS of SIMULATION is not an object: it is ignored.</source>
+        <translation type="unfinished">%1：SIMULATION 的 BUTTON_GROUPS 不是对象，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1257"/>
+        <source>%1: BUTTON_GROUPS of SIMULATION places %2, which is neither reset nor step: it is ignored.</source>
+        <translation type="unfinished">%1：SIMULATION 的 BUTTON_GROUPS 放置了 %2，它既不是 reset 也不是 step，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1269"/>
+        <source>%1: BUTTON_GROUPS of SIMULATION puts %2 in no group of the inputs: it is ignored.</source>
+        <translation type="unfinished">%1：SIMULATION 的 BUTTON_GROUPS 未把 %2 放进任何输入组，已忽略。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1282"/>
         <source>%1: its #version line is ignored: MapMap compiles shaders in GLSL 1.20.</source>
         <translation>%1：已忽略其 #version 行：MapMap 以 GLSL 1.20 编译着色器。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="883"/>
+        <location filename="../src/core/IsfShader.cpp" line="1303"/>
         <source>%1 is an effect that reads the time: MapMap does not animate effects yet.</source>
         <translation>%1 是读取时间的效果：MapMap 尚不支持效果动画。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="885"/>
+        <location filename="../src/core/IsfShader.cpp" line="1305"/>
         <source>%1 is an effect with GENERATORS: MapMap does not animate effects yet.</source>
         <translation>%1 是带有 GENERATORS 的效果：MapMap 尚不支持效果动画。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="889"/>
+        <location filename="../src/core/IsfShader.cpp" line="1307"/>
+        <source>%1 is an effect that draws into images of its own: MapMap reads effects of one pass only.</source>
+        <translation type="unfinished">%1 是一个绘制到自身图像的效果：MapMap 只读取单个渲染通道的效果。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfShader.cpp" line="1312"/>
         <source>%1 is an effect with the event input %2: MapMap does not animate effects yet.</source>
         <translation>%1 是带有事件输入 %2 的效果：MapMap 尚不支持效果动画。</translation>
     </message>
     <message>
-        <location filename="../src/core/IsfShader.cpp" line="892"/>
+        <location filename="../src/core/IsfShader.cpp" line="1315"/>
         <source>%1: the name %2 is reserved: names starting with %3 are MapMap&apos;s.</source>
         <translation>%1：名称 %2 是保留名称：以 %3 开头的名称归 MapMap 使用。</translation>
     </message>
@@ -470,7 +679,7 @@
 <context>
     <name>QGuiApplication</name>
     <message>
-        <location filename="../src/app/main.cpp" line="321"/>
+        <location filename="../src/app/main.cpp" line="322"/>
         <source>QT_LAYOUT_DIRECTION</source>
         <comment>Translate this string to the string &apos;LTR&apos; in left-to-right languages or to &apos;RTL&apos; in right-to-left languages (such as Hebrew and Arabic) to get proper widget layout.</comment>
         <translation>LTR</translation>
@@ -479,12 +688,12 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/app/main.cpp" line="346"/>
+        <location filename="../src/app/main.cpp" line="347"/>
         <source>Initiating program...</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/app/main.cpp" line="439"/>
+        <location filename="../src/app/main.cpp" line="444"/>
         <source>Done.</source>
         <translation>完成.</translation>
     </message>
@@ -868,55 +1077,60 @@
 <context>
     <name>SettingFormat</name>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="238"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="86"/>
+        <source>cells</source>
+        <translation type="unfinished">格</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="254"/>
         <source>%1, %2</source>
         <comment>A list of choices</comment>
         <translation type="unfinished">%1，%2</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="239"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="255"/>
         <source>%1 or %2</source>
         <comment>The last of a list of choices</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="246"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="262"/>
         <source>on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="246"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="262"/>
         <source>off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="268"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="284"/>
         <source>at least %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="270"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="286"/>
         <source>above %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="272"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="288"/>
         <source>at most %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="274"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="290"/>
         <source>below %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="277"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="293"/>
         <source>%1 and %2</source>
         <comment>Two bounds of a value</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingFormat.cpp" line="293"/>
+        <location filename="../src/gui/inspector/SettingFormat.cpp" line="309"/>
         <source>Used when %1 is %2.</source>
         <comment>Why a setting is greyed: the name of another setting and its value</comment>
         <translation type="unfinished"></translation>
@@ -925,9 +1139,14 @@
 <context>
     <name>ShaderLibrary</name>
     <message>
-        <location filename="../src/core/ShaderLibrary.cpp" line="141"/>
+        <location filename="../src/core/ShaderLibrary.cpp" line="142"/>
         <source>Shader refused: %1</source>
         <translation>已拒绝着色器：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderLibrary.cpp" line="150"/>
+        <source>Shader refused: %1 asks for images of floating-point numbers, which this graphics card does not draw into (%2).</source>
+        <translation type="unfinished">着色器被拒绝：%1 需要浮点数图像，而这块显卡无法绘制到此类图像（%2）。</translation>
     </message>
 </context>
 <context>
@@ -1435,7 +1654,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="127"/>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">背景</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="128"/>
@@ -1490,7 +1709,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="141"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">居中</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="143"/>
@@ -1506,6 +1725,11 @@
         <location filename="../src/core/ShaderStrings.cpp" line="146"/>
         <source>Each repeat goes from the first colour to the last and back, with no edge between repeats.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="147"/>
+        <source>Midpoint</source>
+        <translation type="unfinished">中点</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="154"/>
@@ -1528,52 +1752,52 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="235"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="237"/>
         <source>Blend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="236"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="238"/>
         <source>How one colour turns into the next: RGB in a straight line; Hue through the hues, the shorter way round the colour wheel; Rainbow the longer way round, all the hues when both colours have the same. A grey takes the hue of the other colour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="237"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="239"/>
         <source>RGB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="238"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="240"/>
         <source>Rainbow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="172"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="174"/>
         <source>Grid</source>
         <translation>网格线</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="173"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="175"/>
         <source>Lines of a colour on a background, along the borders and between columns and rows.</source>
         <translation>背景上的单色线条，沿边框并位于各列与各行之间。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="174"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="176"/>
         <source>Columns</source>
         <translation>列数</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="175"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="177"/>
         <source>The number of columns between the lines.</source>
         <translation>线条之间的列数。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="176"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="178"/>
         <source>Rows</source>
         <translation>行数</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="177"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="179"/>
         <source>The number of rows between the lines.</source>
         <translation>线条之间的行数。</translation>
     </message>
@@ -1583,12 +1807,12 @@
         <translation>粗细</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="178"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="180"/>
         <source>The thickness of the lines.</source>
         <translation>线条的粗细。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="179"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="181"/>
         <source>The colour between the lines.</source>
         <translation>线条之间的颜色。</translation>
     </message>
@@ -1598,27 +1822,27 @@
         <translation>线条颜色</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="180"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="182"/>
         <source>The colour of the lines.</source>
         <translation>线条的颜色。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="181"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="183"/>
         <source>Invert</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="182"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="184"/>
         <source>Inverts the colours of the image, as a photographic negative.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="183"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="185"/>
         <source>Keep Colors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="184"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="186"/>
         <source>Inverts the light and the dark but keeps the colours: red stays red, lighter or darker.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1630,47 +1854,42 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="132"/>
         <source>A gradient, stripes, waves or rings: the colours of a palette, linear, radial, conic or in a diamond, repeated, from sharp to soft, moving along its shape.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">渐变、条纹、波浪或圆环：调色板中的颜色，可为线性、径向、锥形或菱形，可重复，从锐利到柔和，沿其形状移动。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="140"/>
         <source>The direction of a linear gradient, clockwise from left to right; where a conic gradient starts; how a diamond is turned.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">线性渐变的方向，以从左到右为起点顺时针计算；锥形渐变的起点；菱形的旋转角度。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="142"/>
         <source>The centre of a radial, conic or diamond gradient: (0, 0) in the middle of the image, (-1, -1) at the top left corner, (1, 1) at the bottom right one.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">径向、锥形或菱形渐变的中心：图像中央为 (0, 0)，左上角为 (-1, -1)，右下角为 (1, 1)。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="144"/>
         <source>How many times the colours repeat across the image, from the centre to the edge, or around the centre, where it is rounded to a whole number.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="147"/>
-        <source>Balance</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">颜色在图像中重复的次数：从中心到边缘，或绕中心一周（此时取整）。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="148"/>
         <source>Where the middle of the colours falls in each repeat: below 50 %, the first colours take less room; above, more. With two sharp colours, the share of the first.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">每次重复中颜色中点的位置：低于 50 % 时，前面的颜色占用更少空间；高于时则更多。两种锐利颜色时，即第一种颜色所占比例。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="150"/>
         <source>0 gives bands of plain colour with sharp edges; 100 % blends the colours all along.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">0 为边缘锐利的纯色色带；100 % 则使颜色全程混合。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="151"/>
         <source>The colours, from the first to the last: two or three of your choice, or computed from the hue.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">颜色，从第一种到最后一种：自选两种或三种，或根据色相计算。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="152"/>
         <source>Two Colors</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">双色</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="155"/>
@@ -1690,395 +1909,385 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="160"/>
         <source>Transition</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="161"/>
-        <source>How one colour turns into the next. Perceptual blends them in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: red to green does not darken in the middle as it would in RGB. Hue goes through the hues between them, the shorter way round the colour wheel; black, white and greys have no hue.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="162"/>
-        <source>Perceptual</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="163"/>
-        <source>Turns every colour around the colour wheel; black, white and greys stay as they are.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">过渡</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="164"/>
-        <source>Reverse Colors</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="165"/>
-        <source>Goes from the last colour to the first.</source>
-        <translation type="unfinished"></translation>
+        <source>Turns every colour around the colour wheel; black, white and greys stay as they are.</source>
+        <translation type="unfinished">让每种颜色沿色轮旋转；黑、白和灰色保持不变。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="166"/>
-        <source>How vivid the colours are: greys at 0, as they are at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <source>Goes from the last colour to the first.</source>
+        <translation type="unfinished">从最后一种颜色到第一种。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="167"/>
-        <source>Darkens the colours down to black at -100 %, or lightens them up to white at 100 %.</source>
-        <translation type="unfinished"></translation>
+        <source>How vivid the colours are: greys at 0, as they are at 100 %.</source>
+        <translation type="unfinished">颜色的鲜艳程度：0 时为灰色，100 % 时保持原样。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
-        <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <source>Spreads apart or draws together the lightness of the colours of the palette, around their middle: at 0 %, they all take the same lightness.</source>
+        <translation type="unfinished">以调色板颜色的中间亮度为中心，拉开或拉近各颜色的亮度：为 0 % 时所有颜色亮度相同。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
-        <source>Moves the colours along their shape, in parts of a repeat: 100 % comes back to 0. With the speed at 0, a fader or an OSC message moves them by hand.</source>
-        <translation type="unfinished"></translation>
+        <source>Darkens the colours down to black at -100 %, or lightens them up to white at 100 %.</source>
+        <translation type="unfinished">在 -100 % 时把颜色调暗至黑色，在 100 % 时调亮至白色。</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="170"/>
-        <source>How many repeats go by in a minute: at 6, the colours move by one repeat every 10 seconds; 0 keeps them still.</source>
-        <translation type="unfinished"></translation>
+        <source>Offset</source>
+        <translation type="unfinished">偏移</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="171"/>
-        <source>The colours move the other way: towards the centre, or anticlockwise.</source>
-        <translation type="unfinished"></translation>
+        <source>Moves the colours along their shape, in parts of a repeat: 100 % comes back to 0. With the speed at 0, a fader or an OSC message moves them by hand.</source>
+        <translation type="unfinished">沿形状移动颜色，以一次重复的比例计：100 % 回到 0。速度为 0 时，可由推子或 OSC 消息手动移动。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="185"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="172"/>
+        <source>How many repeats go by in a minute: at 6, the colours move by one repeat every 10 seconds; 0 keeps them still.</source>
+        <translation type="unfinished">每分钟经过多少次重复：设为 6 时，颜色每 10 秒移动一次重复；0 则保持静止。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="173"/>
+        <source>The colours move the other way: towards the centre, or anticlockwise.</source>
+        <translation type="unfinished">颜色朝另一方向移动：朝向中心，或逆时针。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="187"/>
         <source>Only what is at least this light is inverted, as a solarized photograph.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="186"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="188"/>
         <source>Inverts the red, unless the colours are kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="187"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="189"/>
         <source>Inverts the green, unless the colours are kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="188"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="190"/>
         <source>Inverts the blue, unless the colours are kept.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="189"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="191"/>
         <source>Kaleidoscope</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="190"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="192"/>
         <source>Repeats a slice of the image around a centre, each copy beside its mirror image, as in a kaleidoscope.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="191"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="193"/>
         <source>The number of copies around the centre. Each is a slice of the image beside its mirror image, so that they meet without a seam.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="192"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="194"/>
         <source>The centre of the kaleidoscope, from the top left corner (0, 0) to the bottom right corner (1, 1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="193"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="195"/>
         <source>Slice Angle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="194"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="196"/>
         <source>Turns the slice taken from the image around the centre, clockwise, to show another part of it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="195"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="197"/>
         <source>Rotation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="196"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="198"/>
         <source>Turns the whole kaleidoscope around its centre, clockwise.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="197"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="199"/>
         <source>Zoom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="198"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="200"/>
         <source>Enlarges the slices above 100 %, or makes them smaller below. Beyond the edges, the image is read again in a mirror.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="199"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="201"/>
         <source>Luma Key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="200"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="202"/>
         <source>Makes the dark parts of the image transparent, or the light ones, to show what is behind.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="201"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="203"/>
         <source>Keying</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="202"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="204"/>
         <source>Low Threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="203"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="205"/>
         <source>Darker than this, a pixel is transparent; lighter when inverted, it is opaque.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="204"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="206"/>
         <source>High Threshold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="205"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="207"/>
         <source>Lighter than this, a pixel is opaque; transparent when inverted. Between the two, it fades.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="206"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="208"/>
         <source>Removes the light parts instead of the dark ones.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="207"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="209"/>
         <source>Channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="208"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="210"/>
         <source>What is compared with the thresholds: the brightness seen by the eye, one channel, or the strongest of the three.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="209"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="211"/>
         <source>Keeps one half of the image and shows its mirror image in place of the other, left and right, top and bottom, or both.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="210"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="212"/>
         <source>Horizontal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="211"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="213"/>
         <source>Keeps the left half and shows its mirror image on the right, or the other way with From Right.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="212"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="214"/>
         <source>From Right</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="213"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="215"/>
         <source>Keeps the right half instead, and shows its mirror image on the left.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="214"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="216"/>
         <source>Vertical</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="215"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="217"/>
         <source>Keeps the top half and shows its mirror image at the bottom, or the other way with From Bottom.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="216"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="218"/>
         <source>From Bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="217"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="219"/>
         <source>Keeps the bottom half instead, and shows its mirror image at the top.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="218"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="220"/>
         <source>Where the mirrors cross, from the top left corner (0, 0) to the bottom right corner (1, 1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="219"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="221"/>
         <source>Turns the mirrors around their centre, clockwise.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="220"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="222"/>
         <source>Noise</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="221"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="223"/>
         <source>Noise that moves slowly: smooth clouds, cells or a plasma, between two colours.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="222"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="224"/>
         <source>Kind</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="223"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="225"/>
         <source>Smooth gives soft clouds; Cells, cells around points that wander; Plasma, waves that cross each other.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="224"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="226"/>
         <source>Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">平滑</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="225"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="227"/>
         <source>Cells</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="226"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="228"/>
         <source>Plasma</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="227"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="229"/>
         <source>Scale</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="228"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="230"/>
         <source>How many clouds, cells or waves cross the image.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="229"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="231"/>
         <source>Detail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="230"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="232"/>
         <source>How many layers of finer and finer noise, or of waves for the plasma, are added together. Each layer costs time to draw; cells have a single layer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="231"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="233"/>
         <source>Seed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="232"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="234"/>
         <source>Changes the pattern: each number gives another one, always the same.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="233"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="235"/>
         <source>The colour of the low values.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="234"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="236"/>
         <source>The colour of the high values.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="239"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="241"/>
         <source>How many times a minute the noise goes through its motion and comes back to where it started: at 6, every 10 seconds; 0 keeps it still.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="240"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="242"/>
         <source>The noise goes through its motion the other way.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="241"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="243"/>
         <source>Pixelate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="242"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="244"/>
         <source>Turns the image into large blocks of one colour each.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="243"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="245"/>
         <source>The number of blocks across the width of the image: fewer, larger blocks.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="244"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="246"/>
         <source>The shape of each block; around a round block or a diamond, the gap colour shows.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="245"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="247"/>
         <source>Square</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="246"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="248"/>
         <source>Round</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="247"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="249"/>
         <source>Block Width</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="248"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="250"/>
         <source>The width of a block as a share of its height: 100 % for squares, more for wide blocks, less for tall ones.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="249"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="251"/>
         <source>Gap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="250"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="252"/>
         <source>The space between the blocks, as a share of a block.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="251"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="253"/>
         <source>Gap Color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="252"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="254"/>
         <source>The colour between the blocks; transparent lets what is behind show.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="253"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="255"/>
         <source>Posterize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="254"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="256"/>
         <source>Reduces the image to a few levels of each colour, in flat bands, as a poster.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="255"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="257"/>
         <source>The number of levels of each colour, black and full included.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2088,112 +2297,125 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="256"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="258"/>
         <source>Shades between the bands: 0 % gives sharp edges, 100 % no bands.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="257"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="259"/>
         <source>Dithering</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="258"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="260"/>
         <source>Mixes the pixels of two neighbouring levels in a fine pattern, to suggest the shades between.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="259"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="261"/>
         <source>Brightness Only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="260"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="262"/>
         <source>Keeps the colours and reduces only their brightness to levels.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="261"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="302"/>
+        <source>Drops</source>
+        <translation type="unfinished">液滴</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="obsolete">大小</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="obsolete">添加</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="327"/>
         <source>RGB Shift</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="262"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="328"/>
         <source>Moves the red, green and blue of the image apart, leaving coloured fringes along its edges.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="263"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="329"/>
         <source>Distance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="264"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="330"/>
         <source>How far the colours move apart, as a share of the height of the image.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="265"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="331"/>
         <source>The direction in which the colours move: 0° to the right, turning clockwise.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="266"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="332"/>
         <source>Moves the colours away from the centre instead, more towards the edges, as through a lens; the angle is then left aside.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="267"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="333"/>
         <source>How far the red moves, as a share of the distance; below zero, the other way.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="268"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="334"/>
         <source>How far the green moves, as a share of the distance; below zero, the other way.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="269"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="335"/>
         <source>How far the blue moves, as a share of the distance; below zero, the other way.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="298"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="363"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">宽度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="270"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="336"/>
         <source>Turns the image into two colours: what is darker than the threshold, and what is lighter.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="271"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="337"/>
         <source>Below it a pixel takes the dark colour, above it the light colour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="272"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="338"/>
         <source>The width of the shades between the two colours, around the threshold: 0 % gives a sharp edge.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="273"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="339"/>
         <source>What is compared with the threshold: the brightness seen by the eye, one channel, or the strongest of the three.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="274"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="340"/>
         <source>Colors</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="275"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="341"/>
         <source>The colour of what is below the threshold.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="276"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="342"/>
         <source>The colour of what is above the threshold.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2203,147 +2425,481 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
-        <source>Which side lets what is behind show through instead of its colour.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/core/ShaderStrings.cpp" line="161"/>
+        <source>How one colour turns into the next. Linear goes in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: the middle stays soft, greyish between two opposite colours. Circular goes around the colour wheel, always in the order of the rainbow: red, yellow, green, cyan, blue, violet; Reverse Circular always the other way. When a colour changes, the hues between slide smoothly, unless the two colours come to almost the same hue: there, a single colour gives way to a whole turn of the wheel. Black, white and greys have no hue: they take that of the other colour.</source>
+        <translation type="unfinished">一种颜色如何过渡到下一种。“线性”在 OKLab 色彩空间中沿直线前进，其中亮度在人眼看来均匀变化：中间保持柔和，两种相对的颜色之间偏灰。“环形”绕色轮而行，始终按彩虹顺序：红、黄、绿、青、蓝、紫；“反向环形”始终沿另一方向。颜色变化时，中间的色相平滑移动，除非两种颜色的色相几乎相同：此时单一颜色会变为绕色轮一整圈。黑、白和灰色没有色相：它们采用另一种颜色的色相。</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
-        <source>None</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/core/ShaderStrings.cpp" line="162"/>
+        <source>Circular</source>
+        <translation type="unfinished">环形</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
-        <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/core/ShaderStrings.cpp" line="163"/>
+        <source>Reverse Circular</source>
+        <translation type="unfinished">反向环形</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
-        <source>Light</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/core/ShaderStrings.cpp" line="165"/>
+        <source>Reverse Order</source>
+        <translation type="unfinished">反转顺序</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
-        <source>Transform</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/core/ShaderStrings.cpp" line="263"/>
+        <source>Reaction Diffusion</source>
+        <translation type="unfinished">反应扩散</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="265"/>
+        <source>Pattern</source>
+        <translation type="unfinished">图案</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation type="obsolete">样式</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="272"/>
+        <source>Spots</source>
+        <translation type="unfinished">斑点</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="273"/>
+        <source>Coral</source>
+        <translation type="unfinished">珊瑚</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="274"/>
+        <source>Holes</source>
+        <translation type="unfinished">孔洞</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="282"/>
-        <source>Moves, scales and turns the image, and repeats it in tiles.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="283"/>
-        <source>Position</source>
-        <translation type="unfinished">位置</translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="284"/>
-        <source>Where the pivot of the image goes, from the top left corner (0, 0) to the bottom right corner (1, 1).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="285"/>
-        <source>The size of the image: 100 % as it is, smaller below, larger above.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
-        <source>Turns the image around its pivot, clockwise.</source>
-        <translation type="unfinished"></translation>
+        <source>Custom</source>
+        <translation type="unfinished">自定义</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="287"/>
-        <source>Tiling</source>
-        <translation type="unfinished"></translation>
+        <source>Clear</source>
+        <translation type="unfinished">清空</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="288"/>
-        <source>The number of copies of the image side by side, each narrower.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="289"/>
-        <source>The number of copies of the image one above the other, each lower.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="290"/>
-        <source>Mirror Tiles</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/core/ShaderStrings.cpp" line="306"/>
+        <source>Drop Size</source>
+        <translation type="unfinished">液滴大小</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="291"/>
-        <source>Shows every other tile in a mirror, so that the tiles meet without a seam.</source>
+        <source>The first colour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="292"/>
-        <source>Row Offset</source>
+        <source>The second colour, the last one with two colours.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="293"/>
-        <source>Slides every other row sideways by this share of a tile, as bricks in a wall.</source>
+        <source>The third colour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="294"/>
+        <source>0 gives bands of plain colour with sharp edges around the spots; 100 % blends the colours all along.</source>
+        <translation type="unfinished">0 在斑点周围形成边缘锐利的纯色色带；100 % 则使颜色全程混合。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="315"/>
+        <source>Advanced</source>
+        <translation type="unfinished">高级设置</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="316"/>
+        <source>Precision</source>
+        <translation type="unfinished">精度</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="318"/>
+        <source>Fast</source>
+        <translation type="unfinished">快速</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="319"/>
+        <source>Fine</source>
+        <translation type="unfinished">精细</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="343"/>
+        <source>Which side lets what is behind show through instead of its colour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="344"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="345"/>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="346"/>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="347"/>
+        <source>Transform</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="348"/>
+        <source>Moves, scales and turns the image, and repeats it in tiles.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="311"/>
+        <source>Position</source>
+        <translation type="unfinished">位置</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="264"/>
+        <source>Spots and mazes that grow and move as on the skin of an animal: two substances react and spread over a grid closed on itself (the model of Gray and Scott). It starts from drops everywhere, and sows them again if the image ever becomes empty.</source>
+        <translation type="unfinished">像动物皮肤上那样生长、移动的斑点和迷宫：两种物质在首尾相接的网格上反应并扩散（Gray-Scott 模型）。它从遍布各处的液滴开始，若图像变空便重新播撒。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="266"/>
+        <source>Preset</source>
+        <translation type="unfinished">预设</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="267"/>
+        <source>Named patterns, from the softest to the finest. Changing it turns the pattern into the new one in a few seconds.</source>
+        <translation type="unfinished">命名的图案，从最柔和到最精细。切换后图案会在几秒内变成新的。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="268"/>
+        <source>Embers</source>
+        <translation type="unfinished">余烬</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="269"/>
+        <source>Reef</source>
+        <translation type="unfinished">礁石</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="270"/>
+        <source>Cinders</source>
+        <translation type="unfinished">炉渣</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="271"/>
+        <source>Magma</source>
+        <translation type="unfinished">岩浆</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="275"/>
+        <source>Sprinkles</source>
+        <translation type="unfinished">碎屑</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="276"/>
+        <source>Brain</source>
+        <translation type="unfinished">脑纹</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="277"/>
+        <source>Mold</source>
+        <translation type="unfinished">霉菌</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="278"/>
+        <source>Noodles</source>
+        <translation type="unfinished">面条</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="279"/>
+        <source>Twigs</source>
+        <translation type="unfinished">细枝</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="280"/>
+        <source>Veining</source>
+        <translation type="unfinished">叶脉</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="281"/>
+        <source>Pebbles</source>
+        <translation type="unfinished">卵石</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="283"/>
+        <source>Structure</source>
+        <translation type="unfinished">结构</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="284"/>
+        <source>The form of the pattern: from round spots to stripes, branches and veins.</source>
+        <translation type="unfinished">图案的形态：从圆点到条纹、分枝和叶脉。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="285"/>
+        <source>Density</source>
+        <translation type="unfinished">密度</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="286"/>
+        <source>How much of the image the pattern fills: from sparse to filled.</source>
+        <translation type="unfinished">图案填满图像的程度：从稀疏到填满。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="288"/>
+        <source>Empties the simulation, without new drops: nothing grows until Add Drop or Reset.</source>
+        <translation type="unfinished">清空模拟且不加入新液滴：在“添加液滴”或“重置”之前什么也不会生长。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="289"/>
+        <source>Add Drop</source>
+        <translation type="unfinished">添加液滴</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="290"/>
+        <source>Throws a drop somewhere, without starting again.</source>
+        <translation type="unfinished">在某处滴下一颗液滴，不重新开始。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="295"/>
+        <source>Where the middle of the colours falls: below 50 %, the first colours take less room and the pattern looks thicker; above, thinner. At 0 % or 100 %, one colour.</source>
+        <translation type="unfinished">颜色的中点落在哪里：低于 50 % 时，前面的颜色占的位置更少，图案显得更粗；高于时则更细。为 0 % 或 100 % 时只有一种颜色。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="296"/>
+        <source>Motion</source>
+        <translation type="unfinished">运动</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="297"/>
+        <source>Drift</source>
+        <translation type="unfinished">漂移</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="298"/>
+        <source>How far the pattern strays toward the neighbouring presets, in patches carried by the current. At 0 %, the same pattern everywhere.</source>
+        <translation type="unfinished">图案向相邻预设偏移的程度，以随水流移动的区块呈现。为 0 % 时处处同一图案。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="299"/>
+        <source>How fast a slow current carries the pattern, in swirls: nothing piles up anywhere. At 0, the pattern stays in place.</source>
+        <translation type="unfinished">缓慢的水流以涡旋带动图案的速度：任何地方都不会堆积。为 0 时图案保持原位。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="300"/>
+        <source>Variation</source>
+        <translation type="unfinished">变化</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="301"/>
+        <source>How fast the current and the patches change. At 0 %, they stay as they are; at 100 %, they are renewed about every 5 seconds.</source>
+        <translation type="unfinished">水流和区块变化的快慢。为 0 % 时保持不变；为 100 % 时大约每 5 秒更新一次。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="303"/>
+        <source>Where the drops of the start fall: each number gives another start, always the same. Changing it starts again.</source>
+        <translation type="unfinished">开局液滴落在何处：每个数字给出不同的开局，且始终相同。更改它会重新开始。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="304"/>
+        <source>Coverage</source>
+        <translation type="unfinished">覆盖率</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="305"/>
+        <source>The share of the image the drops cover at the start: the larger they are, the fewer.</source>
+        <translation type="unfinished">开局时液滴覆盖图像的比例：液滴越大，数量越少。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="307"/>
+        <source>The size of the drops, in cells of the simulation: each takes a size between the two by chance.</source>
+        <translation type="unfinished">液滴的大小，以模拟的格子计：每颗随机取两者之间的大小。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="308"/>
+        <source>Auto Reset</source>
+        <translation type="unfinished">自动重置</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="309"/>
+        <source>A safety: when the image stays empty or all one colour, new drops fall so that the pattern grows back.</source>
+        <translation type="unfinished">一项保护：图像一直为空或只有一种颜色时，会落下新的液滴，让图案重新生长。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="310"/>
+        <source>View</source>
+        <translation type="unfinished">视图</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="312"/>
+        <source>Where the middle of the simulation goes, from the top left corner (0, 0) to the bottom right corner (1, 1), at once and without starting again. The simulation being closed on itself, the pattern goes out on one side and comes back on the other.</source>
+        <translation type="unfinished">模拟中心的位置，从左上角 (0, 0) 到右下角 (1, 1)，立即生效且不重新开始。由于模拟首尾相接，图案从一侧出去，又从另一侧回来。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="313"/>
+        <source>How big the pattern looks: a zoom into the simulation, at once and without starting again. At 100 %, the whole simulation fills the image; at 300 %, a third of it, softer.</source>
+        <translation type="unfinished">图案看起来有多大：对模拟进行缩放，立即生效且不重新开始。为 100 % 时整个模拟填满图像；为 300 % 时只显示三分之一，更柔和。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="314"/>
+        <source>Turns the image of the simulation around its middle, clockwise, at once and without starting again.</source>
+        <translation type="unfinished">让模拟的图像绕其中心顺时针旋转，立即生效且不重新开始。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="317"/>
+        <source>Fine reads 8 neighbours instead of 4: rounder spots, at a higher cost.</source>
+        <translation type="unfinished">“精细”读取 8 个邻格而非 4 个：斑点更圆，开销更大。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="320"/>
+        <source>Grid Size</source>
+        <translation type="unfinished">网格大小</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="321"/>
+        <source>The number of cells along the shorter side. Larger: more patterns, finer, and much heavier for the computer. Follow Resolution: a cell per pixel. Changing it starts again.</source>
+        <translation type="unfinished">短边上的格子数。越大：图案越多、越细，计算机负担也重得多。“跟随分辨率”：每像素一格。更改后重新开始。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="322"/>
+        <source>128</source>
+        <translation type="unfinished">128</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="323"/>
+        <source>256</source>
+        <translation type="unfinished">256</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="324"/>
+        <source>512</source>
+        <translation type="unfinished">512</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="325"/>
+        <source>1024</source>
+        <translation type="unfinished">1024</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="326"/>
+        <source>Follow Resolution</source>
+        <translation type="unfinished">跟随分辨率</translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="349"/>
+        <source>Where the pivot of the image goes, from the top left corner (0, 0) to the bottom right corner (1, 1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="350"/>
+        <source>The size of the image: 100 % as it is, smaller below, larger above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="351"/>
+        <source>Turns the image around its pivot, clockwise.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="352"/>
+        <source>Tiling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="353"/>
+        <source>The number of copies of the image side by side, each narrower.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="354"/>
+        <source>The number of copies of the image one above the other, each lower.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="355"/>
+        <source>Mirror Tiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="356"/>
+        <source>Shows every other tile in a mirror, so that the tiles meet without a seam.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="357"/>
+        <source>Row Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="358"/>
+        <source>Slides every other row sideways by this share of a tile, as bricks in a wall.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/ShaderStrings.cpp" line="359"/>
         <source>Skew</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="295"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="360"/>
         <source>Slants the tiles: one tile lower, they are slid sideways by this share of a tile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="296"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="361"/>
         <source>Pivot</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="297"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="362"/>
         <source>The point of the image that stays at its position and around which it turns and scales, from its top left corner (0, 0) to its bottom right corner (1, 1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="299"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="364"/>
         <source>Stretches the image across, after the scale: 100 % keeps its proportions.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="300"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="365"/>
         <source>Height</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">高度</translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="301"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="366"/>
         <source>Stretches the image up and down, after the scale: 100 % keeps its proportions.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="302"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="367"/>
         <source>Outside</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="303"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="368"/>
         <source>What is seen beyond the edges of the image: nothing, which lets what is behind show, its edge drawn out, the image repeated, or repeated in a mirror.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="304"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="369"/>
         <source>Nothing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="305"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="370"/>
         <source>Edge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/ShaderStrings.cpp" line="306"/>
+        <location filename="../src/core/ShaderStrings.cpp" line="371"/>
         <source>Repeat</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2351,7 +2907,7 @@
 <context>
     <name>Source</name>
     <message>
-        <location filename="../src/app/main.cpp" line="65"/>
+        <location filename="../src/app/main.cpp" line="66"/>
         <source>Syphon</source>
         <translation>Syphon</translation>
     </message>
@@ -2696,12 +3252,12 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ChoiceControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="880"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="882"/>
         <source>%1 (missing)</source>
         <translation>%1（缺失）</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="884"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="886"/>
         <source>(none)</source>
         <translation>（无）</translation>
     </message>
@@ -2709,7 +3265,7 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ColorControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="1430"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="1432"/>
         <source>Show the colour picker</source>
         <translation>显示取色器</translation>
     </message>
@@ -3048,78 +3604,78 @@ Locked in performance mode</source>
 <context>
     <name>mmp::Generator</name>
     <message>
-        <location filename="../src/core/Generator.cpp" line="151"/>
+        <location filename="../src/core/Generator.cpp" line="160"/>
         <source>%1 × %1</source>
         <translation>%1 × %1</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="152"/>
+        <location filename="../src/core/Generator.cpp" line="161"/>
         <source>Custom</source>
         <translation>自定义</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="179"/>
-        <location filename="../src/core/Generator.cpp" line="191"/>
+        <location filename="../src/core/Generator.cpp" line="188"/>
+        <location filename="../src/core/Generator.cpp" line="200"/>
         <source>Resolution</source>
         <translation>分辨率</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="185"/>
+        <location filename="../src/core/Generator.cpp" line="194"/>
         <source>Preset</source>
         <translation type="unfinished">预设</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="216"/>
+        <location filename="../src/core/Generator.cpp" line="225"/>
         <source>Resolution Preset</source>
         <translation>分辨率预设</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="220"/>
+        <location filename="../src/core/Generator.cpp" line="229"/>
         <source>Sets the width and height of the image to a usual square size; Custom brings back the last size typed.</source>
         <translation type="unfinished">将图像的宽度和高度设为常用的正方形尺寸；“自定义”恢复上次输入的尺寸。</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="221"/>
+        <location filename="../src/core/Generator.cpp" line="230"/>
         <source>Sets the side of the square image to a usual size; Custom brings back the last one typed.</source>
         <translation>将正方形图像的边长设为常用尺寸；“自定义”恢复上次输入的值。</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="197"/>
+        <location filename="../src/core/Generator.cpp" line="206"/>
         <source>The width and height of the square generated image, in pixels.</source>
         <translation>生成的正方形图像的宽度和高度，以像素为单位。</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="229"/>
+        <location filename="../src/core/Generator.cpp" line="238"/>
         <source>Width</source>
         <translation type="unfinished">宽度</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="235"/>
+        <location filename="../src/core/Generator.cpp" line="244"/>
         <source>The width of the generated image, in pixels.</source>
         <translation type="unfinished">生成图像的宽度，以像素为单位。</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="238"/>
+        <location filename="../src/core/Generator.cpp" line="247"/>
         <source>Link Width and Height</source>
         <translation type="unfinished">链接宽度和高度</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="243"/>
+        <location filename="../src/core/Generator.cpp" line="252"/>
         <source>Keeps the proportions of the image when its width or height changes.</source>
         <translation type="unfinished">宽度或高度改变时保持图像比例。</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="246"/>
+        <location filename="../src/core/Generator.cpp" line="255"/>
         <source>Height</source>
         <translation type="unfinished">高度</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="252"/>
+        <location filename="../src/core/Generator.cpp" line="261"/>
         <source>The height of the generated image, in pixels.</source>
         <translation type="unfinished">生成图像的高度，以像素为单位。</translation>
     </message>
     <message>
-        <location filename="../src/core/Generator.cpp" line="418"/>
+        <location filename="../src/core/Generator.cpp" line="427"/>
         <source>%1 generator, drawn on the GPU</source>
         <translation>%1 生成器，由 GPU 绘制</translation>
     </message>
@@ -3200,7 +3756,7 @@ Locked in performance mode</source>
 <context>
     <name>mmp::InspectorPage</name>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="998"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="1040"/>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
@@ -3208,49 +3764,82 @@ Locked in performance mode</source>
 <context>
     <name>mmp::InspectorRow</name>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="431"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="437"/>
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="436"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="442"/>
         <source>%1, %2</source>
         <translation>%1，%2</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="478"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="484"/>
         <source>Learn Keys to Move It</source>
         <translation>学习移动它的按键</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="481"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="487"/>
         <source>Learn MIDI Controls to Move It</source>
         <translation>学习移动它的 MIDI 控件</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="486"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="492"/>
         <source>Remove the Links That Move It</source>
         <translation>移除移动它的关联</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="504"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="510"/>
         <source>Learn a Key</source>
         <translation>学习按键</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="505"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="511"/>
         <source>Remove the Key</source>
         <translation>移除按键</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="511"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="517"/>
         <source>Learn a MIDI Control</source>
         <translation>学习 MIDI 控件</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/Inspector.cpp" line="512"/>
+        <location filename="../src/gui/inspector/Inspector.cpp" line="518"/>
         <source>Remove the MIDI Control</source>
         <translation>移除 MIDI 控件</translation>
+    </message>
+</context>
+<context>
+    <name>mmp::IsfGenerator</name>
+    <message>
+        <location filename="../src/core/IsfGenerator.cpp" line="221"/>
+        <source>Speed</source>
+        <translation type="unfinished">速度</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfGenerator.cpp" line="226"/>
+        <source>How fast the simulation advances; at 0 % it stops, and Step advances it one generation at a time.</source>
+        <translation type="unfinished">模拟前进的速度；为 0 % 时停止，“单步”每次前进一代。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfGenerator.cpp" line="246"/>
+        <source>Reset</source>
+        <translation type="unfinished">重置</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfGenerator.cpp" line="246"/>
+        <source>Starts the simulation again from its start.</source>
+        <translation type="unfinished">让模拟从起点重新开始。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfGenerator.cpp" line="247"/>
+        <source>Step</source>
+        <translation type="unfinished">单步</translation>
+    </message>
+    <message>
+        <location filename="../src/core/IsfGenerator.cpp" line="248"/>
+        <source>Advances the simulation by one generation: to watch it closely, at a Speed of 0 % or very low. At full speed, one more among hundreds a second does not show.</source>
+        <translation type="unfinished">让模拟前进一代：用于细看，速度为 0 % 或很低时。全速时，每秒数百代中多一代是看不出来的。</translation>
     </message>
 </context>
 <context>
@@ -3897,7 +4486,7 @@ No camera available in your system</source>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="258"/>
-        <location filename="../src/gui/MainWindow.cpp" line="7525"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7530"/>
         <source>Locked in performance mode</source>
         <translation type="unfinished">演出模式下已锁定</translation>
     </message>
@@ -4461,13 +5050,13 @@ Save over it anyway?</source>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4034"/>
-        <location filename="../src/gui/MainWindow.cpp" line="7421"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7426"/>
         <source>Mute All Sound</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="4041"/>
-        <location filename="../src/gui/MainWindow.cpp" line="7426"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7431"/>
         <source>Black Out the Output</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4696,204 +5285,204 @@ Save over it anyway?</source>
 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5082"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5085"/>
         <source>Project of a later version</source>
         <translation>更新版本的项目</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5083"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5086"/>
         <source>This project was saved by a later version of MapMap, in the format %1; this version writes %2. What this version does not know is kept, but may not work as the later version intended.</source>
         <translation>此项目由更新版本的 MapMap 以格式 %1 保存；此版本写入的格式为 %2。此版本不认识的内容会被保留，但可能无法按更新版本的预期工作。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5088"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5091"/>
         <source>Project opened with missing entries</source>
         <translation>项目已打开，但缺少部分条目</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5089"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5092"/>
         <source>MapMap skipped these project entries:
 %1</source>
         <translation>MapMap 跳过了以下项目条目：
 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5093"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5096"/>
         <source>Sources this version cannot open</source>
         <translation>此版本无法打开的来源</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5094"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5097"/>
         <source>This project has sources of types this version of MapMap cannot open: %1.
 They are kept with their layers, which show a &quot;missing&quot; image, and saved as they are.</source>
         <translation>此项目包含此版本的 MapMap 无法打开的来源类型：%1。
 它们会连同其图层一起保留（图层显示“缺失”图像），并按原样保存。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5160"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5163"/>
         <source>No backup copy opened</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5180"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5183"/>
         <source>Recover a Backup Copy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5181"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5184"/>
         <source>MapMap has not made a backup copy of this project yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5229"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5232"/>
         <source>Backup copies deleted</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5257"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5260"/>
         <source>Backup copy of %1 opened, videos paused: save to keep it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5359"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5362"/>
         <source>%1 — Performance</source>
         <translation type="unfinished">%1 — 演出</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5876"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5879"/>
         <source>Group %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6187"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6258"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6190"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6261"/>
         <source>Face %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6209"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6212"/>
         <source>Auto-Mapping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6367"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6370"/>
         <source>%1 - disconnected</source>
         <translation>%1 - 已断开</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6436"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6439"/>
         <source>Output Fills a Screen</source>
         <translation>输出占满屏幕</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6437"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6440"/>
         <source>The output will cover this screen. Press Esc to bring MapMap back.</source>
         <translation>输出将覆盖此屏幕。按 Esc 键返回 MapMap。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6439"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6442"/>
         <source>Cover the Screen</source>
         <translation>覆盖屏幕</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6441"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6444"/>
         <source>Don&apos;t ask again</source>
         <translation>不再询问</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7396"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7401"/>
         <source>%1% (%2 dB)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7397"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7402"/>
         <source>%1% (silent)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7398"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7403"/>
         <source>%1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7421"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7426"/>
         <source>Unmute All Sound: back at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7426"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7431"/>
         <source>Show the Output Again: back at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7433"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7438"/>
         <source>Unlink Opacity and Volume</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7434"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7439"/>
         <source>Link Opacity and Volume: the opacity leads the volume</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7450"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7455"/>
         <source>General opacity: %1, once the output is back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7451"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7456"/>
         <source>General opacity: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7453"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7458"/>
         <source>Moves the volume too; Shift and drag to move the image alone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7457"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7462"/>
         <source>General volume: %1, once the sound is back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7458"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7463"/>
         <source>General volume: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7465"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7470"/>
         <source>Click to give the sound back, at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7470"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7475"/>
         <source>Click to show the output again, at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7511"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7516"/>
         <source>%1
 Locked in performance mode: %2 goes back to edit mode.</source>
         <translation type="unfinished">%1
 演出模式下已锁定：%2 返回编辑模式。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7530"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7535"/>
         <source>Performance mode: shapes are locked. %1 goes back to edit mode.</source>
         <translation type="unfinished">演出模式：形状已锁定。%1 返回编辑模式。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7534"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7539"/>
         <source>Performance mode: shapes are locked</source>
         <translation type="unfinished">演出模式：形状已锁定</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7535"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7540"/>
         <source>Edit mode: shapes can be changed</source>
         <translation type="unfinished">编辑模式：可以更改形状</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="7569"/>
+        <location filename="../src/gui/MainWindow.cpp" line="7574"/>
         <source>Locked in performance mode: %1 goes back to edit mode.</source>
         <translation type="unfinished">演出模式下已锁定：%1 返回编辑模式。</translation>
     </message>
@@ -5144,185 +5733,185 @@ Do you want to save your changes?</source>
     </message>
     <message>
         <location filename="../src/gui/MainWindow.cpp" line="5042"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5512"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5515"/>
         <source>Cannot read file %1:
 %2.</source>
         <translation>无法读取文件 %1：
 %2。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5107"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5110"/>
         <source>File loaded</source>
         <translation>文件加载</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="5109"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5111"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5112"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5114"/>
         <source>File loaded: %n link(s) active</source>
         <translation>
             <numerusform>文件已加载：%n 个关联生效</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/gui/MainWindow.cpp" line="5112"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5115"/>
         <source>, %n kept but not usable here</source>
         <translation>
             <numerusform>，%n 个已保留但在此无法使用</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5295"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5310"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5298"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5313"/>
         <source>Error saving mapping project</source>
         <translation>无法保存</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5296"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5299"/>
         <source>Cannot write file %1:
 %2.</source>
         <translation>无法写入文件 %1：
 %2。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5311"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5314"/>
         <source>Cannot rename temporary file to %1.</source>
         <translation>无法将临时文件重命名为 %1。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5318"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5321"/>
         <source>File saved</source>
         <translation>文件已保存</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5335"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5355"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5338"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5358"/>
         <source>Untitled</source>
         <translation>无名</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5356"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5359"/>
         <source>%1[*] - %2</source>
         <translation>%1[*] - %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5356"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5511"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5359"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5514"/>
         <source>MapMap Project</source>
         <translation>MapMap 方案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5383"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5415"/>
-        <location filename="../src/gui/MainWindow.cpp" line="5440"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5386"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5418"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5443"/>
         <source>&amp;%1 %2</source>
         <translation>&amp;%1 %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5400"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5403"/>
         <source>Clear List</source>
         <translation>清除的列表</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5403"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5406"/>
         <source>No Recents Projects</source>
         <translation>没有最近的方案</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5570"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5573"/>
         <source>%1 added</source>
         <translation>已添加 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5954"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5957"/>
         <source>Output %1 × %2</source>
         <translation>输出 %1 × %2</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5955"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5958"/>
         <source>Output Editor (%1 × %2)</source>
         <translation>输出编辑器（%1 × %2）</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5964"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5967"/>
         <source>Output Resolution</source>
         <translation>输出分辨率</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5966"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5969"/>
         <source>Size of the output frame, usually the resolution of the projector. The output window scales it to fill the output screen.</source>
         <translation>输出画面的尺寸，通常为投影机的分辨率。输出窗口会缩放画面以填满输出屏幕。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5971"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5974"/>
         <source>Scale the shapes to keep them in place in the frame</source>
         <translation>缩放形状，使其在画面中保持原位</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5995"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5998"/>
         <source>%1 %2 × %3</source>
         <translation>%1 %2 × %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6301"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6304"/>
         <source>The output screen %1 is disconnected: the output is hidden until it comes back.</source>
         <translation>输出屏幕 %1 已断开：在其重新连接之前隐藏输出。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6304"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6307"/>
         <source>The output screen %1 is back.</source>
         <translation>输出屏幕 %1 已重新连接。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6345"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6348"/>
         <source>%1 - %2x%3</source>
         <translation>%1 - %2x%3</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6350"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6353"/>
         <source> - Primary</source>
         <translation> - Primary</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="5544"/>
+        <location filename="../src/gui/MainWindow.cpp" line="5547"/>
         <source>File imported</source>
         <translation>文件汇入</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6552"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6555"/>
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6553"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6556"/>
         <source>The following file is not supported: %1</source>
         <translation>无法打开文件: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6580"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6583"/>
         <source>Cannot load movie</source>
         <translation>无法加载视频</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6581"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6584"/>
         <source>Unable to use file %1.
 The original file is not found. Please locate.</source>
         <translation>无法使用文件 %1。
 找不到原始文件，请指定其位置。</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6588"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6596"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6591"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6599"/>
         <source>Locate file %1</source>
         <translation>定位文件 %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6590"/>
-        <location filename="../src/gui/MainWindow.cpp" line="6598"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6593"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6601"/>
         <source>%1 files (%2)</source>
         <translation>%1 档案 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/gui/MainWindow.cpp" line="6782"/>
+        <location filename="../src/gui/MainWindow.cpp" line="6787"/>
         <source>Undo history</source>
         <translation>撤消历史</translation>
     </message>
@@ -5460,7 +6049,7 @@ The original file is not found. Please locate.</source>
 <context>
     <name>mmp::MultilineTextControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="1016"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="1018"/>
         <source>%1
 Ctrl+Enter shows the text; Escape gives back the one shown.</source>
         <translation type="unfinished">%1
@@ -6261,7 +6850,7 @@ Ctrl+Enter 显示文本；Esc 恢复已显示的文本。</translation>
 <context>
     <name>mmp::TextControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="970"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="972"/>
         <source>Choose a file</source>
         <translation>选择文件</translation>
     </message>
