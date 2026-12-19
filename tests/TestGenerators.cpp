@@ -2595,10 +2595,10 @@ void TestGenerators::reactionDiffusionDeclaresItsSettings()
   QVERIFY(rd);
   const QStringList paths = leafPaths(*rd);
   // Speed, Reset and Step of every simulation, then the pattern, the colours, and Advanced.
-  QStringList expected = { "speed", "reset", "step", "seed", "style", "scale", "add_drops", "clear",
-                           "rain", "irregularity", "drop_size" };
+  QStringList expected = { "speed", "reset", "step", "seed", "style", "scale", "clear",
+                           "drop_size", "rain", "irregularity", "add_drops" };
   QCOMPARE(paths.mid(paths.indexOf("speed"), expected.size()), expected);
-  QVERIFY(paths.indexOf("palette") > paths.indexOf("drop_size"));
+  QVERIFY(paths.indexOf("palette") > paths.indexOf("add_drops"));
   QCOMPARE(rd->settings()->find("drop_size")->info().type(), SettingInfo::Range);
   QCOMPARE(rd->settings()->find("rain")->info().unit(), SettingInfo::PerMinute);
   QCOMPARE(paths.mid(paths.size() - 3), QStringList({ "feed", "kill", "neighbors" }));
@@ -2687,7 +2687,7 @@ void TestGenerators::reactionDiffusionAnswersItsButtons()
   QVERIFY(redSpread(cleared) <= 1);
   QVERIFY(redSpread(advanced(*rd, MOVING_GENERATIONS)) <= 1);
 
-  // Add Drops throws drops, without starting again.
+  // Add throws drops, without starting again.
   const int beforeDrops = rd->generationCount();
   QVERIFY(rd->settings()->find("add_drops")->setValue(true));
   QVERIFY(redSpread(advanced(*rd, 1)) > PLAIN_SPREAD);

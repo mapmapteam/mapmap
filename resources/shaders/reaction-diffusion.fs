@@ -53,49 +53,16 @@
       "DESCRIPTION": "How big the spots look: a zoom into the simulation, at once and without starting again. At 1, the whole simulation fills the image; at 3, a third of it, softer."
     },
     {
-      "NAME": "add_drops",
-      "TYPE": "event",
-      "LABEL": "Pattern/Add Drops",
-      "DESCRIPTION": "Throws new drops here and there, without starting again."
-    },
-    {
       "NAME": "clear",
       "TYPE": "event",
       "LABEL": "Pattern/Clear",
-      "DESCRIPTION": "Empties the simulation, without new drops: nothing grows until Add Drops or Reset."
-    },
-    {
-      "NAME": "rain",
-      "TYPE": "float",
-      "LABEL": "Rain/Drops per Minute",
-      "MIN": 0.0,
-      "MAX": 600.0,
-      "DEFAULT": 120.0,
-      "STEP": 1.0,
-      "UNIT": "per_minute",
-      "DESCRIPTION": "How many drops fall here and there in a minute, on average, at a speed of 100 %: the pattern takes them in and keeps moving. At 0, none, and most styles end up still."
-    },
-    {
-      "NAME": "irregularity",
-      "TYPE": "float",
-      "LABEL": "Rain/Irregularity",
-      "MIN": 0.0,
-      "MAX": 1.0,
-      "DEFAULT": 1.0,
-      "STEP": 0.01,
-      "UNIT": "percent",
-      "DESCRIPTION": "How freely the drops fall: at 0, one at a time at even intervals, as a metronome; at 100 %, as a real rain, in bursts and pauses. The number of drops in a minute stays the same.",
-      "ACTIVE_IF": {
-        "rain": {
-          "ABOVE": 0
-        }
-      }
+      "DESCRIPTION": "Empties the simulation, without new drops: nothing grows until Add or Reset."
     },
     {
       "NAME": "drop_size",
       "TYPE": "point2D",
       "RANGE": true,
-      "LABEL": "Rain/Drop Size",
+      "LABEL": "Drops/Size",
       "MIN": [
         0.02,
         0.02
@@ -110,7 +77,40 @@
       ],
       "STEP": 0.005,
       "UNIT": "percent",
-      "DESCRIPTION": "The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop, those of the start, of Add Drops and of the rain. Drops too small die out in some styles."
+      "DESCRIPTION": "The smallest and the largest drop, across, in parts of the width of the simulation: each drop takes a size between them by chance. It counts for every drop: those of the start, of Add and of the rain. Drops too small die out in some styles."
+    },
+    {
+      "NAME": "rain",
+      "TYPE": "float",
+      "LABEL": "Drops/Rain",
+      "MIN": 0.0,
+      "MAX": 600.0,
+      "DEFAULT": 120.0,
+      "STEP": 1.0,
+      "UNIT": "per_minute",
+      "DESCRIPTION": "How many drops fall here and there in a minute, on average, at a speed of 100 %: the pattern takes them in and keeps moving. At 0, none, and most styles end up still."
+    },
+    {
+      "NAME": "irregularity",
+      "TYPE": "float",
+      "LABEL": "Drops/Irregularity",
+      "MIN": 0.0,
+      "MAX": 1.0,
+      "DEFAULT": 1.0,
+      "STEP": 0.01,
+      "UNIT": "percent",
+      "DESCRIPTION": "How freely the drops fall: at 0, one at a time at even intervals, as a metronome; at 100 %, as a real rain, in bursts and pauses. The number of drops in a minute stays the same.",
+      "ACTIVE_IF": {
+        "rain": {
+          "ABOVE": 0
+        }
+      }
+    },
+    {
+      "NAME": "add_drops",
+      "TYPE": "event",
+      "LABEL": "Drops/Add",
+      "DESCRIPTION": "Throws new drops here and there, without starting again."
     },
     {
       "NAME": "palette",
@@ -364,7 +364,7 @@ const int FOUR_NEIGHBORS = 4;
 const float SIDES = 4.0;
 
 // The drops: one may fall in each square of DROP_CELL cells, with a chance of DROP_CHANCE at
-// the start and ADDED_DROP_CHANCE with Add Drops, as a disc where U and V take the values of
+// the start and ADDED_DROP_CHANCE with Add, as a disc where U and V take the values of
 // DROP_STATE, its size drawn between those of drop_size. A drop reaches at most DROP_CELL
 // cells from its centre, so that the squares around its own hold it. Drops smaller or weaker
 // die out in some styles.
@@ -394,7 +394,7 @@ const float POISSON_LIMIT = 32.0;
 const float HALF_GENERATION = 0.5;
 const float DROP_FALLS = 0.5;
 
-// What the drops of Add Drops and of the rain draw from, besides the seed and the
+// What the drops of Add and of the rain draw from, besides the seed and the
 // generation, whose number is taken modulo SALT_CYCLE to keep the hash precise.
 const float ADDED_DROPS_SALT = 101.0;
 const float RAIN_SALT = 211.0;
