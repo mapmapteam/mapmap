@@ -57,9 +57,9 @@
       "DESCRIPTION": "Each repeat goes from the first colour to the last and back, with no edge between repeats."
     },
     {
-      "NAME": "balance",
+      "NAME": "midpoint",
       "TYPE": "float",
-      "LABEL": "Geometry/Balance",
+      "LABEL": "Geometry/Midpoint",
       "MIN": 0.0,
       "MAX": 1.0,
       "DEFAULT": 0.5,
@@ -162,14 +162,16 @@
       "LABEL": "Color/Transition",
       "VALUES": [
         0,
-        1
+        1,
+        2
       ],
       "LABELS": [
-        "Perceptual",
-        "Hue"
+        "Linear",
+        "Circular",
+        "Reverse Circular"
       ],
       "DEFAULT": 0,
-      "DESCRIPTION": "How one colour turns into the next. Perceptual blends them in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: red to green does not darken in the middle as it would in RGB. Hue goes through the hues between them, the shorter way round the colour wheel; black, white and greys have no hue.",
+      "DESCRIPTION": "How one colour turns into the next. Linear goes in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: the middle stays soft, greyish between two opposite colours. Circular goes around the colour wheel, always in the order of the rainbow: red, yellow, green, cyan, blue, violet; Reverse Circular always the other way. When a colour changes, the hues between slide smoothly, unless the two colours come to almost the same hue: there, a single colour gives way to a whole turn of the wheel. Black, white and greys have no hue: they take that of the other colour.",
       "ACTIVE_IF": {
         "palette": [
           "two_colors",
@@ -194,7 +196,7 @@
     {
       "NAME": "reverse_colors",
       "TYPE": "bool",
-      "LABEL": "Color/Reverse Colors",
+      "LABEL": "Color/Reverse Order",
       "DEFAULT": false,
       "DESCRIPTION": "Goes from the last colour to the first."
     },
@@ -263,8 +265,8 @@ const float TWO_PI = 6.28318530718;
 // A distance from the centre below which the angle of a conic gradient means nothing.
 const float CENTER_EPSILON = 0.000001;
 
-// The balance is kept this far from 0 and 1, where a colour would take no room.
-const float BALANCE_LIMIT = 0.0001;
+// Midpoint is kept this far from 0 and 1, where a colour would take no room.
+const float MIDPOINT_LIMIT = 0.0001;
 
 // A blend closer than this to 0 or 1 is a plain colour.
 const float PLAIN = 0.0001;
@@ -349,8 +351,10 @@ const int PALETTE_TRIADIC = 5;
 const int PALETTE_SPECTRUM = 6;
 const int PALETTE_GRAYSCALE = 7;
 
-// The value of the input transition that goes through the hues.
-const int TRANSITION_THROUGH_HUES = 1;
+// The values of the input transition that go around the colour wheel: in the order of the
+// rainbow, as the hue of OKLab grows, and the other way.
+const int TRANSITION_CIRCULAR = 1;
+const int TRANSITION_REVERSE_CIRCULAR = 2;
 
 // Number of hues of the spectrum, and of shades of the monochromatic and grayscale palettes.
 const float PALETTE_SPECTRUM_SIZE = 12.0;
@@ -368,10 +372,9 @@ const float PALETTE_ANALOGOUS_STEP = 30.0 / 360.0;
 const float PALETTE_COMPLEMENTARY_STEP = 0.5;
 const float PALETTE_TRIADIC_STEP = 1.0 / 3.0;
 
-// Degrees in a turn of the colour wheel, and the turn and its half in radians.
+// Degrees in a turn of the colour wheel, and the turn in radians.
 const float PALETTE_DEGREES = 360.0;
 const float PALETTE_TURN = 6.28318530718;
-const float PALETTE_HALF_TURN = 3.14159265359;
 
 // A chroma below this is a grey, whose hue means nothing.
 const float PALETTE_GREY_CHROMA = 0.0001;
@@ -441,14 +444,14 @@ vec3 paletteAdjusted(vec3 lab) {
 }
 
 // From one colour of the palette to the next, at a share from 0 to 1: in a straight line in
-// OKLab, or, for the colours chosen by the user, through the hues the shorter way round if
-// the input transition says so. A grey takes the hue of the other colour.
+// OKLab, or, for the colours chosen by the user, around the colour wheel, always the same way,
+// if the input transition says so. A grey takes the hue of the other colour.
 vec4 paletteBlend(vec4 first, vec4 second, float share) {
   vec3 labFirst = oklabFromSrgb(first.rgb);
   vec3 labSecond = oklabFromSrgb(second.rgb);
   vec4 alpha = vec4(mix(first.a, second.a, share));
   bool chosen = palette == PALETTE_TWO_COLORS || palette == PALETTE_THREE_COLORS;
-  if (!chosen || transition != TRANSITION_THROUGH_HUES)
+  if (!chosen || (transition != TRANSITION_CIRCULAR && transition != TRANSITION_REVERSE_CIRCULAR))
     return vec4(paletteAdjusted(mix(labFirst, labSecond, share)), alpha.a);
   float chromaFirst = length(labFirst.yz);
   float chromaSecond = length(labSecond.yz);
@@ -456,7 +459,9 @@ vec4 paletteBlend(vec4 first, vec4 second, float share) {
   float hueSecond = chromaSecond > PALETTE_GREY_CHROMA ? atan(labSecond.z, labSecond.y) : hueFirst;
   if (chromaFirst <= PALETTE_GREY_CHROMA)
     hueFirst = hueSecond;
-  float turn = mod(hueSecond - hueFirst + PALETTE_HALF_TURN, PALETTE_TURN) - PALETTE_HALF_TURN;
+  // Always the same way round: from the same hue, no turn.
+  float turn = transition == TRANSITION_CIRCULAR ? mod(hueSecond - hueFirst, PALETTE_TURN)
+                                                 : -mod(hueFirst - hueSecond, PALETTE_TURN);
   float h = hueFirst + turn * share;
   float chroma = mix(chromaFirst, chromaSecond, share);
   float lightness = mix(labFirst.x, labSecond.x, share);
@@ -519,8 +524,8 @@ void main() {
     pixel *= 2.0;
   }
 
-  // The balance moves the middle of the colours to its value.
-  float middle = clamp(balance, BALANCE_LIMIT, 1.0 - BALANCE_LIMIT);
+  // Midpoint moves the middle of the colours to its value.
+  float middle = clamp(midpoint, MIDPOINT_LIMIT, 1.0 - MIDPOINT_LIMIT);
   if (t < middle) {
     pixel *= 0.5 / middle;
     t = 0.5 * t / middle;

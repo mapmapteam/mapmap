@@ -2456,8 +2456,8 @@ void TestGenerators::gradientMakesStripes()
   QCOMPARE(runCount(image, insideStripe, false), 1);
   CHECK_PIXEL(image, 0, ODD_MIDDLE, ORANGE);
 
-  // The share of Color A follows the balance, to a pixel per edge.
-  set(*stripes, "balance", 0.25);
+  // The share of Color A follows the midpoint, to a pixel per edge.
+  set(*stripes, "midpoint", 0.25);
   image = drawnImage(*stripes);
   const int expected = ODD_SIZE / 4;
   const int edges = 8;
@@ -2465,7 +2465,7 @@ void TestGenerators::gradientMakesStripes()
            qPrintable(QString("%1 pixels of Color A").arg(pixelsOfColor(image, ODD_MIDDLE, ORANGE))));
 
   // At 90°, the stripes lie down.
-  set(*stripes, "balance", 0.5);
+  set(*stripes, "midpoint", 0.5);
   set(*stripes, "angle", 90.0);
   image = drawnImage(*stripes);
   QCOMPARE(nearestRunCount(image, ODD_MIDDLE, { ORANGE, TEAL }, false), 8);
@@ -2991,8 +2991,9 @@ void TestGenerators::patternsBlendThroughTheHues()
   if (!gl.ok)
     QSKIP("No desktop OpenGL context available");
 
-  // Gradient: Perceptual, a straight line in OKLab, from red to green through orange, losing
-  // red as it gains green; Hue, the shorter way round the hues, keeps all the red longer.
+  // Gradient: Linear, a straight line in OKLab, from red to green through orange, losing red
+  // as it gains green; Circular, round the hues in the order of the rainbow, keeps all the red
+  // longer; Reverse Circular goes the other way, through violet and blue.
   GeneratorPtr gradient = shipped("gradient.fs");
   gradient->setResolution(ODD_SIZE);
   set(*gradient, "speed", 0.0);
@@ -3000,9 +3001,12 @@ void TestGenerators::patternsBlendThroughTheHues()
   set(*gradient, "color_b", PURE_GREEN);
   HuesFound found = huesIn(drawnImage(*gradient));
   QVERIFY(found.orange && !found.vividOrange && !found.blue);
-  set(*gradient, "transition", "hue");
+  set(*gradient, "transition", "circular");
   found = huesIn(drawnImage(*gradient));
   QVERIFY(found.orange && found.vividOrange && !found.blue);
+  set(*gradient, "transition", "reverse_circular");
+  found = huesIn(drawnImage(*gradient));
+  QVERIFY(!found.orange && found.blue);
 
   // Noise: as Blend says, the longer way round too.
   GeneratorPtr noise = shipped("noise.fs");
