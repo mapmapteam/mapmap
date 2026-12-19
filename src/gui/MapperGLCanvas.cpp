@@ -30,6 +30,7 @@
 #include "ShapeGeometry.h"
 #include "ShapeControlPainter.h"
 #include "PathDrawing.h"
+#include "VertexArrowKeys.h"
 
 #include <QApplication>
 #include <QScopeGuard>
@@ -1407,85 +1408,30 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
   // Active vertex selected.
   if (hasActiveVertex())
   {
-    QPoint pos = mapFromScene(shape->getVertex(_activeVertex));
     handledKey = true;
 
-    if (event->modifiers() & Qt::ShiftModifier)
+    // The arrows move the vertex by steps in pixels of the image, whatever the
+    // zoom, and keep the fractions of its position.
+    QPointF offset;
+    if (VertexArrowKeys::offsetOfKey(event->key(), event->modifiers(), &offset))
     {
-      // SHIFT + directional keys allow move with large steps
-      switch (event->key())
+      // The arrows do not move a vertex of a locked layer, nor in performance mode.
+      if (!isShapeLocked(shape.data()))
       {
-        case Qt::Key_Up:
-          pos.ry() -= MM::BigStep;
-          break;
-        case Qt::Key_Down:
-          pos.ry() += MM::BigStep;
-          break;
-        case Qt::Key_Right:
-          pos.rx() += MM::BigStep;
-          break;
-        case Qt::Key_Left:
-          pos.rx() -= MM::BigStep;
-          break;
-          // SHIFT+Space to switch between vertex
-        case Qt::Key_Space:
-          _activeVertex = (_activeVertex + 1) % shape->nVertices();
-          pos = mapFromScene(shape->getVertex(_activeVertex)); // reset to new vertex
-          break;
-        default:
-          handledKey = false;
-          break;
+        // Enable to Undo and Redo when arrow keys move the position of vertices
+        undoStack->push(new MoveVertexCommand(this, TransformShapeCommand::STEP, _activeVertex,
+                                              shape->getVertex(_activeVertex) + offset));
       }
     }
-    else if (event->modifiers() & Qt::AltModifier)
+    // SHIFT+Space to switch between vertex
+    else if (event->key() == Qt::Key_Space && (event->modifiers() & Qt::ShiftModifier))
     {
-      switch (event->key())
-      {
-        case Qt::Key_Up:
-          pos.ry() -= MM::SmallStep;
-          break;
-        case Qt::Key_Down:
-          pos.ry() += MM::SmallStep;
-          break;
-        case Qt::Key_Right:
-          pos.rx() += MM::SmallStep;
-          break;
-        case Qt::Key_Left:
-          pos.rx() -= MM::SmallStep;
-          break;
-        default:
-          handledKey = false;
-          break;
-      }
+      _activeVertex = (_activeVertex + 1) % shape->nVertices();
+      redraw();
     }
     else
     {
-      switch (event->key())
-      {
-        case Qt::Key_Up:
-          pos.ry() -= MM::MediumStep;
-          break;
-        case Qt::Key_Down:
-          pos.ry() += MM::MediumStep;
-          break;
-        case Qt::Key_Right:
-          pos.rx() += MM::MediumStep;
-          break;
-        case Qt::Key_Left:
-          pos.rx() -= MM::MediumStep;
-          break;
-        default:
-          handledKey = false;
-          break;
-      }
-    }
-
-    // The arrows do not move a vertex of a locked layer, nor in performance mode.
-    if (handledKey && !isShapeLocked(shape.data()))
-    {
-      // Enable to Undo and Redo when arrow keys move the position of vertices
-      undoStack->push(new MoveVertexCommand(this,
-                                            TransformShapeCommand::STEP, _activeVertex, mapToScene(pos)));
+      handledKey = false;
     }
   }
   else
