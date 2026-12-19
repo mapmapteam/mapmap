@@ -72,6 +72,7 @@ private slots:
   void simulationsSaveTheirSpeedOnly();
   void simulationsSleepWhenHidden();
   void isfGeneratorMakesItsIcon();
+  void simulationIconWaitsForTheSimulation();
   void isfGeneratorSavesItsSettings();
   void isfTimeBaseDoesNotJumpWhenSpeedChanges();
   void isfAnimatorTurnsWithoutJumps();

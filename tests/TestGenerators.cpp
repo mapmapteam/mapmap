@@ -1419,6 +1419,9 @@ const int WAVE_GENERATIONS = 40;
 /// Generations of the excitable medium before the test looks at it.
 const int EXCITABLE_GENERATIONS = 50;
 
+/// Generations of the counter in the two seconds an icon waits.
+const int ICON_WAIT_GENERATIONS = 120;
+
 /// Plays seconds at frames per second through a clock, and returns the generations due.
 int playClock(SimulationClock& clock, double seconds, double fps, double speed = 1.0)
 {
@@ -1435,6 +1438,14 @@ int playClock(SimulationClock& clock, double seconds, double fps, double speed =
 void press(Generator& generator, const char* id)
 {
   QVERIFY2(generator.settings()->find(id)->setValue(true), id);
+}
+
+/// Advances a stopped simulation by generations, and returns its image.
+QImage advanced(IsfGenerator& simulation, int generations)
+{
+  for (int i = 0; i < generations; i++)
+    simulation.settings()->find("step")->setValue(true);
+  return drawnImage(simulation);
 }
 
 } // namespace
@@ -1744,6 +1755,44 @@ void TestGenerators::isfGeneratorMakesItsIcon()
   const QImage icon = generator.getIcon().pixmap(MM::MAPPING_LIST_ICON_SIZE).toImage();
   QVERIFY(!icon.isNull());
   QVERIFY(closeColors(icon.pixelColor(0, 0), QColor(255, 128, 128, 64)));
+}
+
+void TestGenerators::simulationIconWaitsForTheSimulation()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // The counter makes 60 generations a second: its icon is taken after 120.
+  IsfGenerator simulation(testShader(COUNTER_FILE));
+  simulation.setResolution(SIZE);
+  set(simulation, "speed", 0.0);
+  simulation.play();
+  QSignalSpy iconChanged(&simulation, &Source::iconChanged);
+
+  // The first image stands in.
+  drawnImage(simulation);
+  QCOMPARE(iconChanged.count(), 1);
+  advanced(simulation, ICON_WAIT_GENERATIONS / 2);
+  QCOMPARE(iconChanged.count(), 1);
+
+  // Two seconds of simulation later, the icon shows what it became, once.
+  advanced(simulation, ICON_WAIT_GENERATIONS);
+  QCOMPARE(iconChanged.count(), 2);
+  const QImage icon = simulation.getIcon().pixmap(MM::MAPPING_LIST_ICON_SIZE).toImage();
+  QVERIFY(icon.pixelColor(0, 0).red() > ICON_WAIT_GENERATIONS / 2);
+  advanced(simulation, 1);
+  QCOMPARE(iconChanged.count(), 2);
+
+  // Reset waits again.
+  QVERIFY(simulation.settings()->find("reset")->setValue(true));
+  drawnImage(simulation);
+  advanced(simulation, ICON_WAIT_GENERATIONS / 2);
+  QCOMPARE(iconChanged.count(), 2);
+  advanced(simulation, ICON_WAIT_GENERATIONS);
+  QCOMPARE(iconChanged.count(), 3);
 }
 
 void TestGenerators::isfGeneratorSavesItsSettings()
@@ -2496,14 +2545,6 @@ std::unique_ptr<IsfGenerator> stoppedReactionDiffusion()
     rd->play();
   }
   return rd;
-}
-
-/// Advances a stopped simulation by generations, and returns its image.
-QImage advanced(IsfGenerator& simulation, int generations)
-{
-  for (int i = 0; i < generations; i++)
-    simulation.settings()->find("step")->setValue(true);
-  return drawnImage(simulation);
 }
 
 /// Returns the spread of red of an image, between its darkest and its lightest pixel.
