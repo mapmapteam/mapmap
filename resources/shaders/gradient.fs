@@ -191,7 +191,8 @@
       "DEFAULT": 0.0,
       "STEP": 1.0,
       "UNIT": "degrees",
-      "DESCRIPTION": "Turns every colour around the colour wheel; black, white and greys stay as they are."
+      "DESCRIPTION": "Turns every colour around the colour wheel; black, white and greys stay as they are.",
+      "ACTIVE_IF": { "palette": ["two_colors", "three_colors", "monochromatic", "analogous", "complementary", "triadic", "spectrum"] }
     },
     {
       "NAME": "reverse_colors",
@@ -209,7 +210,8 @@
       "DEFAULT": 1.0,
       "STEP": 0.01,
       "UNIT": "percent",
-      "DESCRIPTION": "How vivid the colours are: greys at 0, as they are at 100 %."
+      "DESCRIPTION": "How vivid the colours are: greys at 0, as they are at 100 %.",
+      "ACTIVE_IF": { "palette": ["two_colors", "three_colors", "monochromatic", "analogous", "complementary", "triadic", "spectrum"] }
     },
     {
       "NAME": "brightness",
