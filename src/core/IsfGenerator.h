@@ -56,12 +56,18 @@ namespace mmp {
  * during exactly one generation. MapMap adds three settings before those of the file, unless
  * the file has inputs of the same names: Speed ("speed", 100 % by default, saved), and two
  * buttons, Reset ("reset"), which starts again from generation 0, and Step ("step"), which
- * advances one generation. Changing the input "seed", rewinding the project, or a change of
- * size of a kept image also start again. A simulation that no view shows is not drawn, and
- * resumes where it was.
+ * advances one generation. The key BUTTON_GROUPS of SIMULATION may put each button into a
+ * group of the file, before its first button, or at its end. Changing the input "seed",
+ * rewinding the project, or a change of size of a kept image also start again. A simulation
+ * that no view shows is not drawn, and resumes where it was.
  *
- * A class that needs more than the file can say, such as presets that set several
- * settings at once, derives from this one and adds its settings in C++.
+ * A choice with presets (see IsfShader::Input::presets) sets the inputs they name when an
+ * option is chosen, and shows the option that these inputs match, however they are changed:
+ * the option of the user's own values when they match no preset. Choosing that option
+ * brings back the last values of the user's own. The choice is not saved: the values are.
+ *
+ * A class that needs more than the file can say derives from this one and adds its
+ * settings in C++.
  */
 class IsfGenerator : public ShaderGenerator
 {
@@ -112,6 +118,12 @@ public:
   /// Returns the value that the generator of the given name gives the shader, or 0 when
   /// there is none.
   double generatorValue(const QString& name) const;
+
+  /// Returns the id of the option that the inputs set by the presets of the choice of the
+  /// given name match: the one of the user's own values when they match no preset. Empty
+  /// when the input has no presets. The choice may show the option of the user's own
+  /// values while they match a preset, after that option was chosen.
+  QString matchingPreset(const QString& choiceName) const;
 
   /// Returns the number of generations of a simulation computed since its start; 0 for a
   /// shader that keeps no image.
@@ -173,14 +185,52 @@ private:
   void _renderPasses();
 
   /// Declares Speed, Reset and Step, for a shader that keeps an image, but those whose
-  /// names the file takes.
-  void _addSimulationSettings(SettingGroup* root);
+  /// names the file takes; returns the buttons that go into a group of the file, which the
+  /// caller declares among its inputs.
+  QStringList _addSimulationSettings(SettingGroup* root);
+
+  /// Declares the button Reset or Step, by its name, in the group the file gives it.
+  void _addSimulationButton(SettingGroup* root, const QString& name);
 
   /// Starts the simulation again from generation 0, at the next drawing.
   void _restart();
 
   /// Returns the speed of the simulation, 1 for 100 %.
   double _speed() const;
+
+  /// What a choice with presets shows, and the last values of the user's own (empty when
+  /// none); applying is set while the choice sets its inputs.
+  struct PresetState
+  {
+    QString shown;
+    QMap<QString, QVariant> ownValues;
+    bool applying = false;
+  };
+
+  /// Returns the input of the given name, or null.
+  const IsfShader::Input* _input(const QString& name) const;
+
+  /// Returns the id of the option of a choice with presets that is for the user's own values.
+  static QString _ownValuesOption(const IsfShader::Input& choice);
+
+  /// Returns the values now of the inputs that the presets of the choice set.
+  QMap<QString, QVariant> _presetValues(const IsfShader::Input& choice) const;
+
+  /// Sets the inputs that the presets of the choice set.
+  void _setPresetValues(const IsfShader::Input& choice, const QMap<QString, QVariant>& values);
+
+  /// Returns true when the value of an input is that of a preset: the same number, switch
+  /// or point, within PRESET_TOLERANCE.
+  static bool _matches(const QVariant& value, const QVariant& preset);
+
+  /// Applies the option of a choice with presets; the one of the user's own values brings
+  /// back the last of them, or keeps the current ones when there are none. Nothing for an
+  /// unknown id.
+  void _selectPreset(const IsfShader::Input& choice, const QString& optionId);
+
+  /// Shows the option that the inputs match, and remembers their values when they are the
+  /// user's own.
+  void _followPreset(const IsfShader::Input& choice);
 
   ShaderPtr _shader;
   QVector<GeneratorState> _generators;
@@ -198,6 +248,9 @@ private:
   bool _startDue;
   bool _clearDue;
   int _stepsDue;
+
+  /// The choices with presets, by the name of their input.
+  QHash<QString, PresetState> _presets;
 
   /// The event inputs pressed, until a frame, or a generation of a simulation, sees them.
   QStringList _pressedEvents;

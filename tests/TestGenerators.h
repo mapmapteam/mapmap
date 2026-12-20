@@ -47,6 +47,7 @@ private slots:
   void colorWheelRingsFlow();
   void colorWheelFlowKeepsItsSpeed();
   void colorWheelGeometryPresets();
+  void isfPresetsSetAndFollowTheirInputs();
   void colorWheelReadsFormerGeometry();
   void colorWheelPalettes();
   void colorWheelPaletteColors_data();

@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include <QCoreApplication>
 #include <QRegularExpression>
 #include <QStringList>
 
@@ -81,6 +82,8 @@ QString unitSymbol(SettingInfo::Unit unit)
   case SettingInfo::Pixels:  return QStringLiteral("px");
   case SettingInfo::RevolutionsPerMinute: return QStringLiteral("rpm");
   case SettingInfo::PerMinute: return QStringLiteral("/min");
+  // A word rather than a symbol: it is translated.
+  case SettingInfo::Cells:   return QCoreApplication::translate("SettingFormat", "cells");
   case SettingInfo::NoUnit:  break;
   }
   return QString();
@@ -113,6 +116,7 @@ double SettingFormat::displayStep(const SettingInfo& info)
   case SettingInfo::Percent:
   case SettingInfo::Degrees:
   case SettingInfo::Pixels:
+  case SettingInfo::Cells:
   case SettingInfo::Seconds:
     return WHOLE_STEP;
   default:

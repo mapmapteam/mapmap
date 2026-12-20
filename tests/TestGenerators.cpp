@@ -1678,6 +1678,21 @@ void TestGenerators::simulationsHaveSpeedResetAndStep()
   }*/ void main() { gl_FragColor = vec4(1.0); })"));
   QCOMPARE(own.settings()->find("speed")->info().defaultValue().toDouble(), 3.0);
   QVERIFY(own.settings()->find("step"));
+
+  // A file may put Reset and Step into its groups: before the first button of the group, or
+  // at its end.
+  IsfGenerator placed(shaderOf(R"(/*{
+    "INPUTS": [ { "NAME": "size", "TYPE": "float", "LABEL": "Run/Size" },
+                { "NAME": "go", "TYPE": "event", "LABEL": "Run/Go" },
+                { "NAME": "level", "TYPE": "float", "LABEL": "More/Level" } ],
+    "PASSES": [ { "TARGET": "state", "PERSISTENT": true } ],
+    "SIMULATION": { "BUTTON_GROUPS": { "reset": "Run", "step": "More" } }
+  }*/ void main() { gl_FragColor = vec4(1.0); })"));
+  const QStringList placedPaths = leafPaths(placed);
+  QCOMPARE(placedPaths.mid(placedPaths.indexOf("speed")), QStringList({ "speed", "size", "reset", "go", "level", "step" }));
+  QCOMPARE(placed.settings()->find("reset")->info().displayGroup(), QString("run"));
+  QCOMPARE(placed.settings()->find("step")->info().displayGroup(), QString("more"));
+  QVERIFY(placed.settings()->find("step")->info().isMomentary());
 }
 
 void TestGenerators::simulationsAdvanceByGenerations()
@@ -1961,6 +1976,89 @@ void TestGenerators::isfGeneratorSavesItsSettings()
   IsfGenerator changed(shader);
   QTest::ignoreMessage(QtWarningMsg, QRegularExpression("changed since the project was saved"));
   changed.read(saved);
+}
+
+/// A shader whose choice Look sets two of its inputs, and leaves the third alone.
+const char* const PRESETS_SHADER = R"(/*{
+  "INPUTS": [
+    { "NAME": "look", "TYPE": "long", "VALUES": [0, 1, 2], "LABELS": ["Calm", "Wild", "Custom"],
+      "PRESETS": [ { "amount": 0.25, "lively": false }, { "amount": 2.0, "lively": true }, {} ] },
+    { "NAME": "amount", "TYPE": "float", "MIN": 0.0, "MAX": 4.0, "DEFAULT": 0.25 },
+    { "NAME": "lively", "TYPE": "bool", "DEFAULT": false },
+    { "NAME": "other", "TYPE": "float", "MIN": 0.0, "MAX": 1.0, "DEFAULT": 0.5 }
+  ]
+}*/
+void main() { gl_FragColor = vec4(amount, lively ? 1.0 : 0.0, other, 1.0); }
+)";
+
+void TestGenerators::isfPresetsSetAndFollowTheirInputs()
+{
+  const IsfGenerator::ShaderPtr shader = shaderOf(PRESETS_SHADER);
+  QVERIFY2(shader->isValid(), qPrintable(shader->error()));
+  IsfGenerator generator(shader);
+  SettingGroup* settings = generator.settings();
+  auto look = [settings]() { return settings->find("look")->value().toString(); };
+
+  // The choice shows what the defaults of its inputs match.
+  QCOMPARE(look(), QString("calm"));
+  QCOMPARE(generator.matchingPreset("look"), QString("calm"));
+  QCOMPARE(generator.matchingPreset("other"), QString());
+
+  // An option sets its inputs, and nothing else.
+  set(generator, "other", 0.75);
+  set(generator, "look", "wild");
+  QCOMPARE(settings->find("amount")->value().toDouble(), 2.0);
+  QCOMPARE(settings->find("lively")->value().toBool(), true);
+  QCOMPARE(settings->find("other")->value().toDouble(), 0.75);
+  QCOMPARE(look(), QString("wild"));
+
+  // The choice follows its inputs, however they are changed, and says so.
+  QSignalSpy spy(&generator, &Element::settingChanged);
+  set(generator, "amount", 1.5);
+  QCOMPARE(look(), QString("custom"));
+  bool lookNotified = false;
+  for (const QList<QVariant>& arguments : spy)
+    lookNotified = lookNotified || arguments.at(1).toString() == "look";
+  QVERIFY(lookNotified);
+  set(generator, "amount", 0.25);
+  QCOMPARE(look(), QString("custom"));
+  set(generator, "lively", false);
+  QCOMPARE(look(), QString("calm"));
+  // An input that no preset sets changes nothing to it.
+  set(generator, "other", 0.1);
+  QCOMPARE(look(), QString("calm"));
+
+  // The option of one's own values brings back the last of them.
+  set(generator, "amount", 3.0);
+  set(generator, "lively", true);
+  set(generator, "look", "calm");
+  QCOMPARE(settings->find("amount")->value().toDouble(), 0.25);
+  set(generator, "look", "custom");
+  QCOMPARE(settings->find("amount")->value().toDouble(), 3.0);
+  QCOMPARE(settings->find("lively")->value().toBool(), true);
+  QCOMPARE(look(), QString("custom"));
+
+  // The values are saved, not the choice.
+  QJsonObject saved;
+  generator.write(saved);
+  QVERIFY(!saved.contains("look"));
+  QCOMPARE(saved.value("amount").toDouble(), 3.0);
+  IsfGenerator read(shader);
+  read.read(saved);
+  QCOMPARE(read.settings()->find("look")->value().toString(), QString("custom"));
+  QCOMPARE(read.settings()->find("amount")->value().toDouble(), 3.0);
+
+  // Values read that match a preset show it; a project that names the choice changes nothing.
+  saved.insert("amount", 2.0);
+  saved.insert("look", "calm");
+  IsfGenerator wild(shader);
+  wild.read(saved);
+  QCOMPARE(wild.settings()->find("look")->value().toString(), QString("wild"));
+  QCOMPARE(wild.settings()->find("amount")->value().toDouble(), 2.0);
+  // They are not the user's own: with none, the option of one's own keeps the current values.
+  set(wild, "look", "custom");
+  QCOMPARE(wild.settings()->find("amount")->value().toDouble(), 2.0);
+  QCOMPARE(wild.settings()->find("look")->value().toString(), QString("custom"));
 }
 
 void TestGenerators::isfTimeBaseDoesNotJumpWhenSpeedChanges()

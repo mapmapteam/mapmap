@@ -22,6 +22,7 @@
 
 #include <QCoreApplication>
 #include <QHash>
+#include <QMap>
 #include <QJsonObject>
 #include <QList>
 #include <QString>
@@ -80,6 +81,12 @@ namespace mmp {
  * Otherwise the panel greys it (see SettingInfo::activeIf()). An ACTIVE_IF that cannot be
  * read is ignored, with a warning: the setting then always counts.
  *
+ * A choice of a generator (a long input with LABELS) may give "PRESETS", MapMap's own: a list
+ * with one object per option, in order, each giving values to other inputs by their names,
+ * numbers, switches or points. Choosing an option sets them; one option has an empty object, for the
+ * values of the user's own (see Input::presets). PRESETS that cannot be read are ignored,
+ * with a warning: the input is then a choice as any other.
+ *
  * The file may also have GENERATORS, as MadMapper:
  * - a "time_base" gives the shader a value that MapMap advances at each frame by its speed
  *   times the time elapsed, so that changing the speed does not make the image jump; it
@@ -136,6 +143,11 @@ public:
     SettingInfo setting = SettingInfo::number(QString(), QString());
     /// For a long input with VALUES: the value of the uniform for each option, in order.
     QList<int> values;
+    /// For a choice with PRESETS: what each option, in order, gives to other inputs, by
+    /// name: a double for a number, a bool for a switch, a QPointF for a point; every
+    /// option names the same inputs, but one, which names none: the option shown for
+    /// values that match no preset. Empty without PRESETS.
+    QList<QMap<QString, QVariant>> presets;
   };
 
   /// A group of the panel, named by the labels "Group/Label", in order of appearance.
@@ -221,6 +233,9 @@ public:
     /// "BLEND": false for generations shown one after the other, without a crossfade
     /// when the simulation is slowed down.
     bool blend = true;
+    /// "BUTTON_GROUPS": the group of the inputs, by its id, where the button "reset" or "step"
+    /// of MapMap goes; a button not named goes at the top, after Speed.
+    QHash<QString, QString> buttonGroups;
   };
 
   /// Reads a shader from its text. id identifies it, as "mapmap.shaders:checker.fs";
@@ -367,6 +382,15 @@ private:
   /// the inputs and the groups are read, since a condition may name an input declared later.
   void _readActiveConditions();
 
+  /// Gives each choice the presets of its PRESETS; called once the inputs are read, since a
+  /// preset names other inputs.
+  void _readPresets();
+
+  /// Reads the PRESETS of a choice into presets; false, with a warning, when they cannot be
+  /// read. taken holds the inputs that the presets of other choices set.
+  bool _readPresetsOf(const Input& choice, const QJsonValue& value, const QStringList& taken,
+                      QList<QMap<QString, QVariant>>* presets);
+
   /// Reads the ACTIVE_IF of an input or of a group, named owner in the warnings, into
   /// conditions. Returns false, with a warning, when it cannot be read or names an input of
   /// excluded: the whole ACTIVE_IF is then ignored.
@@ -395,6 +419,8 @@ private:
   /// The ACTIVE_IF of the inputs, by name, and of the groups, by id, until they are read.
   QHash<QString, QJsonValue> _activeIfOfInputs;
   QHash<QString, QJsonValue> _activeIfOfGroups;
+  /// The PRESETS of the inputs, by name, until they are read.
+  QHash<QString, QJsonValue> _presetsOfInputs;
   QList<Generator> _generators;
   QList<Pass> _passes;
   QList<Buffer> _buffers;

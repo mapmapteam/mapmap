@@ -111,8 +111,9 @@ The key `SIMULATION` of the header, which other ISF software ignores, gives its 
 | `RATE` | Generations per second at a speed of 100 %. Without it, one generation per frame, at the frame rate of the preferences: an ISF file of another software runs as it would there. |
 | `WARM_UP` | Generations computed before the first image is shown. Read, used in a later version. |
 | `BLEND` | Whether the image may be shown halfway between two generations, when they are fewer than the frames. True by default; false suits a simulation of distinct states, as cells that are on or off. Read, used in a later version. |
+| `BUTTON_GROUPS` | The group of the inputs, by its `LABEL`, where each of the buttons `reset` and `step` goes: `{ "reset": "Pattern", "step": "Advanced" }`. A button goes before the first button of its group, or at its end if the group has none. A button not named goes at the top, after Speed. A group that no input names is ignored, with a warning. |
 
-MapMap adds three settings to a simulation, before those of its file, unless the file has inputs of the same names: Speed (`speed`), from 0 to 200 %, saved with the project, and two buttons, Reset (`reset`), which starts again from generation 0, and Step (`step`), which advances by one generation, at 0 % as well. Changing the input named `seed`, rewinding the project, or a change of size of a kept image also start again. A frame computes at most the generations of two frames: after a slow frame, the simulation drops the time it cannot catch up rather than freeze MapMap. A simulation that no shape shows is not drawn, and resumes where it was. Its icon, in the lists, shows it after two seconds of simulation, its first image standing in until then; it waits again after a new start.
+MapMap adds three settings to a simulation, before those of its file (the buttons where `BUTTON_GROUPS` puts them, if it does), unless the file has inputs of the same names: Speed (`speed`), from 0 to 200 %, saved with the project, and two buttons, Reset (`reset`), which starts again from generation 0, and Step (`step`), which advances by one generation, at 0 % as well. Changing the input named `seed`, rewinding the project, or a change of size of a kept image also start again. A frame computes at most the generations of two frames: after a slow frame, the simulation drops the time it cannot catch up rather than freeze MapMap. A simulation that no shape shows is not drawn, and resumes where it was. Its icon, in the lists, shows it after two seconds of simulation, its first image standing in until then; it waits again after a new start.
 
 Reaction Diffusion is the simulation shipped with MapMap. Three small ones, in `tests/fixtures/shaders` of the sources, show the keys: a counter of generations, waves on water, and an excitable medium of distinct states.
 
@@ -162,6 +163,21 @@ A setting that another one makes meaningless, such as a third colour while only 
 A choice is named by the ids of its options, those of project files; one id may be written without brackets. `MIN` and `MAX` include their value, `ABOVE` and `BELOW` exclude it. A setting of a group with an `ACTIVE_IF` counts when both the condition of the group and its own hold. A condition reads values only: it does not depend on whether the setting it names counts, so it names all it needs, as Flow Inward names both Rings and Flow.
 
 Other ISF software ignores the key, and the shader works the same: it already ignores the setting that does not count. An `ACTIVE_IF` that cannot be read is ignored, with a warning in the log, and the setting always counts: one that names an input the file does not have, an option a choice does not have, the input itself or a setting of the group it is on, a colour, a point or an event, a value of the wrong kind (bounds for a switch, `true` for a number), or bounds that the input can never meet.
+
+### Presets, MapMap's own
+
+A choice of a generator can be a list of presets: each option gives values to other inputs, and choosing it sets them. The key `PRESETS` of the choice lists, in the order of its options, one object per option, which names the inputs it sets with their values; one option has an empty object, for the values of one's own:
+
+```json
+{ "NAME": "preset", "TYPE": "long", "VALUES": [0, 1, 2], "LABELS": ["Spots", "Coral", "Custom"],
+  "PRESETS": [ { "style": [0.405, 1.0] }, { "style": [0.413, 0.459] }, {} ] }
+```
+
+- The choice shows the option whose values the inputs hold, however they were changed: by the panel, OSC, MCP or a link. When they match no preset, it shows the option of one's own values. Choosing that option brings back the last values of one's own.
+- The project keeps the values of the inputs, not the choice, which is read again from them.
+- Every preset names the same inputs: numbers, whole numbers, switches, or points given as two numbers, within their bounds. Another choice with presets cannot set them, nor can a preset set its own choice.
+
+Other ISF software ignores the key: the choice is then an input that does nothing, and the shader reads the inputs that the presets set. `PRESETS` that cannot be read are ignored, with a warning in the log, and the input is a choice as any other: one that is not a list of one object per option, that names an input the file does not have, a choice, a colour, a range or an event, a value of the wrong kind or outside the bounds, presets that do not all name the same inputs, or no option, or more than one, for the values of one's own. An effect does not read them.
 
 ### Reading without seams, MapMap's own
 
@@ -213,7 +229,7 @@ On a layer, an effect is given the part the layer shows: what it reads beyond is
 | Key | Meaning |
 |---|---|
 | `DESCRIPTION` | One sentence saying what the setting does, shown in its tooltip. |
-| `UNIT` | `percent` (a value from 0 to 1, shown from 0 to 100), `degrees`, `hertz`, `seconds`, `pixels`, `rpm` (revolutions per minute) or `per_minute` (shown "/min": how many times something that does not turn, such as a stripe going by, repeats in a minute). |
+| `UNIT` | `percent` (a value from 0 to 1, shown from 0 to 100), `degrees`, `hertz`, `seconds`, `pixels`, `rpm` (revolutions per minute), `per_minute` (shown "/min": how many times something that does not turn, such as a stripe going by, repeats in a minute) or `cells` (cells of the grid of a simulation, whatever the size of its image in pixels). |
 | `STEP` | The increment of the slider and of the arrow keys. |
 | `SLIDER_MIN`, `SLIDER_MAX` | The ends of the slider, when they differ from `MIN` and `MAX`. Without `MAX`, larger values can be typed. |
 | `RANGE` | On a `point2D`, `true` shows a range, a low and a high value on one slider with two handles, instead of a point: the sizes of drops, for instance. The shader still receives a `vec2`, the low value first: MapMap puts the two back in order when they are swapped. Other ISF software shows a point. |

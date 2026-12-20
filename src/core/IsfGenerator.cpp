@@ -29,6 +29,7 @@
 #include <QOpenGLFunctions>
 #include <QOpenGLShaderProgram>
 #include <QPixmap>
+#include <QPointF>
 #include <QVector4D>
 
 #include <cmath>
@@ -73,6 +74,9 @@ const double MAX_SIMULATION_SPEED = 2.0;
 /// Factor between a speed and the percentage shown.
 const double PERCENT_SCALE = 100.0;
 
+/// Tolerance when the values of inputs are compared with a preset.
+const double PRESET_TOLERANCE = 1e-6;
+
 /// Seconds of simulation after which the icon of a simulation is taken: its start, drops or
 /// noise, rarely looks like what it becomes.
 const double ICON_SIMULATION_SECONDS = 2.0;
@@ -98,10 +102,12 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& bef
     _iconDue(true)
 {
   SettingGroup* root = settings();
+  // Reset and Step, when the file puts them into one of its groups.
+  QStringList placedButtons;
   if (_shader->keepsState())
   {
     _clock.setRate(_shader->simulation().rate);
-    _addSimulationSettings(root);
+    placedButtons = _addSimulationSettings(root);
   }
   int order = 0;
   for (const IsfShader::Group& group : _shader->groups())
@@ -114,7 +120,27 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& bef
     SettingInfo info = input.setting;
     if (input.type == IsfShader::Point2D)
       info.notStored();
+    // Reset and Step go before the first button of their group.
+    if (input.type == IsfShader::Event)
+      for (const QString& button : QStringList(placedButtons))
+        if (_shader->simulation().buttonGroups.value(button) == input.setting.displayGroup())
+        {
+          _addSimulationButton(root, button);
+          placedButtons.removeAll(button);
+        }
     Setting* setting = root->addSetting(info);
+    // A choice with presets: it shows what its inputs match, and sets them when chosen.
+    if (!input.presets.isEmpty() && setting)
+    {
+      const QString name = input.name;
+      _presets.insert(name, PresetState());
+      setting->bind([this, name]() { return QVariant(_presets.value(name).shown); },
+                    [this, name](const QVariant& value) {
+                      if (const IsfShader::Input* choice = _input(name))
+                        _selectPreset(*choice, value.toString());
+                      return true;
+                    });
+    }
     // A button: pressed, it waits for the next drawing.
     if (input.type == IsfShader::Event && setting)
     {
@@ -130,9 +156,36 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& bef
     }
   }
 
+  // Or at the end of their group, which has none.
+  for (const QString& button : std::as_const(placedButtons))
+    _addSimulationButton(root, button);
+
   _generators.resize(int(_shader->generators().size()));
   for (int i = 0; i < _generators.size(); i++)
     _generators[i].rate = _rateOf(_shader->generators().at(i));
+
+  // The inputs set by presets are declared: each choice shows what their defaults match.
+  for (const IsfShader::Input& input : _shader->inputs())
+    if (_presets.contains(input.name))
+      _followPreset(input);
+
+  connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
+    // A choice with presets follows its inputs, however they were changed, except while it
+    // sets them itself.
+    for (const IsfShader::Input& input : _shader->inputs())
+    {
+      if (!_presets.contains(input.name) || _presets.value(input.name).applying)
+        continue;
+      bool sets = false;
+      for (const QMap<QString, QVariant>& preset : input.presets)
+        sets = sets || preset.contains(path);
+      if (!sets)
+        continue;
+      _followPreset(input);
+      if (Setting* choice = settings()->find(input.name))
+        choice->notifyChanged();
+    }
+  });
 
   connect(this, &Element::settingChanged, this, [this](uid, const QString& path) {
     // The effects of the source are not in its icon.
@@ -155,16 +208,16 @@ IsfGenerator::IsfGenerator(const ShaderPtr& shader, uid id, const InputHook& bef
   });
 }
 
-void IsfGenerator::_addSimulationSettings(SettingGroup* root)
+QStringList IsfGenerator::_addSimulationSettings(SettingGroup* root)
 {
-  auto taken = [this](const char* name) {
+  auto taken = [this](const QString& name) {
     for (const IsfShader::Input& input : _shader->inputs())
-      if (input.name == QLatin1String(name))
+      if (input.name == name)
         return true;
     return false;
   };
 
-  if (!taken(SPEED_SETTING))
+  if (!taken(QLatin1String(SPEED_SETTING)))
     root->addSetting(SettingInfo::number(SPEED_SETTING, tr("Speed"))
                      .bounds(0.0, MAX_SIMULATION_SPEED)
                      .defaultValue(1.0)
@@ -172,29 +225,140 @@ void IsfGenerator::_addSimulationSettings(SettingGroup* root)
                      .displayScale(PERCENT_SCALE)
                      .description(tr("How fast the simulation advances; at 0 % it stops, and Step advances it "
                                      "one generation at a time.")));
-  if (!taken(RESET_SETTING))
-    root->addSetting(SettingInfo::boolean(RESET_SETTING, tr("Reset"))
-                     .momentary()
-                     .description(tr("Starts the simulation again from its start.")))
-        ->bind([]() { return QVariant(false); },
-               [this](const QVariant& value) {
-                 if (value.toBool())
+
+  QStringList placed;
+  for (const QString& button : { QString(RESET_SETTING), QString(STEP_SETTING) })
+  {
+    if (taken(button))
+      continue;
+    if (_shader->simulation().buttonGroups.contains(button))
+      placed << button;
+    else
+      _addSimulationButton(root, button);
+  }
+  return placed;
+}
+
+void IsfGenerator::_addSimulationButton(SettingGroup* root, const QString& name)
+{
+  const bool resets = name == QLatin1String(RESET_SETTING);
+  SettingInfo info = resets
+    ? SettingInfo::boolean(RESET_SETTING, tr("Reset")).description(tr("Starts the simulation again from its start."))
+    : SettingInfo::boolean(STEP_SETTING, tr("Step"))
+        .description(tr("Advances the simulation by one generation: to watch it closely, at a Speed of 0 % "
+                        "or very low. At full speed, one more among hundreds a second does not show."));
+  info.momentary();
+  const QString group = _shader->simulation().buttonGroups.value(name);
+  if (!group.isEmpty())
+    info.displayGroup(group);
+  Setting* button = root->addSetting(info);
+  if (!button)
+    return;
+  button->bind([]() { return QVariant(false); },
+               [this, resets](const QVariant& value) {
+                 if (!value.toBool())
+                   return true;
+                 if (resets)
                    _restart();
-                 return true;
-               });
-  if (!taken(STEP_SETTING))
-    root->addSetting(SettingInfo::boolean(STEP_SETTING, tr("Step"))
-                     .momentary()
-                     .description(tr("Advances the simulation by one generation.")))
-        ->bind([]() { return QVariant(false); },
-               [this](const QVariant& value) {
-                 if (value.toBool())
+                 else
                  {
                    _stepsDue++;
                    _requestRedraw();
                  }
                  return true;
                });
+}
+
+const IsfShader::Input* IsfGenerator::_input(const QString& name) const
+{
+  for (const IsfShader::Input& input : _shader->inputs())
+    if (input.name == name)
+      return &input;
+  return nullptr;
+}
+
+QString IsfGenerator::_ownValuesOption(const IsfShader::Input& choice)
+{
+  const QList<SettingOption> options = choice.setting.options();
+  for (int i = 0; i < choice.presets.size(); i++)
+    if (choice.presets.at(i).isEmpty())
+      return options.value(i).id;
+  return QString();
+}
+
+QMap<QString, QVariant> IsfGenerator::_presetValues(const IsfShader::Input& choice) const
+{
+  QMap<QString, QVariant> values;
+  for (const QMap<QString, QVariant>& preset : choice.presets)
+    for (auto it = preset.constBegin(); it != preset.constEnd(); ++it)
+      if (const Setting* setting = settings()->find(it.key()))
+        values.insert(it.key(), setting->value());
+  return values;
+}
+
+void IsfGenerator::_setPresetValues(const IsfShader::Input& choice, const QMap<QString, QVariant>& values)
+{
+  _presets[choice.name].applying = true;
+  for (auto it = values.constBegin(); it != values.constEnd(); ++it)
+    if (Setting* setting = settings()->find(it.key()))
+      setting->setValue(it.value());
+  _presets[choice.name].applying = false;
+}
+
+bool IsfGenerator::_matches(const QVariant& value, const QVariant& preset)
+{
+  if (preset.metaType().id() == QMetaType::QPointF)
+  {
+    const QPointF point = value.toPointF();
+    const QPointF wanted = preset.toPointF();
+    return std::fabs(point.x() - wanted.x()) < PRESET_TOLERANCE && std::fabs(point.y() - wanted.y()) < PRESET_TOLERANCE;
+  }
+  return std::fabs(value.toDouble() - preset.toDouble()) < PRESET_TOLERANCE;
+}
+
+QString IsfGenerator::matchingPreset(const QString& choiceName) const
+{
+  const IsfShader::Input* choice = _input(choiceName);
+  if (!choice || choice->presets.isEmpty())
+    return QString();
+  const QMap<QString, QVariant> values = _presetValues(*choice);
+  const QList<SettingOption> options = choice->setting.options();
+  for (int i = 0; i < choice->presets.size(); i++)
+  {
+    const QMap<QString, QVariant>& preset = choice->presets.at(i);
+    bool matches = !preset.isEmpty();
+    for (auto it = preset.constBegin(); it != preset.constEnd() && matches; ++it)
+      matches = values.contains(it.key()) && _matches(values.value(it.key()), it.value());
+    if (matches)
+      return options.value(i).id;
+  }
+  return _ownValuesOption(*choice);
+}
+
+void IsfGenerator::_selectPreset(const IsfShader::Input& choice, const QString& optionId)
+{
+  const QList<SettingOption> options = choice.setting.options();
+  for (int i = 0; i < choice.presets.size(); i++)
+  {
+    if (options.value(i).id != optionId)
+      continue;
+    PresetState& state = _presets[choice.name];
+    if (!choice.presets.at(i).isEmpty())
+      _setPresetValues(choice, choice.presets.at(i));
+    else if (!state.ownValues.isEmpty())
+      // The values of the user's own, if any; otherwise the current ones, to change.
+      _setPresetValues(choice, state.ownValues);
+    state.shown = optionId;
+    return;
+  }
+}
+
+void IsfGenerator::_followPreset(const IsfShader::Input& choice)
+{
+  PresetState& state = _presets[choice.name];
+  state.shown = matchingPreset(choice.name);
+  if (state.shown == _ownValuesOption(choice))
+    state.ownValues = _presetValues(choice);
 }
 
 void IsfGenerator::_restart()
@@ -651,6 +815,14 @@ void IsfGenerator::read(const QJsonObject& obj)
       qWarning() << generatorName() << "setting" << input.name << "cannot be read from"
                  << obj.value(input.name) << ": skipped";
   }
+
+  // The values read are the user's own only when they match no preset.
+  for (const IsfShader::Input& input : _shader->inputs())
+    if (_presets.contains(input.name))
+    {
+      _presets[input.name].ownValues.clear();
+      _followPreset(input);
+    }
 
   const QString savedHash = obj.value(QLatin1String(SHADER_HASH_KEY)).toString();
   if (!savedHash.isEmpty() && savedHash != _shader->hash())

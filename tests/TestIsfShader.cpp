@@ -108,6 +108,7 @@ void TestIsfShader::readsMapMapKeys()
       { "NAME": "speed", "TYPE": "float", "MIN": 0, "SLIDER_MAX": 120, "DEFAULT": 5, "UNIT": "rpm" },
       { "NAME": "angle", "TYPE": "float", "UNIT": "degrees" },
       { "NAME": "pace", "TYPE": "float", "UNIT": "per_minute" },
+      { "NAME": "drop", "TYPE": "float", "UNIT": "cells" },
       { "NAME": "sizes", "TYPE": "point2D", "RANGE": true, "DEFAULT": [0.5, 0.2],
         "MIN": [0.1, 0.1], "MAX": [0.9, 0.9], "UNIT": "percent" },
       { "NAME": "where", "TYPE": "point2D", "RANGE": "yes", "DEFAULT": [0.5, 0.2] }
@@ -125,6 +126,7 @@ void TestIsfShader::readsMapMapKeys()
   const SettingInfo& speed = inputOf(shader, "speed")->setting;
   QCOMPARE(speed.unit(), SettingInfo::RevolutionsPerMinute);
   QCOMPARE(inputOf(shader, "pace")->setting.unit(), SettingInfo::PerMinute);
+  QCOMPARE(inputOf(shader, "drop")->setting.unit(), SettingInfo::Cells);
   QVERIFY(!speed.maximum().isValid());
   QCOMPARE(speed.sliderMinimum().toDouble(), 0.0);
   QCOMPARE(speed.sliderMaximum().toDouble(), 120.0);
@@ -468,11 +470,26 @@ void TestIsfShader::readsTheSimulationKey()
   QCOMPARE(given.simulation().rate, 30.0);
   QCOMPARE(given.simulation().warmUp, 200);
   QVERIFY(!given.simulation().blend);
+  QVERIFY(given.simulation().buttonGroups.isEmpty());
 
-  // Faulty values keep their defaults, with a warning each.
-  const IsfShader faulty = shaderOf("{ " + kept + R"(, "SIMULATION": { "RATE": 0, "WARM_UP": 2.5, "BLEND": 1, "SPEED": 2 } })");
+  // The buttons Reset and Step go into groups of the inputs, named by their labels.
+  const IsfShader grouped = shaderOf("{ " + kept + R"(, "SIMULATION": { "BUTTON_GROUPS": { "reset": "Do It", "step": "More" } },
+    "INPUTS": [ { "NAME": "go", "TYPE": "event", "LABEL": "Do It/Go" },
+                { "NAME": "level", "TYPE": "float", "LABEL": "More/Level" } ] })");
+  QVERIFY2(grouped.isValid(), qPrintable(grouped.error()));
+  QVERIFY(grouped.warnings().isEmpty());
+  QCOMPARE(grouped.simulation().buttonGroups.value("reset"), QString("do_it"));
+  QCOMPARE(grouped.simulation().buttonGroups.value("step"), QString("more"));
+
+  // Faulty values keep their defaults, with a warning each: a group that no input names, and
+  // another button than Reset and Step, too.
+  const IsfShader faulty = shaderOf("{ " + kept + R"(, "SIMULATION": { "RATE": 0, "WARM_UP": 2.5, "BLEND": 1, "SPEED": 2,
+    "BUTTON_GROUPS": { "reset": "Nowhere", "speed": "Nowhere" } } })");
   QVERIFY2(faulty.isValid(), qPrintable(faulty.error()));
-  QCOMPARE(faulty.warnings().size(), 4);
+  QCOMPARE(faulty.warnings().size(), 6);
+  QVERIFY(faulty.simulation().buttonGroups.isEmpty());
+  const IsfShader notAnObject = shaderOf("{ " + kept + R"(, "SIMULATION": { "BUTTON_GROUPS": "Pattern" } })");
+  QCOMPARE(notAnObject.warnings().size(), 1);
   QCOMPARE(faulty.simulation().rate, 0.0);
   QCOMPARE(faulty.simulation().warmUp, 0);
   QVERIFY(faulty.simulation().blend);
@@ -936,4 +953,82 @@ void TestIsfShader::ignoresFaultyActiveConditions()
   QCOMPARE(shader.warnings().size(), 2);
   QVERIFY(inputOf(shader, "target")->setting.activeConditions().isEmpty());
   QVERIFY(inputOf(shader, "member")->setting.activeConditions().isEmpty());
+}
+
+void TestIsfShader::readsPresets()
+{
+  const IsfShader shader = shaderOf(QByteArray(R"({ "INPUTS": [
+      { "NAME": "look", "TYPE": "long", "VALUES": [0, 1, 2], "LABELS": ["Calm", "Wild", "Custom"],
+        "PRESETS": [ { "amount": 0.5, "count": 2, "flag": false, "center": [0.2, 0.8] },
+                     { "amount": 2.0, "count": 9, "flag": true, "center": [0.6, 0.1] }, {} ] },
+    )") + CONDITION_INPUTS + " ] }");
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QVERIFY2(shader.warnings().isEmpty(), qPrintable(shader.warnings().join("; ")));
+
+  const IsfShader::Input* look = inputOf(shader, "look");
+  QCOMPARE(look->presets.size(), 3);
+  QCOMPARE(look->presets.at(0).value("amount").toDouble(), 0.5);
+  QCOMPARE(look->presets.at(1).value("count").toDouble(), 9.0);
+  QCOMPARE(look->presets.at(0).value("flag"), QVariant(false));
+  QCOMPARE(look->presets.at(1).value("flag"), QVariant(true));
+  QCOMPARE(look->presets.at(0).value("center").toPointF(), QPointF(0.2, 0.8));
+  QCOMPARE(look->presets.at(1).value("center").toPointF(), QPointF(0.6, 0.1));
+  // The option of the user's own values names no input.
+  QVERIFY(look->presets.at(2).isEmpty());
+  // The values are saved, not the choice, which follows them.
+  QVERIFY(!look->setting.isStored());
+  QVERIFY(inputOf(shader, "amount")->setting.isStored());
+}
+
+void TestIsfShader::ignoresFaultyPresets_data()
+{
+  QTest::addColumn<QByteArray>("presets");
+
+  QTest::newRow("not a list") << QByteArray(R"({ "amount": 1.0 })");
+  QTest::newRow("too few") << QByteArray(R"([ { "amount": 1.0 }, {} ])");
+  QTest::newRow("not objects") << QByteArray(R"([ 1.0, 2.0, {} ])");
+  QTest::newRow("unknown input") << QByteArray(R"([ { "nothing": 1.0 }, { "nothing": 2.0 }, {} ])");
+  QTest::newRow("itself") << QByteArray(R"([ { "look": 1 }, { "look": 0 }, {} ])");
+  QTest::newRow("a choice") << QByteArray(R"([ { "shape": 1 }, { "shape": 0 }, {} ])");
+  QTest::newRow("a colour") << QByteArray(R"([ { "tint": 1.0 }, { "tint": 0.0 }, {} ])");
+  QTest::newRow("a point given a number") << QByteArray(R"([ { "center": 1.0 }, { "center": 0.0 }, {} ])");
+  QTest::newRow("a point given three numbers") << QByteArray(R"([ { "center": [0, 1, 2] }, { "center": [0, 1] }, {} ])");
+  QTest::newRow("a point given words") << QByteArray(R"([ { "center": ["a", "b"] }, { "center": [0, 1] }, {} ])");
+  QTest::newRow("an event") << QByteArray(R"([ { "flash": true }, { "flash": false }, {} ])");
+  QTest::newRow("above the maximum") << QByteArray(R"([ { "amount": 1.0 }, { "amount": 3.0 }, {} ])");
+  QTest::newRow("below the minimum") << QByteArray(R"([ { "count": 0 }, { "count": 2 }, {} ])");
+  QTest::newRow("number given a switch") << QByteArray(R"([ { "amount": true }, { "amount": 1.0 }, {} ])");
+  QTest::newRow("switch given a number") << QByteArray(R"([ { "flag": 1 }, { "flag": 0 }, {} ])");
+  QTest::newRow("other inputs") << QByteArray(R"([ { "amount": 1.0 }, { "count": 2 }, {} ])");
+  QTest::newRow("no option of one's own") << QByteArray(R"([ { "amount": 0.5 }, { "amount": 1.0 }, { "amount": 2.0 } ])");
+  QTest::newRow("two options of one's own") << QByteArray(R"([ { "amount": 0.5 }, {}, {} ])");
+  QTest::newRow("no preset") << QByteArray(R"([ {}, {}, {} ])");
+}
+
+void TestIsfShader::ignoresFaultyPresets()
+{
+  QFETCH(QByteArray, presets);
+  const IsfShader shader = shaderOf(QByteArray(R"({ "INPUTS": [
+      { "NAME": "look", "TYPE": "long", "VALUES": [0, 1, 2], "LABELS": ["Calm", "Wild", "Custom"],
+        "PRESETS": )") + presets + " },\n" + CONDITION_INPUTS + " ] }");
+  // The shader is read: only the presets are ignored, and the input is a choice as any other.
+  QVERIFY2(shader.isValid(), qPrintable(shader.error()));
+  QCOMPARE(shader.warnings().size(), 1);
+  QVERIFY(inputOf(shader, "look")->presets.isEmpty());
+  QVERIFY(inputOf(shader, "look")->setting.isStored());
+
+  // Neither are they read for an effect, nor for an input that is not a choice.
+  const IsfShader effect = shaderOf(QByteArray(R"({ "INPUTS": [
+      { "NAME": "inputImage", "TYPE": "image" },
+      { "NAME": "look", "TYPE": "long", "VALUES": [0, 1], "LABELS": ["Calm", "Custom"], "PRESETS": [ { "amount": 1.0 }, {} ] },
+      { "NAME": "amount", "TYPE": "float", "MIN": 0.0, "MAX": 2.0 } ] })"));
+  QVERIFY2(effect.isValid(), qPrintable(effect.error()));
+  QCOMPARE(effect.warnings().size(), 1);
+  QVERIFY(inputOf(effect, "look")->presets.isEmpty());
+  const IsfShader number = shaderOf(QByteArray(R"({ "INPUTS": [
+      { "NAME": "look", "TYPE": "long", "MIN": 0, "MAX": 1, "PRESETS": [ { "amount": 1.0 }, {} ] },
+      { "NAME": "amount", "TYPE": "float", "MIN": 0.0, "MAX": 2.0 } ] })"));
+  QVERIFY2(number.isValid(), qPrintable(number.error()));
+  QCOMPARE(number.warnings().size(), 1);
+  QVERIFY(inputOf(number, "look")->presets.isEmpty());
 }

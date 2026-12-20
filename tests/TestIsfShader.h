@@ -60,6 +60,9 @@ private slots:
   void readsActiveConditionsOfGroups();
   void ignoresFaultyActiveConditions_data();
   void ignoresFaultyActiveConditions();
+  void readsPresets();
+  void ignoresFaultyPresets_data();
+  void ignoresFaultyPresets();
 };
 
 #endif /* TEST_ISF_SHADER_H_ */

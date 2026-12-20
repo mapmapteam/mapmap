@@ -87,6 +87,12 @@ void TestSettingFormat::unitsInFrenchAndEnglish()
   QVERIFY(SettingFormat::parseNumber("7.5 /min", pace, &parsed, ENGLISH));
   QCOMPARE(parsed, 7.5);
 
+  // Cells, of the grid of a simulation, are a word, after a space.
+  const SettingInfo cells = SettingInfo::integer("c", "C").unit(SettingInfo::Cells);
+  QCOMPARE(SettingFormat::formatNumber(12, cells, ENGLISH), QString("12") + NBSP + "cells");
+  QVERIFY(SettingFormat::parseNumber("9 cells", cells, &parsed, ENGLISH));
+  QCOMPARE(parsed, 9.0);
+
   // Pixels are shown without their unit.
   const SettingInfo pixels = SettingInfo::point("p", "P").unit(SettingInfo::Pixels);
   QCOMPARE(SettingFormat::formatNumber(120, pixels, ENGLISH), QString("120"));

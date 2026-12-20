@@ -75,7 +75,10 @@ const char* const TARGET_KEYS[] = { "PERSISTENT", "FLOAT", "WIDTH", "HEIGHT", "G
 const char* const BUFFER_KEYS[] = { "WIDTH", "HEIGHT", "FLOAT" };
 
 /// Keys of SIMULATION.
-const char* const SIMULATION_KEYS[] = { "RATE", "WARM_UP", "BLEND" };
+const char* const SIMULATION_KEYS[] = { "RATE", "WARM_UP", "BLEND", "BUTTON_GROUPS" };
+
+/// The buttons of a simulation that BUTTON_GROUPS places.
+const char* const SIMULATION_BUTTONS[] = { "reset", "step" };
 
 /// Names of the size of the image of the generator, in the calculations of the sizes.
 const char* const WIDTH_VARIABLE = "WIDTH";
@@ -87,8 +90,11 @@ const char* const GROUP_KEYS[] = { "LABEL", "COLLAPSED", "ACTIVE_IF" };
 /// Keys of an input that MapMap reads or knowingly ignores.
 const char* const INPUT_KEYS[] = {
   "NAME", "TYPE", "LABEL", "DEFAULT", "MIN", "MAX", "IDENTITY", "VALUES", "LABELS",
-  "DESCRIPTION", "UNIT", "STEP", "SLIDER_MIN", "SLIDER_MAX", "ACTIVE_IF", "RANGE"
+  "DESCRIPTION", "UNIT", "STEP", "SLIDER_MIN", "SLIDER_MAX", "ACTIVE_IF", "RANGE", "PRESETS"
 };
+
+/// Key of a choice whose options set other inputs, MapMap's own.
+const char* const PRESETS_KEY = "PRESETS";
 
 /// Key of a point2D input that makes it a range: a low and a high value, MapMap's own.
 const char* const RANGE_KEY = "RANGE";
@@ -139,6 +145,7 @@ const UnitName UNIT_NAMES[] = {
   { "pixels",  SettingInfo::Pixels },
   { "rpm",     SettingInfo::RevolutionsPerMinute },
   { "per_minute", SettingInfo::PerMinute },
+  { "cells",   SettingInfo::Cells },
 };
 
 /// Returns true when name is one of the names of a list.
@@ -346,6 +353,10 @@ void IsfShader::_readHeader(const QJsonObject& header)
   // After the inputs and the groups, which conditions name.
   if (isValid())
     _readActiveConditions();
+
+  // After the inputs, which presets name.
+  if (isValid())
+    _readPresets();
 }
 
 void IsfShader::_readGroups(const QJsonValue& groups)
@@ -413,6 +424,123 @@ void IsfShader::_readActiveConditions()
   }
   _activeIfOfInputs.clear();
   _activeIfOfGroups.clear();
+}
+
+void IsfShader::_readPresets()
+{
+  // The inputs that the presets of a choice already read set: no other choice may set them.
+  QStringList taken;
+  for (Input& input : _inputs)
+  {
+    if (!_presetsOfInputs.contains(input.name))
+      continue;
+    QList<QMap<QString, QVariant>> presets;
+    if (!_readPresetsOf(input, _presetsOfInputs.value(input.name), taken, &presets))
+      continue;
+    for (const QMap<QString, QVariant>& preset : std::as_const(presets))
+      taken << preset.keys();
+    input.presets = presets;
+    // The values are saved, and say which option is shown.
+    input.setting.notStored();
+  }
+  _presetsOfInputs.clear();
+}
+
+bool IsfShader::_readPresetsOf(const Input& choice, const QJsonValue& value, const QStringList& taken,
+                               QList<QMap<QString, QVariant>>* presets)
+{
+  if (_isEffect)
+  {
+    _warn(tr("%1: the PRESETS of %2 are ignored: MapMap reads them for generators only.").arg(_fileName, choice.name));
+    return false;
+  }
+  if (choice.setting.type() != SettingInfo::Choice)
+  {
+    _warn(tr("%1: the PRESETS of %2 are ignored: it is not a choice with LABELS.").arg(_fileName, choice.name));
+    return false;
+  }
+  const QJsonArray entries = value.toArray();
+  if (!value.isArray() || entries.size() != choice.setting.options().size())
+  {
+    _warn(tr("%1: the PRESETS of %2 are not a list of one object per option: they are ignored.")
+          .arg(_fileName, choice.name));
+    return false;
+  }
+
+  QStringList names;
+  int ownValues = 0;
+  for (const QJsonValue& entry : entries)
+  {
+    if (!entry.isObject())
+    {
+      _warn(tr("%1: the PRESETS of %2 are not a list of one object per option: they are ignored.")
+            .arg(_fileName, choice.name));
+      return false;
+    }
+    const QJsonObject object = entry.toObject();
+    QMap<QString, QVariant> preset;
+    for (auto it = object.constBegin(); it != object.constEnd(); ++it)
+    {
+      const Input* named = nullptr;
+      for (const Input& input : std::as_const(_inputs))
+        if (input.name == it.key())
+          named = &input;
+      const SettingInfo::Type type = named ? named->setting.type() : SettingInfo::Text;
+      const bool isNumber = type == SettingInfo::Number || type == SettingInfo::Integer;
+      // A button is a Boolean too: only a switch can be set. A range is a point too: only a
+      // point can be set.
+      const bool isSwitch = named && named->type == Bool;
+      const bool isPoint = type == SettingInfo::Point;
+      if (!named || named->name == choice.name || !named->presets.isEmpty() || taken.contains(it.key()) ||
+          _presetsOfInputs.contains(it.key()) || !(isNumber || isSwitch || isPoint))
+      {
+        _warn(tr("%1: the PRESETS of %2 set %3, which is not a number, a switch or a point among the other "
+                 "inputs, or which other presets set: they are ignored.").arg(_fileName, choice.name, it.key()));
+        return false;
+      }
+      const QVariant minimum = named->setting.minimum();
+      const QVariant maximum = named->setting.maximum();
+      auto within = [&](double number) {
+        return (!minimum.isValid() || number >= minimum.toDouble()) && (!maximum.isValid() || number <= maximum.toDouble());
+      };
+      QVariant read;
+      if (isNumber && it.value().isDouble() && within(it.value().toDouble()))
+        read = it.value().toDouble();
+      else if (isSwitch && it.value().isBool())
+        read = it.value().toBool();
+      else if (isPoint && it.value().isArray())
+      {
+        const QJsonArray coordinates = it.value().toArray();
+        if (coordinates.size() == 2 && coordinates.at(0).isDouble() && coordinates.at(1).isDouble() &&
+            within(coordinates.at(0).toDouble()) && within(coordinates.at(1).toDouble()))
+          read = QPointF(coordinates.at(0).toDouble(), coordinates.at(1).toDouble());
+      }
+      if (!read.isValid())
+      {
+        _warn(tr("%1: the PRESETS of %2 give %3 a value it cannot have: they are ignored.")
+              .arg(_fileName, choice.name, it.key()));
+        return false;
+      }
+      preset.insert(it.key(), read);
+    }
+    if (preset.isEmpty())
+      ownValues++;
+    else if (names.isEmpty())
+      names = preset.keys();
+    else if (names != preset.keys())
+    {
+      _warn(tr("%1: the PRESETS of %2 do not all set the same inputs: they are ignored.").arg(_fileName, choice.name));
+      return false;
+    }
+    presets->append(preset);
+  }
+  if (ownValues != 1 || names.isEmpty())
+  {
+    _warn(tr("%1: the PRESETS of %2 need one empty object, for the values that match no preset, "
+             "and one preset at least: they are ignored.").arg(_fileName, choice.name));
+    return false;
+  }
+  return true;
 }
 
 bool IsfShader::_readActiveIf(const QJsonValue& value, const QString& owner, const QStringList& excluded,
@@ -740,6 +868,8 @@ void IsfShader::_readInput(const QJsonObject& object, int index)
   _readSettingKeys(object, input.setting);
   if (object.contains(QLatin1String(ACTIVE_IF_KEY)))
     _activeIfOfInputs.insert(name, object.value(QLatin1String(ACTIVE_IF_KEY)));
+  if (object.contains(QLatin1String(PRESETS_KEY)))
+    _presetsOfInputs.insert(name, object.value(QLatin1String(PRESETS_KEY)));
   _inputs.append(input);
 }
 
@@ -1114,6 +1244,31 @@ void IsfShader::_readSimulation(const QJsonValue& value)
     _simulation.blend = blend.toBool();
   else if (!blend.isUndefined())
     _warn(tr("%1: the BLEND of SIMULATION is neither true nor false: it is ignored.").arg(_fileName));
+
+  // Each button in a group of the inputs, by its label, as in GROUPS.
+  const QJsonValue buttonGroups = object.value(QLatin1String("BUTTON_GROUPS"));
+  if (!buttonGroups.isUndefined() && !buttonGroups.isObject())
+    _warn(tr("%1: the BUTTON_GROUPS of SIMULATION is not an object: it is ignored.").arg(_fileName));
+  const QJsonObject buttons = buttonGroups.toObject();
+  for (auto it = buttons.constBegin(); it != buttons.constEnd(); ++it)
+  {
+    if (!isOneOf(it.key(), SIMULATION_BUTTONS))
+    {
+      _warn(tr("%1: BUTTON_GROUPS of SIMULATION places %2, which is neither reset nor step: it is ignored.")
+              .arg(_fileName, it.key()));
+      continue;
+    }
+    const QString id = optionId(it.value().toString().trimmed());
+    bool named = false;
+    for (const Group& group : std::as_const(_groups))
+      if (!id.isEmpty() && group.id == id)
+        named = true;
+    if (named)
+      _simulation.buttonGroups.insert(it.key(), id);
+    else
+      _warn(tr("%1: BUTTON_GROUPS of SIMULATION puts %2 in no group of the inputs: it is ignored.")
+              .arg(_fileName, it.key()));
+  }
 }
 
 void IsfShader::_readCode(const QString& code)
