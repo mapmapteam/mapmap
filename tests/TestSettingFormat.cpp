@@ -49,6 +49,12 @@ void TestSettingFormat::decimalsFollowStep()
   QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.01)), 2);
   QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(5)), 0);
   QCOMPARE(SettingFormat::decimals(SettingInfo::integer("n", "N").step(0.5)), 0);
+  // Finer steps show what they need, up to four decimals.
+  QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.001)), 3);
+  QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.25)), 2);
+  QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.0005)), 4);
+  QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.00001)), 4);
+  QCOMPARE(SettingFormat::formatNumber(0.037, SettingInfo::number("f", "F").step(0.001), ENGLISH), QString("0.037"));
   // A 0..1 value shown in % with a step of 0.001 shows one decimal: 0.1 %.
   QCOMPARE(SettingFormat::decimals(opacity().step(0.001)), 1);
   // An open number without a unit shows tenths.
