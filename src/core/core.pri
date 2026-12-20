@@ -19,6 +19,8 @@ HEADERS += $$PWD/BlendMode.h \
     $$PWD/IsfUniforms.h \
     $$PWD/Generators.h \
     $$PWD/TextGenerator.h \
+    $$PWD/TextAnimation.h \
+    $$PWD/TextCells.h \
     $$PWD/GamepadEvent.h \
     $$PWD/IntermediateImage.h \
     $$PWD/Group.h \
@@ -68,6 +70,8 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/IsfUniforms.cpp \
     $$PWD/Generators.cpp \
     $$PWD/TextGenerator.cpp \
+    $$PWD/TextAnimation.cpp \
+    $$PWD/TextCells.cpp \
     $$PWD/GamepadEvent.cpp \
     $$PWD/IntermediateImage.cpp \
     $$PWD/Group.cpp \

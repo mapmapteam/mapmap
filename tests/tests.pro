@@ -55,6 +55,8 @@ HEADERS += \
     $$CORE/EffectTypes.h \
     $$CORE/Generators.h \
     $$CORE/TextGenerator.h \
+    $$CORE/TextAnimation.h \
+    $$CORE/TextCells.h \
     $$CORE/LegacyPatterns.h \
     $$CORE/PendingSource.h \
     $$CORE/Serializable.h \
@@ -122,6 +124,7 @@ HEADERS += \
     TestShapeRenderer.h \
     TestGenerators.h \
     TestTextGenerator.h \
+    TestTextAnimation.h \
     TestCanvasOverlay.h \
     TestHandleModeKeys.h \
     TestLevelSlider.h \
@@ -172,6 +175,8 @@ SOURCES += \
     $$CORE/EffectTypes.cpp \
     $$CORE/Generators.cpp \
     $$CORE/TextGenerator.cpp \
+    $$CORE/TextAnimation.cpp \
+    $$CORE/TextCells.cpp \
     $$CORE/LegacyPatterns.cpp \
     $$CORE/PendingSource.cpp \
     $$CORE/Serializable.cpp \
@@ -239,6 +244,7 @@ SOURCES += \
     TestShapeRenderer.cpp \
     TestGenerators.cpp \
     TestTextGenerator.cpp \
+    TestTextAnimation.cpp \
     TestCanvasOverlay.cpp \
     TestHandleModeKeys.cpp \
     TestLevelSlider.cpp \
