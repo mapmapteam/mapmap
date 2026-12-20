@@ -38,6 +38,7 @@ private slots:
   void colorSourceRows();
   void arrowsMoveByStepsShiftByTen();
   void openBoundHasSliderRange();
+  void sliderRangeWithinTheBounds();
   void controlsUseMapMapColors();
   void typedCommaIsAccepted();
   void refusedTextShowsValueAgain();

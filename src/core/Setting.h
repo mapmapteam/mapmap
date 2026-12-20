@@ -114,8 +114,9 @@ public:
 
   /// Sets the lowest and highest values; an invalid QVariant leaves that side open.
   SettingInfo& bounds(const QVariant& minimum, const QVariant& maximum);
-  /// Sets the values at both ends of the slider of a number with an open bound, such as a
-  /// speed; typed values may go beyond them, within the bounds.
+  /// Sets the values at both ends of the slider of a number, when they differ from its bounds,
+  /// such as a speed with an open bound or a size that rarely needs its largest values; typed
+  /// values may go beyond them, within the bounds.
   SettingInfo& sliderRange(double minimum, double maximum);
   /// Sets the increment of the interface; a strict step also rounds every written value.
   SettingInfo& step(double step, bool strict = false);
