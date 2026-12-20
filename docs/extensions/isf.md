@@ -166,11 +166,11 @@ Other ISF software ignores the key, and the shader works the same: it already ig
 
 ### Presets, MapMap's own
 
-A choice of a generator can be a list of presets: each option gives values to other inputs, and choosing it sets them. The key `PRESETS` of the choice lists, in the order of its options, one object per option, which names the inputs it sets with their values; one option has an empty object, for the values of one's own:
+A choice of a generator can be a list of presets: each option gives values to other inputs, and choosing it sets them. The presets of Reaction Diffusion are such presets of its Structure and Density. The key `PRESETS` of the choice lists, in the order of its options, one object per option, which names the inputs it sets with their values; one option has an empty object, for the values of one's own:
 
 ```json
 { "NAME": "preset", "TYPE": "long", "VALUES": [0, 1, 2], "LABELS": ["Spots", "Coral", "Custom"],
-  "PRESETS": [ { "style": [0.405, 1.0] }, { "style": [0.413, 0.459] }, {} ] }
+  "PRESETS": [ { "structure": 0.405, "density": 0.0 }, { "structure": 0.413, "density": 0.541 }, {} ] }
 ```
 
 - The choice shows the option whose values the inputs hold, however they were changed: by the panel, OSC, MCP or a link. When they match no preset, it shows the option of one's own values. Choosing that option brings back the last values of one's own.

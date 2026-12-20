@@ -2758,15 +2758,96 @@ void TestGenerators::noiseIsTheSameAtTheSameMoment()
 
 namespace {
 
-/// The named styles of Reaction Diffusion, and the seeds its test of life tries.
-const QStringList REACTION_DIFFUSION_STYLES = { "spots", "coral", "maze", "worms", "holes", "pulsing_spots", "chaos" };
+/// The presets of Reaction Diffusion, and the seeds its test of life tries.
+const QStringList REACTION_DIFFUSION_STYLES = { "embers", "reef", "cinders", "magma", "spots", "coral", "holes",
+                                                "sprinkles", "brain", "mold", "noodles", "twigs", "veining", "pebbles" };
 const QList<int> LIFE_SEEDS = { 1, 2, 3, 42, 999 };
 
-/// Generations after which a style must still live, and those during which it must move:
-/// three seconds, in which the rain, two drops a second at random, lets a drop fall but
-/// once in four hundred.
+/// Generations after which a preset must still live, and a while of three seconds.
 const int LIFE_GENERATIONS = 5000;
 const int MOVING_GENERATIONS = 1080;
+
+/// A change of preset: the generations a pattern is left to settle before it, those it is
+/// followed after it, and between two looks at the image, fewer than the watch waits before
+/// it sows drops again, so that an image that became empty is seen empty.
+const int SETTLING_GENERATIONS = 9000;
+const int CHANGE_GENERATIONS = 4500;
+const int LOOK_GENERATIONS = 300;
+
+/// The style keeps the pattern alive: a copy of the shader whose feeds are all so low that every
+/// pattern dies out, the generations it is given to do so, and those within which the drops
+/// sown again show.
+const char* const LIVING_FEED = "const float FEED_LEFT = 0.015;";
+const char* const DEAD_FEED = "const float FEED_LEFT = 0.0001;";
+const char* const LIVING_FEED_RIGHT = "const float FEED_RIGHT = 0.0975;";
+const char* const DEAD_FEED_RIGHT = "const float FEED_RIGHT = 0.0001;";
+const int DYING_GENERATIONS = 3000;
+const int SOWN_AGAIN_GENERATIONS = 3000;
+const int SOWN_AGAIN_LOOK_GENERATIONS = 90;
+
+/// The test of the motions: a preset that ends up still, the generations it is left to
+/// settle, and those over which Drift and Flow keep it changing, looked at every so many.
+const char* const STILL_STYLE = "holes";
+const int MOTION_SETTLING_GENERATIONS = 9000;
+const int MOTION_GENERATIONS = 7200;
+const int MOTION_LOOK_GENERATIONS = 360;
+
+/// The test of Add Drop on an empty image: the generations after which its drop must still be
+/// seen, a second and then ten seconds, and the preset whose pattern does not grow from it;
+/// Twigs keeps one spot.
+const int ADDED_SHORT_LIFE = 360;
+const int ADDED_LONG_LIFE = 3600;
+const char* const ADDED_DROP_KEEPS_ONE_SPOT = "twigs";
+
+/// The test of Midpoint: the generations the pattern grows for, and the midpoints tried, from
+/// the thickest pattern to the thinnest.
+const int MIDPOINT_GENERATIONS = 1800;
+const double TRIED_MIDPOINTS[] = { 0.2, 0.5, 0.8 };
+
+/// The test of the smoothed reading: a grid of 128 cells shown on an image of 1024 pixels, 8
+/// pixels to a cell; the columns of pixels that fall on the middles of the cells, where the
+/// straight blend between four cells bends; the generations the pattern grows for; and how much
+/// more the shade may bend there than elsewhere, on average.
+const int SMOOTH_GRID = 128;
+const int SMOOTH_IMAGE = 1024;
+const int SMOOTH_PIXELS_PER_CELL = SMOOTH_IMAGE / SMOOTH_GRID;
+const int SMOOTH_GENERATIONS = 1800;
+const double MOST_BEND_RATIO = 1.5;
+
+/// The largest drop, in cells, which the samples of the image see.
+const double LARGEST_DROP = 26.0;
+
+/// Densities of the drops of the start, below and above the 20 % of the file.
+const double FEW_START_DROPS = 0.02;
+const double MANY_START_DROPS = 0.6;
+
+/// The test of Drop Density: the densities and the sizes of drops it is tried with, the
+/// grid sizes, 0 for Follow Resolution, the image it follows then, and the bounds of the share
+/// of the image the drops cover, times the density: below it, as drops overlap, and a little
+/// above it, as the samples of the image are few. Each grid is drawn at its own size, a pixel
+/// for a cell, so that the drawing does not spread the drops.
+const double TRIED_DENSITIES[] = { 0.1, 0.3 };
+const double TRIED_DROP_SIZES[] = { 4.0, 26.0 };
+const int TRIED_GRID_SIZES[] = { 128, 256, 512, 1024, 0 };
+const int FOLLOWED_RESOLUTION = 128;
+const double LEAST_COVER = 0.6;
+const double MOST_COVER = 1.15;
+
+/// A rectangular image, twice as wide as high, drawn a pixel for a cell at a Grid Size of its
+/// height, and the density tried on it.
+const int WIDE_WIDTH = 512;
+const int WIDE_HEIGHT = 256;
+const double WIDE_DENSITY = 0.3;
+
+/// The test of Drop Size on grids of every size: the grid of the file, the other grids, how far
+/// the cells a drop covers may differ from those on the first, as its place falls otherwise
+/// between the cells, and the presets whose drops of the start died out on those grids when
+/// Drop Size counted in parts of the grid, left the generations of ten seconds.
+const int REFERENCE_GRID_SIZE = 256;
+const int OTHER_GRID_SIZES[] = { 128, 1024 };
+const double SAME_DROP_TOLERANCE = 0.1;
+const char* const FRAGILE_PRESETS[] = { "spots", "cinders", "sprinkles" };
+const int OTHER_GRID_LIFE = 3600;
 
 /// A difference of red, out of 255, that is a change; and the least spread of red, between
 /// the darkest and the lightest pixel, of an image that is not plain.
@@ -2776,18 +2857,16 @@ const int PLAIN_SPREAD = 32;
 /// One pixel in so many, across and down, is compared.
 const int SAMPLE_STEP = 4;
 
-/// The test of the rain: an image of a pixel a cell; drops of a tenth of the grid across,
-/// which the samples see; 600 drops a minute, one every 36 generations at the 360 a second of
-/// the file; how many irregular waits are measured, the longest one waited for, and the
-/// bounds of their mean, in mean waits, wide enough for the chance of so few.
-const int RAIN_TEST_SIZE = 256;
-const double RAIN_TEST_DROP = 0.1;
-const double RAIN_TEST_PER_MINUTE = 600.0;
-const int RAIN_TEST_PERIOD = 36;
-const int RAIN_TEST_DROPS = 24;
-const int RAIN_TEST_LONGEST_WAIT = 400;
-const double RAIN_TEST_LOW_MEAN = 0.5;
-const double RAIN_TEST_HIGH_MEAN = 1.6;
+/// Returns how many pixels of an image are lighter than black, the colour of an empty image.
+int coveredPixels(const QImage& image)
+{
+  int covered = 0;
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 0; x < image.width(); x++)
+      if (image.pixelColor(x, y).red() > CHANGE_LEVEL)
+        covered++;
+  return covered;
+}
 
 /// Returns a new Reaction Diffusion, drawn at the size of the tests and stopped: its
 /// generations go by Step only.
@@ -2859,26 +2938,72 @@ void TestGenerators::reactionDiffusionDeclaresItsSettings()
   GeneratorPtr rd = shippedFromItsFile("reaction-diffusion.fs");
   QVERIFY(rd);
   const QStringList paths = leafPaths(*rd);
-  // Speed, Reset and Step of every simulation, then the pattern, the colours, and Advanced.
-  QStringList expected = { "speed", "reset", "step", "seed", "style", "scale", "clear",
-                           "drop_size", "rain", "irregularity", "add_drops" };
+  // Speed of every simulation; the pattern, with Reset beside the buttons of the file; the
+  // colours, the motions, the start, the view, and Advanced, with Step.
+  QStringList expected = { "speed", "preset", "structure", "density", "reset", "clear", "add_drop" };
   QCOMPARE(paths.mid(paths.indexOf("speed"), expected.size()), expected);
-  QVERIFY(paths.indexOf("palette") > paths.indexOf("add_drops"));
+  QVERIFY(paths.indexOf("midpoint") == paths.indexOf("softness") + 1);
+  expected = { "drift", "flow", "variation", "seed", "coverage", "drop_size", "auto_reset",
+               "position", "scale", "rotation", "neighbors", "grid_size", "step" };
+  QCOMPARE(paths.mid(paths.indexOf("drift")), expected);
+  QVERIFY(paths.indexOf("palette") > paths.indexOf("add_drop") && paths.indexOf("palette") < paths.indexOf("drift"));
+  QCOMPARE(rd->settings()->find("structure")->info().unit(), SettingInfo::Percent);
+  QCOMPARE(rd->settings()->find("density")->info().unit(), SettingInfo::Percent);
+  QCOMPARE(rd->settings()->find("position")->info().type(), SettingInfo::Point);
+  QCOMPARE(rd->settings()->find("rotation")->info().unit(), SettingInfo::Degrees);
+  QCOMPARE(rd->settings()->find("drift")->value().toDouble(), 0.0);
+  QCOMPARE(rd->settings()->find("flow")->value().toDouble(), 0.0);
+  QCOMPARE(rd->settings()->find("variation")->info().unit(), SettingInfo::Percent);
+  QCOMPARE(rd->settings()->find("auto_reset")->value().toBool(), true);
+  QCOMPARE(rd->settings()->find("coverage")->info().unit(), SettingInfo::Percent);
+  QCOMPARE(rd->settings()->find("grid_size")->value().toString(), QString("256"));
   QCOMPARE(rd->settings()->find("drop_size")->info().type(), SettingInfo::Range);
-  QCOMPARE(rd->settings()->find("rain")->info().unit(), SettingInfo::PerMinute);
-  QCOMPARE(paths.mid(paths.size() - 3), QStringList({ "feed", "kill", "neighbors" }));
-  QVERIFY(rd->settings()->find("add_drops")->info().isMomentary());
+  QCOMPARE(rd->settings()->find("drop_size")->info().unit(), SettingInfo::Cells);
+  QCOMPARE(rd->imageShape(), Generator::RectangularImage);
+  QVERIFY(rd->settings()->find("add_drop")->info().isMomentary());
   QVERIFY(rd->settings()->find("clear")->info().isMomentary());
-  QCOMPARE(rd->settings()->find("style")->value().toString(), QString("spots"));
   QCOMPARE(rd->settings()->find("neighbors")->value().toString(), QString("fast"));
 
-  // Advanced is folded; Feed and Kill count in the Custom style only.
+  // The groups, in their order; Reset in Pattern and Step in Advanced, as the file says;
+  // Advanced is folded.
+  QStringList groups;
   for (const SettingDisplayGroup& group : rd->settings()->displayGroups())
+  {
+    groups << group.id;
     QCOMPARE(group.collapsedByDefault, group.id == "advanced");
-  QVERIFY(!rd->settings()->find("feed")->isActive());
-  QVERIFY(rd->settings()->find("style")->setValue("custom"));
-  QVERIFY(rd->settings()->find("feed")->isActive());
-  QVERIFY(rd->settings()->find("kill")->isActive());
+  }
+  QCOMPARE(groups, QStringList({ "pattern", "color", "motion", "drops", "view", "advanced" }));
+  QCOMPARE(rd->settings()->find("reset")->info().displayGroup(), QString("pattern"));
+  QCOMPARE(rd->settings()->find("step")->info().displayGroup(), QString("advanced"));
+  // From black to white by default, as Gradient, so as not to suggest colours.
+  QCOMPARE(rd->settings()->find("palette")->value().toString(), QString("two_colors"));
+  QCOMPARE(rd->settings()->find("color_a")->value().value<QColor>(), QColor(Qt::black));
+  QCOMPARE(rd->settings()->find("color_b")->value().value<QColor>(), QColor(Qt::white));
+  QCOMPARE(rd->settings()->find("speed")->info().displayGroup(), QString());
+
+  // The presets are places of Structure and Density, which are beside them: a preset sets
+  // them, and moving one makes the preset Custom. The project keeps Structure and Density.
+  Setting* preset = rd->settings()->find("preset");
+  Setting* structure = rd->settings()->find("structure");
+  Setting* density = rd->settings()->find("density");
+  QCOMPARE(preset->value().toString(), QString("spots"));
+  QVERIFY(!preset->info().isStored());
+  QVERIFY(preset->setValue("noodles"));
+  QCOMPARE(structure->value().toDouble(), 0.881);
+  QCOMPARE(density->value().toDouble(), 0.406);
+  QVERIFY(density->setValue(0.5));
+  QCOMPARE(preset->value().toString(), QString("custom"));
+  QVERIFY(density->setValue(0.406));
+  QCOMPARE(preset->value().toString(), QString("noodles"));
+  QVERIFY(structure->setValue(0.8));
+  QCOMPARE(preset->value().toString(), QString("custom"));
+  QVERIFY(structure->setValue(0.881));
+  QCOMPARE(preset->value().toString(), QString("noodles"));
+  for (const QString& named : REACTION_DIFFUSION_STYLES)
+  {
+    QVERIFY(preset->setValue(named));
+    QCOMPARE(preset->value().toString(), named);
+  }
 }
 
 void TestGenerators::reactionDiffusionStaysAlive_data()
@@ -2902,20 +3027,124 @@ void TestGenerators::reactionDiffusionStaysAlive()
 
   std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
   QVERIFY(rd);
-  QVERIFY(rd->settings()->find("style")->setValue(style));
+  QVERIFY(rd->settings()->find("preset")->setValue(style));
   QVERIFY(rd->settings()->find("seed")->setValue(seed));
   // The whole grid, where every drop shows.
   QVERIFY(rd->settings()->find("scale")->setValue(1.0));
   drawnImage(*rd);
 
-  // After 5000 generations, a pattern, which the rain keeps moving.
-  const QImage alive = advanced(*rd, LIFE_GENERATIONS);
-  QVERIFY2(redSpread(alive) > PLAIN_SPREAD, "the pattern died out");
-  QVERIFY2(changedPixels(alive, advanced(*rd, MOVING_GENERATIONS)) > 0, "the pattern stopped");
+  // After 5000 generations, 5000 more and 5000 more, a pattern: it may end up still, but it does not
+  // die out.
+  QVERIFY2(redSpread(advanced(*rd, LIFE_GENERATIONS)) > PLAIN_SPREAD, "the pattern died out");
+  QVERIFY2(redSpread(advanced(*rd, LIFE_GENERATIONS)) > PLAIN_SPREAD, "the pattern died out later");
 
-  // Without rain, it may end up still, but it does not die out.
-  QVERIFY(rd->settings()->find("rain")->setValue(0.0));
-  QVERIFY2(redSpread(advanced(*rd, LIFE_GENERATIONS)) > PLAIN_SPREAD, "the pattern died out without rain");
+  QVERIFY2(redSpread(advanced(*rd, LIFE_GENERATIONS)) > PLAIN_SPREAD, "the pattern died out at last");
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionLivesThroughAChangeOfPattern_data()
+{
+  QTest::addColumn<QString>("from");
+  QTest::addColumn<QString>("to");
+  // Changes that empty the image when feed and kill jump at once.
+  QTest::newRow("coral to spots") << "coral" << "spots";
+  QTest::newRow("holes to brain") << "holes" << "brain";
+  QTest::newRow("noodles to cinders") << "noodles" << "cinders";
+  QTest::newRow("veining to embers") << "veining" << "embers";
+}
+
+void TestGenerators::reactionDiffusionLivesThroughAChangeOfPattern()
+{
+  QFETCH(QString, from);
+  QFETCH(QString, to);
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("preset")->setValue(from));
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  drawnImage(*rd);
+  QVERIFY(redSpread(advanced(*rd, SETTLING_GENERATIONS)) > PLAIN_SPREAD);
+
+  // The style glides to that of the new preset: the pattern turns into the new one, and the image
+  // is never empty on the way.
+  QVERIFY(rd->settings()->find("preset")->setValue(to));
+  for (int generation = 0; generation < CHANGE_GENERATIONS; generation += LOOK_GENERATIONS)
+    QVERIFY2(redSpread(advanced(*rd, LOOK_GENERATIONS)) > PLAIN_SPREAD,
+             qPrintable(QString("the image became empty %1 generations after the change").arg(generation)));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionResetsItselfWhenEmpty()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // The style keeps every pattern alive: a copy of the shader where nothing lives.
+  QFile file(QDir(QStringLiteral(MAPMAP_SHADERS_SOURCE_DIR)).filePath(QStringLiteral("reaction-diffusion.fs")));
+  QVERIFY(file.open(QIODevice::ReadOnly));
+  QByteArray text = file.readAll();
+  QVERIFY(text.contains(LIVING_FEED) && text.contains(LIVING_FEED_RIGHT));
+  text.replace(LIVING_FEED, DEAD_FEED).replace(LIVING_FEED_RIGHT, DEAD_FEED_RIGHT);
+  IsfGenerator rd(IsfGenerator::ShaderPtr(new IsfShader(
+    IsfShader::fromText(text, QStringLiteral("test.shaders:dead.fs"), QStringLiteral("dead.fs")))));
+  rd.setResolution(SIZE);
+  rd.settings()->find("speed")->setValue(0.0);
+  rd.play();
+  QVERIFY(rd.settings()->find("scale")->setValue(1.0));
+  QVERIFY(rd.settings()->find("auto_reset")->setValue(false));
+  drawnImage(rd);
+
+  // The pattern dies out; Auto Reset off, the image stays empty.
+  int dying = 0;
+  while (redSpread(advanced(rd, LOOK_GENERATIONS)) > 1 && dying < DYING_GENERATIONS)
+    dying += LOOK_GENERATIONS;
+  QVERIFY2(dying < DYING_GENERATIONS, "the pattern did not die out");
+  QVERIFY2(redSpread(advanced(rd, SOWN_AGAIN_GENERATIONS)) <= 1, "drops were sown with Auto Reset off");
+
+  // On: nobody adds a drop, yet drops come back, those of the start sown again; here, they die
+  // out again.
+  QVERIFY(rd.settings()->find("auto_reset")->setValue(true));
+  bool sown = false;
+  for (int generation = 0; generation < SOWN_AGAIN_GENERATIONS && !sown; generation += SOWN_AGAIN_LOOK_GENERATIONS)
+    sown = redSpread(advanced(rd, SOWN_AGAIN_LOOK_GENERATIONS)) > PLAIN_SPREAD;
+  QVERIFY2(sown, "no drops were sown again");
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionKeepsMovingWithDriftAndFlow()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("preset")->setValue(STILL_STYLE));
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  drawnImage(*rd);
+  advanced(*rd, MOTION_SETTLING_GENERATIONS);
+
+  // At full Drift and Flow, a pattern that would end up still keeps changing, and lives.
+  QVERIFY(rd->settings()->find("drift")->setValue(1.0));
+  QVERIFY(rd->settings()->find("flow")->setValue(1.0));
+  QImage before = advanced(*rd, MOTION_LOOK_GENERATIONS);
+  for (int generation = 0; generation < MOTION_GENERATIONS; generation += MOTION_LOOK_GENERATIONS)
+  {
+    const QImage after = advanced(*rd, MOTION_LOOK_GENERATIONS);
+    QVERIFY2(redSpread(after) > PLAIN_SPREAD, qPrintable(QString("the pattern died out after %1 generations").arg(generation)));
+    QVERIFY2(changedPixels(before, after) > 0, qPrintable(QString("the pattern stopped after %1 generations").arg(generation)));
+    before = after;
+  }
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 
@@ -2929,8 +3158,6 @@ void TestGenerators::reactionDiffusionAnswersItsButtons()
 
   std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
   QVERIFY(rd);
-  // No rain: only the buttons throw drops.
-  QVERIFY(rd->settings()->find("rain")->setValue(0.0));
   const QImage start = drawnImage(*rd);
   QVERIFY2(redSpread(start) > PLAIN_SPREAD, "no drops at the start");
   const QImage grown = advanced(*rd, MOVING_GENERATIONS);
@@ -2942,7 +3169,7 @@ void TestGenerators::reactionDiffusionAnswersItsButtons()
   QCOMPARE(rd->generationCount(), generations);
 
   // Another style goes on from the pattern there is.
-  QVERIFY(rd->settings()->find("style")->setValue("maze"));
+  QVERIFY(rd->settings()->find("preset")->setValue("brain"));
   advanced(*rd, 1);
   QCOMPARE(rd->generationCount(), generations + 1);
 
@@ -2952,21 +3179,48 @@ void TestGenerators::reactionDiffusionAnswersItsButtons()
   QVERIFY(redSpread(cleared) <= 1);
   QVERIFY(redSpread(advanced(*rd, MOVING_GENERATIONS)) <= 1);
 
-  // Add throws drops, without starting again.
-  const int beforeDrops = rd->generationCount();
-  QVERIFY(rd->settings()->find("add_drops")->setValue(true));
-  QVERIFY(redSpread(advanced(*rd, 1)) > PLAIN_SPREAD);
-  QCOMPARE(rd->generationCount(), beforeDrops + 1);
+  // Add Drop throws a few drops, of a Drop Size, without starting again: the whole grid is
+  // looked at, with a drop large enough to be seen.
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  QVERIFY(rd->settings()->find("drop_size")->setValue(QPointF(LARGEST_DROP, LARGEST_DROP)));
+  const int beforeDrop = rd->generationCount();
+  QVERIFY(rd->settings()->find("add_drop")->setValue(true));
+  const QImage oneDrop = advanced(*rd, 1);
+  QVERIFY(redSpread(oneDrop) > PLAIN_SPREAD);
+  QCOMPARE(rd->generationCount(), beforeDrop + 1);
+  // A few drops of 26 cells at most, a tenth of the grid of 256, cover less than a twentieth
+  // of the image.
+  const int samples = (SIZE / SAMPLE_STEP) * (SIZE / SAMPLE_STEP);
+  const int covered = changedPixels(cleared, oneDrop);
+  QVERIFY2(covered > 0 && covered <= samples / 20, qPrintable(QString("%1 samples of %2 changed").arg(covered).arg(samples)));
+  QVERIFY(rd->settings()->find("drop_size")->setValue(rd->settings()->find("drop_size")->info().defaultValue()));
 
   // Reset starts again from the drops of the seed.
   QVERIFY(rd->settings()->find("reset")->setValue(true));
   QVERIFY(rd->settings()->find("scale")->setValue(rd->settings()->find("scale")->info().defaultValue()));
   QCOMPARE(changedPixels(start, drawnImage(*rd)), 0);
   QCOMPARE(rd->generationCount(), 1);
+
+  // Drop Density and Drop Size change the next start, not the simulation there is: the
+  // whole grid is looked at, after Reset, with fewer and smaller drops, then more and larger.
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const int usual = changedPixels(cleared, drawnImage(*rd));
+  const int afterReset = rd->generationCount();
+  QVERIFY(rd->settings()->find("coverage")->setValue(FEW_START_DROPS));
+  QCOMPARE(rd->generationCount(), afterReset);
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const int few = changedPixels(cleared, drawnImage(*rd));
+  QVERIFY2(few > 0 && few < usual, qPrintable(QString("%1 samples covered with few drops, %2 usually").arg(few).arg(usual)));
+  QVERIFY(rd->settings()->find("coverage")->setValue(MANY_START_DROPS));
+  QVERIFY(rd->settings()->find("drop_size")->setValue(QPointF(LARGEST_DROP, LARGEST_DROP)));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const int many = changedPixels(cleared, drawnImage(*rd));
+  QVERIFY2(many > usual, qPrintable(QString("%1 samples covered with many large drops, %2 usually").arg(many).arg(usual)));
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 
-void TestGenerators::reactionDiffusionRainsAtItsRhythm()
+void TestGenerators::reactionDiffusionDropsCoverTheirDensity()
 {
   OffscreenContext gl;
   if (!gl.ok)
@@ -2974,49 +3228,220 @@ void TestGenerators::reactionDiffusionRainsAtItsRhythm()
   if (!FloatImages::isSupported())
     QSKIP("No images of floating-point numbers on this machine");
 
-  // The whole grid, a pixel a cell, with large drops that the samples of the image see.
+  // The drops of the start cover about the share of the image that Drop Density says, small
+  // or large, on a grid of any size: the larger the drops, the fewer. Empty is black.
   std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
   QVERIFY(rd);
-  rd->setResolution(RAIN_TEST_SIZE);
-  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
-  QVERIFY(rd->settings()->find("drop_size")->setValue(QPointF(RAIN_TEST_DROP, RAIN_TEST_DROP)));
-  QVERIFY(rd->settings()->find("rain")->setValue(RAIN_TEST_PER_MINUTE));
-  QVERIFY(rd->settings()->find("irregularity")->setValue(0.0));
-  drawnImage(*rd);
-
-  // Regular: after Clear, at generation 1, the first drop falls at generation 36, a tenth of
-  // a second at 360 generations a second, and the next one 36 generations later.
-  QVERIFY(rd->settings()->find("clear")->setValue(true));
-  QVERIFY(redSpread(advanced(*rd, RAIN_TEST_PERIOD - 1)) <= 1);
-  QVERIFY2(redSpread(advanced(*rd, 1)) > PLAIN_SPREAD, "no drop at its time");
-  QVERIFY(rd->settings()->find("clear")->setValue(true));
-  QVERIFY(redSpread(advanced(*rd, RAIN_TEST_PERIOD - 1)) <= 1);
-  QVERIFY2(redSpread(advanced(*rd, 1)) > PLAIN_SPREAD, "no second drop at its time");
-
-  // Irregular: the waits differ, and their mean stays near the mean wait.
-  QVERIFY(rd->settings()->find("irregularity")->setValue(1.0));
-  QList<int> waits;
-  int total = 0;
-  for (int drop = 0; drop < RAIN_TEST_DROPS; drop++)
+  for (const int grid : TRIED_GRID_SIZES)
   {
-    QVERIFY(rd->settings()->find("clear")->setValue(true));
-    advanced(*rd, 1);
-    int wait = 1;
-    while (redSpread(advanced(*rd, 1)) <= 1 && wait < RAIN_TEST_LONGEST_WAIT)
-      wait++;
-    waits << wait;
-    total += wait;
+    const int side = grid ? grid : FOLLOWED_RESOLUTION;
+    rd->setResolution(side);
+    const int samples = (side / SAMPLE_STEP) * (side / SAMPLE_STEP);
+    QVERIFY(rd->settings()->find("grid_size")->setValue(grid ? QString::number(grid) : QString("follow_resolution")));
+    for (const double size : TRIED_DROP_SIZES)
+      for (const double density : TRIED_DENSITIES)
+      {
+        QVERIFY(rd->settings()->find("drop_size")->setValue(QPointF(size, size)));
+        QVERIFY(rd->settings()->find("coverage")->setValue(density));
+        QVERIFY(rd->settings()->find("reset")->setValue(true));
+        const QImage start = drawnImage(*rd);
+        QCOMPARE(rd->generationCount(), 1);
+        int covered = 0;
+        for (int y = 0; y < start.height(); y += SAMPLE_STEP)
+          for (int x = 0; x < start.width(); x += SAMPLE_STEP)
+            if (start.pixelColor(x, y).red() > CHANGE_LEVEL)
+              covered++;
+        const double share = double(covered) / samples;
+        QVERIFY2(share >= LEAST_COVER * density && share <= MOST_COVER * density,
+                 qPrintable(QString("grid %1, drops of %2: %3 of the image covered for a density of %4")
+                              .arg(grid).arg(size).arg(share).arg(density)));
+      }
   }
-  std::sort(waits.begin(), waits.end());
-  QVERIFY2(waits.first() != waits.last(), "the waits are all the same");
-  const double mean = double(total) / RAIN_TEST_DROPS;
-  QVERIFY2(mean > RAIN_TEST_PERIOD * RAIN_TEST_LOW_MEAN && mean < RAIN_TEST_PERIOD * RAIN_TEST_HIGH_MEAN,
-           qPrintable(QString("mean wait %1").arg(mean)));
 
-  // No rain: no drop.
-  QVERIFY(rd->settings()->find("rain")->setValue(0.0));
+  // On a rectangular image, the grid takes its proportions, Grid Size cells along the shorter
+  // side, and the drops cover the same share of it.
+  rd->setImageSize(WIDE_WIDTH, WIDE_HEIGHT);
+  QVERIFY(rd->settings()->find("grid_size")->setValue(QString::number(WIDE_HEIGHT)));
+  QVERIFY(rd->settings()->find("drop_size")->setValue(rd->settings()->find("drop_size")->info().defaultValue()));
+  QVERIFY(rd->settings()->find("coverage")->setValue(WIDE_DENSITY));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const QImage wide = drawnImage(*rd);
+  QCOMPARE(wide.size(), QSize(WIDE_WIDTH, WIDE_HEIGHT));
+  const double wideShare = double(coveredPixels(wide)) / (WIDE_WIDTH * WIDE_HEIGHT);
+  QVERIFY2(wideShare >= LEAST_COVER * WIDE_DENSITY && wideShare <= MOST_COVER * WIDE_DENSITY,
+           qPrintable(QString("%1 of a wide image covered for a density of %2").arg(wideShare).arg(WIDE_DENSITY)));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionDropsKeepTheirSizeInCells()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // Drop Size counts on a grid of 256 cells, whatever Grid Size: Add Drop covers as many cells
+  // on a smaller grid or a larger one, each drawn a pixel for a cell.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("auto_reset")->setValue(false));
+  const auto thrownOn = [&rd](int grid) {
+    rd->setResolution(grid);
+    // Each grid starts again, so that Add Drop falls at the same generation and draws the
+    // same drops, then Clear empties it.
+    rd->settings()->find("grid_size")->setValue(QString::number(grid));
+    rd->settings()->find("reset")->setValue(true);
+    advanced(*rd, 1);
+    rd->settings()->find("clear")->setValue(true);
+    advanced(*rd, 1);
+    rd->settings()->find("add_drop")->setValue(true);
+    return coveredPixels(advanced(*rd, 1));
+  };
+  const int reference = thrownOn(REFERENCE_GRID_SIZE);
+  QVERIFY(reference > 0);
+  for (const int grid : OTHER_GRID_SIZES)
+  {
+    const int thrown = thrownOn(grid);
+    QVERIFY2(qAbs(thrown - reference) <= SAME_DROP_TOLERANCE * reference,
+             qPrintable(QString("%1 cells thrown on a grid of %2, %3 on one of %4").arg(thrown).arg(grid).arg(reference).arg(REFERENCE_GRID_SIZE)));
+  }
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionLivesOnOtherGrids_data()
+{
+  QTest::addColumn<QString>("style");
+  QTest::addColumn<int>("grid");
+  for (const int grid : OTHER_GRID_SIZES)
+    for (const char* const style : FRAGILE_PRESETS)
+      QTest::newRow(qPrintable(QString("%1 %2").arg(style).arg(grid))) << QString(style) << grid;
+}
+
+void TestGenerators::reactionDiffusionLivesOnOtherGrids()
+{
+  QFETCH(QString, style);
+  QFETCH(int, grid);
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // On a smaller grid or a larger one, the drops of the start still live after ten seconds,
+  // Auto Reset off, in the presets that are the first to die out.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  rd->setResolution(grid);
+  QVERIFY(rd->settings()->find("auto_reset")->setValue(false));
+  QVERIFY(rd->settings()->find("grid_size")->setValue(QString::number(grid)));
+  QVERIFY(rd->settings()->find("preset")->setValue(style));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  QVERIFY2(coveredPixels(advanced(*rd, OTHER_GRID_LIFE)) > 0, "the drops of the start died out within ten seconds");
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionGrowsFromAddedDrops_data()
+{
+  QTest::addColumn<QString>("style");
+  for (const QString& style : REACTION_DIFFUSION_STYLES)
+    QTest::newRow(qPrintable(style)) << style;
+}
+
+void TestGenerators::reactionDiffusionGrowsFromAddedDrops()
+{
+  QFETCH(QString, style);
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // After Clear, the drop of Add Drop is seen to live in every preset, Auto Reset off: the
+  // pattern grows from it, but in Twigs, which keeps one spot.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("auto_reset")->setValue(false));
+  QVERIFY(rd->settings()->find("preset")->setValue(style));
+  advanced(*rd, 1);
   QVERIFY(rd->settings()->find("clear")->setValue(true));
-  QVERIFY(redSpread(advanced(*rd, RAIN_TEST_LONGEST_WAIT)) <= 1);
+  QCOMPARE(coveredPixels(advanced(*rd, 1)), 0);
+  QVERIFY(rd->settings()->find("add_drop")->setValue(true));
+  const int thrown = coveredPixels(advanced(*rd, 1));
+  QVERIFY(thrown > 0);
+  const int afterASecond = coveredPixels(advanced(*rd, ADDED_SHORT_LIFE));
+  QVERIFY2(afterASecond > 0, "the drop died out within a second");
+  const int afterTenSeconds = coveredPixels(advanced(*rd, ADDED_LONG_LIFE - ADDED_SHORT_LIFE));
+  QVERIFY2(afterTenSeconds > 0, "the drop died out within ten seconds");
+  if (style != QLatin1String(ADDED_DROP_KEEPS_ONE_SPOT))
+    QVERIFY2(afterTenSeconds > thrown, qPrintable(QString("%1 pixels thrown, %2 after ten seconds").arg(thrown).arg(afterTenSeconds)));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionMidpointMovesTheEdge()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // Sharp black and white: the lower the midpoint, the more of the pattern is white, the
+  // simulation unchanged.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("softness")->setValue(0.0));
+  advanced(*rd, MIDPOINT_GENERATIONS);
+  int previous = SIZE * SIZE + 1;
+  for (const double midpoint : TRIED_MIDPOINTS)
+  {
+    QVERIFY(rd->settings()->find("midpoint")->setValue(midpoint));
+    const int white = coveredPixels(drawnImage(*rd));
+    QVERIFY2(white < previous, qPrintable(QString("%1 pixels lit at a midpoint of %2, %3 before").arg(white).arg(midpoint).arg(previous)));
+    previous = white;
+  }
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionShowsLargeCellsSmoothly()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // Blended, on cells of 8 pixels: the shade bends as much on the middles of the cells as
+  // between them. A straight blend between four cells would bend there only.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  rd->setResolution(SMOOTH_IMAGE);
+  QVERIFY(rd->settings()->find("grid_size")->setValue(QString::number(SMOOTH_GRID)));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const QImage image = advanced(*rd, SMOOTH_GENERATIONS);
+  double onMiddles = 0.0;
+  double elsewhere = 0.0;
+  int middles = 0;
+  int others = 0;
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 1; x + 1 < image.width(); x++)
+    {
+      const int bend = std::abs(image.pixelColor(x - 1, y).red() - 2 * image.pixelColor(x, y).red()
+                                + image.pixelColor(x + 1, y).red());
+      const int column = x % SMOOTH_PIXELS_PER_CELL;
+      if (column == SMOOTH_PIXELS_PER_CELL / 2 - 1 || column == SMOOTH_PIXELS_PER_CELL / 2)
+      {
+        onMiddles += bend;
+        middles++;
+      }
+      else
+      {
+        elsewhere += bend;
+        others++;
+      }
+    }
+  const double ratio = (onMiddles / middles) / (elsewhere / others);
+  QVERIFY2(ratio < MOST_BEND_RATIO, qPrintable(QString("the shade bends %1 times more on the middles of the cells").arg(ratio)));
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 
