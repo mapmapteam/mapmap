@@ -281,7 +281,9 @@ ButtonControl::ButtonControl(SettingGroup* root, const QString& path, QWidget* p
   QHBoxLayout* layout = new QHBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
   layout->addWidget(_button);
-  setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+  // As wide as its row, which shows no label: the button bears its name.
+  _button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+  setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   if (Setting* current = setting()) {
     _button->setText(current->info().label());
     _button->setToolTip(current->info().description());

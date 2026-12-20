@@ -78,6 +78,7 @@ private slots:
   void colorCodeIsWrittenAndRemembered();
   void colorOpacityIsEditableWhereAllowed();
   void buttonPressesItsSetting();
+  void buttonsThatFollowShareARow();
   void groupHeaderIsMadeWithTheRows();
   void inactiveRowIsPaleButEditable();
   void editInThePageRelightsARow();
