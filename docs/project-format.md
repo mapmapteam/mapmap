@@ -118,8 +118,24 @@ A source of type `mapmap:text` draws a text on a transparent background. Besides
 | `style` | `fill`, `outline` or `both`, where the outline goes around the filled letters. |
 | `outline_width` | The thickness of the outline, as a share of the size of the letters, from 0 to 1. |
 | `smooth` | A boolean: the edges of the letters are smoothed. |
+| `scroll` | How the whole text goes along a course that loops: `none`, `horizontal` or `vertical`. |
+| `speed` | How many times a minute the text goes through its course, from 0. |
+| `reverse` | A boolean: the text scrolls the other way, with the direction of reading, or down. |
+| `offset` | A shift added to the place of the text in its course, as a share of the course, from 0 to 1. |
+| `animation` | `none` for a text that does not arrive, or the preset that the five settings below match: `appear`, `fade`, `slide`, `zoom`, `spin`, `bounce`, or `custom` when they match none. Those settings are written too, and read after it: a file that lacks some takes them from its preset. |
+| `animation_unit` | What arrives one after the other: `letter`, `word`, `line` or `all`. |
+| `animation_easing` | How each part comes to its place: `instant`, `linear`, `smooth`, `overshoot`, `elastic` or `bounce`. |
+| `animation_fade` | A boolean: each part starts hidden. |
+| `animation_from` | The side each part comes from, one size of the letters away: `none`, `below`, `above`, `left` or `right`. |
+| `animation_rotation` | How much each part is turned when it starts, in degrees, clockwise, from -720 to 720. |
+| `animation_scale` | The size of each part when it starts, from 0, nothing, to 10; 1 is its own size. |
+| `animation_duration` | The seconds that the whole text takes to arrive, whatever its length. |
+| `animation_stagger` | How the parts follow one another, from 0, all together, to 1, each once the one before has arrived. |
+| `animation_hold` | The seconds that the text stays once it has arrived. |
+| `animation_exit` | A boolean: the text leaves after the hold, as it came, played backwards. |
+| `animation_repeat` | `once` or `loop`. |
 
-The link between the width and the height (`resolution_linked`) and the preset (`resolution_preset`) are not written: on opening, the width and the height are linked when they are equal.
+The link between the width and the height (`resolution_linked`) and the preset (`resolution_preset`) are not written: on opening, the width and the height are linked when they are equal. Nor are where the text is in its course (`position`) and whether it plays (`playing`): a project opens playing, its texts at the start of their course and of their animation. A text written before it could move has none of these keys: it stays still.
 
 ### Free shapes
 

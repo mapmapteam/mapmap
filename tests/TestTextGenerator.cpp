@@ -21,6 +21,7 @@
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 
+#include <cstring>
 #include <memory>
 
 using namespace mmp;
@@ -106,6 +107,67 @@ int countHalfTransparentPixels(const QImage& image)
   return count;
 }
 
+/// Returns the image that the graphics card shows for a text, the top row first, after
+/// drawing it if it is due.
+QImage shownImage(TextGenerator& text)
+{
+  text.update();
+  text.bind();
+  QImage bottomUp(text.getWidth(), text.getHeight(), QImage::Format_RGBA8888);
+  glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, bottomUp.bits());
+  text.release();
+  QImage topDown(bottomUp.size(), bottomUp.format());
+  for (int y = 0; y < bottomUp.height(); y++)
+    memcpy(topDown.scanLine(y), bottomUp.constScanLine(bottomUp.height() - 1 - y), size_t(bottomUp.bytesPerLine()));
+  return topDown;
+}
+
+/// Returns the rectangle that holds every pixel of an image that is not transparent.
+QRect inkOf(const QImage& image)
+{
+  QRect ink;
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 0; x < image.width(); x++)
+      if (image.pixelColor(x, y).alpha() > 0)
+        ink |= QRect(x, y, 1, 1);
+  return ink;
+}
+
+/// Counts the pixels of two images of the same size that differ by more than TOLERANCE.
+int countDifferentPixels(const QImage& a, const QImage& b)
+{
+  int count = 0;
+  for (int y = 0; y < a.height(); y++)
+    for (int x = 0; x < a.width(); x++)
+    {
+      const QColor first = a.pixelColor(x, y);
+      const QColor second = b.pixelColor(x, y);
+      // The colour of a transparent pixel does not show.
+      const bool sameColor = (first.alpha() == 0 && second.alpha() == 0) ||
+                             (qAbs(first.red() - second.red()) <= TOLERANCE &&
+                              qAbs(first.green() - second.green()) <= TOLERANCE &&
+                              qAbs(first.blue() - second.blue()) <= TOLERANCE);
+      if (!sameColor || qAbs(first.alpha() - second.alpha()) > TOLERANCE)
+        count++;
+    }
+  return count;
+}
+
+/// Lets time go by, then counts a new frame.
+void waitForNextFrame(int milliseconds)
+{
+  QTest::qWait(milliseconds);
+  FrameCounter::advance();
+}
+
+/// A rectangle as the letters of a unit.
+TextUnit unitOf(const QRectF& rect)
+{
+  TextUnit unit;
+  unit.path.addRect(rect);
+  return unit;
+}
+
 /// Returns the paths of the settings of a generator, in declaration order.
 QStringList settingIds(const TextGenerator& text)
 {
@@ -123,10 +185,21 @@ void TestTextGenerator::declaresItsSettings()
   QCOMPARE(settingIds(text), QStringList({
     "id", "name", "locked", "opacity", "x", "y", "width", "resolution_linked", "height", "resolution_preset",
     "text", "font", "bold", "italic", "fit", "size", "color", "background",
-    "h_align", "v_align", "wrap", "text_direction", "style", "outline_width", "outline_color", "smooth" }));
+    "style", "outline_width", "outline_color", "smooth",
+    "h_align", "v_align", "wrap", "text_direction",
+    "scroll", "speed", "reverse", "position", "offset",
+    "animation", "animation_unit", "animation_easing", "animation_fade", "animation_from",
+    "animation_rotation", "animation_scale", "animation_duration", "animation_stagger", "animation_hold",
+    "animation_exit", "animation_repeat", "playing", "rewind" }));
   for (SettingNode* node : text.settings()->children())
     if (node->kind() == SettingNode::SettingKind)
       QVERIFY2(!static_cast<Setting*>(node)->info().description().isEmpty(), qPrintable(node->id()));
+
+  // The text alone above the groups; the font, the colours and the drawing of the letters in Style.
+  QVERIFY(text.settings()->find("text")->info().displayGroup().isEmpty());
+  for (const char* id : { "font", "bold", "italic", "fit", "size", "color", "background", "style", "outline_width",
+                          "outline_color", "smooth" })
+    QCOMPARE(text.settings()->find(id)->info().displayGroup(), QString("style"));
 
   // A text of 1024 × 1024, "Text" in white, in the default font, centred, on a transparent background.
   QCOMPARE(text.getRect(), QRectF(0, 0, 1024, 1024));
@@ -423,4 +496,530 @@ void TestTextGenerator::stillTextDrawsOnlyWhenChanged()
   FrameCounter::advance();
   text.update();
   QCOMPARE(text.renderCount(), 2);
+}
+
+void TestTextGenerator::cutsTheTextIntoLettersWordsAndLines()
+{
+  TextGenerator text;
+  set(text, "text", "Ab cd\nef");
+  set(text, "wrap", "none");
+
+  // Spaces are no part: they arrive with nothing.
+  set(text, "animation_unit", "letter");
+  QCOMPARE(text.laidOutUnits(), QStringList({ "A", "b", "c", "d", "e", "f" }));
+  set(text, "animation_unit", "word");
+  QCOMPARE(text.laidOutUnits(), QStringList({ "Ab", "cd", "ef" }));
+  set(text, "animation_unit", "line");
+  QCOMPARE(text.laidOutUnits(), QStringList({ "Ab cd", "ef" }));
+  set(text, "animation_unit", "all");
+  QCOMPARE(text.laidOutUnits(), QStringList({ "Ab cd\nef" }));
+
+  // A letter and its accent written apart are one letter.
+  set(text, "animation_unit", "letter");
+  set(text, "text", QString::fromUtf8("e\xCC\x81t\xC3\xA9"));
+  QCOMPARE(text.laidOutUnits(), QStringList({ QString::fromUtf8("e\xCC\x81"), "t", QString::fromUtf8("\xC3\xA9") }));
+
+  // The lines are those of the wrapping.
+  makeSmall(text);
+  set(text, "wrap", "word");
+  set(text, "text", "One two three four five six");
+  set(text, "animation_unit", "line");
+  QCOMPARE(text.laidOutUnits(), text.laidOutLines());
+  QVERIFY(text.laidOutUnits().size() > 1);
+}
+
+void TestTextGenerator::cellsHoldEachUnitOnce()
+{
+  const QRectF first(10, 10, 100, 40);
+  const QRectF second(120, 10, 30, 40);
+  TextCells::Look look;
+  look.color = QColor(Qt::white);
+  TextCells cells;
+  cells.build({ unitOf(first), unitOf(second) }, look, Generator::MAX_SIZE);
+
+  // One tile for each unit, with a pixel around for the smoothed edge, at their own size.
+  QCOMPARE(cells.unitCount(), 2);
+  QCOMPARE(cells.tiles().size(), 2);
+  QCOMPARE(cells.scale(), 1.0);
+  QCOMPARE(cells.tiles().at(0).place, first.adjusted(-1, -1, 1, 1));
+  QCOMPARE(cells.tiles().at(1).place, second.adjusted(-1, -1, 1, 1));
+  QCOMPARE(cells.tiles().at(0).sheet.size(), cells.tiles().at(0).place.size());
+  QCOMPARE(cells.bounds(), first.united(second).adjusted(-1, -1, 1, 1));
+  QCOMPARE(cells.centreOf(1), second.center());
+
+  // The tiles do not overlap in the sheet, and each holds its unit.
+  QVERIFY(!cells.tiles().at(0).sheet.intersects(cells.tiles().at(1).sheet));
+  for (const TextCells::Tile& tile : cells.tiles())
+  {
+    QCOMPARE(cells.sheet().pixelColor(tile.sheet.center().toPoint()), QColor(Qt::white));
+    // Around the letters, a transparent pixel of their colour.
+    const QColor corner = cells.sheet().pixelColor(tile.sheet.topLeft().toPoint());
+    QCOMPARE(corner.alpha(), 0);
+    QCOMPARE(corner.red(), 255);
+  }
+
+  // With an outline, the outlines come first, then the letters.
+  look.outline = 8;
+  look.outlineColor = QColor(Qt::red);
+  cells.build({ unitOf(first), unitOf(second) }, look, Generator::MAX_SIZE);
+  QCOMPARE(cells.tiles().size(), 4);
+  QCOMPARE(cells.tiles().at(0).unit, 0);
+  QCOMPARE(cells.tiles().at(1).unit, 1);
+  QCOMPARE(cells.tiles().at(2).unit, 0);
+  QVERIFY(cells.tiles().at(0).place.contains(cells.tiles().at(2).place));
+  // The outline follows the edges of the letters: here, the middle of the left one.
+  const QRectF outlined = cells.tiles().at(0).sheet;
+  const QPoint onTheEdge(int(outlined.left() + first.left() - cells.tiles().at(0).place.left()), int(outlined.center().y()));
+  QCOMPARE(cells.sheet().pixelColor(onTheEdge), QColor(Qt::red));
+  QCOMPARE(cells.sheet().pixelColor(outlined.center().toPoint()).alpha(), 0);
+  QCOMPARE(cells.sheet().pixelColor(cells.tiles().at(2).sheet.center().toPoint()), QColor(Qt::white));
+
+  // The outline alone: no cell for the letters.
+  look.fill = false;
+  cells.build({ unitOf(first), unitOf(second) }, look, Generator::MAX_SIZE);
+  QCOMPARE(cells.tiles().size(), 2);
+}
+
+void TestTextGenerator::cellsTooLargeAreCutOrMadeSmaller()
+{
+  const int maxSide = 128;
+  TextCells::Look look;
+  look.color = QColor(Qt::white);
+  TextCells cells;
+
+  // A unit wider than the sheet is cut into tiles that stand side by side.
+  const QRectF wide(0, 0, 300, 20);
+  cells.build({ unitOf(wide) }, look, maxSide);
+  QCOMPARE(cells.scale(), 1.0);
+  QCOMPARE(cells.tiles().size(), 3);
+  QVERIFY(cells.sheet().width() <= maxSide && cells.sheet().height() <= maxSide);
+  QRectF covered;
+  for (int i = 0; i < cells.tiles().size(); i++)
+  {
+    const TextCells::Tile& tile = cells.tiles().at(i);
+    QCOMPARE(tile.unit, 0);
+    if (i > 0)
+      QCOMPARE(tile.place.left(), cells.tiles().at(i - 1).place.right());
+    covered |= tile.place;
+  }
+  QCOMPARE(covered, wide.adjusted(-1, -1, 1, 1));
+
+  // Units that the sheet cannot hold at their size are kept smaller, and still whole.
+  const QRectF huge(0, 0, 2000, 2000);
+  cells.build({ unitOf(huge) }, look, maxSide);
+  QVERIFY(cells.scale() < 1.0);
+  QVERIFY(!cells.tiles().isEmpty());
+  QVERIFY(cells.sheet().width() <= maxSide && cells.sheet().height() <= maxSide);
+  covered = QRectF();
+  for (const TextCells::Tile& tile : cells.tiles())
+    covered |= tile.place;
+  QCOMPARE(covered, huge.adjusted(-1, -1, 1, 1));
+
+  // No unit, no sheet.
+  cells.build({}, look, maxSide);
+  QVERIFY(cells.tiles().isEmpty());
+  QVERIFY(cells.sheet().isNull());
+}
+
+void TestTextGenerator::movingTextAtRestShowsTheSameImage_data()
+{
+  QTest::addColumn<QString>("unit");
+  QTest::addColumn<QString>("style");
+  QTest::addColumn<QColor>("background");
+
+  const QColor transparent(0, 0, 0, 0);
+  QTest::newRow("letters") << "letter" << "fill" << transparent;
+  QTest::newRow("words") << "word" << "fill" << transparent;
+  QTest::newRow("lines") << "line" << "fill" << transparent;
+  QTest::newRow("whole text") << "all" << "fill" << transparent;
+  QTest::newRow("on a colour") << "letter" << "fill" << QColor(0, 0, 255);
+  QTest::newRow("outlined") << "all" << "both" << transparent;
+  QTest::newRow("outline alone") << "all" << "outline" << transparent;
+}
+
+void TestTextGenerator::movingTextAtRestShowsTheSameImage()
+{
+  QFETCH(QString, unit);
+  QFETCH(QString, style);
+  QFETCH(QColor, background);
+
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  TextGenerator text;
+  makeSmall(text);
+  set(text, "text", "Two lines\nof text");
+  set(text, "size", LETTERS / 2);
+  set(text, "style", style);
+  set(text, "outline_width", 0.1);
+  set(text, "background", background);
+
+  // An animation that takes no time: the text is drawn from its cells, each at its place.
+  set(text, "animation", "fade");
+  set(text, "animation_unit", unit);
+  set(text, "animation_duration", 0.0);
+  set(text, "animation_stagger", 0.0);
+  QVERIFY(text.moves());
+  QCOMPARE(countDifferentPixels(shownImage(text), text.drawnImage()), 0);
+
+  // So is a text that scrolls, at the place of its course where it is laid out.
+  set(text, "animation", "none");
+  set(text, "scroll", "horizontal");
+  set(text, "speed", 0.0);
+  QVERIFY(text.moves());
+  text.update();
+  set(text, "position", text.restPosition());
+  QCOMPARE(countDifferentPixels(shownImage(text), text.drawnImage()), 0);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestTextGenerator::scrollingMovesTheWholeText()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  TextGenerator text;
+  makeSmall(text);
+  set(text, "scroll", "horizontal");
+  set(text, "speed", 0.0);
+  const QRect atRest = inkOf(text.drawnImage());
+  QVERIFY(!atRest.isEmpty());
+
+  // At the start of its course, the text is just outside the image, on the right: a text read
+  // from the left goes to the left, as a ticker.
+  QVERIFY(inkOf(shownImage(text)).isEmpty());
+  QVERIFY(text.scrollShift().x() >= WIDTH - atRest.left() - 2);
+  QCOMPARE(text.scrollShift().y(), 0.0);
+
+  // A centred text is where it is laid out at half its course.
+  QVERIFY(qAbs(text.restPosition() - 0.5) < 0.01);
+  set(text, "position", text.restPosition());
+  QVERIFY(qAbs(text.scrollShift().x()) < 1e-6);
+  QCOMPARE(inkOf(shownImage(text)), atRest);
+
+  // The course: the width of the image and that of the text.
+  const double course = WIDTH + atRest.width();
+  set(text, "position", text.restPosition() + 20.0 / course);
+  QVERIFY(qAbs(text.scrollShift().x() + 20.0) < 1.0);
+  QVERIFY(qAbs(inkOf(shownImage(text)).left() - (atRest.left() - 20)) <= 1);
+  QCOMPARE(inkOf(shownImage(text)).top(), atRest.top());
+
+  // The offset is added to the position.
+  set(text, "offset", 10.0 / course);
+  QVERIFY(qAbs(inkOf(shownImage(text)).left() - (atRest.left() - 30)) <= 1);
+  set(text, "offset", 0.0);
+
+  // It enters by the right, its start first...
+  set(text, "position", 30.0 / course);
+  QVERIFY(inkOf(shownImage(text)).right() >= WIDTH - 2);
+  QVERIFY(inkOf(shownImage(text)).left() > WIDTH - 40);
+  // ... and leaves by the left: near the end of its course, only its end is still there.
+  set(text, "position", 1.0 - 5.0 / course);
+  QCOMPARE(inkOf(shownImage(text)).left(), 0);
+  QVERIFY(inkOf(shownImage(text)).right() <= 8);
+  set(text, "position", 1.0);
+  QVERIFY(inkOf(shownImage(text)).isEmpty());
+
+  // Vertically, it goes up, as credits: it enters by the bottom.
+  set(text, "scroll", "vertical");
+  set(text, "position", 0.0);
+  QVERIFY(inkOf(shownImage(text)).isEmpty());
+  set(text, "position", text.restPosition());
+  QCOMPARE(inkOf(shownImage(text)), atRest);
+  set(text, "position", text.restPosition() + 5.0 / (HEIGHT + atRest.height()));
+  QVERIFY(qAbs(inkOf(shownImage(text)).top() - (atRest.top() - 5)) <= 1);
+  QCOMPARE(inkOf(shownImage(text)).left(), atRest.left());
+
+  // A text read from the right enters by the left and goes to the right.
+  set(text, "scroll", "horizontal");
+  set(text, "text_direction", "right_to_left");
+  set(text, "position", 30.0 / course);
+  const QRect entering = inkOf(shownImage(text));
+  QCOMPARE(entering.left(), 0);
+  QVERIFY(entering.right() < 40);
+  set(text, "position", text.restPosition() + 20.0 / course);
+  QVERIFY(qAbs(text.scrollShift().x() - 20.0) < 1.0);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestTextGenerator::scrollingAdvancesWithTime()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  TextGenerator text;
+  makeSmall(text);
+  text.play();
+
+  // A still text is not animated, whatever its speed.
+  QVERIFY(!text.isAnimated());
+  set(text, "scroll", "horizontal");
+  // One course a second.
+  set(text, "speed", 60.0);
+  QVERIFY(text.isAnimated());
+  QVERIFY(text.needsRedraw());
+  text.update();
+  const int drawn = text.renderCount();
+  const double before = text.position();
+
+  waitForNextFrame(100);
+  text.update();
+  QCOMPARE(text.renderCount(), drawn + 1);
+  // A slow computer may take longer than asked, but not a whole course.
+  const double covered = text.position() - before;
+  QVERIFY2(covered > 0.05 && covered < 0.95, qPrintable(QString::number(covered)));
+
+  // Reversed, it goes back.
+  set(text, "reverse", true);
+  const double turned = text.position();
+  waitForNextFrame(50);
+  text.update();
+  QVERIFY(text.position() < turned);
+
+  // At speed 0, it stops where it is, says where, and costs nothing.
+  QSignalSpy changes(&text, &Element::settingChanged);
+  set(text, "speed", 0.0);
+  QVERIFY(!text.isAnimated());
+  bool positionNotified = false;
+  for (const QList<QVariant>& change : changes)
+    positionNotified |= (change.at(1).toString() == "position");
+  QVERIFY(positionNotified);
+  const double stopped = text.position();
+  QCOMPARE(text.settings()->find("position")->value().toDouble(), stopped);
+  text.update();
+  const int afterStop = text.renderCount();
+  waitForNextFrame(30);
+  text.update();
+  QCOMPARE(text.renderCount(), afterStop);
+  QCOMPARE(text.position(), stopped);
+
+  // Paused, it does not move either.
+  set(text, "speed", 60.0);
+  set(text, "playing", false);
+  QVERIFY(!text.isPlaying());
+  const double paused = text.position();
+  waitForNextFrame(30);
+  text.update();
+  QCOMPARE(text.position(), paused);
+}
+
+void TestTextGenerator::animationBringsTheTextThenRests()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  TextGenerator text;
+  makeSmall(text);
+  text.play();
+  set(text, "animation", "fade");
+  set(text, "animation_unit", "letter");
+  set(text, "animation_duration", 0.25);
+  set(text, "animation_stagger", 0.5);
+  QVERIFY(text.isAnimated());
+
+  // At the start, nothing has arrived yet.
+  const QImage start = shownImage(text);
+  const QImage whole = text.drawnImage();
+  QVERIFY(countPixels(start, QColor(255, 255, 255, 255)) < countPixels(whole, QColor(255, 255, 255, 255)) / 2);
+
+  // "Text": four letters, the last one arrived after 0.25 second.
+  waitForNextFrame(400);
+  QCOMPARE(countDifferentPixels(shownImage(text), whole), 0);
+  QVERIFY(!text.isAnimated());
+  QVERIFY(!text.needsRedraw());
+
+  // Arrived, the text is not drawn any more.
+  const int drawn = text.renderCount();
+  waitForNextFrame(30);
+  text.update();
+  waitForNextFrame(30);
+  text.update();
+  QCOMPARE(text.renderCount(), drawn);
+
+  // With a departure and no loop, it leaves and the image stays empty.
+  set(text, "animation_hold", 0.05);
+  set(text, "animation_exit", true);
+  QVERIFY(text.isAnimated());
+  waitForNextFrame(800);
+  QVERIFY(inkOf(shownImage(text)).isEmpty());
+  QVERIFY(!text.isAnimated());
+
+  // In a loop, it never rests.
+  set(text, "animation_repeat", "loop");
+  waitForNextFrame(800);
+  text.update();
+  QVERIFY(text.isAnimated());
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestTextGenerator::changingTheTextPlaysTheAnimationAgain()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  TextGenerator text;
+  makeSmall(text);
+  text.play();
+  set(text, "animation", "appear");
+  set(text, "animation_unit", "all");
+  set(text, "animation_duration", 0.0);
+  waitForNextFrame(30);
+  text.update();
+  QVERIFY(!text.isAnimated());
+  QVERIFY(text.animationTime() > 0.0);
+
+  set(text, "text", "Other");
+  QVERIFY(text.isAnimated());
+  QVERIFY(text.animationTime() < 0.02);
+
+  // A colour does not: the text is drawn again, where it is.
+  waitForNextFrame(30);
+  text.update();
+  QVERIFY(!text.isAnimated());
+  set(text, "color", QColor(Qt::yellow));
+  QVERIFY(!text.isAnimated());
+}
+
+void TestTextGenerator::restartTakesTheMovementBackToItsStart()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  TextGenerator text;
+  makeSmall(text);
+  text.play();
+  set(text, "scroll", "vertical");
+  set(text, "speed", 60.0);
+  set(text, "animation", "appear");
+  set(text, "animation_unit", "all");
+  set(text, "animation_duration", 0.0);
+  text.update();
+  waitForNextFrame(50);
+  text.update();
+  QVERIFY(text.position() > 0.0);
+  QVERIFY(text.animationTime() > 0.02);
+
+  // The button reads false and acts when it is pressed.
+  Setting* restart = text.settings()->find("rewind");
+  QVERIFY(restart->info().isMomentary());
+  QCOMPARE(restart->value().toBool(), false);
+  QVERIFY(restart->setValue(true));
+  QVERIFY(text.position() < 0.02);
+  QVERIFY(text.animationTime() < 0.02);
+  QVERIFY(text.isAnimated());
+
+  // So does the rewinding of every source, from the toolbar or by OSC.
+  waitForNextFrame(50);
+  text.update();
+  QVERIFY(text.position() > 0.02);
+  text.rewind();
+  QVERIFY(text.position() < 0.02);
+}
+
+void TestTextGenerator::presetsSetTheAnimationAndFollowIt()
+{
+  TextGenerator text;
+  QCOMPARE(text.animationPreset(), QString("none"));
+
+  // A preset sets how the parts start and how they arrive.
+  set(text, "animation", "slide");
+  QCOMPARE(text.settings()->find("animation_from")->value().toString(), QString("below"));
+  QCOMPARE(text.settings()->find("animation_easing")->value().toString(), QString("smooth"));
+  set(text, "animation", "zoom");
+  QCOMPARE(text.settings()->find("animation_from")->value().toString(), QString("none"));
+  QCOMPARE(text.settings()->find("animation_scale")->value().toDouble(), 0.0);
+  QCOMPARE(text.settings()->find("animation_fade")->value().toBool(), false);
+  QCOMPARE(text.animationPreset(), QString("zoom"));
+
+  // Changing one of them makes it one's own; Custom brings it back after a preset.
+  set(text, "animation_rotation", 45.0);
+  QCOMPARE(text.settings()->find("animation")->value().toString(), QString("custom"));
+  set(text, "animation", "fade");
+  QCOMPARE(text.settings()->find("animation_rotation")->value().toDouble(), 0.0);
+  set(text, "animation", "custom");
+  QCOMPARE(text.settings()->find("animation_rotation")->value().toDouble(), 45.0);
+  QCOMPARE(text.settings()->find("animation_scale")->value().toDouble(), 0.0);
+
+  // The preset shown follows the settings, however they were changed.
+  set(text, "animation_rotation", 180.0);
+  set(text, "animation_scale", 1.0);
+  set(text, "animation_fade", true);
+  QCOMPARE(text.settings()->find("animation")->value().toString(), QString("spin"));
+
+  // Instant parts do not move: they appear, whatever their pose.
+  set(text, "animation_easing", "instant");
+  QCOMPARE(text.settings()->find("animation")->value().toString(), QString("appear"));
+  set(text, "animation_easing", "smooth");
+
+  // Without animation, the settings may change: the text stays still.
+  set(text, "animation", "none");
+  set(text, "animation_easing", "linear");
+  QCOMPARE(text.settings()->find("animation")->value().toString(), QString("none"));
+  QVERIFY(!text.moves());
+
+  // A file read gives its settings; those it lacks come from its preset.
+  TextGenerator slide;
+  slide.read(QJsonObject { { "type", "mapmap:text" }, { "animation", "slide" } });
+  QCOMPARE(slide.settings()->find("animation_from")->value().toString(), QString("below"));
+  QCOMPARE(slide.animationPreset(), QString("slide"));
+  TextGenerator own;
+  own.read(QJsonObject { { "type", "mapmap:text" }, { "animation", "fade" }, { "animation_scale", 0.5 } });
+  QCOMPARE(own.settings()->find("animation_scale")->value().toDouble(), 0.5);
+  QCOMPARE(own.settings()->find("animation")->value().toString(), QString("custom"));
+}
+
+void TestTextGenerator::savesItsMovement()
+{
+  TextGenerator text;
+  set(text, "scroll", "vertical");
+  set(text, "speed", 12.0);
+  set(text, "reverse", true);
+  set(text, "offset", 0.25);
+  set(text, "animation", "bounce");
+  set(text, "animation_unit", "word");
+  set(text, "animation_duration", 0.8);
+  set(text, "animation_stagger", 0.25);
+  set(text, "animation_from", "left");
+  set(text, "animation_rotation", -20.0);
+  set(text, "animation_hold", 3.0);
+  set(text, "animation_exit", true);
+  set(text, "animation_repeat", "loop");
+  set(text, "position", 0.5);
+  set(text, "playing", false);
+
+  QJsonObject obj;
+  text.write(obj);
+  QCOMPARE(obj.value("scroll").toString(), QString("vertical"));
+  QCOMPARE(obj.value("speed").toDouble(), 12.0);
+  // Bounce, come from the left and turned: an animation of one's own.
+  QCOMPARE(obj.value("animation").toString(), QString("custom"));
+  QCOMPARE(obj.value("animation_scale").toDouble(), 0.0);
+  QCOMPARE(obj.value("animation_easing").toString(), QString("overshoot"));
+  QCOMPARE(obj.value("animation_unit").toString(), QString("word"));
+  // Where the text is in its course, and whether it plays, are not kept: a project opens
+  // playing, from the start.
+  QVERIFY(!obj.contains("position"));
+  QVERIFY(!obj.contains("playing"));
+  QVERIFY(!obj.contains("rewind"));
+
+  TextGenerator read;
+  read.read(obj);
+  QJsonObject again;
+  read.write(again);
+  again.insert("id", obj.value("id"));
+  QCOMPARE(again, obj);
+  QCOMPARE(read.position(), 0.0);
+  QVERIFY(read.isPlayRequested());
+
+  // A text written before it could move stays still.
+  TextGenerator old;
+  old.read(QJsonObject { { "type", "mapmap:text" }, { "text", "Still" } });
+  QVERIFY(!old.moves());
+  QVERIFY(!old.isAnimated());
 }

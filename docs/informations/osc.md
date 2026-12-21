@@ -208,6 +208,10 @@ A generator, such as Checker, Grid or Color Wheel, draws its image with a shader
 | Give a Color Wheel 6 segments | `/mapmap/source/<id>/segments ,i 6` |
 | Write two lines with a Text | `/mapmap/source/<id>/text ,s "Bienvenue\nà Sutton"`, where `\n` is the character of a new line |
 | Make the letters of a Text as large as its image allows | `/mapmap/source/<id>/fit ,i 1` |
+| Make a Text scroll across its image, twice a minute | `/mapmap/source/<id>/scroll ,s "horizontal"` then `/mapmap/source/<id>/speed ,f 2` |
+| Stop a Text that scrolls, then put it in the middle of the image, where a centred text stands at half its course | `/mapmap/source/<id>/speed ,f 0` then `/mapmap/source/<id>/position ,f 0.5` |
+| Make a Text arrive letter by letter, as a typewriter | `/mapmap/source/<id>/animation ,s "appear"` then `/mapmap/source/<id>/animation_unit ,s "letter"` |
+| Play the scrolling and the animation of a Text again from their start | `/mapmap/source/<id>/rewind ,i 1` |
 
 The MCP tool `list_settings` gives the settings of a source, with their bounds and their options.
 
