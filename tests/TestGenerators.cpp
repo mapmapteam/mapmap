@@ -411,6 +411,11 @@ void TestGenerators::resolutionPresets()
   QCOMPARE(fresh.resolution(), int(Generator::DEFAULT_SIZE));
   QCOMPARE(fresh.settings()->find("resolution_preset")->value().toString(), Generator::CUSTOM_RESOLUTION);
 
+  // Resetting the menu gives back the size of a new generator, not the first preset.
+  preset->reset();
+  QCOMPARE(grid.resolution(), int(Generator::DEFAULT_SIZE));
+  set(grid, "width", 700);
+
   // The preset is not saved, only the size.
   QJsonObject obj;
   grid.write(obj);
