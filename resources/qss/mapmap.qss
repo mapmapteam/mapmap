@@ -101,6 +101,33 @@ QPlainTextEdit {
   border-style: none;
 }
 
+/* A button of the panel of settings that bears a text (a command, the − and + of a number,
+   Pick): the look of a standard button, at rest too, where the style of the system would
+   draw it light under its white text on macOS. */
+QToolButton#settingButton {
+  padding: 1px 4px;
+  border-radius: 2px;
+  color: #f6f5f5;
+  background-color: #323541;
+  border: 1px solid #4C4F5B;
+}
+
+QToolButton#settingButton:hover,
+QToolButton#settingButton:pressed {
+  background-color: #272a36;
+  border-radius: 2px;
+}
+
+QToolButton#settingButton:checked {
+  background-color: #272a36;
+  border: 1px solid #f6f5f5;
+  border-radius: 2px;
+}
+
+QToolButton#settingButton:disabled {
+  color: #4C4F5B;
+}
+
 /* A text of several lines in the panel of settings: framed like the fields of one line. */
 QPlainTextEdit#multilineSetting {
   border: 1px solid #ABABAB;

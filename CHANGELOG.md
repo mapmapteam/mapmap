@@ -121,6 +121,7 @@ Changes:
 
 Fix:
 
+- Fix the buttons of the panel of settings that bear a text, such as the − and + of a number, the … of a file and Pick, drawn light under their white text on macOS until the mouse went over them: they have the dark look of the other buttons.
 - Fix Undo acting on a project just opened, or cleared through MCP, with the actions of the former project: it could remove a layer of the new project or bring back one of the former. Opening a project now empties the history.
 - Fix a crash when drawing a layer whose two meshes have different grids.
 - Fix the text of drop-down lists, such as the zoom of the editors, which was invisible with dark system themes.

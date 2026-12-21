@@ -20,6 +20,7 @@
 #include "ColorPicker.h"
 
 #include "CanvasWindow.h"
+#include "SettingControl.h"
 
 #include <functional>
 
@@ -281,6 +282,7 @@ ColorPicker::ColorPicker(QWidget* parent)
   line->setSpacing(PICKER_SPACING);
   _code->setFixedWidth(CODE_WIDTH);
   _code->setToolTip(tr("Code of the colour, such as #FF8800"));
+  _pipette->setObjectName(SETTING_BUTTON_NAME);
   _pipette->setText(tr("Pick"));
   _pipette->setCheckable(true);
   _pipette->setToolTip(tr("Take a colour in a window of MapMap, such as the output"));

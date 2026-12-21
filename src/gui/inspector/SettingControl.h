@@ -38,6 +38,11 @@ class QToolButton;
 
 namespace mmp {
 
+/// Name of the buttons of the panel that bear a text, which `mapmap.qss` gives the look of the
+/// buttons of MapMap at rest too: the style of the system, light on macOS, would leave their
+/// white text unreadable.
+inline constexpr char SETTING_BUTTON_NAME[] = "settingButton";
+
 /**
  * A widget that shows and edits one setting of a tree: the "setting editor" of the kit.
  *

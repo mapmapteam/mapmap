@@ -29,6 +29,7 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QComboBox>
+#include <QFile>
 #include <QCompleter>
 #include <QAbstractItemView>
 #include <QStringListModel>
@@ -281,6 +282,46 @@ void TestInspector::controlsUseMapMapColors()
   // The white of MapMap's style sheet, not the highlight colour of the system.
   QCOMPARE(control->slider()->palette().color(QPalette::Highlight), QColor(0xf6, 0xf5, 0xf5));
   QCOMPARE(control->field()->palette().color(QPalette::Base), QColor(0x27, 0x2a, 0x36));
+}
+
+void TestInspector::buttonsOfThePanelAreDarkAtRest()
+{
+  // With MapMap's style sheet, a button of the panel, the − and + of a counter and the … of a
+  // file have the dark background of the buttons of MapMap at rest, not only under the mouse:
+  // a style that draws them light, as macOS does, would leave their white text unreadable.
+  QFile file(QStringLiteral(MAPMAP_SOURCE_DIR "/resources/qss/mapmap.qss"));
+  QVERIFY(file.open(QIODevice::ReadOnly));
+  const QString styleSheet = qApp->styleSheet();
+  qApp->setStyleSheet(QString::fromUtf8(file.readAll()));
+  auto restore = qScopeGuard([&styleSheet]() { qApp->setStyleSheet(styleSheet); });
+
+  SettingGroup root;
+  root.addSetting(SettingInfo::boolean("go", "Go").momentary());
+  // Two numbers on one row are counters.
+  root.addSetting(SettingInfo::integer("count", "Count").bounds(1, 10).defaultValue(5).displayRow("both"));
+  root.addSetting(SettingInfo::integer("other", "Other").bounds(1, 10).defaultValue(5).displayRow("both"));
+  root.addSetting(SettingInfo::filePath("file", "File", "*"));
+  InspectorPage page(&root, "test");
+  page.resize(page.sizeHint());
+  QVERIFY(qobject_cast<CounterControl*>(page.control("count")));
+  QList<QToolButton*> buttons = page.control("count")->findChildren<QToolButton*>();
+  QCOMPARE(buttons.size(), 2);
+  ButtonControl* go = qobject_cast<ButtonControl*>(page.control("go"));
+  QVERIFY(go);
+  buttons << go->button();
+  QToolButton* browse = page.control("file")->findChild<QToolButton*>();
+  QVERIFY(browse);
+  buttons << browse;
+  const QColor dark(0x32, 0x35, 0x41);
+  for (QToolButton* button : buttons)
+  {
+    const QImage image = button->grab().toImage();
+    // A corner of the inside, away from the text and the border.
+    const QColor inside = image.pixelColor(image.width() / 6, image.height() / 4);
+    QVERIFY2(qAbs(inside.red() - dark.red()) <= 2 && qAbs(inside.green() - dark.green()) <= 2 &&
+               qAbs(inside.blue() - dark.blue()) <= 2,
+             qPrintable(QString("%1 is %2 at rest").arg(button->text(), inside.name())));
+  }
 }
 
 void TestInspector::typedCommaIsAccepted()

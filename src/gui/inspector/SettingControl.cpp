@@ -281,6 +281,7 @@ ButtonControl::ButtonControl(SettingGroup* root, const QString& path, QWidget* p
   QHBoxLayout* layout = new QHBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
   layout->addWidget(_button);
+  _button->setObjectName(SETTING_BUTTON_NAME);
   setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
   if (Setting* current = setting()) {
     _button->setText(current->info().label());
@@ -549,6 +550,7 @@ CounterControl::CounterControl(SettingGroup* root, const QString& path, QWidget*
   layout->setSpacing(0);
 
   QToolButton* minus = new QToolButton(this);
+  minus->setObjectName(SETTING_BUTTON_NAME);
   minus->setText(QStringLiteral("−"));
   minus->setAutoRepeat(true);
   minus->setFixedWidth(COUNTER_BUTTON_WIDTH);
@@ -560,6 +562,7 @@ CounterControl::CounterControl(SettingGroup* root, const QString& path, QWidget*
   connect(_field, &QLineEdit::editingFinished, this, &CounterControl::_commitField);
 
   QToolButton* plus = new QToolButton(this);
+  plus->setObjectName(SETTING_BUTTON_NAME);
   plus->setText(QStringLiteral("+"));
   plus->setAutoRepeat(true);
   plus->setFixedWidth(COUNTER_BUTTON_WIDTH);
@@ -967,6 +970,7 @@ TextControl::TextControl(SettingGroup* root, const QString& path, QWidget* paren
   if (current && current->info().isFilePath()) {
     _browse = new QToolButton(this);
     _browse->setText(QStringLiteral("…"));
+    _browse->setObjectName(SETTING_BUTTON_NAME);
     _browse->setToolTip(tr("Choose a file"));
     connect(_browse, &QToolButton::clicked, this, [this]() {
       Setting* target = setting();

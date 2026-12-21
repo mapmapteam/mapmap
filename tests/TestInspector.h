@@ -39,6 +39,7 @@ private slots:
   void arrowsMoveByStepsShiftByTen();
   void openBoundHasSliderRange();
   void controlsUseMapMapColors();
+  void buttonsOfThePanelAreDarkAtRest();
   void typedCommaIsAccepted();
   void refusedTextShowsValueAgain();
   void labelDragAdjustsShiftIsFine();
