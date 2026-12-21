@@ -3216,7 +3216,7 @@ Verrouillé en mode performance</translation>
     <message>
         <location filename="../src/core/Generator.cpp" line="152"/>
         <source>Custom</source>
-        <translation>Personnalisée</translation>
+        <translation>Personnalisé</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="179"/>
@@ -3237,12 +3237,12 @@ Verrouillé en mode performance</translation>
     <message>
         <location filename="../src/core/Generator.cpp" line="220"/>
         <source>Sets the width and height of the image to a usual square size; Custom brings back the last size typed.</source>
-        <translation>Donne à l’image une taille carrée usuelle&#xa0;; Personnalisée rend la dernière taille saisie.</translation>
+        <translation>Donne à l&apos;image une taille carrée usuelle&#xa0;; Personnalisé rend la dernière taille saisie.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="221"/>
         <source>Sets the side of the square image to a usual size; Custom brings back the last one typed.</source>
-        <translation>Donne au côté de l&apos;image carrée une taille usuelle; Personnalisée rétablit la dernière taille saisie.</translation>
+        <translation>Donne au côté de l&apos;image carrée une taille usuelle&#xa0;; Personnalisé rétablit la dernière taille saisie.</translation>
     </message>
     <message>
         <location filename="../src/core/Generator.cpp" line="197"/>
