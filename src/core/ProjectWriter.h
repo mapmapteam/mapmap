@@ -43,7 +43,17 @@ class ProjectWriter
 public:
     ProjectWriter (MappingManager& manager);
     /// Writes a project, spelling local media paths relative to its destination directory.
+    /// Returns false if the device did not take the whole project.
     bool writeFile(QIODevice* device, const QString& projectDirectory = {});
+
+    /**
+     * Writes the project to a file without ever putting the former file at risk: the file is
+     * replaced only once the whole project is written. Media paths are spelled relative to
+     * the directory of the file.
+     * @param errorMessage receives the reason of a failure, if not null
+     * @return false if the file could not be written; the former file is then untouched
+     */
+    bool saveFile(const QString& fileName, QString* errorMessage = nullptr);
 
   private:
     MappingManager& _manager;
