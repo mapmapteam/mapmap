@@ -145,7 +145,7 @@ void Texture::updateShown()
 void Texture::bindShown()
 {
   if (_showingEffect)
-    _effectImage->bind();
+    _effectImage->bind(_readsNearestPixel() ? IntermediateImage::NearestPixel : IntermediateImage::Smooth);
   else
     bind();
 }

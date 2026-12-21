@@ -213,7 +213,10 @@ Generator::Generator(uid id, int defaultSize, ImageShape shape)
 
 void Generator::_declarePreset(SettingGroup* root, ImageShape shape, const QString& rowId)
 {
+  // The preset of the default size, so that resetting the menu keeps the size of a new
+  // generator; Custom when that size is no preset.
   root->addSetting(SettingInfo::choice("resolution_preset", tr("Resolution Preset"), resolutionOptions(shape))
+                   .defaultValue(resolutionPreset())
                    .notStored()
                    .displayRow(rowId)
                    .description(shape == RectangularImage
@@ -263,7 +266,7 @@ Generator::~Generator()
 
 void Generator::bind()
 {
-  _image.bind();
+  _image.bind(_readsNearestPixel() ? IntermediateImage::NearestPixel : IntermediateImage::Smooth);
 }
 
 void Generator::setResolution(int size)

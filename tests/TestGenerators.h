@@ -32,6 +32,7 @@ private slots:
   void widthOfEarlierProjectsIsTheResolution();
   void sizeChangeIsSignalled();
   void colorFillsTheImage();
+  void colorIsReadAtItsNearestPixel();
   void checkerStartsWithFrontColorAtTopLeft();
   void checkerStretchesItsSquaresOnARectangle();
   void gridLinesArePixelExact();
