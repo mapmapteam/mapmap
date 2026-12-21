@@ -103,6 +103,8 @@ private slots:
   void gradientMakesStripes();
   void gradientSpeedChangesDoNotJump();
   void gradientOffsetMovesItByHand();
+  void paletteContrastSpreadsItsLightness();
+  void continuousPalettesAlwaysBlend();
   void paletteComputesItsColors();
   void paletteAdjustsSaturationAndBrightness();
   void paletteIsTheSameInEveryShader();

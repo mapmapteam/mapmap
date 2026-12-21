@@ -165,6 +165,7 @@ QStringList ShaderLibrary::shippedTexts()
     QT_TRANSLATE_NOOP("Shaders", "Reverse Order"),
     QT_TRANSLATE_NOOP("Shaders", "Goes from the last colour to the first."),
     QT_TRANSLATE_NOOP("Shaders", "How vivid the colours are: greys at 0, as they are at 100 %."),
+    QT_TRANSLATE_NOOP("Shaders", "Spreads apart or draws together the lightness of the colours of the palette, around their middle: at 0 %, they all take the same lightness."),
     QT_TRANSLATE_NOOP("Shaders", "Darkens the colours down to black at -100 %, or lightens them up to white at 100 %."),
     QT_TRANSLATE_NOOP("Shaders", "Offset"),
     QT_TRANSLATE_NOOP("Shaders", "Moves the colours along their shape, in parts of a repeat: 100 % comes back to 0. With the speed at 0, a fader or an OSC message moves them by hand."),

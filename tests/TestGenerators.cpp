@@ -2340,8 +2340,20 @@ int blendedPixels(const QImage& image, int index, const QList<QColor>& colors, b
 /// The marks around the palette block of the shaders, and the inputs it reads.
 const QString PALETTE_BEGIN = QStringLiteral("// ---- BEGIN MapMap palette");
 const QString PALETTE_END = QStringLiteral("// ---- END MapMap palette ----");
+
+/// The pass that computes the colours of the palette, and its width: two pixels for each of the
+/// twelve colours of the spectrum.
+const QString PALETTE_PASS = QStringLiteral("palette_colors");
+
+/// The test of Contrast: two greys, the largest contrast, and how far it spreads them at least,
+/// in levels of red.
+const QColor CONTRAST_DARK(70, 70, 70);
+const QColor CONTRAST_LIGHT(150, 150, 150);
+const double MOST_CONTRAST = 2.0;
+const int CONTRAST_SPREAD = 20;
+const int PALETTE_PASS_WIDTH = 24;
 const QStringList PALETTE_INPUTS = { "palette", "color_a", "color_b", "color_c", "transition", "hue",
-                                     "reverse_colors", "saturation", "brightness" };
+                                     "reverse_colors", "saturation", "contrast", "brightness" };
 
 /// The colours of the palette, whose descriptions say where each goes in its shader.
 const QStringList PALETTE_COLORS = { "color_a", "color_b", "color_c" };
@@ -2677,11 +2689,66 @@ void TestGenerators::paletteAdjustsSaturationAndBrightness()
   CHECK_PIXEL(drawnImage(*gradient), 0, ODD_MIDDLE, QColor(0, 0, 0));
 }
 
+void TestGenerators::paletteContrastSpreadsItsLightness()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Two greys, the darker on the left: Contrast spreads them apart around their middle, or
+  // draws them together, down to one grey at 0.
+  GeneratorPtr gradient = stillGradient();
+  set(*gradient, "mirror", false);
+  set(*gradient, "color_a", CONTRAST_DARK);
+  set(*gradient, "color_b", CONTRAST_LIGHT);
+  QImage image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), CONTRAST_DARK, GRADIENT_TOLERANCE));
+  QVERIFY(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), CONTRAST_LIGHT, GRADIENT_TOLERANCE));
+
+  set(*gradient, "contrast", MOST_CONTRAST);
+  image = drawnImage(*gradient);
+  QVERIFY(image.pixelColor(0, ODD_MIDDLE).red() < CONTRAST_DARK.red() - CONTRAST_SPREAD);
+  QVERIFY(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE).red() > CONTRAST_LIGHT.red() + CONTRAST_SPREAD);
+
+  set(*gradient, "contrast", 0.0);
+  image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), 1));
+  QVERIFY(image.pixelColor(0, ODD_MIDDLE).red() > CONTRAST_DARK.red());
+  QVERIFY(image.pixelColor(0, ODD_MIDDLE).red() < CONTRAST_LIGHT.red());
+}
+
+void TestGenerators::continuousPalettesAlwaysBlend()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Softness counts for the palettes of two or three colours; the others, steps along one
+  // scale, always blend: sharp, they are drawn as blended.
+  GeneratorPtr gradient = stillGradient();
+  for (const char* palette : { "two_colors", "three_colors", "analogous", "complementary", "triadic" })
+  {
+    set(*gradient, "palette", palette);
+    QVERIFY2(gradient->settings()->find("softness")->isActive(), palette);
+  }
+  for (const char* palette : { "monochromatic", "spectrum", "grayscale" })
+  {
+    set(*gradient, "palette", palette);
+    QVERIFY2(!gradient->settings()->find("softness")->isActive(), palette);
+    set(*gradient, "softness", 1.0);
+    const QImage blended = drawnImage(*gradient);
+    set(*gradient, "softness", 0.0);
+    const QImage sharp = drawnImage(*gradient);
+    QCOMPARE(sharp, blended);
+  }
+}
+
 void TestGenerators::paletteIsTheSameInEveryShader()
 {
   // The shipped shaders that have a palette have the same block of GLSL and the same inputs,
   // but for the palette chosen by default and the descriptions of the colours, which say where
-  // each goes in its shader.
+  // each goes in its shader; and the pass that computes its colours, as wide as the block
+  // says.
   QString firstBlock;
   QJsonArray firstInputs;
   int withPalette = 0;
@@ -2713,6 +2780,18 @@ void TestGenerators::paletteIsTheSameInEveryShader()
       }
     }
     QCOMPARE(inputs.size(), PALETTE_INPUTS.size());
+    int palettePasses = 0;
+    for (const QJsonValue& value : header.value("PASSES").toArray())
+    {
+      const QJsonObject pass = value.toObject();
+      if (pass.value("TARGET").toString() != PALETTE_PASS)
+        continue;
+      QCOMPARE(pass.value("WIDTH").toInt(), PALETTE_PASS_WIDTH);
+      QCOMPARE(pass.value("HEIGHT").toInt(), 1);
+      palettePasses++;
+    }
+    QVERIFY2(palettePasses == 1, qPrintable(fileName + " has no pass for the colours of its palette"));
+    QVERIFY(block.contains(QString("const float PALETTE_COLUMNS = %1.0;").arg(PALETTE_PASS_WIDTH)));
     if (withPalette == 0)
     {
       firstBlock = block;
