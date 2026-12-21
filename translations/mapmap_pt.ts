@@ -1465,7 +1465,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="135"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Linear</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="136"/>
@@ -1730,7 +1730,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Deslocamento</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
@@ -1800,7 +1800,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="195"/>
         <source>Rotation</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rotação</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="196"/>
@@ -1810,7 +1810,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="197"/>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Zoom</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="198"/>
@@ -1875,7 +1875,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="210"/>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Horizontal</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="211"/>
@@ -1895,7 +1895,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="214"/>
         <source>Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vertical</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="215"/>
@@ -1960,7 +1960,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="227"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Escala</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="228"/>
@@ -2210,7 +2210,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Nenhum</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
@@ -2345,7 +2345,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="306"/>
         <source>Repeat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Repetição</translation>
     </message>
 </context>
 <context>
@@ -6308,416 +6308,416 @@ Ctrl+Enter mostra o texto; Esc recupera o texto mostrado.</translation>
         <translation type="unfinished">O texto, em uma ou várias linhas.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="533"/>
+        <location filename="../src/core/TextGenerator.cpp" line="535"/>
         <source>Font</source>
         <translation type="unfinished">Fonte</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="538"/>
+        <location filename="../src/core/TextGenerator.cpp" line="541"/>
         <source>The font: those chosen lately first, then those shipped with MapMap, then those of this computer. Type a part of its name to find one. A font missing on another computer is drawn there with %1.</source>
         <translation type="unfinished">A fonte: primeiro as escolhidas recentemente, depois as incluídas no MapMap, depois as deste computador. Digite parte do nome para encontrar uma. Uma fonte que falta em outro computador é desenhada nele com %1.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="541"/>
+        <location filename="../src/core/TextGenerator.cpp" line="544"/>
         <source>Bold</source>
         <translation type="unfinished">Negrito</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="543"/>
+        <location filename="../src/core/TextGenerator.cpp" line="547"/>
         <source>Draws the letters in bold.</source>
         <translation type="unfinished">Desenha as letras em negrito.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="544"/>
+        <location filename="../src/core/TextGenerator.cpp" line="548"/>
         <source>Italic</source>
         <translation type="unfinished">Itálico</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="546"/>
+        <location filename="../src/core/TextGenerator.cpp" line="551"/>
         <source>Draws the letters in italic.</source>
         <translation type="unfinished">Desenha as letras em itálico.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="547"/>
+        <location filename="../src/core/TextGenerator.cpp" line="552"/>
         <source>Fit</source>
         <translation type="unfinished">Ajustar</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="549"/>
+        <location filename="../src/core/TextGenerator.cpp" line="555"/>
         <source>Makes the letters as large as the image allows, with the wrapping chosen.</source>
         <translation type="unfinished">Torna as letras tão grandes quanto a imagem permite, com a quebra de linha escolhida.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="550"/>
+        <location filename="../src/core/TextGenerator.cpp" line="556"/>
         <source>Size</source>
         <translation type="unfinished">Tamanho</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="556"/>
+        <location filename="../src/core/TextGenerator.cpp" line="563"/>
         <source>The size of the letters, in pixels of the image of the text.</source>
         <translation type="unfinished">O tamanho das letras, em pixels da imagem do texto.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="557"/>
+        <location filename="../src/core/TextGenerator.cpp" line="564"/>
         <source>Color</source>
         <translation type="unfinished">Cor</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="560"/>
+        <location filename="../src/core/TextGenerator.cpp" line="568"/>
         <source>The colour of the letters.</source>
         <translation type="unfinished">A cor das letras.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="561"/>
+        <location filename="../src/core/TextGenerator.cpp" line="569"/>
         <source>Background</source>
         <translation type="unfinished">Fundo</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="564"/>
+        <location filename="../src/core/TextGenerator.cpp" line="573"/>
         <source>The colour around the letters, transparent by default.</source>
         <translation type="unfinished">A cor ao redor das letras, transparente por padrão.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="566"/>
+        <location filename="../src/core/TextGenerator.cpp" line="604"/>
         <source>Layout</source>
         <translation type="unfinished">Disposição</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="567"/>
+        <location filename="../src/core/TextGenerator.cpp" line="605"/>
         <source>H Align</source>
         <translation type="unfinished">Alin. H</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="568"/>
-        <location filename="../src/core/TextGenerator.cpp" line="729"/>
+        <location filename="../src/core/TextGenerator.cpp" line="606"/>
+        <location filename="../src/core/TextGenerator.cpp" line="736"/>
         <source>Left</source>
         <translation type="unfinished">Esquerda</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="568"/>
+        <location filename="../src/core/TextGenerator.cpp" line="606"/>
         <source>Center</source>
         <translation type="unfinished">Centro</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="568"/>
-        <location filename="../src/core/TextGenerator.cpp" line="730"/>
+        <location filename="../src/core/TextGenerator.cpp" line="606"/>
+        <location filename="../src/core/TextGenerator.cpp" line="737"/>
         <source>Right</source>
         <translation type="unfinished">Direita</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="571"/>
+        <location filename="../src/core/TextGenerator.cpp" line="609"/>
         <source>Where each line stands across the image.</source>
         <translation type="unfinished">Onde fica cada linha na largura da imagem.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="572"/>
+        <location filename="../src/core/TextGenerator.cpp" line="610"/>
         <source>V Align</source>
         <translation type="unfinished">Alin. V</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="573"/>
+        <location filename="../src/core/TextGenerator.cpp" line="611"/>
         <source>Top</source>
         <translation type="unfinished">Topo</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="573"/>
+        <location filename="../src/core/TextGenerator.cpp" line="611"/>
         <source>Middle</source>
         <translation type="unfinished">Meio</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="573"/>
+        <location filename="../src/core/TextGenerator.cpp" line="611"/>
         <source>Bottom</source>
         <translation type="unfinished">Base</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="576"/>
+        <location filename="../src/core/TextGenerator.cpp" line="614"/>
         <source>Where the lines stand in the height of the image.</source>
         <translation type="unfinished">Onde ficam as linhas na altura da imagem.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="577"/>
+        <location filename="../src/core/TextGenerator.cpp" line="615"/>
         <source>Wrap</source>
         <translation type="unfinished">Quebra</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="578"/>
+        <location filename="../src/core/TextGenerator.cpp" line="616"/>
         <source>No Wrap</source>
         <translation type="unfinished">Sem quebra</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="578"/>
-        <location filename="../src/core/TextGenerator.cpp" line="704"/>
+        <location filename="../src/core/TextGenerator.cpp" line="616"/>
+        <location filename="../src/core/TextGenerator.cpp" line="711"/>
         <source>Word</source>
         <translation type="unfinished">Palavra</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="579"/>
+        <location filename="../src/core/TextGenerator.cpp" line="617"/>
         <source>Anywhere</source>
         <translation type="unfinished">Em qualquer lugar</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="580"/>
+        <location filename="../src/core/TextGenerator.cpp" line="618"/>
         <source>Word or Anywhere</source>
         <translation type="unfinished">Palavra ou qualquer lugar</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="583"/>
+        <location filename="../src/core/TextGenerator.cpp" line="621"/>
         <source>Where a line too long for the image goes on to the next one: nowhere, between two words, anywhere, or between two words when it can.</source>
         <translation type="unfinished">Onde uma linha longa demais para a imagem passa para a seguinte: em lugar nenhum, entre duas palavras, em qualquer lugar, ou entre duas palavras quando possível.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="585"/>
-        <location filename="../src/core/TextGenerator.cpp" line="630"/>
+        <location filename="../src/core/TextGenerator.cpp" line="623"/>
+        <location filename="../src/core/TextGenerator.cpp" line="637"/>
         <source>Direction</source>
         <translation type="unfinished">Direção</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="586"/>
+        <location filename="../src/core/TextGenerator.cpp" line="624"/>
         <source>Auto</source>
         <translation type="unfinished">Auto</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="586"/>
+        <location filename="../src/core/TextGenerator.cpp" line="624"/>
         <source>Left to Right</source>
         <translation type="unfinished">Da esquerda para a direita</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="587"/>
+        <location filename="../src/core/TextGenerator.cpp" line="625"/>
         <source>Right to Left</source>
         <translation type="unfinished">Da direita para a esquerda</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="590"/>
+        <location filename="../src/core/TextGenerator.cpp" line="628"/>
         <source>The direction of writing. Auto takes it from the text: right to left when it starts with letters written that way, such as Arabic or Hebrew; left to right otherwise.</source>
         <translation type="unfinished">A direção da escrita. Auto a deduz do texto: da direita para a esquerda se ele começa com letras escritas assim, como o árabe ou o hebraico; da esquerda para a direita caso contrário.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="592"/>
+        <location filename="../src/core/TextGenerator.cpp" line="574"/>
         <source>Rendering</source>
         <translation type="unfinished">Renderização</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="593"/>
+        <location filename="../src/core/TextGenerator.cpp" line="534"/>
         <source>Style</source>
         <translation type="unfinished">Estilo</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="594"/>
+        <location filename="../src/core/TextGenerator.cpp" line="575"/>
         <source>Fill</source>
         <translation type="unfinished">Preenchimento</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="594"/>
-        <location filename="../src/core/TextGenerator.cpp" line="600"/>
+        <location filename="../src/core/TextGenerator.cpp" line="575"/>
+        <location filename="../src/core/TextGenerator.cpp" line="581"/>
         <source>Outline</source>
         <translation type="unfinished">Contorno</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="595"/>
+        <location filename="../src/core/TextGenerator.cpp" line="576"/>
         <source>Both</source>
         <translation type="unfinished">Ambos</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="598"/>
+        <location filename="../src/core/TextGenerator.cpp" line="579"/>
         <source>Filled letters, their outline alone, or both: the outline then goes around the letters.</source>
         <translation type="unfinished">Letras preenchidas, só o contorno, ou ambos: o contorno fica então ao redor das letras.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="601"/>
+        <location filename="../src/core/TextGenerator.cpp" line="582"/>
         <source>Outline Width</source>
         <translation type="unfinished">Espessura do contorno</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="610"/>
+        <location filename="../src/core/TextGenerator.cpp" line="591"/>
         <source>The thickness of the outline, as a share of the size of the letters.</source>
         <translation type="unfinished">A espessura do contorno, como fração do tamanho das letras.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="611"/>
+        <location filename="../src/core/TextGenerator.cpp" line="592"/>
         <source>Outline Color</source>
         <translation type="unfinished">Cor do contorno</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="617"/>
+        <location filename="../src/core/TextGenerator.cpp" line="598"/>
         <source>The colour of the outline.</source>
         <translation type="unfinished">A cor do contorno.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="618"/>
+        <location filename="../src/core/TextGenerator.cpp" line="599"/>
         <source>Smooth</source>
         <translation type="unfinished">Suavizar</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="621"/>
+        <location filename="../src/core/TextGenerator.cpp" line="602"/>
         <source>Smooths the edges of the letters; off, they are drawn pixel by pixel.</source>
         <translation type="unfinished">Suaviza as bordas das letras; desligado, são desenhadas pixel a pixel.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="629"/>
+        <location filename="../src/core/TextGenerator.cpp" line="636"/>
         <source>Scrolling</source>
         <translation type="unfinished">Rolagem</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="631"/>
-        <location filename="../src/core/TextGenerator.cpp" line="679"/>
-        <location filename="../src/core/TextGenerator.cpp" line="728"/>
+        <location filename="../src/core/TextGenerator.cpp" line="638"/>
+        <location filename="../src/core/TextGenerator.cpp" line="686"/>
+        <location filename="../src/core/TextGenerator.cpp" line="735"/>
         <source>None</source>
         <translation type="unfinished">Nenhum</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="631"/>
+        <location filename="../src/core/TextGenerator.cpp" line="638"/>
         <source>Horizontal</source>
         <translation type="unfinished">Horizontal</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="632"/>
+        <location filename="../src/core/TextGenerator.cpp" line="639"/>
         <source>Vertical</source>
         <translation type="unfinished">Vertical</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="635"/>
+        <location filename="../src/core/TextGenerator.cpp" line="642"/>
         <source>Makes the whole text go across the image or up it: it leaves by one side and comes back by the other.</source>
         <translation type="unfinished">Faz todo o texto atravessar a imagem ou subir por ela: sai por um lado e volta pelo outro.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="637"/>
+        <location filename="../src/core/TextGenerator.cpp" line="644"/>
         <source>Speed</source>
         <translation type="unfinished">Velocidade</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="644"/>
+        <location filename="../src/core/TextGenerator.cpp" line="651"/>
         <source>How many times a minute the text goes through its whole course. At 0, the text stays where Position puts it.</source>
         <translation type="unfinished">Quantas vezes por minuto o texto percorre todo o seu trajeto. Em 0, o texto fica onde Posição o coloca.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="646"/>
+        <location filename="../src/core/TextGenerator.cpp" line="653"/>
         <source>Reverse</source>
         <translation type="unfinished">Inverter</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="650"/>
+        <location filename="../src/core/TextGenerator.cpp" line="657"/>
         <source>Scrolls the other way: off, a text goes against the direction of reading, as a ticker, or up, as credits.</source>
         <translation type="unfinished">Rola no outro sentido: desativado, o texto vai contra o sentido da leitura, como um letreiro de notícias, ou sobe, como os créditos.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="654"/>
+        <location filename="../src/core/TextGenerator.cpp" line="661"/>
         <source>Position</source>
         <translation type="unfinished">Posição</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="662"/>
+        <location filename="../src/core/TextGenerator.cpp" line="669"/>
         <source>Where the text is in its course: at 0 %, just outside the image, on the side it enters by; at 100 %, it has just left by the other side; a centred text is in the middle at 50 %. The speed moves it, and it is set by hand while the speed is 0.</source>
         <translation type="unfinished">Onde o texto está no seu trajeto: em 0 %, logo fora da imagem, do lado por onde entra; em 100 %, acabou de sair pelo outro lado; um texto centralizado fica no meio em 50 %. A velocidade o move, e ele é ajustado à mão enquanto a velocidade é 0.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="668"/>
+        <location filename="../src/core/TextGenerator.cpp" line="675"/>
         <source>Offset</source>
         <translation type="unfinished">Deslocamento</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="675"/>
+        <location filename="../src/core/TextGenerator.cpp" line="682"/>
         <source>A shift added to the position, as a share of the course.</source>
         <translation type="unfinished">Um deslocamento somado à posição, como parte do trajeto.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="680"/>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
         <source>Appear</source>
         <translation type="unfinished">Aparecer</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="680"/>
-        <location filename="../src/core/TextGenerator.cpp" line="722"/>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <location filename="../src/core/TextGenerator.cpp" line="729"/>
         <source>Fade</source>
         <translation type="unfinished">Esmaecer</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="680"/>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
         <source>Slide</source>
         <translation type="unfinished">Deslizar</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="680"/>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
         <source>Zoom</source>
         <translation type="unfinished">Zoom</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="680"/>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
         <source>Spin</source>
         <translation type="unfinished">Giro</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="680"/>
-        <location filename="../src/core/TextGenerator.cpp" line="715"/>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <location filename="../src/core/TextGenerator.cpp" line="722"/>
         <source>Bounce</source>
         <translation type="unfinished">Quique</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <location filename="../src/core/TextGenerator.cpp" line="694"/>
         <source>Custom</source>
         <translation type="unfinished">Personalizada</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="696"/>
+        <location filename="../src/core/TextGenerator.cpp" line="703"/>
         <source>Animation</source>
         <translation type="unfinished">Animação</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="697"/>
+        <location filename="../src/core/TextGenerator.cpp" line="704"/>
         <source>Preset</source>
         <translation type="unfinished">Predefinição</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="700"/>
+        <location filename="../src/core/TextGenerator.cpp" line="707"/>
         <source>How the text arrives: a preset sets the settings below; changing one of them makes the animation Custom, and Custom brings back the last animation of your own.</source>
         <translation type="unfinished">Como o texto chega: uma predefinição define os ajustes abaixo; mudar um deles torna a animação Personalizada, e Personalizada traz de volta a sua última animação.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="703"/>
+        <location filename="../src/core/TextGenerator.cpp" line="710"/>
         <source>By</source>
         <translation type="unfinished">Por</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="704"/>
+        <location filename="../src/core/TextGenerator.cpp" line="711"/>
         <source>Letter</source>
         <translation type="unfinished">Letra</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="705"/>
+        <location filename="../src/core/TextGenerator.cpp" line="712"/>
         <source>Line</source>
         <translation type="unfinished">Linha</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="705"/>
+        <location filename="../src/core/TextGenerator.cpp" line="712"/>
         <source>All</source>
         <translation type="unfinished">Tudo</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="709"/>
+        <location filename="../src/core/TextGenerator.cpp" line="716"/>
         <source>What arrives one after the other: the letters, the words, the lines, or all the text at once.</source>
         <translation type="unfinished">O que chega um após o outro: as letras, as palavras, as linhas, ou todo o texto de uma vez.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="711"/>
+        <location filename="../src/core/TextGenerator.cpp" line="718"/>
         <source>Easing</source>
         <translation type="unfinished">Suavização</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="712"/>
+        <location filename="../src/core/TextGenerator.cpp" line="719"/>
         <source>Instant</source>
         <translation type="unfinished">Instantâneo</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="712"/>
+        <location filename="../src/core/TextGenerator.cpp" line="719"/>
         <source>Linear</source>
         <translation type="unfinished">Linear</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="714"/>
+        <location filename="../src/core/TextGenerator.cpp" line="721"/>
         <source>Overshoot</source>
         <translation type="unfinished">Ultrapassar</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="713"/>
+        <location filename="../src/core/TextGenerator.cpp" line="720"/>
         <source>Smooth</source>
         <comment>An easing, how a part of the text comes to its place</comment>
         <translation type="unfinished">Suave</translation>
@@ -6728,148 +6728,148 @@ Ctrl+Enter mostra o texto; Esc recupera o texto mostrado.</translation>
         <translation type="obsolete">Suavizar</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="715"/>
+        <location filename="../src/core/TextGenerator.cpp" line="722"/>
         <source>Elastic</source>
         <translation type="unfinished">Elástico</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="719"/>
+        <location filename="../src/core/TextGenerator.cpp" line="726"/>
         <source>How each part comes to its place: at once, as a typewriter, at a steady pace, gently, going past it and coming back, swinging as a spring, or bouncing as a ball.</source>
         <translation type="unfinished">Como cada parte chega ao seu lugar: de uma vez, como uma máquina de escrever, em ritmo constante, suavemente, passando do lugar e voltando, oscilando como uma mola, ou quicando como uma bola.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="726"/>
+        <location filename="../src/core/TextGenerator.cpp" line="733"/>
         <source>Makes each part start hidden and show as it arrives.</source>
         <translation type="unfinished">Cada parte começa oculta e aparece ao chegar.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="727"/>
+        <location filename="../src/core/TextGenerator.cpp" line="734"/>
         <source>From</source>
         <translation type="unfinished">De</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="728"/>
+        <location filename="../src/core/TextGenerator.cpp" line="735"/>
         <source>Below</source>
         <translation type="unfinished">Baixo</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="729"/>
+        <location filename="../src/core/TextGenerator.cpp" line="736"/>
         <source>Above</source>
         <translation type="unfinished">Cima</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="734"/>
+        <location filename="../src/core/TextGenerator.cpp" line="741"/>
         <source>The side each part comes from, one size of the letters away, or none: it then stays at its place.</source>
         <translation type="unfinished">O lado de onde vem cada parte, a um tamanho de letra de distância, ou nenhum: ela então fica no seu lugar.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="736"/>
+        <location filename="../src/core/TextGenerator.cpp" line="743"/>
         <source>Rotation</source>
         <translation type="unfinished">Rotação</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="744"/>
+        <location filename="../src/core/TextGenerator.cpp" line="751"/>
         <source>How much each part is turned when it starts, clockwise, around its centre; it straightens as it arrives.</source>
         <translation type="unfinished">Quanto cada parte está girada no início, no sentido horário, em torno do seu centro; ela se endireita ao chegar.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="746"/>
+        <location filename="../src/core/TextGenerator.cpp" line="753"/>
         <source>Scale</source>
         <translation type="unfinished">Escala</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="754"/>
+        <location filename="../src/core/TextGenerator.cpp" line="761"/>
         <source>The size of each part when it starts, around its centre: at 0 %, it grows from nothing; at 100 %, it keeps its size.</source>
         <translation type="unfinished">O tamanho de cada parte no início, em torno do seu centro: em 0 %, cresce do nada; em 100 %, mantém o seu tamanho.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="756"/>
+        <location filename="../src/core/TextGenerator.cpp" line="763"/>
         <source>Duration</source>
         <translation type="unfinished">Duração</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="764"/>
+        <location filename="../src/core/TextGenerator.cpp" line="771"/>
         <source>The time that the whole text takes to arrive, whatever its length.</source>
         <translation type="unfinished">O tempo que todo o texto leva para chegar, seja qual for o seu comprimento.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="765"/>
+        <location filename="../src/core/TextGenerator.cpp" line="772"/>
         <source>Stagger</source>
         <translation type="unfinished">Escalonamento</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="772"/>
+        <location filename="../src/core/TextGenerator.cpp" line="779"/>
         <source>How the letters, words or lines follow one another: at 0 %, they all arrive together; at 100 %, each one once the one before has arrived.</source>
         <translation type="unfinished">Como as letras, palavras ou linhas se sucedem: em 0 %, chegam todas juntas; em 100 %, cada uma depois que a anterior chegou.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="774"/>
+        <location filename="../src/core/TextGenerator.cpp" line="781"/>
         <source>Hold</source>
         <translation type="unfinished">Pausa</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="782"/>
+        <location filename="../src/core/TextGenerator.cpp" line="789"/>
         <source>The time that the text stays once it has arrived, before it leaves or starts again.</source>
         <translation type="unfinished">O tempo que o texto fica depois de chegar, antes de sair ou recomeçar.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="784"/>
+        <location filename="../src/core/TextGenerator.cpp" line="791"/>
         <source>Exit</source>
         <translation type="unfinished">Saída</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="788"/>
+        <location filename="../src/core/TextGenerator.cpp" line="795"/>
         <source>Makes the text leave after the hold, as it came, played backwards.</source>
         <translation type="unfinished">Faz o texto sair depois da pausa, como chegou, reproduzido ao contrário.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="789"/>
+        <location filename="../src/core/TextGenerator.cpp" line="796"/>
         <source>Repeat</source>
         <translation type="unfinished">Repetição</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="790"/>
+        <location filename="../src/core/TextGenerator.cpp" line="797"/>
         <source>Once</source>
         <translation type="unfinished">Uma vez</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="790"/>
+        <location filename="../src/core/TextGenerator.cpp" line="797"/>
         <source>Loop</source>
         <translation type="unfinished">Em loop</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="794"/>
+        <location filename="../src/core/TextGenerator.cpp" line="801"/>
         <source>Plays the animation once, or again and again.</source>
         <translation type="unfinished">Reproduz a animação uma vez, ou repetidamente.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="797"/>
+        <location filename="../src/core/TextGenerator.cpp" line="804"/>
         <source>Playback</source>
         <translation type="unfinished">Reprodução</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="798"/>
-        <location filename="../src/core/TextGenerator.cpp" line="799"/>
+        <location filename="../src/core/TextGenerator.cpp" line="805"/>
+        <location filename="../src/core/TextGenerator.cpp" line="806"/>
         <source>Play</source>
         <translation type="unfinished">Reproduzir</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="804"/>
+        <location filename="../src/core/TextGenerator.cpp" line="811"/>
         <source>Plays the scrolling and the animation of this text, or pauses them alone while the other sources play.</source>
         <translation type="unfinished">Reproduz a rolagem e a animação deste texto, ou as pausa sozinhas enquanto as outras fontes continuam.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="808"/>
+        <location filename="../src/core/TextGenerator.cpp" line="815"/>
         <source>Restart</source>
         <translation type="unfinished">Reiniciar</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="812"/>
+        <location filename="../src/core/TextGenerator.cpp" line="819"/>
         <source>Takes the scrolling back to its start and plays the animation again.</source>
         <translation type="unfinished">Leva a rolagem de volta ao início e reproduz a animação de novo.</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="919"/>
+        <location filename="../src/core/TextGenerator.cpp" line="926"/>
         <source>The text &quot;%1&quot; uses the font %2, missing on this computer: it is drawn with %3.</source>
         <translation type="unfinished">O texto &quot;%1&quot; usa a fonte %2, que falta neste computador: é desenhado com %3.</translation>
     </message>

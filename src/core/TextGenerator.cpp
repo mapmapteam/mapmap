@@ -114,14 +114,14 @@ const char* const ANIMATION_REPEAT_ID = "animation_repeat";
 const char* const REWIND_ID = "rewind";
 
 /// Ids of the groups of the panel.
+const char* const STYLE_GROUP = "style";
 const char* const LAYOUT_GROUP = "layout";
-const char* const RENDERING_GROUP = "rendering";
 const char* const SCROLLING_GROUP = "scrolling";
 const char* const ANIMATION_GROUP = "animation";
 const char* const PLAYBACK_GROUP = "playback";
 
 /// Order of the groups in the panel.
-enum GroupOrder { LAYOUT_ORDER, RENDERING_ORDER, SCROLLING_ORDER, ANIMATION_ORDER, PLAYBACK_ORDER };
+enum GroupOrder { STYLE_ORDER, LAYOUT_ORDER, SCROLLING_ORDER, ANIMATION_ORDER, PLAYBACK_ORDER };
 
 /// Id of the row of the outline: its thickness and its colour.
 const char* const OUTLINE_ROW = "outline";
@@ -530,22 +530,28 @@ TextGenerator::TextGenerator(int id)
                    .multiline()
                    .description(tr("The text, on one or several lines.")));
 
+  // The style: the font, the colours and how the letters are drawn.
+  root->describeDisplayGroup(QLatin1String(STYLE_GROUP), tr("Style"), STYLE_ORDER, false);
   root->addSetting(SettingInfo::choice(FONT_ID, tr("Font"), QList<SettingOption>())
                    .optionsProvider(fontOptions)
                    .fontFamilies()
                    .previewWhileBrowsing()
                    .defaultValue(DEFAULT_FONT)
+                   .displayGroup(QLatin1String(STYLE_GROUP))
                    .description(tr("The font: those chosen lately first, then those shipped with MapMap, then those "
                                    "of this computer. Type a part of its name to find one. "
                                    "A font missing on another computer is drawn there with %1.").arg(DEFAULT_FONT)));
   root->addSetting(SettingInfo::boolean(BOLD_ID, tr("Bold"))
                    .defaultValue(false)
+                   .displayGroup(QLatin1String(STYLE_GROUP))
                    .description(tr("Draws the letters in bold.")));
   root->addSetting(SettingInfo::boolean(ITALIC_ID, tr("Italic"))
                    .defaultValue(false)
+                   .displayGroup(QLatin1String(STYLE_GROUP))
                    .description(tr("Draws the letters in italic.")));
   root->addSetting(SettingInfo::boolean(FIT_ID, tr("Fit"))
                    .defaultValue(false)
+                   .displayGroup(QLatin1String(STYLE_GROUP))
                    .description(tr("Makes the letters as large as the image allows, with the wrapping chosen.")));
   root->addSetting(SettingInfo::integer(SIZE_ID, tr("Size"))
                    .bounds(1, MAX_SIZE)
@@ -553,15 +559,47 @@ TextGenerator::TextGenerator(int id)
                    .defaultValue(DEFAULT_SIZE_PIXELS)
                    .unit(SettingInfo::Pixels)
                    .activeIf({ SettingCondition { QLatin1String(FIT_ID), { false } } })
+                   .displayGroup(QLatin1String(STYLE_GROUP))
                    .description(tr("The size of the letters, in pixels of the image of the text.")));
   root->addSetting(SettingInfo::color(COLOR_ID, tr("Color"))
                    .defaultValue(QColor(Qt::white))
                    .editableAlpha()
+                   .displayGroup(QLatin1String(STYLE_GROUP))
                    .description(tr("The colour of the letters.")));
   root->addSetting(SettingInfo::color(BACKGROUND_ID, tr("Background"))
                    .defaultValue(QColor(0, 0, 0, TRANSPARENT_ALPHA))
                    .editableAlpha()
+                   .displayGroup(QLatin1String(STYLE_GROUP))
                    .description(tr("The colour around the letters, transparent by default.")));
+  root->addSetting(SettingInfo::choice(STYLE_ID, tr("Rendering"),
+                                       { { FILL_STYLE, tr("Fill") }, { OUTLINE_STYLE, tr("Outline") },
+                                         { BOTH_STYLE, tr("Both") } })
+                   .defaultValue(QLatin1String(FILL_STYLE))
+                   .displayGroup(QLatin1String(STYLE_GROUP))
+                   .description(tr("Filled letters, their outline alone, or both: the outline then goes around the letters.")));
+  const SettingCondition withOutline { QLatin1String(STYLE_ID), { QLatin1String(OUTLINE_STYLE), QLatin1String(BOTH_STYLE) } };
+  root->describeDisplayRow(QLatin1String(OUTLINE_ROW), tr("Outline"));
+  root->addSetting(SettingInfo::number(OUTLINE_WIDTH_ID, tr("Outline Width"))
+                   .bounds(0.0, MAX_OUTLINE_WIDTH)
+                   .sliderRange(0.0, OUTLINE_WIDTH_SLIDER_MAX)
+                   .defaultValue(DEFAULT_OUTLINE_WIDTH)
+                   .unit(SettingInfo::Percent)
+                   .displayScale(PERCENT)
+                   .displayGroup(QLatin1String(STYLE_GROUP))
+                   .displayRow(QLatin1String(OUTLINE_ROW))
+                   .activeIf({ withOutline })
+                   .description(tr("The thickness of the outline, as a share of the size of the letters.")));
+  root->addSetting(SettingInfo::color(OUTLINE_COLOR_ID, tr("Outline Color"))
+                   .defaultValue(QColor(Qt::red))
+                   .editableAlpha()
+                   .displayGroup(QLatin1String(STYLE_GROUP))
+                   .displayRow(QLatin1String(OUTLINE_ROW))
+                   .activeIf({ withOutline })
+                   .description(tr("The colour of the outline.")));
+  root->addSetting(SettingInfo::boolean(SMOOTH_ID, tr("Smooth"))
+                   .defaultValue(true)
+                   .displayGroup(QLatin1String(STYLE_GROUP))
+                   .description(tr("Smooths the edges of the letters; off, they are drawn pixel by pixel.")));
 
   root->describeDisplayGroup(QLatin1String(LAYOUT_GROUP), tr("Layout"), LAYOUT_ORDER, false);
   root->addSetting(SettingInfo::choice(H_ALIGN_ID, tr("H Align"),
@@ -588,37 +626,6 @@ TextGenerator::TextGenerator(int id)
                    .defaultValue(QLatin1String(AUTO_DIRECTION))
                    .displayGroup(QLatin1String(LAYOUT_GROUP))
                    .description(tr("The direction of writing. Auto takes it from the text: right to left when it starts with letters written that way, such as Arabic or Hebrew; left to right otherwise.")));
-
-  root->describeDisplayGroup(QLatin1String(RENDERING_GROUP), tr("Rendering"), RENDERING_ORDER, false);
-  root->addSetting(SettingInfo::choice(STYLE_ID, tr("Style"),
-                                       { { FILL_STYLE, tr("Fill") }, { OUTLINE_STYLE, tr("Outline") },
-                                         { BOTH_STYLE, tr("Both") } })
-                   .defaultValue(QLatin1String(FILL_STYLE))
-                   .displayGroup(QLatin1String(RENDERING_GROUP))
-                   .description(tr("Filled letters, their outline alone, or both: the outline then goes around the letters.")));
-  const SettingCondition withOutline { QLatin1String(STYLE_ID), { QLatin1String(OUTLINE_STYLE), QLatin1String(BOTH_STYLE) } };
-  root->describeDisplayRow(QLatin1String(OUTLINE_ROW), tr("Outline"));
-  root->addSetting(SettingInfo::number(OUTLINE_WIDTH_ID, tr("Outline Width"))
-                   .bounds(0.0, MAX_OUTLINE_WIDTH)
-                   .sliderRange(0.0, OUTLINE_WIDTH_SLIDER_MAX)
-                   .defaultValue(DEFAULT_OUTLINE_WIDTH)
-                   .unit(SettingInfo::Percent)
-                   .displayScale(PERCENT)
-                   .displayGroup(QLatin1String(RENDERING_GROUP))
-                   .displayRow(QLatin1String(OUTLINE_ROW))
-                   .activeIf({ withOutline })
-                   .description(tr("The thickness of the outline, as a share of the size of the letters.")));
-  root->addSetting(SettingInfo::color(OUTLINE_COLOR_ID, tr("Outline Color"))
-                   .defaultValue(QColor(Qt::red))
-                   .editableAlpha()
-                   .displayGroup(QLatin1String(RENDERING_GROUP))
-                   .displayRow(QLatin1String(OUTLINE_ROW))
-                   .activeIf({ withOutline })
-                   .description(tr("The colour of the outline.")));
-  root->addSetting(SettingInfo::boolean(SMOOTH_ID, tr("Smooth"))
-                   .defaultValue(true)
-                   .displayGroup(QLatin1String(RENDERING_GROUP))
-                   .description(tr("Smooths the edges of the letters; off, they are drawn pixel by pixel.")));
 
   // The scrolling: the whole text goes along a course that loops.
   const SettingCondition scrolling { QLatin1String(SCROLL_ID),

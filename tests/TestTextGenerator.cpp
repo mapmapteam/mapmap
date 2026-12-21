@@ -185,7 +185,8 @@ void TestTextGenerator::declaresItsSettings()
   QCOMPARE(settingIds(text), QStringList({
     "id", "name", "locked", "opacity", "x", "y", "width", "resolution_linked", "height", "resolution_preset",
     "text", "font", "bold", "italic", "fit", "size", "color", "background",
-    "h_align", "v_align", "wrap", "text_direction", "style", "outline_width", "outline_color", "smooth",
+    "style", "outline_width", "outline_color", "smooth",
+    "h_align", "v_align", "wrap", "text_direction",
     "scroll", "speed", "reverse", "position", "offset",
     "animation", "animation_unit", "animation_easing", "animation_fade", "animation_from",
     "animation_rotation", "animation_scale", "animation_duration", "animation_stagger", "animation_hold",
@@ -193,6 +194,12 @@ void TestTextGenerator::declaresItsSettings()
   for (SettingNode* node : text.settings()->children())
     if (node->kind() == SettingNode::SettingKind)
       QVERIFY2(!static_cast<Setting*>(node)->info().description().isEmpty(), qPrintable(node->id()));
+
+  // The text alone above the groups; the font, the colours and the drawing of the letters in Style.
+  QVERIFY(text.settings()->find("text")->info().displayGroup().isEmpty());
+  for (const char* id : { "font", "bold", "italic", "fit", "size", "color", "background", "style", "outline_width",
+                          "outline_color", "smooth" })
+    QCOMPARE(text.settings()->find(id)->info().displayGroup(), QString("style"));
 
   // A text of 1024 × 1024, "Text" in white, in the default font, centred, on a transparent background.
   QCOMPARE(text.getRect(), QRectF(0, 0, 1024, 1024));
