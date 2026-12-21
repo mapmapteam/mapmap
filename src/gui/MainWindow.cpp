@@ -1402,11 +1402,7 @@ void MainWindow::handleSourceItemSelected(QTreeWidgetItem* item)
 
 void MainWindow::handleSourceChanged(Source::ptr source)
 {
-  // Change currently selected item.
-  uid curLayerId = getCurrentLayerId();
-  removeCurrentLayer();
-  removeCurrentSource();
-
+  // The source and the layer stay current: a shape tool used next must find its source.
   uid sourceId = mappingManager->getSourceId(source);
 
 //  QSharedPointer<Texture> texture;
@@ -1442,11 +1438,6 @@ void MainWindow::handleSourceChanged(Source::ptr source)
 #endif
   else if (qobject_cast<Generator*>(source.data()))
     updateSourceItem(sourceId, getSourceIcon(source), source->getName());
-
-  if (curLayerId != NULL_UID)
-  {
-    setCurrentLayer(curLayerId);
-  }
 
 //  updatePlayingState();
 }
