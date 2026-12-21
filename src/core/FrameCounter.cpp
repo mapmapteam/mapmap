@@ -21,6 +21,8 @@
 
 #include "FrameCounter.h"
 
+#include "MM.h"
+
 #include <atomic>
 
 namespace mmp {
@@ -32,6 +34,9 @@ namespace {
 /// The number of the current frame.
 std::atomic<quint64> frame(0);
 
+/// The number of frames shown per second.
+std::atomic<double> rate(MM::DEFAULT_FRAMES_PER_SECOND);
+
 } // namespace
 
 quint64 current()
@@ -42,6 +47,16 @@ quint64 current()
 void advance()
 {
   frame++;
+}
+
+double framesPerSecond()
+{
+  return rate.load();
+}
+
+void setFramesPerSecond(double fps)
+{
+  rate.store(qBound(double(MM::MIN_FRAMES_PER_SECOND), fps, double(MM::MAX_FRAMES_PER_SECOND)));
 }
 
 } // namespace FrameCounter

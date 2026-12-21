@@ -31,6 +31,14 @@ private slots:
   void refusesIncompleteHeaders();
   void refusesWhatItDoesNotRead_data();
   void refusesWhatItDoesNotRead();
+  void readsPasses();
+  void readsPersistentBuffersOfVersion1();
+  void warnsAboutWhatPassesIgnore();
+  void readsTheSimulationKey();
+  void computesSizes_data();
+  void computesSizes();
+  void refusesUnreadableSizes_data();
+  void refusesUnreadableSizes();
   void warnsAboutUnknownKeys();
   void namesGeneratorsAfterTheirFiles();
   void knowsWhenTheImageChangesWithTime();
@@ -52,6 +60,9 @@ private slots:
   void readsActiveConditionsOfGroups();
   void ignoresFaultyActiveConditions_data();
   void ignoresFaultyActiveConditions();
+  void readsPresets();
+  void ignoresFaultyPresets_data();
+  void ignoresFaultyPresets();
 };
 
 #endif /* TEST_ISF_SHADER_H_ */

@@ -88,8 +88,9 @@ public:
   enum Type { Number, Integer, Boolean, Color, Text, Choice, Point, Range, Reference };
 
   /// The unit of a value, which lets interfaces format it. PerMinute counts something that
-  /// repeats without turning, such as stripes going by.
-  enum Unit { NoUnit, Percent, Degrees, Hertz, Seconds, Pixels, RevolutionsPerMinute, PerMinute };
+  /// repeats without turning, such as stripes going by. Cells counts the cells of the grid of a
+  /// simulation, whatever the pixels of its image.
+  enum Unit { NoUnit, Percent, Degrees, Hertz, Seconds, Pixels, RevolutionsPerMinute, PerMinute, Cells };
 
   /// A real number, kept as a double.
   static SettingInfo number(const QString& id, const QString& label);

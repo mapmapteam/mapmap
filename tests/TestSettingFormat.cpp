@@ -49,6 +49,12 @@ void TestSettingFormat::decimalsFollowStep()
   QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.01)), 2);
   QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(5)), 0);
   QCOMPARE(SettingFormat::decimals(SettingInfo::integer("n", "N").step(0.5)), 0);
+  // Finer steps show what they need, up to four decimals.
+  QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.001)), 3);
+  QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.25)), 2);
+  QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.0005)), 4);
+  QCOMPARE(SettingFormat::decimals(SettingInfo::number("f", "F").step(0.00001)), 4);
+  QCOMPARE(SettingFormat::formatNumber(0.037, SettingInfo::number("f", "F").step(0.001), ENGLISH), QString("0.037"));
   // A 0..1 value shown in % with a step of 0.001 shows one decimal: 0.1 %.
   QCOMPARE(SettingFormat::decimals(opacity().step(0.001)), 1);
   // An open number without a unit shows tenths.
@@ -80,6 +86,12 @@ void TestSettingFormat::unitsInFrenchAndEnglish()
   QCOMPARE(SettingFormat::formatNumber(6, pace, FRENCH), QString("6,0") + NBSP + "/min");
   QVERIFY(SettingFormat::parseNumber("7.5 /min", pace, &parsed, ENGLISH));
   QCOMPARE(parsed, 7.5);
+
+  // Cells, of the grid of a simulation, are a word, after a space.
+  const SettingInfo cells = SettingInfo::integer("c", "C").unit(SettingInfo::Cells);
+  QCOMPARE(SettingFormat::formatNumber(12, cells, ENGLISH), QString("12") + NBSP + "cells");
+  QVERIFY(SettingFormat::parseNumber("9 cells", cells, &parsed, ENGLISH));
+  QCOMPARE(parsed, 9.0);
 
   // Pixels are shown without their unit.
   const SettingInfo pixels = SettingInfo::point("p", "P").unit(SettingInfo::Pixels);

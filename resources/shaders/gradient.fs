@@ -6,6 +6,10 @@
   "GENERATORS": [
     { "NAME": "phase", "TYPE": "animator", "PARAMS": { "shape": "In", "bpm": "speed", "reverse": "reverse" } }
   ],
+  "PASSES": [
+    { "TARGET": "palette_colors", "WIDTH": 24, "HEIGHT": 1 },
+    {}
+  ],
   "INPUTS": [
     {
       "NAME": "shape",
@@ -57,9 +61,9 @@
       "DESCRIPTION": "Each repeat goes from the first colour to the last and back, with no edge between repeats."
     },
     {
-      "NAME": "balance",
+      "NAME": "midpoint",
       "TYPE": "float",
-      "LABEL": "Geometry/Balance",
+      "LABEL": "Geometry/Midpoint",
       "MIN": 0.0,
       "MAX": 1.0,
       "DEFAULT": 0.5,
@@ -76,7 +80,8 @@
       "DEFAULT": 1.0,
       "STEP": 0.01,
       "UNIT": "percent",
-      "DESCRIPTION": "0 gives bands of plain colour with sharp edges; 100 % blends the colours all along."
+      "DESCRIPTION": "0 gives bands of plain colour with sharp edges; 100 % blends the colours all along.",
+      "ACTIVE_IF": { "palette": ["two_colors", "three_colors", "analogous", "complementary", "triadic"] }
     },
     {
       "NAME": "palette",
@@ -162,14 +167,16 @@
       "LABEL": "Color/Transition",
       "VALUES": [
         0,
-        1
+        1,
+        2
       ],
       "LABELS": [
-        "Perceptual",
-        "Hue"
+        "Linear",
+        "Circular",
+        "Reverse Circular"
       ],
       "DEFAULT": 0,
-      "DESCRIPTION": "How one colour turns into the next. Perceptual blends them in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: red to green does not darken in the middle as it would in RGB. Hue goes through the hues between them, the shorter way round the colour wheel; black, white and greys have no hue.",
+      "DESCRIPTION": "How one colour turns into the next. Linear goes in a straight line in the OKLab colour space, where the lightness changes evenly to the eye: the middle stays soft, greyish between two opposite colours. Circular goes around the colour wheel, always in the order of the rainbow: red, yellow, green, cyan, blue, violet; Reverse Circular always the other way. When a colour changes, the hues between slide smoothly, unless the two colours come to almost the same hue: there, a single colour gives way to a whole turn of the wheel. Black, white and greys have no hue: they take that of the other colour.",
       "ACTIVE_IF": {
         "palette": [
           "two_colors",
@@ -189,12 +196,13 @@
       "DEFAULT": 0.0,
       "STEP": 1.0,
       "UNIT": "degrees",
-      "DESCRIPTION": "Turns every colour around the colour wheel; black, white and greys stay as they are."
+      "DESCRIPTION": "Turns every colour around the colour wheel; black, white and greys stay as they are.",
+      "ACTIVE_IF": { "palette": ["two_colors", "three_colors", "monochromatic", "analogous", "complementary", "triadic", "spectrum"] }
     },
     {
       "NAME": "reverse_colors",
       "TYPE": "bool",
-      "LABEL": "Color/Reverse Colors",
+      "LABEL": "Color/Reverse Order",
       "DEFAULT": false,
       "DESCRIPTION": "Goes from the last colour to the first."
     },
@@ -207,7 +215,19 @@
       "DEFAULT": 1.0,
       "STEP": 0.01,
       "UNIT": "percent",
-      "DESCRIPTION": "How vivid the colours are: greys at 0, as they are at 100 %."
+      "DESCRIPTION": "How vivid the colours are: greys at 0, as they are at 100 %.",
+      "ACTIVE_IF": { "palette": ["two_colors", "three_colors", "monochromatic", "analogous", "complementary", "triadic", "spectrum"] }
+    },
+    {
+      "NAME": "contrast",
+      "TYPE": "float",
+      "LABEL": "Color/Contrast",
+      "MIN": 0.0,
+      "MAX": 2.0,
+      "DEFAULT": 1.0,
+      "STEP": 0.01,
+      "UNIT": "percent",
+      "DESCRIPTION": "Spreads apart or draws together the lightness of the colours of the palette, around their middle: at 0 %, they all take the same lightness."
     },
     {
       "NAME": "brightness",
@@ -263,9 +283,6 @@ const float TWO_PI = 6.28318530718;
 // A distance from the centre below which the angle of a conic gradient means nothing.
 const float CENTER_EPSILON = 0.000001;
 
-// The balance is kept this far from 0 and 1, where a colour would take no room.
-const float BALANCE_LIMIT = 0.0001;
-
 // A blend closer than this to 0 or 1 is a plain colour.
 const float PLAIN = 0.0001;
 
@@ -292,8 +309,11 @@ vec2 turned(vec2 point, float turn) {
 
 // ---- BEGIN MapMap palette: the same in every shader of MapMap that has one. ----
 // The inputs it reads: palette, color_a, color_b, color_c, transition, hue, reverse_colors,
-// saturation, brightness and softness. The colours go through OKLab, the perceptual colour space of Björn Ottosson (MIT
-// License, see CREDITS.md), where a blend keeps an even lightness.
+// saturation, contrast, brightness and softness. The colours go through OKLab, the perceptual colour space of Björn Ottosson (MIT
+// License, see CREDITS.md), where a blend keeps an even lightness. They are computed once a
+// frame, in a pass of their own: the shader declares a pass whose TARGET is palette_colors,
+// PALETTE_COLUMNS pixels wide and 1 high, draws paletteColumn() there, and its other passes
+// read them with paletteRamp(). A shader with a Midpoint gives it to paletteMidpointed().
 
 // The transfer function of sRGB, the colours of the screen.
 const float SRGB_KNEE = 0.04045;
@@ -349,8 +369,10 @@ const int PALETTE_TRIADIC = 5;
 const int PALETTE_SPECTRUM = 6;
 const int PALETTE_GRAYSCALE = 7;
 
-// The value of the input transition that goes through the hues.
-const int TRANSITION_THROUGH_HUES = 1;
+// The values of the input transition that go around the colour wheel: in the order of the
+// rainbow, as the hue of OKLab grows, and the other way.
+const int TRANSITION_CIRCULAR = 1;
+const int TRANSITION_REVERSE_CIRCULAR = 2;
 
 // Number of hues of the spectrum, and of shades of the monochromatic and grayscale palettes.
 const float PALETTE_SPECTRUM_SIZE = 12.0;
@@ -368,13 +390,15 @@ const float PALETTE_ANALOGOUS_STEP = 30.0 / 360.0;
 const float PALETTE_COMPLEMENTARY_STEP = 0.5;
 const float PALETTE_TRIADIC_STEP = 1.0 / 3.0;
 
-// Degrees in a turn of the colour wheel, and the turn and its half in radians.
+// Degrees in a turn of the colour wheel, and the turn in radians.
 const float PALETTE_DEGREES = 360.0;
 const float PALETTE_TURN = 6.28318530718;
-const float PALETTE_HALF_TURN = 3.14159265359;
 
 // A chroma below this is a grey, whose hue means nothing.
 const float PALETTE_GREY_CHROMA = 0.0001;
+
+// The narrowest blend between two colours, in bands: sharp, it still divides by it.
+const float PALETTE_LEAST_WIDTH = 0.0001;
 
 // The number of colours of the palette.
 float paletteSize() {
@@ -398,26 +422,26 @@ vec4 paletteHue(float h) {
   return vec4(paletteFromHsl(vec3(fract(h + hue / PALETTE_DEGREES), PALETTE_SATURATION, PALETTE_LIGHTNESS)), 1.0);
 }
 
-// A colour chosen by the user, its hue turned by the input hue; a grey stays grey.
-vec4 paletteTurned(vec4 color) {
-  if (hue == 0.0)
-    return color;
-  vec3 lab = oklabFromSrgb(color.rgb);
-  float angle = radians(hue);
-  float c = cos(angle);
-  float s = sin(angle);
-  lab.yz = vec2(c * lab.y - s * lab.z, s * lab.y + c * lab.z);
-  return vec4(srgbFromOklab(lab), color.a);
+// True for the palettes of colours of one's choice.
+bool paletteIsChosen() {
+  return palette == PALETTE_TWO_COLORS || palette == PALETTE_THREE_COLORS;
+}
+
+// True for the palettes whose colours are steps along one scale, of lightness or of hue: they
+// always blend, whatever the softness, which would show their steps.
+bool paletteIsContinuous() {
+  return palette == PALETTE_MONOCHROMATIC || palette == PALETTE_SPECTRUM || palette == PALETTE_GRAYSCALE;
 }
 
 // The colour i of the palette, i a whole number from 0 to paletteSize() - 1, from the first
-// colour to the last: from dark to light for shades.
+// colour to the last: from dark to light for shades. The colours of one's choice are not
+// turned yet.
 vec4 paletteEntry(float i) {
   float last = paletteSize() - 1.0;
   if (palette == PALETTE_TWO_COLORS)
-    return paletteTurned(i < 0.5 ? color_a : color_b);
+    return i < 0.5 ? color_a : color_b;
   if (palette == PALETTE_THREE_COLORS)
-    return paletteTurned(i < 0.5 ? color_a : (i < 1.5 ? color_b : color_c));
+    return i < 0.5 ? color_a : (i < 1.5 ? color_b : color_c);
   if (palette == PALETTE_MONOCHROMATIC)
     return vec4(paletteFromHsl(vec3(fract(hue / PALETTE_DEGREES), PALETTE_SATURATION,
                                     mix(PALETTE_DARKEST, PALETTE_LIGHTEST, i / last))), 1.0);
@@ -432,59 +456,158 @@ vec4 paletteEntry(float i) {
   return vec4(vec3(i / last), 1.0);
 }
 
-// The saturation and the brightness of the inputs, on a colour in OKLab: the chroma scaled,
-// and the lightness moved towards white or black, the chroma fading with it.
-vec3 paletteAdjusted(vec3 lab) {
-  lab.yz *= saturation * (1.0 - abs(brightness));
-  lab.x = brightness > 0.0 ? mix(lab.x, 1.0, brightness) : mix(lab.x, 0.0, -brightness);
-  return srgbFromOklab(lab);
+// A colour of the palette in OKLab: a colour of one's choice has its hue turned by the input
+// hue, a grey staying grey, then is brought back among the colours of the screen; the
+// computed ones took it already.
+vec3 paletteLabOf(vec4 color) {
+  vec3 lab = oklabFromSrgb(color.rgb);
+  if (paletteIsChosen() && hue != 0.0) {
+    float angle = radians(hue);
+    lab.yz = vec2(cos(angle) * lab.y - sin(angle) * lab.z, sin(angle) * lab.y + cos(angle) * lab.z);
+    lab = oklabFromSrgb(srgbFromOklab(lab));
+  }
+  return lab;
 }
 
-// From one colour of the palette to the next, at a share from 0 to 1: in a straight line in
-// OKLab, or, for the colours chosen by the user, through the hues the shorter way round if
-// the input transition says so. A grey takes the hue of the other colour.
+// The middle of the lightness of the colours of the palette, between the darkest and the
+// lightest, around which the contrast spreads them.
+float paletteMiddleLightness() {
+  float darkest = 1.0;
+  float lightest = 0.0;
+  for (int i = 0; i < int(PALETTE_SPECTRUM_SIZE); i++) {
+    if (float(i) >= paletteSize())
+      break;
+    float lightness = paletteLabOf(paletteEntry(float(i))).x;
+    darkest = min(darkest, lightness);
+    lightest = max(lightest, lightness);
+  }
+  return 0.5 * (darkest + lightest);
+}
+
+// The saturation, the contrast and the brightness of the inputs, on a colour in OKLab: the
+// chroma scaled; the lightness spread from the middle of that of the palette, or drawn towards
+// it; then moved towards white or black, the chroma fading with it. They change a blend of two
+// colours as they change the two colours, so that the colours of the palette take them before
+// they blend.
+vec3 paletteAdjusted(vec3 lab, float middle) {
+  lab.yz *= saturation * (1.0 - abs(brightness));
+  lab.x = middle + (lab.x - middle) * contrast;
+  lab.x = brightness > 0.0 ? mix(lab.x, 1.0, brightness) : mix(lab.x, 0.0, -brightness);
+  return lab;
+}
+
+// The image palette_colors: two pixels of 8 bits for each colour of the palette, adjusted, in
+// OKLab, up to the PALETTE_SPECTRUM_SIZE colours of the spectrum. The first pixel keeps L and a,
+// the second b and the opacity; each number takes two channels, its 255ths and what remains,
+// 16 bits on any graphics card. a and b, from about -0.5 to 0.5, are kept from 0 to 1.
+const float PALETTE_COLUMNS = 24.0;
+const float PALETTE_LEVELS = 255.0;
+const float PALETTE_AB_SHIFT = 0.5;
+
+// A number from 0 to 1 over two channels of 8 bits.
+vec2 paletteKept(float value) {
+  float scaled = clamp(value, 0.0, 1.0) * PALETTE_LEVELS;
+  return vec2(floor(scaled) / PALETTE_LEVELS, fract(scaled));
+}
+
+// The pixel of palette_colors where the pass of the palette draws.
+vec4 paletteColumn() {
+  float column = floor(gl_FragCoord.x);
+  vec4 color = paletteEntry(min(floor(column / 2.0), paletteSize() - 1.0));
+  vec3 lab = paletteAdjusted(paletteLabOf(color), paletteMiddleLightness());
+  lab.yz += PALETTE_AB_SHIFT;
+  if (mod(column, 2.0) < 1.0)
+    return vec4(paletteKept(lab.x), paletteKept(lab.y));
+  return vec4(paletteKept(lab.z), color.a, 1.0);
+}
+
+// The colour i of the palette, adjusted, in OKLab, and its opacity, read from palette_colors.
+vec4 paletteRead(float i) {
+  vec4 first = IMG_NORM_PIXEL(palette_colors, vec2((2.0 * i + 0.5) / PALETTE_COLUMNS, 0.5));
+  vec4 second = IMG_NORM_PIXEL(palette_colors, vec2((2.0 * i + 1.5) / PALETTE_COLUMNS, 0.5));
+  vec3 lab = vec3(first.r + first.g / PALETTE_LEVELS, first.b + first.a / PALETTE_LEVELS,
+                  second.r + second.g / PALETTE_LEVELS);
+  lab.yz -= PALETTE_AB_SHIFT;
+  return vec4(lab, second.b);
+}
+
+// From one colour of the palette to the next, each in OKLab with its opacity, at a share from
+// 0 to 1: in a straight line in OKLab, or, for the colours chosen by the user, around the
+// colour wheel, always the same way, if the input transition says so. A grey takes the hue of
+// the other colour.
 vec4 paletteBlend(vec4 first, vec4 second, float share) {
-  vec3 labFirst = oklabFromSrgb(first.rgb);
-  vec3 labSecond = oklabFromSrgb(second.rgb);
-  vec4 alpha = vec4(mix(first.a, second.a, share));
-  bool chosen = palette == PALETTE_TWO_COLORS || palette == PALETTE_THREE_COLORS;
-  if (!chosen || transition != TRANSITION_THROUGH_HUES)
-    return vec4(paletteAdjusted(mix(labFirst, labSecond, share)), alpha.a);
-  float chromaFirst = length(labFirst.yz);
-  float chromaSecond = length(labSecond.yz);
-  float hueFirst = chromaFirst > PALETTE_GREY_CHROMA ? atan(labFirst.z, labFirst.y) : 0.0;
-  float hueSecond = chromaSecond > PALETTE_GREY_CHROMA ? atan(labSecond.z, labSecond.y) : hueFirst;
+  float alpha = mix(first.a, second.a, share);
+  if (!paletteIsChosen() || (transition != TRANSITION_CIRCULAR && transition != TRANSITION_REVERSE_CIRCULAR))
+    return vec4(srgbFromOklab(mix(first.xyz, second.xyz, share)), alpha);
+  float chromaFirst = length(first.yz);
+  float chromaSecond = length(second.yz);
+  float hueFirst = chromaFirst > PALETTE_GREY_CHROMA ? atan(first.z, first.y) : 0.0;
+  float hueSecond = chromaSecond > PALETTE_GREY_CHROMA ? atan(second.z, second.y) : hueFirst;
   if (chromaFirst <= PALETTE_GREY_CHROMA)
     hueFirst = hueSecond;
-  float turn = mod(hueSecond - hueFirst + PALETTE_HALF_TURN, PALETTE_TURN) - PALETTE_HALF_TURN;
+  // Always the same way round: from the same hue, no turn.
+  float turn = transition == TRANSITION_CIRCULAR ? mod(hueSecond - hueFirst, PALETTE_TURN)
+                                                 : -mod(hueFirst - hueSecond, PALETTE_TURN);
   float h = hueFirst + turn * share;
   float chroma = mix(chromaFirst, chromaSecond, share);
-  float lightness = mix(labFirst.x, labSecond.x, share);
-  return vec4(paletteAdjusted(vec3(lightness, chroma * cos(h), chroma * sin(h))), alpha.a);
+  float lightness = mix(first.x, second.x, share);
+  return vec4(srgbFromOklab(vec3(lightness, chroma * cos(h), chroma * sin(h))), alpha);
+}
+
+// Midpoint is kept this far from 0 and 1, where a colour would take no room. Over the last
+// PALETTE_MIDPOINT_FADE of each end, the colours fade to one: the last at 0, the first at 1,
+// whatever the softness, so that the ends give a plain colour; 3 %, about four steps of a MIDI
+// fader of 128, so that a fader moved to its end slides there instead of jumping.
+const float PALETTE_MIDPOINT_LIMIT = 0.0001;
+const float PALETTE_MIDPOINT_FADE = 0.03;
+
+// The place t, from 0 to 1, after Midpoint, from 0 to 1, moved the middle of the colours to its
+// value: below it, the first half of the colours, squeezed or stretched; above it, the other.
+// pixel, how much t changes from one pixel to the next, changes with it.
+float paletteMidpointed(float t, float midpoint, inout float pixel) {
+  float middle = clamp(midpoint, PALETTE_MIDPOINT_LIMIT, 1.0 - PALETTE_MIDPOINT_LIMIT);
+  if (t < middle) {
+    pixel *= 0.5 / middle;
+    t = 0.5 * t / middle;
+  } else {
+    pixel *= 0.5 / (1.0 - middle);
+    t = 0.5 + 0.5 * (t - middle) / (1.0 - middle);
+  }
+  float toLast = 1.0 - clamp(midpoint / PALETTE_MIDPOINT_FADE, 0.0, 1.0);
+  float toFirst = 1.0 - clamp((1.0 - midpoint) / PALETTE_MIDPOINT_FADE, 0.0, 1.0);
+  pixel *= (1.0 - toLast) * (1.0 - toFirst);
+  return mix(t, 1.0, toLast) * (1.0 - toFirst);
 }
 
 // The colour of the palette at t, from 0 (its first colour) to 1 (its last). At a softness of
 // 0, each colour has an equal band with sharp edges, smoothed over one pixel; at 1, the colours
-// blend all along, from the first at 0 to the last at 1. pixel is how much t changes from one
+// blend all along, from the first at 0 to the last at 1, as those of a continuous palette
+// always do. pixel is how much t changes from one
 // pixel to the next. blending is set from 0 to 1 where two colours mix, and 0 or 1 elsewhere.
 vec4 paletteRamp(float t, float pixel, out float blending) {
   t = clamp(reverse_colors ? 1.0 - t : t, 0.0, 1.0);
   float size = paletteSize();
-  float soft = clamp(softness, 0.0, 1.0);
+  float soft = paletteIsContinuous() ? 1.0 : clamp(softness, 0.0, 1.0);
   // Entries crossed from 0 to 1: one less at full softness, where the ends are the colours.
   float span = size - soft;
   float position = t * span - 0.5 * (1.0 - soft);
   float index = floor(position);
   float within = position - index;
-  float width = max(soft, min(pixel * span, 1.0));
+  float width = max(max(soft, min(pixel * span, 1.0)), PALETTE_LEAST_WIDTH);
   blending = clamp((within - 0.5) / width + 0.5, 0.0, 1.0);
-  return paletteBlend(paletteEntry(clamp(index, 0.0, size - 1.0)),
-                      paletteEntry(clamp(index + 1.0, 0.0, size - 1.0)), blending);
+  return paletteBlend(paletteRead(clamp(index, 0.0, size - 1.0)),
+                      paletteRead(clamp(index + 1.0, 0.0, size - 1.0)), blending);
 }
 // ---- END MapMap palette ----
 
 
 void main() {
+  // The colours of the palette, once a frame.
+  if (PASSINDEX == 0) {
+    gl_FragColor = paletteColumn();
+    return;
+  }
+
   // From the middle of the image, -1 at the left and top edges, 1 at the right and bottom ones.
   vec2 point = vec2(2.0 * isf_FragNormCoord.x - 1.0, 1.0 - 2.0 * isf_FragNormCoord.y);
   float turn = radians(angle);
@@ -519,15 +642,7 @@ void main() {
     pixel *= 2.0;
   }
 
-  // The balance moves the middle of the colours to its value.
-  float middle = clamp(balance, BALANCE_LIMIT, 1.0 - BALANCE_LIMIT);
-  if (t < middle) {
-    pixel *= 0.5 / middle;
-    t = 0.5 * t / middle;
-  } else {
-    pixel *= 0.5 / (1.0 - middle);
-    t = 0.5 + 0.5 * (t - middle) / (1.0 - middle);
-  }
+  t = paletteMidpointed(t, midpoint, pixel);
 
   float blending;
   vec4 color = paletteRamp(t, pixel, blending);

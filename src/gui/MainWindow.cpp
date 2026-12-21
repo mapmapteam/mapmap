@@ -5074,6 +5074,9 @@ bool MainWindow::loadProjectFile(const QString& fileName, const QString& project
   for (int i = mappingManager->nLayers() - 1; i >= 0; i--)
     addLayerItem(mappingManager->getLayer(i)->getId());
 
+  // The sources read are made paused: they play if MapMap plays, as the toolbar shows.
+  updatePlayingState();
+
   // A later version may have written what this one does not know: say so now, and ask again
   // before saving over the file (see confirmSaveOverNewerFormat()).
   _newerFormat = reader.newerFormat();
@@ -6762,6 +6765,8 @@ void MainWindow::setFramesPerSecond(qreal fps)
 {
   // Clamp, which also guards the divisions in scheduleNextFrame() against zero.
   _framesPerSecond = qBound(MM::MIN_FRAMES_PER_SECOND, fps, MM::MAX_FRAMES_PER_SECOND);
+  // Simulations read it to keep their pace (see SimulationClock).
+  FrameCounter::setFramesPerSecond(_framesPerSecond);
   restartFrameClock();
 }
 

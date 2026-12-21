@@ -70,12 +70,12 @@ void centerFromMiddle(QJsonObject* source)
 }
 
 /// Gives the blend of an earlier pattern to the palette of two colours: RGB becomes a
-/// straight line in OKLab, Hue and Rainbow go through the hues the shorter way.
+/// straight line in OKLab, Hue and Rainbow go around the colour wheel.
 void blendToTransition(QJsonObject* source)
 {
   const QString blend = source->take("blend").toString();
   if (!blend.isEmpty())
-    source->insert("transition", blend == QLatin1String("rgb") ? "perceptual" : "hue");
+    source->insert("transition", blend == QLatin1String("rgb") ? "linear" : "circular");
 }
 
 /// Converts a number setting of a source with a function, or removes it.
@@ -106,9 +106,9 @@ void convertStripes(QJsonObject* source)
   source->insert("shape", LINEAR);
   source->insert("mirror", false);
   convertNumber(source, "count", "repeats", [](double value) { return value; });
-  convertNumber(source, "stripe_width", "balance", [](double value) { return value; });
-  if (!source->contains("balance"))
-    source->insert("balance", DEFAULT_STRIPE_WIDTH);
+  convertNumber(source, "stripe_width", "midpoint", [](double value) { return value; });
+  if (!source->contains("midpoint"))
+    source->insert("midpoint", DEFAULT_STRIPE_WIDTH);
   // The softness was in pixels of the image; it is now a share of a band.
   const double resolution = source->value("resolution").toDouble(DEFAULT_RESOLUTION);
   const double band = resolution / (count * STRIPES_PER_PAIR);

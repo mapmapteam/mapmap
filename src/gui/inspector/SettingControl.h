@@ -204,7 +204,8 @@ class ButtonControl : public SettingControl {
   Q_OBJECT
 
 public:
-  /// Creates the control, which shows the label of the setting.
+  /// Creates the control, a button as wide as it is given, which bears the label of the
+  /// setting.
   ButtonControl(SettingGroup* root, const QString& path, QWidget* parent = nullptr);
 
   /// A button has no value to show.

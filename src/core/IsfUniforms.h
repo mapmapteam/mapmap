@@ -20,6 +20,7 @@
 #ifndef ISFUNIFORMS_H_
 #define ISFUNIFORMS_H_
 
+#include <QHash>
 #include <QString>
 #include <QStringList>
 
@@ -43,11 +44,32 @@ QString declarations(const IsfShader& shader);
 /**
  * Gives the program, which must be bound, the values of the settings of the inputs, found
  * in settings by the names of the inputs. A missing setting leaves its uniform as it is.
- *
- * @param firedEvents receives the names of the event inputs that are true, or null
+ * An event input is a button, which always reads false: its uniform is true when its name
+ * is in pressedEvents.
  */
 void set(QOpenGLShaderProgram* program, const IsfShader& shader, const SettingGroup* settings,
-         QStringList* firedEvents = nullptr);
+         const QStringList& pressedEvents = QStringList());
+
+/**
+ * Returns the values of the inputs of numbers (float, long, bool, as their uniforms have
+ * them), by name, for the calculations of the sizes of the images of the passes.
+ */
+QHash<QString, double> numberValues(const IsfShader& shader, const SettingGroup* settings);
+
+/**
+ * Returns the declarations of the images of the passes of a generator: for each, a
+ * sampler2D of its name and a vec2 _<name>_imgSize, its size in pixels, as ISF names it,
+ * then the functions that readImages() puts in place of IMG_NORM_PIXEL and IMG_PIXEL.
+ */
+QString imageDeclarations(const IsfShader& shader);
+
+/**
+ * Returns the code of a generator with each reading of an image of its passes,
+ * IMG_NORM_PIXEL(name, coord), IMG_PIXEL(name, coord), IMG_THIS_PIXEL(name),
+ * IMG_THIS_NORM_PIXEL(name) and IMG_SIZE(name), replaced by a call to a function of that
+ * image: GLSL 1.20 cannot make a name from another in a macro.
+ */
+QString readImages(const QString& code, const IsfShader& shader);
 
 } // namespace IsfUniforms
 

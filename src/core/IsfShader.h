@@ -22,12 +22,14 @@
 
 #include <QCoreApplication>
 #include <QHash>
+#include <QMap>
 #include <QJsonObject>
 #include <QList>
 #include <QString>
 #include <QStringList>
 #include <QVariant>
 
+#include "IsfExpression.h"
 #include "Phase.h"
 #include "Setting.h"
 
@@ -37,10 +39,21 @@ namespace mmp {
  * A fragment shader in the ISF format (isf.video), read from its text: the JSON header
  * in the first comment, then the GLSL code. No OpenGL is needed to read it.
  *
- * MapMap reads the generators of one pass: inputs of type float, long, bool, color,
- * point2D and event. A file with several passes, imported images or other inputs is
- * refused, with a message, and does not affect the other files. A key MapMap does not
- * know is ignored, with a warning.
+ * MapMap reads generators with inputs of type float, long, bool, color, point2D and event.
+ * A file with imported images or other inputs is refused, with a message, and does not
+ * affect the other files. A key MapMap does not know is ignored, with a warning.
+ *
+ * A generator may have several passes (PASSES). A pass with a TARGET draws into an image of
+ * that name, which the following passes read; the last pass draws the image of the
+ * generator, or, when it has a TARGET, that image is the one shown. An image is kept from
+ * one frame to the next when its pass says "PERSISTENT": true, or when PERSISTENT_BUFFERS,
+ * the key of version 1 of ISF, names it: the shader then reads what it drew before, and
+ * the generator keeps a state (see keepsState()). An image holds floating-point numbers
+ * with "FLOAT": true. Its WIDTH and HEIGHT are numbers or small calculations on the size
+ * of the image of the generator and on the inputs (see IsfExpression). Its pass may say
+ * with "GL_TEXTURE_WRAP", as the image input of an effect, what the shader reads beyond its
+ * edges: "REPEAT" closes a simulation on itself. The header may then
+ * have "SIMULATION", MapMap's own (see Simulation). An effect of several passes is refused.
  *
  * A file with one input of type image named "inputImage" is an effect (see Effect): MapMap
  * gives it the image of a source or of a layer. An effect does not animate: one that reads
@@ -67,6 +80,12 @@ namespace mmp {
  * or lies within the bounds given ("MIN" and "MAX" included, "ABOVE" and "BELOW" excluded).
  * Otherwise the panel greys it (see SettingInfo::activeIf()). An ACTIVE_IF that cannot be
  * read is ignored, with a warning: the setting then always counts.
+ *
+ * A choice of a generator (a long input with LABELS) may give "PRESETS", MapMap's own: a list
+ * with one object per option, in order, each giving values to other inputs by their names,
+ * numbers, switches or points. Choosing an option sets them; one option has an empty object, for the
+ * values of the user's own (see Input::presets). PRESETS that cannot be read are ignored,
+ * with a warning: the input is then a choice as any other.
  *
  * The file may also have GENERATORS, as MadMapper:
  * - a "time_base" gives the shader a value that MapMap advances at each frame by its speed
@@ -124,6 +143,11 @@ public:
     SettingInfo setting = SettingInfo::number(QString(), QString());
     /// For a long input with VALUES: the value of the uniform for each option, in order.
     QList<int> values;
+    /// For a choice with PRESETS: what each option, in order, gives to other inputs, by
+    /// name: a double for a number, a bool for a switch, a QPointF for a point; every
+    /// option names the same inputs, but one, which names none: the option shown for
+    /// values that match no preset. Empty without PRESETS.
+    QList<QMap<QString, QVariant>> presets;
   };
 
   /// A group of the panel, named by the labels "Group/Label", in order of appearance.
@@ -166,6 +190,52 @@ public:
     QVariant reverse = false;
     /// The shape of the wave of an animator.
     Phase::Wave shape = Phase::Ramp;
+  };
+
+  /**
+   * An image drawn by the passes that name it as their TARGET, and read by the shader by
+   * that name.
+   */
+  struct Buffer
+  {
+    /// Name of the image in the shader.
+    QString name;
+    /// True when the image is kept from one frame to the next.
+    bool persistent = false;
+    /// True when the image holds floating-point numbers of 16 bits, rather than 8-bit levels.
+    bool isFloat = false;
+    /// The size of the image; empty: the size of the image of the generator.
+    IsfExpression width;
+    IsfExpression height;
+    /// What the shader reads beyond the edges of the image, from the key "GL_TEXTURE_WRAP"
+    /// of its pass, MapMap's own: the nearest edge without the key, as other software does.
+    TextureWrap textureWrap = ClampToEdge;
+  };
+
+  /// A pass of the shader: it draws into its target, or into the image of the generator.
+  struct Pass
+  {
+    /// Name of the buffer drawn into; empty for the image of the generator.
+    QString target;
+  };
+
+  /**
+   * What the header key "SIMULATION", MapMap's own, says of a generator that keeps a state.
+   * Other software ignores it.
+   */
+  struct Simulation
+  {
+    /// "RATE": generations per second at a speed of 100 %; 0 when not given, for one
+    /// generation per frame shown.
+    double rate = 0;
+    /// "WARM_UP": generations computed before the first image shown.
+    int warmUp = 0;
+    /// "BLEND": false for generations shown one after the other, without a crossfade
+    /// when the simulation is slowed down.
+    bool blend = true;
+    /// "BUTTON_GROUPS": the group of the inputs, by its id, where the button "reset" or "step"
+    /// of MapMap goes; a button not named goes at the top, after Speed.
+    QHash<QString, QString> buttonGroups;
   };
 
   /// Reads a shader from its text. id identifies it, as "mapmap.shaders:checker.fs";
@@ -224,6 +294,21 @@ public:
   /// Returns the names of the generators of other types: uniforms that stay at 0.
   QStringList ignoredGenerators() const { return _ignoredGenerators; }
 
+  /// Returns the passes, in order; one pass without target when the file has no PASSES.
+  const QList<Pass>& passes() const { return _passes; }
+
+  /// Returns the images the passes draw into, in the order they first appear.
+  const QList<Buffer>& buffers() const { return _buffers; }
+
+  /// True when an image is kept from one frame to the next: the generator keeps a state.
+  bool keepsState() const;
+
+  /// True when an image holds floating-point numbers.
+  bool needsFloat() const;
+
+  /// Returns what the key SIMULATION says, or its defaults.
+  Simulation simulation() const { return _simulation; }
+
   /// Returns the GLSL code after the header, without a #version line.
   QString code() const { return _code; }
 
@@ -271,6 +356,19 @@ private:
   /// Reads the keys of the image input of an effect: GL_TEXTURE_WRAP and EXTENT.
   void _readImageKeys(const QJsonObject& object, const QString& name);
   void _readGenerator(const QJsonObject& object, int index);
+
+  /// Reads PASSES, PERSISTENT_BUFFERS and SIMULATION; after the inputs and the generators,
+  /// whose names a target cannot take and a size may read.
+  void _readPasses(const QJsonObject& header);
+
+  /// Reads the WIDTH or the HEIGHT (key) of a buffer; false, refusing the file, when it cannot be read.
+  bool _readSize(const QJsonValue& value, const QString& key, const QString& buffer, IsfExpression* size);
+
+  /// Reads a flag of a pass, true or false; a value of another kind is ignored with a warning.
+  bool _readFlag(const QJsonObject& object, const QString& key, int pass);
+
+  /// Reads the key SIMULATION; after the passes.
+  void _readSimulation(const QJsonValue& value);
   void _readGroups(const QJsonValue& groups);
   void _readCode(const QString& code);
 
@@ -283,6 +381,15 @@ private:
   /// Gives each input the conditions of its ACTIVE_IF and of that of its group; called once
   /// the inputs and the groups are read, since a condition may name an input declared later.
   void _readActiveConditions();
+
+  /// Gives each choice the presets of its PRESETS; called once the inputs are read, since a
+  /// preset names other inputs.
+  void _readPresets();
+
+  /// Reads the PRESETS of a choice into presets; false, with a warning, when they cannot be
+  /// read. taken holds the inputs that the presets of other choices set.
+  bool _readPresetsOf(const Input& choice, const QJsonValue& value, const QStringList& taken,
+                      QList<QMap<QString, QVariant>>* presets);
 
   /// Reads the ACTIVE_IF of an input or of a group, named owner in the warnings, into
   /// conditions. Returns false, with a warning, when it cannot be read or names an input of
@@ -312,7 +419,12 @@ private:
   /// The ACTIVE_IF of the inputs, by name, and of the groups, by id, until they are read.
   QHash<QString, QJsonValue> _activeIfOfInputs;
   QHash<QString, QJsonValue> _activeIfOfGroups;
+  /// The PRESETS of the inputs, by name, until they are read.
+  QHash<QString, QJsonValue> _presetsOfInputs;
   QList<Generator> _generators;
+  QList<Pass> _passes;
+  QList<Buffer> _buffers;
+  Simulation _simulation;
   QStringList _ignoredGenerators;
   QString _code;
   bool _readsTime = false;

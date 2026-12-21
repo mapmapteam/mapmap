@@ -35,8 +35,9 @@ namespace {
 // Time between two lines of the log, in milliseconds.
 const int LOG_INTERVAL_MS = 1000;
 
-// Decimals of the times shown in milliseconds.
+// Decimals of the times shown in milliseconds, and of the mean of generations per frame.
 const int MILLISECOND_DECIMALS = 2;
+const int GENERATION_DECIMALS = 1;
 
 // Names of the steps in the summary lines, in the order of FrameStats::Stage.
 const char* const STAGE_NAMES[FrameStats::STAGE_COUNT] = {
@@ -68,7 +69,7 @@ std::atomic<bool> FrameStats::_synchronous(false);
 
 bool FrameStats::Summary::isEmpty() const
 {
-  if (dropped > 0)
+  if (dropped > 0 || simulationFrames > 0)
     return false;
   for (const StageSummary& stage : stages)
     if (stage.count > 0)
@@ -100,6 +101,15 @@ FrameStats::StageSummary FrameStats::Ring::summary(qint64 fromNs, qint64 toNs) c
   if (result.count > 0)
     result.meanNs = totalNs / result.count;
   return result;
+}
+
+qint64 FrameStats::Ring::total(qint64 fromNs, qint64 toNs) const
+{
+  qint64 sum = 0;
+  for (int i = 0; i < size; i++)
+    if (samples[i].atNs > fromNs && samples[i].atNs <= toNs)
+      sum += samples[i].durationNs;
+  return sum;
 }
 
 FrameStats::FrameStats(const QString& name)
@@ -166,6 +176,12 @@ void FrameStats::recordDropped(qint64 atNs)
   _dropped.add(atNs, 0);
 }
 
+void FrameStats::recordGenerations(int generations, qint64 atNs)
+{
+  QMutexLocker locker(&_mutex);
+  _generations.add(atNs, generations);
+}
+
 FrameStats::Summary FrameStats::summary(qint64 atNs) const
 {
   const qint64 fromNs = atNs - WINDOW_NS;
@@ -176,6 +192,11 @@ FrameStats::Summary FrameStats::summary(qint64 atNs) const
   for (int stage = 0; stage < STAGE_COUNT; stage++)
     result.stages[stage] = _stages[stage].summary(fromNs, atNs);
   result.dropped = _dropped.summary(fromNs, atNs).count;
+  const StageSummary generations = _generations.summary(fromNs, atNs);
+  result.simulationFrames = generations.count;
+  result.maxGenerations = int(generations.maxNs);
+  if (generations.count > 0)
+    result.meanGenerations = double(_generations.total(fromNs, atNs)) / generations.count;
   return result;
 }
 
@@ -202,6 +223,9 @@ QString FrameStats::summaryLine(const Summary& summary)
   }
   if (summary.dropped > 0)
     parts << QString("dropped %1/s").arg(summary.dropped);
+  if (summary.simulationFrames > 0)
+    parts << QString("generations %1 per frame, max %2")
+             .arg(summary.meanGenerations, 0, 'f', GENERATION_DECIMALS).arg(summary.maxGenerations);
 
   const QString title = summary.path.isEmpty()
       ? summary.name
