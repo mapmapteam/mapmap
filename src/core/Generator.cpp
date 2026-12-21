@@ -266,7 +266,7 @@ Generator::~Generator()
 
 void Generator::bind()
 {
-  _image.bind();
+  _image.bind(_readsNearestPixel() ? IntermediateImage::NearestPixel : IntermediateImage::Smooth);
 }
 
 void Generator::setResolution(int size)

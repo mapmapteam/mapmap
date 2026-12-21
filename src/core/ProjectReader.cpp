@@ -43,6 +43,9 @@ const char* const LEGACY_COLOR_LAYER_CLASSES[] = { "ColorLayer", "ColorMapping" 
 /// Key of the colour of a colour source, and the alpha of an opaque colour.
 const char* const LEGACY_COLOR_KEY = "color";
 const int OPAQUE_ALPHA = 255;
+/// Side of the image of a colour source of an earlier version, in pixels: the size its
+/// generator had when such projects were first converted, so that they open as before.
+const int LEGACY_COLOR_SIZE = 256;
 
 /// Number of corners of a quad.
 const int QUAD_CORNERS = 4;
@@ -347,6 +350,8 @@ Source::ptr ProjectReader::parseSource(QJsonObject obj, bool legacyPaths)
       color.setAlpha(OPAQUE_ALPHA);
       obj.insert(LEGACY_COLOR_KEY, color.name(QColor::HexRgb));
     }
+    obj.insert(QLatin1String(ProjectLabels::WIDTH), LEGACY_COLOR_SIZE);
+    obj.insert(QLatin1String(ProjectLabels::HEIGHT), LEGACY_COLOR_SIZE);
   }
 
   // Stripes and Waves, and the Gradient before the palette, open as the Gradient of now.

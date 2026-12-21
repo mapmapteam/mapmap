@@ -1961,6 +1961,25 @@ void TestEffects::invertInvertsTheColors()
   CHECK_SHIPPED_EFFECT(INVERT, color, QVariantMap({ { "keep_colors", true }, { "threshold", 0.5 } }), color);
 }
 
+void TestEffects::colorWithEffectIsReadAtItsNearestPixel()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // The image of the effect of a colour keeps its sharp edges, as the colour does.
+  ColorGenerator source{QColor(Qt::red)};
+  source.insertEffect(0, shippedEffect(INVERT, QVariantMap()));
+  FrameCounter::advance();
+  source.updateShown();
+  source.bindShown();
+  GLint magnifying = 0;
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, &magnifying);
+  source.releaseShown();
+  QCOMPARE(magnifying, GLint(GL_NEAREST));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
 void TestEffects::colorizeMixesTwoColors()
 {
   OffscreenContext gl;

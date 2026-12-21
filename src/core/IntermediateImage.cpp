@@ -222,7 +222,7 @@ bool IntermediateImage::render(const QSize& requestedSize, const std::function<v
   return true;
 }
 
-void IntermediateImage::bind()
+void IntermediateImage::bind(Filtering filtering)
 {
   QOpenGLContext* context = QOpenGLContext::currentContext();
   if (!context || !_drawn)
@@ -236,6 +236,12 @@ void IntermediateImage::bind()
   gl->glBindTexture(GL_TEXTURE_2D, _textures[_front]);
   gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
   gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+  if (filtering == NearestPixel)
+  {
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    return;
+  }
   gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
   gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
