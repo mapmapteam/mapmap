@@ -2259,6 +2259,16 @@ GeneratorPtr stillGradient()
   return gradient;
 }
 
+/// Returns true when every pixel of an image is of the colour, to a level of 8 bits.
+bool isPlain(const QImage& image, const QColor& color)
+{
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 0; x < image.width(); x++)
+      if (!closeColors(image.pixelColor(x, y), color, 1))
+        return false;
+  return true;
+}
+
 /// Returns the number of runs of one colour along a row of an image, or along a column.
 int runCount(const QImage& image, int index, bool alongRow)
 {
@@ -2741,6 +2751,27 @@ void TestGenerators::continuousPalettesAlwaysBlend()
     const QImage sharp = drawnImage(*gradient);
     QCOMPARE(sharp, blended);
   }
+}
+
+void TestGenerators::midpointEndsGiveOneColor()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // At 0, the last colour everywhere; at 1, the first; swapped with the colours reversed;
+  // sharp or blended.
+  GeneratorPtr gradient = stillGradient();
+  for (const bool reversed : { false, true })
+    for (const double softness : { 0.0, 1.0 })
+    {
+      set(*gradient, "reverse_colors", reversed);
+      set(*gradient, "softness", softness);
+      set(*gradient, "midpoint", 0.0);
+      QVERIFY(isPlain(drawnImage(*gradient), reversed ? ORANGE : TEAL));
+      set(*gradient, "midpoint", 1.0);
+      QVERIFY(isPlain(drawnImage(*gradient), reversed ? TEAL : ORANGE));
+    }
 }
 
 void TestGenerators::paletteIsTheSameInEveryShader()
@@ -3479,6 +3510,12 @@ void TestGenerators::reactionDiffusionMidpointMovesTheEdge()
     QVERIFY2(white < previous, qPrintable(QString("%1 pixels lit at a midpoint of %2, %3 before").arg(white).arg(midpoint).arg(previous)));
     previous = white;
   }
+
+  // At the ends, one colour, the empty cells included: white at 0, black at 1.
+  QVERIFY(rd->settings()->find("midpoint")->setValue(0.0));
+  QCOMPARE(coveredPixels(drawnImage(*rd)), SIZE * SIZE);
+  QVERIFY(rd->settings()->find("midpoint")->setValue(1.0));
+  QCOMPARE(coveredPixels(drawnImage(*rd)), 0);
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 

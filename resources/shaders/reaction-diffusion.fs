@@ -347,7 +347,7 @@
       "DEFAULT": 0.5,
       "STEP": 0.01,
       "UNIT": "percent",
-      "DESCRIPTION": "Where the middle of the colours falls: below 50 %, the first colours take less room and the pattern looks thicker; above, more."
+      "DESCRIPTION": "Where the middle of the colours falls: below 50 %, the first colours take less room and the pattern looks thicker; above, thinner. At 0 % or 100 %, one colour."
     },
     {
       "NAME": "drift",
@@ -743,9 +743,6 @@ const vec2 EMPTY = vec2(1.0, 0.0);
 // The value of V shown with the last colour of the palette.
 const float V_SHOWN_MAX = 0.4;
 
-// Midpoint is kept this far from 0 and 1, where a colour would take no room.
-const float MIDPOINT_LIMIT = 0.0001;
-
 // From so many pixels to a cell, the image reads the simulation through a cubic B-spline
 // instead of between four cells: there, the straight blend between four cells shows as facets
 // on the edges of the spots. The weights of the B-spline divide by 6.
@@ -975,7 +972,7 @@ vec2 currentAt(vec2 p, vec4 clock) {
 // License, see CREDITS.md), where a blend keeps an even lightness. They are computed once a
 // frame, in a pass of their own: the shader declares a pass whose TARGET is palette_colors,
 // PALETTE_COLUMNS pixels wide and 1 high, draws paletteColumn() there, and its other passes
-// read them with paletteRamp().
+// read them with paletteRamp(). A shader with a Midpoint gives it to paletteMidpointed().
 
 // The transfer function of sRGB, the colours of the screen.
 const float SRGB_KNEE = 0.04045;
@@ -1058,6 +1055,9 @@ const float PALETTE_TURN = 6.28318530718;
 
 // A chroma below this is a grey, whose hue means nothing.
 const float PALETTE_GREY_CHROMA = 0.0001;
+
+// The narrowest blend between two colours, in bands: sharp, it still divides by it.
+const float PALETTE_LEAST_WIDTH = 0.0001;
 
 // The number of colours of the palette.
 float paletteSize() {
@@ -1213,6 +1213,31 @@ vec4 paletteBlend(vec4 first, vec4 second, float share) {
   return vec4(srgbFromOklab(vec3(lightness, chroma * cos(h), chroma * sin(h))), alpha);
 }
 
+// Midpoint is kept this far from 0 and 1, where a colour would take no room. Over the last
+// PALETTE_MIDPOINT_FADE of each end, the colours fade to one: the last at 0, the first at 1,
+// whatever the softness, so that the ends give a plain colour; 3 %, about four steps of a MIDI
+// fader of 128, so that a fader moved to its end slides there instead of jumping.
+const float PALETTE_MIDPOINT_LIMIT = 0.0001;
+const float PALETTE_MIDPOINT_FADE = 0.03;
+
+// The place t, from 0 to 1, after Midpoint, from 0 to 1, moved the middle of the colours to its
+// value: below it, the first half of the colours, squeezed or stretched; above it, the other.
+// pixel, how much t changes from one pixel to the next, changes with it.
+float paletteMidpointed(float t, float midpoint, inout float pixel) {
+  float middle = clamp(midpoint, PALETTE_MIDPOINT_LIMIT, 1.0 - PALETTE_MIDPOINT_LIMIT);
+  if (t < middle) {
+    pixel *= 0.5 / middle;
+    t = 0.5 * t / middle;
+  } else {
+    pixel *= 0.5 / (1.0 - middle);
+    t = 0.5 + 0.5 * (t - middle) / (1.0 - middle);
+  }
+  float toLast = 1.0 - clamp(midpoint / PALETTE_MIDPOINT_FADE, 0.0, 1.0);
+  float toFirst = 1.0 - clamp((1.0 - midpoint) / PALETTE_MIDPOINT_FADE, 0.0, 1.0);
+  pixel *= (1.0 - toLast) * (1.0 - toFirst);
+  return mix(t, 1.0, toLast) * (1.0 - toFirst);
+}
+
 // The colour of the palette at t, from 0 (its first colour) to 1 (its last). At a softness of
 // 0, each colour has an equal band with sharp edges, smoothed over one pixel; at 1, the colours
 // blend all along, from the first at 0 to the last at 1, as those of a continuous palette
@@ -1227,7 +1252,7 @@ vec4 paletteRamp(float t, float pixel, out float blending) {
   float position = t * span - 0.5 * (1.0 - soft);
   float index = floor(position);
   float within = position - index;
-  float width = max(soft, min(pixel * span, 1.0));
+  float width = max(max(soft, min(pixel * span, 1.0)), PALETTE_LEAST_WIDTH);
   blending = clamp((within - 0.5) / width + 0.5, 0.0, 1.0);
   return paletteBlend(paletteRead(clamp(index, 0.0, size - 1.0)),
                       paletteRead(clamp(index + 1.0, 0.0, size - 1.0)), blending);
@@ -1383,16 +1408,7 @@ void main() {
   vec2 here = cellsPerPixel * SMOOTH_FROM_PIXELS_PER_CELL < 1.0 ? cellSmoothAt(p) : cellAt(p);
   float t = clamp(here.y / V_SHOWN_MAX, 0.0, 1.0);
   float pixel = fwidth(t);
-
-  // Midpoint moves the middle of the colours to its value.
-  float middle = clamp(midpoint, MIDPOINT_LIMIT, 1.0 - MIDPOINT_LIMIT);
-  if (t < middle) {
-    pixel *= 0.5 / middle;
-    t = 0.5 * t / middle;
-  } else {
-    pixel *= 0.5 / (1.0 - middle);
-    t = 0.5 + 0.5 * (t - middle) / (1.0 - middle);
-  }
+  t = paletteMidpointed(t, midpoint, pixel);
   float blending;
   gl_FragColor = paletteRamp(t, pixel, blending);
 }

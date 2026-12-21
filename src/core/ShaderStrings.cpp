@@ -292,7 +292,7 @@ QStringList ShaderLibrary::shippedTexts()
     QT_TRANSLATE_NOOP("Shaders", "The second colour, the last one with two colours."),
     QT_TRANSLATE_NOOP("Shaders", "The third colour."),
     QT_TRANSLATE_NOOP("Shaders", "0 gives bands of plain colour with sharp edges around the spots; 100 % blends the colours all along."),
-    QT_TRANSLATE_NOOP("Shaders", "Where the middle of the colours falls: below 50 %, the first colours take less room and the pattern looks thicker; above, more."),
+    QT_TRANSLATE_NOOP("Shaders", "Where the middle of the colours falls: below 50 %, the first colours take less room and the pattern looks thicker; above, thinner. At 0 % or 100 %, one colour."),
     QT_TRANSLATE_NOOP("Shaders", "Motion"),
     QT_TRANSLATE_NOOP("Shaders", "Drift"),
     QT_TRANSLATE_NOOP("Shaders", "How far the pattern strays toward the neighbouring presets, in patches carried by the current. At 0 %, the same pattern everywhere."),
