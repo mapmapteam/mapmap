@@ -41,6 +41,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/LevelSlider.h \
     $$PWD/ControlZone.h \
     $$PWD/WelcomeDialog.h \
+    $$PWD/WheelNavigation.h \
     $$PWD/ProjectRecovery.h \
     $$PWD/RecoveryDialog.h \
     $$PWD/inspector/ColorPicker.h \
@@ -88,6 +89,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/LevelSlider.cpp \
     $$PWD/ControlZone.cpp \
     $$PWD/WelcomeDialog.cpp \
+    $$PWD/WheelNavigation.cpp \
     $$PWD/ProjectRecovery.cpp \
     $$PWD/RecoveryDialog.cpp \
     $$PWD/inspector/ColorPicker.cpp \

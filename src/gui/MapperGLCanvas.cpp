@@ -41,6 +41,7 @@
 #include <QResizeEvent>
 #include <QStyleOptionGraphicsItem>
 #include <QCursor>
+#include <QNativeGestureEvent>
 #include <QSurfaceFormat>
 
 namespace mmp {
@@ -59,7 +60,6 @@ MapperGLCanvas::MapperGLCanvas(MainWindow* mainWindow,
     _zoom(1.0),
     _pressMode(HandleMode::Free),
     _handleMoved(false),
-    _wheelZoomRemainder(0),
     _frameStats(isOutput ? "output editor" : "input editor"),
     _lastPaintStartNs(0)
 {
@@ -1565,58 +1565,35 @@ void MapperGLCanvas::deselectAll()
 
 void MapperGLCanvas::wheelEvent(QWheelEvent *event)
 {
-  // [-120]-----[-1]|[1]++++++[120]
-  // See: http://doc.qt.io/qt-5/qwheelevent.html#angleDelta
-#if QT_VERSION >= 0x050500
-  int deltaLevel = event->angleDelta().y() / 120;
-#else
-  int deltaLevel = event->delta() / 120;
-#endif
-  // On macOS, Qt reports the Command key as ControlModifier and the physical
-  // Control key as MetaModifier: accept both, so Cmd+scroll and Ctrl+scroll
-  // both zoom. Elsewhere MetaModifier is the Windows/Super key, which the
-  // window manager usually keeps for itself.
-  bool control_is_pressed = event->modifiers().testFlag(Qt::ControlModifier)
-#ifdef Q_OS_MAC
-      || event->modifiers().testFlag(Qt::MetaModifier)
-#endif
-      ;
-  bool shift_is_pressed = event->modifiers().testFlag(Qt::ShiftModifier);
+  _wheelNavigation.setDevice(WheelNavigation::Device(
+        QSettings().value(WheelNavigation::DEVICE_SETTING, int(WheelNavigation::Device::Automatic)).toInt()));
+  const WheelAction action = _wheelNavigation.handle(event->angleDelta(), event->pixelDelta(), event->modifiers(),
+                                                     event->timestamp());
+  if (action.zoomSteps > 0)
+    increaseZoomLevel(action.zoomSteps);
+  else if (action.zoomSteps < 0)
+    decreaseZoomLevel(-action.zoomSteps);
+  if (!action.scroll.isNull())
+    _scrollBy(action.scroll);
+  event->accept();
+}
 
-  if (control_is_pressed) { // control is pressed: zoom
-    // Trackpads and high-resolution wheels send many small deltas (less than
-    // one 120-unit notch), which the integer division above rounds to zero.
-    // Accumulate them so that they zoom too.
-    _wheelZoomRemainder += event->angleDelta().y();
-    deltaLevel = _wheelZoomRemainder / 120;
-    _wheelZoomRemainder -= deltaLevel * 120;
-
-    // zoom in or out:
-    if (deltaLevel > 0) {
-      // Increase zoom level
-      increaseZoomLevel(deltaLevel);
-    } else if (deltaLevel < 0) {
-      // Decrease zoom level
-      decreaseZoomLevel(-deltaLevel);
+bool MapperGLCanvas::viewportEvent(QEvent* event)
+{
+  // Two fingers moving apart or together on a touchpad zoom in or out, around
+  // the point between them.
+  if (event->type() == QEvent::NativeGesture && _zoomsWithGestures())
+  {
+    const QNativeGestureEvent* gesture = static_cast<QNativeGestureEvent*>(event);
+    if (gesture->gestureType() == Qt::ZoomNativeGesture)
+    {
+      // The value is the part of the current zoom to add or to take away.
+      _setZoom(_zoom * (1 + gesture->value()), gesture->position());
+      event->accept();
+      return true;
     }
-    // Accept wheel scrolling event.
-    event->accept();
-  } else { // control is not pressed: scroll
-    QScrollBar* scrollbar;
-    if (shift_is_pressed) { // shift is pressed: pans horizontally
-      scrollbar = this->horizontalScrollBar();
-    } else { // shift is not pressed: scrolls vertically
-      scrollbar = this->verticalScrollBar();
-    }
-    // FIXME: scrolling with the mouse doesn't currently work
-    int scroll = scrollbar->value();
-    if (deltaLevel > 0) {
-      scrollbar->setValue(scroll + 50);
-    } else {
-      scrollbar->setValue(scroll - 50);
-    }
-    event->accept();
   }
+  return QGraphicsView::viewportEvent(event);
 }
 
 bool MapperGLCanvas::eventFilter(QObject *target, QEvent *event)

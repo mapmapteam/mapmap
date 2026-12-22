@@ -67,6 +67,13 @@
 | <kbd>Ctrl</kbd> + <kbd>-</kbd> | Zoom out |
 | <kbd>Ctrl</kbd> + <kbd>0</kbd> | Actual pixels (1:1) |
 
+| Mouse and touchpad, in the editors | |
+| --- | --- |
+| Wheel | Zoom in and out, around the pointer |
+| Drag with the middle button | Move the view |
+| Two fingers on a touchpad | Move the view |
+| Two fingers moving apart or together | Zoom in and out |
+
 | Layers & shapes | |
 | --- | --- |
 | <kbd>Ctrl</kbd> + <kbd>M</kbd> | Add quad layer |

@@ -179,6 +179,8 @@ protected:
   void keyPressEvent(QKeyEvent* event) override;
 
   void wheelEvent(QWheelEvent *event) override;
+  /// The output always shows the whole output frame: no zoom here.
+  bool _zoomsWithGestures() const override { return false; }
   void mouseMoveEvent(QMouseEvent *event) override;
   void enterEvent(QEnterEvent * event) override;
   void leaveEvent(QEvent *event) override;

@@ -41,6 +41,7 @@
 #include "UidAllocator.h"
 #include "Shape.h"
 #include "ShapeHandles.h"
+#include "WheelNavigation.h"
 
 #include "CanvasWindow.h"
 #include "LayerGui.h"
@@ -262,9 +263,8 @@ private:
   // If the current handle drag has moved the shape.
   bool _handleMoved;
 
-  // Wheel movement not yet turned into a zoom step (in 1/8 of a degree,
-  // 120 per notch); see wheelEvent().
-  int _wheelZoomRemainder;
+  // Turns the wheel into zoom steps and scrolling; see wheelEvent().
+  WheelNavigation _wheelNavigation{WheelNavigation::systemGivesPixels()};
 
 
   // Pointer to MainWindow UndoStack
@@ -307,6 +307,12 @@ public slots:
 protected:
   /// Paints the view, when it is drawn in a QOpenGLWidget.
   void paintEvent(QPaintEvent* event) override;
+
+  /// Zooms when two fingers move apart or together on a touchpad.
+  bool viewportEvent(QEvent* event) override;
+
+  /// Returns true iff a touchpad gesture may zoom this view.
+  virtual bool _zoomsWithGestures() const { return true; }
 
   /// Draws the view again in its new place.
   void scrollContentsBy(int dx, int dy) override;

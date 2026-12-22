@@ -111,6 +111,8 @@ private:
   QComboBox *_languageBox;
   void createLanguageList();
   QComboBox *_toolbarIconSizeBox;
+  // What the wheel does in the editors (see WheelNavigation::Device).
+  QComboBox *_wheelDeviceBox;
 
   // Shape widgets
   // Sticky vertices
