@@ -125,6 +125,7 @@ Fix:
 - Fix Ctrl + arrows moving the selected vertex by the same step as the arrows alone (#761). The arrows now move it by 1 pixel of the image, whatever the zoom, Shift + arrows by 10 pixels, and Ctrl + arrows (Cmd on macOS) by a quarter of a pixel, the smallest move an edge shows; Alt + arrows no longer move it. The position of the vertex is no longer rounded to the pixels of the screen.
 - Fix Undo acting on a project just opened, or cleared through MCP, with the actions of the former project: it could remove a layer of the new project or bring back one of the former. Opening a project now empties the history.
 - Fix a touchpad scrolling the editors by jumps, in one direction only.
+- Fix the middle mouse button deselecting the selected vertex when it moves the view, and ending the drag of a vertex or a layer when it is released.
 - Fix a crash when drawing a layer whose two meshes have different grids.
 - Fix the text of drop-down lists, such as the zoom of the editors, which was invisible with dark system themes.
 - Fix a crash on macOS when importing a media file or adding a color.

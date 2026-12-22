@@ -746,26 +746,20 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
   // The other side shows which vertex is selected here.
   const auto updateOtherSide = qScopeGuard([this] { _updateOtherSide(); });
 
+  // The middle button only moves the view (see mouseMoveEvent()): it selects
+  // and deselects nothing, and leaves a drag of the left button as it is.
+  if (event->button() == Qt::MiddleButton)
+  {
+    if (event->buttons() == Qt::MiddleButton)
+      _lastMousePosition = event->pos();
+    return;
+  }
+
   bool mousePressedOnSomething = false;
 
   _mousePressedPosition = event->pos();
   _lastMousePosition = event->pos();
   QPointF pos = mapToScene(event->pos());
-
-  // Drag the scene with middle button.
-  //  if (event->buttons() & Qt::MiddleButton)
-  //  {
-  //    // NOTE: This is a trick code to implement scroll hand drag using the middle button.
-  //    QMouseEvent releaseEvent(QEvent::MouseButtonRelease, event->pos(),
-  //            event->globalPos(), Qt::LeftButton, 0, event->modifiers());
-  //    QGraphicsView::mouseReleaseEvent(&releaseEvent);
-  //    setDragMode(QGraphicsView::ScrollHandDrag);
-
-  //    // We need to pretend it is actually the left button that was pressed!
-  //    QMouseEvent fakeEvent(event->type(), event->pos(), event->globalPos(),
-  //            Qt::LeftButton, event->buttons() | Qt::LeftButton, event->modifiers());
-  //    QGraphicsView::mousePressEvent(&fakeEvent);
-  //  }
 
   // While a free shape is drawn, a click places a point, and nothing else is chosen.
   if (_isDrawingHere())
@@ -969,6 +963,13 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
 
 void MapperGLCanvas::mouseDoubleClickEvent(QMouseEvent* event)
 {
+  // The second of two quick drags of the view.
+  if (event->button() == Qt::MiddleButton)
+  {
+    mousePressEvent(event);
+    return;
+  }
+
   // The first click of the two placed a point; the second finishes the free shape.
   if (_isDrawingHere())
   {
@@ -1078,18 +1079,11 @@ MShape::ptr MapperGLCanvas::_editableFreeShape()
 
 void MapperGLCanvas::mouseReleaseEvent(QMouseEvent* event)
 {
-  Q_UNUSED(event);
-
-  // Wrap-up dragging the scene with middle button.
-  if (event->buttons() & Qt::MiddleButton)
+  // The middle button only moved the view: a drag of the left button goes on.
+  if (event->button() == Qt::MiddleButton)
   {
-    QMouseEvent fakeEvent(
-          event->type(), event->pos(), event->globalPosition().toPoint(),
-          Qt::LeftButton, event->buttons() & ~Qt::LeftButton,
-          event->modifiers());
-    QGraphicsView::mouseReleaseEvent(&fakeEvent);
-    setDragMode(QGraphicsView::NoDrag);
-    setCursor(Qt::ArrowCursor);
+    _endViewDrag();
+    return;
   }
   //  // Click on vertex ==> select the vertex.
   //  if ((event->buttons() & Qt::LeftButton) && _mousePressedOnVertex)
@@ -1166,6 +1160,10 @@ void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
 {
   QPointF scenePos = mapToScene(event->pos());
 
+  // The release of the middle button was lost (to a dialog, for instance).
+  if (_viewDragged && !(event->buttons() & Qt::MiddleButton))
+    _endViewDrag();
+
   // While a free shape is drawn, the next side follows the pointer; only the middle button
   // scrolls, since Shift keeps the side straight.
   if (_isDrawingHere())
@@ -1183,7 +1181,7 @@ void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
       _mainWindow->freeShapeTool()->setLastHandle(pointer - *_drawnPointDrag);
     }
     if (event->buttons() & Qt::MiddleButton)
-      _scrollBy(_lastMousePosition - event->pos());
+      _dragView(event->pos());
     _lastMousePosition = event->pos();
     redraw();
     _mainWindow->updateMouseCoordinates();
@@ -1267,8 +1265,11 @@ void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
   }
 
   // Window translation action
-  else if ((event->buttons() & Qt::MiddleButton) ||
-           ((event->modifiers() & Qt::ShiftModifier) && (event->buttons() & Qt::LeftButton)))
+  else if (event->buttons() & Qt::MiddleButton)
+  {
+    _dragView(event->pos());
+  }
+  else if ((event->modifiers() & Qt::ShiftModifier) && (event->buttons() & Qt::LeftButton))
   {
     _scrollBy(_lastMousePosition - event->pos());
   }
@@ -1339,6 +1340,24 @@ void MapperGLCanvas::leaveEvent(QEvent* event)
   }
   if (isOutput())
     _mainWindow->updateMouseCoordinates();
+}
+
+void MapperGLCanvas::_dragView(const QPoint& pointer)
+{
+  if (!_viewDragged)
+  {
+    _viewDragged = true;
+    viewport()->setCursor(Qt::ClosedHandCursor);
+  }
+  _scrollBy(_lastMousePosition - pointer);
+}
+
+void MapperGLCanvas::_endViewDrag()
+{
+  if (!_viewDragged)
+    return;
+  _viewDragged = false;
+  viewport()->unsetCursor();
 }
 
 void MapperGLCanvas::_scrollBy(const QPoint& distance)

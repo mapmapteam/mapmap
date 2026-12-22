@@ -266,6 +266,8 @@ private:
   // Turns the wheel into zoom steps and scrolling; see wheelEvent().
   WheelNavigation _wheelNavigation{WheelNavigation::systemGivesPixels()};
 
+  // True while the middle button drags the view.
+  bool _viewDragged = false;
 
   // Pointer to MainWindow UndoStack
   QUndoStack *undoStack;
@@ -432,6 +434,11 @@ private:
   // Returns the viewport position of the mouse if it is over the view, or
   // the center of the view.
   QPointF _zoomAnchor() const;
+
+  // Moves the view like a hand, from the last position of the mouse to the pointer.
+  void _dragView(const QPoint& pointer);
+  // Ends a drag of the view, if there is one.
+  void _endViewDrag();
 
   // Scrolls the view (in pixels).
   void _scrollBy(const QPoint& distance);
