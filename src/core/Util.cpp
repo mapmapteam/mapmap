@@ -155,8 +155,13 @@ void drawControlsVertex(QPainter* painter, const QPointF& vertex, VertexMark mar
     painter->setBrush(MM::VERTEX_LOCKED_BACKGROUND);
   else if (mark == VertexMark::Selected)
     painter->setBrush(MM::VERTEX_SELECTED_BACKGROUND);
+  else if (mark == VertexMark::Hovered)
+    painter->setBrush(MM::VERTEX_HOVERED_BACKGROUND);
   else
     painter->setBrush(MM::VERTEX_BACKGROUND);
+
+  if (!locked && mark == VertexMark::Hovered)
+    radius *= MM::VERTEX_HOVERED_SCALE;
 
   painter->setPen(locked ? QPen(MM::CONTROL_LOCKED_COLOR) : QPen(MM::CONTROL_COLOR, strokeWidth));
 

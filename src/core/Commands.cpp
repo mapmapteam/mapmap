@@ -149,6 +149,16 @@ bool TransformShapeCommand::mergeWith(const QUndoCommand* other) {
   if (other->id() != id())
     return false;
 
+  // The drag is cancelled: put the shape back, and leave the undo history.
+  if (dynamic_cast<const CancelDragCommand*>(other))
+  {
+    if (_option != FREE)
+      return false;
+    undo();
+    setObsolete(true);
+    return true;
+  }
+
   const TransformShapeCommand* cmd = static_cast<const TransformShapeCommand*>(other);
 
   // Don't merge a new transform with a dropped tranform move (ie. each drag'n'drop is considered
@@ -162,6 +172,15 @@ bool TransformShapeCommand::mergeWith(const QUndoCommand* other) {
     return false;
 
   return true;
+}
+
+CancelDragCommand::CancelDragCommand(int dragId)
+  : _dragId(dragId)
+{}
+
+void CancelDragCommand::redo()
+{
+  setObsolete(true);
 }
 
 MoveVertexCommand::MoveVertexCommand(MapperGLCanvas* canvas, TransformShapeOption option, int activeVertex, const QPointF &point,
@@ -199,6 +218,8 @@ bool MoveVertexCommand::mergeWith(const QUndoCommand* other)
 {
   if (!TransformShapeCommand::mergeWith(other))
     return false;
+  if (isObsolete())
+    return true;
 
   const MoveVertexCommand* cmd = static_cast<const MoveVertexCommand*>(other);
 
@@ -240,6 +261,8 @@ bool ScaleRotateShapeCommand::mergeWith(const QUndoCommand* other)
 {
   if (!TransformShapeCommand::mergeWith(other))
     return false;
+  if (isObsolete())
+    return true;
 
   // The mode may change during a drag: the whole drag is one command.
   const ScaleRotateShapeCommand* cmd = static_cast<const ScaleRotateShapeCommand*>(other);
@@ -264,6 +287,8 @@ bool TranslateShapeCommand::mergeWith(const QUndoCommand* other)
 {
   if (!TransformShapeCommand::mergeWith(other))
     return false;
+  if (isObsolete())
+    return true;
 
   const TranslateShapeCommand* cmd = static_cast<const TranslateShapeCommand*>(other);
 
@@ -643,6 +668,14 @@ void EditFreeShapeCommand::redo()
 
 bool EditFreeShapeCommand::mergeWith(const QUndoCommand* other)
 {
+  if (dynamic_cast<const CancelDragCommand*>(other))
+  {
+    if (_lastOfGesture)
+      return false;
+    undo();
+    setObsolete(true);
+    return true;
+  }
   const EditFreeShapeCommand* next = static_cast<const EditFreeShapeCommand*>(other);
   if (_mergeId < 0 || _lastOfGesture || next->_layerId != _layerId)
     return false;

@@ -130,6 +130,24 @@ private:
 };
 
 /**
+ * Takes back a drag that is not finished: pushed during the drag, it merges with the steps of
+ * the drag, puts back what they changed, and leaves nothing in the undo history.
+ */
+class CancelDragCommand : public QUndoCommand
+{
+public:
+  /// Cancels the drag whose commands have this id (see CommandId and EditFreeShapeCommand).
+  explicit CancelDragCommand(int dragId);
+
+  int id() const override { return _dragId; }
+  /// Changes nothing; the command is not kept when it finds no drag to cancel.
+  void redo() override;
+
+private:
+  int _dragId;
+};
+
+/**
  * Moves a vertex of a shape. During a drag with the mouse, the vertex is moved
  * from the shape as it was when the drag started (initialShape), so that the
  * result only depends on where the drag ends: moving the center of an ellipse

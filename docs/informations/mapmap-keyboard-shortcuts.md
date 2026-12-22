@@ -73,6 +73,10 @@
 | Drag with the middle button | Move the view |
 | Two fingers on a touchpad | Move the view |
 | Two fingers moving apart or together | Zoom in and out |
+| Drag a vertex, a layer or its handle | Move, rotate or scale it; the vertex under the pointer lights up |
+| <kbd>Shift</kbd> while dragging | Go straight, across or up and down; with the handle, by steps of 15° or 10 % |
+| <kbd>Ctrl</kbd> while dragging | Fine motion, without sticking to the other vertices (<kbd>Cmd</kbd> on macOS) |
+| <kbd>Escape</kbd> while dragging | Cancel: everything goes back to its place |
 
 | Layers & shapes | |
 | --- | --- |

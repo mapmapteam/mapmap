@@ -153,9 +153,12 @@ void ShapeControlPainter::_paintVertices(QPainter *painter, MapperGLCanvas* canv
   qreal selectRadius = (MapperGLCanvas::isShapeLocked(getShape().data()) ? MM::VERTEX_LOCKED_RADIUS : MM::VERTEX_SELECT_RADIUS) / zoomFactor;
   qreal strokeWidth  = MM::VERTEX_SELECT_STROKE_WIDTH / zoomFactor;
 
+  const int hoveredVertex = canvas->hoveredVertex();
+
   for (int i=0; i<getShape()->nVertices(); i++)
   {
     const Util::VertexMark mark = selectedVertices.contains(i) ? Util::VertexMark::Selected
+                                : (i == hoveredVertex)         ? Util::VertexMark::Hovered
                                 : (i == linkedVertex)          ? Util::VertexMark::Linked
                                                                : Util::VertexMark::None;
     Util::drawControlsVertex(painter, getShape()->getVertex(i), mark, MapperGLCanvas::isShapeLocked(getShape().data()), selectRadius, strokeWidth);
