@@ -41,6 +41,9 @@
 #include "UidAllocator.h"
 #include "Shape.h"
 #include "ShapeHandles.h"
+#include "DragMotion.h"
+#include "EditorKeys.h"
+#include "WheelNavigation.h"
 
 #include "CanvasWindow.h"
 #include "LayerGui.h"
@@ -98,6 +101,23 @@ public:
 
   /// Returns the currently active (ie. selected) vertex, or NO_VERTEX if none is currently active.
   int getActiveVertexIndex() const { return _activeVertex; }
+
+  /// Returns the vertex under the pointer, which a click would select, or NO_VERTEX.
+  int hoveredVertex();
+
+  /// Selects the next vertex of the current shape, or the previous one, going round.
+  void chooseNextVertex(bool forward);
+
+  /// What stickVertexTowards() did.
+  enum class StickResult { Moved, NoVertexSelected, NothingToStickTo, Locked };
+
+  /**
+   * Moves the selected vertex exactly onto the nearest vertex of another layer in a direction
+   * (its length does not matter), however far, in one step to undo. Called again, it goes on to
+   * the next one on that side. Vertices that the shape cannot reach without folding are skipped.
+   * It does not depend on the Sticky Vertices option, which acts during a drag.
+   */
+  StickResult stickVertexTowards(const QPointF& direction);
 
   /// Set the currently active vertex
   void setActiveVertexIndex(int activeVertex) { _activeVertex = activeVertex; }
@@ -213,12 +233,32 @@ private:
   // Last position of the mouse (in mouse/window coordinates).
   QPoint _lastMousePosition;
 
-  // Start position of last object grabbed (in scene coordinates).
-  QPointF _grabbedObjectStartScenePosition;
+  // Where the grabbed vertex was when it was pressed (in scene coordinates).
+  QPointF _grabbedVertexStart;
 
-  // Center point of currently selected shape (in scene coordinates).
-  QPointF _grabbedShapeStartCenterScenePosition;
+  // The shape as it was when the drag started.
   MShape::ptr _grabbedShapeCopy;
+
+  // The shape being dragged, or one of whose vertices or handles is.
+  QWeakPointer<MShape> _draggedShape;
+
+  // How far the pointer took the grabbed vertex or shape.
+  DragMotion _dragMotion;
+
+  // Where the grabbed vertex was last put, and how far the grabbed shape was moved.
+  QPointF _draggedVertexPosition;
+  QPointF _draggedShapeOffset;
+
+  // True from the key that cancels a drag to the release of the button.
+  bool _dragCancelled = false;
+
+  // True while the status bar shows the keys of the drag in progress.
+  bool _dragKeysShown = false;
+
+  // The vertex under the pointer, and its shape.
+  int _hoveredVertex = NO_VERTEX;
+  QWeakPointer<MShape> _hoveredShape;
+
 
   // Mouse currently pressed inside a vertex.
   bool _vertexGrabbed;
@@ -233,9 +273,6 @@ private:
   bool _shapeGrabbed;
   // If current shape has been moved.
   bool _shapeMoved;
-
-  // True iff current shape is grabbed (first step).
-  bool _shapeFirstGrab;
 
   // Zoom relative to the content rectangle filling the view (1 = 100%).
   qreal _zoom;
@@ -257,15 +294,14 @@ private:
   std::optional<HandleDrag> _handleDrag;
   // The mode when the handle drag started, which names the undo step.
   HandleMode _pressMode;
-  // The shape whose handle is dragged.
-  QWeakPointer<MShape> _handleShape;
   // If the current handle drag has moved the shape.
   bool _handleMoved;
 
-  // Wheel movement not yet turned into a zoom step (in 1/8 of a degree,
-  // 120 per notch); see wheelEvent().
-  int _wheelZoomRemainder;
+  // Turns the wheel into zoom steps and scrolling; see wheelEvent().
+  WheelNavigation _wheelNavigation{WheelNavigation::systemGivesPixels()};
 
+  // True while the middle button drags the view.
+  bool _viewDragged = false;
 
   // Pointer to MainWindow UndoStack
   QUndoStack *undoStack;
@@ -308,6 +344,12 @@ protected:
   /// Paints the view, when it is drawn in a QOpenGLWidget.
   void paintEvent(QPaintEvent* event) override;
 
+  /// Zooms when two fingers move apart or together on a touchpad.
+  bool viewportEvent(QEvent* event) override;
+
+  /// Returns true iff a touchpad gesture may zoom this view.
+  virtual bool _zoomsWithGestures() const { return true; }
+
   /// Draws the view again in its new place.
   void scrollContentsBy(int dx, int dy) override;
 
@@ -328,8 +370,21 @@ protected:
   /// Start of the previous painting (FrameStats::now()), 0 if none.
   qint64 _lastPaintStartNs;
 
+  /// Takes Tab, which goes through the vertices of the current shape.
+  bool focusNextPrevChild(bool next) override;
+
+  /// Takes some keys before the shortcuts of the window (see EditorKeys::comesBeforeShortcuts()).
+  bool event(QEvent* event) override;
+
+  /// Called when a key or a command changed a vertex, the choice of a vertex, or a layer.
+  virtual void _editedWithKeys() {}
+
   // TODO: Perhaps the sticky-sensitivity should be configurable through GUI
   void _snapVertex(QPointF* p);
+
+  /// Returns the vertices a vertex of the current shape can stick to: those of the other layers
+  /// this editor shows. They are the visible layers, in the input editor of the same source only.
+  QVector<QPointF> _stickyPoints();
 
   // Draws the outline of the content rectangle.
   void _drawContentOutline(QPainter* painter);
@@ -427,6 +482,11 @@ private:
   // the center of the view.
   QPointF _zoomAnchor() const;
 
+  // Moves the view like a hand, from the last position of the mouse to the pointer.
+  void _dragView(const QPoint& pointer);
+  // Ends a drag of the view, if there is one.
+  void _endViewDrag();
+
   // Scrolls the view (in pixels).
   void _scrollBy(const QPoint& distance);
 
@@ -441,9 +501,56 @@ private:
   /// Returns true when the keys held make a dragged handle of a curve move alone: a cusp.
   static bool _movesHandleAlone(Qt::KeyboardModifiers modifiers);
 
-  /// Returns true iff the shape whose handle is dragged is still the current,
-  /// unlocked shape (a shortcut, OSC or MCP may change it during the drag).
-  bool _handleShapeIsCurrent();
+  /// Returns true iff the shape being dragged is still the current, unlocked
+  /// shape (a shortcut, OSC or MCP may change it during the drag).
+  bool _draggedShapeIsCurrent();
+
+  /// Returns true iff a vertex, a shape, its handle or the handle of a curve is grabbed.
+  bool _isDragging() const;
+
+  /// Moves the grabbed vertex or shape to where the drag is: straight with
+  /// straight (Shift), and onto a near vertex when sticks is true.
+  void _updateDrag(bool straight, bool sticks);
+
+  /// Returns true iff a dragged vertex sticks to a near one: when Sticky Vertices is on and the
+  /// motion is not fine (Ctrl); otherState (Alt) takes the other state for the time it is held.
+  bool _dragSticks(bool fine, bool otherState) const;
+
+  /// Returns true iff the key changes a drag of a vertex or of a shape while held: Shift or Alt.
+  static bool _isDragKey(int key);
+
+  /// Returns true iff key, Shift or Alt, is held after the event of a key that was pressed
+  /// (pressed is true) or released.
+  static bool _dragKeyHeld(const QKeyEvent* event, Qt::Key key, bool pressed);
+
+  /// Ends the drag of a vertex or a shape; if it moved, makes it a single undo step.
+  void _endDrag();
+
+  /// Ends the drag in progress, whatever is dragged, and puts everything back.
+  void _cancelDrag();
+
+  /// The kinds of drags, whose keys differ.
+  enum class DragKind { Vertex, Shape, Handle, CurveHandle };
+
+  /// Shows in the status bar the keys that change the drag in progress.
+  void _showDragKeys(DragKind kind);
+  void _hideDragKeys();
+
+  /// Returns true iff the vertices of the current shape can be selected here: in the source, a
+  /// free shape moves only as a whole.
+  bool _choosesVertices();
+
+  /// Returns what EditorKeys needs to know of this editor.
+  EditorState _editorState();
+
+  /// Does what a key does in the editor; returns false when it is not a key of the editor.
+  bool _runKeyAction(const EditorKeyAction& action);
+
+  /// Selects a vertex of the current shape.
+  void _selectVertex(int vertex);
+
+  /// Finds the vertex under the pointer, to light it up.
+  void _updateHoveredVertex(const QPoint& viewPosition);
 
   /// Applies the handle drag to its shape, with steps when stepped is true.
   void _updateHandleDrag(bool stepped);

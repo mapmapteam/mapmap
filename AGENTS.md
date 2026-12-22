@@ -102,6 +102,7 @@ The command `/mm:open-pr` of the `mm` plugin does all of this.
 | `src/app` | `main.cpp`: command-line options, start-up |
 | `tests` | Unit tests (Qt Test), one `Test*.cpp` per area |
 | `docs/informations` | Documentation shown inside the software (OSC commands, keyboard shortcuts) |
+| `docs/interaction-guide.md` | What the mouse, the touchpad and the keyboard do in the editors: read it before adding a gesture or a shortcut |
 | `docs/extensions` | What MapMap reads of the ISF format, and what it adds |
 | `resources/shaders` | The ISF shaders shipped with MapMap: Checker, Grid, Color Wheel |
 | `scripts` | Build and release scripts |

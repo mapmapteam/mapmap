@@ -136,6 +136,24 @@ private:
 
 namespace {
 
+/// The keys that delete the selected layer or effect: laptops may lack Delete.
+QList<QKeySequence> deleteKeys()
+{
+  return { QKeySequence(Qt::Key_Delete), QKeySequence(Qt::Key_Backspace) };
+}
+
+/// The keys that move the selected layer or effect up: laptops may lack Page Up.
+QList<QKeySequence> raiseKeys()
+{
+  return { QKeySequence(Qt::Key_PageUp), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Up) };
+}
+
+/// The keys that move the selected layer or effect down.
+QList<QKeySequence> lowerKeys()
+{
+  return { QKeySequence(Qt::Key_PageDown), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Down) };
+}
+
 /// Icon of the rows of effects in the lists.
 const char* const EFFECT_ICON = ":/effect";
 
@@ -159,9 +177,8 @@ MainWindow::MainWindow()
 {
   _instance = this;
 
-  // Follow the keys of the handle modes before the canvases are created.
-  _handleModeKeys = new HandleModeKeys(this);
-  qApp->installEventFilter(_handleModeKeys);
+  // Before the canvases, which draw the mode of the handle.
+  _handleModeChoice = new HandleModeChoice(this);
 
   // Create model.
 #if QT_VERSION >= 0x050500
@@ -488,6 +505,8 @@ void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
    layerLowerAction->setEnabled(true);
    layerRaiseToTopAction->setEnabled(true);
    layerLowerToBottomAction->setEnabled(true);
+   for (QAction* action : vertexActions())
+     action->setEnabled(true);
    // Enable zoom action
    zoomInAction->setEnabled(true);
    zoomOutAction->setEnabled(true);
@@ -946,6 +965,8 @@ void MainWindow::setLayerActionsEnabled(bool enabled)
                            layerRaiseAction, layerLowerAction, layerRaiseToTopAction,
                            layerLowerToBottomAction })
     action->setEnabled(enabled);
+  for (QAction* action : vertexActions())
+    action->setEnabled(enabled);
 }
 
 void MainWindow::updateSourceTreeDecoration()
@@ -1145,17 +1166,17 @@ void MainWindow::updateEffectActions()
   const bool hasEffect = selectedEffect(&element, &elementId, &effectId);
   // Two actions with the same key would both be refused: only one has it.
   removeEffectAction->setEnabled(hasEffect);
-  removeEffectAction->setShortcut(hasEffect ? QKeySequence(QKeySequence::Delete) : QKeySequence());
-  deleteLayerAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(QKeySequence::Delete));
+  removeEffectAction->setShortcuts(hasEffect ? deleteKeys() : QList<QKeySequence>());
+  deleteLayerAction->setShortcuts(hasEffect ? QList<QKeySequence>() : deleteKeys());
   // Enabled at the top and the bottom of the list too, where they do nothing, as Raise and
   // Lower for a layer: a disabled action would let the key reach the list, which would select
   // another row.
   moveEffectUpAction->setEnabled(hasEffect);
   moveEffectDownAction->setEnabled(hasEffect);
-  moveEffectUpAction->setShortcut(hasEffect ? QKeySequence(Qt::Key_PageUp) : QKeySequence());
-  moveEffectDownAction->setShortcut(hasEffect ? QKeySequence(Qt::Key_PageDown) : QKeySequence());
-  layerRaiseAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(Qt::Key_PageUp));
-  layerLowerAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(Qt::Key_PageDown));
+  moveEffectUpAction->setShortcuts(hasEffect ? raiseKeys() : QList<QKeySequence>());
+  moveEffectDownAction->setShortcuts(hasEffect ? lowerKeys() : QList<QKeySequence>());
+  layerRaiseAction->setShortcuts(hasEffect ? QList<QKeySequence>() : raiseKeys());
+  layerLowerAction->setShortcuts(hasEffect ? QList<QKeySequence>() : lowerKeys());
 
   // Copy one effect from its row, all of them from the row of their element.
   LinkTarget::ElementKind ownerKind;
@@ -2747,6 +2768,98 @@ MapperGLCanvas* MainWindow::transformTargetCanvas() const
   return _transformInInputView ? sourceCanvas : destinationCanvas;
 }
 
+MapperGLCanvas* MainWindow::editedCanvas() const
+{
+  MapperGLCanvas* output = outputWindow->getCanvas();
+  return output->hasFocus() ? output : transformTargetCanvas();
+}
+
+void MainWindow::chooseVertexWith(const std::function<void(MapperGLCanvas*)>& choose)
+{
+  MapperGLCanvas* canvas = editedCanvas();
+  choose(canvas);
+  // The arrows then move the vertex chosen.
+  if (canvas->hasActiveVertex())
+    canvas->setFocus(Qt::ShortcutFocusReason);
+}
+
+void MainWindow::stickVertexTowards(MapperGLCanvas* canvas, const QPointF& direction)
+{
+  switch (canvas->stickVertexTowards(direction))
+  {
+  case MapperGLCanvas::StickResult::Moved:
+  case MapperGLCanvas::StickResult::NoVertexSelected:
+    break;
+  case MapperGLCanvas::StickResult::NothingToStickTo:
+    statusBar()->showMessage(tr("No visible layer has a vertex on that side this one can stick to."), STATUS_MESSAGE_MS);
+    break;
+  case MapperGLCanvas::StickResult::Locked:
+    statusBar()->showMessage(tr("The layer is locked: its vertices do not move."), STATUS_MESSAGE_MS);
+    break;
+  }
+}
+
+bool MainWindow::displaysVertexNumbers() const
+{
+  return _displayVertexNumbers && !mappingManager->isPerformanceMode();
+}
+
+QList<QAction*> MainWindow::vertexActions() const
+{
+  return QList<QAction*>{ nextVertexAction, previousVertexAction };
+}
+
+void MainWindow::createShapeActions()
+{
+  // The modes of the handle. A click on the handle goes to the next one too.
+  handleModeMenu = new QMenu(tr("Handle"), this);
+  QActionGroup* modes = new QActionGroup(this);
+  const QList<QPair<HandleMode, QString>> names = {
+    { HandleMode::Free, tr("Rotate and Scale") },
+    { HandleMode::Rotate, tr("Rotate Only") },
+    { HandleMode::Scale, tr("Scale Only") }
+  };
+  for (const auto& [mode, name] : names)
+  {
+    QAction* action = modes->addAction(name);
+    action->setCheckable(true);
+    action->setChecked(mode == _handleModeChoice->mode());
+    connect(action, &QAction::triggered, this, [this, mode = mode]() { _handleModeChoice->setMode(mode); });
+    connect(_handleModeChoice, &HandleModeChoice::modeChanged, action, [this, action, mode = mode]() {
+      action->setChecked(_handleModeChoice->mode() == mode);
+    });
+    handleModeActions << action;
+    handleModeMenu->addAction(action);
+  }
+  nextHandleModeAction = new QAction(tr("Next Handle Mode"), this);
+  nextHandleModeAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_T);
+  nextHandleModeAction->setShortcutContext(Qt::ApplicationShortcut);
+  nextHandleModeAction->setToolTip(tr("Go to the next mode of the handle of the selected layer, as a click on it does"));
+  addAction(nextHandleModeAction);
+  connect(nextHandleModeAction, &QAction::triggered, _handleModeChoice, &HandleModeChoice::goToNext);
+  handleModeMenu->addSeparator();
+  handleModeMenu->addAction(nextHandleModeAction);
+
+  // Choosing a vertex. Tab is a key of the editors, not a shortcut, which would take it from the
+  // whole window: the menu only shows it.
+  verticesMenu = new QMenu(tr("Vertices"), this);
+  const QString tab = QKeySequence(Qt::Key_Tab).toString(QKeySequence::NativeText);
+  const QString shiftTab = QKeySequence(Qt::SHIFT | Qt::Key_Tab).toString(QKeySequence::NativeText);
+  nextVertexAction = new QAction(tr("Next Vertex") + QLatin1Char('\t') + tab, this);
+  connect(nextVertexAction, &QAction::triggered, this, [this]() {
+    chooseVertexWith([](MapperGLCanvas* canvas) { canvas->chooseNextVertex(true); });
+  });
+  previousVertexAction = new QAction(tr("Previous Vertex") + QLatin1Char('\t') + shiftTab, this);
+  connect(previousVertexAction, &QAction::triggered, this, [this]() {
+    chooseVertexWith([](MapperGLCanvas* canvas) { canvas->chooseNextVertex(false); });
+  });
+  verticesMenu->addAction(nextVertexAction);
+  verticesMenu->addAction(previousVertexAction);
+
+  for (QAction* action : vertexActions())
+    action->setEnabled(false);
+}
+
 void MainWindow::updateTransformTarget(QWidget* now)
 {
   // Ignore focus moving to nowhere or into a menu: the command that follows
@@ -3723,7 +3836,7 @@ void MainWindow::createActions()
 
   // Delete mapping.
   deleteLayerAction = new QAction(tr("Delete Layer"), this);
-  deleteLayerAction->setShortcut(QKeySequence::Delete);
+  deleteLayerAction->setShortcuts(deleteKeys());
   deleteLayerAction->setToolTip(tr("Delete layer item"));
   deleteLayerAction->setIconVisibleInMenu(false);
   deleteLayerAction->setEnabled(false);
@@ -3817,7 +3930,7 @@ void MainWindow::createActions()
 
   // Rotate 90 degrees CW action.
   layerRotate90CWAction = new QAction(tr("Rotate 90° CW"), this);
-  layerRotate90CWAction->setShortcut(Qt::SHIFT | Qt::Key_R);
+  layerRotate90CWAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_R);
   layerRotate90CWAction->setToolTip(tr("Rotate 90° clockwise. In the input view, rotates the image inside the layer."));
   layerRotate90CWAction->setIconVisibleInMenu(true);
   layerRotate90CWAction->setEnabled(false);
@@ -3826,7 +3939,6 @@ void MainWindow::createActions()
 
   // Rotate 90 degrees CCW action.
   layerRotate90CCWAction = new QAction(tr("Rotate 90° CCW"), this);
-  layerRotate90CCWAction->setShortcut(Qt::SHIFT | Qt::Key_L);
   layerRotate90CCWAction->setToolTip(tr("Rotate 90° counterclockwise. In the input view, rotates the image inside the layer."));
   layerRotate90CCWAction->setIconVisibleInMenu(true);
   layerRotate90CCWAction->setEnabled(false);
@@ -3843,7 +3955,7 @@ void MainWindow::createActions()
 
   // Horizontal Flip Action
   layerHorizontalFlipAction = new QAction(tr("Flip Horizontally"), this);
-  layerHorizontalFlipAction->setShortcut(Qt::Key_H);
+  layerHorizontalFlipAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_H);
   layerHorizontalFlipAction->setToolTip(tr("Flip horizontally. In the input view, flips the image inside the layer."));
   layerHorizontalFlipAction->setIconVisibleInMenu(true);
   layerHorizontalFlipAction->setEnabled(false);
@@ -3852,7 +3964,7 @@ void MainWindow::createActions()
 
   // Vertical Flip Action
   layerVerticalFlipAction = new QAction(tr("Flip Vertically"), this);
-  layerVerticalFlipAction->setShortcut(Qt::Key_V);
+  layerVerticalFlipAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_V);
   layerVerticalFlipAction->setToolTip(tr("Flip vertically. In the input view, flips the image inside the layer."));
   layerVerticalFlipAction->setIconVisibleInMenu(true);
   layerVerticalFlipAction->setEnabled(false);
@@ -3860,7 +3972,7 @@ void MainWindow::createActions()
   connect(layerVerticalFlipAction, &QAction::triggered, this, &MainWindow::transformActionLayerItem);
 
   layerRaiseAction = new QAction(tr("Raise"), this);
-  layerRaiseAction->setShortcut(Qt::Key_PageUp);
+  layerRaiseAction->setShortcuts(raiseKeys());
   layerRaiseAction->setToolTip(tr("Raise"));
   layerRaiseAction->setIconVisibleInMenu(true);
   layerRaiseAction->setEnabled(false);
@@ -3868,7 +3980,7 @@ void MainWindow::createActions()
   connect(layerRaiseAction, &QAction::triggered, this, &MainWindow::reorderLayerItem);
 
   layerLowerAction = new QAction(tr("Lower"), this);
-  layerLowerAction->setShortcut(Qt::Key_PageDown);
+  layerLowerAction->setShortcuts(lowerKeys());
   layerLowerAction->setToolTip(tr("Lower"));
   layerLowerAction->setIconVisibleInMenu(true);
   layerLowerAction->setEnabled(false);
@@ -4133,6 +4245,20 @@ void MainWindow::createActions()
 //  connect(displaySourceControlsAction, SIGNAL(toggled(bool)), outputWindow, SLOT(setDisplayCrosshair(bool)));
   connect(displayControlsAction, &QAction::toggled, displaySourceControlsAction, &QAction::setEnabled);
 
+  // The numbers of the vertices, as Ctrl + 1 to 5 count them.
+  displayVertexNumbersAction = new QAction(tr("Vertex &Numbers"), this);
+  displayVertexNumbersAction->setToolTip(tr("Show the number of each vertex of the selected layer, in the editors and "
+                                            "on the output"));
+  displayVertexNumbersAction->setCheckable(true);
+  displayVertexNumbersAction->setChecked(_displayVertexNumbers);
+  addAction(displayVertexNumbersAction);
+  connect(displayVertexNumbersAction, &QAction::toggled, this, [this](bool display) {
+    _displayVertexNumbers = display;
+    updateCanvases();
+  });
+
+  createShapeActions();
+
   // Toggle sticky vertices
   stickyVerticesAction = new QAction(tr("&Sticky Vertices"), this);
   stickyVerticesAction->setShortcut(Qt::ALT | Qt::Key_S);
@@ -4336,13 +4462,13 @@ void MainWindow::createActions()
   connect(zoomOutAction, &QAction::triggered, destinationCanvas, [this] { destinationCanvas->decreaseZoomLevel(); });
   // Reset zoom
   resetZoomAction = new QAction(tr("Actual Pixels (1:1)"), this);
-  resetZoomAction->setShortcut(Qt::CTRL | Qt::Key_0);
   resetZoomAction->setToolTip(tr("Show one image pixel per screen pixel"));
   resetZoomAction->setEnabled(false);
   connect(resetZoomAction, &QAction::triggered, sourceCanvas, &MapperGLCanvas::resetZoomLevel);
   connect(resetZoomAction, &QAction::triggered, destinationCanvas, &MapperGLCanvas::resetZoomLevel);
   // Fit to view
   fitToViewAction = new QAction(tr("Fit To View (100%)"), this);
+  fitToViewAction->setShortcut(Qt::CTRL | Qt::Key_0);
   fitToViewAction->setToolTip(tr("Show the whole image or output frame"));
   fitToViewAction->setEnabled(false);
   connect(fitToViewAction, &QAction::triggered, sourceCanvas, &MapperGLCanvas::fitShapeToView);
@@ -4403,6 +4529,8 @@ void MainWindow::createActions()
                            layerRotate90CWAction, layerRotate90CCWAction, layerRotate180Action,
                            layerHorizontalFlipAction, layerVerticalFlipAction, outputResolutionAction,
                            undoAction, redoAction })
+    editCommandsGroup->addAction(action);
+  for (QAction* action : vertexActions())
     editCommandsGroup->addAction(action);
 #ifdef Q_OS_MAC
   editCommandsGroup->addAction(addSyphonAction);
@@ -4504,6 +4632,7 @@ void MainWindow::createMenus()
   editMenu->addSeparator();
   editMenu->addAction(layerHorizontalFlipAction);
   editMenu->addAction(layerVerticalFlipAction);
+  editMenu->addMenu(handleModeMenu);
   editMenu->addSeparator();
 
   editMenu->addAction(layerLockedAction);
@@ -4511,7 +4640,8 @@ void MainWindow::createMenus()
   editMenu->addAction(layerSoloAction);
   editMenu->addSeparator();
 
-  // Sticky vertices
+  // Vertices
+  editMenu->addMenu(verticesMenu);
   editMenu->addAction(stickyVerticesAction);
   editMenu->addSeparator();
   editMenu->addAction(keyboardLearnAction);
@@ -4544,6 +4674,7 @@ void MainWindow::createMenus()
 #endif
   viewMenu->addAction(displayControlsAction);
   viewMenu->addAction(displaySourceControlsAction);
+  viewMenu->addAction(displayVertexNumbersAction);
   viewMenu->addAction(outputResolutionAction);
   viewMenu->addSeparator();
   // Playback.
@@ -4659,6 +4790,7 @@ void MainWindow::createLayerContextMenu()
   layerContextMenu->addSeparator();
   layerContextMenu->addAction(layerHorizontalFlipAction);
   layerContextMenu->addAction(layerVerticalFlipAction);
+  layerContextMenu->addMenu(handleModeMenu);
 
   layerContextMenu->addSeparator();
   layerContextMenu->addAction(layerLockedAction);
@@ -4673,7 +4805,6 @@ void MainWindow::createLayerContextMenu()
   // Context Menu Connexions
   connect(layerItemDelegate, &LayerItemDelegate::itemContextMenuRequested, this, &MainWindow::showLayerContextMenu, Qt::QueuedConnection);
   connect(destinationCanvas, &MapperGLCanvas::shapeContextMenuRequested, this, &MainWindow::showLayerContextMenu);
-  connect(sourceCanvas, &MapperGLCanvas::shapeContextMenuRequested, this, &MainWindow::showLayerContextMenu);
   connect(qApp, &QApplication::focusChanged, this, [this](QWidget*, QWidget* now) { updateTransformTarget(now); });
   connect(outputWindow->getCanvas(), &MapperGLCanvas::shapeContextMenuRequested, this, &MainWindow::showLayerContextMenu);
 }
@@ -4691,6 +4822,13 @@ void MainWindow::createSourceContextMenu()
   _sourceEffectTypesMenu = sourceContextMenu->addMenu(tr("Add Effect"));
   sourceContextMenu->addAction(copyEffectsAction);
   sourceContextMenu->addAction(pasteEffectsAction);
+  // In the input editor only: the image is turned inside the layer.
+  _sourceImageMenu = sourceContextMenu->addMenu(tr("Image in the Layer"));
+  for (QAction* action : { layerRotate90CWAction, layerRotate90CCWAction, layerRotate180Action })
+    _sourceImageMenu->addAction(action);
+  _sourceImageMenu->addSeparator();
+  for (QAction* action : { layerHorizontalFlipAction, layerVerticalFlipAction })
+    _sourceImageMenu->addAction(action);
 
   // Define Context policy
   sourceList->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -4935,6 +5073,7 @@ void MainWindow::readSettings()
   // new in 0.1.2:
   displayControlsAction->setChecked(settings.value("displayControls", MM::DISPLAY_CONTROLS).toBool());
   outputWindow->setCanvasDisplayCrosshair(settings.value("displayControls", MM::DISPLAY_CONTROLS).toBool());
+  displayVertexNumbersAction->setChecked(settings.value("displayVertexNumbers", MM::DISPLAY_VERTEX_NUMBERS).toBool());
   oscListeningPort = settings.value("oscListeningPort", MM::DEFAULT_OSC_PORT).toInt();
   oscAcceptNetwork = settings.value("oscAcceptNetwork", false).toBool();
   oscAllowQuit = settings.value("oscAllowQuit", false).toBool();
@@ -4993,6 +5132,7 @@ void MainWindow::writeSettings()
     settings.setValue("outputScreen", _outputScreenIdentity.toVariant());
   settings.setValue("displayTestSignal", displayTestSignalAction->isChecked());
   settings.setValue("displayControls", displayControlsAction->isChecked());
+  settings.setValue("displayVertexNumbers", displayVertexNumbersAction->isChecked());
   settings.setValue("displayAllControls", displaySourceControlsAction->isChecked());
   settings.setValue("oscListeningPort", oscListeningPort);
   settings.setValue("oscAcceptNetwork", oscAcceptNetwork);
@@ -5467,6 +5607,8 @@ void MainWindow::updateLayerActions()
     layerLowerAction->setEnabled(false);
     layerRaiseToTopAction->setEnabled(false);
     layerLowerToBottomAction->setEnabled(false);
+    for (QAction* action : vertexActions())
+      action->setEnabled(false);
     //Disable zoom menus
     zoomInAction->setEnabled(false);
     zoomOutAction->setEnabled(false);
@@ -6796,8 +6938,8 @@ void MainWindow::showLayerContextMenu(const QPoint &point)
   QWidget *objectSender = static_cast<QWidget*>(sender());
   uid layerId = currentLayerItemId();
 
-  // Flip and rotate from this menu act on the view it was opened from.
-  _transformInInputView = (sender() == sourceCanvas);
+  // Flip and rotate from this menu move the shape in the output.
+  _transformInInputView = false;
   Layer::ptr layer = mappingManager->getLayerById(layerId);
 
   // The row of a group has no layer: the menu opens with the actions of a layer greyed, as
@@ -6866,13 +7008,18 @@ void MainWindow::showSourceContextMenu(const QPoint &point)
     return;
 
   // The row of an effect has its own menu; that of a source adds an effect.
-  QTreeWidgetItem* item = sourceList->itemAt(point);
-  if (item && isEffectListItem(*item)) {
+  // In the input editor, the source is the one shown, wherever the click is.
+  const bool inEditor = sender() == sourceCanvas;
+  QTreeWidgetItem* item = inEditor ? getItemFromId(*sourceList, currentSourceId) : sourceList->itemAt(point);
+  if (inEditor)
+    _transformInInputView = true;
+  _sourceImageMenu->menuAction()->setVisible(inEditor && !sourceCanvas->getCurrentShape().isNull());
+  if (!inEditor && item && isEffectListItem(*item)) {
     fillEffectTypesMenu(_effectRowTypesMenu, LinkTarget::SourceElement, getItemId(*item), effectListItemId(*item));
     _effectRowMenu->exec(sourceList->viewport()->mapToGlobal(point));
     return;
   }
-  if (!item)
+  if (!item && !inEditor)
     item = sourceList->currentItem();
   _sourceEffectTypesMenu->menuAction()->setVisible(item != nullptr);
   if (item)

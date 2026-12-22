@@ -93,15 +93,13 @@ void TestLinkKeys::refusesKeysOfCommands()
 
 void TestLinkKeys::refusesKeysOfEditors()
 {
-  for (const QString& key : { "R", "S", "T", "Left", "Shift+Up", "Space", "Shift+Space", "Esc", "Del", "Backspace" })
+  for (const QString& key : { "Left", "Shift+Up", "Space", "Shift+Space", "Esc", "Del", "Backspace" })
     QVERIFY2(!commandOfKey(key, {}).isEmpty(), qPrintable(key));
-  // With Shift, R is free unless a command takes it (Shift + R turns the layer, in MapMap).
-  QVERIFY(commandOfKey("Shift+R", {}).isEmpty());
 }
 
 void TestLinkKeys::acceptsFreeKeys()
 {
-  for (const QString& key : { "M", "1", "Shift+M", "F5" })
+  for (const QString& key : { "M", "1", "Shift+M", "F5", "R", "S", "T", "V", "Shift+R", "Shift+L" })
     QVERIFY2(commandOfKey(key, { _flipAction }).isEmpty(), qPrintable(key));
 }
 

@@ -77,11 +77,16 @@ HEADERS += \
     $$SHAPE/PathDrawing.h \
     $$SHAPE/Shapes.h \
     $$SHAPE/ShapeHandles.h \
+    $$SHAPE/VertexOrder.h \
     $$GUI/AddSourceActions.h \
-    $$GUI/HandleModeKeys.h \
+    $$GUI/DragMotion.h \
+    $$GUI/EditorKeys.h \
+    $$GUI/HandleModeChoice.h \
+    $$GUI/WheelNavigation.h \
     $$GUI/LearnMode.h \
     $$GUI/LinkKeys.h \
     $$GUI/LinksWindow.h \
+    $$GUI/VertexArrowKeys.h \
     $$GUI/LayerItemDelegate.h \
     $$GUI/LayerTreeModel.h \
     $$GUI/EffectInspector.h \
@@ -123,7 +128,9 @@ HEADERS += \
     TestGenerators.h \
     TestTextGenerator.h \
     TestCanvasOverlay.h \
-    TestHandleModeKeys.h \
+    TestEditorKeys.h \
+    TestVertexArrowKeys.h \
+    TestWheelNavigation.h \
     TestLevelSlider.h \
     TestOsc.h \
     TestFileVersion.h \
@@ -191,11 +198,16 @@ SOURCES += \
     $$SHAPE/Path.cpp \
     $$SHAPE/PathDrawing.cpp \
     $$SHAPE/ShapeHandles.cpp \
+    $$SHAPE/VertexOrder.cpp \
     $$GUI/AddSourceActions.cpp \
-    $$GUI/HandleModeKeys.cpp \
+    $$GUI/DragMotion.cpp \
+    $$GUI/EditorKeys.cpp \
+    $$GUI/HandleModeChoice.cpp \
+    $$GUI/WheelNavigation.cpp \
     $$GUI/LearnMode.cpp \
     $$GUI/LinkKeys.cpp \
     $$GUI/LinksWindow.cpp \
+    $$GUI/VertexArrowKeys.cpp \
     $$GUI/LayerItemDelegate.cpp \
     $$GUI/LayerTreeModel.cpp \
     $$GUI/EffectInspector.cpp \
@@ -240,7 +252,9 @@ SOURCES += \
     TestGenerators.cpp \
     TestTextGenerator.cpp \
     TestCanvasOverlay.cpp \
-    TestHandleModeKeys.cpp \
+    TestEditorKeys.cpp \
+    TestVertexArrowKeys.cpp \
+    TestWheelNavigation.cpp \
     TestLevelSlider.cpp \
     TestOsc.cpp \
     TestFileVersion.cpp \
