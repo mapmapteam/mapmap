@@ -115,6 +115,7 @@ Changes:
 - Letters and digits, alone or with Shift, are no longer shortcuts: they are all free for the keys you link to settings. Flip Horizontally is now Ctrl+Shift+H, Flip Vertically Ctrl+Shift+V, Rotate 90° CW Ctrl+Shift+R; Rotate 90° CCW is in the menus only.
 - Ctrl+0 fits the image or the output frame to the view; "Actual pixels (1:1)" is in the View menu and the zoom toolbar.
 - Shift no longer turns the sticky vertices on or off during a drag: it goes straight. Alt does it instead, and Ctrl never sticks.
+- A dragged vertex sticks to the nearest vertex within reach, not to the last one found, and only to the layers shown. The reach of the sticky vertices is in pixels of the screen: it is the same at every zoom.
 - A right-click in the input editor opens the menu of the source shown there, with the flips and rotations of its image, instead of the menu of the layer followed by that of a source of the list.
 - The lock of a layer now also keeps its shapes from the keys and MIDI controls linked to its vertices, and from the arrow keys, which moved the selected vertex of a locked layer. OSC and MCP still move them.
 - Clicking again on the selected layer no longer switches to scaling or rotating, and the M key does nothing. Use the handle of the layer instead.

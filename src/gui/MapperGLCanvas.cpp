@@ -1941,26 +1941,24 @@ QVector<QPointF> MapperGLCanvas::_stickyPoints()
 
 void MapperGLCanvas::_snapVertex(QPointF* p)
 {
+  // The radius is in pixels of the screen: the pointer has to come as near at every zoom.
   QSettings settings;
-  int vertexStickRadius = settings.value("vertexStickRadius", MM::VERTEX_STICK_RADIUS).toInt();
-  const MappingManager& manager = MainWindow::window()->getMappingManager();
-  MShape::ptr currentShape = getCurrentShape();
-  for (int i = 0; i < manager.nLayers(); i++)
+  const qreal radius = settings.value("vertexStickRadius", MM::VERTEX_STICK_RADIUS).toReal() / getZoomFactor();
+  bool found = false;
+  qreal nearest = 0;
+  QPointF target;
+  for (const QPointF& point : _stickyPoints())
   {
-    MShape::ptr shape = getShapeFromMapping(manager.getLayer(i));
-    if (shape && shape != currentShape)
+    const qreal distance = QLineF(*p, point).length();
+    if (distance <= radius && (!found || distance < nearest))
     {
-      for (int vertex = 0; vertex < shape->nVertices(); vertex++)
-      {
-        const QPointF& v = shape->getVertex(vertex);
-        if (distIsInside(v, *p, vertexStickRadius))
-        {
-          p->setX(v.x());
-          p->setY(v.y());
-        }
-      }
+      found = true;
+      nearest = distance;
+      target = point;
     }
   }
+  if (found)
+    *p = target;
 }
 
 }
