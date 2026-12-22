@@ -1219,7 +1219,8 @@ void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
     }
   }
 
-  // A vertex or the whole shape: Ctrl for fine motion, Shift to go straight.
+  // A vertex or the whole shape: Ctrl for fine motion, Shift to go straight, Alt for the other
+  // state of the sticky vertices.
   else if (_vertexGrabbed || _shapeGrabbed)
   {
     // The release was lost (to a menu, for instance): end the drag here.
@@ -1229,7 +1230,7 @@ void MapperGLCanvas::mouseMoveEvent(QMouseEvent* event)
     {
       const bool fine = event->modifiers() & Qt::ControlModifier;
       _dragMotion.moveTo(scenePos, fine);
-      _updateDrag(event->modifiers() & Qt::ShiftModifier, !fine);
+      _updateDrag(event->modifiers() & Qt::ShiftModifier, _dragSticks(fine, event->modifiers() & Qt::AltModifier));
     }
   }
 
@@ -1298,9 +1299,27 @@ void MapperGLCanvas::_endHandleDrag(bool commit)
   _handleMoved = false;
 }
 
+bool MapperGLCanvas::_isDragKey(int key)
+{
+  return key == Qt::Key_Shift || key == Qt::Key_Alt;
+}
+
+bool MapperGLCanvas::_dragKeyHeld(const QKeyEvent* event, Qt::Key key, bool pressed)
+{
+  // The modifiers of a modifier key's own event differ between systems: the event itself tells.
+  if (event->key() == key)
+    return pressed;
+  return event->modifiers() & (key == Qt::Key_Shift ? Qt::ShiftModifier : Qt::AltModifier);
+}
+
 bool MapperGLCanvas::_isDragging() const
 {
   return _vertexGrabbed || _shapeGrabbed || _handleDrag || _curveHandleVertex >= 0;
+}
+
+bool MapperGLCanvas::_dragSticks(bool fine, bool otherState) const
+{
+  return (_mainWindow->isStickyVertices() && !fine) != otherState;
 }
 
 void MapperGLCanvas::_updateDrag(bool straight, bool sticks)
@@ -1316,7 +1335,7 @@ void MapperGLCanvas::_updateDrag(bool straight, bool sticks)
   if (_vertexGrabbed)
   {
     QPointF position = _grabbedVertexStart + offset;
-    if (sticks && _mainWindow->isStickyVertices())
+    if (sticks)
     {
       _snapVertex(&position);
       // A straight drag stays on its line: it stops level with the other vertex.
@@ -1408,8 +1427,8 @@ void MapperGLCanvas::_showDragKeys(DragKind kind)
   {
   case DragKind::Vertex:
     keys = _mainWindow->isStickyVertices()
-           ? tr("Shift: straight. %1: fine motion, without sticking to the other vertices. Escape: cancel.").arg(fine)
-           : tr("Shift: straight. %1: fine motion. Escape: cancel.").arg(fine);
+           ? tr("Shift: straight. %1: fine motion, without sticking. Alt: without sticking to the other vertices. Escape: cancel.").arg(fine)
+           : tr("Shift: straight. %1: fine motion. Alt: stick to the other vertices. Escape: cancel.").arg(fine);
     break;
   case DragKind::Shape:
     keys = tr("Shift: straight. %1: fine motion. Escape: cancel.").arg(fine);
@@ -1506,14 +1525,12 @@ void MapperGLCanvas::focusOutEvent(QFocusEvent* event)
 
 void MapperGLCanvas::keyReleaseEvent(QKeyEvent* event)
 {
-  // Releasing Shift during a drag frees it at once.
-  if (event->key() == Qt::Key_Shift)
-  {
-    if (_handleDrag && _handleMoved)
-      _updateHandleDrag(false);
-    else if (_vertexMoved || _shapeMoved)
-      _updateDrag(false, !(event->modifiers() & Qt::ControlModifier));
-  }
+  // Releasing Shift or Alt during a drag shows at once.
+  if (event->key() == Qt::Key_Shift && _handleDrag && _handleMoved)
+    _updateHandleDrag(false);
+  else if (_isDragKey(event->key()) && (_vertexMoved || _shapeMoved))
+    _updateDrag(_dragKeyHeld(event, Qt::Key_Shift, false),
+                _dragSticks(event->modifiers() & Qt::ControlModifier, _dragKeyHeld(event, Qt::Key_Alt, false)));
   // While a free shape is drawn, the next side is no longer kept straight.
   if (_isDrawingHere() && event->key() == Qt::Key_Shift)
     redraw();
@@ -1532,9 +1549,11 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
     _updateHandleDrag(true);
     return;
   }
-  if ((_vertexMoved || _shapeMoved) && event->key() == Qt::Key_Shift)
+  if ((_vertexGrabbed || _shapeGrabbed) && _isDragKey(event->key()))
   {
-    _updateDrag(true, !(event->modifiers() & Qt::ControlModifier));
+    if (_vertexMoved || _shapeMoved)
+      _updateDrag(_dragKeyHeld(event, Qt::Key_Shift, true),
+                  _dragSticks(event->modifiers() & Qt::ControlModifier, _dragKeyHeld(event, Qt::Key_Alt, true)));
     return;
   }
 

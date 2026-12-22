@@ -512,6 +512,17 @@ private:
   /// straight (Shift), and onto a near vertex when sticks is true.
   void _updateDrag(bool straight, bool sticks);
 
+  /// Returns true iff a dragged vertex sticks to a near one: when Sticky Vertices is on and the
+  /// motion is not fine (Ctrl); otherState (Alt) takes the other state for the time it is held.
+  bool _dragSticks(bool fine, bool otherState) const;
+
+  /// Returns true iff the key changes a drag of a vertex or of a shape while held: Shift or Alt.
+  static bool _isDragKey(int key);
+
+  /// Returns true iff key, Shift or Alt, is held after the event of a key that was pressed
+  /// (pressed is true) or released.
+  static bool _dragKeyHeld(const QKeyEvent* event, Qt::Key key, bool pressed);
+
   /// Ends the drag of a vertex or a shape; if it moved, makes it a single undo step.
   void _endDrag();
 

@@ -99,6 +99,10 @@ EditorKeyAction actionOfKey(int key, Qt::KeyboardModifiers modifiers, const Edit
 
 bool comesBeforeShortcuts(int key, Qt::KeyboardModifiers modifiers, const EditorState& state)
 {
+  // Alt held during a drag belongs to the drag: the menu bar would take the keyboard when it is
+  // released.
+  if (key == Qt::Key_Alt && state.isDragging)
+    return true;
   return (key == Qt::Key_Escape || key == Qt::Key_Backspace)
       && actionOfKey(key, modifiers, state).command != EditorCommand::None;
 }

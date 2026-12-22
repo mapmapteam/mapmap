@@ -168,6 +168,9 @@ void TestEditorKeys::onlyEscapeActsDuringDrag()
   // Shift or Ctrl may be held, for a straight or fine drag.
   QCOMPARE(commandOf(Qt::Key_Escape, Qt::ShiftModifier, state), EditorCommand::CancelDrag);
   QVERIFY(EditorKeys::comesBeforeShortcuts(Qt::Key_Escape, Qt::ControlModifier, state));
+  // Alt, held for the other state of the sticky vertices, does not go to the menu bar.
+  QVERIFY(EditorKeys::comesBeforeShortcuts(Qt::Key_Alt, Qt::AltModifier, state));
+  QVERIFY(!EditorKeys::comesBeforeShortcuts(Qt::Key_Alt, Qt::AltModifier, stateWith(true)));
   for (int key : { Qt::Key_Left, Qt::Key_Tab, Qt::Key_Backspace })
     QCOMPARE(commandOf(key, Qt::NoModifier, state), EditorCommand::Nothing);
 }

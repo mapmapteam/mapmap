@@ -63,8 +63,8 @@ namespace EditorKeys {
 EditorKeyAction actionOfKey(int key, Qt::KeyboardModifiers modifiers, const EditorState& state);
 
 /// Returns true iff the editor takes a key before the shortcuts of the window: Escape, which
-/// would hide the output, during a drag, and Backspace, which would delete the layer, when a
-/// vertex of a free shape is selected.
+/// would hide the output, and Alt, which would give the keyboard to the menu bar, during a drag;
+/// Backspace, which would delete the layer, when a vertex of a free shape is selected.
 bool comesBeforeShortcuts(int key, Qt::KeyboardModifiers modifiers, const EditorState& state);
 
 }
