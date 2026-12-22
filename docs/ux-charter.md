@@ -22,7 +22,7 @@ The document distinguishes between two levels:
 
 The document describes the user experience we aim to achieve rather than the current state of the software. Discrepancies between these orientations and the existing implementation should be addressed progressively through the development roadmap.
 
-The charter concerns user experience rather than technical implementation. Detailed interaction specifications, including mouse gestures and keyboard shortcuts, will be maintained in a complementary interaction guide.
+The charter concerns user experience rather than technical implementation. Detailed interaction specifications, including mouse gestures and keyboard shortcuts, are maintained in a complementary [interaction guide](interaction-guide.md).
 
 ***
 
@@ -675,7 +675,7 @@ A state must never be distinguished by a change in brightness alone.
 
 ## 8. Interaction guidelines
 
-Detailed mouse gestures and keyboard shortcuts will be defined in the complementary interaction guide.
+Detailed mouse gestures and keyboard shortcuts are defined in the complementary [interaction guide](interaction-guide.md).
 
 ### 8.1. Direct manipulation and interaction modes
 
