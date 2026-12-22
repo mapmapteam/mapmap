@@ -35,7 +35,6 @@
 #include "TestTextGenerator.h"
 #include "TestCanvasOverlay.h"
 #include "TestEditorKeys.h"
-#include "TestHandleModeKeys.h"
 #include "TestVertexArrowKeys.h"
 #include "TestWheelNavigation.h"
 #include "TestLevelSlider.h"
@@ -187,10 +186,6 @@ int main(int argc, char** argv)
   }
   {
     TestEditorKeys test;
-    status |= runTests(&test, argc, argv);
-  }
-  {
-    TestHandleModeKeys test;
     status |= runTests(&test, argc, argv);
   }
   {

@@ -159,9 +159,8 @@ MainWindow::MainWindow()
 {
   _instance = this;
 
-  // Follow the keys of the handle modes before the canvases are created.
-  _handleModeKeys = new HandleModeKeys(this);
-  qApp->installEventFilter(_handleModeKeys);
+  // Before the canvases, which draw the mode of the handle.
+  _handleModeChoice = new HandleModeChoice(this);
 
   // Create model.
 #if QT_VERSION >= 0x050500
@@ -2747,6 +2746,38 @@ MapperGLCanvas* MainWindow::transformTargetCanvas() const
   return _transformInInputView ? sourceCanvas : destinationCanvas;
 }
 
+void MainWindow::createShapeActions()
+{
+  // The modes of the handle. A click on the handle goes to the next one too.
+  handleModeMenu = new QMenu(tr("Handle"), this);
+  QActionGroup* modes = new QActionGroup(this);
+  const QList<QPair<HandleMode, QString>> names = {
+    { HandleMode::Free, tr("Rotate and Scale") },
+    { HandleMode::Rotate, tr("Rotate Only") },
+    { HandleMode::Scale, tr("Scale Only") }
+  };
+  for (const auto& [mode, name] : names)
+  {
+    QAction* action = modes->addAction(name);
+    action->setCheckable(true);
+    action->setChecked(mode == _handleModeChoice->mode());
+    connect(action, &QAction::triggered, this, [this, mode = mode]() { _handleModeChoice->setMode(mode); });
+    connect(_handleModeChoice, &HandleModeChoice::modeChanged, action, [this, action, mode = mode]() {
+      action->setChecked(_handleModeChoice->mode() == mode);
+    });
+    handleModeActions << action;
+    handleModeMenu->addAction(action);
+  }
+  nextHandleModeAction = new QAction(tr("Next Handle Mode"), this);
+  nextHandleModeAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_T);
+  nextHandleModeAction->setShortcutContext(Qt::ApplicationShortcut);
+  nextHandleModeAction->setToolTip(tr("Go to the next mode of the handle of the selected layer, as a click on it does"));
+  addAction(nextHandleModeAction);
+  connect(nextHandleModeAction, &QAction::triggered, _handleModeChoice, &HandleModeChoice::goToNext);
+  handleModeMenu->addSeparator();
+  handleModeMenu->addAction(nextHandleModeAction);
+}
+
 void MainWindow::updateTransformTarget(QWidget* now)
 {
   // Ignore focus moving to nowhere or into a menu: the command that follows
@@ -3817,7 +3848,7 @@ void MainWindow::createActions()
 
   // Rotate 90 degrees CW action.
   layerRotate90CWAction = new QAction(tr("Rotate 90° CW"), this);
-  layerRotate90CWAction->setShortcut(Qt::SHIFT | Qt::Key_R);
+  layerRotate90CWAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_R);
   layerRotate90CWAction->setToolTip(tr("Rotate 90° clockwise. In the input view, rotates the image inside the layer."));
   layerRotate90CWAction->setIconVisibleInMenu(true);
   layerRotate90CWAction->setEnabled(false);
@@ -3826,7 +3857,6 @@ void MainWindow::createActions()
 
   // Rotate 90 degrees CCW action.
   layerRotate90CCWAction = new QAction(tr("Rotate 90° CCW"), this);
-  layerRotate90CCWAction->setShortcut(Qt::SHIFT | Qt::Key_L);
   layerRotate90CCWAction->setToolTip(tr("Rotate 90° counterclockwise. In the input view, rotates the image inside the layer."));
   layerRotate90CCWAction->setIconVisibleInMenu(true);
   layerRotate90CCWAction->setEnabled(false);
@@ -3843,7 +3873,7 @@ void MainWindow::createActions()
 
   // Horizontal Flip Action
   layerHorizontalFlipAction = new QAction(tr("Flip Horizontally"), this);
-  layerHorizontalFlipAction->setShortcut(Qt::Key_H);
+  layerHorizontalFlipAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_H);
   layerHorizontalFlipAction->setToolTip(tr("Flip horizontally. In the input view, flips the image inside the layer."));
   layerHorizontalFlipAction->setIconVisibleInMenu(true);
   layerHorizontalFlipAction->setEnabled(false);
@@ -3852,7 +3882,7 @@ void MainWindow::createActions()
 
   // Vertical Flip Action
   layerVerticalFlipAction = new QAction(tr("Flip Vertically"), this);
-  layerVerticalFlipAction->setShortcut(Qt::Key_V);
+  layerVerticalFlipAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_V);
   layerVerticalFlipAction->setToolTip(tr("Flip vertically. In the input view, flips the image inside the layer."));
   layerVerticalFlipAction->setIconVisibleInMenu(true);
   layerVerticalFlipAction->setEnabled(false);
@@ -4132,6 +4162,8 @@ void MainWindow::createActions()
   connect(displaySourceControlsAction, &QAction::toggled, this, &MainWindow::enableDisplaySourceControls);
 //  connect(displaySourceControlsAction, SIGNAL(toggled(bool)), outputWindow, SLOT(setDisplayCrosshair(bool)));
   connect(displayControlsAction, &QAction::toggled, displaySourceControlsAction, &QAction::setEnabled);
+
+  createShapeActions();
 
   // Toggle sticky vertices
   stickyVerticesAction = new QAction(tr("&Sticky Vertices"), this);
@@ -4504,6 +4536,7 @@ void MainWindow::createMenus()
   editMenu->addSeparator();
   editMenu->addAction(layerHorizontalFlipAction);
   editMenu->addAction(layerVerticalFlipAction);
+  editMenu->addMenu(handleModeMenu);
   editMenu->addSeparator();
 
   editMenu->addAction(layerLockedAction);
@@ -4659,6 +4692,7 @@ void MainWindow::createLayerContextMenu()
   layerContextMenu->addSeparator();
   layerContextMenu->addAction(layerHorizontalFlipAction);
   layerContextMenu->addAction(layerVerticalFlipAction);
+  layerContextMenu->addMenu(handleModeMenu);
 
   layerContextMenu->addSeparator();
   layerContextMenu->addAction(layerLockedAction);

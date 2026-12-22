@@ -15,6 +15,7 @@
 #include <QSignalSpy>
 
 #include "DragMotion.h"
+#include "HandleModeChoice.h"
 #include "ShapeHandles.h"
 
 using namespace mmp;
@@ -49,4 +50,20 @@ void TestEditorKeys::fineDragDoesNotJump()
   // Releasing Ctrl keeps what was gained: only the next moves count whole.
   motion.moveTo(QPointF(111, 0), false);
   QCOMPARE(motion.offset(false), QPointF(101 + 10 * HandleDrag::FINE_FACTOR, 0));
+}
+
+void TestEditorKeys::handleModesGoRound()
+{
+  HandleModeChoice choice;
+  QSignalSpy changed(&choice, &HandleModeChoice::modeChanged);
+  QCOMPARE(choice.mode(), HandleMode::Free);
+  choice.setMode(HandleMode::Free);
+  QCOMPARE(changed.count(), 0);
+  choice.goToNext();
+  QCOMPARE(choice.mode(), HandleMode::Rotate);
+  choice.goToNext();
+  QCOMPARE(choice.mode(), HandleMode::Scale);
+  choice.goToNext();
+  QCOMPARE(choice.mode(), HandleMode::Free);
+  QCOMPARE(changed.count(), 3);
 }

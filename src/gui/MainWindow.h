@@ -63,7 +63,7 @@
 
 #include "SourceGui.h"
 #include "FreeShapeTool.h"
-#include "HandleModeKeys.h"
+#include "HandleModeChoice.h"
 #include "LearnMode.h"
 #include "LinkKeys.h"
 #include "LinksWindow.h"
@@ -661,8 +661,8 @@ public:
 
   static MainWindow* window();
 
-  /// The keys that restrict the handle of the current shape to rotating or scaling.
-  HandleModeKeys* handleModeKeys() const { return _handleModeKeys; }
+  /// Whether the handle of the current shape rotates, scales, or both.
+  HandleModeChoice* handleModeChoice() const { return _handleModeChoice; }
 
   /// Draws free shapes in the output editor, one click per point (owned by the window).
   FreeShapeTool* freeShapeTool() const { return _freeShapeTool; }
@@ -686,8 +686,8 @@ public:
 #endif
 
 private:
-  // Follows R and S for the handles of the shapes (owned by the window).
-  HandleModeKeys* _handleModeKeys = nullptr;
+  // The mode of the handles of the shapes (owned by the window).
+  HandleModeChoice* _handleModeChoice = nullptr;
 
   // Draws free shapes (owned by the window).
   FreeShapeTool* _freeShapeTool = nullptr;
@@ -1021,6 +1021,10 @@ private:
   QAction *layerRotate180Action;
   QAction *layerHorizontalFlipAction;
   QAction *layerVerticalFlipAction;
+  // The modes of the handle, in the order of HandleMode, and the command that goes to the next.
+  QMenu *handleModeMenu;
+  QList<QAction*> handleModeActions;
+  QAction *nextHandleModeAction;
   // Layer reordering.
   QAction *layerRaiseAction;
   QAction *layerLowerAction;
@@ -1316,6 +1320,9 @@ private:
   // Flip and rotate commands then turn the image inside the layer instead of
   // moving the shape in the output.
   bool _transformInInputView;
+
+  // Creates the commands of the handle and their menu.
+  void createShapeActions();
 
   // Canvas that flip and rotate commands act on (see _transformInInputView).
   MapperGLCanvas* transformTargetCanvas() const;

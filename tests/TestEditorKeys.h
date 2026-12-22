@@ -14,7 +14,7 @@
 
 #include <QtTest/QtTest>
 
-/// Tests the drags with the mouse in the editors.
+/// Tests the drags with the mouse and the mode of the handle.
 class TestEditorKeys: public QObject
 {
   Q_OBJECT
@@ -23,6 +23,8 @@ private slots:
   void dragFollowsPointer();
   void dragGoesStraight();
   void fineDragDoesNotJump();
+
+  void handleModesGoRound();
 };
 
 #endif /* TEST_EDITOR_KEYS_H_ */

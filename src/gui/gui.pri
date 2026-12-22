@@ -10,7 +10,7 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/GuiForward.h \
     $$PWD/FreeShapeTool.h \
     $$PWD/DragMotion.h \
-    $$PWD/HandleModeKeys.h \
+    $$PWD/HandleModeChoice.h \
     $$PWD/LearnMode.h \
     $$PWD/LinkKeys.h \
     $$PWD/LinksWindow.h \
@@ -60,7 +60,7 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/ConsoleWindow.cpp \
     $$PWD/FreeShapeTool.cpp \
     $$PWD/DragMotion.cpp \
-    $$PWD/HandleModeKeys.cpp \
+    $$PWD/HandleModeChoice.cpp \
     $$PWD/LearnMode.cpp \
     $$PWD/LinkKeys.cpp \
     $$PWD/LinksWindow.cpp \

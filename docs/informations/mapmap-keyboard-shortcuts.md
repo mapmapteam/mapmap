@@ -20,18 +20,14 @@
 | <kbd>Ctrl</kbd> + <kbd>D</kbd> | Duplicate layer |
 | <kbd>Delete</kbd> | Delete layer, or the selected group and its layers, after asking |
 | <kbd>F2</kbd> | Rename layer |
-| <kbd>H</kbd> | Flip horizontally (in the input view: flip the image inside the layer) |
-| <kbd>V</kbd> | Flip vertically (in the input view: flip the image inside the layer) |
-| <kbd>Shift</kbd> + <kbd>R</kbd> | Rotate 90° clockwise (in the input view: rotate the image inside the layer) |
-| <kbd>Shift</kbd> + <kbd>L</kbd> | Rotate 90° counterclockwise (in the input view: rotate the image inside the layer) |
-| <kbd>R</kbd> | Handle: rotate only |
-| <kbd>S</kbd> | Handle: scale only |
-| <kbd>T</kbd> | Handle: rotate and scale (free) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd> | Flip horizontally (in the input editor: flip the image inside the layer) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> | Flip vertically (in the input editor: flip the image inside the layer) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | Rotate 90° clockwise (in the input editor: rotate the image inside the layer) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd>, or click the handle | Next mode of the handle: rotate and scale, rotate only, scale only |
 | Arrows | Move the selected vertex by 1 pixel of the image, whatever the zoom |
 | <kbd>Shift</kbd> + arrows | Move the selected vertex by 10 pixels |
 | <kbd>Ctrl</kbd> + arrows | Move the selected vertex by a quarter of a pixel, the smallest move an edge shows (<kbd>Cmd</kbd> on macOS) |
 | <kbd>Shift</kbd> + <kbd>Space</kbd> | Select the next vertex of the shape |
-| Click the handle | Next handle mode |
 | <kbd>Page Up</kbd> | Raise layer |
 | <kbd>Page Down</kbd> | Lower layer |
 | <kbd>Home</kbd> | Raise layer to top |

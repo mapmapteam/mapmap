@@ -112,11 +112,11 @@ MapperGLCanvas::MapperGLCanvas(MainWindow* mainWindow,
   // when no button is pressed.
   viewport()->setMouseTracking(true);
 
-  // Draw the handle again when R or S changes its mode.
+  // Draw the handle again when its mode changes.
   // During a drag, the new mode applies from the state reached.
-  connect(_mainWindow->handleModeKeys(), &HandleModeKeys::modeChanged, this, [this]() {
+  connect(_mainWindow->handleModeChoice(), &HandleModeChoice::modeChanged, this, [this]() {
     if (_handleDrag)
-      _handleDrag->setMode(_mainWindow->handleModeKeys()->mode());
+      _handleDrag->setMode(_mainWindow->handleModeChoice()->mode());
     redraw();
   });
 
@@ -817,12 +817,11 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
     {
       MShape::ptr shape = getCurrentShape();
       _grabbedShapeCopy.reset(shape->clone());
-      _handleDrag.emplace(shape->getCenter(), pos, _mainWindow->handleModeKeys()->mode());
-      _pressMode = _mainWindow->handleModeKeys()->mode();
+      _handleDrag.emplace(shape->getCenter(), pos, _mainWindow->handleModeChoice()->mode());
+      _pressMode = _mainWindow->handleModeChoice()->mode();
       _draggedShape = shape;
       _handleMoved = false;
       _handleDrag->setStepped(event->modifiers() & Qt::ShiftModifier);
-      _mainWindow->handleModeKeys()->setDragActive(true);
       return;
     }
   }
@@ -1122,7 +1121,7 @@ void MapperGLCanvas::mouseReleaseEvent(QMouseEvent* event)
     const bool clicked = !_handleMoved;
     _endHandleDrag(true);
     if (clicked)
-      _mainWindow->handleModeKeys()->setMode(nextHandleMode(_mainWindow->handleModeKeys()->mode()));
+      _mainWindow->handleModeChoice()->goToNext();
     return;
   }
 
@@ -1287,7 +1286,6 @@ void MapperGLCanvas::_endHandleDrag(bool commit)
                                                 _handleDrag->transform()));
   _handleDrag.reset();
   _draggedShape.clear();
-  _mainWindow->handleModeKeys()->setDragActive(false);
   _hideDragKeys();
   _handleMoved = false;
 }

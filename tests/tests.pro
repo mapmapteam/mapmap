@@ -79,7 +79,7 @@ HEADERS += \
     $$SHAPE/ShapeHandles.h \
     $$GUI/AddSourceActions.h \
     $$GUI/DragMotion.h \
-    $$GUI/HandleModeKeys.h \
+    $$GUI/HandleModeChoice.h \
     $$GUI/WheelNavigation.h \
     $$GUI/LearnMode.h \
     $$GUI/LinkKeys.h \
@@ -127,7 +127,6 @@ HEADERS += \
     TestTextGenerator.h \
     TestCanvasOverlay.h \
     TestEditorKeys.h \
-    TestHandleModeKeys.h \
     TestVertexArrowKeys.h \
     TestWheelNavigation.h \
     TestLevelSlider.h \
@@ -199,7 +198,7 @@ SOURCES += \
     $$SHAPE/ShapeHandles.cpp \
     $$GUI/AddSourceActions.cpp \
     $$GUI/DragMotion.cpp \
-    $$GUI/HandleModeKeys.cpp \
+    $$GUI/HandleModeChoice.cpp \
     $$GUI/WheelNavigation.cpp \
     $$GUI/LearnMode.cpp \
     $$GUI/LinkKeys.cpp \
@@ -250,7 +249,6 @@ SOURCES += \
     TestTextGenerator.cpp \
     TestCanvasOverlay.cpp \
     TestEditorKeys.cpp \
-    TestHandleModeKeys.cpp \
     TestVertexArrowKeys.cpp \
     TestWheelNavigation.cpp \
     TestLevelSlider.cpp \

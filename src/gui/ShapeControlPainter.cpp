@@ -136,7 +136,7 @@ void ShapeControlPainter::_paintHandles(QPainter *painter, MapperGLCanvas* canva
   painter->setPen(QPen(MM::HANDLE_GLYPH_COLOR, MM::HANDLE_GLYPH_STROKE_WIDTH / MM::HANDLE_RADIUS,
                        Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
   painter->setBrush(Qt::NoBrush);
-  switch (MainWindow::window()->handleModeKeys()->mode())
+  switch (MainWindow::window()->handleModeChoice()->mode())
   {
   case HandleMode::Rotate: _drawRotateGlyph(painter); break;
   case HandleMode::Scale:  _drawScaleGlyph(painter);  break;
