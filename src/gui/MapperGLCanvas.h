@@ -42,6 +42,7 @@
 #include "Shape.h"
 #include "ShapeHandles.h"
 #include "DragMotion.h"
+#include "EditorKeys.h"
 #include "WheelNavigation.h"
 
 #include "CanvasWindow.h"
@@ -103,6 +104,20 @@ public:
 
   /// Returns the vertex under the pointer, which a click would select, or NO_VERTEX.
   int hoveredVertex();
+
+  /// Selects the next vertex of the current shape, or the previous one, going round.
+  void chooseNextVertex(bool forward);
+
+  /// What stickVertexTowards() did.
+  enum class StickResult { Moved, NoVertexSelected, NothingToStickTo, Locked };
+
+  /**
+   * Moves the selected vertex exactly onto the nearest vertex of another layer in a direction
+   * (its length does not matter), however far, in one step to undo. Called again, it goes on to
+   * the next one on that side. Vertices that the shape cannot reach without folding are skipped.
+   * It does not depend on the Sticky Vertices option, which acts during a drag.
+   */
+  StickResult stickVertexTowards(const QPointF& direction);
 
   /// Set the currently active vertex
   void setActiveVertexIndex(int activeVertex) { _activeVertex = activeVertex; }
@@ -244,6 +259,7 @@ private:
   int _hoveredVertex = NO_VERTEX;
   QWeakPointer<MShape> _hoveredShape;
 
+
   // Mouse currently pressed inside a vertex.
   bool _vertexGrabbed;
   
@@ -354,11 +370,21 @@ protected:
   /// Start of the previous painting (FrameStats::now()), 0 if none.
   qint64 _lastPaintStartNs;
 
-  /// Takes Escape before the shortcuts of the window during a drag, to cancel it.
+  /// Takes Tab, which goes through the vertices of the current shape.
+  bool focusNextPrevChild(bool next) override;
+
+  /// Takes some keys before the shortcuts of the window (see EditorKeys::comesBeforeShortcuts()).
   bool event(QEvent* event) override;
+
+  /// Called when a key or a command changed a vertex, the choice of a vertex, or a layer.
+  virtual void _editedWithKeys() {}
 
   // TODO: Perhaps the sticky-sensitivity should be configurable through GUI
   void _snapVertex(QPointF* p);
+
+  /// Returns the vertices a vertex of the current shape can stick to: those of the other layers
+  /// this editor shows. They are the visible layers, in the input editor of the same source only.
+  QVector<QPointF> _stickyPoints();
 
   // Draws the outline of the content rectangle.
   void _drawContentOutline(QPainter* painter);
@@ -502,6 +528,15 @@ private:
   /// Returns true iff the vertices of the current shape can be selected here: in the source, a
   /// free shape moves only as a whole.
   bool _choosesVertices();
+
+  /// Returns what EditorKeys needs to know of this editor.
+  EditorState _editorState();
+
+  /// Does what a key does in the editor; returns false when it is not a key of the editor.
+  bool _runKeyAction(const EditorKeyAction& action);
+
+  /// Selects a vertex of the current shape.
+  void _selectVertex(int vertex);
 
   /// Finds the vertex under the pointer, to light it up.
   void _updateHoveredVertex(const QPoint& viewPosition);

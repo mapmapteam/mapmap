@@ -77,8 +77,10 @@ HEADERS += \
     $$SHAPE/PathDrawing.h \
     $$SHAPE/Shapes.h \
     $$SHAPE/ShapeHandles.h \
+    $$SHAPE/VertexOrder.h \
     $$GUI/AddSourceActions.h \
     $$GUI/DragMotion.h \
+    $$GUI/EditorKeys.h \
     $$GUI/HandleModeChoice.h \
     $$GUI/WheelNavigation.h \
     $$GUI/LearnMode.h \
@@ -196,8 +198,10 @@ SOURCES += \
     $$SHAPE/Path.cpp \
     $$SHAPE/PathDrawing.cpp \
     $$SHAPE/ShapeHandles.cpp \
+    $$SHAPE/VertexOrder.cpp \
     $$GUI/AddSourceActions.cpp \
     $$GUI/DragMotion.cpp \
+    $$GUI/EditorKeys.cpp \
     $$GUI/HandleModeChoice.cpp \
     $$GUI/WheelNavigation.cpp \
     $$GUI/LearnMode.cpp \

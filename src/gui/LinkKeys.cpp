@@ -59,7 +59,7 @@ QString editorKeyCommand(Qt::Key key)
   case Qt::Key_Right:
   case Qt::Key_Up:
   case Qt::Key_Down:
-    return QObject::tr("moving the selected vertex");
+    return QObject::tr("moving the selected vertex or layer");
   case Qt::Key_Space:
     return QObject::tr("choosing the next vertex");
   default:

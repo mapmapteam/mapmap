@@ -14,15 +14,31 @@
 
 #include <QtTest/QtTest>
 
-/// Tests the drags with the mouse and the mode of the handle.
+/// Tests the keys of the editors, the drags with the mouse, the order of the vertices, and the
+/// mode of the handle.
 class TestEditorKeys: public QObject
 {
   Q_OBJECT
 
 private slots:
+  void lockedShapeNeverMoves();
+  void arrowsMoveVertexOrLayer();
+  void altArrowsChooseVertex();
+  void tabGoesThroughVertices();
+  void altArrowsStickVertex();
+  void backspaceRemovesVertexOfFreeShape();
+  void onlyEscapeActsDuringDrag();
+  void orderKeysMoveNothing();
+
   void dragFollowsPointer();
   void dragGoesStraight();
   void fineDragDoesNotJump();
+
+  void orderOfMesh();
+  void orderOfOtherShapes();
+  void nextVertexGoesRound();
+  void neighbourVertex();
+  void nearestPointInDirection();
 
   void handleModesGoRound();
 };

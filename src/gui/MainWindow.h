@@ -1025,6 +1025,10 @@ private:
   QMenu *handleModeMenu;
   QList<QAction*> handleModeActions;
   QAction *nextHandleModeAction;
+  // Choosing a vertex.
+  QMenu *verticesMenu;
+  QAction *nextVertexAction;
+  QAction *previousVertexAction;
   // Layer reordering.
   QAction *layerRaiseAction;
   QAction *layerLowerAction;
@@ -1321,8 +1325,18 @@ private:
   // moving the shape in the output.
   bool _transformInInputView;
 
-  // Creates the commands of the handle and their menu.
+  // Creates the commands of the handle and of the vertices, and their menus.
   void createShapeActions();
+
+  // Returns the commands that act on a vertex of the current layer.
+  QList<QAction*> vertexActions() const;
+
+  // Editor whose vertices the commands choose: the output window when it has the
+  // focus, or the last editor the user worked in.
+  MapperGLCanvas* editedCanvas() const;
+
+  // Chooses a vertex with a command, then gives the keyboard to its editor.
+  void chooseVertexWith(const std::function<void(MapperGLCanvas*)>& choose);
 
   // Canvas that flip and rotate commands act on (see _transformInInputView).
   MapperGLCanvas* transformTargetCanvas() const;
@@ -1536,6 +1550,10 @@ public:
 
   /// Returns true iff we should display all of the shapes related to a source.
   bool displaySourceControls() const { return _displaySourceControls; }
+
+  /// Moves the vertex selected in an editor onto the nearest one of another layer in a direction,
+  /// or says in the status bar why it cannot.
+  void stickVertexTowards(MapperGLCanvas* canvas, const QPointF& direction);
 
   /// Returns true iff we want vertices to stick to each other.
   bool isStickyVertices() const { return _stickyVertices; }

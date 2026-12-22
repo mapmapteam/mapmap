@@ -347,26 +347,6 @@ void OutputGLCanvas::showEvent(QShowEvent *event)
   _showEditing();
 }
 
-void OutputGLCanvas::keyPressEvent(QKeyEvent *event)
-{
-  if (hasActiveVertex())
-  {
-    switch (event->key())
-    {
-    case Qt::Key_Up:
-    case Qt::Key_Down:
-    case Qt::Key_Left:
-    case Qt::Key_Right:
-    case Qt::Key_Space: // with Shift: next vertex
-      _showEditing();
-      break;
-    default:
-      break;
-    }
-  }
-  MapperGLCanvas::keyPressEvent(event);
-}
-
 void OutputGLCanvas::_showEditing()
 {
   _idleTimer.start();

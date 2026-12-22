@@ -30,7 +30,7 @@
 #include "ShapeGeometry.h"
 #include "ShapeControlPainter.h"
 #include "PathDrawing.h"
-#include "VertexArrowKeys.h"
+#include "VertexOrder.h"
 
 #include <QApplication>
 #include <QScopeGuard>
@@ -1517,12 +1517,6 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
   // The other side shows which vertex is selected here.
   const auto updateOtherSide = qScopeGuard([this] { _updateOtherSide(); });
 
-  if (_isDragging() && event->key() == Qt::Key_Escape)
-  {
-    _cancelDrag();
-    return;
-  }
-
   // Pressing Shift during a handle drag shows the steps at once.
   if (_handleDrag && _handleMoved && event->key() == Qt::Key_Shift)
   {
@@ -1543,115 +1537,73 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
     return;
   }
 
-  // Backspace removes the selected vertex of a free shape, keeping three.
-  if (event->key() == Qt::Key_Backspace && event->modifiers() == Qt::NoModifier && hasActiveVertex()
-      && _editableFreeShape())
-  {
-    if (_mainWindow->removeFreeShapePoint(_mainWindow->getCurrentLayerId(), _activeVertex))
-      _activeVertex = NO_VERTEX;
-    return;
-  }
-
-  // Checks if the key has been handled by this function or needs to be deferred to superclass.
-  bool handledKey = false;
-
   // A vertex stays selected when its shape goes away (its layer was deleted, no
   // layer is selected anymore) or loses vertices: it is not selected anymore.
-  MShape::ptr shape = getCurrentShape();
+  const MShape::ptr shape = getCurrentShape();
   if (hasActiveVertex() && (!shape || _activeVertex >= shape->nVertices()))
     deselectVertices();
 
-  // Active vertex selected.
-  if (hasActiveVertex())
-  {
-    handledKey = true;
+  if (_runKeyAction(EditorKeys::actionOfKey(event->key(), event->modifiers(), _editorState())))
+    return;
 
-    // The arrows move the vertex by steps in pixels of the image, whatever the
-    // zoom, and keep the fractions of its position.
-    QPointF offset;
-    if (VertexArrowKeys::offsetOfKey(event->key(), event->modifiers(), &offset))
+  // Checks if the key has been handled by this function or needs to be deferred to superclass.
+  bool handledKey = true;
+
+  if (event->matches(QKeySequence::Undo))
+  {
+    undoStack->undo();
+  }
+  else if (event->matches(QKeySequence::Redo))
+  {
+    undoStack->redo();
+  }
+  // Case 1: zoom in with CTRL++
+  else if (event->matches(QKeySequence::ZoomIn))
+  {
+    increaseZoomLevel();
+  }
+  else if (event->matches(QKeySequence::ZoomOut))
+  {
+    decreaseZoomLevel();
+  }
+  else if (event->modifiers() & Qt::ControlModifier)
+  {
+    if (event->key() == Qt::Key_0)
     {
-      // The arrows do not move a vertex of a locked layer, nor in performance mode.
-      if (!isShapeLocked(shape.data()))
-      {
-        // Enable to Undo and Redo when arrow keys move the position of vertices
-        undoStack->push(new MoveVertexCommand(this, TransformShapeCommand::STEP, _activeVertex,
-                                              shape->getVertex(_activeVertex) + offset));
-      }
+      fitShapeToView();
     }
-    // SHIFT+Space to switch between vertex
-    else if (event->key() == Qt::Key_Space && (event->modifiers() & Qt::ShiftModifier))
+    // Case 2: zoom in with CTRL+=
+    else if (event->key() == Qt::Key_Equal ||
+             // Case 3: zoom in with CTRL+SHIFT++
+             ((event->modifiers() & Qt::ShiftModifier) && event->key() == Qt::Key_Plus))
     {
-      _activeVertex = (_activeVertex + 1) % shape->nVertices();
-      redraw();
+      increaseZoomLevel();
     }
     else
     {
       handledKey = false;
     }
   }
+  // Without a layer to move, the arrows move the view.
+  else if (event->key() == Qt::Key_Up)
+  {
+    _scrollBy(QPoint(0, -WheelNavigation::SCROLL_STEP));
+  }
+  else if (event->key() == Qt::Key_Down)
+  {
+    _scrollBy(QPoint(0, WheelNavigation::SCROLL_STEP));
+  }
+  else if (event->key() == Qt::Key_Right)
+  {
+    _scrollBy(QPoint(WheelNavigation::SCROLL_STEP, 0));
+  }
+  else if (event->key() == Qt::Key_Left)
+  {
+    _scrollBy(QPoint(-WheelNavigation::SCROLL_STEP, 0));
+  }
   else
   {
-    // Take scroll bar current coordinate
-    int scrollX = this->horizontalScrollBar()->value();
-    int scrollY = this->verticalScrollBar()->value();
-
-    handledKey = true;
-    if (event->matches(QKeySequence::Undo))
-    {
-      undoStack->undo();
-    }
-    else if (event->matches(QKeySequence::Redo))
-    {
-      undoStack->redo();
-    }
-    // Case 1: zoom in with CTRL++
-    else if (event->matches(QKeySequence::ZoomIn))
-    {
-      increaseZoomLevel();
-    }
-    else if (event->matches(QKeySequence::ZoomOut))
-    {
-      decreaseZoomLevel();
-    }
-    else if (event->modifiers() & Qt::ControlModifier)
-    {
-      if (event->key() == Qt::Key_0)
-      {
-        resetZoomLevel();
-      }
-      // Case 2: zoom in with CTRL+=
-      else if (event->key() == Qt::Key_Equal ||
-               // Case 3: zoom in with CTRL+SHIFT++
-               ((event->modifiers() & Qt::ShiftModifier) && event->key() == Qt::Key_Plus))
-      {
-        increaseZoomLevel();
-      }
-    }
-    else if(event->key() == Qt::Key_Up)
-    {
-      scrollY -= 50;
-    }
-    else if(event->key() == Qt::Key_Down)
-    {
-      scrollY += 50;
-    }
-    else if(event->key() == Qt::Key_Right)
-    {
-      scrollX += 50;
-    }
-    else if(event->key() == Qt::Key_Left)
-    {
-      scrollX -= 50;
-    }
-    else
-    {
-      handledKey = false;
-    }
-
-    // Set scroll bar new value
-    this->verticalScrollBar()->setValue(scrollY);
-    this->horizontalScrollBar()->setValue(scrollX);
+    handledKey = false;
   }
 
   // Defer unhandled keys to parent.
@@ -1661,22 +1613,145 @@ void MapperGLCanvas::keyPressEvent(QKeyEvent* event)
   }
 }
 
-bool MapperGLCanvas::event(QEvent* event)
-{
-  // Escape is the shortcut that hides the output: during a drag, it cancels the drag instead.
-  if (event->type() == QEvent::ShortcutOverride && _isDragging()
-      && static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape)
-  {
-    event->accept();
-    return true;
-  }
-  return QGraphicsView::event(event);
-}
-
 bool MapperGLCanvas::_choosesVertices()
 {
   const MShape::ptr shape = getCurrentShape();
   return shape && (isOutput() || shape->getType() != MShape::Path);
+}
+
+EditorState MapperGLCanvas::_editorState()
+{
+  EditorState state;
+  state.isDragging = _isDragging();
+  // While a free shape is drawn, the keys are those of the drawing.
+  const MShape::ptr shape = getCurrentShape();
+  if (!shape || _isDrawingHere())
+    return state;
+  state.hasShape = true;
+  state.choosesVertices = _choosesVertices();
+  state.hasVertex = state.choosesVertices && hasActiveVertex() && _activeVertex < shape->nVertices();
+  state.isFreeShape = isOutput() && shape->getType() == MShape::Path;
+  state.isLocked = isShapeLocked(shape.data());
+  return state;
+}
+
+bool MapperGLCanvas::_runKeyAction(const EditorKeyAction& action)
+{
+  const MShape::ptr shape = getCurrentShape();
+  switch (action.command)
+  {
+  case EditorCommand::None:
+    return false;
+  case EditorCommand::Nothing:
+    return true;
+  case EditorCommand::CancelDrag:
+    _cancelDrag();
+    return true;
+  case EditorCommand::MoveVertex:
+    // Enable to Undo and Redo when arrow keys move the position of vertices. The steps are in
+    // pixels of the image, whatever the zoom, and keep the fractions of the position.
+    undoStack->push(new MoveVertexCommand(this, TransformShapeCommand::STEP, _activeVertex,
+                                          shape->getVertex(_activeVertex) + action.offset));
+    break;
+  case EditorCommand::MoveLayer:
+    undoStack->push(new TranslateShapeCommand(this, TransformShapeCommand::STEP, action.offset));
+    break;
+  case EditorCommand::NextVertex:
+    chooseNextVertex(true);
+    return true;
+  case EditorCommand::PreviousVertex:
+    chooseNextVertex(false);
+    return true;
+  case EditorCommand::NeighbourVertex:
+  {
+    const int vertex = VertexOrder::neighbour(*shape, _activeVertex, action.offset);
+    if (vertex != VertexOrder::NONE)
+      _selectVertex(vertex);
+    return true;
+  }
+  case EditorCommand::StickVertex:
+    _mainWindow->stickVertexTowards(this, action.offset);
+    return true;
+  case EditorCommand::RemoveVertex:
+    if (_mainWindow->removeFreeShapePoint(_mainWindow->getCurrentLayerId(), _activeVertex))
+      _activeVertex = NO_VERTEX;
+    break;
+  }
+  _editedWithKeys();
+  return true;
+}
+
+void MapperGLCanvas::_selectVertex(int vertex)
+{
+  _activeVertex = vertex;
+  _deselectVerticesOnOtherSide();
+  _updateOtherSide();
+  redraw();
+  _editedWithKeys();
+}
+
+void MapperGLCanvas::chooseNextVertex(bool forward)
+{
+  if (!_choosesVertices() || _isDragging() || _isDrawingHere())
+    return;
+  const int vertex = VertexOrder::next(*getCurrentShape(), _activeVertex, forward);
+  if (vertex != VertexOrder::NONE)
+    _selectVertex(vertex);
+}
+
+MapperGLCanvas::StickResult MapperGLCanvas::stickVertexTowards(const QPointF& direction)
+{
+  const EditorState state = _editorState();
+  if (!state.hasVertex || state.isDragging)
+    return StickResult::NoVertexSelected;
+  if (state.isLocked)
+    return StickResult::Locked;
+
+  const MShape::ptr shape = getCurrentShape();
+  const QPointF position = shape->getVertex(_activeVertex);
+  QVector<QPointF> points = _stickyPoints();
+  while (!points.isEmpty())
+  {
+    const int index = VertexOrder::nearestInDirection(position, points, direction);
+    if (index == VertexOrder::NONE)
+      break;
+    // A mesh keeps its vertices from crossing its sides, and would leave this one on the way:
+    // the next point on that side is tried.
+    const QPointF target = points[index];
+    const MShape::ptr moved(shape->clone());
+    moved->setVertex(_activeVertex, target);
+    if (moved->getVertex(_activeVertex) != target)
+    {
+      points.remove(index);
+      continue;
+    }
+    undoStack->push(new MoveVertexCommand(this, TransformShapeCommand::SINGLE, _activeVertex, target));
+    _editedWithKeys();
+    return StickResult::Moved;
+  }
+  return StickResult::NothingToStickTo;
+}
+
+bool MapperGLCanvas::focusNextPrevChild(bool next)
+{
+  const int key = next ? Qt::Key_Tab : Qt::Key_Backtab;
+  if (_runKeyAction(EditorKeys::actionOfKey(key, Qt::NoModifier, _editorState())))
+    return true;
+  return QGraphicsView::focusNextPrevChild(next);
+}
+
+bool MapperGLCanvas::event(QEvent* event)
+{
+  if (event->type() == QEvent::ShortcutOverride)
+  {
+    const QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
+    if (EditorKeys::comesBeforeShortcuts(keyEvent->key(), keyEvent->modifiers(), _editorState()))
+    {
+      event->accept();
+      return true;
+    }
+  }
+  return QGraphicsView::event(event);
 }
 
 void MapperGLCanvas::updateCanvas()
@@ -1774,8 +1849,13 @@ bool MapperGLCanvas::eventFilter(QObject *target, QEvent *event)
   if (event->type() == QEvent::KeyPress)
   {
     QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
-    setActiveVertexIndex(getMainWindow()->getOutputWindow()->getCanvas()->getActiveVertexIndex());
+    // A key the output window gets itself, before a click in it, acts on the vertex selected there,
+    // and may choose another one.
+    MapperGLCanvas* output = getMainWindow()->getOutputWindow()->getCanvas();
+    setActiveVertexIndex(output->getActiveVertexIndex());
     MapperGLCanvas::keyPressEvent(keyEvent);
+    output->setActiveVertexIndex(getActiveVertexIndex());
+    output->redraw();
     return true;
   }
   else
@@ -1813,6 +1893,23 @@ void MapperGLCanvas::setZoomFromMenu(const QString &text)
   const qreal percent = QString(text).remove(QChar('%')).trimmed().toDouble(&ok);
   if (ok && percent > 0)
     _setZoom(percent / 100, viewport()->rect().center());
+}
+
+QVector<QPointF> MapperGLCanvas::_stickyPoints()
+{
+  const MappingManager& manager = _mainWindow->getMappingManager();
+  const Layer::ptr current = manager.getLayerById(_mainWindow->getCurrentLayerId());
+  const MShape::ptr currentShape = getCurrentShape();
+  QVector<QPointF> points;
+  for (const Layer::ptr& layer : manager.getVisibleLayers())
+  {
+    const MShape::ptr shape = getShapeFromMapping(layer);
+    if (!shape || shape == currentShape || (!isOutput() && current && layer->getSource() != current->getSource()))
+      continue;
+    for (int i = 0; i < shape->nVertices(); i++)
+      points << shape->getVertex(i);
+  }
+  return points;
 }
 
 void MapperGLCanvas::_snapVertex(QPointF* p)

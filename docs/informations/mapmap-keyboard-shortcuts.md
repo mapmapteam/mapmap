@@ -18,18 +18,20 @@
 | <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Undo |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Redo |
 | <kbd>Ctrl</kbd> + <kbd>D</kbd> | Duplicate layer |
-| <kbd>Delete</kbd> | Delete layer, or the selected group and its layers, after asking |
+| <kbd>Delete</kbd> or <kbd>Backspace</kbd> | Delete layer, or the selected group and its layers, after asking |
 | <kbd>F2</kbd> | Rename layer |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd> | Flip horizontally (in the input editor: flip the image inside the layer) |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> | Flip vertically (in the input editor: flip the image inside the layer) |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | Rotate 90° clockwise (in the input editor: rotate the image inside the layer) |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd>, or click the handle | Next mode of the handle: rotate and scale, rotate only, scale only |
-| Arrows | Move the selected vertex by 1 pixel of the image, whatever the zoom |
-| <kbd>Shift</kbd> + arrows | Move the selected vertex by 10 pixels |
-| <kbd>Ctrl</kbd> + arrows | Move the selected vertex by a quarter of a pixel, the smallest move an edge shows (<kbd>Cmd</kbd> on macOS) |
-| <kbd>Shift</kbd> + <kbd>Space</kbd> | Select the next vertex of the shape |
-| <kbd>Page Up</kbd> | Raise layer |
-| <kbd>Page Down</kbd> | Lower layer |
+| Arrows | Move the selected vertex, or the layer when no vertex is selected, by 1 pixel of the image, whatever the zoom |
+| <kbd>Shift</kbd> + arrows | Move it by 10 pixels |
+| <kbd>Ctrl</kbd> + arrows | Move it by a quarter of a pixel, the smallest move an edge shows (<kbd>Cmd</kbd> on macOS) |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> | Select the next or the previous vertex; <kbd>Shift</kbd> + <kbd>Space</kbd> selects the next one too |
+| <kbd>Shift</kbd> + <kbd>Alt</kbd> + arrows | Select the nearest vertex of the shape in that direction; past the last one, go round |
+| <kbd>Alt</kbd> + arrows | Stick the selected vertex to the nearest vertex of another layer in that direction, however far; again, to the next one |
+| <kbd>Page Up</kbd>, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Up</kbd> | Raise layer |
+| <kbd>Page Down</kbd>, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Down</kbd> | Lower layer |
 | <kbd>Home</kbd> | Raise layer to top |
 | <kbd>End</kbd> | Lower layer to bottom |
 | <kbd>Ctrl</kbd> + <kbd>G</kbd> | Put the selected layers in a new group |
@@ -38,8 +40,8 @@
 
 | Effects | |
 | --- | --- |
-| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Move the selected effect up or down: it applies earlier or later |
-| <kbd>Delete</kbd> | Remove the selected effect |
+| <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Up</kbd> / <kbd>Down</kbd> | Move the selected effect up or down: it applies earlier or later |
+| <kbd>Delete</kbd> or <kbd>Backspace</kbd> | Remove the selected effect |
 | <kbd>Ctrl</kbd> + <kbd>C</kbd> | Copy the selected effect, or all the effects of the selected source or layer |
 | <kbd>Ctrl</kbd> + <kbd>V</kbd> | Paste the copied effects after the selected effect, or at the end |
 | Drag an effect | Move it among the effects of its source or layer, or onto another one, in either list |
@@ -61,7 +63,7 @@
 | <kbd>Ctrl</kbd> + <kbd>3</kbd> | Output editor layout |
 | <kbd>Ctrl</kbd> + <kbd>+</kbd> | Zoom in |
 | <kbd>Ctrl</kbd> + <kbd>-</kbd> | Zoom out |
-| <kbd>Ctrl</kbd> + <kbd>0</kbd> | Actual pixels (1:1) |
+| <kbd>Ctrl</kbd> + <kbd>0</kbd> | Fit to view: the whole image or output frame |
 
 | Mouse and touchpad, in the editors | |
 | --- | --- |

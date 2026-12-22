@@ -99,6 +99,8 @@ public:
     STEP,
     FREE,
     RELEASE,
+    /// One step of its own in the undo history, never merged with another.
+    SINGLE,
   };
   /// Whether restoring the snapshot moves the entire shape or edits its outline.
   enum GeometryChange { WholeShape, Vertex };

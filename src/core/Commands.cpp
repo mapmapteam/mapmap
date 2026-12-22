@@ -193,7 +193,13 @@ MoveVertexCommand::MoveVertexCommand(MapperGLCanvas* canvas, TransformShapeOptio
   setText(QObject::tr("Move vertex"));
 }
 
-int MoveVertexCommand::id() const { return (_option == STEP ? CMD_KEY_MOVE_VERTEX : CMD_MOUSE_MOVE_VERTEX); }
+int MoveVertexCommand::id() const
+{
+  // Commands with the id -1 are never merged.
+  if (_option == SINGLE)
+    return -1;
+  return _option == STEP ? CMD_KEY_MOVE_VERTEX : CMD_MOUSE_MOVE_VERTEX;
+}
 
 void MoveVertexCommand::_doTransform(MShape::ptr shape)
 {

@@ -44,9 +44,9 @@ QString keyLinkText(const QKeyEvent* event);
  * portable text of QKeySequence, or an empty text when the key is free for learning.
  *
  * The list is computed: the shortcuts of the actions given (the commands of the menus), and
- * the keys of the editors, which are not actions (the arrows and Space move and choose the
- * vertices; Escape, Delete, Backspace, Tab and Return are kept for the interface). These are
- * taken with any modifiers.
+ * the keys of the editors, which are not actions (the arrows move the selected vertex or layer,
+ * Space and Tab choose the vertices; Escape, Delete, Backspace and Return are kept for the
+ * interface). These are taken with any modifiers.
  */
 QString commandOfKey(const QString& key, const QList<QAction*>& actions);
 

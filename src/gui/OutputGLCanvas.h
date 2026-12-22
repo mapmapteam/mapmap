@@ -176,11 +176,13 @@ protected:
   // with the keyboard.
   bool viewportEvent(QEvent* event) override;
   void showEvent(QShowEvent* event) override;
-  void keyPressEvent(QKeyEvent* event) override;
 
   void wheelEvent(QWheelEvent *event) override;
   /// The output always shows the whole output frame: no zoom here.
   bool _zoomsWithGestures() const override { return false; }
+
+  /// Shows the controls again when a key changes a vertex or a layer.
+  void _editedWithKeys() override { _showEditing(); }
   void mouseMoveEvent(QMouseEvent *event) override;
   void enterEvent(QEnterEvent * event) override;
   void leaveEvent(QEvent *event) override;

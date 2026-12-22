@@ -136,6 +136,24 @@ private:
 
 namespace {
 
+/// The keys that delete the selected layer or effect: laptops may lack Delete.
+QList<QKeySequence> deleteKeys()
+{
+  return { QKeySequence(Qt::Key_Delete), QKeySequence(Qt::Key_Backspace) };
+}
+
+/// The keys that move the selected layer or effect up: laptops may lack Page Up.
+QList<QKeySequence> raiseKeys()
+{
+  return { QKeySequence(Qt::Key_PageUp), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Up) };
+}
+
+/// The keys that move the selected layer or effect down.
+QList<QKeySequence> lowerKeys()
+{
+  return { QKeySequence(Qt::Key_PageDown), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Down) };
+}
+
 /// Icon of the rows of effects in the lists.
 const char* const EFFECT_ICON = ":/effect";
 
@@ -487,6 +505,8 @@ void MainWindow::handleLayerItemSelectionChanged(const QModelIndex &index)
    layerLowerAction->setEnabled(true);
    layerRaiseToTopAction->setEnabled(true);
    layerLowerToBottomAction->setEnabled(true);
+   for (QAction* action : vertexActions())
+     action->setEnabled(true);
    // Enable zoom action
    zoomInAction->setEnabled(true);
    zoomOutAction->setEnabled(true);
@@ -945,6 +965,8 @@ void MainWindow::setLayerActionsEnabled(bool enabled)
                            layerRaiseAction, layerLowerAction, layerRaiseToTopAction,
                            layerLowerToBottomAction })
     action->setEnabled(enabled);
+  for (QAction* action : vertexActions())
+    action->setEnabled(enabled);
 }
 
 void MainWindow::updateSourceTreeDecoration()
@@ -1144,17 +1166,17 @@ void MainWindow::updateEffectActions()
   const bool hasEffect = selectedEffect(&element, &elementId, &effectId);
   // Two actions with the same key would both be refused: only one has it.
   removeEffectAction->setEnabled(hasEffect);
-  removeEffectAction->setShortcut(hasEffect ? QKeySequence(QKeySequence::Delete) : QKeySequence());
-  deleteLayerAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(QKeySequence::Delete));
+  removeEffectAction->setShortcuts(hasEffect ? deleteKeys() : QList<QKeySequence>());
+  deleteLayerAction->setShortcuts(hasEffect ? QList<QKeySequence>() : deleteKeys());
   // Enabled at the top and the bottom of the list too, where they do nothing, as Raise and
   // Lower for a layer: a disabled action would let the key reach the list, which would select
   // another row.
   moveEffectUpAction->setEnabled(hasEffect);
   moveEffectDownAction->setEnabled(hasEffect);
-  moveEffectUpAction->setShortcut(hasEffect ? QKeySequence(Qt::Key_PageUp) : QKeySequence());
-  moveEffectDownAction->setShortcut(hasEffect ? QKeySequence(Qt::Key_PageDown) : QKeySequence());
-  layerRaiseAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(Qt::Key_PageUp));
-  layerLowerAction->setShortcut(hasEffect ? QKeySequence() : QKeySequence(Qt::Key_PageDown));
+  moveEffectUpAction->setShortcuts(hasEffect ? raiseKeys() : QList<QKeySequence>());
+  moveEffectDownAction->setShortcuts(hasEffect ? lowerKeys() : QList<QKeySequence>());
+  layerRaiseAction->setShortcuts(hasEffect ? QList<QKeySequence>() : raiseKeys());
+  layerLowerAction->setShortcuts(hasEffect ? QList<QKeySequence>() : lowerKeys());
 
   // Copy one effect from its row, all of them from the row of their element.
   LinkTarget::ElementKind ownerKind;
@@ -2746,6 +2768,42 @@ MapperGLCanvas* MainWindow::transformTargetCanvas() const
   return _transformInInputView ? sourceCanvas : destinationCanvas;
 }
 
+MapperGLCanvas* MainWindow::editedCanvas() const
+{
+  MapperGLCanvas* output = outputWindow->getCanvas();
+  return output->hasFocus() ? output : transformTargetCanvas();
+}
+
+void MainWindow::chooseVertexWith(const std::function<void(MapperGLCanvas*)>& choose)
+{
+  MapperGLCanvas* canvas = editedCanvas();
+  choose(canvas);
+  // The arrows then move the vertex chosen.
+  if (canvas->hasActiveVertex())
+    canvas->setFocus(Qt::ShortcutFocusReason);
+}
+
+void MainWindow::stickVertexTowards(MapperGLCanvas* canvas, const QPointF& direction)
+{
+  switch (canvas->stickVertexTowards(direction))
+  {
+  case MapperGLCanvas::StickResult::Moved:
+  case MapperGLCanvas::StickResult::NoVertexSelected:
+    break;
+  case MapperGLCanvas::StickResult::NothingToStickTo:
+    statusBar()->showMessage(tr("No visible layer has a vertex on that side this one can stick to."), STATUS_MESSAGE_MS);
+    break;
+  case MapperGLCanvas::StickResult::Locked:
+    statusBar()->showMessage(tr("The layer is locked: its vertices do not move."), STATUS_MESSAGE_MS);
+    break;
+  }
+}
+
+QList<QAction*> MainWindow::vertexActions() const
+{
+  return QList<QAction*>{ nextVertexAction, previousVertexAction };
+}
+
 void MainWindow::createShapeActions()
 {
   // The modes of the handle. A click on the handle goes to the next one too.
@@ -2776,6 +2834,25 @@ void MainWindow::createShapeActions()
   connect(nextHandleModeAction, &QAction::triggered, _handleModeChoice, &HandleModeChoice::goToNext);
   handleModeMenu->addSeparator();
   handleModeMenu->addAction(nextHandleModeAction);
+
+  // Choosing a vertex. Tab is a key of the editors, not a shortcut, which would take it from the
+  // whole window: the menu only shows it.
+  verticesMenu = new QMenu(tr("Vertices"), this);
+  const QString tab = QKeySequence(Qt::Key_Tab).toString(QKeySequence::NativeText);
+  const QString shiftTab = QKeySequence(Qt::SHIFT | Qt::Key_Tab).toString(QKeySequence::NativeText);
+  nextVertexAction = new QAction(tr("Next Vertex") + QLatin1Char('\t') + tab, this);
+  connect(nextVertexAction, &QAction::triggered, this, [this]() {
+    chooseVertexWith([](MapperGLCanvas* canvas) { canvas->chooseNextVertex(true); });
+  });
+  previousVertexAction = new QAction(tr("Previous Vertex") + QLatin1Char('\t') + shiftTab, this);
+  connect(previousVertexAction, &QAction::triggered, this, [this]() {
+    chooseVertexWith([](MapperGLCanvas* canvas) { canvas->chooseNextVertex(false); });
+  });
+  verticesMenu->addAction(nextVertexAction);
+  verticesMenu->addAction(previousVertexAction);
+
+  for (QAction* action : vertexActions())
+    action->setEnabled(false);
 }
 
 void MainWindow::updateTransformTarget(QWidget* now)
@@ -3754,7 +3831,7 @@ void MainWindow::createActions()
 
   // Delete mapping.
   deleteLayerAction = new QAction(tr("Delete Layer"), this);
-  deleteLayerAction->setShortcut(QKeySequence::Delete);
+  deleteLayerAction->setShortcuts(deleteKeys());
   deleteLayerAction->setToolTip(tr("Delete layer item"));
   deleteLayerAction->setIconVisibleInMenu(false);
   deleteLayerAction->setEnabled(false);
@@ -3890,7 +3967,7 @@ void MainWindow::createActions()
   connect(layerVerticalFlipAction, &QAction::triggered, this, &MainWindow::transformActionLayerItem);
 
   layerRaiseAction = new QAction(tr("Raise"), this);
-  layerRaiseAction->setShortcut(Qt::Key_PageUp);
+  layerRaiseAction->setShortcuts(raiseKeys());
   layerRaiseAction->setToolTip(tr("Raise"));
   layerRaiseAction->setIconVisibleInMenu(true);
   layerRaiseAction->setEnabled(false);
@@ -3898,7 +3975,7 @@ void MainWindow::createActions()
   connect(layerRaiseAction, &QAction::triggered, this, &MainWindow::reorderLayerItem);
 
   layerLowerAction = new QAction(tr("Lower"), this);
-  layerLowerAction->setShortcut(Qt::Key_PageDown);
+  layerLowerAction->setShortcuts(lowerKeys());
   layerLowerAction->setToolTip(tr("Lower"));
   layerLowerAction->setIconVisibleInMenu(true);
   layerLowerAction->setEnabled(false);
@@ -4368,13 +4445,13 @@ void MainWindow::createActions()
   connect(zoomOutAction, &QAction::triggered, destinationCanvas, [this] { destinationCanvas->decreaseZoomLevel(); });
   // Reset zoom
   resetZoomAction = new QAction(tr("Actual Pixels (1:1)"), this);
-  resetZoomAction->setShortcut(Qt::CTRL | Qt::Key_0);
   resetZoomAction->setToolTip(tr("Show one image pixel per screen pixel"));
   resetZoomAction->setEnabled(false);
   connect(resetZoomAction, &QAction::triggered, sourceCanvas, &MapperGLCanvas::resetZoomLevel);
   connect(resetZoomAction, &QAction::triggered, destinationCanvas, &MapperGLCanvas::resetZoomLevel);
   // Fit to view
   fitToViewAction = new QAction(tr("Fit To View (100%)"), this);
+  fitToViewAction->setShortcut(Qt::CTRL | Qt::Key_0);
   fitToViewAction->setToolTip(tr("Show the whole image or output frame"));
   fitToViewAction->setEnabled(false);
   connect(fitToViewAction, &QAction::triggered, sourceCanvas, &MapperGLCanvas::fitShapeToView);
@@ -4435,6 +4512,8 @@ void MainWindow::createActions()
                            layerRotate90CWAction, layerRotate90CCWAction, layerRotate180Action,
                            layerHorizontalFlipAction, layerVerticalFlipAction, outputResolutionAction,
                            undoAction, redoAction })
+    editCommandsGroup->addAction(action);
+  for (QAction* action : vertexActions())
     editCommandsGroup->addAction(action);
 #ifdef Q_OS_MAC
   editCommandsGroup->addAction(addSyphonAction);
@@ -4544,7 +4623,8 @@ void MainWindow::createMenus()
   editMenu->addAction(layerSoloAction);
   editMenu->addSeparator();
 
-  // Sticky vertices
+  // Vertices
+  editMenu->addMenu(verticesMenu);
   editMenu->addAction(stickyVerticesAction);
   editMenu->addSeparator();
   editMenu->addAction(keyboardLearnAction);
@@ -5501,6 +5581,8 @@ void MainWindow::updateLayerActions()
     layerLowerAction->setEnabled(false);
     layerRaiseToTopAction->setEnabled(false);
     layerLowerToBottomAction->setEnabled(false);
+    for (QAction* action : vertexActions())
+      action->setEnabled(false);
     //Disable zoom menus
     zoomInAction->setEnabled(false);
     zoomOutAction->setEnabled(false);
