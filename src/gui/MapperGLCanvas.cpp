@@ -794,6 +794,14 @@ void MapperGLCanvas::mousePressEvent(QMouseEvent* event)
   if (event->button() == Qt::LeftButton)
     _dragCancelled = false;
 
+  // In the input editor, a right click is on the source: its menu opens, and the selection stays.
+  if (event->button() == Qt::RightButton && !isOutput())
+  {
+    _contextVertex = -1;
+    emit shapeContextMenuRequested(event->pos());
+    return;
+  }
+
   // While learning, a click on a vertex of the current shape chooses it, to learn the
   // triggers that move it; it is selected, to show which one, but not dragged.
   if (event->button() == Qt::LeftButton && _mainWindow->learnMode()

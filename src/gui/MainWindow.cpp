@@ -4805,7 +4805,6 @@ void MainWindow::createLayerContextMenu()
   // Context Menu Connexions
   connect(layerItemDelegate, &LayerItemDelegate::itemContextMenuRequested, this, &MainWindow::showLayerContextMenu, Qt::QueuedConnection);
   connect(destinationCanvas, &MapperGLCanvas::shapeContextMenuRequested, this, &MainWindow::showLayerContextMenu);
-  connect(sourceCanvas, &MapperGLCanvas::shapeContextMenuRequested, this, &MainWindow::showLayerContextMenu);
   connect(qApp, &QApplication::focusChanged, this, [this](QWidget*, QWidget* now) { updateTransformTarget(now); });
   connect(outputWindow->getCanvas(), &MapperGLCanvas::shapeContextMenuRequested, this, &MainWindow::showLayerContextMenu);
 }
@@ -4823,6 +4822,13 @@ void MainWindow::createSourceContextMenu()
   _sourceEffectTypesMenu = sourceContextMenu->addMenu(tr("Add Effect"));
   sourceContextMenu->addAction(copyEffectsAction);
   sourceContextMenu->addAction(pasteEffectsAction);
+  // In the input editor only: the image is turned inside the layer.
+  _sourceImageMenu = sourceContextMenu->addMenu(tr("Image in the Layer"));
+  for (QAction* action : { layerRotate90CWAction, layerRotate90CCWAction, layerRotate180Action })
+    _sourceImageMenu->addAction(action);
+  _sourceImageMenu->addSeparator();
+  for (QAction* action : { layerHorizontalFlipAction, layerVerticalFlipAction })
+    _sourceImageMenu->addAction(action);
 
   // Define Context policy
   sourceList->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -6932,8 +6938,8 @@ void MainWindow::showLayerContextMenu(const QPoint &point)
   QWidget *objectSender = static_cast<QWidget*>(sender());
   uid layerId = currentLayerItemId();
 
-  // Flip and rotate from this menu act on the view it was opened from.
-  _transformInInputView = (sender() == sourceCanvas);
+  // Flip and rotate from this menu move the shape in the output.
+  _transformInInputView = false;
   Layer::ptr layer = mappingManager->getLayerById(layerId);
 
   // The row of a group has no layer: the menu opens with the actions of a layer greyed, as
@@ -7002,13 +7008,18 @@ void MainWindow::showSourceContextMenu(const QPoint &point)
     return;
 
   // The row of an effect has its own menu; that of a source adds an effect.
-  QTreeWidgetItem* item = sourceList->itemAt(point);
-  if (item && isEffectListItem(*item)) {
+  // In the input editor, the source is the one shown, wherever the click is.
+  const bool inEditor = sender() == sourceCanvas;
+  QTreeWidgetItem* item = inEditor ? getItemFromId(*sourceList, currentSourceId) : sourceList->itemAt(point);
+  if (inEditor)
+    _transformInInputView = true;
+  _sourceImageMenu->menuAction()->setVisible(inEditor && !sourceCanvas->getCurrentShape().isNull());
+  if (!inEditor && item && isEffectListItem(*item)) {
     fillEffectTypesMenu(_effectRowTypesMenu, LinkTarget::SourceElement, getItemId(*item), effectListItemId(*item));
     _effectRowMenu->exec(sourceList->viewport()->mapToGlobal(point));
     return;
   }
-  if (!item)
+  if (!item && !inEditor)
     item = sourceList->currentItem();
   _sourceEffectTypesMenu->menuAction()->setVisible(item != nullptr);
   if (item)

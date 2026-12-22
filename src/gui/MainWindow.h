@@ -970,6 +970,8 @@ private:
   /// "Add Effect": the types of effects.
   QMenu *_layerEffectTypesMenu;
   QMenu *_sourceEffectTypesMenu;
+  // The flips and rotations of the image, in the menu of the source, in the input editor.
+  QMenu* _sourceImageMenu = nullptr;
   /// The menu of the row of an effect.
   QMenu *_effectRowMenu;
   QMenu *_effectRowTypesMenu;

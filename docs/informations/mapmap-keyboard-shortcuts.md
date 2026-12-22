@@ -75,6 +75,8 @@
 | <kbd>Shift</kbd> while dragging | Go straight, across or up and down; with the handle, by steps of 15° or 10 % |
 | <kbd>Ctrl</kbd> while dragging | Fine motion, without sticking to the other vertices (<kbd>Cmd</kbd> on macOS) |
 | <kbd>Escape</kbd> while dragging | Cancel: everything goes back to its place |
+| Right-click in the input editor | Menu of the source, with the flips and rotations of the image |
+| Right-click in the output editor | Menu of the layer |
 
 | Layers & shapes | |
 | --- | --- |
