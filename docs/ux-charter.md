@@ -707,6 +707,28 @@ Scrolling over a numerical field must not modify its value unless the field has 
 
 Gestures requiring a middle mouse button, a double-click or a long press should have an accessible alternative. No gesture must require holding a key other than Shift, Ctrl or Alt: laptops commonly disable their touchpad while another key is pressed.
 
+Each modifier key should keep a single role throughout the interface.
+
+| Modifier   | Role during a pointer interaction                                                                         | Role with the arrow keys           |
+| ---------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Shift      | Constraint: a straight line, regular steps, notable values                                                | Larger increments                  |
+| Ctrl/Cmd   | Fine motion                                                                                               | Smaller increments                 |
+| Alt/Option | The other state of an option that affects the interaction, such as sticky vertices, while the key is held | The same option, applied on demand |
+
+Alt is the most fragile of the three modifiers, because operating systems and window managers also rely on it. Its use is therefore restricted:
+
+* Alt is used only while held during a pointer interaction, or together with a non-character key such as an arrow. It must not be combined with a letter or a digit, nor with Ctrl (see section 8.3).
+
+* Alt must never be the only way to reach a function. The option it inverts has a command in a menu.
+
+* An interaction must accept Alt pressed after it has begun as well as before, and respond at once when the key is pressed or released. Some desktops reserve Alt combined with a drag for moving windows.
+
+* Releasing Alt during or after an interaction must not move the keyboard focus to the menu bar.
+
+* While an interaction that Alt can alter is in progress, the interface should state what the key does, for example in the status bar.
+
+* On macOS, the key is Option, and the documentation should name it so.
+
 An interaction in progress must be cancellable, restoring the state that existed before it began.
 
 ### 8.3. Keyboard shortcuts
@@ -732,7 +754,7 @@ Additional guidelines:
 
 * Variants of a command should use related shortcuts when available (e.g., Ctrl/Cmd+S for Save and Ctrl/Cmd+Shift+S for Save As).
 
-* Combinations involving Ctrl+Alt or Alt and a letter must not be used, because of potential conflicts with operating system shortcuts and international keyboard layouts.
+* Combinations involving Ctrl+Alt or Alt and a letter must not be used, because of potential conflicts with operating system shortcuts and international keyboard layouts. Alt may be combined with non-character keys such as the arrows, within the limits set in section 8.2.
 
 * Operations used frequently during a performance should not require complex combinations of modifier keys.
 
