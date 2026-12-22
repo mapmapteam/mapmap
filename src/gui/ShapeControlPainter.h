@@ -67,6 +67,9 @@ protected:
    */
   void _paintHandles(QPainter *painter, MapperGLCanvas* canvas);
 
+  /// Draws next to each vertex its number, as Ctrl + 1 to 5 and Tab count them (see VertexOrder).
+  void _paintVertexNumbers(QPainter* painter, MapperGLCanvas* canvas);
+
   /// Pictograms of the handle, drawn around the origin in radii of the icon
   /// (x to the right of the image, y to its bottom).
   static void _drawScaleGlyph(QPainter* painter);  ///< Four arrows in a cross.

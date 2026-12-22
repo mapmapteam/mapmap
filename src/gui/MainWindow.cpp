@@ -2799,6 +2799,11 @@ void MainWindow::stickVertexTowards(MapperGLCanvas* canvas, const QPointF& direc
   }
 }
 
+bool MainWindow::displaysVertexNumbers() const
+{
+  return _displayVertexNumbers && !mappingManager->isPerformanceMode();
+}
+
 QList<QAction*> MainWindow::vertexActions() const
 {
   return QList<QAction*>{ nextVertexAction, previousVertexAction };
@@ -4240,6 +4245,18 @@ void MainWindow::createActions()
 //  connect(displaySourceControlsAction, SIGNAL(toggled(bool)), outputWindow, SLOT(setDisplayCrosshair(bool)));
   connect(displayControlsAction, &QAction::toggled, displaySourceControlsAction, &QAction::setEnabled);
 
+  // The numbers of the vertices, as Ctrl + 1 to 5 count them.
+  displayVertexNumbersAction = new QAction(tr("Vertex &Numbers"), this);
+  displayVertexNumbersAction->setToolTip(tr("Show the number of each vertex of the selected layer, in the editors and "
+                                            "on the output"));
+  displayVertexNumbersAction->setCheckable(true);
+  displayVertexNumbersAction->setChecked(_displayVertexNumbers);
+  addAction(displayVertexNumbersAction);
+  connect(displayVertexNumbersAction, &QAction::toggled, this, [this](bool display) {
+    _displayVertexNumbers = display;
+    updateCanvases();
+  });
+
   createShapeActions();
 
   // Toggle sticky vertices
@@ -4657,6 +4674,7 @@ void MainWindow::createMenus()
 #endif
   viewMenu->addAction(displayControlsAction);
   viewMenu->addAction(displaySourceControlsAction);
+  viewMenu->addAction(displayVertexNumbersAction);
   viewMenu->addAction(outputResolutionAction);
   viewMenu->addSeparator();
   // Playback.
@@ -5049,6 +5067,7 @@ void MainWindow::readSettings()
   // new in 0.1.2:
   displayControlsAction->setChecked(settings.value("displayControls", MM::DISPLAY_CONTROLS).toBool());
   outputWindow->setCanvasDisplayCrosshair(settings.value("displayControls", MM::DISPLAY_CONTROLS).toBool());
+  displayVertexNumbersAction->setChecked(settings.value("displayVertexNumbers", MM::DISPLAY_VERTEX_NUMBERS).toBool());
   oscListeningPort = settings.value("oscListeningPort", MM::DEFAULT_OSC_PORT).toInt();
   oscAcceptNetwork = settings.value("oscAcceptNetwork", false).toBool();
   oscAllowQuit = settings.value("oscAllowQuit", false).toBool();
@@ -5107,6 +5126,7 @@ void MainWindow::writeSettings()
     settings.setValue("outputScreen", _outputScreenIdentity.toVariant());
   settings.setValue("displayTestSignal", displayTestSignalAction->isChecked());
   settings.setValue("displayControls", displayControlsAction->isChecked());
+  settings.setValue("displayVertexNumbers", displayVertexNumbersAction->isChecked());
   settings.setValue("displayAllControls", displaySourceControlsAction->isChecked());
   settings.setValue("oscListeningPort", oscListeningPort);
   settings.setValue("oscAcceptNetwork", oscAcceptNetwork);

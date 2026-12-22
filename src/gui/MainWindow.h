@@ -1068,6 +1068,7 @@ private:
   QAction *displayTestSignalAction;
   QAction *publishSyphonOutputAction;
   QAction *stickyVerticesAction;
+  QAction *displayVertexNumbersAction;
   QAction *displayUndoHistoryAction;
   QAction *displayZoomToolAction;
   QAction *openConsoleAction;
@@ -1318,6 +1319,9 @@ private:
   // True iff we want vertices to stick to each other.
   bool _stickyVertices;
 
+  // True iff the vertices of the current layer show their numbers.
+  bool _displayVertexNumbers = false;
+
   bool _displayUndoStack;
 
   // True iff the input (source) view is the last view the user worked in.
@@ -1554,6 +1558,9 @@ public:
   /// Moves the vertex selected in an editor onto the nearest one of another layer in a direction,
   /// or says in the status bar why it cannot.
   void stickVertexTowards(MapperGLCanvas* canvas, const QPointF& direction);
+
+  /// Returns true iff the vertices show their numbers: never in performance mode.
+  bool displaysVertexNumbers() const;
 
   /// Returns true iff we want vertices to stick to each other.
   bool isStickyVertices() const { return _stickyVertices; }
