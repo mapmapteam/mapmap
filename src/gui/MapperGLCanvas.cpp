@@ -475,8 +475,9 @@ void MapperGLCanvas::_setZoom(qreal zoom, const QPointF& viewAnchor)
 
   // Keep the scene point under the anchor in place.
   const QPointF sceneAnchor = mapToScene(viewAnchor.toPoint());
-  const qreal scale = fit * _zoom;
-  _updateSceneRect(scale);
+  _updateSceneRect(fit * _zoom);
+  // Showing or hiding the scroll bars just changed the size of the view.
+  const qreal scale = _fitScale() * _zoom;
   resetTransform();
   this->scale(scale, scale);
   const QPointF viewCenter = QRectF(viewport()->rect()).center();
