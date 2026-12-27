@@ -223,21 +223,7 @@ MainWindow::MainWindow()
   _learnMode->makeCurrent();
   _learnMode->setLinks(&mappingManager->links());
   _learnMode->setElementFinder([this](const SettingGroup* root, LinkTarget::ElementKind* element, uid* id) {
-    for (int i = 0; i < mappingManager->nLayers(); i++) {
-      if (mappingManager->getLayer(i)->settings() == root) {
-        *element = LinkTarget::LayerElement;
-        *id = mappingManager->getLayer(i)->getId();
-        return true;
-      }
-    }
-    for (int i = 0; i < mappingManager->nSources(); i++) {
-      if (mappingManager->getSource(i)->settings() == root) {
-        *element = LinkTarget::SourceElement;
-        *id = mappingManager->getSource(i)->getId();
-        return true;
-      }
-    }
-    return false;
+    return mappingManager->findSettingsOwner(root, element, id);
   });
   connect(_learnMode, &LearnMode::changed, this, &MainWindow::showLearnMode);
 

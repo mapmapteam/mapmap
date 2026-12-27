@@ -302,6 +302,33 @@ void TestLinks::findsTargetsInProject()
   QVERIFY(manager.links().isEmpty());
 }
 
+void TestLinks::findsOwnersOfSettings()
+{
+  MappingManager manager;
+  Source::ptr color(new ColorGenerator());
+  manager.addSource(color);
+  Layer::ptr layer = makeColorLayer(color);
+  manager.addLayer(layer);
+  Group::ptr group(new Group);
+  manager.addGroup(group);
+
+  LinkTarget::ElementKind element = LinkTarget::ProjectElement;
+  uid id = NULL_UID;
+  QVERIFY(manager.findSettingsOwner(layer->settings(), &element, &id));
+  QCOMPARE(element, LinkTarget::LayerElement);
+  QCOMPARE(id, layer->getId());
+  QVERIFY(manager.findSettingsOwner(color->settings(), &element, &id));
+  QCOMPARE(element, LinkTarget::SourceElement);
+  QCOMPARE(id, color->getId());
+  QVERIFY(manager.findSettingsOwner(group->settings(), &element, &id));
+  QCOMPARE(element, LinkTarget::GroupElement);
+  QCOMPARE(id, group->getId());
+
+  // Settings outside the project have no owner.
+  Group other;
+  QVERIFY(!manager.findSettingsOwner(other.settings(), &element, &id));
+}
+
 void TestLinks::windowListsLinks()
 {
   MappingManager manager;

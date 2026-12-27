@@ -255,6 +255,10 @@ public:
   /// element or the element no such setting.
   Setting* linkTargetSetting(const LinkTarget& target) const;
 
+  /// Finds the source, the layer or the group whose tree of settings is root, to link one of
+  /// them; returns false, writing nothing, when the project has none.
+  bool findSettingsOwner(const SettingGroup* root, LinkTarget::ElementKind* element, uid* id) const;
+
   /**
    * Returns the settings of the project itself, such as "performance". Links reach them with
    * the target LinkTarget::ProjectElement, OSC at "/mapmap/project/<path>", and MCP. Those that

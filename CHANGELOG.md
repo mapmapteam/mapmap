@@ -135,6 +135,7 @@ Fix:
 - Fix a crash when pressing a key in an editor after deleting the layer whose vertex was selected.
 - Fix a source vanishing from the Library when dragged onto an editor, and the crash that followed on Undo.
 - Fix the MCP tool `quit` and `/mapmap/quit` leaving MapMap open when they come in the first seconds, while MapMap starts: the window, not yet shown, was closed, then shown. The quit now waits until the window is shown (#750).
+- Fix Keyboard Learn and MIDI Learn doing nothing on the settings of an effect put on a group of layers (#757).
 
 ## 1.0.0-beta.1 - 2026-11-23
 
