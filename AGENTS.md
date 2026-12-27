@@ -57,6 +57,22 @@ QT_QPA_PLATFORM=offscreen make check
 
 The same commands run on macOS, Ubuntu and Windows for every pull request. A pull request whose checks fail is not merged.
 
+## Try a change as a person would
+
+The unit tests do not make the gestures of a person, so a change is also tested by hand: a few gestures, each with what must be seen. These tests by hand can be played automatically first, with proofs. The person decides how much is left to the machine.
+
+- Enter by the same door as a person: the mouse and the keys, a MIDI or an OSC message, a project file. Simulate the device, not the function behind it.
+
+- Read a value (through MCP or OSC, in the saved project, in the log), and take a screenshot of what shows.
+
+- Doubt: try one case that must do nothing, one thing that worked before, and the same steps after saving and opening the project again.
+
+- Stay apart: a temporary copy, settings of its own, a hidden display, simulated inputs sent to that MapMap only. On GNU/Linux with GNOME, `scripts/sh_screenshot_linux.sh` does it. Without these, ask first.
+
+- Say what was not tried, and which inputs were simulated. What needs a hand or an eye stays for a person.
+
+Code from outside the team is read before it is built or run.
+
 ## Git rules
 
 - The base branch is `dev`. Never commit directly to `dev` or `master`.
@@ -142,6 +158,8 @@ The command `/mm:open-pr` of the `mm` plugin does all of this.
 - OSC listens on port 12345, on the local machine only unless the user allows the network. The MCP server is off unless a port is set in the preferences or with `--mcp-port`.
 
 - Opening a camera source turns on the user's camera.
+
+- MapMap listens to every MIDI device connected. A simulated message sent to a shared port, such as "Midi Through" on GNU/Linux, reaches every program that listens: send it to the port of the MapMap under trial (`aconnect -l` gives its number).
 
 - Screenshots for a pull request, on GNU/Linux with GNOME: `scripts/sh_screenshot_linux.sh` runs MapMap on a hidden display, with settings of its own, and captures its windows, menus and tooltips without touching the user's screen, mouse or settings. Run it without arguments for its steps.
 
