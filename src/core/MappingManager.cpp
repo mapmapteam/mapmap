@@ -751,6 +751,38 @@ Setting* MappingManager::linkTargetSetting(const LinkTarget& target) const
   return element ? element->settings()->find(target.path) : nullptr;
 }
 
+bool MappingManager::findSettingsOwner(const SettingGroup* root, LinkTarget::ElementKind* element, uid* id) const
+{
+  for (const Layer::ptr& layer : layerVector)
+  {
+    if (layer->settings() == root)
+    {
+      *element = LinkTarget::LayerElement;
+      *id = layer->getId();
+      return true;
+    }
+  }
+  for (const Source::ptr& source : sourceVector)
+  {
+    if (source->settings() == root)
+    {
+      *element = LinkTarget::SourceElement;
+      *id = source->getId();
+      return true;
+    }
+  }
+  for (const Group::ptr& group : groupMap)
+  {
+    if (group->settings() == root)
+    {
+      *element = LinkTarget::GroupElement;
+      *id = group->getId();
+      return true;
+    }
+  }
+  return false;
+}
+
 QList<Link> MappingManager::takeEffectLinks(LinkTarget::ElementKind element, uid elementId, uid effectId)
 {
   const QString prefix = QStringLiteral("%1/%2/").arg(QLatin1String(ProjectLabels::EFFECT)).arg(effectId);

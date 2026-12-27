@@ -37,6 +37,7 @@ private slots:
   void buttonIsPressedByToggleAndOn();
   void onlyNormalizedSettingsCanBeLinked();
   void findsTargetsInProject();
+  void findsOwnersOfSettings();
   void windowListsLinks();
   void clickOnEyeChoosesItWhileLearning();
   void keyGoesToTheNextBlendMode();
