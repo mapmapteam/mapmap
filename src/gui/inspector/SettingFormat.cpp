@@ -19,8 +19,10 @@
 
 #include "SettingFormat.h"
 
+#include <algorithm>
 #include <cmath>
 
+#include <QCoreApplication>
 #include <QRegularExpression>
 #include <QStringList>
 
@@ -31,11 +33,17 @@ namespace {
 /// A step of this size or more shows no decimal.
 const double WHOLE_STEP = 1.0;
 
-/// A step of this size or more, and below WHOLE_STEP, shows one decimal.
+/// The step of an open number without a usual whole unit.
 const double TENTH_STEP = 0.1;
 
-/// Decimals shown for a step below TENTH_STEP.
-const int FINE_DECIMALS = 2;
+/// Most decimals shown, for the finest steps.
+const int MOST_DECIMALS = 4;
+
+/// How far from a whole number a step times a power of ten may be and still count as whole.
+const double WHOLE_TOLERANCE = 1e-6;
+
+/// Ten, the base of the decimals.
+const double DECIMAL_BASE = 10.0;
 
 /// Number of steps between the bounds when a bounded number gives no step.
 const double STEPS_BETWEEN_BOUNDS = 100.0;
@@ -74,6 +82,8 @@ QString unitSymbol(SettingInfo::Unit unit)
   case SettingInfo::Pixels:  return QStringLiteral("px");
   case SettingInfo::RevolutionsPerMinute: return QStringLiteral("rpm");
   case SettingInfo::PerMinute: return QStringLiteral("/min");
+  // A word rather than a symbol: it is translated.
+  case SettingInfo::Cells:   return QCoreApplication::translate("SettingFormat", "cells");
   case SettingInfo::NoUnit:  break;
   }
   return QString();
@@ -106,6 +116,7 @@ double SettingFormat::displayStep(const SettingInfo& info)
   case SettingInfo::Percent:
   case SettingInfo::Degrees:
   case SettingInfo::Pixels:
+  case SettingInfo::Cells:
   case SettingInfo::Seconds:
     return WHOLE_STEP;
   default:
@@ -117,12 +128,17 @@ int SettingFormat::decimals(const SettingInfo& info)
 {
   if (info.type() == SettingInfo::Integer)
     return 0;
-  const double step = displayStep(info);
+  // As many decimals as the step needs to be written exactly: 0.1 one, 0.25 two, 0.001
+  // three; a step that no number of decimals writes exactly gets the most.
+  double step = displayStep(info);
   if (step >= WHOLE_STEP)
     return 0;
-  if (step >= TENTH_STEP)
-    return 1;
-  return FINE_DECIMALS;
+  for (int places = 0; places < MOST_DECIMALS; places++) {
+    if (std::abs(step - std::round(step)) <= WHOLE_TOLERANCE * std::max(step, WHOLE_STEP))
+      return places;
+    step *= DECIMAL_BASE;
+  }
+  return MOST_DECIMALS;
 }
 
 QString SettingFormat::unitSuffix(SettingInfo::Unit unit, const QLocale& locale)

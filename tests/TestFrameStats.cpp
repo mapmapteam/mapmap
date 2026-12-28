@@ -129,6 +129,25 @@ void TestFrameStats::droppedFrames()
   QVERIFY(!stats.summary(T0 + 1200 * MS).isEmpty());
 }
 
+void TestFrameStats::generationsPerFrame()
+{
+  FrameStats stats("Reaction Diffusion");
+  stats.recordGenerations(6, T0);
+  stats.recordGenerations(6, T0 + 100 * MS);
+  stats.recordGenerations(8, T0 + 200 * MS);
+  const FrameStats::Summary summary = stats.summary(T0 + 300 * MS);
+  QCOMPARE(summary.simulationFrames, 3);
+  QCOMPARE(summary.maxGenerations, 8);
+  QVERIFY(qAbs(summary.meanGenerations - 20.0 / 3.0) < 1e-9);
+  QVERIFY(!summary.isEmpty());
+  const QString line = FrameStats::summaryLine(summary);
+  QVERIFY2(line.contains("generations 6.7 per frame, max 8"), qPrintable(line));
+
+  // A frame without a generation counts.
+  stats.recordGenerations(0, T0 + 400 * MS);
+  QCOMPARE(stats.summary(T0 + 500 * MS).meanGenerations, 5.0);
+}
+
 void TestFrameStats::pathAndName()
 {
   FrameStats stats;

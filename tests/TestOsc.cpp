@@ -17,6 +17,7 @@
 #include "Source.h"
 #include "Effect.h"
 #include "Generators.h"
+#include "IsfGenerator.h"
 #include "MappingManager.h"
 #include "Shapes.h"
 
@@ -336,6 +337,30 @@ void TestOsc::unchangedVideoFileIsAccepted()
   QTest::ignoreMessage(QtWarningMsg, QRegularExpression("refused the arguments"));
   QVERIFY(!writeRemoteSetting(video, rate, { QString("fast") }, false));
   QCOMPARE(video.getRate(), 0.5);
+}
+
+void TestOsc::pressesTheButtonsOfASimulation()
+{
+  // Speed, Reset and Step of a simulation are reached at their paths, as the cues are.
+  IsfGenerator simulation(IsfGenerator::ShaderPtr(new IsfShader(IsfShader::fromFile(
+      QStringLiteral(MAPMAP_TEST_FIXTURES_DIR "/shaders/generation-counter.fs"), "test.osc:counter.fs"))));
+  auto send = [&simulation](const QString& path, const QVariantList& values) {
+    const OscAction action = parseOscAction(QStringLiteral("/mapmap/source/%1/%2").arg(simulation.getId()).arg(path), values);
+    if (action.type != OscAction::SourceSetting || action.id != simulation.getId())
+      return false;
+    Setting* setting = simulation.settings()->find(action.path);
+    return setting && writeRemoteSetting(simulation, setting, action.values, false);
+  };
+
+  QVERIFY(send("speed", { 0.5 }));
+  QCOMPARE(simulation.settings()->find("speed")->value().toDouble(), 0.5);
+  // A press, then a release; a button always reads false.
+  for (const char* button : { "reset", "step", "poke" })
+  {
+    QVERIFY2(send(button, { 1 }), button);
+    QVERIFY2(send(button, { 0 }), button);
+    QVERIFY(!simulation.settings()->find(button)->value().toBool());
+  }
 }
 
 void TestOsc::writesEffectSetting()

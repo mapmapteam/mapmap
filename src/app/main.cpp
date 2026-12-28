@@ -9,6 +9,7 @@
 #include <QOpenGLContext>
 
 #include "MM.h"
+#include "FloatImages.h"
 #include "FrameStats.h"
 #include "VideoImpl.h"
 #include "CanvasWindow.h"
@@ -348,6 +349,10 @@ int main(int argc, char *argv[])
 
   // Let splash for at least one second.
   I::sleep(1);
+
+  // Tried once, during the splash, so that the log tells it from the start: generators
+  // that keep their state need images of floating-point numbers.
+  FloatImages::isSupported();
 
   // The generators shipped as shader files, once the translator is set: their names are
   // translated as they are read. Before the window, whose menus list them.

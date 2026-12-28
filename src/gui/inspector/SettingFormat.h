@@ -34,8 +34,8 @@ namespace mmp {
  * "2,4 Hz", "01:05". Every function works on display values, the value of the setting
  * multiplied by its display scale (see Setting::displayValue()).
  *
- * The number of decimals follows the step of the setting: none for a step of 1 or more,
- * one for a step of 0.1 or more, two below.
+ * The number of decimals follows the step of the setting: as many as the step needs to be
+ * written exactly, none for a step of 1 or more, three for a step of 0.001, four at most.
  */
 class SettingFormat {
   Q_DECLARE_TR_FUNCTIONS(SettingFormat)

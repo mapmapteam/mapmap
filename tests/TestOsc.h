@@ -47,6 +47,7 @@ private slots:
   void rejectsSettingPathWithoutValue();
   void legacyPropertyFormStillParses();
   void unchangedVideoFileIsAccepted();
+  void pressesTheButtonsOfASimulation();
   void writesEffectSetting();
   void writesEffectSettingOfGroup();
   void parsesOutputMode();

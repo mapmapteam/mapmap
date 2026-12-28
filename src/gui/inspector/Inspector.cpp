@@ -367,6 +367,12 @@ InspectorRow::InspectorRow(const QString& label, const QList<SettingControl*>& c
   if (!grows)
     controlLayout->addStretch(1);
   layout->addLayout(controlLayout, 1);
+  // A row of buttons only needs no label: each button bears its name, and takes its room.
+  bool buttonsOnly = !_controls.isEmpty();
+  for (SettingControl* control : _controls)
+    buttonsOnly = buttonsOnly && qobject_cast<ButtonControl*>(control);
+  if (buttonsOnly)
+    _label->setVisible(false);
   // The button of a link, shown when a setting of the row is linked; its room is kept.
   _linkButton->setFixedWidth(LINK_BUTTON_ROOM);
   _linkButton->setAutoRaise(true);
@@ -954,6 +960,34 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
   }
   QSet<QString> sharedRowsMade;
 
+  // Buttons that follow one another in a group, alone on their rows, share one row instead.
+  auto isLoneButton = [](SettingNode* node) {
+    if (node->kind() != SettingNode::SettingKind)
+      return false;
+    const SettingInfo& info = static_cast<Setting*>(node)->info();
+    return !info.isHidden() && info.isMomentary() && info.displayRow().isEmpty();
+  };
+  QHash<Setting*, QList<Setting*> > buttonRows;
+  QSet<Setting*> buttonsInRows;
+  Setting* firstButton = nullptr;
+  for (SettingNode* child : children) {
+    if (child->kind() == SettingNode::SettingKind && static_cast<Setting*>(child)->info().isHidden())
+      continue;
+    if (!isLoneButton(child)) {
+      firstButton = nullptr;
+      continue;
+    }
+    Setting* button = static_cast<Setting*>(child);
+    if (firstButton && firstButton->info().displayGroup() == button->info().displayGroup()) {
+      buttonRows[firstButton] << button;
+      buttonsInRows.insert(button);
+    }
+    else {
+      firstButton = button;
+      buttonRows[firstButton] << button;
+    }
+  }
+
   for (SettingNode* child : children) {
     QList<QWidget*> made;
     QString displayGroupId;
@@ -978,6 +1012,14 @@ void InspectorPage::_buildGroup(SettingGroup* group, QVBoxLayout* layout)
           label = labels.join(SHARED_LABEL_SEPARATOR);
         }
         made << _buildRow(label, sharedRows.value(rowId));
+      }
+      else if (buttonsInRows.contains(setting))
+        continue;
+      else if (buttonRows.value(setting).size() > 1) {
+        QStringList labels;
+        for (Setting* button : buttonRows.value(setting))
+          labels << button->info().label();
+        made << _buildRow(labels.join(SHARED_LABEL_SEPARATOR), buttonRows.value(setting));
       }
       else {
         // A row described alone keeps its label, shorter than that of its setting.

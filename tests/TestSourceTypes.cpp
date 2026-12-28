@@ -15,6 +15,7 @@
 #include "TestSourceTypes.h"
 
 #include "AddSourceActions.h"
+#include "FloatImages.h"
 #include "Generators.h"
 #include "MappingManager.h"
 #include "MetaObjectRegistry.h"
@@ -83,10 +84,15 @@ void TestSourceTypes::builtinTypesAreRegistered()
   QStringList generators;
   for (const SourceTypeInfo* type : registry.types(SourceTypeInfo::Generator))
     generators << type->id;
-  QCOMPARE(generators, QStringList({ "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs",
-                                     ProjectTypes::COLOR_GENERATOR, "mapmap.shaders:color-wheel.fs",
-                                     "mapmap.shaders:gradient.fs", "mapmap.shaders:noise.fs",
-                                     ProjectTypes::TEXT_GENERATOR }));
+  QStringList expected = { "mapmap.shaders:checker.fs", "mapmap.shaders:grid.fs",
+                           ProjectTypes::COLOR_GENERATOR, "mapmap.shaders:color-wheel.fs",
+                           "mapmap.shaders:gradient.fs", "mapmap.shaders:noise.fs",
+                           ProjectTypes::TEXT_GENERATOR };
+  // Reaction Diffusion keeps its state in images of floating-point numbers: it is offered
+  // only where the graphics card draws into them (see FloatImages).
+  if (FloatImages::isSupported())
+    expected << "mapmap.shaders:reaction-diffusion.fs";
+  QCOMPARE(generators, expected);
 
   // The colour keeps its shortcut.
   QCOMPARE(registry.find("ColorGenerator")->shortcut, QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));

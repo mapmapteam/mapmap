@@ -14,11 +14,14 @@
 
 #include "TestGenerators.h"
 
+#include "FloatImages.h"
 #include "FrameCounter.h"
+#include "FrameStats.h"
 #include "Generators.h"
 #include "IntermediateImage.h"
 #include "IsfGenerator.h"
 #include "ShaderLibrary.h"
+#include "SimulationClock.h"
 #include "SourceTypes.h"
 
 #include <QDir>
@@ -1169,6 +1172,29 @@ void TestGenerators::intermediateImagesTakeTurns()
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 
+void TestGenerators::floatImagesAreTriedOnce()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Tried in a context of its own: the caller's is current again after.
+  const bool supported = FloatImages::isSupported();
+  QCOMPARE(QOpenGLContext::currentContext(), &gl.context);
+  QCOMPARE(FloatImages::reason().isEmpty(), supported);
+
+  // Remembered: the same answer, without a second try.
+  QCOMPARE(FloatImages::isSupported(), supported);
+  QCOMPARE(QOpenGLContext::currentContext(), &gl.context);
+
+  // Each machine of the automated builds says what its graphics card does.
+  if (supported)
+    qInfo("Images of floating-point numbers are drawn into on this machine.");
+  else
+    qInfo("Images of floating-point numbers are not drawn into on this machine: %s",
+          qPrintable(FloatImages::reason()));
+}
+
 void TestGenerators::drawingIsTimedWhenEnabled()
 {
   OffscreenContext gl;
@@ -1316,6 +1342,556 @@ void TestGenerators::isfGeneratorDrawsItsInputs()
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 
+namespace {
+
+/// Two passes: the first into an image half as wide and one pixel high, the second reading it.
+const char* const TWO_PASSES_SHADER = R"(/*{
+  "PASSES": [ { "TARGET": "first", "WIDTH": "$WIDTH/2.0", "HEIGHT": 1 }, { } ]
+}*/
+void main() {
+  if (PASSINDEX == 0)
+    gl_FragColor = vec4(0.25, 0.5, 0.75, 1.0);
+  else
+    gl_FragColor = vec4(IMG_NORM_PIXEL(first, isf_FragNormCoord).rg, IMG_SIZE(first).x / RENDERSIZE.x,
+                        IMG_PIXEL(first, vec2(0.5)).b);
+}
+)";
+
+/// A pass that reads the image it draws into, which is not kept: it reads an empty image.
+const char* const SELF_READING_SHADER = R"(/*{
+  "PASSES": [ { "TARGET": "first" }, { } ]
+}*/
+void main() {
+  if (PASSINDEX == 0)
+    gl_FragColor = IMG_NORM_PIXEL(first, isf_FragNormCoord) + vec4(0.25);
+  else
+    gl_FragColor = IMG_NORM_PIXEL(first, isf_FragNormCoord);
+}
+)";
+
+/// A kept image of floating-point numbers that grows by a tenth at each frame, shown divided by 4.
+const char* const GROWING_SHADER = R"(/*{
+  "PASSES": [ { "TARGET": "state", "PERSISTENT": true, "FLOAT": true }, { } ]
+}*/
+void main() {
+  if (PASSINDEX == 0)
+    gl_FragColor = IMG_THIS_PIXEL(state) + vec4(0.1);
+  else
+    gl_FragColor = IMG_THIS_NORM_PIXEL(state) / 4.0;
+}
+)";
+
+/// One pass into a kept image, which is then the image shown, as in Life of Vidvox.
+const char* const SHOWN_STATE_SHADER = R"(/*{
+  "PASSES": [ { "TARGET": "state", "PERSISTENT": true } ]
+}*/
+void main() { gl_FragColor = IMG_THIS_PIXEL(state) + vec4(0.25); }
+)";
+
+/// An image of two pixels, red then green, read a quarter beyond its left edge.
+const char* const WRAPPED_SHADER = R"(/*{
+  "PASSES": [ { "TARGET": "pair", "WIDTH": 2, "HEIGHT": 1, "GL_TEXTURE_WRAP": "%1" }, { } ]
+}*/
+void main() {
+  if (PASSINDEX == 0)
+    gl_FragColor = isf_FragNormCoord.x < 0.5 ? vec4(1.0, 0.0, 0.0, 1.0) : vec4(0.0, 1.0, 0.0, 1.0);
+  else
+    gl_FragColor = IMG_NORM_PIXEL(pair, vec2(-0.25, 0.5));
+}
+)";
+
+/// Number of frames a kept image grows in the tests, and by how much at each.
+const int GROWING_FRAMES = 12;
+const double GROWTH = 0.1;
+const double SHOWN_FRACTION = 0.25;
+
+/// Advances the frame and draws the generator, as a view does at each frame.
+void drawNextFrame(Generator& generator)
+{
+  FrameCounter::advance();
+  generator.update();
+}
+
+} // namespace
+
+void TestGenerators::passesDrawInOrder()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  IsfGenerator generator(shaderOf(TWO_PASSES_SHADER));
+  generator.setResolution(SIZE);
+  // The second pass reads what the first drew, and the size of its image.
+  const QImage image = drawnImage(generator);
+  CHECK_PIXEL(image, 0, 0, QColor(64, 128, 128, 191));
+  CHECK_PIXEL(image, SIZE - 1, SIZE - 1, QColor(64, 128, 128, 191));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::aPassReadsAnEmptyImageForTheOneItDraws()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // The image a pass draws into cannot be read while it is drawn: the pass reads an empty
+  // image of transparent black in its place, not a unit without a texture, which some drivers
+  // read as opaque black and macOS reports.
+  IsfGenerator generator(shaderOf(SELF_READING_SHADER));
+  generator.setResolution(SIZE);
+  const QImage image = drawnImage(generator);
+  CHECK_PIXEL(image, 0, 0, QColor(64, 64, 64, 64));
+  CHECK_PIXEL(image, SIZE - 1, SIZE - 1, QColor(64, 64, 64, 64));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::keptImagesGrowFromFrameToFrame()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  IsfGenerator generator(shaderOf(GROWING_SHADER));
+  generator.setResolution(SIZE);
+  // An image kept from one frame to the next changes at each frame.
+  QVERIFY(generator.isAnimated());
+  // One generation per frame: the first one, then one per Step.
+  set(generator, "speed", 0.0);
+  generator.play();
+  drawNextFrame(generator);
+  for (int i = 1; i < GROWING_FRAMES; i++)
+  {
+    QVERIFY(generator.settings()->find("step")->setValue(true));
+    drawNextFrame(generator);
+  }
+
+  // Above 1: an image of 8-bit levels would stop at 1, shown as 64.
+  const int shown = qRound(GROWING_FRAMES * GROWTH * SHOWN_FRACTION * 255);
+  CHECK_PIXEL(drawnImage(generator), SIZE / 2, SIZE / 2, QColor(shown, shown, shown, shown));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::lastPassIntoAKeptImageIsShown()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  IsfGenerator generator(shaderOf(SHOWN_STATE_SHADER));
+  generator.setResolution(SIZE);
+  set(generator, "speed", 0.0);
+  generator.play();
+  drawNextFrame(generator);
+  CHECK_PIXEL(drawnImage(generator), 0, 0, QColor(64, 64, 64, 64));
+  QVERIFY(generator.settings()->find("step")->setValue(true));
+  drawNextFrame(generator);
+  CHECK_PIXEL(drawnImage(generator), SIZE - 1, 0, QColor(128, 128, 128, 128));
+  QCOMPARE(generator.generationCount(), 2);
+
+  // Its image has the size of the image of the generator: another resolution starts again.
+  generator.setResolution(2 * SIZE);
+  CHECK_PIXEL(drawnImage(generator), 0, 0, QColor(64, 64, 64, 64));
+  QCOMPARE(generator.generationCount(), 1);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::passImagesFollowTheirWrap()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Repeated, a quarter beyond the left edge is the right pixel; otherwise, the left one.
+  IsfGenerator repeated(shaderOf(qPrintable(QString::fromLatin1(WRAPPED_SHADER).arg("REPEAT"))));
+  repeated.setResolution(SIZE);
+  CHECK_PIXEL(drawnImage(repeated), 0, 0, QColor(0, 255, 0));
+  IsfGenerator clamped(shaderOf(qPrintable(QString::fromLatin1(WRAPPED_SHADER).arg("CLAMP_TO_EDGE"))));
+  clamped.setResolution(SIZE);
+  CHECK_PIXEL(drawnImage(clamped), 0, 0, QColor(255, 0, 0));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+namespace {
+
+/// Returns a shader of the folder of the test shaders, tests/fixtures/shaders.
+IsfGenerator::ShaderPtr testShader(const char* fileName)
+{
+  const QString path = QStringLiteral(MAPMAP_TEST_FIXTURES_DIR "/shaders/") + QLatin1String(fileName);
+  IsfGenerator::ShaderPtr shader(new IsfShader(IsfShader::fromFile(path, QStringLiteral("test.shaders:") + fileName)));
+  if (!shader->isValid())
+    qWarning() << shader->error();
+  return shader;
+}
+
+/// The test shaders: a counter of generations (red: generations, green: those that saw the
+/// event poke, blue: the number of the last one), waves on water, an excitable medium.
+const char* const COUNTER_FILE = "generation-counter.fs";
+const char* const WAVE_FILE = "wave-equation.fs";
+const char* const EXCITABLE_FILE = "excitable-medium.fs";
+
+/// Generations per second of the counter, and two frame rates of the preferences.
+const double COUNTER_RATE = 60.0;
+const double SLOW_FRAME_RATE = 30.0;
+const double FAST_FRAME_RATE = 60.0;
+
+/// Seconds played in the tests of the clock.
+const double PLAYED_SECONDS = 2.0;
+
+/// Pause of the test of a slow frame, in milliseconds, far longer than two frames.
+const int SLOW_FRAME_MS = 300;
+
+/// Frames a simulation stays hidden in the test of its sleep.
+const int HIDDEN_FRAMES = 100;
+
+/// Still water as shown, out of 255; a difference that is a wave, in levels; how far from
+/// the drop, in pixels of the image shown, the test looks; and the generations it waits.
+const int STILL_WATER = 128;
+const int WAVE_MARGIN = 3;
+const int WAVE_REACH = 12;
+const int WAVE_GENERATIONS = 40;
+
+/// Generations of the excitable medium before the test looks at it.
+const int EXCITABLE_GENERATIONS = 50;
+
+/// Generations of the counter in the two seconds an icon waits.
+const int ICON_WAIT_GENERATIONS = 120;
+
+/// Plays seconds at frames per second through a clock, and returns the generations due.
+int playClock(SimulationClock& clock, double seconds, double fps, double speed = 1.0)
+{
+  FrameCounter::setFramesPerSecond(fps);
+  int generations = clock.advance(0.0, speed);
+  const int frames = qRound(seconds * fps);
+  for (int frame = 1; frame <= frames; frame++)
+    generations += clock.advance(frame / fps, speed);
+  FrameCounter::setFramesPerSecond(MM::DEFAULT_FRAMES_PER_SECOND);
+  return generations;
+}
+
+/// Presses a button of a generator.
+void press(Generator& generator, const char* id)
+{
+  QVERIFY2(generator.settings()->find(id)->setValue(true), id);
+}
+
+/// Advances a stopped simulation by generations, and returns its image.
+QImage advanced(IsfGenerator& simulation, int generations)
+{
+  for (int i = 0; i < generations; i++)
+    simulation.settings()->find("step")->setValue(true);
+  return drawnImage(simulation);
+}
+
+} // namespace
+
+void TestGenerators::testShadersAreRead()
+{
+  const IsfGenerator::ShaderPtr counter = testShader(COUNTER_FILE);
+  QVERIFY2(counter->isValid(), qPrintable(counter->error()));
+  QVERIFY(counter->keepsState());
+  QVERIFY(counter->needsFloat());
+  QVERIFY(counter->warnings().isEmpty());
+
+  const IsfGenerator::ShaderPtr wave = testShader(WAVE_FILE);
+  QVERIFY2(wave->isValid(), qPrintable(wave->error()));
+  QVERIFY(wave->needsFloat());
+  QCOMPARE(wave->simulation().rate, COUNTER_RATE);
+  QVERIFY(wave->warnings().isEmpty());
+
+  // Its states are distinct: kept in an image of 8 bits, shown without a crossfade.
+  const IsfGenerator::ShaderPtr excitable = testShader(EXCITABLE_FILE);
+  QVERIFY2(excitable->isValid(), qPrintable(excitable->error()));
+  QVERIFY(excitable->keepsState());
+  QVERIFY(!excitable->needsFloat());
+  QVERIFY(!excitable->simulation().blend);
+  QCOMPARE(excitable->buffers().first().textureWrap, IsfShader::Repeat);
+  QVERIFY(excitable->warnings().isEmpty());
+}
+
+void TestGenerators::simulationClockKeepsItsPace()
+{
+  // The same generations whatever the frame rate.
+  SimulationClock clock;
+  clock.setRate(COUNTER_RATE);
+  QCOMPARE(playClock(clock, PLAYED_SECONDS, SLOW_FRAME_RATE), int(PLAYED_SECONDS * COUNTER_RATE));
+  clock.reset();
+  QCOMPARE(playClock(clock, PLAYED_SECONDS, FAST_FRAME_RATE), int(PLAYED_SECONDS * COUNTER_RATE));
+
+  // Half as many at half the speed; none at 0.
+  clock.reset();
+  QCOMPARE(playClock(clock, PLAYED_SECONDS, FAST_FRAME_RATE, 0.5), int(PLAYED_SECONDS * COUNTER_RATE / 2));
+  clock.reset();
+  QCOMPARE(playClock(clock, PLAYED_SECONDS, FAST_FRAME_RATE, 0.0), 0);
+
+  // Without a rate, one generation per frame at the frame rate of the preferences.
+  SimulationClock perFrame;
+  QCOMPARE(playClock(perFrame, PLAYED_SECONDS, SLOW_FRAME_RATE), int(PLAYED_SECONDS * SLOW_FRAME_RATE));
+}
+
+void TestGenerators::simulationClockDropsWhatItCannotCatchUp()
+{
+  FrameCounter::setFramesPerSecond(SLOW_FRAME_RATE);
+  SimulationClock clock;
+  clock.setRate(COUNTER_RATE);
+  QCOMPARE(clock.advance(0.0, 1.0), 0);
+
+  // Ten seconds in one frame count as two frames.
+  const int twoFrames = int(2 * COUNTER_RATE / SLOW_FRAME_RATE);
+  QCOMPARE(clock.advance(10.0, 1.0), twoFrames);
+
+  // Time going back, after a rewind, counts as none; after reset(), the time is only taken.
+  QCOMPARE(clock.advance(5.0, 1.0), 0);
+  clock.reset();
+  QCOMPARE(clock.advance(100.0, 1.0), 0);
+  QCOMPARE(clock.fraction(), 0.0);
+  FrameCounter::setFramesPerSecond(MM::DEFAULT_FRAMES_PER_SECOND);
+}
+
+void TestGenerators::simulationsHaveSpeedResetAndStep()
+{
+  IsfGenerator simulation(testShader(COUNTER_FILE));
+  const QStringList paths = leafPaths(simulation);
+  // Before the inputs of the file.
+  QVERIFY(paths.indexOf("speed") >= 0);
+  QVERIFY(paths.indexOf("speed") < paths.indexOf("reset"));
+  QVERIFY(paths.indexOf("reset") < paths.indexOf("step"));
+  QVERIFY(paths.indexOf("step") < paths.indexOf("poke"));
+  const SettingInfo speed = simulation.settings()->find("speed")->info();
+  QCOMPARE(speed.defaultValue().toDouble(), 1.0);
+  QCOMPARE(speed.maximum().toDouble(), 2.0);
+  QVERIFY(speed.isStored());
+  QVERIFY(simulation.settings()->find("reset")->info().isMomentary());
+  QVERIFY(simulation.settings()->find("step")->info().isMomentary());
+
+  // Only a shader that keeps an image is a simulation.
+  IsfGenerator still(shaderOf(TWO_PASSES_SHADER));
+  QVERIFY(!still.settings()->find("speed"));
+  QVERIFY(!still.settings()->find("reset"));
+
+  // A file that has its own speed keeps it.
+  IsfGenerator own(shaderOf(R"(/*{
+    "INPUTS": [ { "NAME": "speed", "TYPE": "float", "DEFAULT": 3.0 } ],
+    "PASSES": [ { "TARGET": "state", "PERSISTENT": true } ]
+  }*/ void main() { gl_FragColor = vec4(1.0); })"));
+  QCOMPARE(own.settings()->find("speed")->info().defaultValue().toDouble(), 3.0);
+  QVERIFY(own.settings()->find("step"));
+
+  // A file may put Reset and Step into its groups: before the first button of the group, or
+  // at its end.
+  IsfGenerator placed(shaderOf(R"(/*{
+    "INPUTS": [ { "NAME": "size", "TYPE": "float", "LABEL": "Run/Size" },
+                { "NAME": "go", "TYPE": "event", "LABEL": "Run/Go" },
+                { "NAME": "level", "TYPE": "float", "LABEL": "More/Level" } ],
+    "PASSES": [ { "TARGET": "state", "PERSISTENT": true } ],
+    "SIMULATION": { "BUTTON_GROUPS": { "reset": "Run", "step": "More" } }
+  }*/ void main() { gl_FragColor = vec4(1.0); })"));
+  const QStringList placedPaths = leafPaths(placed);
+  QCOMPARE(placedPaths.mid(placedPaths.indexOf("speed")), QStringList({ "speed", "size", "reset", "go", "level", "step" }));
+  QCOMPARE(placed.settings()->find("reset")->info().displayGroup(), QString("run"));
+  QCOMPARE(placed.settings()->find("step")->info().displayGroup(), QString("more"));
+  QVERIFY(placed.settings()->find("step")->info().isMomentary());
+}
+
+void TestGenerators::simulationsAdvanceByGenerations()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  IsfGenerator simulation(testShader(COUNTER_FILE));
+  simulation.setResolution(SIZE);
+  set(simulation, "speed", 0.0);
+  simulation.play();
+
+  // Generation 0 is drawn at once, whatever the speed.
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 1);
+  CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(1, 0, 0, 255));
+
+  // At 0 %, none; each Step, one.
+  for (int i = 0; i < 3; i++)
+    drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 1);
+  press(simulation, "step");
+  press(simulation, "step");
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 3);
+  CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(3, 0, 2, 255));
+
+  // An event waits for a generation, and is true during one only.
+  press(simulation, "poke");
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 3);
+  press(simulation, "step");
+  press(simulation, "step");
+  drawNextFrame(simulation);
+  CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(5, 1, 4, 255));
+  // A button always reads false.
+  QVERIFY(!simulation.settings()->find("poke")->value().toBool());
+
+  // Reset starts again from generation 0, even at 0 %.
+  press(simulation, "reset");
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 1);
+  CHECK_PIXEL(drawnImage(simulation), 0, 0, QColor(1, 0, 0, 255));
+
+  // With --frame-stats, the log gives the generations of each frame.
+  FrameStats::setEnabled(true);
+  press(simulation, "step");
+  drawNextFrame(simulation);
+  FrameStats::setEnabled(false);
+  QCOMPARE(simulation.frameStats()->summary().maxGenerations, 1);
+  QCOMPARE(simulation.generationCount(), 2);
+
+  // Rewinding the project starts again too.
+  simulation.rewind();
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), 1);
+
+  // And so does another seed.
+  IsfGenerator seeded(shaderOf(R"(/*{
+    "INPUTS": [ { "NAME": "seed", "TYPE": "float", "DEFAULT": 0.0 } ],
+    "PASSES": [ { "TARGET": "state", "PERSISTENT": true, "WIDTH": 1, "HEIGHT": 1 } ]
+  }*/ void main() { gl_FragColor = vec4(seed); })"));
+  seeded.setResolution(SIZE);
+  set(seeded, "speed", 0.0);
+  seeded.play();
+  drawNextFrame(seeded);
+  press(seeded, "step");
+  drawNextFrame(seeded);
+  QCOMPARE(seeded.generationCount(), 2);
+  set(seeded, "seed", 1.0);
+  drawNextFrame(seeded);
+  QCOMPARE(seeded.generationCount(), 1);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::wavesSpreadFromTheDrop()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  IsfGenerator wave(testShader(WAVE_FILE));
+  wave.setResolution(SIZE);
+  set(wave, "speed", 0.0);
+  wave.play();
+
+  // The drop, in the middle of still water.
+  const QImage start = drawnImage(wave);
+  const int middle = SIZE / 2;
+  const int far = SIZE / 2 - WAVE_REACH;
+  QVERIFY(start.pixelColor(middle, middle).red() > STILL_WATER + WAVE_MARGIN);
+  QVERIFY(qAbs(start.pixelColor(far, middle).red() - STILL_WATER) <= 1);
+
+  // Its waves reach further, the same in every direction.
+  for (int i = 0; i < WAVE_GENERATIONS; i++)
+    press(wave, "step");
+  const QImage later = drawnImage(wave);
+  QCOMPARE(wave.generationCount(), WAVE_GENERATIONS + 1);
+  QVERIFY(qAbs(later.pixelColor(far, middle).red() - STILL_WATER) > WAVE_MARGIN);
+  QVERIFY(qAbs(later.pixelColor(far, middle).red() - later.pixelColor(middle, far).red()) <= WAVE_MARGIN);
+  QVERIFY(later.pixelColor(middle, middle).red() < start.pixelColor(middle, middle).red());
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::excitableMediumStaysInItsStates()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  IsfGenerator medium(testShader(EXCITABLE_FILE));
+  medium.setResolution(SIZE);
+  set(medium, "speed", 0.0);
+  medium.play();
+  drawnImage(medium);
+  for (int i = 0; i < EXCITABLE_GENERATIONS; i++)
+    press(medium, "step");
+  const QImage image = drawnImage(medium);
+  QCOMPARE(medium.generationCount(), EXCITABLE_GENERATIONS + 1);
+
+  // Every cell in one of its four states, black, white or one of two reds; and the front lives on.
+  const QList<QColor> states({ QColor(0, 0, 0), QColor(255, 255, 255), QColor(170, 0, 0), QColor(85, 0, 0) });
+  int excited = 0;
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 0; x < image.width(); x++)
+    {
+      const QColor color = image.pixelColor(x, y);
+      bool known = false;
+      for (const QColor& state : states)
+        known |= closeColors(color, state);
+      QVERIFY2(known, qPrintable(QString("pixel (%1, %2) is %3").arg(x).arg(y).arg(color.name())));
+      if (closeColors(color, QColor(255, 255, 255)))
+        excited++;
+    }
+  QVERIFY(excited > 0);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::simulationsSaveTheirSpeedOnly()
+{
+  IsfGenerator simulation(testShader(COUNTER_FILE));
+  set(simulation, "speed", 0.5);
+  QJsonObject saved;
+  simulation.write(saved);
+  QCOMPARE(saved.value("speed").toDouble(), 0.5);
+  QVERIFY(!saved.contains("reset"));
+  QVERIFY(!saved.contains("step"));
+  QVERIFY(!saved.contains("poke"));
+
+  IsfGenerator read(testShader(COUNTER_FILE));
+  read.read(saved);
+  QCOMPARE(read.settings()->find("speed")->value().toDouble(), 0.5);
+}
+
+void TestGenerators::simulationsSleepWhenHidden()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  IsfGenerator simulation(testShader(COUNTER_FILE));
+  simulation.setResolution(SIZE);
+  simulation.play();
+  drawNextFrame(simulation);
+  const int twoFrames = int(std::ceil(2 * COUNTER_RATE / FrameCounter::framesPerSecond()));
+
+  // A slow frame: the time beyond two frames is dropped.
+  QTest::qWait(SLOW_FRAME_MS);
+  int before = simulation.generationCount();
+  drawNextFrame(simulation);
+  QVERIFY(simulation.generationCount() > before);
+  QVERIFY(simulation.generationCount() - before <= twoFrames);
+
+  // Hidden, no view draws it: frames pass, and nothing is computed.
+  before = simulation.generationCount();
+  for (int i = 0; i < HIDDEN_FRAMES; i++)
+    FrameCounter::advance();
+  QTest::qWait(SLOW_FRAME_MS);
+  QCOMPARE(simulation.generationCount(), before);
+  // Shown again, it resumes where it was, without catching up.
+  drawNextFrame(simulation);
+  QVERIFY(simulation.generationCount() - before <= twoFrames);
+
+  // Paused with the project, it stops.
+  simulation.pause();
+  before = simulation.generationCount();
+  QTest::qWait(SLOW_FRAME_MS);
+  drawNextFrame(simulation);
+  QCOMPARE(simulation.generationCount(), before);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
 void TestGenerators::isfGeneratorMakesItsIcon()
 {
   OffscreenContext gl;
@@ -1331,6 +1907,44 @@ void TestGenerators::isfGeneratorMakesItsIcon()
   const QImage icon = generator.getIcon().pixmap(MM::MAPPING_LIST_ICON_SIZE).toImage();
   QVERIFY(!icon.isNull());
   QVERIFY(closeColors(icon.pixelColor(0, 0), QColor(255, 128, 128, 64)));
+}
+
+void TestGenerators::simulationIconWaitsForTheSimulation()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // The counter makes 60 generations a second: its icon is taken after 120.
+  IsfGenerator simulation(testShader(COUNTER_FILE));
+  simulation.setResolution(SIZE);
+  set(simulation, "speed", 0.0);
+  simulation.play();
+  QSignalSpy iconChanged(&simulation, &Source::iconChanged);
+
+  // The first image stands in.
+  drawnImage(simulation);
+  QCOMPARE(iconChanged.count(), 1);
+  advanced(simulation, ICON_WAIT_GENERATIONS / 2);
+  QCOMPARE(iconChanged.count(), 1);
+
+  // Two seconds of simulation later, the icon shows what it became, once.
+  advanced(simulation, ICON_WAIT_GENERATIONS);
+  QCOMPARE(iconChanged.count(), 2);
+  const QImage icon = simulation.getIcon().pixmap(MM::MAPPING_LIST_ICON_SIZE).toImage();
+  QVERIFY(icon.pixelColor(0, 0).red() > ICON_WAIT_GENERATIONS / 2);
+  advanced(simulation, 1);
+  QCOMPARE(iconChanged.count(), 2);
+
+  // Reset waits again.
+  QVERIFY(simulation.settings()->find("reset")->setValue(true));
+  drawnImage(simulation);
+  advanced(simulation, ICON_WAIT_GENERATIONS / 2);
+  QCOMPARE(iconChanged.count(), 2);
+  advanced(simulation, ICON_WAIT_GENERATIONS);
+  QCOMPARE(iconChanged.count(), 3);
 }
 
 void TestGenerators::isfGeneratorSavesItsSettings()
@@ -1362,6 +1976,89 @@ void TestGenerators::isfGeneratorSavesItsSettings()
   IsfGenerator changed(shader);
   QTest::ignoreMessage(QtWarningMsg, QRegularExpression("changed since the project was saved"));
   changed.read(saved);
+}
+
+/// A shader whose choice Look sets two of its inputs, and leaves the third alone.
+const char* const PRESETS_SHADER = R"(/*{
+  "INPUTS": [
+    { "NAME": "look", "TYPE": "long", "VALUES": [0, 1, 2], "LABELS": ["Calm", "Wild", "Custom"],
+      "PRESETS": [ { "amount": 0.25, "lively": false }, { "amount": 2.0, "lively": true }, {} ] },
+    { "NAME": "amount", "TYPE": "float", "MIN": 0.0, "MAX": 4.0, "DEFAULT": 0.25 },
+    { "NAME": "lively", "TYPE": "bool", "DEFAULT": false },
+    { "NAME": "other", "TYPE": "float", "MIN": 0.0, "MAX": 1.0, "DEFAULT": 0.5 }
+  ]
+}*/
+void main() { gl_FragColor = vec4(amount, lively ? 1.0 : 0.0, other, 1.0); }
+)";
+
+void TestGenerators::isfPresetsSetAndFollowTheirInputs()
+{
+  const IsfGenerator::ShaderPtr shader = shaderOf(PRESETS_SHADER);
+  QVERIFY2(shader->isValid(), qPrintable(shader->error()));
+  IsfGenerator generator(shader);
+  SettingGroup* settings = generator.settings();
+  auto look = [settings]() { return settings->find("look")->value().toString(); };
+
+  // The choice shows what the defaults of its inputs match.
+  QCOMPARE(look(), QString("calm"));
+  QCOMPARE(generator.matchingPreset("look"), QString("calm"));
+  QCOMPARE(generator.matchingPreset("other"), QString());
+
+  // An option sets its inputs, and nothing else.
+  set(generator, "other", 0.75);
+  set(generator, "look", "wild");
+  QCOMPARE(settings->find("amount")->value().toDouble(), 2.0);
+  QCOMPARE(settings->find("lively")->value().toBool(), true);
+  QCOMPARE(settings->find("other")->value().toDouble(), 0.75);
+  QCOMPARE(look(), QString("wild"));
+
+  // The choice follows its inputs, however they are changed, and says so.
+  QSignalSpy spy(&generator, &Element::settingChanged);
+  set(generator, "amount", 1.5);
+  QCOMPARE(look(), QString("custom"));
+  bool lookNotified = false;
+  for (const QList<QVariant>& arguments : spy)
+    lookNotified = lookNotified || arguments.at(1).toString() == "look";
+  QVERIFY(lookNotified);
+  set(generator, "amount", 0.25);
+  QCOMPARE(look(), QString("custom"));
+  set(generator, "lively", false);
+  QCOMPARE(look(), QString("calm"));
+  // An input that no preset sets changes nothing to it.
+  set(generator, "other", 0.1);
+  QCOMPARE(look(), QString("calm"));
+
+  // The option of one's own values brings back the last of them.
+  set(generator, "amount", 3.0);
+  set(generator, "lively", true);
+  set(generator, "look", "calm");
+  QCOMPARE(settings->find("amount")->value().toDouble(), 0.25);
+  set(generator, "look", "custom");
+  QCOMPARE(settings->find("amount")->value().toDouble(), 3.0);
+  QCOMPARE(settings->find("lively")->value().toBool(), true);
+  QCOMPARE(look(), QString("custom"));
+
+  // The values are saved, not the choice.
+  QJsonObject saved;
+  generator.write(saved);
+  QVERIFY(!saved.contains("look"));
+  QCOMPARE(saved.value("amount").toDouble(), 3.0);
+  IsfGenerator read(shader);
+  read.read(saved);
+  QCOMPARE(read.settings()->find("look")->value().toString(), QString("custom"));
+  QCOMPARE(read.settings()->find("amount")->value().toDouble(), 3.0);
+
+  // Values read that match a preset show it; a project that names the choice changes nothing.
+  saved.insert("amount", 2.0);
+  saved.insert("look", "calm");
+  IsfGenerator wild(shader);
+  wild.read(saved);
+  QCOMPARE(wild.settings()->find("look")->value().toString(), QString("wild"));
+  QCOMPARE(wild.settings()->find("amount")->value().toDouble(), 2.0);
+  // They are not the user's own: with none, the option of one's own keeps the current values.
+  set(wild, "look", "custom");
+  QCOMPARE(wild.settings()->find("amount")->value().toDouble(), 2.0);
+  QCOMPARE(wild.settings()->find("look")->value().toString(), QString("custom"));
 }
 
 void TestGenerators::isfTimeBaseDoesNotJumpWhenSpeedChanges()
@@ -1404,21 +2101,24 @@ void TestGenerators::shaderLibraryRefusesOnlyTheBadFiles()
   QVERIFY(folder.isValid());
   writeFile(folder.filePath("good.fs"), ALL_INPUTS_SHADER);
   writeFile(folder.filePath("two-passes.fs"), R"(/*{ "PASSES": [ { "TARGET": "a" }, {} ] }*/ void main() {})");
+  writeFile(folder.filePath("imported.fs"), R"(/*{ "IMPORTED": { "a": { "PATH": "a.png" } } }*/ void main() {})");
   writeFile(folder.filePath("no-header.fs"), "void main() { gl_FragColor = vec4(1.0); }");
   writeFile(folder.filePath("ignored.txt"), ALL_INPUTS_SHADER);
 
-  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: two-passes.fs has 2 passes"));
+  QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: imported.fs imports images"));
   QTest::ignoreMessage(QtWarningMsg, QRegularExpression("Shader refused: no-header.fs"));
-  QCOMPARE(ShaderLibrary::loadFolder(folder.path(), "test.library:"), 1);
+  QCOMPARE(ShaderLibrary::loadFolder(folder.path(), "test.library:"), 2);
 
   SourceTypeRegistry& registry = SourceTypeRegistry::instance();
   QVERIFY(registry.find("test.library:good.fs"));
-  QVERIFY(!registry.find("test.library:two-passes.fs"));
+  QVERIFY(registry.find("test.library:two-passes.fs"));
+  QVERIFY(!registry.find("test.library:imported.fs"));
   QVERIFY(!registry.find("test.library:no-header.fs"));
   QScopedPointer<Source> source(registry.create("test.library:good.fs", NULL_UID));
   QVERIFY(qobject_cast<IsfGenerator*>(source.data()));
   QCOMPARE(registry.nameOf(source.data()), QString("Good"));
   registry.remove("test.library:good.fs");
+  registry.remove("test.library:two-passes.fs");
 }
 
 namespace {
@@ -1559,6 +2259,16 @@ GeneratorPtr stillGradient()
   return gradient;
 }
 
+/// Returns true when every pixel of an image is of the colour, to a level of 8 bits.
+bool isPlain(const QImage& image, const QColor& color)
+{
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 0; x < image.width(); x++)
+      if (!closeColors(image.pixelColor(x, y), color, 1))
+        return false;
+  return true;
+}
+
 /// Returns the number of runs of one colour along a row of an image, or along a column.
 int runCount(const QImage& image, int index, bool alongRow)
 {
@@ -1640,8 +2350,23 @@ int blendedPixels(const QImage& image, int index, const QList<QColor>& colors, b
 /// The marks around the palette block of the shaders, and the inputs it reads.
 const QString PALETTE_BEGIN = QStringLiteral("// ---- BEGIN MapMap palette");
 const QString PALETTE_END = QStringLiteral("// ---- END MapMap palette ----");
+
+/// The pass that computes the colours of the palette, and its width: two pixels for each of the
+/// twelve colours of the spectrum.
+const QString PALETTE_PASS = QStringLiteral("palette_colors");
+
+/// The test of Contrast: two greys, the largest contrast, and how far it spreads them at least,
+/// in levels of red.
+const QColor CONTRAST_DARK(70, 70, 70);
+const QColor CONTRAST_LIGHT(150, 150, 150);
+const double MOST_CONTRAST = 2.0;
+const int CONTRAST_SPREAD = 20;
+const int PALETTE_PASS_WIDTH = 24;
 const QStringList PALETTE_INPUTS = { "palette", "color_a", "color_b", "color_c", "transition", "hue",
-                                     "reverse_colors", "saturation", "brightness" };
+                                     "reverse_colors", "saturation", "contrast", "brightness" };
+
+/// The colours of the palette, whose descriptions say where each goes in its shader.
+const QStringList PALETTE_COLORS = { "color_a", "color_b", "color_c" };
 
 } // namespace
 
@@ -1851,8 +2576,8 @@ void TestGenerators::gradientMakesStripes()
   QCOMPARE(runCount(image, insideStripe, false), 1);
   CHECK_PIXEL(image, 0, ODD_MIDDLE, ORANGE);
 
-  // The share of Color A follows the balance, to a pixel per edge.
-  set(*stripes, "balance", 0.25);
+  // The share of Color A follows the midpoint, to a pixel per edge.
+  set(*stripes, "midpoint", 0.25);
   image = drawnImage(*stripes);
   const int expected = ODD_SIZE / 4;
   const int edges = 8;
@@ -1860,7 +2585,7 @@ void TestGenerators::gradientMakesStripes()
            qPrintable(QString("%1 pixels of Color A").arg(pixelsOfColor(image, ODD_MIDDLE, ORANGE))));
 
   // At 90°, the stripes lie down.
-  set(*stripes, "balance", 0.5);
+  set(*stripes, "midpoint", 0.5);
   set(*stripes, "angle", 90.0);
   image = drawnImage(*stripes);
   QCOMPARE(nearestRunCount(image, ODD_MIDDLE, { ORANGE, TEAL }, false), 8);
@@ -1974,10 +2699,87 @@ void TestGenerators::paletteAdjustsSaturationAndBrightness()
   CHECK_PIXEL(drawnImage(*gradient), 0, ODD_MIDDLE, QColor(0, 0, 0));
 }
 
+void TestGenerators::paletteContrastSpreadsItsLightness()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Two greys, the darker on the left: Contrast spreads them apart around their middle, or
+  // draws them together, down to one grey at 0.
+  GeneratorPtr gradient = stillGradient();
+  set(*gradient, "mirror", false);
+  set(*gradient, "color_a", CONTRAST_DARK);
+  set(*gradient, "color_b", CONTRAST_LIGHT);
+  QImage image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), CONTRAST_DARK, GRADIENT_TOLERANCE));
+  QVERIFY(closeColors(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), CONTRAST_LIGHT, GRADIENT_TOLERANCE));
+
+  set(*gradient, "contrast", MOST_CONTRAST);
+  image = drawnImage(*gradient);
+  QVERIFY(image.pixelColor(0, ODD_MIDDLE).red() < CONTRAST_DARK.red() - CONTRAST_SPREAD);
+  QVERIFY(image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE).red() > CONTRAST_LIGHT.red() + CONTRAST_SPREAD);
+
+  set(*gradient, "contrast", 0.0);
+  image = drawnImage(*gradient);
+  QVERIFY(closeColors(image.pixelColor(0, ODD_MIDDLE), image.pixelColor(ODD_SIZE - 1, ODD_MIDDLE), 1));
+  QVERIFY(image.pixelColor(0, ODD_MIDDLE).red() > CONTRAST_DARK.red());
+  QVERIFY(image.pixelColor(0, ODD_MIDDLE).red() < CONTRAST_LIGHT.red());
+}
+
+void TestGenerators::continuousPalettesAlwaysBlend()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // Softness counts for the palettes of two or three colours; the others, steps along one
+  // scale, always blend: sharp, they are drawn as blended.
+  GeneratorPtr gradient = stillGradient();
+  for (const char* palette : { "two_colors", "three_colors", "analogous", "complementary", "triadic" })
+  {
+    set(*gradient, "palette", palette);
+    QVERIFY2(gradient->settings()->find("softness")->isActive(), palette);
+  }
+  for (const char* palette : { "monochromatic", "spectrum", "grayscale" })
+  {
+    set(*gradient, "palette", palette);
+    QVERIFY2(!gradient->settings()->find("softness")->isActive(), palette);
+    set(*gradient, "softness", 1.0);
+    const QImage blended = drawnImage(*gradient);
+    set(*gradient, "softness", 0.0);
+    const QImage sharp = drawnImage(*gradient);
+    QCOMPARE(sharp, blended);
+  }
+}
+
+void TestGenerators::midpointEndsGiveOneColor()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // At 0, the last colour everywhere; at 1, the first; swapped with the colours reversed;
+  // sharp or blended.
+  GeneratorPtr gradient = stillGradient();
+  for (const bool reversed : { false, true })
+    for (const double softness : { 0.0, 1.0 })
+    {
+      set(*gradient, "reverse_colors", reversed);
+      set(*gradient, "softness", softness);
+      set(*gradient, "midpoint", 0.0);
+      QVERIFY(isPlain(drawnImage(*gradient), reversed ? ORANGE : TEAL));
+      set(*gradient, "midpoint", 1.0);
+      QVERIFY(isPlain(drawnImage(*gradient), reversed ? TEAL : ORANGE));
+    }
+}
+
 void TestGenerators::paletteIsTheSameInEveryShader()
 {
   // The shipped shaders that have a palette have the same block of GLSL and the same inputs,
-  // but for the palette chosen by default.
+  // but for the palette chosen by default and the descriptions of the colours, which say where
+  // each goes in its shader; and the pass that computes its colours, as wide as the block
+  // says.
   QString firstBlock;
   QJsonArray firstInputs;
   int withPalette = 0;
@@ -2003,10 +2805,24 @@ void TestGenerators::paletteIsTheSameInEveryShader()
       if (PALETTE_INPUTS.contains(input.value("NAME").toString()))
       {
         input.remove("DEFAULT");
+        if (PALETTE_COLORS.contains(input.value("NAME").toString()))
+          input.remove("DESCRIPTION");
         inputs.append(input);
       }
     }
     QCOMPARE(inputs.size(), PALETTE_INPUTS.size());
+    int palettePasses = 0;
+    for (const QJsonValue& value : header.value("PASSES").toArray())
+    {
+      const QJsonObject pass = value.toObject();
+      if (pass.value("TARGET").toString() != PALETTE_PASS)
+        continue;
+      QCOMPARE(pass.value("WIDTH").toInt(), PALETTE_PASS_WIDTH);
+      QCOMPARE(pass.value("HEIGHT").toInt(), 1);
+      palettePasses++;
+    }
+    QVERIFY2(palettePasses == 1, qPrintable(fileName + " has no pass for the colours of its palette"));
+    QVERIFY(block.contains(QString("const float PALETTE_COLUMNS = %1.0;").arg(PALETTE_PASS_WIDTH)));
     if (withPalette == 0)
     {
       firstBlock = block;
@@ -2048,6 +2864,701 @@ void TestGenerators::noiseIsTheSameAtTheSameMoment()
 
   // Black and white by default.
   QCOMPARE(QColor(kinds.at(2).pixel(ODD_MIDDLE, ODD_MIDDLE)).saturation(), 0);
+}
+
+namespace {
+
+/// The presets of Reaction Diffusion, and the seeds its test of life tries.
+const QStringList REACTION_DIFFUSION_STYLES = { "embers", "reef", "cinders", "magma", "spots", "coral", "holes",
+                                                "sprinkles", "brain", "mold", "noodles", "twigs", "veining", "pebbles" };
+const QList<int> LIFE_SEEDS = { 1, 2, 3, 42, 999 };
+
+/// Generations after which a preset must still live, and a while of three seconds.
+const int LIFE_GENERATIONS = 5000;
+const int MOVING_GENERATIONS = 1080;
+
+/// A change of preset: the generations a pattern is left to settle before it, those it is
+/// followed after it, and between two looks at the image, fewer than the watch waits before
+/// it sows drops again, so that an image that became empty is seen empty.
+const int SETTLING_GENERATIONS = 9000;
+const int CHANGE_GENERATIONS = 4500;
+const int LOOK_GENERATIONS = 300;
+
+/// The style keeps the pattern alive: a copy of the shader whose feeds are all so low that every
+/// pattern dies out, the generations it is given to do so, and those within which the drops
+/// sown again show.
+const char* const LIVING_FEED = "const float FEED_LEFT = 0.015;";
+const char* const DEAD_FEED = "const float FEED_LEFT = 0.0001;";
+const char* const LIVING_FEED_RIGHT = "const float FEED_RIGHT = 0.0975;";
+const char* const DEAD_FEED_RIGHT = "const float FEED_RIGHT = 0.0001;";
+const int DYING_GENERATIONS = 3000;
+const int SOWN_AGAIN_GENERATIONS = 3000;
+const int SOWN_AGAIN_LOOK_GENERATIONS = 90;
+
+/// The test of the motions: a preset that ends up still, the generations it is left to
+/// settle, and those over which Drift and Flow keep it changing, looked at every so many.
+const char* const STILL_STYLE = "holes";
+const int MOTION_SETTLING_GENERATIONS = 9000;
+const int MOTION_GENERATIONS = 7200;
+const int MOTION_LOOK_GENERATIONS = 360;
+
+/// The test of Add Drop on an empty image: the generations after which its drop must still be
+/// seen, a second and then ten seconds, and the preset whose pattern does not grow from it;
+/// Twigs keeps one spot.
+const int ADDED_SHORT_LIFE = 360;
+const int ADDED_LONG_LIFE = 3600;
+const char* const ADDED_DROP_KEEPS_ONE_SPOT = "twigs";
+
+/// The test of Midpoint: the generations the pattern grows for, and the midpoints tried, from
+/// the thickest pattern to the thinnest.
+const int MIDPOINT_GENERATIONS = 1800;
+const double TRIED_MIDPOINTS[] = { 0.2, 0.5, 0.8 };
+
+/// The test of the smoothed reading: a grid of 128 cells shown on an image of 1024 pixels, 8
+/// pixels to a cell; the columns of pixels that fall on the middles of the cells, where the
+/// straight blend between four cells bends; the generations the pattern grows for; and how much
+/// more the shade may bend there than elsewhere, on average.
+const int SMOOTH_GRID = 128;
+const int SMOOTH_IMAGE = 1024;
+const int SMOOTH_PIXELS_PER_CELL = SMOOTH_IMAGE / SMOOTH_GRID;
+const int SMOOTH_GENERATIONS = 1800;
+const double MOST_BEND_RATIO = 1.5;
+
+/// The largest drop, in cells, which the samples of the image see.
+const double LARGEST_DROP = 26.0;
+
+/// Densities of the drops of the start, below and above the 20 % of the file.
+const double FEW_START_DROPS = 0.02;
+const double MANY_START_DROPS = 0.6;
+
+/// The test of Drop Density: the densities and the sizes of drops it is tried with, the
+/// grid sizes, 0 for Follow Resolution, the image it follows then, and the bounds of the share
+/// of the image the drops cover, times the density: below it, as drops overlap, and a little
+/// above it, as the samples of the image are few. Each grid is drawn at its own size, a pixel
+/// for a cell, so that the drawing does not spread the drops.
+const double TRIED_DENSITIES[] = { 0.1, 0.3 };
+const double TRIED_DROP_SIZES[] = { 4.0, 26.0 };
+const int TRIED_GRID_SIZES[] = { 128, 256, 512, 1024, 0 };
+const int FOLLOWED_RESOLUTION = 128;
+const double LEAST_COVER = 0.6;
+const double MOST_COVER = 1.15;
+
+/// A rectangular image, twice as wide as high, drawn a pixel for a cell at a Grid Size of its
+/// height, and the density tried on it.
+const int WIDE_WIDTH = 512;
+const int WIDE_HEIGHT = 256;
+const double WIDE_DENSITY = 0.3;
+
+/// The test of Drop Size on grids of every size: the grid of the file, the other grids, how far
+/// the cells a drop covers may differ from those on the first, as its place falls otherwise
+/// between the cells, and the presets whose drops of the start died out on those grids when
+/// Drop Size counted in parts of the grid, left the generations of ten seconds.
+const int REFERENCE_GRID_SIZE = 256;
+const int OTHER_GRID_SIZES[] = { 128, 1024 };
+const double SAME_DROP_TOLERANCE = 0.1;
+const char* const FRAGILE_PRESETS[] = { "spots", "cinders", "sprinkles" };
+const int OTHER_GRID_LIFE = 3600;
+
+/// A difference of red, out of 255, that is a change; and the least spread of red, between
+/// the darkest and the lightest pixel, of an image that is not plain.
+const int CHANGE_LEVEL = 8;
+const int PLAIN_SPREAD = 32;
+
+/// One pixel in so many, across and down, is compared.
+const int SAMPLE_STEP = 4;
+
+/// Returns how many pixels of an image are lighter than black, the colour of an empty image.
+int coveredPixels(const QImage& image)
+{
+  int covered = 0;
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 0; x < image.width(); x++)
+      if (image.pixelColor(x, y).red() > CHANGE_LEVEL)
+        covered++;
+  return covered;
+}
+
+/// Returns a new Reaction Diffusion, drawn at the size of the tests and stopped: its
+/// generations go by Step only.
+std::unique_ptr<IsfGenerator> stoppedReactionDiffusion()
+{
+  std::unique_ptr<IsfGenerator> rd(qobject_cast<IsfGenerator*>(shipped("reaction-diffusion.fs").release()));
+  if (rd)
+  {
+    rd->setResolution(SIZE);
+    rd->settings()->find("speed")->setValue(0.0);
+    rd->play();
+  }
+  return rd;
+}
+
+/// Returns the spread of red of an image, between its darkest and its lightest pixel.
+int redSpread(const QImage& image)
+{
+  int low = 255;
+  int high = 0;
+  for (int y = 0; y < image.height(); y += SAMPLE_STEP)
+    for (int x = 0; x < image.width(); x += SAMPLE_STEP)
+    {
+      low = qMin(low, image.pixelColor(x, y).red());
+      high = qMax(high, image.pixelColor(x, y).red());
+    }
+  return high - low;
+}
+
+/// Returns how many pixels changed from one image to the other.
+int changedPixels(const QImage& before, const QImage& after)
+{
+  int changed = 0;
+  for (int y = 0; y < before.height(); y += SAMPLE_STEP)
+    for (int x = 0; x < before.width(); x += SAMPLE_STEP)
+      if (qAbs(before.pixelColor(x, y).red() - after.pixelColor(x, y).red()) > CHANGE_LEVEL)
+        changed++;
+  return changed;
+}
+
+/// Returns a new generator of a shader shipped with MapMap, read from its file and not from
+/// the registry: what the file declares is checked also on a machine whose graphics card
+/// refuses the shader (see FloatImages). Null when the file is not found or not valid.
+GeneratorPtr shippedFromItsFile(const char* fileName)
+{
+  QStringList folders = ShaderLibrary::shippedFolders();
+  folders << ShaderLibrary::BUILT_IN_FOLDER;
+  for (const QString& folder : folders)
+  {
+    const QString path = QDir(folder).filePath(QLatin1String(fileName));
+    if (!QFile::exists(path))
+      continue;
+    const IsfGenerator::ShaderPtr shader(
+        new IsfShader(IsfShader::fromFile(path, ShaderLibrary::SHIPPED_ID_PREFIX + QLatin1String(fileName))));
+    if (!shader->isValid())
+    {
+      qWarning() << shader->error();
+      return GeneratorPtr();
+    }
+    return GeneratorPtr(new IsfGenerator(shader));
+  }
+  return GeneratorPtr();
+}
+
+} // namespace
+
+void TestGenerators::reactionDiffusionDeclaresItsSettings()
+{
+  GeneratorPtr rd = shippedFromItsFile("reaction-diffusion.fs");
+  QVERIFY(rd);
+  const QStringList paths = leafPaths(*rd);
+  // Speed of every simulation; the pattern, with Reset beside the buttons of the file; the
+  // colours, the motions, the start, the view, and Advanced, with Step.
+  QStringList expected = { "speed", "preset", "structure", "density", "reset", "clear", "add_drop" };
+  QCOMPARE(paths.mid(paths.indexOf("speed"), expected.size()), expected);
+  QVERIFY(paths.indexOf("midpoint") == paths.indexOf("softness") + 1);
+  expected = { "drift", "flow", "variation", "seed", "coverage", "drop_size", "auto_reset",
+               "position", "scale", "rotation", "neighbors", "grid_size", "step" };
+  QCOMPARE(paths.mid(paths.indexOf("drift")), expected);
+  QVERIFY(paths.indexOf("palette") > paths.indexOf("add_drop") && paths.indexOf("palette") < paths.indexOf("drift"));
+  QCOMPARE(rd->settings()->find("structure")->info().unit(), SettingInfo::Percent);
+  QCOMPARE(rd->settings()->find("density")->info().unit(), SettingInfo::Percent);
+  QCOMPARE(rd->settings()->find("position")->info().type(), SettingInfo::Point);
+  QCOMPARE(rd->settings()->find("rotation")->info().unit(), SettingInfo::Degrees);
+  QCOMPARE(rd->settings()->find("drift")->value().toDouble(), 0.0);
+  QCOMPARE(rd->settings()->find("flow")->value().toDouble(), 0.0);
+  QCOMPARE(rd->settings()->find("variation")->info().unit(), SettingInfo::Percent);
+  QCOMPARE(rd->settings()->find("auto_reset")->value().toBool(), true);
+  QCOMPARE(rd->settings()->find("coverage")->info().unit(), SettingInfo::Percent);
+  QCOMPARE(rd->settings()->find("grid_size")->value().toString(), QString("256"));
+  QCOMPARE(rd->settings()->find("drop_size")->info().type(), SettingInfo::Range);
+  QCOMPARE(rd->settings()->find("drop_size")->info().unit(), SettingInfo::Cells);
+  QCOMPARE(rd->imageShape(), Generator::RectangularImage);
+  QVERIFY(rd->settings()->find("add_drop")->info().isMomentary());
+  QVERIFY(rd->settings()->find("clear")->info().isMomentary());
+  QCOMPARE(rd->settings()->find("neighbors")->value().toString(), QString("fast"));
+
+  // The groups, in their order; Reset in Pattern and Step in Advanced, as the file says;
+  // Advanced is folded.
+  QStringList groups;
+  for (const SettingDisplayGroup& group : rd->settings()->displayGroups())
+  {
+    groups << group.id;
+    QCOMPARE(group.collapsedByDefault, group.id == "advanced");
+  }
+  QCOMPARE(groups, QStringList({ "pattern", "color", "motion", "drops", "view", "advanced" }));
+  QCOMPARE(rd->settings()->find("reset")->info().displayGroup(), QString("pattern"));
+  QCOMPARE(rd->settings()->find("step")->info().displayGroup(), QString("advanced"));
+  // From black to white by default, as Gradient, so as not to suggest colours.
+  QCOMPARE(rd->settings()->find("palette")->value().toString(), QString("two_colors"));
+  QCOMPARE(rd->settings()->find("color_a")->value().value<QColor>(), QColor(Qt::black));
+  QCOMPARE(rd->settings()->find("color_b")->value().value<QColor>(), QColor(Qt::white));
+  QCOMPARE(rd->settings()->find("speed")->info().displayGroup(), QString());
+
+  // The presets are places of Structure and Density, which are beside them: a preset sets
+  // them, and moving one makes the preset Custom. The project keeps Structure and Density.
+  Setting* preset = rd->settings()->find("preset");
+  Setting* structure = rd->settings()->find("structure");
+  Setting* density = rd->settings()->find("density");
+  QCOMPARE(preset->value().toString(), QString("spots"));
+  QVERIFY(!preset->info().isStored());
+  QVERIFY(preset->setValue("noodles"));
+  QCOMPARE(structure->value().toDouble(), 0.881);
+  QCOMPARE(density->value().toDouble(), 0.406);
+  QVERIFY(density->setValue(0.5));
+  QCOMPARE(preset->value().toString(), QString("custom"));
+  QVERIFY(density->setValue(0.406));
+  QCOMPARE(preset->value().toString(), QString("noodles"));
+  QVERIFY(structure->setValue(0.8));
+  QCOMPARE(preset->value().toString(), QString("custom"));
+  QVERIFY(structure->setValue(0.881));
+  QCOMPARE(preset->value().toString(), QString("noodles"));
+  for (const QString& named : REACTION_DIFFUSION_STYLES)
+  {
+    QVERIFY(preset->setValue(named));
+    QCOMPARE(preset->value().toString(), named);
+  }
+}
+
+void TestGenerators::reactionDiffusionStaysAlive_data()
+{
+  QTest::addColumn<QString>("style");
+  QTest::addColumn<int>("seed");
+  for (const QString& style : REACTION_DIFFUSION_STYLES)
+    for (int seed : LIFE_SEEDS)
+      QTest::newRow(qPrintable(QString("%1, seed %2").arg(style).arg(seed))) << style << seed;
+}
+
+void TestGenerators::reactionDiffusionStaysAlive()
+{
+  QFETCH(QString, style);
+  QFETCH(int, seed);
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("preset")->setValue(style));
+  QVERIFY(rd->settings()->find("seed")->setValue(seed));
+  // The whole grid, where every drop shows.
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  drawnImage(*rd);
+
+  // After 5000 generations, 5000 more and 5000 more, a pattern: it may end up still, but it does not
+  // die out.
+  QVERIFY2(redSpread(advanced(*rd, LIFE_GENERATIONS)) > PLAIN_SPREAD, "the pattern died out");
+  QVERIFY2(redSpread(advanced(*rd, LIFE_GENERATIONS)) > PLAIN_SPREAD, "the pattern died out later");
+
+  QVERIFY2(redSpread(advanced(*rd, LIFE_GENERATIONS)) > PLAIN_SPREAD, "the pattern died out at last");
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionLivesThroughAChangeOfPattern_data()
+{
+  QTest::addColumn<QString>("from");
+  QTest::addColumn<QString>("to");
+  // Changes that empty the image when feed and kill jump at once.
+  QTest::newRow("coral to spots") << "coral" << "spots";
+  QTest::newRow("holes to brain") << "holes" << "brain";
+  QTest::newRow("noodles to cinders") << "noodles" << "cinders";
+  QTest::newRow("veining to embers") << "veining" << "embers";
+}
+
+void TestGenerators::reactionDiffusionLivesThroughAChangeOfPattern()
+{
+  QFETCH(QString, from);
+  QFETCH(QString, to);
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("preset")->setValue(from));
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  drawnImage(*rd);
+  QVERIFY(redSpread(advanced(*rd, SETTLING_GENERATIONS)) > PLAIN_SPREAD);
+
+  // The style glides to that of the new preset: the pattern turns into the new one, and the image
+  // is never empty on the way.
+  QVERIFY(rd->settings()->find("preset")->setValue(to));
+  for (int generation = 0; generation < CHANGE_GENERATIONS; generation += LOOK_GENERATIONS)
+    QVERIFY2(redSpread(advanced(*rd, LOOK_GENERATIONS)) > PLAIN_SPREAD,
+             qPrintable(QString("the image became empty %1 generations after the change").arg(generation)));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionResetsItselfWhenEmpty()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // The style keeps every pattern alive: a copy of the shader where nothing lives.
+  QFile file(QDir(QStringLiteral(MAPMAP_SHADERS_SOURCE_DIR)).filePath(QStringLiteral("reaction-diffusion.fs")));
+  QVERIFY(file.open(QIODevice::ReadOnly));
+  QByteArray text = file.readAll();
+  QVERIFY(text.contains(LIVING_FEED) && text.contains(LIVING_FEED_RIGHT));
+  text.replace(LIVING_FEED, DEAD_FEED).replace(LIVING_FEED_RIGHT, DEAD_FEED_RIGHT);
+  IsfGenerator rd(IsfGenerator::ShaderPtr(new IsfShader(
+    IsfShader::fromText(text, QStringLiteral("test.shaders:dead.fs"), QStringLiteral("dead.fs")))));
+  rd.setResolution(SIZE);
+  rd.settings()->find("speed")->setValue(0.0);
+  rd.play();
+  QVERIFY(rd.settings()->find("scale")->setValue(1.0));
+  QVERIFY(rd.settings()->find("auto_reset")->setValue(false));
+  drawnImage(rd);
+
+  // The pattern dies out; Auto Reset off, the image stays empty.
+  int dying = 0;
+  while (redSpread(advanced(rd, LOOK_GENERATIONS)) > 1 && dying < DYING_GENERATIONS)
+    dying += LOOK_GENERATIONS;
+  QVERIFY2(dying < DYING_GENERATIONS, "the pattern did not die out");
+  QVERIFY2(redSpread(advanced(rd, SOWN_AGAIN_GENERATIONS)) <= 1, "drops were sown with Auto Reset off");
+
+  // On: nobody adds a drop, yet drops come back, those of the start sown again; here, they die
+  // out again.
+  QVERIFY(rd.settings()->find("auto_reset")->setValue(true));
+  bool sown = false;
+  for (int generation = 0; generation < SOWN_AGAIN_GENERATIONS && !sown; generation += SOWN_AGAIN_LOOK_GENERATIONS)
+    sown = redSpread(advanced(rd, SOWN_AGAIN_LOOK_GENERATIONS)) > PLAIN_SPREAD;
+  QVERIFY2(sown, "no drops were sown again");
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionKeepsMovingWithDriftAndFlow()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("preset")->setValue(STILL_STYLE));
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  drawnImage(*rd);
+  advanced(*rd, MOTION_SETTLING_GENERATIONS);
+
+  // At full Drift and Flow, a pattern that would end up still keeps changing, and lives.
+  QVERIFY(rd->settings()->find("drift")->setValue(1.0));
+  QVERIFY(rd->settings()->find("flow")->setValue(1.0));
+  QImage before = advanced(*rd, MOTION_LOOK_GENERATIONS);
+  for (int generation = 0; generation < MOTION_GENERATIONS; generation += MOTION_LOOK_GENERATIONS)
+  {
+    const QImage after = advanced(*rd, MOTION_LOOK_GENERATIONS);
+    QVERIFY2(redSpread(after) > PLAIN_SPREAD, qPrintable(QString("the pattern died out after %1 generations").arg(generation)));
+    QVERIFY2(changedPixels(before, after) > 0, qPrintable(QString("the pattern stopped after %1 generations").arg(generation)));
+    before = after;
+  }
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionAnswersItsButtons()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  const QImage start = drawnImage(*rd);
+  QVERIFY2(redSpread(start) > PLAIN_SPREAD, "no drops at the start");
+  const QImage grown = advanced(*rd, MOVING_GENERATIONS);
+  const int generations = rd->generationCount();
+
+  // Scale zooms at once, without a generation.
+  QVERIFY(rd->settings()->find("scale")->setValue(3.0));
+  QVERIFY(changedPixels(grown, drawnImage(*rd)) > 0);
+  QCOMPARE(rd->generationCount(), generations);
+
+  // Another style goes on from the pattern there is.
+  QVERIFY(rd->settings()->find("preset")->setValue("brain"));
+  advanced(*rd, 1);
+  QCOMPARE(rd->generationCount(), generations + 1);
+
+  // Clear empties it: the first colour everywhere, and nothing grows.
+  QVERIFY(rd->settings()->find("clear")->setValue(true));
+  const QImage cleared = advanced(*rd, 1);
+  QVERIFY(redSpread(cleared) <= 1);
+  QVERIFY(redSpread(advanced(*rd, MOVING_GENERATIONS)) <= 1);
+
+  // Add Drop throws a few drops, of a Drop Size, without starting again: the whole grid is
+  // looked at, with a drop large enough to be seen.
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  QVERIFY(rd->settings()->find("drop_size")->setValue(QPointF(LARGEST_DROP, LARGEST_DROP)));
+  const int beforeDrop = rd->generationCount();
+  QVERIFY(rd->settings()->find("add_drop")->setValue(true));
+  const QImage oneDrop = advanced(*rd, 1);
+  QVERIFY(redSpread(oneDrop) > PLAIN_SPREAD);
+  QCOMPARE(rd->generationCount(), beforeDrop + 1);
+  // A few drops of 26 cells at most, a tenth of the grid of 256, cover less than a twentieth
+  // of the image.
+  const int samples = (SIZE / SAMPLE_STEP) * (SIZE / SAMPLE_STEP);
+  const int covered = changedPixels(cleared, oneDrop);
+  QVERIFY2(covered > 0 && covered <= samples / 20, qPrintable(QString("%1 samples of %2 changed").arg(covered).arg(samples)));
+  QVERIFY(rd->settings()->find("drop_size")->setValue(rd->settings()->find("drop_size")->info().defaultValue()));
+
+  // Reset starts again from the drops of the seed.
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  QVERIFY(rd->settings()->find("scale")->setValue(rd->settings()->find("scale")->info().defaultValue()));
+  QCOMPARE(changedPixels(start, drawnImage(*rd)), 0);
+  QCOMPARE(rd->generationCount(), 1);
+
+  // Drop Density and Drop Size change the next start, not the simulation there is: the
+  // whole grid is looked at, after Reset, with fewer and smaller drops, then more and larger.
+  QVERIFY(rd->settings()->find("scale")->setValue(1.0));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const int usual = changedPixels(cleared, drawnImage(*rd));
+  const int afterReset = rd->generationCount();
+  QVERIFY(rd->settings()->find("coverage")->setValue(FEW_START_DROPS));
+  QCOMPARE(rd->generationCount(), afterReset);
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const int few = changedPixels(cleared, drawnImage(*rd));
+  QVERIFY2(few > 0 && few < usual, qPrintable(QString("%1 samples covered with few drops, %2 usually").arg(few).arg(usual)));
+  QVERIFY(rd->settings()->find("coverage")->setValue(MANY_START_DROPS));
+  QVERIFY(rd->settings()->find("drop_size")->setValue(QPointF(LARGEST_DROP, LARGEST_DROP)));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const int many = changedPixels(cleared, drawnImage(*rd));
+  QVERIFY2(many > usual, qPrintable(QString("%1 samples covered with many large drops, %2 usually").arg(many).arg(usual)));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionDropsCoverTheirDensity()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // The drops of the start cover about the share of the image that Drop Density says, small
+  // or large, on a grid of any size: the larger the drops, the fewer. Empty is black.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  for (const int grid : TRIED_GRID_SIZES)
+  {
+    const int side = grid ? grid : FOLLOWED_RESOLUTION;
+    rd->setResolution(side);
+    const int samples = (side / SAMPLE_STEP) * (side / SAMPLE_STEP);
+    QVERIFY(rd->settings()->find("grid_size")->setValue(grid ? QString::number(grid) : QString("follow_resolution")));
+    for (const double size : TRIED_DROP_SIZES)
+      for (const double density : TRIED_DENSITIES)
+      {
+        QVERIFY(rd->settings()->find("drop_size")->setValue(QPointF(size, size)));
+        QVERIFY(rd->settings()->find("coverage")->setValue(density));
+        QVERIFY(rd->settings()->find("reset")->setValue(true));
+        const QImage start = drawnImage(*rd);
+        QCOMPARE(rd->generationCount(), 1);
+        int covered = 0;
+        for (int y = 0; y < start.height(); y += SAMPLE_STEP)
+          for (int x = 0; x < start.width(); x += SAMPLE_STEP)
+            if (start.pixelColor(x, y).red() > CHANGE_LEVEL)
+              covered++;
+        const double share = double(covered) / samples;
+        QVERIFY2(share >= LEAST_COVER * density && share <= MOST_COVER * density,
+                 qPrintable(QString("grid %1, drops of %2: %3 of the image covered for a density of %4")
+                              .arg(grid).arg(size).arg(share).arg(density)));
+      }
+  }
+
+  // On a rectangular image, the grid takes its proportions, Grid Size cells along the shorter
+  // side, and the drops cover the same share of it.
+  rd->setImageSize(WIDE_WIDTH, WIDE_HEIGHT);
+  QVERIFY(rd->settings()->find("grid_size")->setValue(QString::number(WIDE_HEIGHT)));
+  QVERIFY(rd->settings()->find("drop_size")->setValue(rd->settings()->find("drop_size")->info().defaultValue()));
+  QVERIFY(rd->settings()->find("coverage")->setValue(WIDE_DENSITY));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const QImage wide = drawnImage(*rd);
+  QCOMPARE(wide.size(), QSize(WIDE_WIDTH, WIDE_HEIGHT));
+  const double wideShare = double(coveredPixels(wide)) / (WIDE_WIDTH * WIDE_HEIGHT);
+  QVERIFY2(wideShare >= LEAST_COVER * WIDE_DENSITY && wideShare <= MOST_COVER * WIDE_DENSITY,
+           qPrintable(QString("%1 of a wide image covered for a density of %2").arg(wideShare).arg(WIDE_DENSITY)));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionDropsKeepTheirSizeInCells()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // Drop Size counts on a grid of 256 cells, whatever Grid Size: Add Drop covers as many cells
+  // on a smaller grid or a larger one, each drawn a pixel for a cell.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("auto_reset")->setValue(false));
+  const auto thrownOn = [&rd](int grid) {
+    rd->setResolution(grid);
+    // Each grid starts again, so that Add Drop falls at the same generation and draws the
+    // same drops, then Clear empties it.
+    rd->settings()->find("grid_size")->setValue(QString::number(grid));
+    rd->settings()->find("reset")->setValue(true);
+    advanced(*rd, 1);
+    rd->settings()->find("clear")->setValue(true);
+    advanced(*rd, 1);
+    rd->settings()->find("add_drop")->setValue(true);
+    return coveredPixels(advanced(*rd, 1));
+  };
+  const int reference = thrownOn(REFERENCE_GRID_SIZE);
+  QVERIFY(reference > 0);
+  for (const int grid : OTHER_GRID_SIZES)
+  {
+    const int thrown = thrownOn(grid);
+    QVERIFY2(qAbs(thrown - reference) <= SAME_DROP_TOLERANCE * reference,
+             qPrintable(QString("%1 cells thrown on a grid of %2, %3 on one of %4").arg(thrown).arg(grid).arg(reference).arg(REFERENCE_GRID_SIZE)));
+  }
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionLivesOnOtherGrids_data()
+{
+  QTest::addColumn<QString>("style");
+  QTest::addColumn<int>("grid");
+  for (const int grid : OTHER_GRID_SIZES)
+    for (const char* const style : FRAGILE_PRESETS)
+      QTest::newRow(qPrintable(QString("%1 %2").arg(style).arg(grid))) << QString(style) << grid;
+}
+
+void TestGenerators::reactionDiffusionLivesOnOtherGrids()
+{
+  QFETCH(QString, style);
+  QFETCH(int, grid);
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // On a smaller grid or a larger one, the drops of the start still live after ten seconds,
+  // Auto Reset off, in the presets that are the first to die out.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  rd->setResolution(grid);
+  QVERIFY(rd->settings()->find("auto_reset")->setValue(false));
+  QVERIFY(rd->settings()->find("grid_size")->setValue(QString::number(grid)));
+  QVERIFY(rd->settings()->find("preset")->setValue(style));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  QVERIFY2(coveredPixels(advanced(*rd, OTHER_GRID_LIFE)) > 0, "the drops of the start died out within ten seconds");
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionGrowsFromAddedDrops_data()
+{
+  QTest::addColumn<QString>("style");
+  for (const QString& style : REACTION_DIFFUSION_STYLES)
+    QTest::newRow(qPrintable(style)) << style;
+}
+
+void TestGenerators::reactionDiffusionGrowsFromAddedDrops()
+{
+  QFETCH(QString, style);
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // After Clear, the drop of Add Drop is seen to live in every preset, Auto Reset off: the
+  // pattern grows from it, but in Twigs, which keeps one spot.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("auto_reset")->setValue(false));
+  QVERIFY(rd->settings()->find("preset")->setValue(style));
+  advanced(*rd, 1);
+  QVERIFY(rd->settings()->find("clear")->setValue(true));
+  QCOMPARE(coveredPixels(advanced(*rd, 1)), 0);
+  QVERIFY(rd->settings()->find("add_drop")->setValue(true));
+  const int thrown = coveredPixels(advanced(*rd, 1));
+  QVERIFY(thrown > 0);
+  const int afterASecond = coveredPixels(advanced(*rd, ADDED_SHORT_LIFE));
+  QVERIFY2(afterASecond > 0, "the drop died out within a second");
+  const int afterTenSeconds = coveredPixels(advanced(*rd, ADDED_LONG_LIFE - ADDED_SHORT_LIFE));
+  QVERIFY2(afterTenSeconds > 0, "the drop died out within ten seconds");
+  if (style != QLatin1String(ADDED_DROP_KEEPS_ONE_SPOT))
+    QVERIFY2(afterTenSeconds > thrown, qPrintable(QString("%1 pixels thrown, %2 after ten seconds").arg(thrown).arg(afterTenSeconds)));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionMidpointMovesTheEdge()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // Sharp black and white: the lower the midpoint, the more of the pattern is white, the
+  // simulation unchanged.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  QVERIFY(rd->settings()->find("softness")->setValue(0.0));
+  advanced(*rd, MIDPOINT_GENERATIONS);
+  int previous = SIZE * SIZE + 1;
+  for (const double midpoint : TRIED_MIDPOINTS)
+  {
+    QVERIFY(rd->settings()->find("midpoint")->setValue(midpoint));
+    const int white = coveredPixels(drawnImage(*rd));
+    QVERIFY2(white < previous, qPrintable(QString("%1 pixels lit at a midpoint of %2, %3 before").arg(white).arg(midpoint).arg(previous)));
+    previous = white;
+  }
+
+  // At the ends, one colour, the empty cells included: white at 0, black at 1.
+  QVERIFY(rd->settings()->find("midpoint")->setValue(0.0));
+  QCOMPARE(coveredPixels(drawnImage(*rd)), SIZE * SIZE);
+  QVERIFY(rd->settings()->find("midpoint")->setValue(1.0));
+  QCOMPARE(coveredPixels(drawnImage(*rd)), 0);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::reactionDiffusionShowsLargeCellsSmoothly()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+  if (!FloatImages::isSupported())
+    QSKIP("No images of floating-point numbers on this machine");
+
+  // Blended, on cells of 8 pixels: the shade bends as much on the middles of the cells as
+  // between them. A straight blend between four cells would bend there only.
+  std::unique_ptr<IsfGenerator> rd = stoppedReactionDiffusion();
+  QVERIFY(rd);
+  rd->setResolution(SMOOTH_IMAGE);
+  QVERIFY(rd->settings()->find("grid_size")->setValue(QString::number(SMOOTH_GRID)));
+  QVERIFY(rd->settings()->find("reset")->setValue(true));
+  const QImage image = advanced(*rd, SMOOTH_GENERATIONS);
+  double onMiddles = 0.0;
+  double elsewhere = 0.0;
+  int middles = 0;
+  int others = 0;
+  for (int y = 0; y < image.height(); y++)
+    for (int x = 1; x + 1 < image.width(); x++)
+    {
+      const int bend = std::abs(image.pixelColor(x - 1, y).red() - 2 * image.pixelColor(x, y).red()
+                                + image.pixelColor(x + 1, y).red());
+      const int column = x % SMOOTH_PIXELS_PER_CELL;
+      if (column == SMOOTH_PIXELS_PER_CELL / 2 - 1 || column == SMOOTH_PIXELS_PER_CELL / 2)
+      {
+        onMiddles += bend;
+        middles++;
+      }
+      else
+      {
+        elsewhere += bend;
+        others++;
+      }
+    }
+  const double ratio = (onMiddles / middles) / (elsewhere / others);
+  QVERIFY2(ratio < MOST_BEND_RATIO, qPrintable(QString("the shade bends %1 times more on the middles of the cells").arg(ratio)));
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 
 void TestGenerators::colorWheelFoldsItsSeldomChangedGroups()
@@ -2119,8 +3630,9 @@ void TestGenerators::patternsBlendThroughTheHues()
   if (!gl.ok)
     QSKIP("No desktop OpenGL context available");
 
-  // Gradient: Perceptual, a straight line in OKLab, from red to green through orange, losing
-  // red as it gains green; Hue, the shorter way round the hues, keeps all the red longer.
+  // Gradient: Linear, a straight line in OKLab, from red to green through orange, losing red
+  // as it gains green; Circular, round the hues in the order of the rainbow, keeps all the red
+  // longer; Reverse Circular goes the other way, through violet and blue.
   GeneratorPtr gradient = shipped("gradient.fs");
   gradient->setResolution(ODD_SIZE);
   set(*gradient, "speed", 0.0);
@@ -2128,9 +3640,12 @@ void TestGenerators::patternsBlendThroughTheHues()
   set(*gradient, "color_b", PURE_GREEN);
   HuesFound found = huesIn(drawnImage(*gradient));
   QVERIFY(found.orange && !found.vividOrange && !found.blue);
-  set(*gradient, "transition", "hue");
+  set(*gradient, "transition", "circular");
   found = huesIn(drawnImage(*gradient));
   QVERIFY(found.orange && found.vividOrange && !found.blue);
+  set(*gradient, "transition", "reverse_circular");
+  found = huesIn(drawnImage(*gradient));
+  QVERIFY(!found.orange && found.blue);
 
   // Noise: as Blend says, the longer way round too.
   GeneratorPtr noise = shipped("noise.fs");

@@ -13,6 +13,7 @@ HEADERS += $$PWD/BlendMode.h \
     $$PWD/MediaCues.h \
     $$PWD/Generator.h \
     $$PWD/IsfShader.h \
+    $$PWD/IsfExpression.h \
     $$PWD/Phase.h \
     $$PWD/ShaderLibrary.h \
     $$PWD/IsfGenerator.h \
@@ -21,6 +22,9 @@ HEADERS += $$PWD/BlendMode.h \
     $$PWD/TextGenerator.h \
     $$PWD/GamepadEvent.h \
     $$PWD/IntermediateImage.h \
+    $$PWD/PassImages.h \
+    $$PWD/SimulationClock.h \
+    $$PWD/FloatImages.h \
     $$PWD/Group.h \
     $$PWD/Layer.h \
     $$PWD/Link.h \
@@ -61,6 +65,7 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/MediaCues.cpp \
     $$PWD/Generator.cpp \
     $$PWD/IsfShader.cpp \
+    $$PWD/IsfExpression.cpp \
     $$PWD/Phase.cpp \
     $$PWD/ShaderLibrary.cpp \
     $$PWD/ShaderStrings.cpp \
@@ -70,6 +75,9 @@ SOURCES += $$PWD/Commands.cpp \
     $$PWD/TextGenerator.cpp \
     $$PWD/GamepadEvent.cpp \
     $$PWD/IntermediateImage.cpp \
+    $$PWD/PassImages.cpp \
+    $$PWD/SimulationClock.cpp \
+    $$PWD/FloatImages.cpp \
     $$PWD/Group.cpp \
     $$PWD/BlendMode.cpp \
     $$PWD/Layer.cpp \

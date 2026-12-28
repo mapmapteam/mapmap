@@ -150,6 +150,9 @@ protected:
   /// Draws the image, with the intermediate image as the target (see IntermediateImage::render()).
   virtual void _render() = 0;
 
+  /// Has the image drawn again at the next frame, even while the generator is paused.
+  void _requestRedraw() { _changed = true; }
+
   virtual void _doPlay();
   virtual void _doPause();
 
@@ -235,12 +238,24 @@ protected:
   /// shaders return different keys.
   virtual QString _programKey() const;
 
+  /// Draws the image: binds the program, sets its uniforms and covers the target.
   virtual void _render();
 
-private:
-  /// Returns the program of this kind of generator for the current context, built on first use.
+  /// Returns the program of this kind of generator for the current context, built on first
+  /// use; null when its shader does not build.
   QOpenGLShaderProgram* _program();
 
+  /// Sets TIME, RENDERSIZE as the size of the image, the inputs and the other uniforms
+  /// (see _setExtraUniforms()) of the program bound.
+  void _setUniforms(QOpenGLShaderProgram* program);
+
+  /// Covers the target bound with two triangles drawn by the program bound.
+  void _drawFullTarget(QOpenGLShaderProgram* program);
+
+  /// Covers the target bound with the texture bound to unit 0, as it is.
+  void _drawCopy();
+
+private:
   QStringList _shaderInputs;
 };
 

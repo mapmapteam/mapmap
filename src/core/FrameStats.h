@@ -86,6 +86,11 @@ public:
     StageSummary stages[STAGE_COUNT];
     /// Decoded frames replaced by a newer one before they were uploaded.
     int dropped = 0;
+    /// Frames of a simulation drawn during the window, and the generations it computed
+    /// in each: on average, and at most.
+    int simulationFrames = 0;
+    double meanGenerations = 0.0;
+    int maxGenerations = 0;
 
     /// Returns true if nothing was recorded during the window.
     bool isEmpty() const;
@@ -128,6 +133,9 @@ public:
   /// Records a decoded frame replaced by a newer one before its upload.
   void recordDropped(qint64 atNs = now());
 
+  /// Records that a simulation computed so many generations for a frame.
+  void recordGenerations(int generations, qint64 atNs = now());
+
   /// Returns the summary of the window that ends at atNs.
   Summary summary(qint64 atNs = now()) const;
 
@@ -158,6 +166,8 @@ private:
 
     void add(qint64 atNs, qint64 durationNs);
     StageSummary summary(qint64 fromNs, qint64 toNs) const;
+    /// Returns the sum of the values recorded in the window.
+    qint64 total(qint64 fromNs, qint64 toNs) const;
   };
 
   mutable QMutex _mutex;
@@ -165,6 +175,8 @@ private:
   QString _path;
   Ring _stages[STAGE_COUNT];
   Ring _dropped;
+  /// Generations per frame of a simulation, kept as durations.
+  Ring _generations;
 
   static std::atomic<bool> _enabled;
   static std::atomic<bool> _synchronous;

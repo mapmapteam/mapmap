@@ -192,6 +192,14 @@ void TestInspector::controlForEachType()
   PointControl* spot = qobject_cast<PointControl*>(page.control("spot"));
   QVERIFY(spot);
   QVERIFY(spot->pad());
+  // A point counts from the top left, as the shaders of MapMap read it: the top right corner
+  // of the pad is (1, 0), the bottom right one (1, 1). (The top left one, at (0, 0), would be
+  // read as the middle by QTest.)
+  const int right = spot->pad()->width() - 1;
+  QTest::mousePress(spot->pad(), Qt::LeftButton, Qt::NoModifier, QPoint(right, 0));
+  QCOMPARE(root.find("spot")->value().toPointF(), QPointF(1.0, 0.0));
+  QTest::mousePress(spot->pad(), Qt::LeftButton, Qt::NoModifier, QPoint(right, spot->pad()->height() - 1));
+  QCOMPARE(root.find("spot")->value().toPointF(), QPointF(1.0, 1.0));
   PointControl* vertex = qobject_cast<PointControl*>(page.control("vertex"));
   QVERIFY(vertex);
   QVERIFY(!vertex->pad());
@@ -1414,6 +1422,35 @@ void TestInspector::buttonPressesItsSetting()
   control->button()->click();
   control->button()->click();
   QCOMPARE(presses, 2);
+
+  // The button bears its name: its row shows no label.
+  QVERIFY(page.row("go")->label()->isHidden());
+}
+
+void TestInspector::buttonsThatFollowShareARow()
+{
+  SettingGroup root;
+  root.addSetting(SettingInfo::number("size", "Size").bounds(0.0, 1.0));
+  root.addSetting(SettingInfo::boolean("reset", "Reset").momentary());
+  root.addSetting(SettingInfo::boolean("clear", "Clear").momentary());
+  root.addSetting(SettingInfo::boolean("add", "Add").momentary());
+  root.addSetting(SettingInfo::boolean("again", "Again"));
+  root.addSetting(SettingInfo::boolean("step", "Step").momentary());
+  root.addSetting(SettingInfo::boolean("other", "Other").momentary().displayGroup("more"));
+  InspectorPage page(&root, "buttons-test");
+
+  // Three buttons in a row, side by side, without a label.
+  InspectorRow* buttons = page.row("reset");
+  QVERIFY(buttons);
+  QCOMPARE(buttons->controls().size(), 3);
+  QCOMPARE(page.row("clear"), buttons);
+  QCOMPARE(page.row("add"), buttons);
+  QVERIFY(buttons->label()->isHidden());
+  // A switch is not a button; a button of another group is on a row of its own.
+  QVERIFY(!page.row("again")->label()->isHidden());
+  QCOMPARE(page.row("step")->controls().size(), 1);
+  QVERIFY(page.row("other") != page.row("step"));
+  QVERIFY(!page.row("size")->label()->isHidden());
 }
 
 void TestInspector::groupHeaderIsMadeWithTheRows()

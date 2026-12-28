@@ -699,22 +699,22 @@ void TestProjectRoundTrip::opensPatternsBeforeThePalette()
   QCOMPARE(gradient.value("softness").toDouble(), 0.5);
   QCOMPARE(gradient.value("palette").toString(), QString("three_colors"));
   QCOMPARE(gradient.value("reverse_colors").toBool(), true);
-  QCOMPARE(gradient.value("transition").toString(), QString("hue"));
+  QCOMPARE(gradient.value("transition").toString(), QString("circular"));
   QCOMPARE(gradient.value("color_c").toString(), QString("#771155"));
   QCOMPARE(gradient.value("speed").toDouble(), 12.5);
 
   // The stripes: a linear gradient that does not come back, its pairs repeats, the width of
-  // Color A its balance, the softness from pixels to a share of a stripe.
+  // Color A its midpoint, the softness from pixels to a share of a stripe.
   const QJsonObject stripes = written.at(1).toObject();
   QCOMPARE(stripes.value("shape").toString(), QString("linear"));
   QCOMPARE(stripes.value("mirror").toBool(), false);
   QCOMPARE(stripes.value("repeats").toDouble(), 9.0);
   QCOMPARE(stripes.value("angle").toDouble(), -45.0);
-  QCOMPARE(stripes.value("balance").toDouble(), 0.3);
+  QCOMPARE(stripes.value("midpoint").toDouble(), 0.3);
   const double stripeWidth = 1024.0 / (9.0 * 2.0);
   QVERIFY(qAbs(stripes.value("softness").toDouble() - 3.5 / stripeWidth) < tolerance);
   QCOMPARE(stripes.value("palette").toString(), QString("two_colors"));
-  QCOMPARE(stripes.value("transition").toString(), QString("hue"));
+  QCOMPARE(stripes.value("transition").toString(), QString("circular"));
   QCOMPARE(stripes.value("opacity").toDouble(), 0.75);
 
   // The waves: rings, mirrored, half a repeat later to start on a crest of Color B.
