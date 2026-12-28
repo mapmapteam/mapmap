@@ -82,6 +82,7 @@ HEADERS += \
     $$GUI/LearnMode.h \
     $$GUI/LinkKeys.h \
     $$GUI/LinksWindow.h \
+    $$GUI/VertexArrowKeys.h \
     $$GUI/LayerItemDelegate.h \
     $$GUI/LayerTreeModel.h \
     $$GUI/EffectInspector.h \
@@ -124,6 +125,7 @@ HEADERS += \
     TestTextGenerator.h \
     TestCanvasOverlay.h \
     TestHandleModeKeys.h \
+    TestVertexArrowKeys.h \
     TestLevelSlider.h \
     TestOsc.h \
     TestFileVersion.h \
@@ -196,6 +198,7 @@ SOURCES += \
     $$GUI/LearnMode.cpp \
     $$GUI/LinkKeys.cpp \
     $$GUI/LinksWindow.cpp \
+    $$GUI/VertexArrowKeys.cpp \
     $$GUI/LayerItemDelegate.cpp \
     $$GUI/LayerTreeModel.cpp \
     $$GUI/EffectInspector.cpp \
@@ -241,6 +244,7 @@ SOURCES += \
     TestTextGenerator.cpp \
     TestCanvasOverlay.cpp \
     TestHandleModeKeys.cpp \
+    TestVertexArrowKeys.cpp \
     TestLevelSlider.cpp \
     TestOsc.cpp \
     TestFileVersion.cpp \

@@ -27,6 +27,10 @@
 | <kbd>R</kbd> | Handle: rotate only |
 | <kbd>S</kbd> | Handle: scale only |
 | <kbd>T</kbd> | Handle: rotate and scale (free) |
+| Arrows | Move the selected vertex by 1 pixel of the image, whatever the zoom |
+| <kbd>Shift</kbd> + arrows | Move the selected vertex by 10 pixels |
+| <kbd>Ctrl</kbd> + arrows | Move the selected vertex by a quarter of a pixel, the smallest move an edge shows (<kbd>Cmd</kbd> on macOS) |
+| <kbd>Shift</kbd> + <kbd>Space</kbd> | Select the next vertex of the shape |
 | Click the handle | Next handle mode |
 | <kbd>Page Up</kbd> | Raise layer |
 | <kbd>Page Down</kbd> | Lower layer |

@@ -205,13 +205,6 @@ public:
     NTSC
   };
 
-  // Enumaration of vertex's differents moving step
-  enum VertexMoveStep {
-    SmallStep = 1,
-    MediumStep = 2,
-    BigStep = 20
-  };
-
   enum MoveElement {
     Raise,
     Lower,
