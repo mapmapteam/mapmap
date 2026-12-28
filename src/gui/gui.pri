@@ -9,7 +9,9 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/ConsoleWindow.h \
     $$PWD/GuiForward.h \
     $$PWD/FreeShapeTool.h \
-    $$PWD/HandleModeKeys.h \
+    $$PWD/DragMotion.h \
+    $$PWD/EditorKeys.h \
+    $$PWD/HandleModeChoice.h \
     $$PWD/LearnMode.h \
     $$PWD/LinkKeys.h \
     $$PWD/LinksWindow.h \
@@ -37,9 +39,11 @@ HEADERS += $$PWD/AboutDialog.h \
     $$PWD/ShapeControlPainter.h \
     $$PWD/ShapeGraphicsItem.h \
     $$PWD/ShortcutWindow.h \
+    $$PWD/VertexArrowKeys.h \
     $$PWD/LevelSlider.h \
     $$PWD/ControlZone.h \
     $$PWD/WelcomeDialog.h \
+    $$PWD/WheelNavigation.h \
     $$PWD/ProjectRecovery.h \
     $$PWD/RecoveryDialog.h \
     $$PWD/inspector/ColorPicker.h \
@@ -56,7 +60,9 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/CanvasWindow.cpp \
     $$PWD/ConsoleWindow.cpp \
     $$PWD/FreeShapeTool.cpp \
-    $$PWD/HandleModeKeys.cpp \
+    $$PWD/DragMotion.cpp \
+    $$PWD/EditorKeys.cpp \
+    $$PWD/HandleModeChoice.cpp \
     $$PWD/LearnMode.cpp \
     $$PWD/LinkKeys.cpp \
     $$PWD/LinksWindow.cpp \
@@ -83,9 +89,11 @@ SOURCES += $$PWD/AboutDialog.cpp \
     $$PWD/ShapeControlPainter.cpp \
     $$PWD/ShapeGraphicsItem.cpp \
     $$PWD/ShortcutWindow.cpp \
+    $$PWD/VertexArrowKeys.cpp \
     $$PWD/LevelSlider.cpp \
     $$PWD/ControlZone.cpp \
     $$PWD/WelcomeDialog.cpp \
+    $$PWD/WheelNavigation.cpp \
     $$PWD/ProjectRecovery.cpp \
     $$PWD/RecoveryDialog.cpp \
     $$PWD/inspector/ColorPicker.cpp \

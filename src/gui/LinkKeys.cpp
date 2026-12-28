@@ -42,35 +42,24 @@ namespace {
 const Qt::KeyboardModifiers KEPT_MODIFIERS =
   Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier;
 
-/// A key of an editor, which is not the shortcut of an action.
-struct EditorKey {
-  /// The key.
-  Qt::Key key;
-  /// True when the key is taken with any modifiers, false when alone only.
-  bool anyModifiers;
-};
-
-/// The keys of the editors and of the interface, which no action declares.
-const EditorKey EDITOR_KEYS[] = {
-  { Qt::Key_R, false }, { Qt::Key_S, false }, { Qt::Key_T, false },
-  { Qt::Key_Left, true }, { Qt::Key_Right, true }, { Qt::Key_Up, true }, { Qt::Key_Down, true },
-  { Qt::Key_Space, true },
-  { Qt::Key_Escape, true }, { Qt::Key_Delete, true }, { Qt::Key_Backspace, true },
-  { Qt::Key_Tab, true }, { Qt::Key_Backtab, true }, { Qt::Key_Return, true }, { Qt::Key_Enter, true },
+/// The keys of the editors and of the interface, which no action declares. They are taken with
+/// any modifiers.
+const Qt::Key EDITOR_KEYS[] = {
+  Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down,
+  Qt::Key_Space,
+  Qt::Key_Escape, Qt::Key_Delete, Qt::Key_Backspace,
+  Qt::Key_Tab, Qt::Key_Backtab, Qt::Key_Return, Qt::Key_Enter,
 };
 
 /// Returns the translated name of what an editor key does.
 QString editorKeyCommand(Qt::Key key)
 {
   switch (key) {
-  case Qt::Key_R: return QObject::tr("the rotation mode of the handle");
-  case Qt::Key_S: return QObject::tr("the scaling mode of the handle");
-  case Qt::Key_T: return QObject::tr("the free mode of the handle");
   case Qt::Key_Left:
   case Qt::Key_Right:
   case Qt::Key_Up:
   case Qt::Key_Down:
-    return QObject::tr("moving the selected vertex");
+    return QObject::tr("moving the selected vertex or layer");
   case Qt::Key_Space:
     return QObject::tr("choosing the next vertex");
   default:
@@ -125,12 +114,10 @@ QString commandOfKey(const QString& key, const QList<QAction*>& actions)
     }
   }
 
-  const QKeyCombination combination = sequence[0];
-  for (const EditorKey& editorKey : EDITOR_KEYS) {
-    if (combination.key() != editorKey.key)
-      continue;
-    if (editorKey.anyModifiers || combination.keyboardModifiers() == Qt::NoModifier)
-      return editorKeyCommand(editorKey.key);
+  const Qt::Key pressed = sequence[0].key();
+  for (Qt::Key key : EDITOR_KEYS) {
+    if (pressed == key)
+      return editorKeyCommand(key);
   }
   return QString();
 }

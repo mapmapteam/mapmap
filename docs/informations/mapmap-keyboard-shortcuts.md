@@ -18,18 +18,20 @@
 | <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Undo |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Redo |
 | <kbd>Ctrl</kbd> + <kbd>D</kbd> | Duplicate layer |
-| <kbd>Delete</kbd> | Delete layer, or the selected group and its layers, after asking |
+| <kbd>Delete</kbd> or <kbd>Backspace</kbd> | Delete layer, or the selected group and its layers, after asking |
 | <kbd>F2</kbd> | Rename layer |
-| <kbd>H</kbd> | Flip horizontally (in the input view: flip the image inside the layer) |
-| <kbd>V</kbd> | Flip vertically (in the input view: flip the image inside the layer) |
-| <kbd>Shift</kbd> + <kbd>R</kbd> | Rotate 90° clockwise (in the input view: rotate the image inside the layer) |
-| <kbd>Shift</kbd> + <kbd>L</kbd> | Rotate 90° counterclockwise (in the input view: rotate the image inside the layer) |
-| <kbd>R</kbd> | Handle: rotate only |
-| <kbd>S</kbd> | Handle: scale only |
-| <kbd>T</kbd> | Handle: rotate and scale (free) |
-| Click the handle | Next handle mode |
-| <kbd>Page Up</kbd> | Raise layer |
-| <kbd>Page Down</kbd> | Lower layer |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd> | Flip horizontally (in the input editor: flip the image inside the layer) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> | Flip vertically (in the input editor: flip the image inside the layer) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | Rotate 90° clockwise (in the input editor: rotate the image inside the layer) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd>, or click the handle | Next mode of the handle: rotate and scale, rotate only, scale only |
+| Arrows | Move the selected vertex, or the layer when no vertex is selected, by 1 pixel of the image, whatever the zoom |
+| <kbd>Shift</kbd> + arrows | Move it by 10 pixels |
+| <kbd>Ctrl</kbd> + arrows | Move it by a quarter of a pixel, the smallest move an edge shows (<kbd>Cmd</kbd> on macOS) |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> | Select the next or the previous vertex; <kbd>Shift</kbd> + <kbd>Space</kbd> selects the next one too |
+| <kbd>Shift</kbd> + <kbd>Alt</kbd> + arrows | Select the nearest vertex of the shape in that direction; past the last one, go round |
+| <kbd>Alt</kbd> + arrows | Stick the selected vertex to the nearest vertex of another layer in that direction, however far; again, to the next one |
+| <kbd>Page Up</kbd>, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Up</kbd> | Raise layer |
+| <kbd>Page Down</kbd>, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Down</kbd> | Lower layer |
 | <kbd>Home</kbd> | Raise layer to top |
 | <kbd>End</kbd> | Lower layer to bottom |
 | <kbd>Ctrl</kbd> + <kbd>G</kbd> | Put the selected layers in a new group |
@@ -38,8 +40,8 @@
 
 | Effects | |
 | --- | --- |
-| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Move the selected effect up or down: it applies earlier or later |
-| <kbd>Delete</kbd> | Remove the selected effect |
+| <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Up</kbd> / <kbd>Down</kbd> | Move the selected effect up or down: it applies earlier or later |
+| <kbd>Delete</kbd> or <kbd>Backspace</kbd> | Remove the selected effect |
 | <kbd>Ctrl</kbd> + <kbd>C</kbd> | Copy the selected effect, or all the effects of the selected source or layer |
 | <kbd>Ctrl</kbd> + <kbd>V</kbd> | Paste the copied effects after the selected effect, or at the end |
 | Drag an effect | Move it among the effects of its source or layer, or onto another one, in either list |
@@ -61,7 +63,21 @@
 | <kbd>Ctrl</kbd> + <kbd>3</kbd> | Output editor layout |
 | <kbd>Ctrl</kbd> + <kbd>+</kbd> | Zoom in |
 | <kbd>Ctrl</kbd> + <kbd>-</kbd> | Zoom out |
-| <kbd>Ctrl</kbd> + <kbd>0</kbd> | Actual pixels (1:1) |
+| <kbd>Ctrl</kbd> + <kbd>0</kbd> | Fit to view: the whole image or output frame |
+
+| Mouse and touchpad, in the editors | |
+| --- | --- |
+| Wheel | Zoom in and out, around the pointer |
+| Drag with the middle button | Move the view |
+| Two fingers on a touchpad | Move the view |
+| Two fingers moving apart or together | Zoom in and out |
+| Drag a vertex, a layer or its handle | Move, rotate or scale it; the vertex under the pointer lights up |
+| <kbd>Shift</kbd> while dragging | Go straight, across or up and down; with the handle, by steps of 15° or 10 % |
+| <kbd>Ctrl</kbd> while dragging | Fine motion, without sticking to the other vertices (<kbd>Cmd</kbd> on macOS) |
+| <kbd>Alt</kbd> while dragging a vertex | The other state of the sticky vertices: no sticking when they are on, sticking when they are off (<kbd>Option</kbd> on macOS) |
+| <kbd>Escape</kbd> while dragging | Cancel: everything goes back to its place |
+| Right-click in the input editor | Menu of the source, with the flips and rotations of the image |
+| Right-click in the output editor | Menu of the layer |
 
 | Layers & shapes | |
 | --- | --- |

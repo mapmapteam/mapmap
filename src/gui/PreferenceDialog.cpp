@@ -21,6 +21,7 @@
  */
 
 #include "PreferenceDialog.h"
+#include "WheelNavigation.h"
 #include "ProjectRecovery.h"
 #include "CanvasWindow.h"
 
@@ -139,6 +140,9 @@ bool PreferenceDialog::loadSettings()
   _toolbarIconSizeBox->setCurrentIndex(_toolbarIconSizeBox->findData(
                                          settings.value("toolbarIconSize", MM::TOOLBAR_ICON_SIZE)));
   // Set language
+  _wheelDeviceBox->setCurrentIndex(qMax(0, _wheelDeviceBox->findData(
+      settings.value(WheelNavigation::DEVICE_SETTING, int(WheelNavigation::Device::Automatic)).toInt())));
+
   _languageBox->setCurrentIndex(_languageBox->findData(settings.value("language", MM::DEFAULT_LANGUAGE)));
   // Show the welcome dialog at startup (same key WelcomeDialog reads/writes).
   _showWelcomeBox->setChecked(settings.value("showWelcomeOnStartup", true).toBool());
@@ -236,6 +240,8 @@ void PreferenceDialog::applySettings()
   settings.setValue("toolbarIconSize", _toolbarIconSizeBox->currentData());
   // Set language
   settings.setValue("language", _languageBox->currentData());
+
+  settings.setValue(WheelNavigation::DEVICE_SETTING, _wheelDeviceBox->currentData());
   // Allow OSC message with same media source
   settings.setValue("oscSameMediaSource", _oscSameMediaSourceBox->isChecked());
 
@@ -311,11 +317,21 @@ void PreferenceDialog::createInterfacePage()
   toolbarIconSizeForm->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
   toolbarIconSizeForm->addRow(tr("Toolbar icon size (requires restart)"), _toolbarIconSizeBox);
 
+  _wheelDeviceBox = new QComboBox;
+  _wheelDeviceBox->addItem(tr("Automatic"), int(WheelNavigation::Device::Automatic));
+  _wheelDeviceBox->addItem(tr("Mouse: the wheel zooms"), int(WheelNavigation::Device::Mouse));
+  _wheelDeviceBox->addItem(tr("Touchpad: two fingers move the view"), int(WheelNavigation::Device::Touchpad));
+
+  QFormLayout *wheelDeviceForm = new QFormLayout;
+  wheelDeviceForm->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+  wheelDeviceForm->addRow(tr("Wheel in the editors"), _wheelDeviceBox);
+
   _showWelcomeBox = new QCheckBox(tr("Show the welcome dialog at startup"));
 
   QVBoxLayout *interfaceLayout = new QVBoxLayout;
   interfaceLayout->addLayout(languageForm);
   interfaceLayout->addLayout(toolbarIconSizeForm);
+  interfaceLayout->addLayout(wheelDeviceForm);
   interfaceLayout->addWidget(_showWelcomeBox);
   interfaceLayout->addWidget(createRecoveryGroup());
   interfaceLayout->addStretch(1);

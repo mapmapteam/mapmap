@@ -10,7 +10,8 @@ HEADERS += $$PWD/Ellipse.h \
     $$PWD/Shape.h \
     $$PWD/Shapes.h \
     $$PWD/ShapeHandles.h \
-    $$PWD/Triangle.h
+    $$PWD/Triangle.h \
+    $$PWD/VertexOrder.h
 
 SOURCES += $$PWD/Ellipse.cpp \
     $$PWD/Mesh.cpp \
@@ -18,4 +19,5 @@ SOURCES += $$PWD/Ellipse.cpp \
     $$PWD/PathDrawing.cpp \
     $$PWD/Polygon.cpp \
     $$PWD/Shape.cpp \
-    $$PWD/ShapeHandles.cpp
+    $$PWD/ShapeHandles.cpp \
+    $$PWD/VertexOrder.cpp

@@ -22,6 +22,7 @@
 #include "ShapeControlPainter.h"
 
 #include "MainWindow.h"
+#include "VertexOrder.h"
 
 #include <cmath>
 
@@ -52,6 +53,11 @@ void _drawArrowHead(QPainter* painter, const QPointF& tip, const QPointF& direct
   painter->drawLine(tip, back + side);
   painter->drawLine(tip, back - side);
 }
+
+// Number of a vertex, in screen pixels: its size, and how far its center is from the vertex.
+const int   NUMBER_FONT_SIZE = 13;
+const qreal NUMBER_DISTANCE = 20;
+const qreal NUMBER_RADIUS = 10;
 
 // Pictogram of the free mode: half a turn on the side of the shape, and an
 // arrow leaving the center toward the top right of the image.
@@ -98,6 +104,8 @@ void ShapeControlPainter::paint(QPainter *painter, MapperGLCanvas* canvas, const
   // Handles first, so that their lines pass under the vertices.
   _paintHandles(painter, canvas);
   _paintVertices(painter, canvas, selectedVertices, linkedVertex);
+  if (MainWindow::window()->displaysVertexNumbers())
+    _paintVertexNumbers(painter, canvas);
 }
 
 void ShapeControlPainter::_paintHandles(QPainter *painter, MapperGLCanvas* canvas)
@@ -136,7 +144,7 @@ void ShapeControlPainter::_paintHandles(QPainter *painter, MapperGLCanvas* canva
   painter->setPen(QPen(MM::HANDLE_GLYPH_COLOR, MM::HANDLE_GLYPH_STROKE_WIDTH / MM::HANDLE_RADIUS,
                        Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
   painter->setBrush(Qt::NoBrush);
-  switch (MainWindow::window()->handleModeKeys()->mode())
+  switch (MainWindow::window()->handleModeChoice()->mode())
   {
   case HandleMode::Rotate: _drawRotateGlyph(painter); break;
   case HandleMode::Scale:  _drawScaleGlyph(painter);  break;
@@ -153,13 +161,51 @@ void ShapeControlPainter::_paintVertices(QPainter *painter, MapperGLCanvas* canv
   qreal selectRadius = (MapperGLCanvas::isShapeLocked(getShape().data()) ? MM::VERTEX_LOCKED_RADIUS : MM::VERTEX_SELECT_RADIUS) / zoomFactor;
   qreal strokeWidth  = MM::VERTEX_SELECT_STROKE_WIDTH / zoomFactor;
 
+  const int hoveredVertex = canvas->hoveredVertex();
+
   for (int i=0; i<getShape()->nVertices(); i++)
   {
     const Util::VertexMark mark = selectedVertices.contains(i) ? Util::VertexMark::Selected
+                                : (i == hoveredVertex)         ? Util::VertexMark::Hovered
                                 : (i == linkedVertex)          ? Util::VertexMark::Linked
                                                                : Util::VertexMark::None;
     Util::drawControlsVertex(painter, getShape()->getVertex(i), mark, MapperGLCanvas::isShapeLocked(getShape().data()), selectRadius, strokeWidth);
   }
+}
+
+void ShapeControlPainter::_paintVertexNumbers(QPainter* painter, MapperGLCanvas* canvas)
+{
+  const MShape::ptr shape = getShape();
+  const QTransform toScreen = canvas->viewportTransform();
+  const QPointF center = toScreen.map(shape->getCenter());
+
+  // In screen pixels, upright and of the same size at any zoom.
+  painter->save();
+  painter->resetTransform();
+  QFont font = painter->font();
+  font.setPixelSize(NUMBER_FONT_SIZE);
+  font.setBold(true);
+  painter->setFont(font);
+
+  const QVector<int> order = VertexOrder::order(*shape);
+  for (int i = 0; i < order.size(); i++)
+  {
+    // Toward the center of the shape, so that the numbers of a layer that fills the view show;
+    // below the vertex that is the center.
+    const QPointF vertex = toScreen.map(shape->getVertex(order[i]));
+    const QPointF inward = center - vertex;
+    const qreal length = QLineF(vertex, center).length();
+    const QPointF direction = length > NUMBER_DISTANCE ? inward / length : QPointF(0, 1);
+    const QPointF middle = vertex + NUMBER_DISTANCE * direction;
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(MM::OUTLINE_SHADOW_COLOR);
+    painter->drawEllipse(middle, NUMBER_RADIUS, NUMBER_RADIUS);
+    painter->setPen(MM::CONTROL_COLOR);
+    painter->drawText(QRectF(middle - QPointF(NUMBER_RADIUS, NUMBER_RADIUS),
+                             QSizeF(2 * NUMBER_RADIUS, 2 * NUMBER_RADIUS)),
+                      Qt::AlignCenter, QString::number(i + 1));
+  }
+  painter->restore();
 }
 
 QPen ShapeControlPainter::getRescaledShapeStroke(MapperGLCanvas* canvas, bool selected, bool innerStroke)

@@ -96,6 +96,7 @@ Ellipse* createEllipseForRect(const QRectF& rect);
 enum class VertexMark {
   None,     ///< Nearly no background.
   Selected, ///< The selected vertex: a white background that lets the image show through.
+  Hovered,  ///< The vertex under the pointer: larger, on a light background.
   Linked    ///< The vertex that goes with the one selected in the other editor: that background in the center only, as a dot.
 };
 

@@ -100,6 +100,7 @@ public:
   static const bool DISPLAY_ZOOM_TOOLBAR = true;
   static const bool DISPLAY_MENU_BAR = true;
   static const bool STICKY_VERTICES = true;
+  static const bool DISPLAY_VERTEX_NUMBERS = false;
   static const int DEFAULT_TEST_CARD = 1;
   static const bool SHOW_OUTPUT_RESOLUTION = true;
   static const QString DEFAULT_LANGUAGE;
@@ -151,6 +152,8 @@ public:
   static const QColor CONTROL_LOCKED_COLOR;
   static const QBrush VERTEX_BACKGROUND;
   static const QBrush VERTEX_SELECTED_BACKGROUND;
+  /// The vertex under the pointer, which a click would select.
+  static const QBrush VERTEX_HOVERED_BACKGROUND;
   static const QBrush VERTEX_LOCKED_BACKGROUND;
 
   static const qreal SHAPE_STROKE_WIDTH;
@@ -164,6 +167,8 @@ public:
   /// Radius of the dot in the vertex that goes with the one selected in the
   /// other editor, as a part of the radius of the vertex.
   static const qreal VERTEX_LINKED_DOT_SCALE;
+  /// Radius of the vertex under the pointer, as a multiple of that of the others.
+  static const qreal VERTEX_HOVERED_SCALE;
   static const qreal VERTEX_LOCKED_RADIUS;
   static const qreal VERTEX_SELECT_STROKE_WIDTH;
 
@@ -203,13 +208,6 @@ public:
     Classic,
     PAL,
     NTSC
-  };
-
-  // Enumaration of vertex's differents moving step
-  enum VertexMoveStep {
-    SmallStep = 1,
-    MediumStep = 2,
-    BigStep = 20
   };
 
   enum MoveElement {

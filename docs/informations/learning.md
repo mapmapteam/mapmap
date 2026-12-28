@@ -11,7 +11,7 @@ MapMap can link a key of the computer keyboard to a setting of a layer or a sour
 
 A right-click on a row of the inspector, then "Learn a Key", starts learning with that row already chosen.
 
-MapMap refuses a key it already uses, and names the command: "H is already the shortcut of Flip Horizontal". The keys of the editors are refused too: R, S and T, the arrows, Space, Escape, Delete, Backspace, Tab and Return.
+MapMap refuses a key it already uses, and names the command: "Ctrl+D is already the shortcut of Duplicate Layer". The letters and the digits, alone or with <kbd>Shift</kbd>, are all free. The keys of the editors are refused too: the arrows, Space, Escape, Delete, Backspace, Tab and Return.
 
 A key drives one setting: learning it for another setting moves it there. A setting has one key for each action (see below): learning another key for it replaces the key that toggles it.
 

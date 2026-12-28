@@ -63,7 +63,7 @@
 
 #include "SourceGui.h"
 #include "FreeShapeTool.h"
-#include "HandleModeKeys.h"
+#include "HandleModeChoice.h"
 #include "LearnMode.h"
 #include "LinkKeys.h"
 #include "LinksWindow.h"
@@ -661,8 +661,8 @@ public:
 
   static MainWindow* window();
 
-  /// The keys that restrict the handle of the current shape to rotating or scaling.
-  HandleModeKeys* handleModeKeys() const { return _handleModeKeys; }
+  /// Whether the handle of the current shape rotates, scales, or both.
+  HandleModeChoice* handleModeChoice() const { return _handleModeChoice; }
 
   /// Draws free shapes in the output editor, one click per point (owned by the window).
   FreeShapeTool* freeShapeTool() const { return _freeShapeTool; }
@@ -686,8 +686,8 @@ public:
 #endif
 
 private:
-  // Follows R and S for the handles of the shapes (owned by the window).
-  HandleModeKeys* _handleModeKeys = nullptr;
+  // The mode of the handles of the shapes (owned by the window).
+  HandleModeChoice* _handleModeChoice = nullptr;
 
   // Draws free shapes (owned by the window).
   FreeShapeTool* _freeShapeTool = nullptr;
@@ -970,6 +970,8 @@ private:
   /// "Add Effect": the types of effects.
   QMenu *_layerEffectTypesMenu;
   QMenu *_sourceEffectTypesMenu;
+  // The flips and rotations of the image, in the menu of the source, in the input editor.
+  QMenu* _sourceImageMenu = nullptr;
   /// The menu of the row of an effect.
   QMenu *_effectRowMenu;
   QMenu *_effectRowTypesMenu;
@@ -1021,6 +1023,14 @@ private:
   QAction *layerRotate180Action;
   QAction *layerHorizontalFlipAction;
   QAction *layerVerticalFlipAction;
+  // The modes of the handle, in the order of HandleMode, and the command that goes to the next.
+  QMenu *handleModeMenu;
+  QList<QAction*> handleModeActions;
+  QAction *nextHandleModeAction;
+  // Choosing a vertex.
+  QMenu *verticesMenu;
+  QAction *nextVertexAction;
+  QAction *previousVertexAction;
   // Layer reordering.
   QAction *layerRaiseAction;
   QAction *layerLowerAction;
@@ -1060,6 +1070,7 @@ private:
   QAction *displayTestSignalAction;
   QAction *publishSyphonOutputAction;
   QAction *stickyVerticesAction;
+  QAction *displayVertexNumbersAction;
   QAction *displayUndoHistoryAction;
   QAction *displayZoomToolAction;
   QAction *openConsoleAction;
@@ -1310,12 +1321,28 @@ private:
   // True iff we want vertices to stick to each other.
   bool _stickyVertices;
 
+  // True iff the vertices of the current layer show their numbers.
+  bool _displayVertexNumbers = false;
+
   bool _displayUndoStack;
 
   // True iff the input (source) view is the last view the user worked in.
   // Flip and rotate commands then turn the image inside the layer instead of
   // moving the shape in the output.
   bool _transformInInputView;
+
+  // Creates the commands of the handle and of the vertices, and their menus.
+  void createShapeActions();
+
+  // Returns the commands that act on a vertex of the current layer.
+  QList<QAction*> vertexActions() const;
+
+  // Editor whose vertices the commands choose: the output window when it has the
+  // focus, or the last editor the user worked in.
+  MapperGLCanvas* editedCanvas() const;
+
+  // Chooses a vertex with a command, then gives the keyboard to its editor.
+  void chooseVertexWith(const std::function<void(MapperGLCanvas*)>& choose);
 
   // Canvas that flip and rotate commands act on (see _transformInInputView).
   MapperGLCanvas* transformTargetCanvas() const;
@@ -1529,6 +1556,13 @@ public:
 
   /// Returns true iff we should display all of the shapes related to a source.
   bool displaySourceControls() const { return _displaySourceControls; }
+
+  /// Moves the vertex selected in an editor onto the nearest one of another layer in a direction,
+  /// or says in the status bar why it cannot.
+  void stickVertexTowards(MapperGLCanvas* canvas, const QPointF& direction);
+
+  /// Returns true iff the vertices show their numbers: never in performance mode.
+  bool displaysVertexNumbers() const;
 
   /// Returns true iff we want vertices to stick to each other.
   bool isStickyVertices() const { return _stickyVertices; }
