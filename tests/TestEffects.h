@@ -83,6 +83,7 @@ private slots:
   void shippedEffectsAtNoMixShowTheImage_data();
   void shippedEffectsAtNoMixShowTheImage();
   void invertInvertsTheColors();
+  void colorWithEffectIsReadAtItsNearestPixel();
   void colorizeMixesTwoColors();
   void thresholdSplitsTheImage();
   void posterizeMakesBands();

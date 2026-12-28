@@ -47,6 +47,15 @@ namespace mmp {
 class IntermediateImage
 {
 public:
+  /// How the image is read between its pixels.
+  enum Filtering {
+    /// Blended between neighbouring pixels, and from the mipmaps when shown smaller.
+    Smooth,
+    /// The nearest pixel, without blending: the edges of an image of one colour stay sharp
+    /// however small the image.
+    NearestPixel
+  };
+
   IntermediateImage();
 
   /**
@@ -69,7 +78,7 @@ public:
    * wait, on the graphics card, for the end of its drawing. Binds nothing before
    * the first image is drawn.
    */
-  void bind();
+  void bind(Filtering filtering = Smooth);
 
   /// Returns the texture of the last image drawn, 0 before the first one.
   GLuint texture() const { return _drawn ? _textures[_front] : 0; }

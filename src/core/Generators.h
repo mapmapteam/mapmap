@@ -92,9 +92,9 @@ class ColorGenerator : public ShaderGenerator
   Q_OBJECT
 
 public:
-  /// Size of a colour's image, in pixels: a plain colour looks the same at any size, and a
-  /// small image saves memory while staying large enough to see the input shape.
-  static const int DEFAULT_COLOR_SIZE = 256;
+  /// Size of a colour's image, in pixels: a plain colour looks the same at any size, read at
+  /// its nearest pixel, so that its edges stay sharp.
+  static const int DEFAULT_COLOR_SIZE = 4;
 
   Q_INVOKABLE ColorGenerator(int id = NULL_UID);
   /// Returns its type in project files.
@@ -111,6 +111,10 @@ public:
 
 protected:
   virtual QString _fragmentShader() const;
+
+  /// Read at the nearest pixel: blending the pixels of a small image with the transparent
+  /// around it would blur its edges.
+  bool _readsNearestPixel() const override { return true; }
 };
 
 } // namespace mmp

@@ -313,6 +313,11 @@ protected:
   /// The position is read and written by Texture::read() and Texture::write().
   QStringList _reservedKeys() const override { return Source::_reservedKeys() << "x" << "y"; }
 
+  /// Returns true when shapes read the image, and that of its effect, at the nearest pixel,
+  /// without blending neighbouring pixels: for an image of one colour, whose edges stay sharp
+  /// however small it is. False by default.
+  virtual bool _readsNearestPixel() const { return false; }
+
 private:
   bool _relativeMediaPath = false;
 

@@ -411,6 +411,16 @@ void TestGenerators::resolutionPresets()
   QCOMPARE(fresh.resolution(), int(Generator::DEFAULT_SIZE));
   QCOMPARE(fresh.settings()->find("resolution_preset")->value().toString(), Generator::CUSTOM_RESOLUTION);
 
+  // Resetting the menu gives back the size of a new generator, not the first preset; a
+  // colour, whose size is no preset, keeps its own.
+  preset->reset();
+  QCOMPARE(grid.resolution(), int(Generator::DEFAULT_SIZE));
+  ColorGenerator color;
+  color.settings()->find("resolution_preset")->reset();
+  QCOMPARE(color.getWidth(), int(ColorGenerator::DEFAULT_COLOR_SIZE));
+  QCOMPARE(color.settings()->find("resolution_preset")->value().toString(), Generator::CUSTOM_RESOLUTION);
+  set(grid, "width", 700);
+
   // The preset is not saved, only the size.
   QJsonObject obj;
   grid.write(obj);
@@ -480,6 +490,29 @@ void TestGenerators::colorFillsTheImage()
   QCOMPARE(generator.renderCount(), 1);
   CHECK_PIXEL(image, 0, 0, color);
   CHECK_PIXEL(image, SIZE - 1, SIZE - 1, color);
+  QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+}
+
+void TestGenerators::colorIsReadAtItsNearestPixel()
+{
+  OffscreenContext gl;
+  if (!gl.ok)
+    QSKIP("No desktop OpenGL context available");
+
+  // A colour of a few pixels keeps sharp edges: no blending with the transparent around it.
+  ColorGenerator color{QColor(Qt::red)};
+  drawnImage(color);
+  color.bind();
+  GLint magnifying = 0;
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, &magnifying);
+  QCOMPARE(magnifying, GLint(GL_NEAREST));
+
+  // Other generators stay smooth.
+  GeneratorPtr checker = shipped("checker.fs");
+  drawnImage(*checker);
+  checker->bind();
+  glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, &magnifying);
+  QCOMPARE(magnifying, GLint(GL_LINEAR));
   QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
 }
 

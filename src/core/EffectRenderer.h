@@ -239,7 +239,7 @@ public:
               bool wholeImage = false);
 
   /// Binds the last image drawn to texture unit 0 (see IntermediateImage::bind()).
-  void bind() { _image.bind(); }
+  void bind(IntermediateImage::Filtering filtering = IntermediateImage::Smooth) { _image.bind(filtering); }
 
   /// Returns the size of the last image drawn.
   QSize size() const { return _image.size(); }
