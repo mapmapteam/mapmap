@@ -142,6 +142,9 @@ bool PreferenceDialog::loadSettings()
   _languageBox->setCurrentIndex(_languageBox->findData(settings.value("language", MM::DEFAULT_LANGUAGE)));
   // Show the welcome dialog at startup (same key WelcomeDialog reads/writes).
   _showWelcomeBox->setChecked(settings.value("showWelcomeOnStartup", true).toBool());
+  // Ask before removing a source (the box "Don't ask again" of the question turns it off).
+  _askBeforeSourceRemovalBox->setChecked(settings.value(MM::ASK_BEFORE_SOURCE_REMOVAL_KEY,
+                                                        MM::ASK_BEFORE_SOURCE_REMOVAL).toBool());
 
   // Allow OSC message with same media source
   _oscSameMediaSourceBox->setChecked(settings.value("oscSameMediaSource", MM::OSC_SAME_MEDIA_SOURCE).toBool());
@@ -225,6 +228,7 @@ void PreferenceDialog::applySettings()
   if (mainWindow->getOutputWindow())
     mainWindow->getOutputWindow()->getCanvas()->applyEdgeSmoothing();
   settings.setValue("showWelcomeOnStartup", _showWelcomeBox->isChecked());
+  settings.setValue(MM::ASK_BEFORE_SOURCE_REMOVAL_KEY, _askBeforeSourceRemovalBox->isChecked());
   // Set preferred test signal pattern
   for (QRadioButton *radio: _radioGroup) {
     if (radio->isChecked()) {
@@ -312,11 +316,13 @@ void PreferenceDialog::createInterfacePage()
   toolbarIconSizeForm->addRow(tr("Toolbar icon size (requires restart)"), _toolbarIconSizeBox);
 
   _showWelcomeBox = new QCheckBox(tr("Show the welcome dialog at startup"));
+  _askBeforeSourceRemovalBox = new QCheckBox(tr("Ask before removing a source"));
 
   QVBoxLayout *interfaceLayout = new QVBoxLayout;
   interfaceLayout->addLayout(languageForm);
   interfaceLayout->addLayout(toolbarIconSizeForm);
   interfaceLayout->addWidget(_showWelcomeBox);
+  interfaceLayout->addWidget(_askBeforeSourceRemovalBox);
   interfaceLayout->addWidget(createRecoveryGroup());
   interfaceLayout->addStretch(1);
 

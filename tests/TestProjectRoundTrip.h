@@ -75,6 +75,9 @@ private slots:
   void keepsTheGeneralOpacityAndLinkButNotTheBlackOut();
   void projectAtFullVolumeWritesNoVolume();
   void keepsBlendModes();
+  void saveReplacesTheFormerFile();
+  void saveKeepsTheFormerFileWhenItFails();
+  void writeReportsAnIncompleteWrite();
 
 private:
   QString _previousDir;

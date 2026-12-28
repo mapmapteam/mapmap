@@ -1686,3 +1686,92 @@ void TestProjectRoundTrip::keepsCuesWithRelativePaths()
   manager.cues().clear();
   QVERIFY(!parse(writeProject(manager)).contains("media"));
 }
+
+namespace {
+
+/// A device that takes only half of what is written to it, as a full disk would.
+class HalfFullDevice : public QIODevice
+{
+public:
+  HalfFullDevice() { open(QIODevice::WriteOnly); }
+
+protected:
+  qint64 readData(char*, qint64) override { return -1; }
+  qint64 writeData(const char*, qint64 size) override { return size / 2; }
+};
+
+/// The bytes of a project that is not the one written by the tests.
+const QByteArray FORMER_PROJECT = "{ \"version\": \"former\" }";
+
+} // namespace
+
+void TestProjectRoundTrip::saveReplacesTheFormerFile()
+{
+  QTemporaryDir temporary;
+  QVERIFY(temporary.isValid());
+  const QString fileName = QDir(temporary.path()).filePath("project.mmp");
+  QFile former(fileName);
+  QVERIFY(former.open(QIODevice::WriteOnly));
+  former.write(FORMER_PROJECT);
+  former.close();
+
+  MappingManager manager;
+  QVERIFY(readProject(manager, readFixture(fixturesDir() + "/quad-color.mmp")));
+  ProjectWriter writer(manager);
+  QString error;
+  QVERIFY2(writer.saveFile(fileName, &error), qPrintable(error));
+
+  QFile saved(fileName);
+  QVERIFY(saved.open(QIODevice::ReadOnly));
+  QCOMPARE(saved.readAll(), writeProject(manager));
+  // Nothing is left next to it.
+  QCOMPARE(QDir(temporary.path()).entryList(QDir::Files), QStringList({ "project.mmp" }));
+}
+
+void TestProjectRoundTrip::saveKeepsTheFormerFileWhenItFails()
+{
+#ifdef Q_OS_WIN
+  QSKIP("A folder in read-only mode does not refuse new files on Windows.");
+#else
+  QTemporaryDir temporary;
+  QVERIFY(temporary.isValid());
+  const QString fileName = QDir(temporary.path()).filePath("project.mmp");
+  QFile former(fileName);
+  QVERIFY(former.open(QIODevice::WriteOnly));
+  former.write(FORMER_PROJECT);
+  former.close();
+
+  // A folder where nothing new can be written: the project cannot be written next to the file.
+  const QFileDevice::Permissions writable = QFileInfo(temporary.path()).permissions();
+  QVERIFY(QFile::setPermissions(temporary.path(), QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+  QFile probe(QDir(temporary.path()).filePath("probe"));
+  if (probe.open(QIODevice::WriteOnly))
+  {
+    probe.close();
+    probe.remove();
+    QFile::setPermissions(temporary.path(), writable);
+    QSKIP("This user can write in a read-only folder (root?).");
+  }
+
+  MappingManager manager;
+  QVERIFY(readProject(manager, readFixture(fixturesDir() + "/quad-color.mmp")));
+  ProjectWriter writer(manager);
+  QString error;
+  const bool saved = writer.saveFile(fileName, &error);
+  QFile::setPermissions(temporary.path(), writable);
+
+  QVERIFY(!saved);
+  QVERIFY(!error.isEmpty());
+  QVERIFY(former.open(QIODevice::ReadOnly));
+  QCOMPARE(former.readAll(), FORMER_PROJECT);
+#endif
+}
+
+void TestProjectRoundTrip::writeReportsAnIncompleteWrite()
+{
+  MappingManager manager;
+  QVERIFY(readProject(manager, readFixture(fixturesDir() + "/quad-color.mmp")));
+  ProjectWriter writer(manager);
+  HalfFullDevice device;
+  QVERIFY(!writer.writeFile(&device));
+}

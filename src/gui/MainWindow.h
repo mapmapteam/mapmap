@@ -427,7 +427,13 @@ public slots:
   uid duplicateLayer(uid mappingId);
 
   /// Deletes/removes a source and all associated mappigns.
+  /// Unless replace is true, asks first (see confirmSourceRemoval()).
   void deleteSource(uid sourceId, bool replace = false);
+
+  /// Asks whether to remove a source with all its layers; true to remove it. Asked before the
+  /// removal enters the history, so that cancelling leaves nothing to undo. Its box "Don't ask
+  /// again" turns the question off (see MM::ASK_BEFORE_SOURCE_REMOVAL_KEY): true at once then.
+  bool confirmSourceRemoval();
 
   /**
    * Puts an effect of a type at index in the effects of a source or a layer, at the end by

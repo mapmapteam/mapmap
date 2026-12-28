@@ -46,6 +46,7 @@ const QString MM::SERVICES_URL = "https://www.artpluscode.com/en/services/video-
 // need a receipt.
 const QString MM::DONATE_URL = "https://github.com/sponsors/mapmapteam";
 const QString MM::FILE_EXTENSION = "mmp";
+const QString MM::ASK_BEFORE_SOURCE_REMOVAL_KEY = "askBeforeSourceRemoval";
 const QString MM::VIDEO_FILES_FILTER = "*.mov *.mp4 *.avi *.ogg *.ogv *.mpeg *.mpeg1 *.mpeg4 *.mpg *.mpg2 *.mp2 *.mjpq *.mjp *.wmv *.webm *sock";
 const QString MM::IMAGE_FILES_FILTER = "*.jpg *.jpeg *.gif *.png *.tiff *.tif *.bmp";
 const QString MM::NAMESPACE_PREFIX = QString("%1::").arg(TOSTRING(MM_NAMESPACE));

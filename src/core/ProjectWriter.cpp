@@ -22,6 +22,7 @@
 #include "ProjectWriter.h"
 #include <QDir>
 #include <QFileInfo>
+#include <QSaveFile>
 
 namespace mmp {
 
@@ -136,9 +137,35 @@ bool ProjectWriter::writeFile(QIODevice* device, const QString& projectDirectory
   if (!media.isEmpty())
     project[ProjectLabels::MEDIA] = media;
 
-  QJsonDocument doc(project);
-  device->write(doc.toJson(QJsonDocument::Indented));
+  // A device that takes fewer bytes than given (a full disk) did not get the whole project.
+  const QByteArray bytes = QJsonDocument(project).toJson(QJsonDocument::Indented);
+  return device->write(bytes) == bytes.size();
+}
 
+bool ProjectWriter::saveFile(const QString& fileName, QString* errorMessage)
+{
+  // QSaveFile writes next to the file and only replaces it once everything is written:
+  // a failure at any point leaves the former file as it was.
+  QSaveFile file(fileName);
+  if (!file.open(QIODevice::WriteOnly))
+  {
+    if (errorMessage)
+      *errorMessage = file.errorString();
+    return false;
+  }
+  if (!writeFile(&file, QFileInfo(fileName).absolutePath()))
+  {
+    if (errorMessage)
+      *errorMessage = file.errorString().isEmpty() ? QStringLiteral("incomplete write") : file.errorString();
+    file.cancelWriting();
+    return false;
+  }
+  if (!file.commit())
+  {
+    if (errorMessage)
+      *errorMessage = file.errorString();
+    return false;
+  }
   return true;
 }
 

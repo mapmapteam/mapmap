@@ -131,6 +131,7 @@ private:
   QCheckBox *_showControlOnOverBox;
   QComboBox *_edgeSmoothingBox;
   QCheckBox *_showWelcomeBox;
+  QCheckBox *_askBeforeSourceRemovalBox;
 
   // Controls widgets
   // OSC
