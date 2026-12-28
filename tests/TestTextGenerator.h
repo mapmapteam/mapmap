@@ -35,6 +35,19 @@ private slots:
   void sharpEdgesWithoutSmoothing();
   void graphicsCardShowsTheSameImage();
   void stillTextDrawsOnlyWhenChanged();
+
+  void cutsTheTextIntoLettersWordsAndLines();
+  void cellsHoldEachUnitOnce();
+  void cellsTooLargeAreCutOrMadeSmaller();
+  void movingTextAtRestShowsTheSameImage();
+  void movingTextAtRestShowsTheSameImage_data();
+  void scrollingMovesTheWholeText();
+  void scrollingAdvancesWithTime();
+  void animationBringsTheTextThenRests();
+  void changingTheTextPlaysTheAnimationAgain();
+  void restartTakesTheMovementBackToItsStart();
+  void presetsSetTheAnimationAndFollowIt();
+  void savesItsMovement();
 };
 
 #endif /* TEST_TEXT_GENERATOR_H_ */

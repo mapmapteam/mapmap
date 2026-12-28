@@ -1435,7 +1435,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="127"/>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">पृष्ठभूमि</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="128"/>
@@ -1465,7 +1465,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="135"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">रैखिक</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="136"/>
@@ -1490,7 +1490,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="141"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">बीच में</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="143"/>
@@ -1730,7 +1730,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ऑफ़सेट</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
@@ -1800,7 +1800,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="195"/>
         <source>Rotation</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">घुमाव</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="196"/>
@@ -1810,7 +1810,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="197"/>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ज़ूम</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="198"/>
@@ -1875,7 +1875,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="210"/>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">क्षैतिज</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="211"/>
@@ -1895,7 +1895,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="214"/>
         <source>Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ऊर्ध्वाधर</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="215"/>
@@ -1945,7 +1945,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="224"/>
         <source>Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">स्मूद</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="225"/>
@@ -1960,7 +1960,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="227"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">पैमाना</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="228"/>
@@ -2160,7 +2160,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">चौड़ाई</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="270"/>
@@ -2210,7 +2210,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">कोई नहीं</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
@@ -2315,7 +2315,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="300"/>
         <source>Height</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">ऊँचाई</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="301"/>
@@ -2345,7 +2345,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="306"/>
         <source>Repeat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">दोहराव</translation>
     </message>
 </context>
 <context>
@@ -2704,12 +2704,12 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ChoiceControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="880"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="885"/>
         <source>%1 (missing)</source>
         <translation>%1 (गायब)</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="884"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="889"/>
         <source>(none)</source>
         <translation>(कोई नहीं)</translation>
     </message>
@@ -2717,7 +2717,7 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ColorControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="1430"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="1435"/>
         <source>Show the colour picker</source>
         <translation>कलर पिकर दिखाएँ</translation>
     </message>
@@ -5472,7 +5472,7 @@ Locked in performance mode: %2 goes back to edit mode.</source>
 <context>
     <name>mmp::MultilineTextControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="1016"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="1021"/>
         <source>%1
 Ctrl+Enter shows the text; Escape gives back the one shown.</source>
         <translation type="unfinished">%1
@@ -6278,7 +6278,7 @@ Ctrl+Enter टेक्स्ट दिखाता है; Esc दिखाय�
 <context>
     <name>mmp::TextControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="970"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="975"/>
         <source>Choose a file</source>
         <translation>फ़ाइल चुनें</translation>
     </message>
@@ -6287,8 +6287,8 @@ Ctrl+Enter टेक्स्ट दिखाता है; Esc दिखाय�
     <name>mmp::TextGenerator</name>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="79"/>
-        <location filename="../src/core/TextGenerator.cpp" line="192"/>
-        <location filename="../src/core/TextGenerator.h" line="65"/>
+        <location filename="../src/core/TextGenerator.cpp" line="528"/>
+        <location filename="../src/core/TextGenerator.h" line="86"/>
         <source>Text</source>
         <translation type="unfinished">टेक्स्ट</translation>
     </message>
@@ -6303,253 +6303,573 @@ Ctrl+Enter टेक्स्ट दिखाता है; Esc दिखाय�
         <translation type="unfinished">टेक्स्ट जनरेटर जोड़ें</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="195"/>
+        <location filename="../src/core/TextGenerator.cpp" line="531"/>
         <source>The text, on one or several lines.</source>
         <translation type="unfinished">टेक्स्ट, एक या कई पंक्तियों में।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="197"/>
+        <location filename="../src/core/TextGenerator.cpp" line="535"/>
         <source>Font</source>
         <translation type="unfinished">फ़ॉन्ट</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="202"/>
+        <location filename="../src/core/TextGenerator.cpp" line="541"/>
         <source>The font: those chosen lately first, then those shipped with MapMap, then those of this computer. Type a part of its name to find one. A font missing on another computer is drawn there with %1.</source>
         <translation type="unfinished">फ़ॉन्ट: पहले हाल में चुने गए फ़ॉन्ट, फिर MapMap के साथ आए फ़ॉन्ट, फिर इस कंप्यूटर के। फ़ॉन्ट खोजने के लिए उसके नाम का कोई हिस्सा टाइप करें। किसी दूसरे कंप्यूटर पर न मिलने वाला फ़ॉन्ट वहाँ %1 से बनाया जाता है।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="205"/>
+        <location filename="../src/core/TextGenerator.cpp" line="544"/>
         <source>Bold</source>
         <translation type="unfinished">बोल्ड</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="207"/>
+        <location filename="../src/core/TextGenerator.cpp" line="547"/>
         <source>Draws the letters in bold.</source>
         <translation type="unfinished">अक्षरों को बोल्ड में बनाता है।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="208"/>
+        <location filename="../src/core/TextGenerator.cpp" line="548"/>
         <source>Italic</source>
         <translation type="unfinished">इटैलिक</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="210"/>
+        <location filename="../src/core/TextGenerator.cpp" line="551"/>
         <source>Draws the letters in italic.</source>
         <translation type="unfinished">अक्षरों को इटैलिक में बनाता है।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="211"/>
+        <location filename="../src/core/TextGenerator.cpp" line="552"/>
         <source>Fit</source>
         <translation type="unfinished">फ़िट</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="213"/>
+        <location filename="../src/core/TextGenerator.cpp" line="555"/>
         <source>Makes the letters as large as the image allows, with the wrapping chosen.</source>
         <translation type="unfinished">अक्षरों को उतना बड़ा करता है जितना छवि अनुमति दे, चुने गए रैप के साथ।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="214"/>
+        <location filename="../src/core/TextGenerator.cpp" line="556"/>
         <source>Size</source>
         <translation type="unfinished">आकार</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="220"/>
+        <location filename="../src/core/TextGenerator.cpp" line="563"/>
         <source>The size of the letters, in pixels of the image of the text.</source>
         <translation type="unfinished">अक्षरों का आकार, टेक्स्ट की छवि के पिक्सेल में।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="221"/>
+        <location filename="../src/core/TextGenerator.cpp" line="564"/>
         <source>Color</source>
         <translation type="unfinished">रंग</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="224"/>
+        <location filename="../src/core/TextGenerator.cpp" line="568"/>
         <source>The colour of the letters.</source>
         <translation type="unfinished">अक्षरों का रंग।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="225"/>
+        <location filename="../src/core/TextGenerator.cpp" line="569"/>
         <source>Background</source>
         <translation type="unfinished">पृष्ठभूमि</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="228"/>
+        <location filename="../src/core/TextGenerator.cpp" line="573"/>
         <source>The colour around the letters, transparent by default.</source>
         <translation type="unfinished">अक्षरों के आसपास का रंग, डिफ़ॉल्ट रूप से पारदर्शी।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="230"/>
+        <location filename="../src/core/TextGenerator.cpp" line="604"/>
         <source>Layout</source>
         <translation type="unfinished">लेआउट</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="231"/>
+        <location filename="../src/core/TextGenerator.cpp" line="605"/>
         <source>H Align</source>
         <translation type="unfinished">क्षैतिज संरेखण</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="232"/>
+        <location filename="../src/core/TextGenerator.cpp" line="606"/>
+        <location filename="../src/core/TextGenerator.cpp" line="736"/>
         <source>Left</source>
         <translation type="unfinished">बाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="232"/>
+        <location filename="../src/core/TextGenerator.cpp" line="606"/>
         <source>Center</source>
         <translation type="unfinished">बीच में</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="232"/>
+        <location filename="../src/core/TextGenerator.cpp" line="606"/>
+        <location filename="../src/core/TextGenerator.cpp" line="737"/>
         <source>Right</source>
         <translation type="unfinished">दाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="235"/>
+        <location filename="../src/core/TextGenerator.cpp" line="609"/>
         <source>Where each line stands across the image.</source>
         <translation type="unfinished">छवि की चौड़ाई में हर पंक्ति कहाँ रहती है।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="236"/>
+        <location filename="../src/core/TextGenerator.cpp" line="610"/>
         <source>V Align</source>
         <translation type="unfinished">लंबवत संरेखण</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="237"/>
+        <location filename="../src/core/TextGenerator.cpp" line="611"/>
         <source>Top</source>
         <translation type="unfinished">ऊपर</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="237"/>
+        <location filename="../src/core/TextGenerator.cpp" line="611"/>
         <source>Middle</source>
         <translation type="unfinished">मध्य</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="237"/>
+        <location filename="../src/core/TextGenerator.cpp" line="611"/>
         <source>Bottom</source>
         <translation type="unfinished">नीचे</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="240"/>
+        <location filename="../src/core/TextGenerator.cpp" line="614"/>
         <source>Where the lines stand in the height of the image.</source>
         <translation type="unfinished">छवि की ऊँचाई में पंक्तियाँ कहाँ रहती हैं।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="241"/>
+        <location filename="../src/core/TextGenerator.cpp" line="615"/>
         <source>Wrap</source>
         <translation type="unfinished">रैप</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="242"/>
+        <location filename="../src/core/TextGenerator.cpp" line="616"/>
         <source>No Wrap</source>
         <translation type="unfinished">रैप नहीं</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="242"/>
+        <location filename="../src/core/TextGenerator.cpp" line="616"/>
+        <location filename="../src/core/TextGenerator.cpp" line="711"/>
         <source>Word</source>
         <translation type="unfinished">शब्द</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="243"/>
+        <location filename="../src/core/TextGenerator.cpp" line="617"/>
         <source>Anywhere</source>
         <translation type="unfinished">कहीं भी</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="244"/>
+        <location filename="../src/core/TextGenerator.cpp" line="618"/>
         <source>Word or Anywhere</source>
         <translation type="unfinished">शब्द या कहीं भी</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="247"/>
+        <location filename="../src/core/TextGenerator.cpp" line="621"/>
         <source>Where a line too long for the image goes on to the next one: nowhere, between two words, anywhere, or between two words when it can.</source>
         <translation type="unfinished">छवि के लिए बहुत लंबी पंक्ति अगली पंक्ति पर कहाँ जाती है: कहीं नहीं, दो शब्दों के बीच, कहीं भी, या संभव हो तो दो शब्दों के बीच।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="249"/>
+        <location filename="../src/core/TextGenerator.cpp" line="623"/>
+        <location filename="../src/core/TextGenerator.cpp" line="637"/>
         <source>Direction</source>
         <translation type="unfinished">दिशा</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="250"/>
+        <location filename="../src/core/TextGenerator.cpp" line="624"/>
         <source>Auto</source>
         <translation type="unfinished">स्वतः</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="250"/>
+        <location filename="../src/core/TextGenerator.cpp" line="624"/>
         <source>Left to Right</source>
         <translation type="unfinished">बाएँ से दाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="251"/>
+        <location filename="../src/core/TextGenerator.cpp" line="625"/>
         <source>Right to Left</source>
         <translation type="unfinished">दाएँ से बाएँ</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="254"/>
+        <location filename="../src/core/TextGenerator.cpp" line="628"/>
         <source>The direction of writing. Auto takes it from the text: right to left when it starts with letters written that way, such as Arabic or Hebrew; left to right otherwise.</source>
         <translation type="unfinished">लिखने की दिशा। स्वतः इसे टेक्स्ट से लेता है: दाएँ से बाएँ, यदि टेक्स्ट ऐसे लिखे जाने वाले अक्षरों से शुरू होता है, जैसे अरबी या हिब्रू; अन्यथा बाएँ से दाएँ।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="256"/>
+        <location filename="../src/core/TextGenerator.cpp" line="574"/>
         <source>Rendering</source>
         <translation type="unfinished">रेंडरिंग</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="257"/>
+        <location filename="../src/core/TextGenerator.cpp" line="534"/>
         <source>Style</source>
         <translation type="unfinished">शैली</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="258"/>
+        <location filename="../src/core/TextGenerator.cpp" line="575"/>
         <source>Fill</source>
         <translation type="unfinished">भराव</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="258"/>
-        <location filename="../src/core/TextGenerator.cpp" line="264"/>
+        <location filename="../src/core/TextGenerator.cpp" line="575"/>
+        <location filename="../src/core/TextGenerator.cpp" line="581"/>
         <source>Outline</source>
         <translation type="unfinished">आउटलाइन</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="259"/>
+        <location filename="../src/core/TextGenerator.cpp" line="576"/>
         <source>Both</source>
         <translation type="unfinished">दोनों</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="262"/>
+        <location filename="../src/core/TextGenerator.cpp" line="579"/>
         <source>Filled letters, their outline alone, or both: the outline then goes around the letters.</source>
         <translation type="unfinished">भरे हुए अक्षर, केवल उनकी आउटलाइन, या दोनों: तब आउटलाइन अक्षरों को घेरती है।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="265"/>
+        <location filename="../src/core/TextGenerator.cpp" line="582"/>
         <source>Outline Width</source>
         <translation type="unfinished">आउटलाइन की मोटाई</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="274"/>
+        <location filename="../src/core/TextGenerator.cpp" line="591"/>
         <source>The thickness of the outline, as a share of the size of the letters.</source>
         <translation type="unfinished">आउटलाइन की मोटाई, अक्षरों के आकार के हिस्से के रूप में।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="275"/>
+        <location filename="../src/core/TextGenerator.cpp" line="592"/>
         <source>Outline Color</source>
         <translation type="unfinished">आउटलाइन का रंग</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="281"/>
+        <location filename="../src/core/TextGenerator.cpp" line="598"/>
         <source>The colour of the outline.</source>
         <translation type="unfinished">आउटलाइन का रंग।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="282"/>
+        <location filename="../src/core/TextGenerator.cpp" line="599"/>
         <source>Smooth</source>
         <translation type="unfinished">स्मूद</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="285"/>
+        <location filename="../src/core/TextGenerator.cpp" line="602"/>
         <source>Smooths the edges of the letters; off, they are drawn pixel by pixel.</source>
         <translation type="unfinished">अक्षरों के किनारों को स्मूद करता है; बंद होने पर वे पिक्सेल-दर-पिक्सेल बनते हैं।</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="358"/>
+        <location filename="../src/core/TextGenerator.cpp" line="636"/>
+        <source>Scrolling</source>
+        <translation type="unfinished">स्क्रॉलिंग</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="638"/>
+        <location filename="../src/core/TextGenerator.cpp" line="686"/>
+        <location filename="../src/core/TextGenerator.cpp" line="735"/>
+        <source>None</source>
+        <translation type="unfinished">कोई नहीं</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="638"/>
+        <source>Horizontal</source>
+        <translation type="unfinished">क्षैतिज</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="639"/>
+        <source>Vertical</source>
+        <translation type="unfinished">ऊर्ध्वाधर</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="642"/>
+        <source>Makes the whole text go across the image or up it: it leaves by one side and comes back by the other.</source>
+        <translation type="unfinished">पूरे टेक्स्ट को छवि के आर-पार या ऊपर की ओर ले जाता है: वह एक ओर से निकलता है और दूसरी ओर से लौटता है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="644"/>
+        <source>Speed</source>
+        <translation type="unfinished">गति</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="651"/>
+        <source>How many times a minute the text goes through its whole course. At 0, the text stays where Position puts it.</source>
+        <translation type="unfinished">टेक्स्ट एक मिनट में कितनी बार अपना पूरा रास्ता तय करता है। 0 पर टेक्स्ट वहीं रहता है जहाँ स्थिति उसे रखती है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="653"/>
+        <source>Reverse</source>
+        <translation type="unfinished">उल्टा</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="657"/>
+        <source>Scrolls the other way: off, a text goes against the direction of reading, as a ticker, or up, as credits.</source>
+        <translation type="unfinished">दूसरी दिशा में स्क्रॉल करता है: बंद होने पर टेक्स्ट पढ़ने की दिशा के उलट चलता है, जैसे समाचार पट्टी, या ऊपर जाता है, जैसे क्रेडिट।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="661"/>
+        <source>Position</source>
+        <translation type="unfinished">स्थिति</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="669"/>
+        <source>Where the text is in its course: at 0 %, just outside the image, on the side it enters by; at 100 %, it has just left by the other side; a centred text is in the middle at 50 %. The speed moves it, and it is set by hand while the speed is 0.</source>
+        <translation type="unfinished">टेक्स्ट अपने रास्ते में कहाँ है: 0 % पर छवि के ठीक बाहर, उस ओर जहाँ से वह आता है; 100 % पर वह अभी-अभी दूसरी ओर से निकला है; बीच में रखा टेक्स्ट 50 % पर बीच में होता है। गति उसे आगे बढ़ाती है, और गति 0 होने पर उसे हाथ से सेट किया जाता है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="675"/>
+        <source>Offset</source>
+        <translation type="unfinished">ऑफ़सेट</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="682"/>
+        <source>A shift added to the position, as a share of the course.</source>
+        <translation type="unfinished">स्थिति में जोड़ा गया खिसकाव, रास्ते के हिस्से के रूप में।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <source>Appear</source>
+        <translation type="unfinished">प्रकट</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <location filename="../src/core/TextGenerator.cpp" line="729"/>
+        <source>Fade</source>
+        <translation type="unfinished">फ़ेड</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <source>Slide</source>
+        <translation type="unfinished">स्लाइड</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <source>Zoom</source>
+        <translation type="unfinished">ज़ूम</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <source>Spin</source>
+        <translation type="unfinished">घुमाव</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <location filename="../src/core/TextGenerator.cpp" line="722"/>
+        <source>Bounce</source>
+        <translation type="unfinished">उछाल</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="694"/>
+        <source>Custom</source>
+        <translation type="unfinished">कस्टम</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="703"/>
+        <source>Animation</source>
+        <translation type="unfinished">एनिमेशन</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="704"/>
+        <source>Preset</source>
+        <translation type="unfinished">प्रीसेट</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="707"/>
+        <source>How the text arrives: a preset sets the settings below; changing one of them makes the animation Custom, and Custom brings back the last animation of your own.</source>
+        <translation type="unfinished">टेक्स्ट कैसे आता है: प्रीसेट नीचे की सेटिंग तय करता है; उनमें से एक बदलने पर एनिमेशन कस्टम हो जाता है, और कस्टम आपका पिछला अपना एनिमेशन वापस लाता है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="710"/>
+        <source>By</source>
+        <translation type="unfinished">इकाई</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="711"/>
+        <source>Letter</source>
+        <translation type="unfinished">अक्षर</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="712"/>
+        <source>Line</source>
+        <translation type="unfinished">पंक्ति</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="712"/>
+        <source>All</source>
+        <translation type="unfinished">सब</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="716"/>
+        <source>What arrives one after the other: the letters, the words, the lines, or all the text at once.</source>
+        <translation type="unfinished">क्या एक के बाद एक आता है: अक्षर, शब्द, पंक्तियाँ, या पूरा टेक्स्ट एक साथ।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="718"/>
+        <source>Easing</source>
+        <translation type="unfinished">ईज़िंग</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="719"/>
+        <source>Instant</source>
+        <translation type="unfinished">तुरंत</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="719"/>
+        <source>Linear</source>
+        <translation type="unfinished">रैखिक</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="721"/>
+        <source>Overshoot</source>
+        <translation type="unfinished">ओवरशूट</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="720"/>
+        <source>Smooth</source>
+        <comment>An easing, how a part of the text comes to its place</comment>
+        <translation type="unfinished">सहज</translation>
+    </message>
+    <message>
+        <source>Smooth</source>
+        <comment>easing</comment>
+        <translation type="obsolete">स्मूद</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="722"/>
+        <source>Elastic</source>
+        <translation type="unfinished">लचीला</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="726"/>
+        <source>How each part comes to its place: at once, as a typewriter, at a steady pace, gently, going past it and coming back, swinging as a spring, or bouncing as a ball.</source>
+        <translation type="unfinished">हर हिस्सा अपनी जगह कैसे आता है: एकदम से, टाइपराइटर की तरह; एक समान गति से; धीरे से; आगे निकलकर लौटते हुए; स्प्रिंग की तरह झूलते हुए; या गेंद की तरह उछलते हुए।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="733"/>
+        <source>Makes each part start hidden and show as it arrives.</source>
+        <translation type="unfinished">हर हिस्सा छिपा हुआ शुरू होता है और आते-आते दिखने लगता है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="734"/>
+        <source>From</source>
+        <translation type="unfinished">कहाँ से</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="735"/>
+        <source>Below</source>
+        <translation type="unfinished">नीचे</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="736"/>
+        <source>Above</source>
+        <translation type="unfinished">ऊपर</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="741"/>
+        <source>The side each part comes from, one size of the letters away, or none: it then stays at its place.</source>
+        <translation type="unfinished">हर हिस्सा किस ओर से आता है, अक्षरों के एक आकार की दूरी से, या कोई नहीं: तब वह अपनी जगह पर रहता है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="743"/>
+        <source>Rotation</source>
+        <translation type="unfinished">घुमाव</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="751"/>
+        <source>How much each part is turned when it starts, clockwise, around its centre; it straightens as it arrives.</source>
+        <translation type="unfinished">शुरू में हर हिस्सा अपने केंद्र के चारों ओर घड़ी की दिशा में कितना घूमा होता है; आते-आते वह सीधा हो जाता है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="753"/>
+        <source>Scale</source>
+        <translation type="unfinished">पैमाना</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="761"/>
+        <source>The size of each part when it starts, around its centre: at 0 %, it grows from nothing; at 100 %, it keeps its size.</source>
+        <translation type="unfinished">शुरू में हर हिस्से का आकार, उसके केंद्र के चारों ओर: 0 % पर वह शून्य से बढ़ता है; 100 % पर अपना आकार बनाए रखता है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="763"/>
+        <source>Duration</source>
+        <translation type="unfinished">अवधि</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="771"/>
+        <source>The time that the whole text takes to arrive, whatever its length.</source>
+        <translation type="unfinished">पूरे टेक्स्ट को आने में लगने वाला समय, उसकी लंबाई चाहे जो हो।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="772"/>
+        <source>Stagger</source>
+        <translation type="unfinished">क्रम</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="779"/>
+        <source>How the letters, words or lines follow one another: at 0 %, they all arrive together; at 100 %, each one once the one before has arrived.</source>
+        <translation type="unfinished">अक्षर, शब्द या पंक्तियाँ एक-दूसरे के बाद कैसे आते हैं: 0 % पर सब एक साथ आते हैं; 100 % पर हर एक पिछले के आ जाने के बाद।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="781"/>
+        <source>Hold</source>
+        <translation type="unfinished">ठहराव</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="789"/>
+        <source>The time that the text stays once it has arrived, before it leaves or starts again.</source>
+        <translation type="unfinished">आ जाने के बाद टेक्स्ट कितनी देर रहता है, जाने या फिर से शुरू होने से पहले।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="791"/>
+        <source>Exit</source>
+        <translation type="unfinished">निकास</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="795"/>
+        <source>Makes the text leave after the hold, as it came, played backwards.</source>
+        <translation type="unfinished">ठहराव के बाद टेक्स्ट वैसे ही जाता है जैसे आया था, उल्टा चलकर।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="796"/>
+        <source>Repeat</source>
+        <translation type="unfinished">दोहराव</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="797"/>
+        <source>Once</source>
+        <translation type="unfinished">एक बार</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="797"/>
+        <source>Loop</source>
+        <translation type="unfinished">लूप</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="801"/>
+        <source>Plays the animation once, or again and again.</source>
+        <translation type="unfinished">एनिमेशन एक बार चलाता है, या बार-बार।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="804"/>
+        <source>Playback</source>
+        <translation type="unfinished">प्लेबैक</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="805"/>
+        <location filename="../src/core/TextGenerator.cpp" line="806"/>
+        <source>Play</source>
+        <translation type="unfinished">चलाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="811"/>
+        <source>Plays the scrolling and the animation of this text, or pauses them alone while the other sources play.</source>
+        <translation type="unfinished">इस टेक्स्ट की स्क्रॉलिंग और एनिमेशन चलाता है, या बाकी स्रोतों के चलते हुए सिर्फ़ इन्हें रोकता है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="815"/>
+        <source>Restart</source>
+        <translation type="unfinished">फिर से शुरू करें</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="819"/>
+        <source>Takes the scrolling back to its start and plays the animation again.</source>
+        <translation type="unfinished">स्क्रॉलिंग को उसकी शुरुआत पर लौटाता है और एनिमेशन फिर से चलाता है।</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="926"/>
         <source>The text &quot;%1&quot; uses the font %2, missing on this computer: it is drawn with %3.</source>
         <translation type="unfinished">टेक्स्ट &quot;%1&quot; फ़ॉन्ट %2 का उपयोग करता है, जो इस कंप्यूटर पर नहीं है: इसे %3 से बनाया जाता है।</translation>
     </message>

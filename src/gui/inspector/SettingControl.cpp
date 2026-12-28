@@ -144,17 +144,20 @@ bool numberBounds(const SettingInfo& info, double* minimum, double* maximum)
       && *minimum < *maximum;
 }
 
-/// Reads the values at both ends of the slider of a number: its bounds, or else its slider
-/// range; returns false when it has neither.
+/// Reads the values at both ends of the slider of a number: its slider range, or else its
+/// bounds; returns false when it has neither.
 bool sliderBounds(const SettingInfo& info, double* minimum, double* maximum)
 {
-  if (numberBounds(info, minimum, maximum))
-    return true;
-  if (!info.sliderMinimum().isValid() || !info.sliderMaximum().isValid())
-    return false;
-  *minimum = info.sliderMinimum().toDouble();
-  *maximum = info.sliderMaximum().toDouble();
-  return std::isfinite(*minimum) && std::isfinite(*maximum) && *minimum < *maximum;
+  if (info.sliderMinimum().isValid() && info.sliderMaximum().isValid()) {
+    const double low = info.sliderMinimum().toDouble();
+    const double high = info.sliderMaximum().toDouble();
+    if (std::isfinite(low) && std::isfinite(high) && low < high) {
+      *minimum = low;
+      *maximum = high;
+      return true;
+    }
+  }
+  return numberBounds(info, minimum, maximum);
 }
 
 /// Returns the position of value between the bounds, kept between 0 and 1.
@@ -445,14 +448,16 @@ NumberControl::NumberControl(SettingGroup* root, const QString& path, QWidget* p
       Setting* target = setting();
       if (!target)
         return;
-      if (target->hasNormalized()) {
+      const bool hasSliderRange = target->info().sliderMinimum().isValid() &&
+                                  target->info().sliderMaximum().isValid();
+      if (target->hasNormalized() && !hasSliderRange) {
         if (target->setNormalized(position)) {
           refresh();
           emit edited();
         }
         return;
       }
-      // A slider range without bounds: the slider writes the value at its position.
+      // A slider range: the slider writes the value at its position.
       double low = 0.0;
       double high = 0.0;
       if (!sliderBounds(target->info(), &low, &high))

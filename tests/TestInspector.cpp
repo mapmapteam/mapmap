@@ -270,6 +270,31 @@ void TestInspector::openBoundHasSliderRange()
   QVERIFY(!freeControl->slider());
 }
 
+void TestInspector::sliderRangeWithinTheBounds()
+{
+  // A size from 1 to 4096 whose slider ends at 512: the usual sizes get the whole slider.
+  SettingGroup root;
+  Setting* size = root.addSetting(SettingInfo::integer("size", "Size")
+                                    .bounds(1, 4096)
+                                    .sliderRange(1, 512)
+                                    .defaultValue(128));
+  InspectorPage page(&root, "test");
+  NumberControl* control = qobject_cast<NumberControl*>(page.control("size"));
+  QVERIFY(control);
+  QVERIFY(control->slider());
+  QCOMPARE(control->slider()->position(), 127.0 / 511.0);
+
+  emit control->slider()->moved(1.0);
+  QCOMPARE(size->value().toInt(), 512);
+
+  // Typed values go beyond the slider, within the bounds.
+  typeIn(control->field(), "2048");
+  QCOMPARE(size->value().toInt(), 2048);
+  QCOMPARE(control->slider()->position(), 1.0);
+  typeIn(control->field(), "9000");
+  QCOMPARE(size->value().toInt(), 4096);
+}
+
 void TestInspector::controlsUseMapMapColors()
 {
   Inspector inspector;

@@ -1435,7 +1435,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="127"/>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">背景</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="128"/>
@@ -1465,7 +1465,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="135"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">线性</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="136"/>
@@ -1490,7 +1490,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="141"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">居中</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="143"/>
@@ -1730,7 +1730,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="168"/>
         <source>Offset</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">偏移</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="169"/>
@@ -1800,7 +1800,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="195"/>
         <source>Rotation</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">旋转</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="196"/>
@@ -1810,7 +1810,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="197"/>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">缩放</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="198"/>
@@ -1875,7 +1875,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="210"/>
         <source>Horizontal</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">水平</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="211"/>
@@ -1895,7 +1895,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="214"/>
         <source>Vertical</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">垂直</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="215"/>
@@ -1945,7 +1945,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="224"/>
         <source>Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">平滑</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="225"/>
@@ -1960,7 +1960,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="227"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">缩放</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="228"/>
@@ -2160,7 +2160,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="298"/>
         <source>Width</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">宽度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="270"/>
@@ -2210,7 +2210,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="278"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">无</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="279"/>
@@ -2315,7 +2315,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="300"/>
         <source>Height</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">高度</translation>
     </message>
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="301"/>
@@ -2345,7 +2345,7 @@
     <message>
         <location filename="../src/core/ShaderStrings.cpp" line="306"/>
         <source>Repeat</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">重复</translation>
     </message>
 </context>
 <context>
@@ -2696,12 +2696,12 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ChoiceControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="880"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="885"/>
         <source>%1 (missing)</source>
         <translation>%1（缺失）</translation>
     </message>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="884"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="889"/>
         <source>(none)</source>
         <translation>（无）</translation>
     </message>
@@ -2709,7 +2709,7 @@ Locked in performance mode</source>
 <context>
     <name>mmp::ColorControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="1430"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="1435"/>
         <source>Show the colour picker</source>
         <translation>显示取色器</translation>
     </message>
@@ -5460,7 +5460,7 @@ The original file is not found. Please locate.</source>
 <context>
     <name>mmp::MultilineTextControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="1016"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="1021"/>
         <source>%1
 Ctrl+Enter shows the text; Escape gives back the one shown.</source>
         <translation type="unfinished">%1
@@ -6261,7 +6261,7 @@ Ctrl+Enter 显示文本；Esc 恢复已显示的文本。</translation>
 <context>
     <name>mmp::TextControl</name>
     <message>
-        <location filename="../src/gui/inspector/SettingControl.cpp" line="970"/>
+        <location filename="../src/gui/inspector/SettingControl.cpp" line="975"/>
         <source>Choose a file</source>
         <translation>选择文件</translation>
     </message>
@@ -6270,8 +6270,8 @@ Ctrl+Enter 显示文本；Esc 恢复已显示的文本。</translation>
     <name>mmp::TextGenerator</name>
     <message>
         <location filename="../src/core/SourceTypes.cpp" line="79"/>
-        <location filename="../src/core/TextGenerator.cpp" line="192"/>
-        <location filename="../src/core/TextGenerator.h" line="65"/>
+        <location filename="../src/core/TextGenerator.cpp" line="528"/>
+        <location filename="../src/core/TextGenerator.h" line="86"/>
         <source>Text</source>
         <translation type="unfinished">文本</translation>
     </message>
@@ -6286,253 +6286,573 @@ Ctrl+Enter 显示文本；Esc 恢复已显示的文本。</translation>
         <translation type="unfinished">添加文本生成器</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="195"/>
+        <location filename="../src/core/TextGenerator.cpp" line="531"/>
         <source>The text, on one or several lines.</source>
         <translation type="unfinished">文本，一行或多行。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="197"/>
+        <location filename="../src/core/TextGenerator.cpp" line="535"/>
         <source>Font</source>
         <translation type="unfinished">字体</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="202"/>
+        <location filename="../src/core/TextGenerator.cpp" line="541"/>
         <source>The font: those chosen lately first, then those shipped with MapMap, then those of this computer. Type a part of its name to find one. A font missing on another computer is drawn there with %1.</source>
         <translation type="unfinished">字体：先列出最近选用的字体，再列出 MapMap 自带的字体，最后列出本机字体。输入名称的一部分即可查找。另一台电脑缺少的字体会在那里用 %1 绘制。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="205"/>
+        <location filename="../src/core/TextGenerator.cpp" line="544"/>
         <source>Bold</source>
         <translation type="unfinished">粗体</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="207"/>
+        <location filename="../src/core/TextGenerator.cpp" line="547"/>
         <source>Draws the letters in bold.</source>
         <translation type="unfinished">以粗体绘制字母。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="208"/>
+        <location filename="../src/core/TextGenerator.cpp" line="548"/>
         <source>Italic</source>
         <translation type="unfinished">斜体</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="210"/>
+        <location filename="../src/core/TextGenerator.cpp" line="551"/>
         <source>Draws the letters in italic.</source>
         <translation type="unfinished">以斜体绘制字母。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="211"/>
+        <location filename="../src/core/TextGenerator.cpp" line="552"/>
         <source>Fit</source>
         <translation type="unfinished">适应</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="213"/>
+        <location filename="../src/core/TextGenerator.cpp" line="555"/>
         <source>Makes the letters as large as the image allows, with the wrapping chosen.</source>
         <translation type="unfinished">按所选换行方式，使字母在图像允许的范围内尽可能大。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="214"/>
+        <location filename="../src/core/TextGenerator.cpp" line="556"/>
         <source>Size</source>
         <translation type="unfinished">大小</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="220"/>
+        <location filename="../src/core/TextGenerator.cpp" line="563"/>
         <source>The size of the letters, in pixels of the image of the text.</source>
         <translation type="unfinished">字母的大小，以文本图像的像素为单位。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="221"/>
+        <location filename="../src/core/TextGenerator.cpp" line="564"/>
         <source>Color</source>
         <translation type="unfinished">颜色</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="224"/>
+        <location filename="../src/core/TextGenerator.cpp" line="568"/>
         <source>The colour of the letters.</source>
         <translation type="unfinished">字母的颜色。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="225"/>
+        <location filename="../src/core/TextGenerator.cpp" line="569"/>
         <source>Background</source>
         <translation type="unfinished">背景</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="228"/>
+        <location filename="../src/core/TextGenerator.cpp" line="573"/>
         <source>The colour around the letters, transparent by default.</source>
         <translation type="unfinished">字母周围的颜色，默认透明。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="230"/>
+        <location filename="../src/core/TextGenerator.cpp" line="604"/>
         <source>Layout</source>
         <translation type="unfinished">布局</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="231"/>
+        <location filename="../src/core/TextGenerator.cpp" line="605"/>
         <source>H Align</source>
         <translation type="unfinished">水平对齐</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="232"/>
+        <location filename="../src/core/TextGenerator.cpp" line="606"/>
+        <location filename="../src/core/TextGenerator.cpp" line="736"/>
         <source>Left</source>
         <translation type="unfinished">左</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="232"/>
+        <location filename="../src/core/TextGenerator.cpp" line="606"/>
         <source>Center</source>
         <translation type="unfinished">居中</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="232"/>
+        <location filename="../src/core/TextGenerator.cpp" line="606"/>
+        <location filename="../src/core/TextGenerator.cpp" line="737"/>
         <source>Right</source>
         <translation type="unfinished">右</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="235"/>
+        <location filename="../src/core/TextGenerator.cpp" line="609"/>
         <source>Where each line stands across the image.</source>
         <translation type="unfinished">每行在图像宽度中的位置。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="236"/>
+        <location filename="../src/core/TextGenerator.cpp" line="610"/>
         <source>V Align</source>
         <translation type="unfinished">垂直对齐</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="237"/>
+        <location filename="../src/core/TextGenerator.cpp" line="611"/>
         <source>Top</source>
         <translation type="unfinished">顶部</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="237"/>
+        <location filename="../src/core/TextGenerator.cpp" line="611"/>
         <source>Middle</source>
         <translation type="unfinished">中间</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="237"/>
+        <location filename="../src/core/TextGenerator.cpp" line="611"/>
         <source>Bottom</source>
         <translation type="unfinished">底部</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="240"/>
+        <location filename="../src/core/TextGenerator.cpp" line="614"/>
         <source>Where the lines stand in the height of the image.</source>
         <translation type="unfinished">各行在图像高度中的位置。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="241"/>
+        <location filename="../src/core/TextGenerator.cpp" line="615"/>
         <source>Wrap</source>
         <translation type="unfinished">换行</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="242"/>
+        <location filename="../src/core/TextGenerator.cpp" line="616"/>
         <source>No Wrap</source>
         <translation type="unfinished">不换行</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="242"/>
+        <location filename="../src/core/TextGenerator.cpp" line="616"/>
+        <location filename="../src/core/TextGenerator.cpp" line="711"/>
         <source>Word</source>
         <translation type="unfinished">按单词</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="243"/>
+        <location filename="../src/core/TextGenerator.cpp" line="617"/>
         <source>Anywhere</source>
         <translation type="unfinished">任意位置</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="244"/>
+        <location filename="../src/core/TextGenerator.cpp" line="618"/>
         <source>Word or Anywhere</source>
         <translation type="unfinished">按单词或任意位置</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="247"/>
+        <location filename="../src/core/TextGenerator.cpp" line="621"/>
         <source>Where a line too long for the image goes on to the next one: nowhere, between two words, anywhere, or between two words when it can.</source>
         <translation type="unfinished">对图像来说过长的行在何处转到下一行：不换行、在两个单词之间、任意位置，或尽可能在两个单词之间。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="249"/>
+        <location filename="../src/core/TextGenerator.cpp" line="623"/>
+        <location filename="../src/core/TextGenerator.cpp" line="637"/>
         <source>Direction</source>
         <translation type="unfinished">方向</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="250"/>
+        <location filename="../src/core/TextGenerator.cpp" line="624"/>
         <source>Auto</source>
         <translation type="unfinished">自动</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="250"/>
+        <location filename="../src/core/TextGenerator.cpp" line="624"/>
         <source>Left to Right</source>
         <translation type="unfinished">从左到右</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="251"/>
+        <location filename="../src/core/TextGenerator.cpp" line="625"/>
         <source>Right to Left</source>
         <translation type="unfinished">从右到左</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="254"/>
+        <location filename="../src/core/TextGenerator.cpp" line="628"/>
         <source>The direction of writing. Auto takes it from the text: right to left when it starts with letters written that way, such as Arabic or Hebrew; left to right otherwise.</source>
         <translation type="unfinished">书写方向。“自动”根据文本决定：如果文本以从右向左书写的字母开头（例如阿拉伯文或希伯来文），则从右到左；否则从左到右。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="256"/>
+        <location filename="../src/core/TextGenerator.cpp" line="574"/>
         <source>Rendering</source>
         <translation type="unfinished">渲染</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="257"/>
+        <location filename="../src/core/TextGenerator.cpp" line="534"/>
         <source>Style</source>
         <translation type="unfinished">样式</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="258"/>
+        <location filename="../src/core/TextGenerator.cpp" line="575"/>
         <source>Fill</source>
         <translation type="unfinished">填充</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="258"/>
-        <location filename="../src/core/TextGenerator.cpp" line="264"/>
+        <location filename="../src/core/TextGenerator.cpp" line="575"/>
+        <location filename="../src/core/TextGenerator.cpp" line="581"/>
         <source>Outline</source>
         <translation type="unfinished">描边</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="259"/>
+        <location filename="../src/core/TextGenerator.cpp" line="576"/>
         <source>Both</source>
         <translation type="unfinished">两者</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="262"/>
+        <location filename="../src/core/TextGenerator.cpp" line="579"/>
         <source>Filled letters, their outline alone, or both: the outline then goes around the letters.</source>
         <translation type="unfinished">填充的字母、仅其描边，或两者：此时描边环绕字母。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="265"/>
+        <location filename="../src/core/TextGenerator.cpp" line="582"/>
         <source>Outline Width</source>
         <translation type="unfinished">描边宽度</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="274"/>
+        <location filename="../src/core/TextGenerator.cpp" line="591"/>
         <source>The thickness of the outline, as a share of the size of the letters.</source>
         <translation type="unfinished">描边的粗细，占字母大小的比例。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="275"/>
+        <location filename="../src/core/TextGenerator.cpp" line="592"/>
         <source>Outline Color</source>
         <translation type="unfinished">描边颜色</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="281"/>
+        <location filename="../src/core/TextGenerator.cpp" line="598"/>
         <source>The colour of the outline.</source>
         <translation type="unfinished">描边的颜色。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="282"/>
+        <location filename="../src/core/TextGenerator.cpp" line="599"/>
         <source>Smooth</source>
         <translation type="unfinished">平滑</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="285"/>
+        <location filename="../src/core/TextGenerator.cpp" line="602"/>
         <source>Smooths the edges of the letters; off, they are drawn pixel by pixel.</source>
         <translation type="unfinished">平滑字母的边缘；关闭时逐像素绘制。</translation>
     </message>
     <message>
-        <location filename="../src/core/TextGenerator.cpp" line="358"/>
+        <location filename="../src/core/TextGenerator.cpp" line="636"/>
+        <source>Scrolling</source>
+        <translation type="unfinished">滚动</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="638"/>
+        <location filename="../src/core/TextGenerator.cpp" line="686"/>
+        <location filename="../src/core/TextGenerator.cpp" line="735"/>
+        <source>None</source>
+        <translation type="unfinished">无</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="638"/>
+        <source>Horizontal</source>
+        <translation type="unfinished">水平</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="639"/>
+        <source>Vertical</source>
+        <translation type="unfinished">垂直</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="642"/>
+        <source>Makes the whole text go across the image or up it: it leaves by one side and comes back by the other.</source>
+        <translation type="unfinished">让整段文本横穿图像或向上移动：从一侧离开，再从另一侧回来。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="644"/>
+        <source>Speed</source>
+        <translation type="unfinished">速度</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="651"/>
+        <source>How many times a minute the text goes through its whole course. At 0, the text stays where Position puts it.</source>
+        <translation type="unfinished">文本每分钟走完整段路程的次数。为 0 时，文本停在“位置”所设之处。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="653"/>
+        <source>Reverse</source>
+        <translation type="unfinished">反向</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="657"/>
+        <source>Scrolls the other way: off, a text goes against the direction of reading, as a ticker, or up, as credits.</source>
+        <translation type="unfinished">反方向滚动：关闭时，文本逆着阅读方向移动，像新闻滚动条；或向上移动，像片尾字幕。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="661"/>
+        <source>Position</source>
+        <translation type="unfinished">位置</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="669"/>
+        <source>Where the text is in its course: at 0 %, just outside the image, on the side it enters by; at 100 %, it has just left by the other side; a centred text is in the middle at 50 %. The speed moves it, and it is set by hand while the speed is 0.</source>
+        <translation type="unfinished">文本在路程中的位置：0 % 时刚好在图像外、进入的那一侧；100 % 时刚从另一侧离开；居中的文本在 50 % 时位于中间。速度会推动它；速度为 0 时可手动设置。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="675"/>
+        <source>Offset</source>
+        <translation type="unfinished">偏移</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="682"/>
+        <source>A shift added to the position, as a share of the course.</source>
+        <translation type="unfinished">叠加在位置上的偏移，以路程的比例表示。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <source>Appear</source>
+        <translation type="unfinished">出现</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <location filename="../src/core/TextGenerator.cpp" line="729"/>
+        <source>Fade</source>
+        <translation type="unfinished">淡入</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <source>Slide</source>
+        <translation type="unfinished">滑入</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <source>Zoom</source>
+        <translation type="unfinished">缩放</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <source>Spin</source>
+        <translation type="unfinished">旋转</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="687"/>
+        <location filename="../src/core/TextGenerator.cpp" line="722"/>
+        <source>Bounce</source>
+        <translation type="unfinished">弹跳</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="694"/>
+        <source>Custom</source>
+        <translation type="unfinished">自定义</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="703"/>
+        <source>Animation</source>
+        <translation type="unfinished">动画</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="704"/>
+        <source>Preset</source>
+        <translation type="unfinished">预设</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="707"/>
+        <source>How the text arrives: a preset sets the settings below; changing one of them makes the animation Custom, and Custom brings back the last animation of your own.</source>
+        <translation type="unfinished">文本如何出现：预设会设定下方的选项；改动其中任何一项，动画即变为“自定义”，而“自定义”会恢复你上次自己的动画。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="710"/>
+        <source>By</source>
+        <translation type="unfinished">单位</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="711"/>
+        <source>Letter</source>
+        <translation type="unfinished">按字母</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="712"/>
+        <source>Line</source>
+        <translation type="unfinished">按行</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="712"/>
+        <source>All</source>
+        <translation type="unfinished">整体</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="716"/>
+        <source>What arrives one after the other: the letters, the words, the lines, or all the text at once.</source>
+        <translation type="unfinished">依次出现的单位：字母、单词、行，或整段文本一次出现。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="718"/>
+        <source>Easing</source>
+        <translation type="unfinished">缓动</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="719"/>
+        <source>Instant</source>
+        <translation type="unfinished">瞬间</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="719"/>
+        <source>Linear</source>
+        <translation type="unfinished">线性</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="721"/>
+        <source>Overshoot</source>
+        <translation type="unfinished">回弹</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="720"/>
+        <source>Smooth</source>
+        <comment>An easing, how a part of the text comes to its place</comment>
+        <translation type="unfinished">平滑</translation>
+    </message>
+    <message>
+        <source>Smooth</source>
+        <comment>easing</comment>
+        <translation type="obsolete">平滑</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="722"/>
+        <source>Elastic</source>
+        <translation type="unfinished">弹性</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="726"/>
+        <source>How each part comes to its place: at once, as a typewriter, at a steady pace, gently, going past it and coming back, swinging as a spring, or bouncing as a ball.</source>
+        <translation type="unfinished">每个部分如何到位：一下子出现，像打字机；匀速；柔和；越过再回来；像弹簧一样摆动；或像球一样弹跳。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="733"/>
+        <source>Makes each part start hidden and show as it arrives.</source>
+        <translation type="unfinished">每个部分起初隐藏，到达时逐渐显现。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="734"/>
+        <source>From</source>
+        <translation type="unfinished">方向</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="735"/>
+        <source>Below</source>
+        <translation type="unfinished">下方</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="736"/>
+        <source>Above</source>
+        <translation type="unfinished">上方</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="741"/>
+        <source>The side each part comes from, one size of the letters away, or none: it then stays at its place.</source>
+        <translation type="unfinished">每个部分从哪一侧进来，距离为一个字号；或无：此时它停在原位。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="743"/>
+        <source>Rotation</source>
+        <translation type="unfinished">旋转</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="751"/>
+        <source>How much each part is turned when it starts, clockwise, around its centre; it straightens as it arrives.</source>
+        <translation type="unfinished">每个部分开始时绕其中心顺时针转动的角度；到达时逐渐摆正。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="753"/>
+        <source>Scale</source>
+        <translation type="unfinished">缩放</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="761"/>
+        <source>The size of each part when it starts, around its centre: at 0 %, it grows from nothing; at 100 %, it keeps its size.</source>
+        <translation type="unfinished">每个部分开始时绕其中心的大小：0 % 时从无到有地长大；100 % 时保持原大小。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="763"/>
+        <source>Duration</source>
+        <translation type="unfinished">时长</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="771"/>
+        <source>The time that the whole text takes to arrive, whatever its length.</source>
+        <translation type="unfinished">整段文本出现所需的时间，与其长度无关。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="772"/>
+        <source>Stagger</source>
+        <translation type="unfinished">错开</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="779"/>
+        <source>How the letters, words or lines follow one another: at 0 %, they all arrive together; at 100 %, each one once the one before has arrived.</source>
+        <translation type="unfinished">字母、单词或行如何相继出现：0 % 时全部一起出现；100 % 时每个都在前一个到达后才出现。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="781"/>
+        <source>Hold</source>
+        <translation type="unfinished">停留</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="789"/>
+        <source>The time that the text stays once it has arrived, before it leaves or starts again.</source>
+        <translation type="unfinished">文本到达后停留的时间，之后离开或重新开始。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="791"/>
+        <source>Exit</source>
+        <translation type="unfinished">退场</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="795"/>
+        <source>Makes the text leave after the hold, as it came, played backwards.</source>
+        <translation type="unfinished">停留之后，文本按来时的方式倒放离开。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="796"/>
+        <source>Repeat</source>
+        <translation type="unfinished">重复</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="797"/>
+        <source>Once</source>
+        <translation type="unfinished">一次</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="797"/>
+        <source>Loop</source>
+        <translation type="unfinished">循环</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="801"/>
+        <source>Plays the animation once, or again and again.</source>
+        <translation type="unfinished">播放动画一次，或反复播放。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="804"/>
+        <source>Playback</source>
+        <translation type="unfinished">播放</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="805"/>
+        <location filename="../src/core/TextGenerator.cpp" line="806"/>
+        <source>Play</source>
+        <translation type="unfinished">播放</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="811"/>
+        <source>Plays the scrolling and the animation of this text, or pauses them alone while the other sources play.</source>
+        <translation type="unfinished">播放此文本的滚动和动画，或仅暂停它们，而其他源继续播放。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="815"/>
+        <source>Restart</source>
+        <translation type="unfinished">重新开始</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="819"/>
+        <source>Takes the scrolling back to its start and plays the animation again.</source>
+        <translation type="unfinished">让滚动回到起点，并重新播放动画。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/TextGenerator.cpp" line="926"/>
         <source>The text &quot;%1&quot; uses the font %2, missing on this computer: it is drawn with %3.</source>
         <translation type="unfinished">文本“%1”使用的字体 %2 在本机上缺失：改用 %3 绘制。</translation>
     </message>
