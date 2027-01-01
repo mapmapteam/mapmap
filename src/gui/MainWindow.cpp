@@ -2706,6 +2706,16 @@ void MainWindow::loadLayerMedia()
 {
   QAction *action = qobject_cast<QAction *>(sender());
   Source::ptr media;
+
+  // Importing or selecting a source leaves no layer current, while the list of layers keeps
+  // its row: act on the layer of that row, the one the menu was opened for.
+  if (getCurrentLayer().isNull())
+  {
+    const uid rowLayerId = currentLayerItemId();
+    if (mappingManager->getLayerById(rowLayerId).isNull())
+      return;
+    setCurrentLayer(rowLayerId);
+  }
   uid currentLayerId = getCurrentLayer()->getId();
 
   if (action) {
