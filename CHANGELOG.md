@@ -136,6 +136,7 @@ Fix:
 - Fix a source vanishing from the Library when dragged onto an editor, and the crash that followed on Undo.
 - Fix the MCP tool `quit` and `/mapmap/quit` leaving MapMap open when they come in the first seconds, while MapMap starts: the window, not yet shown, was closed, then shown. The quit now waits until the window is shown (#750).
 - Fix Keyboard Learn and MIDI Learn doing nothing on the settings of an effect put on a group of layers (#757).
+- Fix a crash when choosing Change Layer Source in the menu of a layer after importing a media file (#770).
 
 ## 1.0.0-beta.1 - 2026-11-23
 
